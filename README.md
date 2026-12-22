@@ -1,0 +1,118 @@
+# Troupe
+
+**Troupe** is a lightweight, mobile-first collaborative trip planner built for planning multi-city trips with companions. It combines a Google Calendar–style multi-day itinerary, custom saved location lists, an English OpenStreetMap pin map, **\$0 Google Maps export**, **Klook** activity pricing lookup, and multi-currency budget estimates summarized in **PHP (`₱`)**.
+
+---
+
+## Key Features (Phase 1)
+
+### Multi-City Calendar & Drag-and-Drop Itinerary
+- **All Days & 1-Day Views:** Toggle between a Google Calendar–style **All Days** multi-column hourly grid (`7 AM – 10 PM` with a sticky left time gutter and side-by-side overlap lanes) and a focused **1-Day** timeline.
+- **Multi-City Day Headers:** Tag each day with its city or transfer route (e.g., `Tokyo`, `Tokyo → Kyoto`, `Kyoto → Osaka`), add day-level notes, and pin all-day items like hotels or rail passes.
+- **Pull-Up Saved Places Tray:** Drag saved places straight onto any day and hour slot, move scheduled events across days/hours, or tap **`+ D#`** for effortless one-handed mobile scheduling.
+- **Notes on Every Stop:** Attach booking references, tips, or meeting reminders to each itinerary item.
+
+### Custom Place Lists, English OSM Map & \$0 Google Maps Integration
+- **Custom Location Lists & Templates:** Organize saved spots into custom lists with a live **Pin Color Picker** (8 presets + custom color picker), or one-tap add from 8 category templates (*Restaurants*, *Activities*, *Sights & Landmarks*, *Shopping*, *Cafes & Coffee*, *Hotels & Stays*, *Transit Hubs*, *Nightlife & Bars*).
+- **Built-In English OpenStreetMap (`Map (OSM)`):** Powered by **MapLibre GL + OpenFreeMap** vector tiles (\$0, no API key) with runtime English label enforcement (`name:en`) so destinations like Japan and Korea always render in English.
+- **\$0 Google Maps Viewing & `.KML` Export:** Open up to 10 stops from any list directly in Google Maps (`hl=en`), open individual pins in Google Maps, or export a folder-grouped **`.kml`** file for **Google My Maps** (viewable inside the native Google Maps app under **You → Maps**).
+
+### Trip Details (Flights, Shared Reels/Links & Notes)
+- **Flight Details:** Log outbound, return, or connecting flights with airline, flight number, route (`MNL → NRT`), times, terminal, baggage notes, and 1-tap **PNR copy**.
+- **Shared Links & Reels Dump:** Drop Instagram Reels, TikToks, YouTube vlogs, Klook links, or travel guides with auto-detected platform badges, category tags, companion notes, and attribution.
+- **Shared Trip Notes & Multi-Assignee Checklists:** Keep group-wide reminders (visa, eSIM, cash, luggage forwarding) and assign pre-trip or per-itinerary checklist items to multiple companions with per-person completion tracking (`2/4` done).
+
+### Klook Activity Pricing & Multi-Currency PHP (`₱`) Summary
+- **Paste Klook URL or Search Activities:** Pull activity titles, details, and prices from pasted `klook.com` links or search curated Klook activities with direct deep links.
+- **Multi-Currency → PHP (`₱`) Rollups:** Enter or fetch estimates in 12 currencies (`PHP`, `JPY`, `KRW`, `USD`, `SGD`, `THB`, `TWD`, `HKD`, `EUR`, `GBP`, `AUD`, `VND`) and automatically convert per-person and group totals to **PHP** using live exchange rates.
+- **Overview Timeline & Responsive Table:** Review total stops, computed travel times, multi-currency breakdowns, and category rollups in either a chronological Timeline or a mobile-stacked Table view.
+
+### Smart Manual Override + Re-Fetch
+- **Never Locked to Auto-Fetch:** Manually override **budget**, **location**, or **travel time** whenever auto-fetched data is inaccurate or you have a custom deal/transfer.
+- **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
+
+### Companions & Activity Log
+- **Invite Companions & Locked Device Identity:** Share a trip invite link (`/?join=CODE`) that prompts companions to set their own name on their device, plus explicit 2-step confirmation before switching profiles so nobody logs edits as someone else.
+- **Full Change History:** Track who created lists, saved places, scheduled/moved itinerary items, edited notes, overrode fields, or re-fetched live data — complete with member filtering and **Undo**.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4 + native HTML `<dialog>` bottom sheets & container-query responsive tables
+- **Maps (\$0 / No API Key):** MapLibre GL JS + OpenFreeMap vector tiles (English labels), OpenStreetMap Nominatim search, OSRM routing, Google Maps URL deep links, and `.KML` export
+- **Icons:** Lucide React
+- **State Persistence (Phase 1):** Browser `localStorage` (ready to swap for Supabase/Firebase real-time sync in Phase 2)
+
+---
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser (best experienced at a mobile viewport or on desktop).
+
+### Available Scripts
+
+```bash
+npm run dev        # Start local Next.js development server
+npm run typecheck  # Run TypeScript type checking (tsc --noEmit)
+npm run build      # Create production build
+npm run start      # Run production server
+```
+
+---
+
+## API Routes
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/api/exchange-rates` | `GET` | Fetches live foreign currency → `PHP` exchange rates (with cached fallback) |
+| `/api/klook/lookup` | `POST` | Parses pasted `klook.com` URLs or searches Klook activities |
+| `/api/places/search` | `GET` | Searches destinations via OpenStreetMap Nominatim + curated travel POIs |
+| `/api/travel-time` | `POST` | Computes walking/driving (OSRM) and transit travel times between stops |
+| `/api/maplibre-worker` | `GET` | Serves the MapLibre GL Web Worker bundle with proper JS MIME headers |
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── api/                 # Next.js API routes (FX, Klook, Places, Travel, MapLibre worker)
+│   ├── globals.css          # Theme variables, native <dialog> & responsive table styles
+│   ├── layout.tsx           # Root layout + PWA manifest metadata
+│   └── page.tsx             # App entry point
+├── components/
+│   ├── TroupeApp.tsx        # Main workspace shell, state persistence, undo & activity logging
+│   ├── CalendarTab.tsx      # All-Days multi-column grid + 1-Day view + Saved Places Tray
+│   ├── PlacesTab.tsx        # Custom location lists, templates, color picker & KML/Maps export
+│   ├── PlacesMapView.tsx    # English OpenStreetMap vector pin map (MapLibre GL + OpenFreeMap)
+│   ├── DetailsTab.tsx       # Flight logs, shared Reels/TikTok/link dump, trip notes & checklist
+│   ├── OverviewTab.tsx      # PHP multi-currency KPIs, Timeline & responsive Table views
+│   ├── ActivityTab.tsx      # Companions management, invite link & filterable Activity Log
+│   ├── ChecklistSection.tsx # Reusable multi-assignee collaborative checklist with per-person ticks
+│   ├── IdentityModal.tsx    # Locked per-device identity, invite join flow & 2-step profile switch
+│   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
+│   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)
+│   ├── TravelSegmentModal.tsx # Travel connector editor, mode switch & live route re-fetch
+│   ├── NewTripModal.tsx     # Multi-city trip creator with starter category lists
+│   └── ModalSheet.tsx       # Accessible native <dialog> bottom-sheet wrapper
+├── data/seed.ts             # Sample Japan Autumn '26 multi-city trip
+├── lib/                     # Currency (PHP), travel heuristics, Google Maps/KML & templates
+└── types/trip.ts            # TypeScript domain models & OverridableField provenance type
+```
+
+---
+
+## Roadmap (Phase 2+)
+
+- Real-time multi-device sync & authentication (Supabase or Firebase)
+- Official Klook Affiliate / Partner API integration
+- Google Routes API option for live rail/subway line schedules
+- Collaborative place voting, flight/hotel auto-import, and expense splitting
