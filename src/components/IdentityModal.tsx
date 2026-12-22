@@ -160,7 +160,7 @@ export function IdentityModal({
                     Checking invite link ({joinBannerCode})…
                   </p>
                   <p className="mt-0.5 text-teal-800">
-                    Verifying your invitation with the trip owner.
+                    Verifying your trip invitation.
                   </p>
                 </div>
               </div>
@@ -182,7 +182,7 @@ export function IdentityModal({
                       <code className="rounded bg-white/80 px-1.5 py-0.5 font-bold">
                         {joinBannerCode}
                       </code>
-                      . Please ask the trip owner to send you a new invite link
+                      . Please ask a trip member to send you a new invite link
                       or email invitation.
                     </p>
                   </div>
@@ -470,11 +470,9 @@ export function IdentityModal({
             <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
               <p>
-                Want to add a companion? Only the{" "}
-                <strong className="text-slate-800">trip owner</strong> can
-                invite new members via an invite link or{" "}
+                Want to add a companion? Share an invite link or send an{" "}
                 <Mail className="inline h-3 w-3 text-slate-500" aria-hidden="true" />{" "}
-                email from the <strong className="text-slate-800">Activity</strong> tab.
+                email invitation from the <strong className="text-slate-800">Activity</strong> tab.
               </p>
             </div>
           </>

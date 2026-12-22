@@ -9,7 +9,6 @@ import {
   History,
   Link2,
   Loader2,
-  Lock,
   LogOut,
   Mail,
   RotateCcw,
@@ -279,7 +278,7 @@ export function ActivityTab({
     try {
       const result = await sendInviteEmailViaEmailJs({
         toEmail: payload.trimmedEmail,
-        inviterName: currentUser?.name || "Trip Owner",
+        inviterName: currentUser?.name || "A companion",
         inviterEmail: currentUser?.email || "",
         tripTitle: trip.title,
         tripDates: formatTripDateRange(trip.startDate, trip.endDate),
@@ -356,11 +355,9 @@ export function ActivityTab({
               Trip Companions ({trip.members.length})
             </h2>
           </div>
-          {isOwner && (
-            <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              Code: {trip.inviteCode}
-            </span>
-          )}
+          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+            Code: {trip.inviteCode}
+          </span>
         </div>
 
         {/* Locked Device Identity Banner */}
@@ -403,17 +400,13 @@ export function ActivityTab({
           </div>
         )}
 
-        {/* OWNER-ONLY INVITE PANEL */}
-        {isOwner ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-slate-800">
-                Invite Companions
-              </p>
-              <span className="rounded-full bg-teal-700/10 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-                Owner only
-              </span>
-            </div>
+        {/* INVITE COMPANIONS PANEL (Link & Email) */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-slate-800">
+              Invite Companions
+            </p>
+          </div>
 
             {/* 2-tab switcher */}
             <div
@@ -821,21 +814,6 @@ export function ActivityTab({
               </form>
             )}
           </div>
-        ) : (
-          <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-            <Lock
-              className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-bold text-slate-700">Inviting companions</p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-                Only the trip owner can send invite links or email invitations
-                for this trip.
-              </p>
-            </div>
-          </div>
-        )}
 
         {/* Read-Only Member List */}
         <div className="space-y-1.5">

@@ -1635,7 +1635,7 @@ export function TroupeApp() {
     const trimmedEmail = email.trim();
 
     if (!codeToJoin) {
-      showToast("An invite link from the trip owner is required to join");
+      showToast("An invite link is required to join");
       return;
     }
     if (!trimmedName || !isValidEmail(trimmedEmail)) {
