@@ -39,9 +39,9 @@
 - **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
 
 ### Companions & Activity Log
-- **Invite Links (with Message) & Email Invitations:** Trip owners and editors can share an invite link (with a fixed invitation message, Copy, and native Share) or send an invite via email (direct send via EmailJS when configured, with automatic fallback to your default email app or Gmail compose).
-- **Google Sign-In & Optional Email/Password:** Sign in with Google or Email/Password to access all your trips across phones and computers, or continue as a guest and upgrade your account later with zero data loss.
-- **Locked Device Profiles & Required Email:** Every user must have a valid email address and can only edit their own Name and Email on their device (no manual user creation or switching into another companion's profile).
+- **Invite Links (with Message) & Email Invitations:** Trip owners and editors can share an invite link (with a fixed invitation message, Copy, and native Share) or send an invite email directly via EmailJS.
+- **Google Sign-In & Optional Email/Password:** Sign in with Google or Email/Password to create trips, accept invites, and access all your trips across phones and computers.
+- **Locked Device Profiles:** Account emails come directly from your signed-in account — users can only update their own Display Name on their device (no manual user creation or switching into another companion's profile).
 - **Full Change History:** Track who created lists, saved places, scheduled/moved itinerary items, edited notes, overrode fields, or re-fetched live data — complete with member filtering and **Undo**.
 
 ---

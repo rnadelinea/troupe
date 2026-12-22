@@ -213,30 +213,6 @@ export async function sendInviteEmailViaEmailJs(params: {
   }
 }
 
-export function buildMailtoUrl(
-  toEmail: string,
-  subject: string,
-  body: string
-): string {
-  const params = new URLSearchParams({ subject, body });
-  return `mailto:${encodeURIComponent(toEmail.trim())}?${params.toString().replace(/\+/g, "%20")}`;
-}
-
-export function buildGmailComposeUrl(
-  toEmail: string,
-  subject: string,
-  body: string
-): string {
-  const params = new URLSearchParams({
-    view: "cm",
-    fs: "1",
-    to: toEmail.trim(),
-    su: subject,
-    body,
-  });
-  return `https://mail.google.com/mail/?${params.toString()}`;
-}
-
 function legacyCopyText(text: string): boolean {
   if (typeof document === "undefined") return false;
   const previousFocus = document.activeElement as HTMLElement | null;

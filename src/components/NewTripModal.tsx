@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, LogIn, Sparkles } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { suggestPlacesForTripClient } from "@/lib/client-services";
 import {
   computeInitials,
-  isValidEmail,
-  loadSavedUserProfile,
   saveUserProfile,
   type SavedUserProfile,
 } from "@/lib/invite";
@@ -19,6 +17,9 @@ interface NewTripModalProps {
   onClose: () => void;
   onCreateTrip: (trip: Trip) => void;
   firebaseUid?: string | null;
+  authEmail?: string | null;
+  requireSignIn?: boolean;
+  onRequestSignIn?: () => void;
   defaultProfile?: SavedUserProfile | null;
 }
 
@@ -27,69 +28,54 @@ export function NewTripModal({
   onClose,
   onCreateTrip,
   firebaseUid = null,
+  authEmail = null,
+  requireSignIn = false,
+  onRequestSignIn,
   defaultProfile = null,
 }: NewTripModalProps) {
   const idPrefix = useId();
   const nameInputRef = useRef<HTMLInputElement>(null);
-  const emailInputRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState("");
   const [citiesRaw, setCitiesRaw] = useState("Hanoi, Da Nang");
   const [startDate, setStartDate] = useState("2026-12-28");
   const [dayCount, setDayCount] = useState(4);
   const [yourName, setYourName] = useState("");
-  const [yourEmail, setYourEmail] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
-  const [emailError, setEmailError] = useState<string | null>(null);
   const [autoSuggest, setAutoSuggest] = useState(true);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    const saved = loadSavedUserProfile();
-    setYourName(defaultProfile?.name || saved?.name || "");
-    setYourEmail(defaultProfile?.email || saved?.email || "");
+    setYourName(
+      defaultProfile?.name || authEmail?.split("@")[0] || ""
+    );
     setNameError(null);
-    setEmailError(null);
-  }, [open, defaultProfile?.name, defaultProfile?.email]);
+  }, [open, defaultProfile?.name, authEmail]);
 
   function validateName(val: string): string | null {
     return val.trim() ? null : "Please enter your display name.";
   }
 
-  function validateEmail(val: string): string | null {
-    const trimmed = val.trim();
-    if (!trimmed) return "Email is required for all users.";
-    if (!isValidEmail(trimmed)) {
-      return "Enter an email address in the format you@example.com.";
-    }
-    return null;
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || creating) return;
+    if (!title.trim() || creating || requireSignIn) return;
 
     const nErr = validateName(yourName);
-    const eErr = validateEmail(yourEmail);
     setNameError(nErr);
-    setEmailError(eErr);
-
     if (nErr) {
       nameInputRef.current?.focus();
       return;
     }
-    if (eErr) {
-      emailInputRef.current?.focus();
-      return;
-    }
 
     const trimmedName = yourName.trim();
-    const trimmedEmail = yourEmail.trim();
+    const resolvedEmail = authEmail?.trim() || defaultProfile?.email?.trim() || "";
     setCreating(true);
 
     try {
-      saveUserProfile({ name: trimmedName, email: trimmedEmail });
+      if (resolvedEmail) {
+        saveUserProfile({ name: trimmedName, email: resolvedEmail });
+      }
 
       const cities = citiesRaw
         .split(",")
@@ -173,7 +159,7 @@ export function NewTripModal({
             id: ownerMemberId,
             ...(firebaseUid ? { uid: firebaseUid } : {}),
             name: trimmedName,
-            email: trimmedEmail,
+            email: resolvedEmail,
             initials: computeInitials(trimmedName, "TR"),
             color: "#0f766e",
             role: "owner",
@@ -221,8 +207,6 @@ export function NewTripModal({
   const dayCountId = `${idPrefix}-days`;
   const ownerNameId = `${idPrefix}-owner-name`;
   const ownerNameErrId = `${idPrefix}-owner-name-error`;
-  const ownerEmailId = `${idPrefix}-owner-email`;
-  const ownerEmailErrId = `${idPrefix}-owner-email-error`;
 
   return (
     <ModalSheet
@@ -231,198 +215,183 @@ export function NewTripModal({
       title="Create New Trip"
       subtitle="Each trip gets its own separate places pool, lists, and PHP budget summary"
     >
-      <form
-        noValidate={false}
-        onSubmit={(e) => void handleSubmit(e)}
-        className="space-y-3.5"
-      >
-        <div>
-          <label
-            htmlFor={titleId}
-            className="mb-1 block text-xs font-semibold text-slate-700"
+      {requireSignIn && !authEmail ? (
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
+          <p className="text-sm font-bold text-slate-900">
+            Sign in to create a trip
+          </p>
+          <p className="text-xs text-slate-500">
+            Sign in with Google or email &amp; password so your trips are saved
+            to your account and synced across devices.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onRequestSignIn?.();
+            }}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white hover:bg-teal-800"
           >
-            Trip Name <span className="text-rose-600" aria-hidden="true">*</span>
-          </label>
-          <input
-            id={titleId}
-            name="tripTitle"
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g., Vietnam Barkada Trip"
-            className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
-          />
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            <span>Sign In</span>
+          </button>
         </div>
-
-        <div>
-          <label
-            htmlFor={citiesId}
-            className="mb-1 block text-xs font-semibold text-slate-700"
-          >
-            Cities or Country (comma-separated for multi-city)
-          </label>
-          <input
-            id={citiesId}
-            name="cities"
-            type="text"
-            value={citiesRaw}
-            onChange={(e) => setCitiesRaw(e.target.value)}
-            placeholder="Hanoi, Da Nang, Hoi An"
-            className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
+      ) : (
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          className="space-y-3.5"
+        >
           <div>
             <label
-              htmlFor={startDateId}
+              htmlFor={titleId}
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              Start Date
+              Trip Name <span className="text-rose-600" aria-hidden="true">*</span>
             </label>
             <input
-              id={startDateId}
-              name="startDate"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              id={titleId}
+              name="tripTitle"
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Vietnam Barkada Trip"
               className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
             />
           </div>
+
           <div>
             <label
-              htmlFor={dayCountId}
+              htmlFor={citiesId}
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              Number of Days
+              Cities or Country (comma-separated for multi-city)
             </label>
             <input
-              id={dayCountId}
-              name="dayCount"
-              type="number"
-              min="1"
-              max="14"
-              value={dayCount}
-              onChange={(e) => setDayCount(Number(e.target.value) || 3)}
-              className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm tabular-nums outline-none focus:bg-white"
+              id={citiesId}
+              name="cities"
+              type="text"
+              value={citiesRaw}
+              onChange={(e) => setCitiesRaw(e.target.value)}
+              placeholder="Hanoi, Da Nang, Hoi An"
+              className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
             />
           </div>
-        </div>
 
-        <div>
-          <label
-            htmlFor={ownerNameId}
-            className="mb-1 block text-xs font-semibold text-slate-700"
-          >
-            Your Display Name <span className="text-rose-600" aria-hidden="true">*</span>
-          </label>
-          <input
-            ref={nameInputRef}
-            id={ownerNameId}
-            name="ownerName"
-            type="text"
-            required
-            autoComplete="name"
-            aria-invalid={nameError ? "true" : "false"}
-            aria-describedby={nameError ? ownerNameErrId : undefined}
-            value={yourName}
-            onChange={(e) => {
-              setYourName(e.target.value);
-              if (nameError) setNameError(null);
-            }}
-            onBlur={() => setNameError(validateName(yourName))}
-            placeholder="e.g., Alex Rivera"
-            className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
-          />
-          {nameError && (
-            <p
-              id={ownerNameErrId}
-              className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-700"
-            >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{nameError}</span>
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor={ownerEmailId}
-            className="mb-1 block text-xs font-semibold text-slate-700"
-          >
-            Your Email <span className="text-rose-600" aria-hidden="true">*</span>
-          </label>
-          <input
-            ref={emailInputRef}
-            id={ownerEmailId}
-            name="ownerEmail"
-            type="email"
-            required
-            autoComplete="email"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            aria-invalid={emailError ? "true" : "false"}
-            aria-describedby={emailError ? ownerEmailErrId : undefined}
-            value={yourEmail}
-            onChange={(e) => {
-              setYourEmail(e.target.value);
-              if (emailError) setEmailError(null);
-            }}
-            onBlur={() => {
-              if (yourEmail.trim().length > 0) {
-                setEmailError(validateEmail(yourEmail));
-              }
-            }}
-            placeholder="you@example.com"
-            className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
-          />
-          {emailError && (
-            <p
-              id={ownerEmailErrId}
-              className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-700"
-            >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{emailError}</span>
-            </p>
-          )}
-        </div>
-
-        <label className="flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={autoSuggest}
-            onChange={(e) => setAutoSuggest(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded accent-teal-700"
-          />
-          <div className="text-xs">
-            <span className="inline-flex items-center gap-1 font-bold text-teal-900">
-              <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Auto-populate starter places for these cities
-            </span>
-            <p className="mt-0.5 text-[11px] text-teal-800/80">
-              Seeds this trip&apos;s own Places pool with sights, restaurants &amp;
-              Klook activities tailored to your destinations.
-            </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label
+                htmlFor={startDateId}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Start Date
+              </label>
+              <input
+                id={startDateId}
+                name="startDate"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={dayCountId}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                Number of Days
+              </label>
+              <input
+                id={dayCountId}
+                name="dayCount"
+                type="number"
+                min="1"
+                max="14"
+                value={dayCount}
+                onChange={(e) => setDayCount(Number(e.target.value) || 3)}
+                className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm tabular-nums outline-none focus:bg-white"
+              />
+            </div>
           </div>
-        </label>
 
-        <button
-          type="submit"
-          disabled={creating}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-70"
-        >
-          {creating ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Finding suggestions for {citiesRaw || "your trip"}...</span>
-            </>
-          ) : (
-            <span>Create Trip</span>
-          )}
-        </button>
-      </form>
+          <div>
+            <label
+              htmlFor={ownerNameId}
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
+              Your Display Name <span className="text-rose-600" aria-hidden="true">*</span>
+            </label>
+            <input
+              ref={nameInputRef}
+              id={ownerNameId}
+              name="ownerName"
+              type="text"
+              required
+              autoComplete="name"
+              aria-invalid={nameError ? "true" : "false"}
+              aria-describedby={nameError ? ownerNameErrId : undefined}
+              value={yourName}
+              onChange={(e) => {
+                setYourName(e.target.value);
+                if (nameError) setNameError(null);
+              }}
+              onBlur={() => setNameError(validateName(yourName))}
+              placeholder="e.g., Alex Rivera"
+              className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+            />
+            {nameError && (
+              <p
+                id={ownerNameErrId}
+                className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-700"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{nameError}</span>
+              </p>
+            )}
+            {authEmail && (
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Account email: {authEmail}</span>
+              </p>
+            )}
+          </div>
+
+          <label className="flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={autoSuggest}
+              onChange={(e) => setAutoSuggest(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded accent-teal-700"
+            />
+            <div className="text-xs">
+              <span className="inline-flex items-center gap-1 font-bold text-teal-900">
+                <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                Auto-populate starter places for these cities
+              </span>
+              <p className="mt-0.5 text-[11px] text-teal-800/80">
+                Seeds this trip&apos;s own Places pool with sights, restaurants &amp;
+                Klook activities tailored to your destinations.
+              </p>
+            </div>
+          </label>
+
+          <button
+            type="submit"
+            disabled={creating}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-70"
+          >
+            {creating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Finding suggestions for {citiesRaw || "your trip"}...</span>
+              </>
+            ) : (
+              <span>Create Trip</span>
+            )}
+          </button>
+        </form>
+      )}
     </ModalSheet>
   );
 }

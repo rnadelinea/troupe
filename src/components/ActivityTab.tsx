@@ -5,7 +5,6 @@ import {
   AlertCircle,
   Check,
   Copy,
-  ExternalLink,
   History,
   Link2,
   Loader2,
@@ -21,10 +20,8 @@ import {
 } from "lucide-react";
 import {
   buildEmailInviteMessage,
-  buildGmailComposeUrl,
   buildInviteMessage,
   buildInviteUrl,
-  buildMailtoUrl,
   copyTextToClipboard,
   formatTripDateRange,
   isEmailJsConfigured,
@@ -44,8 +41,7 @@ interface ActivityTabProps {
   onOpenIdentityModal: () => void;
   onLogEmailInvite: (
     email: string,
-    role: Exclude<MemberRole, "owner">,
-    method: "emailjs" | "mail_app" | "gmail"
+    role: Exclude<MemberRole, "owner">
   ) => void;
   onUndo: () => void;
   onRequestLeaveTrip: (trip: Trip) => void;
@@ -80,12 +76,6 @@ export function ActivityTab({
   const [emailFeedback, setEmailFeedback] = useState<{
     kind: "success" | "error";
     text: string;
-    fallback?: {
-      mailtoUrl: string;
-      gmailUrl: string;
-      email: string;
-      role: Exclude<MemberRole, "owner">;
-    };
   } | null>(null);
 
   const [copyStatus, setCopyStatus] = useState<string>("");
@@ -253,50 +243,22 @@ export function ActivityTab({
       role: inviteRole,
       inviteUrl: finalInviteUrl,
     });
-    const mailtoUrl = buildMailtoUrl(
-      trimmedEmail,
-      emailMsg.subject,
-      emailMsg.body
-    );
-    const gmailUrl = buildGmailComposeUrl(
-      trimmedEmail,
-      emailMsg.subject,
-      emailMsg.body
-    );
     return {
       trimmedEmail,
       code,
       finalInviteUrl,
       subject: emailMsg.subject,
       fullBody: emailMsg.body,
-      mailtoUrl,
-      gmailUrl,
     };
   }
 
   async function handleEmailInviteSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (sendingEmail) return;
+    if (sendingEmail || !emailJsEnabled) return;
     setEmailFeedback(null);
 
     const payload = prepareEmailInvitePayload();
     if (!payload) return;
-
-    if (!emailJsEnabled) {
-      window.location.href = payload.mailtoUrl;
-      onLogEmailInvite(payload.trimmedEmail, inviteRole, "mail_app");
-      setEmailFeedback({
-        kind: "success",
-        text: `Opened email draft for ${payload.trimmedEmail} with your invite link.`,
-        fallback: {
-          mailtoUrl: payload.mailtoUrl,
-          gmailUrl: payload.gmailUrl,
-          email: payload.trimmedEmail,
-          role: inviteRole,
-        },
-      });
-      return;
-    }
 
     setSendingEmail(true);
     try {
@@ -314,7 +276,7 @@ export function ActivityTab({
       });
 
       if (result.ok) {
-        onLogEmailInvite(payload.trimmedEmail, inviteRole, "emailjs");
+        onLogEmailInvite(payload.trimmedEmail, inviteRole);
         setEmailTo("");
         setEmailFeedback({
           kind: "success",
@@ -323,39 +285,11 @@ export function ActivityTab({
       } else {
         setEmailFeedback({
           kind: "error",
-          text: `Couldn't send automatically (${result.error}). You can open it in your email app or Gmail below.`,
-          fallback: {
-            mailtoUrl: payload.mailtoUrl,
-            gmailUrl: payload.gmailUrl,
-            email: payload.trimmedEmail,
-            role: inviteRole,
-          },
+          text: `Couldn't send invite email: ${result.error}`,
         });
       }
     } finally {
       setSendingEmail(false);
-    }
-  }
-
-  function handleOpenMailFallback(method: "mail_app" | "gmail") {
-    setEmailFeedback(null);
-    const payload = prepareEmailInvitePayload();
-    if (!payload) return;
-
-    if (method === "gmail") {
-      window.open(payload.gmailUrl, "_blank", "noopener,noreferrer");
-      onLogEmailInvite(payload.trimmedEmail, inviteRole, "gmail");
-      setEmailFeedback({
-        kind: "success",
-        text: `Opened Gmail compose for ${payload.trimmedEmail} with your invite link.`,
-      });
-    } else {
-      window.location.href = payload.mailtoUrl;
-      onLogEmailInvite(payload.trimmedEmail, inviteRole, "mail_app");
-      setEmailFeedback({
-        kind: "success",
-        text: `Opened email draft for ${payload.trimmedEmail} with your invite link.`,
-      });
     }
   }
 
@@ -646,140 +580,44 @@ export function ActivityTab({
                   </div>
                 </div>
 
-                {emailJsEnabled ? (
-                  <>
-                    <button
-                      type="submit"
-                      disabled={sendingEmail}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-60"
-                    >
-                      {sendingEmail ? (
-                        <>
-                          <Loader2
-                            className="h-3.5 w-3.5 animate-spin"
-                            aria-hidden="true"
-                          />
-                          <span>Sending invite email…</span>
-                        </>
-                      ) : (
-                        <>
-                          <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Send Invite Email</span>
-                        </>
-                      )}
-                    </button>
-                    <div className="flex items-center justify-center gap-3 text-[10px] font-semibold text-slate-500">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenMailFallback("mail_app")}
-                        className="hover:text-teal-700 hover:underline"
-                      >
-                        Open in Email App
-                      </button>
-                      <span aria-hidden="true">·</span>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenMailFallback("gmail")}
-                        className="inline-flex items-center gap-0.5 hover:text-teal-700 hover:underline"
-                      >
-                        <span>Gmail</span>
-                        <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex gap-2">
-                      <button
-                        type="submit"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2 text-xs font-bold text-white hover:bg-teal-800"
-                      >
-                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Send via Email App</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenMailFallback("gmail")}
-                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
-                      >
-                        <span>Gmail</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    </div>
+                <button
+                  type="submit"
+                  disabled={sendingEmail || !emailJsEnabled}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+                >
+                  {sendingEmail ? (
+                    <>
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Sending invite email…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Send Invite Email</span>
+                    </>
+                  )}
+                </button>
 
-                    <details className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] text-slate-600">
-                      <summary className="cursor-pointer font-semibold text-slate-700">
-                        Want 1-click in-app email sending?
-                      </summary>
-                      <p className="mt-1.5 leading-relaxed text-slate-500">
-                        Configure EmailJS by setting these build environment
-                        variables (or GitHub repo Variables):{" "}
-                        <code className="rounded bg-slate-100 px-1 py-0.5">
-                          NEXT_PUBLIC_EMAILJS_SERVICE_ID
-                        </code>
-                        ,{" "}
-                        <code className="rounded bg-slate-100 px-1 py-0.5">
-                          NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
-                        </code>
-                        , and{" "}
-                        <code className="rounded bg-slate-100 px-1 py-0.5">
-                          NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-                        </code>
-                        .
-                      </p>
-                    </details>
-                  </div>
+                {!emailJsEnabled && (
+                  <p className="text-[10px] text-amber-800">
+                    Direct email sending is not configured in this environment.
+                  </p>
                 )}
 
                 {emailFeedback && (
                   <div
                     role="status"
                     aria-live="polite"
-                    className={`rounded-xl border p-2.5 text-[11px] ${
+                    className={`rounded-xl border p-2.5 text-[11px] font-semibold ${
                       emailFeedback.kind === "success"
                         ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                         : "border-rose-200 bg-rose-50 text-rose-900"
                     }`}
                   >
-                    <p className="font-semibold">{emailFeedback.text}</p>
-                    {emailFeedback.fallback && (
-                      <div className="mt-1.5 flex flex-wrap gap-2">
-                        <a
-                          href={emailFeedback.fallback.mailtoUrl}
-                          onClick={() => {
-                            if (emailFeedback.fallback) {
-                              onLogEmailInvite(
-                                emailFeedback.fallback.email,
-                                emailFeedback.fallback.role,
-                                "mail_app"
-                              );
-                            }
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-slate-800 border border-slate-200 hover:bg-slate-50"
-                        >
-                          <Mail className="h-3 w-3" aria-hidden="true" />
-                          <span>Open Email App</span>
-                        </a>
-                        <a
-                          href={emailFeedback.fallback.gmailUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => {
-                            if (emailFeedback.fallback) {
-                              onLogEmailInvite(
-                                emailFeedback.fallback.email,
-                                emailFeedback.fallback.role,
-                                "gmail"
-                              );
-                            }
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-slate-800 border border-slate-200 hover:bg-slate-50"
-                        >
-                          <span>Open Gmail</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      </div>
-                    )}
+                    {emailFeedback.text}
                   </div>
                 )}
               </form>

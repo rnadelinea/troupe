@@ -825,7 +825,17 @@ export function TroupeApp() {
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
-            onClick={() => setNewTripOpen(true)}
+            onClick={() => {
+              if (
+                isFirebaseConfigured() &&
+                (!authUser || authUser.isAnonymous)
+              ) {
+                showToast("Please sign in to create a trip");
+                setIdentityModalOpen(true);
+                return;
+              }
+              setNewTripOpen(true);
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -853,6 +863,13 @@ export function TroupeApp() {
           onClose={() => setNewTripOpen(false)}
           onCreateTrip={handleCreateTrip}
           firebaseUid={firebaseUid}
+          authEmail={
+            authUser && !authUser.isAnonymous ? authUser.email : null
+          }
+          requireSignIn={
+            isFirebaseConfigured() && (!authUser || authUser.isAnonymous)
+          }
+          onRequestSignIn={() => setIdentityModalOpen(true)}
           defaultProfile={
             authUser && !authUser.isAnonymous && authUser.email
               ? {
@@ -1318,21 +1335,14 @@ export function TroupeApp() {
 
   function handleLogEmailInvite(
     email: string,
-    role: Exclude<MemberRole, "owner">,
-    method: "emailjs" | "mail_app" | "gmail"
+    role: Exclude<MemberRole, "owner">
   ) {
-    const detailLabel =
-      method === "emailjs"
-        ? "Sent via email"
-        : method === "gmail"
-          ? "Opened in Gmail"
-          : "Opened in email app";
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
       actionType: "member_invited",
       summary: `sent an invite email to ${email} (${role})`,
-      detail: detailLabel,
+      detail: "Sent via email",
     });
 
     mutateActiveTrip(
@@ -1342,11 +1352,7 @@ export function TroupeApp() {
       }),
       false
     );
-    showToast(
-      method === "emailjs"
-        ? `Sent invite email to ${email}`
-        : `Prepared invite email for ${email}`
-    );
+    showToast(`Sent invite email to ${email}`);
   }
 
   function handleCreateList(name: string, description: string, color: string) {
@@ -1687,21 +1693,35 @@ export function TroupeApp() {
     if (addedLabel) showToast(`Uploaded "${addedLabel}"`);
   }
 
-  async function handleJoinViaInvite(name: string, email: string) {
+  async function handleJoinViaInvite(name: string) {
     const codeToJoin = joinInviteCode?.trim().toUpperCase();
     const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
+    const resolvedEmail =
+      (authUser && !authUser.isAnonymous && authUser.email) ||
+      joinInviteEmail?.trim() ||
+      "";
 
     if (!codeToJoin) {
       showToast("An invite link is required to join");
       return;
     }
-    if (!trimmedName || !isValidEmail(trimmedEmail)) {
-      showToast("Please enter a valid name and email address");
+    if (!trimmedName) {
+      showToast("Please enter your display name");
+      return;
+    }
+    if (
+      isFirebaseConfigured() &&
+      (!authUser || authUser.isAnonymous || !authUser.email)
+    ) {
+      showToast("Please sign in to join this trip");
+      setIdentityModalOpen(true);
       return;
     }
 
-    saveUserProfile({ name: trimmedName, email: trimmedEmail });
+    const trimmedEmail = resolvedEmail;
+    if (trimmedEmail) {
+      saveUserProfile({ name: trimmedName, email: trimmedEmail });
+    }
 
     const assignedRole: Exclude<MemberRole, "owner"> =
       joinInviteRole === "viewer" ? "viewer" : "editor";
@@ -1951,15 +1971,21 @@ export function TroupeApp() {
     showToast("Signed out");
   }
 
-  function handleUpdateCurrentUser(newName: string, newEmail: string) {
+  function handleUpdateCurrentUser(newName: string) {
     const trimmedName = newName.trim();
-    const trimmedEmail = newEmail.trim();
-    if (!trimmedName || !isValidEmail(trimmedEmail)) {
-      showToast("Please enter a valid name and email address");
+    if (!trimmedName) {
+      showToast("Please enter your display name");
       return;
     }
 
-    saveUserProfile({ name: trimmedName, email: trimmedEmail });
+    const resolvedEmail =
+      (authUser && !authUser.isAnonymous && authUser.email) ||
+      currentUser.email ||
+      "";
+
+    if (resolvedEmail) {
+      saveUserProfile({ name: trimmedName, email: resolvedEmail });
+    }
     void updateAuthDisplayName(trimmedName).catch(() => {
       // non-fatal if offline
     });
@@ -1974,7 +2000,7 @@ export function TroupeApp() {
             ? {
                 ...m,
                 name: trimmedName,
-                email: trimmedEmail,
+                email: resolvedEmail,
                 initials,
                 ...(uid ? { uid } : {}),
               }
@@ -2479,6 +2505,11 @@ export function TroupeApp() {
         onClose={() => setNewTripOpen(false)}
         onCreateTrip={handleCreateTrip}
         firebaseUid={firebaseUid}
+        authEmail={authUser && !authUser.isAnonymous ? authUser.email : null}
+        requireSignIn={
+          isFirebaseConfigured() && (!authUser || authUser.isAnonymous)
+        }
+        onRequestSignIn={() => setIdentityModalOpen(true)}
         defaultProfile={
           authUser && !authUser.isAnonymous && authUser.email
             ? {
@@ -2590,6 +2621,14 @@ export function TroupeApp() {
             type="button"
             onClick={() => {
               setTripSwitcherOpen(false);
+              if (
+                isFirebaseConfigured() &&
+                (!authUser || authUser.isAnonymous)
+              ) {
+                showToast("Please sign in to create a trip");
+                setIdentityModalOpen(true);
+                return;
+              }
               setNewTripOpen(true);
             }}
             className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-teal-400 bg-teal-50/50 py-3 text-xs font-bold text-teal-800 hover:bg-teal-100"
@@ -2715,7 +2754,7 @@ export function TroupeApp() {
         authUser={authUser}
         onAuthSuccess={handleAuthSuccess}
         onSignOut={handleSignOut}
-        onJoinViaInvite={(name, email) => void handleJoinViaInvite(name, email)}
+        onJoinViaInvite={(name) => void handleJoinViaInvite(name)}
         onUpdateCurrentUser={handleUpdateCurrentUser}
       />
     </div>
