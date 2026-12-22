@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  CalendarDays,
   Check,
   Copy,
   Download,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { downloadTripCalendar } from "@/lib/export-calendar";
 import {
   collectTripChecklist,
   collectTripQuickLinks,
@@ -41,7 +43,7 @@ import {
   type Trip,
 } from "@/types/trip";
 
-export type ExportTab = "images" | "pdf" | "slides" | "chat";
+export type ExportTab = "images" | "pdf" | "slides" | "calendar" | "chat";
 
 interface ExportShareModalProps {
   open: boolean;
@@ -321,7 +323,8 @@ export function ExportShareModal({
               { id: "images", label: "PNG", icon: ImageIcon },
               { id: "pdf", label: "PDF", icon: FileText },
               { id: "slides", label: "Slides", icon: Presentation },
-              { id: "chat", label: "Copy for Chat", icon: MessageSquareText },
+              { id: "calendar", label: "Calendar", icon: CalendarDays },
+              { id: "chat", label: "Chat", icon: MessageSquareText },
             ] as const
           ).map((t) => {
             const Icon = t.icon;
@@ -348,15 +351,17 @@ export function ExportShareModal({
 
         {/* Shared Content Toggles */}
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs">
-          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeBudget}
-              onChange={(e) => setIncludeBudget(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-teal-700"
-            />
-            <span>PHP Budget</span>
-          </label>
+          {tab !== "calendar" && (
+            <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeBudget}
+                onChange={(e) => setIncludeBudget(e.target.checked)}
+                className="h-3.5 w-3.5 rounded accent-teal-700"
+              />
+              <span>PHP Budget</span>
+            </label>
+          )}
           <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
             <input
               type="checkbox"
@@ -375,24 +380,28 @@ export function ExportShareModal({
             />
             <span>Flights</span>
           </label>
-          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeLinks}
-              onChange={(e) => setIncludeLinks(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-teal-700"
-            />
-            <span>Quick Links</span>
-          </label>
-          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeChecklist}
-              onChange={(e) => setIncludeChecklist(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-teal-700"
-            />
-            <span>Checklist</span>
-          </label>
+          {tab !== "calendar" && (
+            <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeLinks}
+                onChange={(e) => setIncludeLinks(e.target.checked)}
+                className="h-3.5 w-3.5 rounded accent-teal-700"
+              />
+              <span>Quick Links</span>
+            </label>
+          )}
+          {tab !== "calendar" && (
+            <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeChecklist}
+                onChange={(e) => setIncludeChecklist(e.target.checked)}
+                className="h-3.5 w-3.5 rounded accent-teal-700"
+              />
+              <span>Checklist</span>
+            </label>
+          )}
         </div>
 
         {/* TAB 1: PHONE-FRIENDLY PNG GLANCE CARDS */}
@@ -652,7 +661,30 @@ export function ExportShareModal({
             </div>
           </div>
         )}
-        {/* TAB 4: COPY FOR GROUP CHAT */}
+        {/* TAB 4: CALENDAR FILE */}
+        {tab === "calendar" && (
+          <div className="space-y-3">
+            <p className="text-xs leading-relaxed text-slate-600">
+              Adds every stop to your phone&apos;s calendar in the
+              destination&apos;s time zone, with map links. A last train home
+              comes with an alert 15 minutes before you need to leave. The file
+              is a copy, so export again after the plan changes.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                downloadTripCalendar(trip, { includeNotes, includeFlights });
+                onExportDone?.("Saved calendar file");
+              }}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Download calendar (.ics)</span>
+            </button>
+          </div>
+        )}
+
+        {/* TAB 5: COPY FOR GROUP CHAT */}
         {tab === "chat" && (
           <div className="space-y-3">
             <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-50 p-3.5 font-sans text-xs leading-relaxed text-slate-800">

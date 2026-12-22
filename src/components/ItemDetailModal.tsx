@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
+import { GuideCard } from "@/components/GuideCard";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { resolveCityMeta } from "@/lib/city-catalog";
@@ -33,6 +34,7 @@ import {
   SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
+import { findGuide, guidePhotoUrl } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
 import { formatMinutes24h } from "@/lib/travel";
 import { formatRelativeTime } from "@/lib/trip-helpers";
@@ -61,6 +63,10 @@ interface ItemDetailModalProps {
   firebaseUid: string | null;
   item: ItineraryItem | null;
   previousItem: ItineraryItem | null;
+  /** Closures, flights and last trains that clash with this stop */
+  issues: string[];
+  guideInSeason: boolean;
+  onWatchReel: (code: string) => void;
   travelSegment: TravelSegment | null;
   days: TripDay[];
   members: TripMember[];
@@ -96,6 +102,9 @@ export function ItemDetailModal({
   firebaseUid,
   item,
   previousItem,
+  issues,
+  guideInSeason,
+  onWatchReel,
   travelSegment,
   days,
   members,
@@ -697,6 +706,7 @@ export function ItemDetailModal({
   const travelGroupPhp =
     convertToPhp(travelFareNum, travelFareCurr, rates.toPhp) * travelerCount;
   const effLocForMaps = getEffectiveField(item.location);
+  const guide = findGuide({ guideId: item.guideId, name: item.title });
 
   return (
     <ModalSheet
@@ -717,6 +727,7 @@ export function ItemDetailModal({
             attachments={attachments}
             searchQuery={title || item.title}
             searchCity={city}
+            guidePhotoUrl={guidePhotoUrl(guide)}
             heightClass="h-44"
             roundedClass="rounded-none"
             onChange={(next, addedLabel) => {
@@ -730,6 +741,22 @@ export function ItemDetailModal({
             }}
           />
         </div>
+
+        {issues.length > 0 && (
+          <ul className="space-y-1 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
+            {issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
+        )}
+
+        {guide && (
+          <GuideCard
+            guide={guide}
+            inSeason={guideInSeason}
+            onWatchReel={onWatchReel}
+          />
+        )}
 
         {/* COMPACT SCHEDULE CARD */}
         <section className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs space-y-2.5">

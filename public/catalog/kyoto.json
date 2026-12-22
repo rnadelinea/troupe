@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.0116,
   "lng": 135.7681,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-22T15:16:23.691Z",
   "places": [
     {
       "id": "jp-fushimi",
@@ -39,6 +39,174 @@
         "amount": 500,
         "currency": "JPY"
       },
+      "source": "curated"
+    },
+    {
+      "id": "jp-hozugawa-river",
+      "name": "Hozugawa River Boat Ride",
+      "address": "Hozugawa River Boat Ride, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.01721,
+      "lng": 135.58693,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 6000,
+        "currency": "JPY"
+      },
+      "notes": "Traditional flat-bottomed wooden boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-arashiyama-bamboo",
+      "name": "Arashiyama Bamboo Grove",
+      "address": "Arashiyama Bamboo Grove, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.01674,
+      "lng": 135.67115,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Public paths wind through towering green bamboo stalks between Tenryu-ji's north gate and Okochi-Sanso Villa. Winter mornings offer the quietest walk.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-arabica-arashiyama",
+      "name": "% ARABICA Arashiyama",
+      "address": "% ARABICA Arashiyama, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.01354,
+      "lng": 135.67644,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 600,
+        "currency": "JPY"
+      },
+      "notes": "Minimalist glass pavilion framing the Katsura River and Togetsukyo Bridge. Stop by near opening for a condensed-milk Kyoto Latte to sip by the water.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-miyama-lantern",
+      "name": "Miyama Lanterns",
+      "address": "Miyama Lanterns, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.31112,
+      "lng": 135.62195,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 300,
+      "estimatedPrice": {
+        "amount": 12000,
+        "currency": "JPY"
+      },
+      "notes": "Thatched village lit by lanterns with daily mochi-pounding (¥300). Last local bus is 18:25, so the Kyoto Station charter (incl. ¥1,500 food voucher) is safest.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-kyoto-winter-openings",
+      "name": "Kyoto Winter Openings",
+      "address": "Kyoto Winter Openings, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.00562,
+      "lng": 135.78354,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Special winter access to 15 normally closed temple areas (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-gion-setsubun",
+      "name": "Gion Setsubun Dances",
+      "address": "Gion Setsubun Dances, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0036,
+      "lng": 135.77826,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Geiko and maiko dances on Yasaka Shrine's outdoor stage, 5 min from Gion-Shijō. Picking Feb 2 keeps Feb 3 free for Nara lanterns.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-ryozen",
+      "name": "Ryozen Gokoku Shrine",
+      "address": "Ryozen Gokoku Shrine, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.99953,
+      "lng": 135.78326,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "JPY"
+      },
+      "notes": "Quiet Higashiyama coin-gate climb with an uncrowded sunset panorama framing Yasaka Pagoda over the Kyoto skyline.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-hiei",
+      "name": "Mount Hiei & Enryaku-ji",
+      "address": "Mount Hiei & Enryaku-ji, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.06564,
+      "lng": 135.82685,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 240,
+      "notes": "Ride the futuristic HIEI Train from Demachiyanagi plus cableway and ropeway up to uncrowded mountain temples overlooking Lake Biwa.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-amanohashidate",
+      "name": "Amanohashidate & Ine",
+      "address": "Amanohashidate & Ine, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.55239,
+      "lng": 135.18159,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 480,
+      "notes": "Kyoto by the Sea — snowy View Land chairlift overlook, Ine's wooden funaya boathouses, seagull boat ride, and matcha/dango at Ine Cafe.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-uji",
+      "name": "Uji & Byodo-in Matcha",
+      "address": "Uji & Byodo-in Matcha, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.8895,
+      "lng": 135.80745,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "notes": "Easy add-on just 17 minutes down the same rail line from Fushimi Inari for Byodo-in Temple and famous Uji matcha.",
       "source": "curated"
     }
   ]

@@ -34,6 +34,15 @@
 - **Offline Travel PDF:** Download a clean multi-page A4 `.pdf` itinerary with PHP multi-currency budget rollups, flights/PNRs, travel times, notes, and pre-trip checklists.
 - **Google Slides Presentation (`.pptx`):** Generate a styled 16:9 presentation deck (Cover, PHP Budget Overview, Flights & Checklist, 1 slide per day, Saved Places & clickable Reels/Links) ready to import directly into Google Slides at **\$0 cost**.
 
+- **Calendar File (`.ics`):** Import every stop into a phone calendar in the destination's time zone, with an alert before the last train home.
+
+### Japan Winter Guide & On-the-Day Tools
+- **Place Guide:** Checked hours, access, closures, photos and links for winter spots around Kyoto, Nara, Osaka, Takayama, Shiga and Nagoya, shown on matching saved places, suggestions and stops.
+- **Reels Viewer:** Swipe through the group's shared Instagram, TikTok and YouTube links plus the guide's reels, and save or schedule a place from the clip. Clips are embedded, not stored. Some Instagram posts only offer a link to Instagram.
+- **Date Warnings:** Stops are flagged when a place is closed, or when they clash with a flight or the last train home.
+- **Running Late:** Push back the rest of a day in one step, keep fixed bookings in place, and undo it.
+- **Winter Starter Trip:** *Start from Japan Winter '27* in the trip switcher creates an editable copy of the route.
+
 ### Smart Manual Override + Re-Fetch
 - **Never Locked to Auto-Fetch:** Manually override **budget**, **location**, or **travel time** whenever auto-fetched data is inaccurate or you have a custom deal/transfer.
 - **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
@@ -71,6 +80,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser (best experi
 ```bash
 npm run dev        # Start local Next.js development server
 npm run typecheck  # Run TypeScript type checking (tsc --noEmit)
+npm test           # Run unit tests with Node's built-in runner (Node 22.15+)
 npm run build      # Create production build
 npm run start      # Run production server
 ```
@@ -110,6 +120,9 @@ src/
 │   ├── IdentityModal.tsx    # Locked per-device identity, invite join flow & 2-step profile switch
 │   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & Google Slides deck exporter
 │   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
+│   ├── GuideCard.tsx        # Hours, access, alerts and links from the place guide
+│   ├── ReelsViewer.tsx      # Full-screen feed of shared and guide reels
+│   ├── RunningLateSheet.tsx # Push back the rest of a day
 │   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)
 │   ├── TravelSegmentModal.tsx # Travel connector editor, mode switch & live route re-fetch
 │   ├── NewTripModal.tsx     # Multi-city trip creator with starter category lists
@@ -117,6 +130,9 @@ src/
 ├── data/seed.ts             # Sample Japan Autumn '26 multi-city trip
 ├── lib/                     # Currency (PHP), travel heuristics, Google Maps/KML & templates
 └── types/trip.ts            # TypeScript domain models & OverridableField provenance type
+data/guide.json              # Winter guide entries, matched to catalog places by id
+public/guide/                # Guide photos
+tests/                       # Unit tests
 ```
 
 ---

@@ -1,0 +1,79 @@
+import guideJson from "../../data/guide.json";
+import { normalizeDestinationToken } from "@/lib/city-catalog";
+import type { Trip } from "@/types/trip";
+
+export interface GuideEntry {
+  /** Same id as the entry in data/curated-places.json, except for tips */
+  id: string;
+  name: string;
+  city: string;
+  /** Transit and money tips: shown with the reels, never saved as a place */
+  tip?: boolean;
+  must?: boolean;
+  summary: string;
+  cost?: string;
+  hours?: string;
+  access?: string;
+  alert?: string;
+  /** The only dates it runs, within the season the guide was researched for */
+  dates?: string[];
+  datesLabel?: string;
+  closed?: string[];
+  /** Months it shuts every year, 1–12 */
+  closedMonths?: number[];
+  bullets?: string[];
+  links: Array<{ label: string; url: string }>;
+  /** Instagram post codes */
+  reels?: string[];
+  creator?: string;
+  /** File names in public/guide */
+  photos: string[];
+}
+
+export const GUIDE = guideJson as GuideEntry[];
+
+/** Event dates and alerts were checked for these days only. */
+export const GUIDE_SEASON = { start: "2027-01-31", end: "2027-02-10" };
+
+const byId = new Map(GUIDE.map((g) => [g.id, g]));
+const byName = new Map(
+  GUIDE.filter((g) => !g.tip).map((g) => [normalizeDestinationToken(g.name), g])
+);
+
+/** Finds a place's guide entry by id, or by name for places saved another way. */
+export function findGuide(place: {
+  guideId?: string;
+  name?: string;
+}): GuideEntry | null {
+  return (
+    (place.guideId ? byId.get(place.guideId) : undefined) ??
+    byName.get(normalizeDestinationToken(place.name ?? "")) ??
+    null
+  );
+}
+
+export function guidePhotoUrl(entry: GuideEntry | null): string | null {
+  if (!entry?.photos[0]) return null;
+  const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
+  return `${base}/guide/${entry.photos[0]}`;
+}
+
+export function inGuideSeason(trip: Pick<Trip, "startDate" | "endDate">): boolean {
+  return trip.startDate <= GUIDE_SEASON.end && trip.endDate >= GUIDE_SEASON.start;
+}
+
+/** Why a place doesn't suit a date, or "" if nothing is known against it. */
+export function guideDateIssue(entry: GuideEntry | null, date: string): string {
+  if (!entry) return "";
+  if (
+    entry.closed?.includes(date) ||
+    entry.closedMonths?.includes(Number(date.slice(5, 7)))
+  ) {
+    return entry.alert ?? "Closed on this date";
+  }
+  const checked = date >= GUIDE_SEASON.start && date <= GUIDE_SEASON.end;
+  if (checked && entry.dates && !entry.dates.includes(date)) {
+    return `Guide dates: ${entry.datesLabel}`;
+  }
+  return "";
+}

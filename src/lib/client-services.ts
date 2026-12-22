@@ -8,6 +8,7 @@ import {
   type CatalogPlace,
   type PlaceListCategoryKey,
 } from "@/lib/city-catalog";
+import { findGuide } from "@/lib/guide";
 import { FALLBACK_RATES_TO_PHP, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { estimateTravelBetween } from "@/lib/travel";
 import type {
@@ -54,6 +55,7 @@ export interface PlaceSearchResult {
   };
   klookUrl?: string;
   notes?: string;
+  guideId?: string;
   source: PlaceSearchSource;
 }
 
@@ -284,7 +286,7 @@ function inferCategory(type?: string, cls?: string): {
   return { category: "sight", listCategoryKey: "sights" };
 }
 
-function catalogPlaceToSearchResult(c: CatalogPlace): PlaceSearchResult {
+export function catalogPlaceToSearchResult(c: CatalogPlace): PlaceSearchResult {
   return {
     id: c.id,
     name: c.name,
@@ -298,6 +300,7 @@ function catalogPlaceToSearchResult(c: CatalogPlace): PlaceSearchResult {
     estimatedPrice: c.estimatedPrice,
     klookUrl: c.klookUrl,
     notes: c.notes,
+    guideId: findGuide({ guideId: c.id })?.id,
     source: "catalog",
   };
 }
@@ -1053,6 +1056,7 @@ export function placeResultToSavedPlace(
     },
     klookUrl: item.klookUrl,
     notes: item.notes,
+    ...(item.guideId ? { guideId: item.guideId } : {}),
     listIds,
     addedBy: opts.memberId,
     addedAt: now,

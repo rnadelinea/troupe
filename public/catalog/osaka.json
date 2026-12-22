@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6937,
   "lng": 135.5023,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-22T15:16:23.691Z",
   "places": [
     {
       "id": "jp-osaka-castle",
@@ -57,6 +57,128 @@
         "currency": "JPY"
       },
       "klookUrl": "https://www.klook.com/activity/46604-universal-studios-japan-e-ticket-osaka-qr-code-direct-entry/",
+      "source": "curated"
+    },
+    {
+      "id": "jp-osaka-castle-illuminage",
+      "name": "Osaka Castle Illuminage",
+      "address": "Osaka Castle Illuminage, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.68574,
+      "lng": 135.52415,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on during any Osaka night.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-teamlab-osaka",
+      "name": "teamLab Botanical Garden",
+      "address": "teamLab Botanical Garden, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.61235,
+      "lng": 135.52396,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "notes": "Glowing lanterns on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-blab",
+      "name": "B-lab Shinsaibashi",
+      "address": "1F Hitama St Bldg, 2-8-7 Higashishinsaibashi (3 min from Shinsaibashi Sta)",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.67222,
+      "lng": 135.50235,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1500,
+        "currency": "JPY"
+      },
+      "notes": "Fluffy milk-bread French toast, espresso lattes, and fresh fruit acai bowls 3 minutes from Shinsaibashi Station — ideal for jet-lagged mornings.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-yakiniku-ryu",
+      "name": "Yakiniku Ryu Namba",
+      "address": "Yakiniku Ryu Namba, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.66434,
+      "lng": 135.5039,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 100,
+      "estimatedPrice": {
+        "amount": 8500,
+        "currency": "JPY"
+      },
+      "notes": "Namba/Dotonbori table grill with all-you-can-eat snow crab & wagyu (¥8,500) or king crab & Kobe beef (¥14,800) courses, tax included.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-round1",
+      "name": "Round 1 Spo-Cha",
+      "address": "Round 1 Spo-Cha, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.66434,
+      "lng": 135.5039,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 1100,
+        "currency": "JPY"
+      },
+      "notes": "11 floors of unlimited arcades, rooftop batting cages, drift karting, trampolines, bowling, and private karaoke — great late-night Osaka stop.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-abeno",
+      "name": "Abeno Disaster Center",
+      "address": "3-13-23 Abenosuji, Abeno Ward, Osaka 545-0052",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.64321,
+      "lng": 135.51041,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Hands-on magnitude-7 earthquake simulator plus fire, heavy rain, and flood disaster-preparedness simulations.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-minoh",
+      "name": "Minoh Park Walk",
+      "address": "Minoh Park Walk, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.85389,
+      "lng": 135.47197,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Forested riverside walk past stone torii, red bridge, temple pavilion, waterfalls, and taiyaki/soft-serve street stalls.",
       "source": "curated"
     }
   ]

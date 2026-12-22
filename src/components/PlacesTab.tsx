@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Check,
+  Clapperboard,
   Download,
   ExternalLink,
   FolderPlus,
@@ -20,6 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
+import { GuideCard } from "@/components/GuideCard";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlacesMapView } from "@/components/PlacesMapView";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
@@ -35,6 +37,7 @@ import {
   buildSinglePlaceMapsUrl,
   downloadKmlFile,
 } from "@/lib/google-maps";
+import { findGuide, guidePhotoUrl, inGuideSeason } from "@/lib/guide";
 import { PLACE_LIST_TEMPLATES, type ListTemplate } from "@/lib/list-templates";
 import { CATEGORY_STYLE } from "@/lib/trip-helpers";
 import {
@@ -83,6 +86,7 @@ interface PlacesTabProps {
   onUpdateList: (list: PlaceList) => void;
   onDeleteList: (list: PlaceList) => void;
   onTogglePlaceList: (placeId: string, listId: string) => void;
+  onOpenReels: (url?: string) => void;
 }
 
 export function PlacesTab({
@@ -102,6 +106,7 @@ export function PlacesTab({
   onUpdateList,
   onDeleteList,
   onTogglePlaceList,
+  onOpenReels,
 }: PlacesTabProps) {
   const [selectedListFilter, setSelectedListFilter] = useState<string>("all");
   const [filterText, setFilterText] = useState("");
@@ -385,6 +390,14 @@ export function PlacesTab({
             </button>
             <button
               type="button"
+              onClick={() => onOpenReels()}
+              className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 shadow-2xs hover:bg-teal-100"
+            >
+              <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reels</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onOpenAddPlace("klook", activeList?.id ?? null)}
               className="inline-flex items-center gap-1 rounded-xl bg-[#ff5b00] px-3 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#e55200]"
             >
@@ -548,6 +561,7 @@ export function PlacesTab({
             const assignedLists = placeLists.filter((l) =>
               place.listIds?.includes(l.id)
             );
+            const guide = findGuide(place);
             const singleMapsUrl = buildSinglePlaceMapsUrl(place.name, effLoc);
 
             return (
@@ -563,6 +577,7 @@ export function PlacesTab({
                     attachments={place.attachments ?? []}
                     searchQuery={place.name}
                     searchCity={effLoc?.city}
+                    guidePhotoUrl={guidePhotoUrl(guide)}
                     heightClass="h-36"
                     roundedClass="rounded-t-2xl"
                     onChange={(next, addedLabel) =>
@@ -647,6 +662,23 @@ export function PlacesTab({
                       <p className="mt-2 rounded-xl bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 line-clamp-2">
                         {place.notes}
                       </p>
+                    )}
+
+                    {guide && (
+                      <details className="mt-2">
+                        <summary className="py-1 text-xs font-bold text-teal-800">
+                          Hours, access and links
+                        </summary>
+                        <div className="pt-1.5">
+                          <GuideCard
+                            guide={guide}
+                            inSeason={inGuideSeason(trip)}
+                            onWatchReel={(code) =>
+                              onOpenReels(`https://www.instagram.com/p/${code}/`)
+                            }
+                          />
+                        </div>
+                      </details>
                     )}
                   </div>
                 </div>

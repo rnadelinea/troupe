@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   Check,
+  Clapperboard,
   Copy,
   ExternalLink,
   Film,
@@ -18,6 +19,7 @@ import {
 } from "@/components/ChecklistSection";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
+import { toEmbed } from "@/lib/reels";
 import { formatDayShortDate, formatRelativeTime } from "@/lib/trip-helpers";
 import type {
   FlightDetail,
@@ -47,6 +49,7 @@ interface DetailsTabProps {
   onRemoveLink: (link: SharedLink) => void;
   onUpdateGeneralNotes: (notes: string) => void;
   onUpdateChecklist: (items: ItemChecklistEntry[]) => void;
+  onOpenReels: (url?: string) => void;
 }
 
 const LINK_TAG_META: Record<
@@ -131,6 +134,7 @@ export function DetailsTab({
   onRemoveLink,
   onUpdateGeneralNotes,
   onUpdateChecklist,
+  onOpenReels,
 }: DetailsTabProps) {
   const details = trip.details ?? {
     flights: [],
@@ -595,6 +599,16 @@ export function DetailsTab({
                   <p className="mt-0.5 truncate text-[11px] text-slate-400">
                     {link.url}
                   </p>
+                  {toEmbed(link.url) && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenReels(link.url)}
+                      className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100"
+                    >
+                      <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
+                      Play here
+                    </button>
+                  )}
                 </div>
 
                 {link.note && (

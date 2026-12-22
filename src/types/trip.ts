@@ -63,6 +63,13 @@ export interface TripMember {
   joinedAt: string;
 }
 
+/** The last train home on a day: when it goes, and how long it takes to reach it */
+export interface LastTrain {
+  time: string; // HH:mm; before 04:00 means just after that day's midnight
+  walkMinutes: number;
+  from?: string;
+}
+
 export interface TripDay {
   id: string;
   dayNumber: number;
@@ -70,6 +77,7 @@ export interface TripDay {
   city: string;
   transferToCity?: string;
   notes?: string;
+  lastTrain?: LastTrain;
 }
 
 export interface PlaceList {
@@ -132,6 +140,8 @@ export interface SavedPlace {
   savedLinks?: ItemVoucherLink[];
   attachments?: ImageAttachment[];
   listIds?: string[];
+  /** Entry in data/guide.json */
+  guideId?: string;
   addedBy: string;
   addedAt: string;
 }
@@ -140,6 +150,8 @@ export interface ItineraryItem {
   id: string;
   dayId: string;
   savedPlaceId?: string;
+  /** Entry in data/guide.json */
+  guideId?: string;
   title: string;
   category: PlaceCategory;
   startMinutes: number; // minutes since 00:00 (e.g. 540 = 09:00)

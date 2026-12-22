@@ -1492,5 +1492,564 @@
       "amount": 650,
       "currency": "PHP"
     }
+  },
+  {
+    "id": "jp-shirakawago",
+    "name": "Shirakawa-go",
+    "address": "Shirakawa-go, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.26202,
+    "lng": 136.90687,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 320,
+    "estimatedPrice": {
+      "amount": 5800,
+      "currency": "JPY"
+    },
+    "notes": "Walk among Ogimachi's steep thatched houses. Regular bus is first choice; Nohi two-village coach backup adds Ainokura (¥18,000/2, 08:30–15:50)."
+  },
+  {
+    "id": "jp-shinhotaka-ropeway",
+    "name": "Shinhotaka Ropeway",
+    "address": "Shinhotaka Ropeway, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.28211,
+    "lng": 137.5809,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 240,
+    "notes": "Double-decker gondola above the snow line on clear days. Check wind, visibility, and the final return bus to Takayama before heading up."
+  },
+  {
+    "id": "jp-hozugawa-river",
+    "name": "Hozugawa River Boat Ride",
+    "address": "Hozugawa River Boat Ride, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.01721,
+    "lng": 135.58693,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 6000,
+      "currency": "JPY"
+    },
+    "notes": "Traditional flat-bottomed wooden boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before."
+  },
+  {
+    "id": "jp-arashiyama-bamboo",
+    "name": "Arashiyama Bamboo Grove",
+    "address": "Arashiyama Bamboo Grove, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.01674,
+    "lng": 135.67115,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Public paths wind through towering green bamboo stalks between Tenryu-ji's north gate and Okochi-Sanso Villa. Winter mornings offer the quietest walk."
+  },
+  {
+    "id": "jp-arabica-arashiyama",
+    "name": "% ARABICA Arashiyama",
+    "address": "% ARABICA Arashiyama, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.01354,
+    "lng": 135.67644,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 600,
+      "currency": "JPY"
+    },
+    "notes": "Minimalist glass pavilion framing the Katsura River and Togetsukyo Bridge. Stop by near opening for a condensed-milk Kyoto Latte to sip by the water."
+  },
+  {
+    "id": "jp-hida-ice-gorge",
+    "name": "Hida Ice Gorge",
+    "address": "Hida Ice Gorge, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.18436,
+    "lng": 137.42448,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 3000,
+      "currency": "JPY"
+    },
+    "notes": "Giant illuminated icicle walls reached from Takayama Station west exit. Best evening slot if your Kyoto coach arrives in time."
+  },
+  {
+    "id": "jp-hida-folk-village",
+    "name": "Hida Folk Village",
+    "address": "Hida Folk Village, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.13149,
+    "lng": 137.2357,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Lit thatched houses right outside Takayama with an easy return. Buy tickets at the bus terminal as a simple backup for Ice Gorge."
+  },
+  {
+    "id": "jp-akigami-ice-forest",
+    "name": "Akigami Ice Forest",
+    "address": "Akigami Ice Forest, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 35.96431,
+    "lng": 137.44702,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 220,
+    "estimatedPrice": {
+      "amount": 3500,
+      "currency": "JPY"
+    },
+    "notes": "Trees coated in real ice and lit after dark — about 90 minutes outdoors. Check in by 16:55 at Nohi Bus Center; confirm two seats first."
+  },
+  {
+    "id": "jp-setsubun-mantoro",
+    "name": "Setsubun Mantoro",
+    "address": "Setsubun Mantoro, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.68051,
+    "lng": 135.84607,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "notes": "Around 3,000 stone and bronze lanterns lit by flame at Kasuga Taisha. Last easy weekday express back: Kintetsu-Nara 21:39 → Kyoto 22:25."
+  },
+  {
+    "id": "jp-nara-rurie",
+    "name": "Nara Rurie",
+    "address": "Nara Rurie, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.68387,
+    "lng": 135.84325,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Deep-blue illuminations linking Todai-ji, Kasuga Taisha, and Kofuku-ji with night openings. Fits the tail end before flying out of Nagoya."
+  },
+  {
+    "id": "jp-osaka-castle-illuminage",
+    "name": "Osaka Castle Illuminage",
+    "address": "Osaka Castle Illuminage, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.68574,
+    "lng": 135.52415,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on during any Osaka night."
+  },
+  {
+    "id": "jp-nabana-no-sato",
+    "name": "Nabana no Sato",
+    "address": "Nabana no Sato, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.07991,
+    "lng": 136.70486,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 150,
+    "estimatedPrice": {
+      "amount": 2500,
+      "currency": "JPY"
+    },
+    "notes": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya."
+  },
+  {
+    "id": "jp-miyama-lantern",
+    "name": "Miyama Lanterns",
+    "address": "Miyama Lanterns, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.31112,
+    "lng": 135.62195,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 300,
+    "estimatedPrice": {
+      "amount": 12000,
+      "currency": "JPY"
+    },
+    "notes": "Thatched village lit by lanterns with daily mochi-pounding (¥300). Last local bus is 18:25, so the Kyoto Station charter (incl. ¥1,500 food voucher) is safest."
+  },
+  {
+    "id": "jp-teamlab-osaka",
+    "name": "teamLab Botanical Garden",
+    "address": "teamLab Botanical Garden, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.61235,
+    "lng": 135.52396,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 90,
+    "notes": "Glowing lanterns on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3."
+  },
+  {
+    "id": "jp-biwako-hakodateyama",
+    "name": "Biwako Hakodateyama",
+    "address": "Biwako Hakodateyama, Shiga, Japan",
+    "city": "Shiga",
+    "country": "Japan",
+    "lat": 35.43854,
+    "lng": 135.98651,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 240,
+    "estimatedPrice": {
+      "amount": 2800,
+      "currency": "JPY"
+    },
+    "notes": "Gondola to a snowy summit overlooking Lake Biwa — no skiing needed. Cheaper than Biwako Valley; check wind and snow before heading out."
+  },
+  {
+    "id": "jp-kyoto-winter-openings",
+    "name": "Kyoto Winter Openings",
+    "address": "Kyoto Winter Openings, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.00562,
+    "lng": 135.78354,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Special winter access to 15 normally closed temple areas (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates."
+  },
+  {
+    "id": "jp-nara-strawberry",
+    "name": "Nara Strawberry Fair",
+    "address": "Nara Strawberry Fair, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.68444,
+    "lng": 135.82814,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 60,
+    "notes": "22 local shops serving seasonal Nara strawberry desserts. Easy walkable daytime pairing before Setsubun Mantoro lanterns."
+  },
+  {
+    "id": "jp-shinhotaka-snowshoe",
+    "name": "Shinhotaka Snowshoe",
+    "address": "Shinhotaka Snowshoe, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.28211,
+    "lng": 137.5809,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 8000,
+      "currency": "JPY"
+    },
+    "notes": "Guided 2-hour snowshoe walk from Shirakabadaira. Private option adds camp-stove bread and coffee. Do instead of a plain ropeway ride."
+  },
+  {
+    "id": "jp-biwako-valley",
+    "name": "Biwako Valley",
+    "address": "Biwako Valley, Shiga, Japan",
+    "city": "Shiga",
+    "country": "Japan",
+    "lat": 35.21356,
+    "lng": 135.89163,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 240,
+    "estimatedPrice": {
+      "amount": 5000,
+      "currency": "JPY"
+    },
+    "notes": "Closer to Kyoto than Hakodateyama, with a snowy Lake Biwa ridge and Snow Land sledding if open. Check the live summit camera first."
+  },
+  {
+    "id": "jp-nagoya-mirai-tower",
+    "name": "MIRAI TOWER Starry Lights",
+    "address": "MIRAI TOWER Starry Lights, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1723,
+    "lng": 136.90833,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "notes": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae."
+  },
+  {
+    "id": "jp-nagoya-washi-illusion",
+    "name": "Washi \"ILLUSION\" Lamps",
+    "address": "Washi \"ILLUSION\" Lamps, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.17106,
+    "lng": 136.9199,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 1300,
+      "currency": "JPY"
+    },
+    "notes": "Layered washi-paper lamps creating 3D optical illusions at Yamazaki Mazak Museum of Art (1 min from Shinsakaemachi Station). Free audio guide."
+  },
+  {
+    "id": "jp-gion-setsubun",
+    "name": "Gion Setsubun Dances",
+    "address": "Gion Setsubun Dances, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0036,
+    "lng": 135.77826,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Geiko and maiko dances on Yasaka Shrine's outdoor stage, 5 min from Gion-Shijō. Picking Feb 2 keeps Feb 3 free for Nara lanterns."
+  },
+  {
+    "id": "jp-nagoya-castle",
+    "name": "Nagoya Castle",
+    "address": "Nagoya Castle, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.18532,
+    "lng": 136.89918,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home."
+  },
+  {
+    "id": "jp-ryozen",
+    "name": "Ryozen Gokoku Shrine",
+    "address": "Ryozen Gokoku Shrine, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 34.99953,
+    "lng": 135.78326,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 300,
+      "currency": "JPY"
+    },
+    "notes": "Quiet Higashiyama coin-gate climb with an uncrowded sunset panorama framing Yasaka Pagoda over the Kyoto skyline."
+  },
+  {
+    "id": "jp-hiei",
+    "name": "Mount Hiei & Enryaku-ji",
+    "address": "Mount Hiei & Enryaku-ji, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.06564,
+    "lng": 135.82685,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 240,
+    "notes": "Ride the futuristic HIEI Train from Demachiyanagi plus cableway and ropeway up to uncrowded mountain temples overlooking Lake Biwa."
+  },
+  {
+    "id": "jp-amanohashidate",
+    "name": "Amanohashidate & Ine",
+    "address": "Amanohashidate & Ine, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.55239,
+    "lng": 135.18159,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 480,
+    "notes": "Kyoto by the Sea — snowy View Land chairlift overlook, Ine's wooden funaya boathouses, seagull boat ride, and matcha/dango at Ine Cafe."
+  },
+  {
+    "id": "jp-ikoma",
+    "name": "Ikoma & Hozanji",
+    "address": "Ikoma & Hozanji, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.67913,
+    "lng": 135.6791,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 240,
+    "notes": "Ride Japan's oldest cat- and dog-shaped cable cars up through Ghibli-like Hozanji temple town to nostalgic Ikoma Sanjo mountaintop park."
+  },
+  {
+    "id": "jp-uji",
+    "name": "Uji & Byodo-in Matcha",
+    "address": "Uji & Byodo-in Matcha, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 34.8895,
+    "lng": 135.80745,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 150,
+    "notes": "Easy add-on just 17 minutes down the same rail line from Fushimi Inari for Byodo-in Temple and famous Uji matcha."
+  },
+  {
+    "id": "jp-blab",
+    "name": "B-lab Shinsaibashi",
+    "address": "1F Hitama St Bldg, 2-8-7 Higashishinsaibashi (3 min from Shinsaibashi Sta)",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.67222,
+    "lng": 135.50235,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1500,
+      "currency": "JPY"
+    },
+    "notes": "Fluffy milk-bread French toast, espresso lattes, and fresh fruit acai bowls 3 minutes from Shinsaibashi Station — ideal for jet-lagged mornings."
+  },
+  {
+    "id": "jp-yakiniku-ryu",
+    "name": "Yakiniku Ryu Namba",
+    "address": "Yakiniku Ryu Namba, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.66434,
+    "lng": 135.5039,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 100,
+    "estimatedPrice": {
+      "amount": 8500,
+      "currency": "JPY"
+    },
+    "notes": "Namba/Dotonbori table grill with all-you-can-eat snow crab & wagyu (¥8,500) or king crab & Kobe beef (¥14,800) courses, tax included."
+  },
+  {
+    "id": "jp-round1",
+    "name": "Round 1 Spo-Cha",
+    "address": "Round 1 Spo-Cha, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.66434,
+    "lng": 135.5039,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 180,
+    "estimatedPrice": {
+      "amount": 1100,
+      "currency": "JPY"
+    },
+    "notes": "11 floors of unlimited arcades, rooftop batting cages, drift karting, trampolines, bowling, and private karaoke — great late-night Osaka stop."
+  },
+  {
+    "id": "jp-abeno",
+    "name": "Abeno Disaster Center",
+    "address": "3-13-23 Abenosuji, Abeno Ward, Osaka 545-0052",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.64321,
+    "lng": 135.51041,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Hands-on magnitude-7 earthquake simulator plus fire, heavy rain, and flood disaster-preparedness simulations."
+  },
+  {
+    "id": "jp-minoh",
+    "name": "Minoh Park Walk",
+    "address": "Minoh Park Walk, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.85389,
+    "lng": 135.47197,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 150,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Forested riverside walk past stone torii, red bridge, temple pavilion, waterfalls, and taiyaki/soft-serve street stalls."
+  },
+  {
+    "id": "jp-takayama-loop",
+    "name": "Takayama 9-Spot Loop",
+    "address": "Takayama 9-Spot Loop, Takayama, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.14469,
+    "lng": 137.25785,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 360,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Complete walkable 1-day loop covering Takayama's markets, Edo old town, temples, and retro museums."
+  },
+  {
+    "id": "jp-godaimatsu",
+    "name": "Godaimatsu Cave",
+    "address": "Godaimatsu Cave, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.26604,
+    "lng": 135.87729,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 450,
+      "currency": "JPY"
+    },
+    "notes": "Steep Ghibli-style forest trolley to a limestone cave in Dorogawa Onsen (~2.5 hr from Osaka). Closed in winter — save for spring!"
   }
 ]

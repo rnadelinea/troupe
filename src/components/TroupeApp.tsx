@@ -14,6 +14,7 @@ import {
   MapPin,
   Plus,
   RotateCcw,
+  Snowflake,
   Trash2,
 } from "lucide-react";
 import { ActivityTab } from "@/components/ActivityTab";
@@ -27,6 +28,7 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { NewTripModal } from "@/components/NewTripModal";
 import { OverviewTab } from "@/components/OverviewTab";
 import { PlacesTab } from "@/components/PlacesTab";
+import { ReelsViewer } from "@/components/ReelsViewer";
 import { TravelSegmentModal } from "@/components/TravelSegmentModal";
 import { SEED_TRIPS } from "@/data/seed";
 import {
@@ -58,6 +60,9 @@ import {
   loadSavedUserProfile,
   saveUserProfile,
 } from "@/lib/invite";
+import { getItemIssues } from "@/lib/day-plan";
+import { inGuideSeason } from "@/lib/guide";
+import { toEmbed } from "@/lib/reels";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeTripMetrics,
@@ -66,6 +71,7 @@ import {
   getSortedDayTimedItems,
   resolveTravelSegment,
 } from "@/lib/trip-helpers";
+import { buildWinterTrip, WINTER_TITLE } from "@/lib/winter-trip";
 import {
   getEffectiveField,
   type CurrencyCode,
@@ -212,6 +218,10 @@ export function TroupeApp() {
     kind: "delete" | "leave";
     trip: Trip;
   } | null>(null);
+  const [reels, setReels] = useState<{ open: boolean; startId: string | null }>({
+    open: false,
+    startId: null,
+  });
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportInitialTab, setExportInitialTab] = useState<
     "images" | "pdf" | "slides" | "chat"
@@ -807,6 +817,34 @@ export function TroupeApp() {
     showToast(`Created trip ${tripToCreate.title}`);
   }
 
+  async function handleCreateWinterTrip() {
+    if (isFirebaseConfigured() && (!authUser || authUser.isAnonymous)) {
+      showToast("Please sign in to create a trip");
+      setIdentityModalOpen(true);
+      return;
+    }
+    const uid = firebaseUidRef.current;
+    const profile = loadSavedUserProfile();
+    const name =
+      authUser?.displayName || profile?.name || resolvedUser?.name || "Traveler";
+    handleCreateTrip(
+      await buildWinterTrip({
+        id: uid ? `u-${uid.slice(0, 12)}` : `u-${Date.now()}`,
+        ...(uid ? { uid } : {}),
+        name,
+        initials: computeInitials(name, "TR"),
+        color: MEMBER_COLORS[0],
+        role: "owner",
+        email: authUser?.email ?? profile?.email ?? "",
+        joinedAt: new Date().toISOString(),
+      })
+    );
+  }
+
+  function openReels(url?: string) {
+    setReels({ open: true, startId: (url && toEmbed(url)?.id) || null });
+  }
+
   // Empty workspace state when user has deleted or left all trips
   if (!resolvedTrip || !resolvedDay || !resolvedUser) {
     return (
@@ -854,6 +892,13 @@ export function TroupeApp() {
             className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
           >
             Load Sample Trip
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCreateWinterTrip()}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          >
+            Start from {WINTER_TITLE}
           </button>
         </div>
 
@@ -947,6 +992,7 @@ export function TroupeApp() {
       id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       dayId: targetDay.id,
       savedPlaceId: place.id,
+      ...(place.guideId ? { guideId: place.guideId } : {}),
       title: place.name,
       category: place.category,
       startMinutes,
@@ -1060,6 +1106,7 @@ export function TroupeApp() {
       id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       dayId: targetDay.id,
       savedPlaceId: placeToUse.id,
+      ...(placeToUse.guideId ? { guideId: placeToUse.guideId } : {}),
       title: placeToUse.name,
       category: placeToUse.category,
       startMinutes,
@@ -1217,6 +1264,30 @@ export function TroupeApp() {
         : `Moved ${existing.title} to ${formatMinutesToTime(newStartMinutes)}`,
       true
     );
+  }
+
+  function handleDelayDay(startTimes: Map<string, number>, delayMinutes: number) {
+    const now = new Date().toISOString();
+    const count = `${startTimes.size} ${startTimes.size === 1 ? "stop" : "stops"}`;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_moved",
+      dayId: activeDay.id,
+      summary: `pushed back ${count} on Day ${activeDay.dayNumber} by ${delayMinutes} min`,
+    });
+    const snap = mutateActiveTrip((t) => ({
+      ...t,
+      items: t.items.map((i) => {
+        const startMinutes = startTimes.get(i.id);
+        return startMinutes === undefined
+          ? i
+          : { ...i, startMinutes, updatedBy: currentUser.id, updatedAt: now };
+      }),
+      activityLog: [event, ...t.activityLog],
+    }));
+    if (snap) void computeTravelForDay(snap, activeDay.id);
+    showToast(`Moved ${count} by ${delayMinutes} min`, true);
   }
 
   function handleSaveItemDetail(
@@ -2130,6 +2201,7 @@ export function TroupeApp() {
   const selectedItem = selectedItemId
     ? activeTrip.items.find((i) => i.id === selectedItemId) ?? null
     : null;
+  const selectedItemDay = activeTrip.days.find((d) => d.id === selectedItem?.dayId);
   const selectedItemPrevious = (() => {
     if (!selectedItem || selectedItem.isAllDay) return null;
     const timed = getSortedDayTimedItems(activeTrip, selectedItem.dayId);
@@ -2336,6 +2408,7 @@ export function TroupeApp() {
             }
             onScheduleSavedPlace={handleScheduleSavedPlace}
             onMoveItemTime={handleMoveItemTime}
+            onDelayDay={handleDelayDay}
             onOpenAddPlace={(m = "places") => {
               setAddPlaceMode(m);
               setAddPlaceOpen(true);
@@ -2365,6 +2438,7 @@ export function TroupeApp() {
             onUpdateList={handleUpdateList}
             onDeleteList={handleDeleteList}
             onTogglePlaceList={handleTogglePlaceList}
+            onOpenReels={openReels}
           />
         )}
 
@@ -2381,6 +2455,7 @@ export function TroupeApp() {
             onRemoveLink={handleRemoveLink}
             onUpdateGeneralNotes={handleUpdateGeneralNotes}
             onUpdateChecklist={handleUpdatePreTripChecklist}
+            onOpenReels={openReels}
           />
         )}
 
@@ -2487,6 +2562,13 @@ export function TroupeApp() {
         firebaseUid={firebaseUid}
         item={selectedItem}
         previousItem={selectedItemPrevious}
+        issues={
+          selectedItem && selectedItemDay
+            ? getItemIssues(activeTrip, selectedItemDay, selectedItem)
+            : []
+        }
+        guideInSeason={inGuideSeason(activeTrip)}
+        onWatchReel={(code) => openReels(`https://www.instagram.com/p/${code}/`)}
         travelSegment={selectedItemTravelSegment}
         days={activeTrip.days}
         members={activeTrip.members}
@@ -2496,6 +2578,16 @@ export function TroupeApp() {
         onSave={handleSaveItemDetail}
         onSaveSegment={handleSaveTravelSegment}
         onDelete={handleDeleteItem}
+      />
+
+      <ReelsViewer
+        open={reels.open}
+        startId={reels.startId}
+        onClose={() => setReels((r) => ({ ...r, open: false }))}
+        trip={activeTrip}
+        tripCities={activeTripCities}
+        currentUserId={currentUser.id}
+        onSavePlace={handleSavePlace}
       />
 
       <TravelSegmentModal
@@ -2645,6 +2737,17 @@ export function TroupeApp() {
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Create New Trip</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTripSwitcherOpen(false);
+              void handleCreateWinterTrip();
+            }}
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          >
+            <Snowflake className="h-4 w-4" aria-hidden="true" />
+            <span>Start from {WINTER_TITLE}</span>
           </button>
         </div>
       </ModalSheet>

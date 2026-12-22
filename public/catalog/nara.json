@@ -5,6 +5,85 @@
   "currency": "JPY",
   "lat": 34.6851,
   "lng": 135.8048,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "places": [
+    {
+      "id": "jp-setsubun-mantoro",
+      "name": "Setsubun Mantoro",
+      "address": "Setsubun Mantoro, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68051,
+      "lng": 135.84607,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "Around 3,000 stone and bronze lanterns lit by flame at Kasuga Taisha. Last easy weekday express back: Kintetsu-Nara 21:39 → Kyoto 22:25.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-nara-rurie",
+      "name": "Nara Rurie",
+      "address": "Nara Rurie, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68387,
+      "lng": 135.84325,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Deep-blue illuminations linking Todai-ji, Kasuga Taisha, and Kofuku-ji with night openings. Fits the tail end before flying out of Nagoya.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-nara-strawberry",
+      "name": "Nara Strawberry Fair",
+      "address": "Nara Strawberry Fair, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68444,
+      "lng": 135.82814,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "22 local shops serving seasonal Nara strawberry desserts. Easy walkable daytime pairing before Setsubun Mantoro lanterns.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-ikoma",
+      "name": "Ikoma & Hozanji",
+      "address": "Ikoma & Hozanji, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.67913,
+      "lng": 135.6791,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 240,
+      "notes": "Ride Japan's oldest cat- and dog-shaped cable cars up through Ghibli-like Hozanji temple town to nostalgic Ikoma Sanjo mountaintop park.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-godaimatsu",
+      "name": "Godaimatsu Cave",
+      "address": "Godaimatsu Cave, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.26604,
+      "lng": 135.87729,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 450,
+        "currency": "JPY"
+      },
+      "notes": "Steep Ghibli-style forest trolley to a limestone cave in Dorogawa Onsen (~2.5 hr from Osaka). Closed in winter — save for spring!",
+      "source": "curated"
+    }
+  ]
 }

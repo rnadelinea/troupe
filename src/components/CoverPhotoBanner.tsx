@@ -30,6 +30,8 @@ interface CoverPhotoBannerProps {
   attachments: ImageAttachment[];
   searchQuery: string;
   searchCity?: string;
+  /** The guide's own photo, used instead of a web search */
+  guidePhotoUrl?: string | null;
   onChange: (next: ImageAttachment[], addedLabel?: string) => void;
   /** Height class, e.g. "h-36" for cards or "h-44" for detail modal */
   heightClass?: string;
@@ -48,6 +50,7 @@ export function CoverPhotoBanner({
   attachments,
   searchQuery,
   searchCity,
+  guidePhotoUrl,
   onChange,
   heightClass = "h-36",
   roundedClass = "rounded-t-2xl",
@@ -100,7 +103,7 @@ export function CoverPhotoBanner({
   // Auto-fetch internet cover photo when no custom photo is attached yet
   useEffect(() => {
     let cancelled = false;
-    if (primaryAttachment || !searchQuery.trim()) return;
+    if (primaryAttachment || guidePhotoUrl || !searchQuery.trim()) return;
 
     setAutoLoading(true);
     void fetchAutoCoverPhotoUrl(searchQuery, searchCity)
@@ -114,7 +117,7 @@ export function CoverPhotoBanner({
     return () => {
       cancelled = true;
     };
-  }, [primaryAttachment, searchQuery, searchCity]);
+  }, [primaryAttachment, guidePhotoUrl, searchQuery, searchCity]);
 
   // Native <dialog> lightbox sync
   useEffect(() => {
@@ -127,7 +130,7 @@ export function CoverPhotoBanner({
     }
   }, [lightboxOpen]);
 
-  const activeCoverUrl = savedCoverUrl || autoCoverUrl;
+  const activeCoverUrl = savedCoverUrl || guidePhotoUrl || autoCoverUrl;
   const isCustomCover = Boolean(primaryAttachment);
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -276,7 +279,7 @@ export function CoverPhotoBanner({
             </span>
           ) : activeCoverUrl ? (
             <span className="rounded-full bg-slate-950/55 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-xs">
-              Auto · Web
+              {guidePhotoUrl ? "Guide" : "Auto · Web"}
             </span>
           ) : null}
         </div>
@@ -413,7 +416,9 @@ export function CoverPhotoBanner({
                 <p className="text-[11px] text-slate-500">
                   {primaryAttachment
                     ? `${primaryAttachment.width}×${primaryAttachment.height} · ${formatFileSize(primaryAttachment.sizeBytes)}`
-                    : "Auto-fetched web cover photo"}
+                    : guidePhotoUrl
+                      ? "Photo from the trip guide"
+                      : "Auto-fetched web cover photo"}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">

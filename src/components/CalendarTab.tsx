@@ -17,15 +17,22 @@ import {
   Plus,
   StickyNote,
   Ticket,
+  Timer,
   TrainFront,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
+import { RunningLateSheet } from "@/components/RunningLateSheet";
 import {
   convertToPhp,
   formatCurrency,
   formatPhp,
   getBudgetPhpPerPerson,
 } from "@/lib/currency";
+import {
+  DEFAULT_WALK_MINUTES,
+  getItemIssues,
+  lastTrainTimes,
+} from "@/lib/day-plan";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   CATEGORY_STYLE,
@@ -127,6 +134,7 @@ interface CalendarTabProps {
     newStartMinutes: number,
     newDayId?: string
   ) => void;
+  onDelayDay: (startTimes: Map<string, number>, delayMinutes: number) => void;
   onOpenAddPlace: (initialMode?: "places" | "klook" | "custom") => void;
 }
 
@@ -141,6 +149,7 @@ export function CalendarTab({
   onSelectSegment,
   onScheduleSavedPlace,
   onMoveItemTime,
+  onDelayDay,
   onOpenAddPlace,
 }: CalendarTabProps) {
   const [calendarView, setCalendarView] = useState<"all" | "day">("all");
@@ -162,6 +171,10 @@ export function CalendarTab({
   const [dayCity, setDayCity] = useState("");
   const [dayTransfer, setDayTransfer] = useState("");
   const [dayNotes, setDayNotes] = useState("");
+  const [lastTrainTime, setLastTrainTime] = useState("");
+  const [lastTrainWalk, setLastTrainWalk] = useState(DEFAULT_WALK_MINUTES);
+  const [lastTrainFrom, setLastTrainFrom] = useState("");
+  const [runningLateOpen, setRunningLateOpen] = useState(false);
 
   const activeDay =
     trip.days.find((d) => d.id === activeDayId) ?? trip.days[0];
@@ -192,6 +205,9 @@ export function CalendarTab({
     setDayCity(day.city);
     setDayTransfer(day.transferToCity ?? "");
     setDayNotes(day.notes ?? "");
+    setLastTrainTime(day.lastTrain?.time ?? "");
+    setLastTrainWalk(day.lastTrain?.walkMinutes ?? DEFAULT_WALK_MINUTES);
+    setLastTrainFrom(day.lastTrain?.from ?? "");
   }
 
   function handleSaveDayMeta(e: React.FormEvent) {
@@ -202,6 +218,13 @@ export function CalendarTab({
       city: dayCity.trim() || editingDayTarget.city,
       transferToCity: dayTransfer.trim() || undefined,
       notes: dayNotes.trim() || undefined,
+      lastTrain: lastTrainTime
+        ? {
+            time: lastTrainTime,
+            walkMinutes: lastTrainWalk,
+            from: lastTrainFrom.trim() || undefined,
+          }
+        : undefined,
     });
     setEditingDayTarget(null);
   }
@@ -543,6 +566,7 @@ export function CalendarTab({
                             (item.durationMinutes / 60) * HOUR_HEIGHT_PX - 4
                           );
                           const isCompact = heightPx < 66;
+                          const issues = getItemIssues(trip, day, item);
 
                           // Travel connector pill to next item
                           const nextItem = dayTimed[idx + 1];
@@ -609,6 +633,18 @@ export function CalendarTab({
                                     {formatMinutesToTime(item.startMinutes)}
                                   </span>
                                   <div className="flex items-center gap-1 shrink-0">
+                                    {issues.length > 0 && (
+                                      <span
+                                        role="img"
+                                        aria-label={issues.join(". ")}
+                                        title={issues.join(". ")}
+                                      >
+                                        <AlertTriangle
+                                          className="h-3 w-3 text-amber-700"
+                                          aria-hidden="true"
+                                        />
+                                      </span>
+                                    )}
                                     {item.attachments && item.attachments.length > 0 && (
                                       <span
                                         title={`${item.attachments.length} photo/voucher attached`}
@@ -804,6 +840,34 @@ export function CalendarTab({
                   </p>
                 )}
 
+                {(activeDay.lastTrain || timedItems.length > 0) && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    {activeDay.lastTrain ? (
+                      <button
+                        type="button"
+                        onClick={() => openDayEditor(activeDay)}
+                        className="inline-flex items-center gap-1.5 py-1.5 font-semibold text-slate-700 hover:text-teal-800"
+                      >
+                        <TrainFront className="h-3.5 w-3.5" aria-hidden="true" />
+                        Leave by {lastTrainTimes(activeDay.lastTrain).leaveLabel}{" "}
+                        for the {activeDay.lastTrain.time} last train
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {timedItems.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setRunningLateOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-800"
+                      >
+                        <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+                        Running late
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {allDayItems.length > 0 && (
                   <div className="mt-2.5 space-y-1.5 border-t border-slate-100 pt-2.5">
                     {allDayItems.map((item) => {
@@ -898,6 +962,9 @@ export function CalendarTab({
                             travelerCount,
                             rates.toPhp
                           );
+                          const issues = activeDay
+                            ? getItemIssues(trip, activeDay, item)
+                            : [];
                           const itemIndex = timedItems.findIndex(
                             (t) => t.id === item.id
                           );
@@ -1042,6 +1109,16 @@ export function CalendarTab({
                                     )}
                                   </div>
                                 </div>
+
+                                {issues.length > 0 && (
+                                  <p className="mt-1.5 flex items-start gap-1.5 text-xs font-semibold text-amber-800">
+                                    <AlertTriangle
+                                      className="mt-0.5 h-3 w-3 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{issues.join(". ")}</span>
+                                  </p>
+                                )}
 
                                 {item.notes && (
                                   <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600">
@@ -1312,6 +1389,16 @@ export function CalendarTab({
         </div>
       </aside>
 
+      {activeDay && (
+        <RunningLateSheet
+          open={runningLateOpen}
+          onClose={() => setRunningLateOpen(false)}
+          trip={trip}
+          day={activeDay}
+          onApply={onDelayDay}
+        />
+      )}
+
       {/* DAY CITY / TRANSFER / NOTES MODAL */}
       <ModalSheet
         open={Boolean(editingDayTarget)}
@@ -1357,6 +1444,40 @@ export function CalendarTab({
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
             />
           </div>
+          <fieldset>
+            <legend className="mb-1 text-xs font-semibold text-slate-700">
+              Last Train Home (optional)
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="time"
+                aria-label="Last train departs"
+                value={lastTrainTime}
+                onChange={(e) => setLastTrainTime(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              />
+              <select
+                aria-label="Time needed to reach the station"
+                value={lastTrainWalk}
+                onChange={(e) => setLastTrainWalk(Number(e.target.value))}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              >
+                {[5, 10, 15, 20, 30, 45, 60, 90].map((m) => (
+                  <option key={m} value={m}>
+                    {m} min away
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                aria-label="Station the last train leaves from"
+                value={lastTrainFrom}
+                onChange={(e) => setLastTrainFrom(e.target.value)}
+                placeholder="From, e.g., Kintetsu-Nara Station"
+                className="col-span-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              />
+            </div>
+          </fieldset>
           <button
             type="submit"
             className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"

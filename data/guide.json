@@ -1,0 +1,1087 @@
+[
+  {
+    "id": "jp-shirakawago",
+    "name": "Shirakawa-go",
+    "city": "Takayama",
+    "must": true,
+    "summary": "Walk among Ogimachi's steep thatched houses. Regular bus is first choice; Nohi two-village coach backup adds Ainokura (¥18,000/2, 08:30–15:50).",
+    "cost": "¥11,600 for two",
+    "hours": "Bus 08:10–13:30",
+    "alert": "Nothing booked yet",
+    "dates": [
+      "2027-02-07"
+    ],
+    "datesLabel": "Sun, Feb 7",
+    "links": [
+      {
+        "label": "Regular bus",
+        "url": "https://www.nouhibus.co.jp/route_bus/shirakawago_en"
+      },
+      {
+        "label": "Coach backup",
+        "url": "https://www.nouhibus.co.jp/bustrip/teikan-ainokura-en/"
+      }
+    ],
+    "photos": [
+      "shirakawago-1.webp",
+      "shirakawago-2.webp",
+      "shirakawago-3.webp",
+      "shirakawago-4.webp"
+    ]
+  },
+  {
+    "id": "jp-shinhotaka-ropeway",
+    "name": "Shinhotaka Ropeway",
+    "city": "Takayama",
+    "must": true,
+    "summary": "Double-decker gondola above the snow line on clear days. Check wind, visibility, and the final return bus to Takayama before heading up.",
+    "alert": "Weather-dependent",
+    "dates": [
+      "2027-02-08"
+    ],
+    "datesLabel": "Mon, Feb 8",
+    "links": [
+      {
+        "label": "Official route",
+        "url": "https://www.nouhibus.co.jp/route_bus/shinhotaka-line-en/"
+      }
+    ],
+    "photos": [
+      "shinhotaka_ropeway-1.webp",
+      "shinhotaka_ropeway-2.webp",
+      "shinhotaka_ropeway-3.webp"
+    ]
+  },
+  {
+    "id": "jp-hozugawa-river",
+    "name": "Hozugawa River Boat Ride",
+    "city": "Kyoto",
+    "must": true,
+    "summary": "Traditional flat-bottomed wooden boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before.",
+    "cost": "¥6,000/adult (¥12,000/2)",
+    "hours": "10:00, 11:30, 13:00, 14:30",
+    "alert": "Closed Feb 1 & 10 · open winter boats",
+    "closed": [
+      "2027-02-01",
+      "2027-02-10"
+    ],
+    "links": [
+      {
+        "label": "Fares & tickets",
+        "url": "https://www.hozugawakudari.jp/tickets"
+      },
+      {
+        "label": "Winter timetable",
+        "url": "https://www.hozugawakudari.jp/service/timetable"
+      }
+    ],
+    "photos": [
+      "hozugawa_river-1.webp",
+      "hozugawa_river-2.webp",
+      "hozugawa_river-3.webp"
+    ]
+  },
+  {
+    "id": "jp-arashiyama-bamboo",
+    "name": "Arashiyama Bamboo Grove",
+    "city": "Kyoto",
+    "must": true,
+    "summary": "Public paths wind through towering green bamboo stalks between Tenryu-ji's north gate and Okochi-Sanso Villa. Winter mornings offer the quietest walk.",
+    "cost": "Free",
+    "hours": "Open 24h (best 7:00–8:00 AM)",
+    "alert": "Crowds build after 8:30 AM",
+    "links": [
+      {
+        "label": "Kyoto Travel",
+        "url": "https://kyoto.travel/en/sights/saga-arashiyama"
+      },
+      {
+        "label": "Japan Guide",
+        "url": "https://www.japan-guide.com/e/e3912.html"
+      }
+    ],
+    "photos": [
+      "arashiyama_bamboo-1.webp",
+      "arashiyama_bamboo-2.webp",
+      "arashiyama_bamboo-3.webp"
+    ]
+  },
+  {
+    "id": "jp-arabica-arashiyama",
+    "name": "% ARABICA Arashiyama",
+    "city": "Kyoto",
+    "must": true,
+    "summary": "Minimalist glass pavilion framing the Katsura River and Togetsukyo Bridge. Stop by near opening for a condensed-milk Kyoto Latte to sip by the water.",
+    "cost": "No entry fee · drinks ~¥500–¥650",
+    "hours": "9:00–17:00 (wknd 18:00)",
+    "alert": "Takeout-focused · go early",
+    "links": [
+      {
+        "label": "Official store",
+        "url": "https://arabica.com/locations?store=kyoto-arashiyama"
+      },
+      {
+        "label": "Architecture",
+        "url": "https://arabica.com/design/kyoto-arashiyama"
+      }
+    ],
+    "photos": [
+      "arabica_arashiyama-1.webp",
+      "arabica_arashiyama-2.webp",
+      "arabica_arashiyama-3.webp"
+    ]
+  },
+  {
+    "id": "jp-fushimi",
+    "name": "Fushimi Inari Taisha",
+    "city": "Kyoto",
+    "must": true,
+    "summary": "Iconic vermilion Senbon Torii tunnels winding up sacred Mt. Inari. Go before 8 AM or after dusk for quiet paths and lit mountain sub-shrines.",
+    "cost": "Free",
+    "hours": "Open 24h (offices ~8:30–16:30)",
+    "alert": "Busy on Setsubun Feb 3",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://inari.jp/en/"
+      },
+      {
+        "label": "Japan Guide",
+        "url": "https://www.japan-guide.com/e/e3915.html"
+      }
+    ],
+    "photos": [
+      "fushimi_inari-1.webp",
+      "fushimi_inari-2.webp",
+      "fushimi_inari-3.webp"
+    ]
+  },
+  {
+    "id": "jp-kinkakuji",
+    "name": "Kinkaku-ji (Golden Pavilion)",
+    "city": "Kyoto",
+    "must": true,
+    "summary": "Iconic gold-leaf Zen pavilion rising over Kyōko-chi (Mirror Pond). Arrive early for calm reflections—and, on lucky cold mornings, a rare dusting of snow.",
+    "cost": "¥500/adult (¥300 kids)",
+    "hours": "Daily 9:00–17:00",
+    "alert": "No luggage lockers on site",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.shokoku-ji.jp/en/kinkakuji/"
+      },
+      {
+        "label": "Japan Guide",
+        "url": "https://www.japan-guide.com/e/e3908.html"
+      }
+    ],
+    "photos": [
+      "kinkakuji-1.webp",
+      "kinkakuji-2.webp",
+      "kinkakuji-3.webp"
+    ]
+  },
+  {
+    "id": "jp-usj",
+    "name": "Universal Studios Japan",
+    "city": "Osaka",
+    "must": true,
+    "summary": "Osaka Bay theme park featuring Super Nintendo World and Harry Potter. Late Jan–early Feb brings lighter weekday crowds with dynamic ticket pricing.",
+    "cost": "¥8,400–¥11,900 (Express from ¥6,800)",
+    "hours": "~9:00–20:00 (check calendar)",
+    "alert": "Timed entry needed for Nintendo",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.usj.co.jp/web/en/us"
+      },
+      {
+        "label": "Japan Guide",
+        "url": "https://www.japan-guide.com/e/e4021.html"
+      }
+    ],
+    "photos": [
+      "usj_osaka-1.webp",
+      "usj_osaka-2.webp",
+      "usj_osaka-3.webp"
+    ]
+  },
+  {
+    "id": "jp-hida-ice-gorge",
+    "name": "Hida Ice Gorge",
+    "city": "Takayama",
+    "summary": "Giant illuminated icicle walls reached from Takayama Station west exit. Best evening slot if your Kyoto coach arrives in time.",
+    "cost": "¥6,000/2 (¥3,000 w/ bus proof)",
+    "hours": "17:45–19:45 JST",
+    "dates": [
+      "2027-02-06"
+    ],
+    "datesLabel": "Sat, Feb 6",
+    "links": [
+      {
+        "label": "Nohi tour",
+        "url": "https://www.nouhibus.co.jp/bustrip/jt0039/"
+      },
+      {
+        "label": "Watch clip",
+        "url": "https://www.nagoyatv.com/news/?id=034038"
+      }
+    ],
+    "photos": [
+      "hida_ice_gorge-1.webp",
+      "hida_ice_gorge-2.webp"
+    ]
+  },
+  {
+    "id": "jp-hida-folk-village",
+    "name": "Hida Folk Village",
+    "city": "Takayama",
+    "summary": "Lit thatched houses right outside Takayama with an easy return. Buy tickets at the bus terminal as a simple backup for Ice Gorge.",
+    "cost": "~¥1,000/person",
+    "hours": "17:30 / 18:10 shuttle",
+    "dates": [
+      "2027-02-06",
+      "2027-02-07"
+    ],
+    "datesLabel": "Feb 6 or Feb 7",
+    "links": [
+      {
+        "label": "Nohi tours",
+        "url": "https://www.nouhibus.co.jp/english/bustrip/"
+      }
+    ],
+    "photos": [
+      "hida_folk_village-1.webp",
+      "hida_folk_village-2.webp",
+      "hida_folk_village-3.webp",
+      "hida_folk_village-4.webp",
+      "hida_folk_village-5.webp"
+    ]
+  },
+  {
+    "id": "jp-akigami-ice-forest",
+    "name": "Akigami Ice Forest",
+    "city": "Takayama",
+    "summary": "Trees coated in real ice and lit after dark — about 90 minutes outdoors. Check in by 16:55 at Nohi Bus Center; confirm two seats first.",
+    "cost": "¥7,000/2 (¥5,000 w/ bus proof)",
+    "hours": "17:10–20:50 JST",
+    "alert": "No heated waiting room",
+    "dates": [
+      "2027-02-06",
+      "2027-02-07"
+    ],
+    "datesLabel": "Feb 6 or Feb 7",
+    "links": [
+      {
+        "label": "Nohi bus",
+        "url": "https://www.nouhibus.co.jp/bustrip/hyotenkanomori/"
+      },
+      {
+        "label": "Footage",
+        "url": "https://www.youtube.com/watch?v=zKqlAPLrpx0"
+      }
+    ],
+    "photos": [
+      "akigami_ice_forest-1.webp",
+      "akigami_ice_forest-2.webp",
+      "akigami_ice_forest-3.webp"
+    ]
+  },
+  {
+    "id": "jp-setsubun-mantoro",
+    "name": "Setsubun Mantoro",
+    "city": "Nara",
+    "summary": "Around 3,000 stone and bronze lanterns lit by flame at Kasuga Taisha. Last easy weekday express back: Kintetsu-Nara 21:39 → Kyoto 22:25.",
+    "cost": "Check special entry",
+    "hours": "18:00–20:30 JST",
+    "dates": [
+      "2027-02-03"
+    ],
+    "datesLabel": "Wed, Feb 3",
+    "links": [
+      {
+        "label": "Event site",
+        "url": "https://narashikanko.or.jp/event/detail_10284.html"
+      },
+      {
+        "label": "Return train",
+        "url": "https://eki.kintetsu.co.jp/english/T7?dw=0&sf=5212&time=2130&tx=1-99"
+      }
+    ],
+    "photos": [
+      "setsubun_mantoro-1.webp",
+      "setsubun_mantoro-2.webp",
+      "setsubun_mantoro-3.webp"
+    ]
+  },
+  {
+    "id": "jp-nara-rurie",
+    "name": "Nara Rurie",
+    "city": "Nara",
+    "summary": "Deep-blue illuminations linking Todai-ji, Kasuga Taisha, and Kofuku-ji with night openings. Fits the tail end before flying out of Nagoya.",
+    "cost": "Park free · check temples",
+    "hours": "18:00–21:00 JST",
+    "dates": [
+      "2027-02-08",
+      "2027-02-09",
+      "2027-02-10"
+    ],
+    "datesLabel": "Feb 8–10",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://rurie.jp/"
+      },
+      {
+        "label": "Museum fees",
+        "url": "https://www.narahaku.go.jp/english/info/fee/"
+      }
+    ],
+    "photos": [
+      "nara_rurie-1.webp",
+      "nara_rurie-2.webp",
+      "nara_rurie-3.webp"
+    ]
+  },
+  {
+    "id": "jp-osaka-castle-illuminage",
+    "name": "Osaka Castle Illuminage",
+    "city": "Osaka",
+    "summary": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on during any Osaka night.",
+    "cost": "¥2,000/adult",
+    "hours": "Evening · book online",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://illuminagegroup.com/en/events/osaka/"
+      },
+      {
+        "label": "Guide",
+        "url": "https://www.koyomijapan.com/illuminations/february"
+      }
+    ],
+    "photos": [
+      "osaka_castle_illuminage-1.webp",
+      "osaka_castle_illuminage-2.webp",
+      "osaka_castle_illuminage-3.webp"
+    ]
+  },
+  {
+    "id": "jp-nabana-no-sato",
+    "name": "Nabana no Sato",
+    "city": "Nagoya",
+    "summary": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
+    "cost": "Free / ¥2,500",
+    "hours": "Evening · book online",
+    "links": [
+      {
+        "label": "Official park",
+        "url": "https://www.nagashima-onsen.co.jp/nabana/illumination/"
+      }
+    ],
+    "photos": [
+      "nabana_no_sato-1.webp",
+      "nabana_no_sato-2.webp",
+      "nabana_no_sato-3.webp"
+    ]
+  },
+  {
+    "id": "jp-miyama-lantern",
+    "name": "Miyama Lanterns",
+    "city": "Kyoto",
+    "summary": "Thatched village lit by lanterns with daily mochi-pounding (¥300). Last local bus is 18:25, so the Kyoto Station charter (incl. ¥1,500 food voucher) is safest.",
+    "cost": "Charter ¥12,000/ea",
+    "hours": "Lights 17:00–19:00",
+    "alert": "Clashes w/ Nara Feb 3",
+    "dates": [
+      "2027-02-01",
+      "2027-02-02",
+      "2027-02-04",
+      "2027-02-05"
+    ],
+    "datesLabel": "Feb 1, 2, 4 or 5",
+    "links": [
+      {
+        "label": "Festival info",
+        "url": "https://miyamanavi.com/en/event/yukitouro"
+      },
+      {
+        "label": "Charter bus",
+        "url": "https://miyamanavi.com/activity/detail/winter-lantern-festival-bustour"
+      }
+    ],
+    "photos": [
+      "miyama_lantern-1.webp",
+      "miyama_lantern-2.webp",
+      "miyama_lantern-3.webp"
+    ]
+  },
+  {
+    "id": "jp-teamlab-osaka",
+    "name": "teamLab Botanical Garden",
+    "city": "Osaka",
+    "summary": "Glowing lanterns on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3.",
+    "cost": "Check ticket price",
+    "hours": "18:00 (Jan 31) / 18:30 (Feb 9)",
+    "alert": "Closed Feb 1–8",
+    "dates": [
+      "2027-01-31",
+      "2027-02-09"
+    ],
+    "datesLabel": "Jan 31 or Feb 9",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://art.team-lab.cn/en/e/botanicalgarden/"
+      }
+    ],
+    "photos": [
+      "teamlab_osaka-1.webp",
+      "teamlab_osaka-2.webp",
+      "teamlab_osaka-3.webp"
+    ]
+  },
+  {
+    "id": "jp-biwako-hakodateyama",
+    "name": "Biwako Hakodateyama",
+    "city": "Shiga",
+    "summary": "Gondola to a snowy summit overlooking Lake Biwa — no skiing needed. Cheaper than Biwako Valley; check wind and snow before heading out.",
+    "cost": "¥5,600/2 + transit",
+    "alert": "Pick 1 Shiga backup",
+    "dates": [
+      "2027-02-02",
+      "2027-02-04",
+      "2027-02-05"
+    ],
+    "datesLabel": "Feb 2, 4 or 5",
+    "links": [
+      {
+        "label": "Tickets",
+        "url": "https://www.hakodateyama.com/winter/price/"
+      },
+      {
+        "label": "Access",
+        "url": "https://www.hakodateyama.com/winter/access/"
+      }
+    ],
+    "photos": [
+      "biwako_hakodateyama-1.webp",
+      "biwako_hakodateyama-2.webp",
+      "biwako_hakodateyama-3.webp"
+    ],
+    "access": "~76 min from Kyoto"
+  },
+  {
+    "id": "jp-kyoto-winter-openings",
+    "name": "Kyoto Winter Openings",
+    "city": "Kyoto",
+    "summary": "Special winter access to 15 normally closed temple areas (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates.",
+    "cost": "¥800–¥1,200/site",
+    "hours": "10:00–16:30 JST",
+    "links": [
+      {
+        "label": "Openings list",
+        "url": "https://www.kyoto-to-do.com/kyoto-winter-special-openings-2027/"
+      }
+    ],
+    "photos": [
+      "kyoto_winter_openings-1.webp",
+      "kyoto_winter_openings-2.webp",
+      "kyoto_winter_openings-3.webp"
+    ]
+  },
+  {
+    "id": "jp-nara-strawberry",
+    "name": "Nara Strawberry Fair",
+    "city": "Nara",
+    "summary": "22 local shops serving seasonal Nara strawberry desserts. Easy walkable daytime pairing before Setsubun Mantoro lanterns.",
+    "cost": "Varies by shop",
+    "dates": [
+      "2027-02-03"
+    ],
+    "datesLabel": "Wed, Feb 3 (daytime)",
+    "links": [
+      {
+        "label": "Shop guide",
+        "url": "https://narashikanko.or.jp/fuyunara/food/"
+      }
+    ],
+    "photos": [
+      "nara_strawberry-1.webp",
+      "nara_strawberry-2.webp",
+      "nara_strawberry-3.webp"
+    ]
+  },
+  {
+    "id": "jp-shinhotaka-snowshoe",
+    "name": "Shinhotaka Snowshoe",
+    "city": "Takayama",
+    "summary": "Guided 2-hour snowshoe walk from Shirakabadaira. Private option adds camp-stove bread and coffee. Do instead of a plain ropeway ride.",
+    "cost": "¥16,000/2 (private ¥23,000)",
+    "hours": "10:00 or 13:30 (2 hr)",
+    "alert": "Weather-dependent",
+    "dates": [
+      "2027-02-08"
+    ],
+    "datesLabel": "Mon, Feb 8",
+    "links": [
+      {
+        "label": "Book / details",
+        "url": "https://shinhotaka-ropeway.jp/play/"
+      }
+    ],
+    "photos": [
+      "shinhotaka_snowshoe-1.webp",
+      "shinhotaka_snowshoe-2.webp",
+      "shinhotaka_snowshoe-3.webp"
+    ]
+  },
+  {
+    "id": "jp-biwako-valley",
+    "name": "Biwako Valley",
+    "city": "Shiga",
+    "summary": "Closer to Kyoto than Hakodateyama, with a snowy Lake Biwa ridge and Snow Land sledding if open. Check the live summit camera first.",
+    "cost": "¥10,000/2 (+ ¥500 sled)",
+    "alert": "Pick 1 Shiga backup",
+    "dates": [
+      "2027-02-02",
+      "2027-02-04",
+      "2027-02-05"
+    ],
+    "datesLabel": "Feb 2, 4 or 5",
+    "links": [
+      {
+        "label": "Rates",
+        "url": "https://www.biwako-valley.com/w_season/hours_fare_winter"
+      },
+      {
+        "label": "Live camera",
+        "url": "https://www.biwako-valley.com/tips/biwako_terrace_winter_en/"
+      }
+    ],
+    "photos": [
+      "biwako_valley-1.webp",
+      "biwako_valley-2.webp",
+      "biwako_valley-3.webp"
+    ],
+    "access": "~60 min from Kyoto"
+  },
+  {
+    "id": "jp-nagoya-mirai-tower",
+    "name": "MIRAI TOWER Starry Lights",
+    "city": "Nagoya",
+    "summary": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae.",
+    "cost": "Tower entry at venue",
+    "hours": "17:30/18:00–21:00 JST",
+    "dates": [
+      "2027-01-31",
+      "2027-02-09"
+    ],
+    "datesLabel": "Jan 31 or Feb 9",
+    "links": [
+      {
+        "label": "Visit Nagoya",
+        "url": "https://www.nagoya-info.jp/en/feature/detail/9/"
+      }
+    ],
+    "photos": [
+      "nagoya_mirai_tower-1.webp",
+      "nagoya_mirai_tower-2.webp",
+      "nagoya_mirai_tower-3.webp"
+    ]
+  },
+  {
+    "id": "jp-nagoya-washi-illusion",
+    "name": "Washi \"ILLUSION\" Lamps",
+    "city": "Nagoya",
+    "summary": "Layered washi-paper lamps creating 3D optical illusions at Yamazaki Mazak Museum of Art (1 min from Shinsakaemachi Station). Free audio guide.",
+    "cost": "¥1,300/adult",
+    "hours": "10:00–17:30 (wknd 17:00)",
+    "alert": "Closed Mon Feb 1 & 8",
+    "closed": [
+      "2027-02-01",
+      "2027-02-08"
+    ],
+    "links": [
+      {
+        "label": "Visit Nagoya",
+        "url": "https://www.nagoya-info.jp/en/event/detail/1398/"
+      }
+    ],
+    "photos": [
+      "nagoya_washi_illusion-1.webp"
+    ]
+  },
+  {
+    "id": "jp-gion-setsubun",
+    "name": "Gion Setsubun Dances",
+    "city": "Kyoto",
+    "summary": "Geiko and maiko dances on Yasaka Shrine's outdoor stage, 5 min from Gion-Shijō. Picking Feb 2 keeps Feb 3 free for Nara lanterns.",
+    "cost": "Free (lucky beans ¥300)",
+    "hours": "13:00, 15:00 · toss 16:00",
+    "dates": [
+      "2027-02-02"
+    ],
+    "datesLabel": "Tue, Feb 2",
+    "links": [
+      {
+        "label": "2027 dates",
+        "url": "https://souda-kyoto.jp/event/detail/setsubun.html"
+      },
+      {
+        "label": "Yasaka Shrine",
+        "url": "https://www.yasaka-jinja.or.jp/event/setsubun/"
+      }
+    ],
+    "photos": [
+      "gion_setsubun-1.webp",
+      "gion_setsubun-2.webp",
+      "gion_setsubun-3.webp"
+    ]
+  },
+  {
+    "id": "jp-nagoya-castle",
+    "name": "Nagoya Castle",
+    "city": "Nagoya",
+    "summary": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
+    "cost": "Outer free · Honmaru ¥1,000",
+    "hours": "09:00–16:30 JST",
+    "alert": "Keep closed for rebuild",
+    "links": [
+      {
+        "label": "Japan Guide",
+        "url": "https://www.japan-guide.com/e/e3300.html"
+      }
+    ],
+    "photos": [
+      "nagoya_castle-1.webp",
+      "nagoya_castle-2.webp",
+      "nagoya_castle-3.webp"
+    ]
+  },
+  {
+    "id": "jp-ryozen",
+    "name": "Ryozen Gokoku Shrine",
+    "city": "Kyoto",
+    "summary": "Quiet Higashiyama coin-gate climb with an uncrowded sunset panorama framing Yasaka Pagoda over the Kyoto skyline.",
+    "cost": "¥300 (3× ¥100 coins)",
+    "hours": "Sunset / blue hour",
+    "access": "Higashiyama (15 min walk from Gion-Shijo Sta, uphill past Yasaka Pagoda)",
+    "alert": "Bring exact ¥100 coins",
+    "bullets": [
+      "Coin-operated gate requires three ¥100 coins per adult",
+      "Quiet stone-stair climb away from crowded Ninenzaka",
+      "Best timed for sunset & blue hour over Yasaka Pagoda"
+    ],
+    "links": [],
+    "reels": [
+      "DgutbPQh4d3"
+    ],
+    "creator": "@somejiiiiiii",
+    "photos": [
+      "ig_ryozen-1.webp",
+      "ig_ryozen-2.webp"
+    ]
+  },
+  {
+    "id": "jp-hiei",
+    "name": "Mount Hiei & Enryaku-ji",
+    "city": "Kyoto",
+    "summary": "Ride the futuristic HIEI Train from Demachiyanagi plus cableway and ropeway up to uncrowded mountain temples overlooking Lake Biwa.",
+    "access": "Demachiyanagi Sta → HIEI Train → Yase-Hieizanguchi → Cableway + Ropeway",
+    "bullets": [
+      "~20 min from Demachiyanagi to the mountain base",
+      "Futuristic HIEI Train + cableway & ropeway views over Lake Biwa",
+      "Far less crowded than central Kyoto temples"
+    ],
+    "links": [],
+    "reels": [
+      "DdgZHALTB3Z"
+    ],
+    "creator": "@global.and.beyond.travel",
+    "photos": [
+      "ig_hiei-1.webp",
+      "ig_hiei-2.webp"
+    ]
+  },
+  {
+    "id": "jp-amanohashidate",
+    "name": "Amanohashidate & Ine",
+    "city": "Kyoto",
+    "summary": "Kyoto by the Sea — snowy View Land chairlift overlook, Ine's wooden funaya boathouses, seagull boat ride, and matcha/dango at Ine Cafe.",
+    "access": "Kyoto Sta → Limited Express to Amanohashidate (~2 hr) → local bus to Ine",
+    "alert": "Snow possible on chairlift",
+    "bullets": [
+      "Amanohashidate View Land chairlift (rare winter snow views)",
+      "Ine funaya wooden boathouses + seagull sightseeing boat",
+      "Stop at Ine Cafe for mitarashi dango & matcha over the bay"
+    ],
+    "links": [
+      {
+        "label": "Ine Funaya Map",
+        "url": "https://www.google.com/maps/search/?api=1&query=Ine+Cafe+Funaya+Kyoto"
+      }
+    ],
+    "reels": [
+      "Dg7xx2SIxBv"
+    ],
+    "creator": "@franklinthewoman",
+    "photos": [
+      "ig_amanohashidate-1.webp",
+      "ig_amanohashidate-2.webp"
+    ]
+  },
+  {
+    "id": "jp-ikoma",
+    "name": "Ikoma & Hozanji",
+    "city": "Nara",
+    "summary": "Ride Japan's oldest cat- and dog-shaped cable cars up through Ghibli-like Hozanji temple town to nostalgic Ikoma Sanjo mountaintop park.",
+    "cost": "Pay-per-ride park",
+    "access": "Osaka-Namba → Ikoma (~20 min) or Kyoto → Ikoma (~55 min) → Toriimae Cable Car",
+    "bullets": [
+      "Ride Japan's oldest cat- and dog-shaped cable cars",
+      "Hop off mid-way at Hozanji for the Ghibli-style hillside temple town",
+      "Pay-per-ride retro attractions at Ikoma Sanjo overlooking the valley"
+    ],
+    "links": [],
+    "reels": [
+      "Dg4yPE0T1Q1"
+    ],
+    "creator": "@global.and.beyond.travel",
+    "photos": [
+      "ig_ikoma-1.webp",
+      "ig_ikoma-2.webp"
+    ]
+  },
+  {
+    "id": "jp-uji",
+    "name": "Uji & Byodo-in Matcha",
+    "city": "Kyoto",
+    "summary": "Easy add-on just 17 minutes down the same rail line from Fushimi Inari for Byodo-in Temple and famous Uji matcha.",
+    "access": "JR Nara Line — 17 min south of Fushimi Inari to Uji Sta",
+    "alert": "Most temples close 17:00",
+    "bullets": [
+      "Pairs cleanly right after a morning Fushimi Inari hike",
+      "Visit Byodo-in Temple before 17:00 closing time",
+      "Walk Omotesando street for fresh Uji matcha & tea sweets"
+    ],
+    "links": [],
+    "reels": [
+      "DbYL2tUPOxh"
+    ],
+    "creator": "@shu__japan_travel_guide",
+    "photos": [
+      "ig_uji-1.webp",
+      "ig_uji-2.webp"
+    ]
+  },
+  {
+    "id": "jp-blab",
+    "name": "B-lab Shinsaibashi",
+    "city": "Osaka",
+    "summary": "Fluffy milk-bread French toast, espresso lattes, and fresh fruit acai bowls 3 minutes from Shinsaibashi Station — ideal for jet-lagged mornings.",
+    "cost": "¥1,000–¥2,000",
+    "hours": "Open 24h daily",
+    "access": "1F Hitama St Bldg, 2-8-7 Higashishinsaibashi (3 min from Shinsaibashi Sta)",
+    "bullets": [
+      "Must-try: fluffy Japanese milk-bread French toast & espresso latte",
+      "Fresh fruit acai bowls with house-made Greek yogurt",
+      "Open 24/7 (4.6★ on Google) — ideal for jet-lagged mornings"
+    ],
+    "links": [],
+    "reels": [
+      "DhH8ifzRvbU"
+    ],
+    "creator": "@asukunavi.osaka_food",
+    "photos": [
+      "ig_blab-1.webp",
+      "ig_blab-2.webp"
+    ]
+  },
+  {
+    "id": "jp-yakiniku-ryu",
+    "name": "Yakiniku Ryu Namba",
+    "city": "Osaka",
+    "summary": "Namba/Dotonbori table grill with all-you-can-eat snow crab & wagyu (¥8,500) or king crab & Kobe beef (¥14,800) courses, tax included.",
+    "cost": "Dinner ¥4,500+ · AYCE ¥8,500 / ¥14,800",
+    "hours": "12:00–15:00 & 16:00–24:00",
+    "access": "Namba / Sennichimae (Dotonbori area, Osaka)",
+    "alert": "Book via Tabelog",
+    "bullets": [
+      "AYCE snow crab & wagyu: ¥8,500 · King crab & Kobe beef: ¥14,800 (tax incl.)",
+      "Standard dinner courses from ¥4,500+",
+      "Reserve ahead on Tabelog; grill right at your table"
+    ],
+    "links": [],
+    "reels": [
+      "DgALaqKBJ5z"
+    ],
+    "creator": "@asukunavi.osaka_food",
+    "photos": [
+      "ig_yakiniku_ryu-1.webp",
+      "ig_yakiniku_ryu-2.webp"
+    ]
+  },
+  {
+    "id": "jp-round1",
+    "name": "Round 1 Spo-Cha",
+    "city": "Osaka",
+    "summary": "11 floors of unlimited arcades, rooftop batting cages, drift karting, trampolines, bowling, and private karaoke — great late-night Osaka stop.",
+    "cost": "~¥1,100 (~$7) for 3 hrs",
+    "hours": "Open 24h daily",
+    "access": "Round 1 Stadium Sennichimae / Namba, Osaka (open 24h)",
+    "bullets": [
+      "11 floors of unlimited arcade, bowling, trampolines & drift karting",
+      "Rooftop batting cages, bubble soccer & private karaoke rooms",
+      "Great late-night / rainy-day Osaka backup"
+    ],
+    "links": [],
+    "reels": [
+      "DeHxtn7iZ0B"
+    ],
+    "creator": "@counting.countries",
+    "photos": [
+      "ig_round1-1.webp",
+      "ig_round1-2.webp"
+    ]
+  },
+  {
+    "id": "jp-abeno",
+    "name": "Abeno Disaster Center",
+    "city": "Osaka",
+    "summary": "Hands-on magnitude-7 earthquake simulator plus fire, heavy rain, and flood disaster-preparedness simulations.",
+    "cost": "Free",
+    "access": "3-13-23 Abenosuji, Abeno Ward, Osaka 545-0052",
+    "alert": "Indoor winter-proof",
+    "bullets": [
+      "Free entry — hands-on magnitude-7 earthquake simulator",
+      "Fire, heavy rain & flood preparedness walkthroughs",
+      "Warm indoor winter backup near Tennoji"
+    ],
+    "links": [],
+    "reels": [
+      "Ddu7FVFxfX7"
+    ],
+    "creator": "@superkualalumpur",
+    "photos": [
+      "ig_abeno-1.webp",
+      "ig_abeno-2.webp"
+    ]
+  },
+  {
+    "id": "jp-minoh",
+    "name": "Minoh Park Walk",
+    "city": "Osaka",
+    "summary": "Forested riverside walk past stone torii, red bridge, temple pavilion, waterfalls, and taiyaki/soft-serve street stalls.",
+    "cost": "Free",
+    "access": "Hankyu Minoh Sta (~30 min from Osaka-Umeda) → riverside trail",
+    "bullets": [
+      "Easy forested walk past stone torii, red bridge & temple pavilion",
+      "Ends at Minoh Waterfall with taiyaki & soft-serve stalls along the path"
+    ],
+    "links": [],
+    "reels": [
+      "DhAouyJh2tt"
+    ],
+    "creator": "@yyxxkim",
+    "photos": [
+      "ig_minoh-1.webp",
+      "ig_minoh-2.webp"
+    ]
+  },
+  {
+    "id": "jp-takayama-loop",
+    "name": "Takayama 9-Spot Loop",
+    "city": "Takayama",
+    "summary": "Complete walkable 1-day loop covering Takayama's markets, Edo old town, temples, and retro museums.",
+    "hours": "Market 8:00–12:00 (winter)",
+    "access": "Central Takayama (walkable from JR Takayama Sta)",
+    "bullets": [
+      "Morning: Miyagawa Morning Market (8:00–12:00 winter) → Sanmachi Old Town",
+      "Midday: Takayama Jinya → Showa-kan retro museum → Hida Kokubunji",
+      "Afternoon: Sakurayama Hachimangu → Higashiyama Trail → Museum of History & Art"
+    ],
+    "links": [],
+    "reels": [
+      "DdwPmO4zPxN"
+    ],
+    "creator": "@surveillancevan_",
+    "photos": [
+      "ig_takayama_loop-1.webp",
+      "ig_takayama_loop-2.webp"
+    ]
+  },
+  {
+    "id": "jp-godaimatsu",
+    "name": "Godaimatsu Cave",
+    "city": "Nara",
+    "summary": "Steep Ghibli-style forest trolley to a limestone cave in Dorogawa Onsen (~2.5 hr from Osaka). Closed in winter — save for spring!",
+    "cost": "¥450 entry · trolley ¥400 up / ¥200 down",
+    "hours": "9:30–11:30 & 13:30–15:50",
+    "access": "Dorogawa Onsen, Tenkawa, Nara (~2.5 hr from Osaka)",
+    "alert": "Closed winter (Dec–mid-Mar)",
+    "closedMonths": [
+      12,
+      1,
+      2,
+      3
+    ],
+    "bullets": [
+      "Entry ¥450 + steep forest trolley ¥400 up / ¥200 down",
+      "Closed Wed & winter (Dec–mid-Mar) — save for a spring trip",
+      "No video inside; wear sneakers & finish at Dorogawa Onsen"
+    ],
+    "links": [],
+    "reels": [
+      "Dg5DufszU_A"
+    ],
+    "creator": "@kai_travels.jp",
+    "photos": [
+      "ig_godaimatsu-1.webp",
+      "ig_godaimatsu-2.webp"
+    ]
+  },
+  {
+    "id": "jp-rapid",
+    "name": "Osaka ↔ Kyoto JR Special Rapid",
+    "city": "Osaka ↔ Kyoto",
+    "tip": true,
+    "summary": "Skip the Shinkansen between Osaka and Kyoto — JR Special Rapid is nearly as fast for less than half the fare.",
+    "cost": "¥580 one-way (saves ¥870 vs Shinkansen ¥1,450)",
+    "hours": "Every ~15 min (28–30 min ride)",
+    "access": "JR Osaka Sta ↔ JR Kyoto Sta (3 stops)",
+    "bullets": [
+      "Board JR Special Rapid (Shin-kaisoku) — no reservation needed",
+      "Just tap Suica/ICOCA; only 13 min slower than Shinkansen",
+      "Save Shinkansen fares for Tokyo"
+    ],
+    "links": [],
+    "reels": [
+      "DgeQw6dyVjB",
+      "DZfY_VjTrzj"
+    ],
+    "creator": "@omorotrip.japan",
+    "photos": [
+      "hack_rapid-1.webp"
+    ]
+  },
+  {
+    "id": "jp-garaku",
+    "name": "Kyo-train GARAKU",
+    "city": "Osaka ↔ Kyoto",
+    "tip": true,
+    "summary": "Traditional sightseeing train with miniature indoor gardens running between Osaka and central Kyoto for regular commuter fare.",
+    "cost": "¥410 one-way (no surcharge)",
+    "hours": "Weekends & JP public holidays (~45 min)",
+    "access": "Hankyu Osaka-Umeda ↔ Kyoto-Kawaramachi",
+    "bullets": [
+      "No reservation or limited-express fee required",
+      "Traditional Japanese interiors & miniature indoor gardens",
+      "Drops you right in central Kawaramachi / Gion area"
+    ],
+    "links": [],
+    "reels": [
+      "Dg84NU1g2Zx"
+    ],
+    "creator": "@only_injapan",
+    "photos": [
+      "hack_garaku-1.webp"
+    ]
+  },
+  {
+    "id": "jp-aoniyoshi",
+    "name": "AONIYOSHI Luxury Train",
+    "city": "Kansai ↔ Nara",
+    "tip": true,
+    "summary": "Elegant Kintetsu sightseeing train with plush twin lounge seating connecting Kyoto, Osaka-Namba, and Nara.",
+    "cost": "From ¥1,410/person (2 adults sharing twin seats)",
+    "hours": "~35–40 min (generally no Thursdays)",
+    "access": "Osaka-Namba or Kyoto ↔ Kintetsu-Nara",
+    "alert": "Book 1 month ahead",
+    "bullets": [
+      "Luxury Kintetsu sightseeing train with twin lounge seats",
+      "Reservation required — opens 1 month ahead",
+      "Great ride back to Kyoto after Nara Park / Setsubun Mantoro"
+    ],
+    "links": [],
+    "reels": [
+      "Dg84NU1g2Zx"
+    ],
+    "creator": "@only_injapan",
+    "photos": [
+      "hack_aoniyoshi-1.webp"
+    ]
+  },
+  {
+    "id": "jp-kyoto-pass",
+    "name": "Kyoto Subway & Bus 1-Day Pass",
+    "city": "Kyoto",
+    "tip": true,
+    "summary": "Better than tapping IC cards all day across Kyoto's opposite temple zones (Arashiyama, Kinkaku-ji, Higashiyama).",
+    "cost": "Child ¥550 shown (check adult rate at machine)",
+    "hours": "1 calendar day unlimited",
+    "access": "Buy at Kyoto subway station vending machines",
+    "alert": "No JR / private rail",
+    "bullets": [
+      "Covers Kyoto City Subway + most Kyoto City buses",
+      "Does NOT cover JR trains or private rail lines",
+      "Tip: combine subway legs to bypass crowded city buses"
+    ],
+    "links": [],
+    "reels": [
+      "DgyS9PmzCFz"
+    ],
+    "creator": "@japan.travel.insider",
+    "photos": [
+      "hack_kyoto_pass-1.webp"
+    ]
+  },
+  {
+    "id": "jp-tax",
+    "name": "New Tax Refund System",
+    "city": "Airport (NGO)",
+    "tip": true,
+    "summary": "Quick 4-step workflow for Japan's updated airport tax-refund process so you skip the cash line.",
+    "cost": "Up to 10% tax-free (minus any provider fee)",
+    "hours": "Process at airport departure kiosk",
+    "access": "Chubu Centrair (NGO) departure area",
+    "alert": "Keep items in 1 bag",
+    "bullets": [
+      "1. Scan the QR code on your receipt right after shopping",
+      "2. Pack all tax-free goods together in one bag for customs",
+      "3. Scan passport at airport kiosk — green means cleared",
+      "4. Pick refund to card to skip the cash queue"
+    ],
+    "links": [],
+    "reels": [
+      "Dg9zymbvg5u"
+    ],
+    "creator": "@hey.itsmechie",
+    "photos": [
+      "hack_tax-1.webp"
+    ]
+  },
+  {
+    "id": "jp-konbini",
+    "name": "Under-¥300 Konbini Coffee Shake",
+    "city": "Anywhere",
+    "tip": true,
+    "summary": "Cheap DIY frosted iced coffee hack you can make in seconds at any convenience store.",
+    "cost": "Under ¥300 combined",
+    "hours": "24/7 at 7-Eleven, Lawson & FamilyMart",
+    "access": "Any konbini across Japan",
+    "bullets": [
+      "Grab any bottled black coffee + a Lotte Coolish vanilla pouch",
+      "Take a few sips to make space, squeeze Coolish in, cap & shake",
+      "Fun budget alternative to ¥600–¥800 cafe iced coffees"
+    ],
+    "links": [],
+    "reels": [
+      "DfvK_vkzuhU"
+    ],
+    "creator": "@japan.food.finds",
+    "photos": [
+      "hack_konbini-1.webp"
+    ]
+  }
+]

@@ -1,0 +1,133 @@
+{
+  "slug": "takayama",
+  "city": "Takayama",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 36.1408,
+  "lng": 137.2521,
+  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "places": [
+    {
+      "id": "jp-shirakawago",
+      "name": "Shirakawa-go",
+      "address": "Shirakawa-go, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.26202,
+      "lng": 136.90687,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 320,
+      "estimatedPrice": {
+        "amount": 5800,
+        "currency": "JPY"
+      },
+      "notes": "Walk among Ogimachi's steep thatched houses. Regular bus is first choice; Nohi two-village coach backup adds Ainokura (¥18,000/2, 08:30–15:50).",
+      "source": "curated"
+    },
+    {
+      "id": "jp-shinhotaka-ropeway",
+      "name": "Shinhotaka Ropeway",
+      "address": "Shinhotaka Ropeway, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.28211,
+      "lng": 137.5809,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 240,
+      "notes": "Double-decker gondola above the snow line on clear days. Check wind, visibility, and the final return bus to Takayama before heading up.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-hida-ice-gorge",
+      "name": "Hida Ice Gorge",
+      "address": "Hida Ice Gorge, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.18436,
+      "lng": 137.42448,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 3000,
+        "currency": "JPY"
+      },
+      "notes": "Giant illuminated icicle walls reached from Takayama Station west exit. Best evening slot if your Kyoto coach arrives in time.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-hida-folk-village",
+      "name": "Hida Folk Village",
+      "address": "Hida Folk Village, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.13149,
+      "lng": 137.2357,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Lit thatched houses right outside Takayama with an easy return. Buy tickets at the bus terminal as a simple backup for Ice Gorge.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-akigami-ice-forest",
+      "name": "Akigami Ice Forest",
+      "address": "Akigami Ice Forest, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 35.96431,
+      "lng": 137.44702,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 220,
+      "estimatedPrice": {
+        "amount": 3500,
+        "currency": "JPY"
+      },
+      "notes": "Trees coated in real ice and lit after dark — about 90 minutes outdoors. Check in by 16:55 at Nohi Bus Center; confirm two seats first.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-shinhotaka-snowshoe",
+      "name": "Shinhotaka Snowshoe",
+      "address": "Shinhotaka Snowshoe, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.28211,
+      "lng": 137.5809,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 8000,
+        "currency": "JPY"
+      },
+      "notes": "Guided 2-hour snowshoe walk from Shirakabadaira. Private option adds camp-stove bread and coffee. Do instead of a plain ropeway ride.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-takayama-loop",
+      "name": "Takayama 9-Spot Loop",
+      "address": "Takayama 9-Spot Loop, Takayama, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.14469,
+      "lng": 137.25785,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 360,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Complete walkable 1-day loop covering Takayama's markets, Edo old town, temples, and retro museums.",
+      "source": "curated"
+    }
+  ]
+}

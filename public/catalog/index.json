@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-22T15:16:23.691Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -82,15 +82,15 @@
       "slug": "kyoto",
       "city": "Kyoto",
       "country": "Japan",
-      "count": 2,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "count": 12,
+      "updatedAt": "2026-12-22T15:16:23.691Z"
     },
     {
       "slug": "osaka",
       "city": "Osaka",
       "country": "Japan",
-      "count": 3,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "count": 10,
+      "updatedAt": "2026-12-22T15:16:23.691Z"
     },
     {
       "slug": "seoul",
@@ -229,8 +229,29 @@
       "slug": "nara",
       "city": "Nara",
       "country": "Japan",
-      "count": 0,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "count": 5,
+      "updatedAt": "2026-12-22T15:16:23.691Z"
+    },
+    {
+      "slug": "nagoya",
+      "city": "Nagoya",
+      "country": "Japan",
+      "count": 4,
+      "updatedAt": "2026-12-22T15:16:23.691Z"
+    },
+    {
+      "slug": "takayama",
+      "city": "Takayama",
+      "country": "Japan",
+      "count": 7,
+      "updatedAt": "2026-12-22T15:16:23.691Z"
+    },
+    {
+      "slug": "shiga",
+      "city": "Shiga",
+      "country": "Japan",
+      "count": 2,
+      "updatedAt": "2026-12-22T15:16:23.691Z"
     },
     {
       "slug": "kaohsiung",

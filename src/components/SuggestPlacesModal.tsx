@@ -16,15 +16,16 @@ import { loadCatalogForCities } from "@/lib/catalog-loader";
 import {
   doesPlaceMatchCityToken,
   normalizeDestinationToken,
-  type CatalogPlace,
 } from "@/lib/city-catalog";
 import {
+  catalogPlaceToSearchResult,
   discoverLivePlacesForCity,
   placeResultToSavedPlace,
   type DiscoverCategoryFilter,
   type PlaceSearchResult,
 } from "@/lib/client-services";
 import { convertToPhp, formatCurrency, formatPhp } from "@/lib/currency";
+import { findGuide, guidePhotoUrl, inGuideSeason } from "@/lib/guide";
 import type { ExchangeRatesState, SavedPlace, Trip } from "@/types/trip";
 
 interface SuggestPlacesModalProps {
@@ -46,24 +47,6 @@ const CATEGORY_OPTIONS: Array<{ id: DiscoverCategoryFilter; label: string }> = [
   { id: "activities", label: "Activities" },
   { id: "shopping", label: "Shopping" },
 ];
-
-function catalogToResult(c: CatalogPlace): PlaceSearchResult {
-  return {
-    id: c.id,
-    name: c.name,
-    address: c.address,
-    city: c.city,
-    lat: c.lat,
-    lng: c.lng,
-    category: c.category,
-    listCategoryKey: c.listCategoryKey,
-    defaultDurationMinutes: c.defaultDurationMinutes,
-    estimatedPrice: c.estimatedPrice,
-    klookUrl: c.klookUrl,
-    notes: c.notes,
-    source: "catalog",
-  };
-}
 
 function sourceBadgeLabel(source: PlaceSearchResult["source"]): string {
   switch (source) {
@@ -140,7 +123,7 @@ export function SuggestPlacesModal({
     void loadCatalogForCities(citiesToLoad)
       .then(({ places, updatedAt }) => {
         if (cancelled) return;
-        const mapped = places.map(catalogToResult);
+        const mapped = places.map(catalogPlaceToSearchResult);
         setCatalogItems(mapped);
         setCatalogUpdatedAt(updatedAt);
 
@@ -428,6 +411,9 @@ export function SuggestPlacesModal({
             {visibleSuggestions.map((item) => {
               const normKey = normalizeDestinationToken(item.name);
               const isSaved = savedNameSet.has(normKey);
+              const guide = findGuide(item);
+              const photo = guidePhotoUrl(guide);
+              const dates = inGuideSeason(trip) ? guide?.datesLabel : undefined;
               const phpEst = item.estimatedPrice
                 ? convertToPhp(
                     item.estimatedPrice.amount,
@@ -441,8 +427,17 @@ export function SuggestPlacesModal({
                   key={item.id}
                   className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-3">
+                    {photo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={photo}
+                        alt=""
+                        loading="lazy"
+                        className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-slate-900">
                         {item.name}
                       </p>
@@ -453,6 +448,11 @@ export function SuggestPlacesModal({
                       {item.notes && (
                         <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 line-clamp-2">
                           {item.notes}
+                        </p>
+                      )}
+                      {(dates || guide?.hours) && (
+                        <p className="mt-1 text-[11px] font-semibold text-slate-700">
+                          {[dates, guide?.hours].filter(Boolean).join(" · ")}
                         </p>
                       )}
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">

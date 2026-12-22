@@ -1,0 +1,47 @@
+{
+  "slug": "shiga",
+  "city": "Shiga",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 35.0179,
+  "lng": 135.8546,
+  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "places": [
+    {
+      "id": "jp-biwako-hakodateyama",
+      "name": "Biwako Hakodateyama",
+      "address": "Biwako Hakodateyama, Shiga, Japan",
+      "city": "Shiga",
+      "country": "Japan",
+      "lat": 35.43854,
+      "lng": 135.98651,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 240,
+      "estimatedPrice": {
+        "amount": 2800,
+        "currency": "JPY"
+      },
+      "notes": "Gondola to a snowy summit overlooking Lake Biwa — no skiing needed. Cheaper than Biwako Valley; check wind and snow before heading out.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-biwako-valley",
+      "name": "Biwako Valley",
+      "address": "Biwako Valley, Shiga, Japan",
+      "city": "Shiga",
+      "country": "Japan",
+      "lat": 35.21356,
+      "lng": 135.89163,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 240,
+      "estimatedPrice": {
+        "amount": 5000,
+        "currency": "JPY"
+      },
+      "notes": "Closer to Kyoto than Hakodateyama, with a snowy Lake Biwa ridge and Snow Land sledding if open. Check the live summit camera first.",
+      "source": "curated"
+    }
+  ]
+}

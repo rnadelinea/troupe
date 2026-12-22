@@ -1,0 +1,79 @@
+{
+  "slug": "nagoya",
+  "city": "Nagoya",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 35.1709,
+  "lng": 136.8815,
+  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "places": [
+    {
+      "id": "jp-nabana-no-sato",
+      "name": "Nabana no Sato",
+      "address": "Nabana no Sato, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.07991,
+      "lng": 136.70486,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 2500,
+        "currency": "JPY"
+      },
+      "notes": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-nagoya-mirai-tower",
+      "name": "MIRAI TOWER Starry Lights",
+      "address": "MIRAI TOWER Starry Lights, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1723,
+      "lng": 136.90833,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "notes": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-nagoya-washi-illusion",
+      "name": "Washi \"ILLUSION\" Lamps",
+      "address": "Washi \"ILLUSION\" Lamps, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.17106,
+      "lng": 136.9199,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 1300,
+        "currency": "JPY"
+      },
+      "notes": "Layered washi-paper lamps creating 3D optical illusions at Yamazaki Mazak Museum of Art (1 min from Shinsakaemachi Station). Free audio guide.",
+      "source": "curated"
+    },
+    {
+      "id": "jp-nagoya-castle",
+      "name": "Nagoya Castle",
+      "address": "Nagoya Castle, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.18532,
+      "lng": 136.89918,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
+      "source": "curated"
+    }
+  ]
+}
