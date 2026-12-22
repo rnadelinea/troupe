@@ -1,0 +1,1493 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  BarChart3,
+  Briefcase,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Compass,
+  History,
+  MapPin,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
+import { ActivityTab } from "@/components/ActivityTab";
+import { AddPlaceModal } from "@/components/AddPlaceModal";
+import { CalendarTab } from "@/components/CalendarTab";
+import { DetailsTab } from "@/components/DetailsTab";
+import { IdentityModal } from "@/components/IdentityModal";
+import { ItemDetailModal } from "@/components/ItemDetailModal";
+import { ModalSheet } from "@/components/ModalSheet";
+import { NewTripModal } from "@/components/NewTripModal";
+import { OverviewTab } from "@/components/OverviewTab";
+import { PlacesTab } from "@/components/PlacesTab";
+import { TravelSegmentModal } from "@/components/TravelSegmentModal";
+import { SEED_TRIPS } from "@/data/seed";
+import { formatPhp, INITIAL_EXCHANGE_RATES } from "@/lib/currency";
+import { formatMinutesToTime } from "@/lib/travel";
+import {
+  computeTripMetrics,
+  createActivityEvent,
+  getSegmentKey,
+  getSortedDayTimedItems,
+  resolveTravelSegment,
+} from "@/lib/trip-helpers";
+import {
+  getEffectiveField,
+  type CurrencyCode,
+  type ExchangeRatesState,
+  type FlightDetail,
+  type ItemChecklistEntry,
+  type ItineraryItem,
+  type MemberRole,
+  type PlaceList,
+  type SavedPlace,
+  type SharedLink,
+  type TravelSegment,
+  type TravelTimeValue,
+  type Trip,
+  type TripDay,
+} from "@/types/trip";
+
+const STORAGE_KEY = "troupe_trips_v1";
+const IDENTITY_STORAGE_KEY = "troupe_identity_v1";
+const MEMBER_COLORS = [
+  "#0f766e",
+  "#7c3aed",
+  "#ea580c",
+  "#2563eb",
+  "#db2777",
+  "#059669",
+];
+
+type MainTab = "calendar" | "places" | "details" | "overview" | "activity";
+
+export function TroupeApp() {
+  const [trips, setTrips] = useState<Trip[]>(SEED_TRIPS);
+  const [hydrated, setHydrated] = useState(false);
+  const [activeTripId, setActiveTripId] = useState<string>(SEED_TRIPS[0].id);
+  const [activeDayId, setActiveDayId] = useState<string>(
+    SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
+  );
+  const [activeTab, setActiveTab] = useState<MainTab>("calendar");
+  const [currentUserId, setCurrentUserId] = useState<string>("u-you");
+  const [undoStack, setUndoStack] = useState<Trip[]>([]);
+
+  // Live multi-currency FX rates -> PHP
+  const [rates, setRates] = useState<ExchangeRatesState>(INITIAL_EXCHANGE_RATES);
+  const [refreshingRates, setRefreshingRates] = useState(false);
+
+  // Modals
+  const [addPlaceOpen, setAddPlaceOpen] = useState(false);
+  const [addPlaceMode, setAddPlaceMode] = useState<
+    "places" | "klook" | "custom"
+  >("places");
+  const [addPlaceDefaultListId, setAddPlaceDefaultListId] = useState<
+    string | null
+  >(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [selectedSegmentCtx, setSelectedSegmentCtx] = useState<{
+    fromId: string;
+    toId: string;
+    segment: TravelSegment;
+  } | null>(null);
+  const [newTripOpen, setNewTripOpen] = useState(false);
+  const [tripSwitcherOpen, setTripSwitcherOpen] = useState(false);
+  const [identityModalOpen, setIdentityModalOpen] = useState(false);
+  const [joinInviteCode, setJoinInviteCode] = useState<string | null>(null);
+
+  // Toast feedback
+  const [toast, setToast] = useState<{
+    message: string;
+    canUndo?: boolean;
+  } | null>(null);
+
+  const showToast = useCallback((message: string, canUndo = false) => {
+    setToast({ message, canUndo });
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // Hydrate trips from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Trip[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Backfill placeLists for trips persisted before custom lists were added
+          const normalized = parsed.map((t) => {
+            const seedMatch = SEED_TRIPS.find((s) => s.id === t.id);
+            return {
+              ...t,
+              placeLists:
+                Array.isArray(t.placeLists) && t.placeLists.length > 0
+                  ? t.placeLists
+                  : seedMatch?.placeLists ?? [],
+              savedPlaces: (t.savedPlaces ?? []).map((p) => {
+                const seedPlace = seedMatch?.savedPlaces.find(
+                  (sp) => sp.id === p.id
+                );
+                return {
+                  ...p,
+                  listIds: Array.isArray(p.listIds)
+                    ? p.listIds
+                    : seedPlace?.listIds ?? [],
+                  klookPackages: p.klookPackages ?? seedPlace?.klookPackages,
+                };
+              }),
+              items: (t.items ?? []).map((it) => {
+                const seedItem = seedMatch?.items.find((si) => si.id === it.id);
+                const mergedChecklist = (it.checklist ?? seedItem?.checklist ?? []).map(
+                  (c) => {
+                    if (Array.isArray(c.assigneeIds)) return c;
+                    const seedC = seedItem?.checklist?.find((sc) => sc.id === c.id);
+                    return {
+                      ...c,
+                      assigneeIds: seedC?.assigneeIds ?? [],
+                      checkedByIds: seedC?.checkedByIds ?? [],
+                    };
+                  }
+                );
+                return {
+                  ...it,
+                  klookPackages: it.klookPackages ?? seedItem?.klookPackages,
+                  checklist: mergedChecklist,
+                  savedLinks: it.savedLinks ?? seedItem?.savedLinks,
+                };
+              }),
+              details: (() => {
+                const rawDetails = t.details ?? seedMatch?.details ?? {
+                  flights: [],
+                  links: [],
+                  generalNotes: "",
+                  checklist: [],
+                };
+                return {
+                  ...rawDetails,
+                  checklist: (rawDetails.checklist ?? []).map((c) => {
+                    if (Array.isArray(c.assigneeIds)) return c;
+                    const seedC = seedMatch?.details.checklist.find(
+                      (sc) => sc.id === c.id
+                    );
+                    return {
+                      ...c,
+                      assigneeIds: seedC?.assigneeIds ?? [],
+                      checkedByIds: seedC?.checkedByIds ?? [],
+                    };
+                  }),
+                };
+              })(),
+            };
+          });
+          setTrips(normalized);
+          setActiveTripId(normalized[0].id);
+          setActiveDayId(normalized[0].days[1]?.id ?? normalized[0].days[0].id);
+        }
+      }
+      // Restore persisted per-device identity & detect invite link (?join=CODE)
+      const savedIdentity = localStorage.getItem(IDENTITY_STORAGE_KEY);
+      if (savedIdentity) {
+        const parsedId = JSON.parse(savedIdentity) as { userId?: string };
+        if (parsedId?.userId) {
+          setCurrentUserId(parsedId.userId);
+        }
+      }
+      const params = new URLSearchParams(window.location.search);
+      const joinCode = params.get("join");
+      if (joinCode) {
+        setJoinInviteCode(joinCode);
+        setIdentityModalOpen(true);
+      }
+    } catch {
+      // ignore storage read error
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(
+        IDENTITY_STORAGE_KEY,
+        JSON.stringify({ userId: currentUserId })
+      );
+    } catch {
+      // ignore
+    }
+  }, [currentUserId, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [trips, hydrated]);
+
+  // Fetch live exchange rates summarized in PHP
+  const fetchRates = useCallback(async () => {
+    setRefreshingRates(true);
+    try {
+      const res = await fetch("/api/exchange-rates");
+      if (res.ok) {
+        const data = (await res.json()) as ExchangeRatesState;
+        if (data?.toPhp?.PHP === 1) {
+          setRates(data);
+        }
+      }
+    } catch {
+      // fallback already populated
+    } finally {
+      setRefreshingRates(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchRates();
+  }, [fetchRates]);
+
+  const activeTrip = trips.find((t) => t.id === activeTripId) ?? trips[0];
+  const activeDay =
+    activeTrip.days.find((d) => d.id === activeDayId) ?? activeTrip.days[0];
+  const currentUser =
+    activeTrip.members.find((m) => m.id === currentUserId) ??
+    activeTrip.members[0];
+
+  // Ensure activeDayId & currentUserId stay valid when switching trips
+  useEffect(() => {
+    if (!activeTrip.days.some((d) => d.id === activeDayId)) {
+      setActiveDayId(activeTrip.days[0]?.id ?? "");
+    }
+    if (!activeTrip.members.some((m) => m.id === currentUserId)) {
+      setCurrentUserId(activeTrip.members[0]?.id ?? "u-you");
+    }
+  }, [activeTrip, activeDayId, currentUserId]);
+
+  const mutateActiveTrip = useCallback(
+    (updater: (trip: Trip) => Trip, pushUndo = true) => {
+      setTrips((prev) =>
+        prev.map((t) => {
+          if (t.id !== activeTrip.id) return t;
+          if (pushUndo) {
+            setUndoStack((stack) => [t, ...stack].slice(0, 15));
+          }
+          return updater(t);
+        })
+      );
+    },
+    [activeTrip.id]
+  );
+
+  // Auto-compute live travel time for consecutive pairs on a day
+  const computeTravelForDay = useCallback(
+    async (tripSnapshot: Trip, dayId: string) => {
+      const timed = getSortedDayTimedItems(tripSnapshot, dayId);
+      for (let i = 0; i < timed.length - 1; i++) {
+        const from = timed[i];
+        const to = timed[i + 1];
+        const key = getSegmentKey(from.id, to.id);
+        const existing = tripSnapshot.travelSegments[key];
+        if (existing?.travelTime.isOverridden) continue;
+
+        const fromLoc = getEffectiveField(from.location);
+        const toLoc = getEffectiveField(to.location);
+        if (!fromLoc || !toLoc) continue;
+
+        try {
+          const res = await fetch("/api/travel-time", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ from: fromLoc, to: toLoc }),
+          });
+          if (!res.ok) continue;
+          const data = (await res.json()) as {
+            travelTime?: TravelTimeValue;
+            estimatedFare?: { amount: number; currency: CurrencyCode };
+            sourceLabel?: string;
+            fetchedAt?: string;
+          };
+          if (!data.travelTime) continue;
+
+          const segment: TravelSegment = {
+            id: key,
+            fromItemId: from.id,
+            toItemId: to.id,
+            travelTime: {
+              auto: data.travelTime,
+              manual: null,
+              isOverridden: false,
+              source: "maps",
+              sourceLabel: data.sourceLabel ?? "Auto Route",
+              fetchedAt: data.fetchedAt ?? new Date().toISOString(),
+            },
+            transitFare: data.estimatedFare
+              ? {
+                  auto: {
+                    amount: data.estimatedFare.amount,
+                    currency: data.estimatedFare.currency,
+                    unit: "per_person",
+                  },
+                  manual: null,
+                  isOverridden: false,
+                  source: "maps",
+                  sourceLabel: "Transit Est.",
+                  fetchedAt: data.fetchedAt ?? new Date().toISOString(),
+                }
+              : undefined,
+          };
+
+          setTrips((prev) =>
+            prev.map((t) => {
+              if (t.id !== tripSnapshot.id) return t;
+              if (t.travelSegments[key]?.travelTime.isOverridden) return t;
+              return {
+                ...t,
+                travelSegments: {
+                  ...t.travelSegments,
+                  [key]: segment,
+                },
+              };
+            })
+          );
+        } catch {
+          // client fallback handles rendering cleanly
+        }
+      }
+    },
+    []
+  );
+
+  function handleUndo() {
+    if (undoStack.length === 0) return;
+    const [previous, ...rest] = undoStack;
+    setUndoStack(rest);
+    setTrips((prev) => prev.map((t) => (t.id === previous.id ? previous : t)));
+    showToast("Undid last change");
+  }
+
+  function handleScheduleSavedPlace(
+    place: SavedPlace,
+    dayId: string,
+    explicitStartMinutes?: number
+  ) {
+    const targetDay =
+      activeTrip.days.find((d) => d.id === dayId) ?? activeTrip.days[0];
+    if (!targetDay) return;
+
+    const existingTimed = getSortedDayTimedItems(activeTrip, targetDay.id);
+    let startMinutes = explicitStartMinutes;
+    if (startMinutes === undefined) {
+      if (existingTimed.length === 0) {
+        startMinutes = 540; // 9:00 AM
+      } else {
+        const last = existingTimed[existingTimed.length - 1];
+        startMinutes = Math.min(
+          1260,
+          Math.ceil((last.startMinutes + last.durationMinutes + 30) / 15) * 15
+        );
+      }
+    }
+
+    const now = new Date().toISOString();
+    const newItem: ItineraryItem = {
+      id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      dayId: targetDay.id,
+      savedPlaceId: place.id,
+      title: place.name,
+      category: place.category,
+      startMinutes,
+      durationMinutes: place.defaultDurationMinutes,
+      notes: place.notes ?? "",
+      checklist: place.checklist ? [...place.checklist] : [],
+      savedLinks: place.savedLinks
+        ? [...place.savedLinks]
+        : place.klookUrl
+          ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: place.klookUrl }]
+          : [],
+      location: { ...place.location },
+      budget: { ...place.budget },
+      klookUrl: place.klookUrl,
+      klookPackages: place.klookPackages ? [...place.klookPackages] : undefined,
+      addedBy: currentUser.id,
+      updatedBy: currentUser.id,
+      updatedAt: now,
+    };
+
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_scheduled",
+      dayId: targetDay.id,
+      entityTitle: newItem.title,
+      summary: `scheduled ${newItem.title} on Day ${targetDay.dayNumber}`,
+      detail: `${formatMinutesToTime(startMinutes)} · ${targetDay.city}`,
+    });
+
+    let updatedSnapshot: Trip | null = null;
+    mutateActiveTrip((t) => {
+      updatedSnapshot = {
+        ...t,
+        items: [...t.items, newItem],
+        activityLog: [event, ...t.activityLog],
+      };
+      return updatedSnapshot;
+    });
+
+    if (updatedSnapshot) {
+      void computeTravelForDay(updatedSnapshot, targetDay.id);
+    }
+
+    setActiveDayId(targetDay.id);
+    setActiveTab("calendar");
+    showToast(
+      `Scheduled ${newItem.title} at ${formatMinutesToTime(startMinutes)}`,
+      true
+    );
+  }
+
+  function handleSavePlace(place: SavedPlace, scheduleNow: boolean) {
+    const saveEvent = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "place_saved",
+      entityTitle: place.name,
+      summary: `saved ${place.name} to Places pool`,
+      detail: place.klookUrl ? "Source: Klook" : undefined,
+    });
+
+    if (!scheduleNow) {
+      mutateActiveTrip((t) => ({
+        ...t,
+        savedPlaces: [place, ...t.savedPlaces],
+        activityLog: [saveEvent, ...t.activityLog],
+      }));
+      showToast(`Saved ${place.name} to pool`, true);
+      return;
+    }
+
+    // Save + schedule onto active day in one atomic step
+    const existingTimed = getSortedDayTimedItems(activeTrip, activeDay.id);
+    const startMinutes =
+      existingTimed.length === 0
+        ? 540
+        : Math.min(
+            1260,
+            Math.ceil(
+              (existingTimed[existingTimed.length - 1].startMinutes +
+                existingTimed[existingTimed.length - 1].durationMinutes +
+                30) /
+                15
+            ) * 15
+          );
+
+    const now = new Date().toISOString();
+    const newItem: ItineraryItem = {
+      id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      dayId: activeDay.id,
+      savedPlaceId: place.id,
+      title: place.name,
+      category: place.category,
+      startMinutes,
+      durationMinutes: place.defaultDurationMinutes,
+      notes: place.notes ?? "",
+      checklist: place.checklist ? [...place.checklist] : [],
+      savedLinks: place.savedLinks
+        ? [...place.savedLinks]
+        : place.klookUrl
+          ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: place.klookUrl }]
+          : [],
+      location: { ...place.location },
+      budget: { ...place.budget },
+      klookUrl: place.klookUrl,
+      klookPackages: place.klookPackages ? [...place.klookPackages] : undefined,
+      addedBy: currentUser.id,
+      updatedBy: currentUser.id,
+      updatedAt: now,
+    };
+
+    const schedEvent = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_scheduled",
+      dayId: activeDay.id,
+      entityTitle: newItem.title,
+      summary: `added ${newItem.title} to Day ${activeDay.dayNumber}`,
+      detail: formatMinutesToTime(startMinutes),
+    });
+
+    let snap: Trip | null = null;
+    mutateActiveTrip((t) => {
+      snap = {
+        ...t,
+        savedPlaces: [place, ...t.savedPlaces],
+        items: [...t.items, newItem],
+        activityLog: [schedEvent, saveEvent, ...t.activityLog],
+      };
+      return snap;
+    });
+
+    if (snap) {
+      void computeTravelForDay(snap, activeDay.id);
+    }
+    showToast(`Added ${place.name} to Day ${activeDay.dayNumber}`, true);
+  }
+
+  function handleRemovePlace(place: SavedPlace) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "place_removed",
+      entityTitle: place.name,
+      summary: `removed ${place.name} from Saved Places`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      savedPlaces: t.savedPlaces.filter((p) => p.id !== place.id),
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Removed ${place.name}`, true);
+  }
+
+  function handleMoveItemTime(
+    itemId: string,
+    newStartMinutes: number,
+    newDayId?: string
+  ) {
+    const existing = activeTrip.items.find((i) => i.id === itemId);
+    if (!existing) return;
+
+    const targetDayId = newDayId ?? existing.dayId;
+    const oldDay = activeTrip.days.find((d) => d.id === existing.dayId);
+    const targetDay = activeTrip.days.find((d) => d.id === targetDayId);
+    const movedDay = targetDayId !== existing.dayId;
+
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_moved",
+      dayId: targetDayId,
+      entityTitle: existing.title,
+      summary: movedDay
+        ? `moved ${existing.title} to Day ${targetDay?.dayNumber ?? ""}`
+        : `moved ${existing.title}`,
+      detail: movedDay
+        ? `Day ${oldDay?.dayNumber ?? ""} ${formatMinutesToTime(
+            existing.startMinutes
+          )} → Day ${targetDay?.dayNumber ?? ""} ${formatMinutesToTime(
+            newStartMinutes
+          )}`
+        : `${formatMinutesToTime(existing.startMinutes)} → ${formatMinutesToTime(
+            newStartMinutes
+          )}`,
+    });
+
+    let snap: Trip | null = null;
+    mutateActiveTrip((t) => {
+      snap = {
+        ...t,
+        items: t.items.map((i) =>
+          i.id === itemId
+            ? {
+                ...i,
+                dayId: targetDayId,
+                startMinutes: newStartMinutes,
+                updatedAt: new Date().toISOString(),
+              }
+            : i
+        ),
+        activityLog: [event, ...t.activityLog],
+      };
+      return snap;
+    });
+
+    if (snap) {
+      void computeTravelForDay(snap, targetDayId);
+      if (movedDay) {
+        void computeTravelForDay(snap, existing.dayId);
+      }
+    }
+    if (movedDay && targetDay) {
+      setActiveDayId(targetDay.id);
+    }
+    showToast(
+      movedDay
+        ? `Moved ${existing.title} to Day ${targetDay?.dayNumber} · ${formatMinutesToTime(
+            newStartMinutes
+          )}`
+        : `Moved ${existing.title} to ${formatMinutesToTime(newStartMinutes)}`,
+      true
+    );
+  }
+
+  function handleSaveItemDetail(
+    updated: ItineraryItem,
+    changeSummary: string,
+    changeDetail?: string,
+    isRefetch = false
+  ) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: isRefetch ? "field_refetched" : "item_updated",
+      dayId: updated.dayId,
+      entityTitle: updated.title,
+      summary: changeSummary,
+      detail: changeDetail,
+    });
+
+    let snap: Trip | null = null;
+    mutateActiveTrip((t) => {
+      snap = {
+        ...t,
+        items: t.items.map((i) => (i.id === updated.id ? updated : i)),
+        activityLog: [event, ...t.activityLog],
+      };
+      return snap;
+    });
+
+    if (snap) {
+      void computeTravelForDay(snap, updated.dayId);
+    }
+    showToast(changeSummary, true);
+  }
+
+  function handleDeleteItem(item: ItineraryItem) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_deleted",
+      dayId: item.dayId,
+      entityTitle: item.title,
+      summary: `removed ${item.title} from itinerary`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      items: t.items.filter((i) => i.id !== item.id),
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Removed ${item.title}`, true);
+  }
+
+  function handleSaveTravelSegment(
+    segment: TravelSegment,
+    summary: string,
+    detail?: string,
+    isRefetch = false
+  ) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: isRefetch ? "field_refetched" : "travel_updated",
+      dayId: activeDay.id,
+      summary,
+      detail,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      travelSegments: {
+        ...t.travelSegments,
+        [segment.id]: segment,
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(summary, true);
+  }
+
+  function handleAddDay() {
+    const lastDay = activeTrip.days[activeTrip.days.length - 1];
+    const nextDate = new Date(`${lastDay?.date ?? activeTrip.startDate}T00:00:00`);
+    nextDate.setDate(nextDate.getDate() + 1);
+    const iso = nextDate.toISOString().slice(0, 10);
+
+    const newDay: TripDay = {
+      id: `day-${Date.now()}`,
+      dayNumber: activeTrip.days.length + 1,
+      date: iso,
+      city: lastDay?.transferToCity || lastDay?.city || "Destination",
+    };
+
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "day_city_updated",
+      dayId: newDay.id,
+      summary: `added Day ${newDay.dayNumber} (${newDay.city})`,
+    });
+
+    mutateActiveTrip((t) => ({
+      ...t,
+      endDate: iso,
+      days: [...t.days, newDay],
+      activityLog: [event, ...t.activityLog],
+    }));
+    setActiveDayId(newDay.id);
+    showToast(`Added Day ${newDay.dayNumber} · ${newDay.city}`, true);
+  }
+
+  function handleUpdateDay(updatedDay: TripDay) {
+    const label = updatedDay.transferToCity
+      ? `${updatedDay.city} → ${updatedDay.transferToCity}`
+      : updatedDay.city;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "day_city_updated",
+      dayId: updatedDay.id,
+      summary: `updated Day ${updatedDay.dayNumber} location to ${label}`,
+    });
+
+    mutateActiveTrip((t) => ({
+      ...t,
+      days: t.days.map((d) => (d.id === updatedDay.id ? updatedDay : d)),
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Updated Day ${updatedDay.dayNumber} (${label})`, true);
+  }
+
+  function handleInviteMember(name: string, email: string, role: MemberRole) {
+    const initials = name
+      .split(/\s+/)
+      .map((s) => s[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    const color =
+      MEMBER_COLORS[activeTrip.members.length % MEMBER_COLORS.length];
+
+    const newMember = {
+      id: `u-${Date.now()}`,
+      name,
+      initials: initials || "TR",
+      color,
+      role,
+      email: email || undefined,
+      joinedAt: new Date().toISOString(),
+    };
+
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "member_invited",
+      summary: `invited ${name} (${role}) to the trip`,
+    });
+
+    mutateActiveTrip((t) => ({
+      ...t,
+      members: [...t.members, newMember],
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Added ${name} to ${activeTrip.title}`, true);
+  }
+
+  function handleCreateList(name: string, description: string, color: string) {
+    const now = new Date().toISOString();
+    const newList: PlaceList = {
+      id: `list-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      name,
+      description: description || undefined,
+      color,
+      createdBy: currentUser.id,
+      createdAt: now,
+    };
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "list_created",
+      entityTitle: name,
+      summary: `created place list "${name}"`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      placeLists: [...(t.placeLists ?? []), newList],
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Created list "${name}"`, true);
+  }
+
+  function handleCreateListsBatch(
+    entries: Array<{ name: string; description: string; color: string }>
+  ) {
+    if (entries.length === 0) return;
+    const now = new Date().toISOString();
+    const created: PlaceList[] = entries.map((e, i) => ({
+      id: `list-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+      name: e.name,
+      description: e.description || undefined,
+      color: e.color,
+      createdBy: currentUser.id,
+      createdAt: now,
+    }));
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "list_created",
+      summary: `added ${created.length} template lists (${created
+        .map((c) => c.name)
+        .join(", ")})`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      placeLists: [...(t.placeLists ?? []), ...created],
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Added ${created.length} template lists`, true);
+  }
+
+  function handleUpdateList(updatedList: PlaceList) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "list_updated",
+      entityTitle: updatedList.name,
+      summary: `updated place list "${updatedList.name}"`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      placeLists: (t.placeLists ?? []).map((l) =>
+        l.id === updatedList.id ? updatedList : l
+      ),
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Updated list "${updatedList.name}"`, true);
+  }
+
+  function handleDeleteList(list: PlaceList) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "list_deleted",
+      entityTitle: list.name,
+      summary: `deleted place list "${list.name}"`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      placeLists: (t.placeLists ?? []).filter((l) => l.id !== list.id),
+      savedPlaces: t.savedPlaces.map((p) => ({
+        ...p,
+        listIds: (p.listIds ?? []).filter((id) => id !== list.id),
+      })),
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Deleted list "${list.name}"`, true);
+  }
+
+  function handleTogglePlaceList(placeId: string, listId: string) {
+    const place = activeTrip.savedPlaces.find((p) => p.id === placeId);
+    const list = (activeTrip.placeLists ?? []).find((l) => l.id === listId);
+    if (!place || !list) return;
+
+    const hasIt = Boolean(place.listIds?.includes(listId));
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "place_list_updated",
+      entityTitle: place.name,
+      summary: hasIt
+        ? `removed ${place.name} from "${list.name}"`
+        : `added ${place.name} to "${list.name}"`,
+    });
+
+    mutateActiveTrip((t) => ({
+      ...t,
+      savedPlaces: t.savedPlaces.map((p) => {
+        if (p.id !== placeId) return p;
+        const current = p.listIds ?? [];
+        return {
+          ...p,
+          listIds: hasIt
+            ? current.filter((id) => id !== listId)
+            : [...current, listId],
+        };
+      }),
+      activityLog: [event, ...t.activityLog],
+    }));
+  }
+
+  function handleAddFlight(flight: FlightDetail) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "flight_added",
+      entityTitle: `${flight.airline} ${flight.flightNumber}`.trim(),
+      summary: `logged ${flight.label} flight ${flight.fromCode} → ${flight.toCode}`,
+      detail: `${flight.airline} ${flight.flightNumber}${flight.bookingRef ? ` · PNR ${flight.bookingRef}` : ""}`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        flights: [...(t.details?.flights ?? []), flight],
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Added flight ${flight.fromCode} → ${flight.toCode}`, true);
+  }
+
+  function handleRemoveFlight(flight: FlightDetail) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "flight_removed",
+      summary: `removed flight ${flight.fromCode} → ${flight.toCode}`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        flights: (t.details?.flights ?? []).filter((f) => f.id !== flight.id),
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Removed flight ${flight.fromCode} → ${flight.toCode}`, true);
+  }
+
+  function handleAddLink(link: SharedLink) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "link_shared",
+      entityTitle: link.title,
+      summary: `shared link "${link.title}"`,
+      detail: link.note,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        links: [link, ...(t.details?.links ?? [])],
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Shared "${link.title}"`, true);
+  }
+
+  function handleRemoveLink(link: SharedLink) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "link_removed",
+      entityTitle: link.title,
+      summary: `removed shared link "${link.title}"`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        links: (t.details?.links ?? []).filter((l) => l.id !== link.id),
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Removed "${link.title}"`, true);
+  }
+
+  function handleUpdateGeneralNotes(notes: string) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "trip_notes_updated",
+      summary: "updated shared trip notes",
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        generalNotes: notes,
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast("Saved trip notes", true);
+  }
+
+  function handleUpdatePreTripChecklist(nextItems: ItemChecklistEntry[]) {
+    mutateActiveTrip(
+      (t) => ({
+        ...t,
+        details: {
+          ...(t.details ?? {
+            flights: [],
+            links: [],
+            generalNotes: "",
+            checklist: [],
+          }),
+          checklist: nextItems.map((c) => ({
+            ...c,
+            addedBy: c.addedBy ?? currentUser.id,
+          })),
+        },
+      }),
+      false
+    );
+  }
+
+  function handleJoinAsNewMember(name: string, email: string) {
+    const initials = name
+      .split(/\s+/)
+      .map((s) => s[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    const color =
+      MEMBER_COLORS[activeTrip.members.length % MEMBER_COLORS.length];
+    const newId = `u-${Date.now()}`;
+
+    const newMember = {
+      id: newId,
+      name,
+      initials: initials || "TR",
+      color,
+      role: "editor" as MemberRole,
+      email: email || undefined,
+      joinedAt: new Date().toISOString(),
+    };
+
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: newId,
+      actionType: "member_invited",
+      summary: `joined ${activeTrip.title} on their device`,
+    });
+
+    mutateActiveTrip((t) => ({
+      ...t,
+      members: [...t.members, newMember],
+      activityLog: [event, ...t.activityLog],
+    }));
+    setCurrentUserId(newId);
+    setJoinInviteCode(null);
+    showToast(`Signed in on this device as ${name}`);
+  }
+
+  function handleRenameCurrentUser(newName: string) {
+    const initials = newName
+      .split(/\s+/)
+      .map((s) => s[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    mutateActiveTrip(
+      (t) => ({
+        ...t,
+        members: t.members.map((m) =>
+          m.id === currentUser.id
+            ? { ...m, name: newName, initials: initials || m.initials }
+            : m
+        ),
+      }),
+      false
+    );
+    showToast(`Updated your display name to ${newName}`);
+  }
+
+  function handleCreateTrip(newTrip: Trip) {
+    setTrips((prev) => [newTrip, ...prev]);
+    setActiveTripId(newTrip.id);
+    setActiveDayId(newTrip.days[0].id);
+    setCurrentUserId(newTrip.members[0].id);
+    setActiveTab("calendar");
+    showToast(`Created trip ${newTrip.title}`);
+  }
+
+  const tripMetrics = computeTripMetrics(activeTrip, rates.toPhp);
+  const selectedItem = selectedItemId
+    ? activeTrip.items.find((i) => i.id === selectedItemId) ?? null
+    : null;
+  const selectedItemPrevious = (() => {
+    if (!selectedItem || selectedItem.isAllDay) return null;
+    const timed = getSortedDayTimedItems(activeTrip, selectedItem.dayId);
+    const idx = timed.findIndex((i) => i.id === selectedItem.id);
+    return idx > 0 ? timed[idx - 1] : null;
+  })();
+  const selectedItemTravelSegment =
+    selectedItem && selectedItemPrevious
+      ? resolveTravelSegment(activeTrip, selectedItemPrevious, selectedItem)
+      : null;
+  const segFromItem = selectedSegmentCtx
+    ? activeTrip.items.find((i) => i.id === selectedSegmentCtx.fromId) ?? null
+    : null;
+  const segToItem = selectedSegmentCtx
+    ? activeTrip.items.find((i) => i.id === selectedSegmentCtx.toId) ?? null
+    : null;
+
+  const navItems: Array<{
+    id: MainTab;
+    label: string;
+    icon: typeof CalendarDays;
+    badge?: number;
+  }> = [
+    { id: "calendar", label: "Calendar", icon: CalendarDays },
+    {
+      id: "places",
+      label: "Places",
+      icon: MapPin,
+      badge: activeTrip.savedPlaces.length,
+    },
+    { id: "details", label: "Details", icon: Briefcase },
+    { id: "overview", label: "Overview", icon: BarChart3 },
+    {
+      id: "activity",
+      label: "Activity",
+      icon: History,
+      badge: activeTrip.activityLog.length,
+    },
+  ];
+
+  return (
+    <div className="min-h-dvh flex flex-col">
+      {/* STICKY MOBILE-FIRST TOP HEADER */}
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5">
+          {/* Brand + Trip Selector */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
+              <Compass className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-teal-700">
+                  Troupe
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="text-[10px] font-bold text-slate-500 tabular-nums">
+                  {formatPhp(tripMetrics.phpPerPerson)}/pax
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTripSwitcherOpen(true)}
+                aria-label="Switch or create trip"
+                className="group inline-flex max-w-[12.5rem] items-center gap-1 rounded-lg py-0.5 pr-1 text-left text-sm font-extrabold text-slate-900 transition hover:text-teal-800 sm:max-w-[17rem]"
+              >
+                <span className="truncate">{activeTrip.title}</span>
+                <ChevronDown
+                  className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:text-teal-700"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Desktop Navigation Pills */}
+          <nav
+            aria-label="Primary trip navigation"
+            className="hidden lg:flex items-center gap-1 rounded-xl bg-slate-100 p-1"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    active
+                      ? "bg-white text-teal-800 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Actions: Active Companion + Quick Add */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIdentityModalOpen(true)}
+              title={`Signed in on this device as ${currentUser.name} — tap to verify or switch`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 p-1 sm:pr-2.5 text-[11px] font-bold text-slate-700 transition hover:border-teal-400 hover:bg-teal-50/50"
+            >
+              <span
+                style={{ backgroundColor: currentUser.color }}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white"
+              >
+                {currentUser.initials}
+              </span>
+              <span className="hidden sm:inline max-w-[5.5rem] truncate">
+                {currentUser.name}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAddPlaceMode("places");
+                setAddPlaceOpen(true);
+              }}
+              aria-label="Add destination or Klook activity"
+              className="inline-flex h-9 items-center gap-1 rounded-xl bg-teal-700 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-teal-800"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Add</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-3.5 sm:px-5">
+        {activeTab === "calendar" && (
+          <CalendarTab
+            trip={activeTrip}
+            activeDayId={activeDay.id}
+            rates={rates}
+            onSelectDay={setActiveDayId}
+            onAddDay={handleAddDay}
+            onUpdateDay={handleUpdateDay}
+            onSelectItem={(item) => setSelectedItemId(item.id)}
+            onSelectSegment={(from, to, segment) =>
+              setSelectedSegmentCtx({ fromId: from.id, toId: to.id, segment })
+            }
+            onScheduleSavedPlace={handleScheduleSavedPlace}
+            onMoveItemTime={handleMoveItemTime}
+            onOpenAddPlace={(m = "places") => {
+              setAddPlaceMode(m);
+              setAddPlaceOpen(true);
+            }}
+          />
+        )}
+
+        {activeTab === "places" && (
+          <PlacesTab
+            trip={activeTrip}
+            activeDayId={activeDay.id}
+            rates={rates}
+            onOpenAddPlace={(m = "places", defaultListId = null) => {
+              setAddPlaceMode(m);
+              setAddPlaceDefaultListId(defaultListId);
+              setAddPlaceOpen(true);
+            }}
+            onSchedulePlace={handleScheduleSavedPlace}
+            onRemovePlace={handleRemovePlace}
+            onCreateList={handleCreateList}
+            onCreateListsBatch={handleCreateListsBatch}
+            onUpdateList={handleUpdateList}
+            onDeleteList={handleDeleteList}
+            onTogglePlaceList={handleTogglePlaceList}
+          />
+        )}
+
+        {activeTab === "details" && (
+          <DetailsTab
+            trip={activeTrip}
+            currentUserId={currentUser.id}
+            onAddFlight={handleAddFlight}
+            onRemoveFlight={handleRemoveFlight}
+            onAddLink={handleAddLink}
+            onRemoveLink={handleRemoveLink}
+            onUpdateGeneralNotes={handleUpdateGeneralNotes}
+            onUpdateChecklist={handleUpdatePreTripChecklist}
+          />
+        )}
+
+        {activeTab === "overview" && (
+          <OverviewTab
+            trip={activeTrip}
+            rates={rates}
+            refreshingRates={refreshingRates}
+            onRefreshRates={() => void fetchRates()}
+            onSelectItem={(item) => setSelectedItemId(item.id)}
+          />
+        )}
+
+        {activeTab === "activity" && (
+          <ActivityTab
+            trip={activeTrip}
+            currentUserId={currentUser.id}
+            canUndo={undoStack.length > 0}
+            onOpenIdentityModal={() => setIdentityModalOpen(true)}
+            onInviteMember={handleInviteMember}
+            onUndo={handleUndo}
+          />
+        )}
+      </main>
+
+      {/* TOAST FEEDBACK */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl lg:bottom-6"
+        >
+          <span>{toast.message}</span>
+          {toast.canUndo && undoStack.length > 0 && (
+            <button
+              type="button"
+              onClick={handleUndo}
+              className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-teal-500"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Undo
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <nav
+        aria-label="Mobile trip navigation"
+        className="bottom-nav-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 backdrop-blur-md lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5 pt-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold transition ${
+                  active
+                    ? "text-teal-700 bg-teal-50/80"
+                    : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* MODALS (Native <dialog> bottom sheets) */}
+      <AddPlaceModal
+        open={addPlaceOpen}
+        onClose={() => setAddPlaceOpen(false)}
+        activeCity={activeDay?.city ?? "Tokyo"}
+        activeDayLabel={`Day ${activeDay?.dayNumber ?? 1}`}
+        currentUserId={currentUser.id}
+        rates={rates}
+        placeLists={activeTrip.placeLists ?? []}
+        defaultListId={addPlaceDefaultListId}
+        initialMode={addPlaceMode}
+        onSavePlace={handleSavePlace}
+      />
+
+      <ItemDetailModal
+        open={Boolean(selectedItem)}
+        item={selectedItem}
+        previousItem={selectedItemPrevious}
+        travelSegment={selectedItemTravelSegment}
+        days={activeTrip.days}
+        members={activeTrip.members}
+        currentUserId={currentUser.id}
+        rates={rates}
+        onClose={() => setSelectedItemId(null)}
+        onSave={handleSaveItemDetail}
+        onSaveSegment={handleSaveTravelSegment}
+        onDelete={handleDeleteItem}
+      />
+
+      <TravelSegmentModal
+        open={Boolean(selectedSegmentCtx && segFromItem && segToItem)}
+        fromItem={segFromItem}
+        toItem={segToItem}
+        segment={selectedSegmentCtx?.segment ?? null}
+        members={activeTrip.members}
+        currentUserId={currentUser.id}
+        rates={rates}
+        onClose={() => setSelectedSegmentCtx(null)}
+        onSave={handleSaveTravelSegment}
+      />
+
+      <NewTripModal
+        open={newTripOpen}
+        onClose={() => setNewTripOpen(false)}
+        onCreateTrip={handleCreateTrip}
+      />
+
+      {/* TRIP SWITCHER SHEET */}
+      <ModalSheet
+        open={tripSwitcherOpen}
+        onClose={() => setTripSwitcherOpen(false)}
+        title="Your Trips"
+        subtitle="Switch between trips or start planning a new multi-city getaway"
+      >
+        <div className="space-y-2.5">
+          {trips.map((t) => {
+            const isActive = t.id === activeTrip.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setActiveTripId(t.id);
+                  setTripSwitcherOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                  isActive
+                    ? "border-teal-600 bg-teal-50/70"
+                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-slate-900">
+                    {t.title}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {t.subtitle || `${t.days.length} days`} · {t.members.length}{" "}
+                    companions
+                  </p>
+                </div>
+                {isActive && (
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => {
+              setTripSwitcherOpen(false);
+              setNewTripOpen(true);
+            }}
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-teal-400 bg-teal-50/50 py-3 text-xs font-bold text-teal-800 hover:bg-teal-100"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Create New Trip</span>
+          </button>
+        </div>
+      </ModalSheet>
+
+      {/* DEVICE IDENTITY MODAL */}
+      <IdentityModal
+        open={identityModalOpen}
+        onClose={() => {
+          setIdentityModalOpen(false);
+          setJoinInviteCode(null);
+        }}
+        tripTitle={activeTrip.title}
+        members={activeTrip.members}
+        currentUserId={currentUser.id}
+        joinBannerCode={joinInviteCode}
+        onConfirmIdentity={(uid) => {
+          setCurrentUserId(uid);
+          setJoinInviteCode(null);
+          const target = activeTrip.members.find((m) => m.id === uid);
+          if (target) showToast(`Locked device identity to ${target.name}`);
+        }}
+        onJoinAsNewMember={handleJoinAsNewMember}
+        onRenameCurrentUser={handleRenameCurrentUser}
+      />
+    </div>
+  );
+}
