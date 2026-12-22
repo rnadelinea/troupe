@@ -24,6 +24,7 @@ interface ActivityTabProps {
   onUndo: () => void;
   onRequestLeaveTrip: (trip: Trip) => void;
   onRequestDeleteTrip: (trip: Trip) => void;
+  onBeforeCopyInvite?: () => string;
 }
 
 export function ActivityTab({
@@ -35,6 +36,7 @@ export function ActivityTab({
   onUndo,
   onRequestLeaveTrip,
   onRequestDeleteTrip,
+  onBeforeCopyInvite,
 }: ActivityTabProps) {
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -51,8 +53,13 @@ export function ActivityTab({
       : `https://troupe.app/?join=${trip.inviteCode}`;
 
   function handleCopyLink() {
+    const code = onBeforeCopyInvite ? onBeforeCopyInvite() : trip.inviteCode;
+    const urlToCopy =
+      typeof window !== "undefined"
+        ? `${window.location.origin}${window.location.pathname}?join=${code}`
+        : `https://troupe.app/?join=${code}`;
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(inviteUrl);
+      void navigator.clipboard.writeText(urlToCopy);
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

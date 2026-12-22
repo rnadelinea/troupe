@@ -76,9 +76,14 @@ export async function saveTripToFirestore(
   trip: Trip,
   uid: string,
   existingMeta?: { ownerUid?: string; memberUids?: string[] }
-): Promise<void> {
+): Promise<{
+  ownerUid: string;
+  memberUids: string[];
+  updatedAt: string;
+  updatedByUid: string;
+} | null> {
   const db = getFirestoreDb();
-  if (!db) return;
+  if (!db) return null;
 
   const now = new Date().toISOString();
   const existingDoc = trip as Partial<FirestoreTripDoc>;
@@ -91,24 +96,33 @@ export async function saveTripToFirestore(
     ])
   );
 
+  const clampedTitle = (trip.title || "Untitled Trip").slice(0, 120);
+  const clampedSubtitle =
+    trip.subtitle !== undefined && trip.subtitle !== null
+      ? trip.subtitle.slice(0, 240)
+      : undefined;
+
   const payload: FirestoreTripDoc = stripForFirestore({
     ...trip,
+    title: clampedTitle,
+    ...(clampedSubtitle !== undefined ? { subtitle: clampedSubtitle } : {}),
     details: {
       flights: trip.details?.flights ?? [],
       links: trip.details?.links ?? [],
-      generalNotes: trip.details?.generalNotes ?? "",
+      generalNotes: (trip.details?.generalNotes ?? "").slice(0, 20000),
       checklist: trip.details?.checklist ?? [],
       ...(trip.details?.bookingScreenshots
         ? { bookingScreenshots: trip.details.bookingScreenshots }
         : {}),
     },
+    activityLog: (trip.activityLog ?? []).slice(0, 500),
     ownerUid,
     memberUids,
     updatedAt: now,
     updatedByUid: uid,
   });
 
-  await setDoc(doc(db, "trips", trip.id), payload, { merge: true });
+  await setDoc(doc(db, "trips", trip.id), payload);
 
   // Only the trip owner creates/updates the invite code lookup doc
   if (trip.inviteCode && ownerUid === uid) {
@@ -118,19 +132,21 @@ export async function saveTripToFirestore(
       if (!existingInvite.exists()) {
         await setDoc(codeRef, {
           tripId: trip.id,
-          tripTitle: trip.title,
+          tripTitle: clampedTitle,
           ownerUid,
           createdAt: now,
         });
-      } else if (existingInvite.data()?.tripTitle !== trip.title) {
+      } else if (existingInvite.data()?.tripTitle !== clampedTitle) {
         await updateDoc(codeRef, {
-          tripTitle: trip.title,
+          tripTitle: clampedTitle,
         });
       }
     } catch {
       // Ignore if invite code already belongs to another trip
     }
   }
+
+  return { ownerUid, memberUids, updatedAt: now, updatedByUid: uid };
 }
 
 export async function deleteTripFromFirestore(
@@ -170,32 +186,72 @@ export async function leaveTripInFirestore(
   });
 }
 
-export async function resolveAndJoinTripByInviteCode(params: {
-  inviteCode: string;
-  uid: string;
-  newMember: TripMember;
-  joinEvent: ActivityEvent;
-}): Promise<{ tripId: string; tripTitle: string } | null> {
+export async function lookupInviteCode(
+  inviteCode: string
+): Promise<{ tripId: string; tripTitle: string } | null> {
   const db = getFirestoreDb();
   if (!db) return null;
 
-  const codeKey = params.inviteCode.trim().toUpperCase();
+  const codeKey = inviteCode.trim().toUpperCase();
+  if (!codeKey) return null;
+
   const inviteSnap = await getDoc(doc(db, "inviteCodes", codeKey));
   if (!inviteSnap.exists()) return null;
 
-  const { tripId, tripTitle } = inviteSnap.data() as {
-    tripId: string;
-    tripTitle: string;
-  };
+  const data = inviteSnap.data() as { tripId?: string; tripTitle?: string };
+  if (!data?.tripId) return null;
 
-  // Self-join: append uid to memberUids & append member + activity entry
-  await updateDoc(doc(db, "trips", tripId), {
+  return {
+    tripId: data.tripId,
+    tripTitle: data.tripTitle ?? "Shared Trip",
+  };
+}
+
+export async function resolveAndJoinTripByInviteCode(params: {
+  inviteCode: string;
+  uid: string;
+  newMember?: TripMember;
+  joinEvent?: Omit<ActivityEvent, "tripId">;
+}): Promise<{ tripId: string; tripTitle: string; alreadyMember: boolean } | null> {
+  const db = getFirestoreDb();
+  if (!db) return null;
+
+  const invite = await lookupInviteCode(params.inviteCode);
+  if (!invite) return null;
+
+  const { tripId, tripTitle } = invite;
+
+  // Because firestore.rules only allows read if request.auth.uid is in memberUids,
+  // a successful read with exists() confirms this UID is already a member.
+  try {
+    const existingTripSnap = await getDoc(doc(db, "trips", tripId));
+    if (existingTripSnap.exists()) {
+      return { tripId, tripTitle, alreadyMember: true };
+    }
+  } catch {
+    // Expected permission-denied when this UID has not joined yet
+  }
+
+  const updatePayload: Record<string, unknown> = {
     memberUids: arrayUnion(params.uid),
-    members: arrayUnion(stripForFirestore(params.newMember)),
-    activityLog: arrayUnion(stripForFirestore(params.joinEvent)),
     updatedAt: new Date().toISOString(),
     updatedByUid: params.uid,
-  });
+  };
 
-  return { tripId, tripTitle };
+  if (params.newMember) {
+    updatePayload.members = arrayUnion(stripForFirestore(params.newMember));
+  }
+
+  if (params.joinEvent) {
+    const resolvedJoinEvent: ActivityEvent = {
+      ...params.joinEvent,
+      tripId,
+    };
+    updatePayload.activityLog = arrayUnion(stripForFirestore(resolvedJoinEvent));
+  }
+
+  // Self-join: append uid to memberUids & optionally append member + activity entry
+  await updateDoc(doc(db, "trips", tripId), updatePayload);
+
+  return { tripId, tripTitle, alreadyMember: false };
 }

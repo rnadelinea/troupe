@@ -18,6 +18,9 @@ interface IdentityModalProps {
   members: TripMember[];
   currentUserId: string;
   joinBannerCode?: string | null;
+  inviteTripTitle?: string | null;
+  inviteLookupPending?: boolean;
+  isRemoteInvite?: boolean;
   onConfirmIdentity: (memberId: string) => void;
   onJoinAsNewMember: (name: string, email: string) => void;
   onRenameCurrentUser: (newName: string) => void;
@@ -30,6 +33,9 @@ export function IdentityModal({
   members,
   currentUserId,
   joinBannerCode,
+  inviteTripTitle,
+  inviteLookupPending = false,
+  isRemoteInvite = false,
   onConfirmIdentity,
   onJoinAsNewMember,
   onRenameCurrentUser,
@@ -79,7 +85,7 @@ export function IdentityModal({
       onClose={onClose}
       title={
         joinBannerCode
-          ? `Join "${tripTitle}"`
+          ? `Join "${inviteTripTitle ?? tripTitle}"`
           : "Your Identity on This Device"
       }
       subtitle="Edits, checklist ticks, and shared links are locked to your profile so nobody logs changes as someone else"
@@ -194,15 +200,19 @@ export function IdentityModal({
               />
               <button
                 type="submit"
-                className="w-full rounded-xl bg-teal-700 py-2 text-xs font-bold text-white hover:bg-teal-800"
+                disabled={inviteLookupPending}
+                className="w-full rounded-xl bg-teal-700 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-60"
               >
-                Join &amp; Lock This Device as Me
+                {inviteLookupPending
+                  ? "Connecting…"
+                  : "Join & Lock This Device as Me"}
               </button>
             </form>
           )}
         </section>
 
         {/* EXPLICIT 2-STEP SWITCH PROFILE (NO ACCIDENTAL TAPS) */}
+        {!isRemoteInvite && (
         <section className="space-y-2">
           <div className="flex items-center gap-1.5">
             <UserCheck className="h-4 w-4 text-slate-500" aria-hidden="true" />
@@ -305,6 +315,7 @@ export function IdentityModal({
             </div>
           )}
         </section>
+        )}
       </div>
     </ModalSheet>
   );
