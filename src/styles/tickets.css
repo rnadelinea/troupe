@@ -174,3 +174,29 @@
   border-radius: 0;
   object-fit: contain;
 }
+/* The stub tears off below the notches, which show the page behind the ticket. */
+.booking-flight.booking-flight {
+  background: var(--surface);
+}
+.booking-flight > footer {
+  position: relative;
+  margin: 16px -16px 0;
+  padding: 6px 16px 0;
+  border-top: 1.5px dashed var(--edge);
+}
+.booking-flight > footer::before,
+.booking-flight > footer::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.booking-flight > footer::before {
+  left: -8px;
+}
+.booking-flight > footer::after {
+  right: -8px;
+}
