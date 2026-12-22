@@ -186,6 +186,16 @@
   touch-action: none;
   border-radius: var(--radius);
 }
+/* In the All days grid the block clips, so the bar sits just inside its foot. */
+.grid-stop > .stretch {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-items: center;
+  height: 16px;
+  cursor: ns-resize;
+  touch-action: none;
+}
 .stretch::before {
   content: "";
   box-shadow: 0 0 0 2.5px var(--surface);

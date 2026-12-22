@@ -297,10 +297,10 @@ export function ActivityTab({
                     <button
                       type="button"
                       onClick={() => void handleCopyMessageAndLink()}
-                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-white transition ${
+                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
                         copiedState === "fail"
-                          ? "bg-danger hover:bg-danger"
-                          : "bg-accent hover:bg-ink"
+                          ? "bg-danger text-white"
+                          : "bg-accent text-on-accent hover:bg-ink"
                       }`}
                     >
                       {copiedState === "ok" ? (

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CalendarDays, Check, Clock, Columns3, ListTree, type LucideIcon } from "lucide-react";
 
 export type PlanView = "day" | "schedule" | "agenda" | "grid";
@@ -22,6 +23,8 @@ export function ViewMenu({
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const current = VIEWS.find((v) => v.id === value) ?? VIEWS[0];
   const Icon = current.icon;
 
@@ -57,36 +60,43 @@ export function ViewMenu({
       >
         <Icon aria-hidden="true" />
       </button>
-      <div
-        ref={menuRef}
-        popover="auto"
-        role="menu"
-        aria-label="Plan view"
-        className="view-menu"
-        onKeyDown={handleKeys}
-      >
-        {VIEWS.map(({ id, label, icon: ItemIcon }) => (
-          <button
-            key={id}
-            type="button"
-            role="menuitemradio"
-            aria-checked={id === value}
-            className="view-item"
-            onClick={() => {
-              menuRef.current?.hidePopover();
-              onChange(id);
-            }}
-          >
-            <ItemIcon aria-hidden="true" />
-            {label}
-            {id === value && (
-              <span className="view-check">
-                <Check aria-hidden="true" />
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      {/* Outside the dark header, or the menu would inherit its white text */}
+      {ready &&
+        createPortal(
+          <div className="winter">
+            <div
+              ref={menuRef}
+              popover="auto"
+              role="menu"
+              aria-label="Plan view"
+              className="view-menu"
+              onKeyDown={handleKeys}
+            >
+              {VIEWS.map(({ id, label, icon: ItemIcon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={id === value}
+                  className="view-item"
+                  onClick={() => {
+                    menuRef.current?.hidePopover();
+                    onChange(id);
+                  }}
+                >
+                  <ItemIcon aria-hidden="true" />
+                  {label}
+                  {id === value && (
+                    <span className="view-check">
+                      <Check aria-hidden="true" />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

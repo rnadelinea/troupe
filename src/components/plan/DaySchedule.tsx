@@ -9,6 +9,7 @@ import {
   startDrag,
   type DropHandler,
 } from "@/components/plan/drag";
+import { StretchHandle } from "@/components/plan/StretchHandle";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
 import { skyBetween } from "@/lib/sky";
@@ -192,35 +193,12 @@ function Block({
 }) {
   const [preview, setPreview] = useState<number | null>(null);
   const [lifting, setLifting] = useState(false);
-  const pullRef = useRef<{ y: number; minutes: number } | null>(null);
   const longest = 1440 - item.startMinutes;
-  const limit = (minutes: number) => Math.max(STEP, Math.min(longest, snap(minutes)));
   const minutes = preview ?? item.durationMinutes;
   const height = Math.max(34, (Math.min(minutes, longest) / 60) * HOUR_PX - 3);
   const issues = getItemIssues(trip, day, item);
   const size = height < 50 ? "slim" : height > 100 ? "tall" : "";
   const width = 100 / lane.totalLanes;
-
-  function pull(e: React.PointerEvent) {
-    if (e.type === "pointerdown") {
-      e.currentTarget.setPointerCapture(e.pointerId);
-      pullRef.current = { y: e.clientY, minutes: item.durationMinutes };
-      setPreview(item.durationMinutes);
-      return;
-    }
-    const active = pullRef.current;
-    if (!active) return;
-    if (e.type === "pointermove") {
-      active.minutes = limit(item.durationMinutes + ((e.clientY - active.y) / HOUR_PX) * 60);
-      setPreview(active.minutes);
-      return;
-    }
-    pullRef.current = null;
-    setPreview(null);
-    if (e.type === "pointerup" && active.minutes !== item.durationMinutes) {
-      onResize(active.minutes);
-    }
-  }
 
   return (
     <div
@@ -264,31 +242,11 @@ function Block({
         )}
       </button>
       {preview !== null && <span className="block-length">{formatDuration(preview)}</span>}
-      <span
-        className="stretch"
-        role="slider"
-        tabIndex={0}
-        aria-label={`Length of ${item.title}`}
-        aria-valuemin={STEP}
-        aria-valuemax={longest}
-        aria-valuenow={item.durationMinutes}
-        aria-valuetext={formatDuration(item.durationMinutes)}
-        // Pulling the bar changes the length, so it must not start a move
-        draggable
-        onDragStart={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-        onPointerDown={pull}
-        onPointerMove={pull}
-        onPointerUp={pull}
-        onPointerCancel={pull}
-        onKeyDown={(e) => {
-          const by = { ArrowDown: STEP, ArrowRight: STEP, ArrowUp: -STEP, ArrowLeft: -STEP }[e.key];
-          if (!by) return;
-          e.preventDefault();
-          onResize(limit(item.durationMinutes + by));
-        }}
+      <StretchHandle
+        item={item}
+        hourPx={HOUR_PX}
+        onPreview={setPreview}
+        onResize={onResize}
       />
     </div>
   );

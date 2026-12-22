@@ -8,6 +8,8 @@ import {
   RefreshCw,
   Trash2,
   X,
+  Minus,
+  Plus,
 } from "lucide-react";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
@@ -239,6 +241,9 @@ export function ItemDetailModal({
 
   if (!item) return null;
 
+  const startMins = startTimeStr
+    .split(":")
+    .reduce((sum, part) => sum * 60 + (Number(part) || 0), 0);
   const travelerCount = Math.max(1, members.length);
   // Category-aware Klook logic:
   // Only show full Klook pricing UI when item has a Klook URL/packages OR is an activity/transit
@@ -764,38 +769,64 @@ export function ItemDetailModal({
           </div>
 
           {!isAllDay && (
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="time"
-                aria-label="Start time"
-                value={startTimeStr}
-                onChange={(e) => setStartTimeStr(e.target.value)}
-                className="rounded-xl border border-line bg-wash px-3 py-1.5 text-xs font-semibold tabular-nums outline-none focus:border-accent focus:bg-surface"
-              />
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDurationMinutes((d) => Math.max(15, d - 15))
-                  }
-                  className="rounded-lg border border-line bg-wash px-2 py-1.5 text-xs font-bold text-ink hover:bg-selected"
-                >
-                  −15m
-                </button>
-                <span className="flex-1 text-center text-xs font-bold text-ink tabular-nums">
-                  {formatDuration(durationMinutes)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDurationMinutes((d) => Math.min(720, d + 15))
-                  }
-                  className="rounded-lg border border-line bg-wash px-2 py-1.5 text-xs font-bold text-ink hover:bg-selected"
-                >
-                  +15m
-                </button>
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="text-xs font-semibold text-muted">
+                  Starts
+                  <input
+                    type="time"
+                    required
+                    value={startTimeStr}
+                    onChange={(e) => setStartTimeStr(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink tabular-nums outline-none focus:border-accent focus:bg-surface"
+                  />
+                </label>
+                <label className="text-xs font-semibold text-muted">
+                  Ends
+                  <input
+                    type="time"
+                    value={formatMinutesToTime((startMins + durationMinutes) % 1440)}
+                    onChange={(e) => {
+                      if (!e.target.value) return;
+                      const [h, m] = e.target.value.split(":").map(Number);
+                      // An end before the start is the next morning
+                      setDurationMinutes((h * 60 + m - startMins + 1440) % 1440 || 1440);
+                    }}
+                    className="mt-1 w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink tabular-nums outline-none focus:border-accent focus:bg-surface"
+                  />
+                </label>
               </div>
-            </div>
+              <div
+                role="group"
+                aria-label="Length"
+                className="flex items-center justify-between gap-2"
+              >
+                <span className="text-xs font-semibold text-muted">Length</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="15 minutes shorter"
+                    disabled={durationMinutes <= 15}
+                    onClick={() => setDurationMinutes((d) => Math.max(15, d - 15))}
+                    className="icon-button"
+                  >
+                    <Minus aria-hidden="true" />
+                  </button>
+                  <output className="min-w-16 text-center text-sm font-bold text-ink tabular-nums">
+                    {formatDuration(durationMinutes)}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label="15 minutes longer"
+                    disabled={durationMinutes >= 1440}
+                    onClick={() => setDurationMinutes((d) => Math.min(1440, d + 15))}
+                    className="icon-button"
+                  >
+                    <Plus aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </>
           )}
         </section>
 
@@ -1206,7 +1237,7 @@ export function ItemDetailModal({
                   <button
                     type="button"
                     onClick={applyFreshTravel}
-                    className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent"
                   >
                     <Check className="h-3 w-3" aria-hidden="true" />
                     Use this

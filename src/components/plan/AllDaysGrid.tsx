@@ -9,6 +9,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import { endDrag, startDrag, type DropHandler } from "@/components/plan/drag";
+import { StretchHandle } from "@/components/plan/StretchHandle";
 import { TransportIcon } from "@/components/plan/TransportIcon";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import { getItemIssues } from "@/lib/day-plan";
@@ -52,6 +53,7 @@ interface AllDaysGridProps {
     to: ItineraryItem,
     segment: TravelSegment
   ) => void;
+  onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onDrop: DropHandler;
 }
 
@@ -65,8 +67,10 @@ export function AllDaysGrid({
   onEditDay,
   onSelectItem,
   onSelectSegment,
+  onResizeItem,
   onDrop,
 }: AllDaysGridProps) {
+  const [pulling, setPulling] = useState<{ id: string; minutes: number } | null>(null);
   const [dragOverCell, setDragOverCell] = useState<{
     dayId: string;
     hour: number;
@@ -292,9 +296,11 @@ export function AllDaysGrid({
                       item.startMinutes - START_HOUR * 60
                     );
                     const topPx = (startOffsetMins / 60) * HOUR_HEIGHT_PX;
+                    const minutes =
+                      pulling?.id === item.id ? pulling.minutes : item.durationMinutes;
                     const heightPx = Math.max(
                       46,
-                      (item.durationMinutes / 60) * HOUR_HEIGHT_PX - 4
+                      (minutes / 60) * HOUR_HEIGHT_PX - 4
                     );
                     const isCompact = heightPx < 66;
                     const issues = getItemIssues(trip, day, item);
@@ -327,7 +333,7 @@ export function AllDaysGrid({
                     return (
                       <div key={item.id}>
                         <div
-                          draggable
+                          draggable={pulling === null}
                           onDragStart={(e) =>
                             startDrag(e, {
                               kind: "itinerary-item",
@@ -354,7 +360,9 @@ export function AllDaysGrid({
                             left: `calc(${leftPct}% + 4px)`,
                             width: `calc(${widthPct}% - 8px)`,
                           }}
-                          className={`absolute z-10 cursor-pointer overflow-hidden rounded-xl border border-line bg-surface px-2 py-1.5 transition hover:z-15 hover:border-accent`}
+                          className={`grid-stop absolute z-10 cursor-pointer overflow-hidden rounded-xl border border-line bg-surface px-2 py-1.5 transition hover:z-15 hover:border-accent ${
+                            pulling?.id === item.id ? "z-20 border-accent" : ""
+                          }`}
                         >
                           <div className="flex items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums">
                             <span className="truncate">
@@ -404,7 +412,7 @@ export function AllDaysGrid({
 
                           {!isCompact && (
                             <div className="mt-1 flex items-center gap-1.5 text-xs text-hint">
-                              <span>{formatDuration(item.durationMinutes)}</span>
+                              <span>{formatDuration(minutes)}</span>
                               {item.budget.source === "klook" && (
                                 <span className="font-bold text-accent">
                                   · Klook
@@ -418,6 +426,14 @@ export function AllDaysGrid({
                               )}
                             </div>
                           )}
+                          <StretchHandle
+                            item={item}
+                            hourPx={HOUR_HEIGHT_PX}
+                            onPreview={(m) =>
+                              setPulling(m === null ? null : { id: item.id, minutes: m })
+                            }
+                            onResize={(m) => onResizeItem(item, m)}
+                          />
                         </div>
 
                         {/* Travel Time Pill between consecutive blocks in column */}

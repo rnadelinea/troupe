@@ -213,6 +213,7 @@ export function PlanTab({
                 onEditDay={setEditingDay}
                 onSelectItem={onSelectItem}
                 onSelectSegment={onSelectSegment}
+                onResizeItem={onResizeItem}
                 onDrop={handleDrop}
               />
             )}
