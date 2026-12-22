@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckSquare, Plus, Square, Pencil, X } from "lucide-react";
+import { Check, ChevronDown, CheckSquare, Plus, Square, Pencil, X } from "lucide-react";
 import type { ItemChecklistEntry, TripMember } from "@/types/trip";
 
 export function isChecklistEntryComplete(entry: ItemChecklistEntry): boolean {
@@ -33,6 +33,22 @@ export function ChecklistSection({
   const [editingAssigneesId, setEditingAssigneesId] = useState<string | null>(
     null
   );
+
+  const [openId, setOpenId] = useState<string | null>(null);
+  const firstName = (id: string) =>
+    members.find((m) => m.id === id)?.name.split(" ")[0] ?? "";
+
+  /** "Everyone", "Alex, Maya" or "Alex +3", then how many are done */
+  function whoLine(assignees: string[], checked: Set<string>): string {
+    const who =
+      assignees.length === members.length
+        ? "Everyone"
+        : assignees.length > 2
+          ? `${firstName(assignees[0])} +${assignees.length - 1}`
+          : assignees.map(firstName).join(", ");
+    const done = assignees.filter((id) => checked.has(id)).length;
+    return `${who} · ${done}/${assignees.length} done`;
+  }
 
   const allMemberIds = members.map((m) => m.id);
   const isAllSelectedForNew =
@@ -188,13 +204,14 @@ export function ChecklistSection({
           return (
             <div
               key={entry.id}
-              className="space-y-2 py-2.5"
+              className="py-2"
             >
               <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => handleToggleMainCheckbox(entry)}
-                  className="flex flex-1 items-start gap-2 text-left text-xs min-w-0"
+                  className="flex w-full items-start gap-2 text-left text-xs min-w-0"
                 >
                   {fullyDone ? (
                     <CheckSquare
@@ -217,6 +234,27 @@ export function ChecklistSection({
                     {entry.text}
                   </span>
                 </button>
+                {/* One person is done when the item is, so there is nothing to open */}
+                {!isEditingAssignees && assignees.length === 1 && (
+                  <p className="ml-6 mt-0.5 text-xs text-muted">{firstName(assignees[0])}</p>
+                )}
+                {!isEditingAssignees && assignees.length > 1 && (
+                  <button
+                    type="button"
+                    aria-expanded={openId === entry.id}
+                    onClick={() => setOpenId((id) => (id === entry.id ? null : entry.id))}
+                    className="ml-6 flex min-h-8 items-center gap-1 text-xs text-muted hover:text-ink"
+                  >
+                    {whoLine(assignees, checkedSet)}
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${
+                        openId === entry.id ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
+                </div>
 
                 <div className="flex shrink-0 items-center gap-1">
                   <button
@@ -251,13 +289,12 @@ export function ChecklistSection({
               </div>
 
               {/* Per-Assignee Check-Off Chips */}
-              {assignees.length > 0 && (
+              {openId === entry.id && !isEditingAssignees && assignees.length > 1 && (
                 <div className="flex flex-wrap items-center gap-1.5 pl-6">
                   {assignees.map((uid) => {
                     const member = members.find((m) => m.id === uid);
                     if (!member) return null;
                     const memberDone = checkedSet.has(uid);
-                    const firstName = member.name.split(" ")[0];
                     return (
                       <button
                         key={uid}
@@ -288,7 +325,7 @@ export function ChecklistSection({
                             member.initials.slice(0, 1)
                           )}
                         </span>
-                        <span>{firstName}</span>
+                        <span>{firstName(uid)}</span>
                       </button>
                     );
                   })}
@@ -297,7 +334,7 @@ export function ChecklistSection({
 
               {/* Inline Assignee Editor */}
               {isEditingAssignees && (
-                <div className="ml-6 space-y-2">
+                <div className="ml-6 mt-2 space-y-2">
                   <input
                     type="text"
                     aria-label="Item"
@@ -399,7 +436,7 @@ export function ChecklistSection({
           >
             Everyone
           </button>
-          {members.map((m) => {
+          {!isAllSelectedForNew && members.map((m) => {
             const selected = newAssigneeIds.includes(m.id);
             return (
               <button

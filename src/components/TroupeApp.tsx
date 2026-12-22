@@ -1674,25 +1674,6 @@ export function TroupeApp() {
     showToast(`Shared "${link.title}"`, true);
   }
 
-  function handleUpdateLink(link: SharedLink) {
-    const event = createActivityEvent({
-      tripId: activeTrip.id,
-      actorId: currentUser.id,
-      actionType: "link_updated",
-      entityTitle: link.title,
-      summary: `edited link "${link.title}"`,
-    });
-    mutateActiveTrip((t) => ({
-      ...t,
-      details: {
-        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
-        links: (t.details?.links ?? []).map((l) => (l.id === link.id ? link : l)),
-      },
-      activityLog: [event, ...t.activityLog],
-    }));
-    showToast("Link updated", true);
-  }
-
   /** Moving the start moves every day with it. Flights keep their own dates. */
   function handleUpdateTrip(title: string, startDate: string) {
     const event = createActivityEvent({
@@ -2421,6 +2402,7 @@ export function TroupeApp() {
             onOpenPlace={setOpenedPlace}
             onToggleSave={handleToggleSave}
             onAddLink={handleAddLink}
+            onRemoveLink={handleRemoveLink}
           />
         )}
 
@@ -2484,12 +2466,8 @@ export function TroupeApp() {
                   onRemoveFlight={handleRemoveFlight}
                   onUpdateFlightAttachments={handleUpdateFlightAttachments}
                   onUpdateBookingScreenshots={handleUpdateBookingScreenshots}
-                  onAddLink={handleAddLink}
-                  onUpdateLink={handleUpdateLink}
-                  onRemoveLink={handleRemoveLink}
                   onUpdateGeneralNotes={handleUpdateGeneralNotes}
                   onUpdateChecklist={handleUpdatePreTripChecklist}
-                  onOpenReels={openReels}
                 />
               )}
               {tripSection === "budget" && (

@@ -248,7 +248,6 @@ export type ActivityActionType =
   | "flight_updated"
   | "flight_removed"
   | "link_shared"
-  | "link_updated"
   | "link_removed"
   | "trip_updated"
   | "trip_notes_updated";

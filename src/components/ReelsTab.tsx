@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Play,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
@@ -43,6 +44,7 @@ interface ReelsTabProps {
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
   onAddLink: (link: SharedLink) => void;
+  onRemoveLink: (link: SharedLink) => void;
 }
 
 export function ReelsTab({
@@ -54,6 +56,7 @@ export function ReelsTab({
   onOpenPlace,
   onToggleSave,
   onAddLink,
+  onRemoveLink,
 }: ReelsTabProps) {
   const feedRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState("all");
@@ -148,6 +151,10 @@ export function ReelsTab({
               placeFor={(guide) => placeForGuide(trip, catalog, currentUserId, guide)}
               onOpenPlace={onOpenPlace}
               onToggleSave={onToggleSave}
+              onRemove={() => {
+                const link = links?.find((l) => parseReel(l.url)?.id === clip.id);
+                if (link) onRemoveLink(link);
+              }}
             />
           ))}
         </div>
@@ -199,6 +206,7 @@ function Slide({
   placeFor,
   onOpenPlace,
   onToggleSave,
+  onRemove,
 }: {
   clip: ReelClip;
   active: boolean;
@@ -206,6 +214,7 @@ function Slide({
   placeFor: (guide: GuideEntry) => { place: SavedPlace; saved: boolean } | null;
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
+  onRemove: () => void;
 }) {
   const [choice, setChoice] = useState(0);
   const [missing, setMissing] = useState(false);
@@ -270,6 +279,7 @@ function Slide({
           >
             <ExternalLink aria-hidden="true" />
           </a>
+          {clip.shared && <IconButton icon={Trash2} label="Remove reel" onClick={onRemove} />}
         </div>
 
         <div className="reel-caption">
