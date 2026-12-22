@@ -66,16 +66,10 @@ export function DetailsTab({
 
   return (
     <div className="space-y-10 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
-      {/* FLIGHTS CARD */}
+      <div className="space-y-10">
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-ink">
-                Flights
-              </h2>
-            </div>
-          </div>
+          <h2 className="text-lg font-bold tracking-tight text-ink">Flights</h2>
           <button
             type="button"
             onClick={() => setFlightSheet("new")}
@@ -107,32 +101,24 @@ export function DetailsTab({
             ))}
           </div>
         )}
-
-        {/* Hotel & General Booking Screenshots */}
-        <div className="border-t border-line pt-3">
-          <ImageAttachmentsPanel
-            tripId={trip.id}
-            firebaseUid={firebaseUid}
-            currentUserId={currentUserId}
-            attachments={details.bookingScreenshots ?? []}
-            title="Bookings"
-            onChange={(next, addedLabel) =>
-              onUpdateBookingScreenshots(next, addedLabel)
-            }
-          />
-        </div>
       </section>
 
-      {/* SHARED TRIP NOTES & CHECKLIST CARD */}
-      <section className="space-y-4">
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold tracking-tight text-ink">Bookings</h2>
+        <ImageAttachmentsPanel
+          tripId={trip.id}
+          firebaseUid={firebaseUid}
+          currentUserId={currentUserId}
+          attachments={details.bookingScreenshots ?? []}
+          onChange={(next, addedLabel) => onUpdateBookingScreenshots(next, addedLabel)}
+        />
+      </section>
+      </div>
+
+      <div className="space-y-10">
+      <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-ink">
-                Notes
-              </h2>
-            </div>
-          </div>
+          <h2 className="text-lg font-bold tracking-tight text-ink">Notes</h2>
           {notesDirty && (
             <button
               type="button"
@@ -158,25 +144,24 @@ export function DetailsTab({
           placeholder="For everyone"
           className="w-full rounded-xl border border-line bg-wash p-3 text-xs leading-relaxed text-ink outline-none focus:border-accent focus:bg-surface"
         />
-
-        {/* Pre-Trip Checklist (Multi-Assignee) */}
-        <div className="space-y-2 border-t border-line pt-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-ink">
-              Checklist {details.checklist.filter(isChecklistEntryComplete).length}/
-              {details.checklist.length}
-            </p>
-          </div>
-
-          <ChecklistSection
-            items={details.checklist}
-            members={trip.members}
-            currentUserId={currentUserId}
-            placeholder="Add an item"
-            onChange={onUpdateChecklist}
-          />
-        </div>
       </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold tracking-tight text-ink">
+          Checklist{" "}
+          <span className="font-normal text-muted">
+            {details.checklist.filter(isChecklistEntryComplete).length}/{details.checklist.length}
+          </span>
+        </h2>
+        <ChecklistSection
+          items={details.checklist}
+          members={trip.members}
+          currentUserId={currentUserId}
+          placeholder="Add an item"
+          onChange={onUpdateChecklist}
+        />
+      </section>
+      </div>
 
       <FlightSheet
         open={flightSheet !== null}

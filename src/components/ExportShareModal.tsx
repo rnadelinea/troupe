@@ -16,15 +16,13 @@ import {
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import { downloadTripCalendar } from "@/lib/export-calendar";
+import { collectTripChecklist } from "@/lib/export-helpers";
 import {
-  collectTripChecklist,
-  collectTripQuickLinks,
-} from "@/lib/export-helpers";
-import {
-  renderDayGlancePng,
-  renderFullTripGlancePng,
-  renderLinksAndChecklistPng,
-  triggerDataUrlDownload,
+  downloadDataUrl,
+  renderChecklistImage,
+  renderDayImage,
+  renderTripImage,
+  renderTripPages,
   type ExportOptions,
 } from "@/lib/export-image";
 import { downloadTripSummaryPdf } from "@/lib/export-pdf";
@@ -33,6 +31,7 @@ import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeTripMetrics,
   formatDayShortDate,
+  formatDayWeekday,
   getDayAllDayItems,
   getSortedDayTimedItems,
 } from "@/lib/trip-helpers";
@@ -62,23 +61,19 @@ export function ExportShareModal({
   onExportDone,
 }: ExportShareModalProps) {
   const [tab, setTab] = useState<ExportTab>(initialTab);
-  const [selectedCard, setSelectedCard] = useState<string>("full"); // "full" | "links-checklist" | dayId
+  const [selectedCard, setSelectedCard] = useState<string>("full"); // "full" | "checklist" | dayId
   const [includeBudget, setIncludeBudget] = useState(true);
   const [includeNotes, setIncludeNotes] = useState(true);
   const [includeFlights, setIncludeFlights] = useState(true);
-  const [includeLinks, setIncludeLinks] = useState(true);
   const [includeChecklist, setIncludeChecklist] = useState(true);
 
-  const [previewDataUrl, setPreviewDataUrl] = useState<string>("");
+  const [preview, setPreview] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [slidesDownloaded, setSlidesDownloaded] = useState(false);
   const [copiedChat, setCopiedChat] = useState(false);
 
-  const allQuickLinks = collectTripQuickLinks(trip);
   const allChecklist = collectTripChecklist(trip);
-  const showLinksChecklistCard =
-    (includeLinks && allQuickLinks.length > 0) ||
-    (includeChecklist && allChecklist.length > 0);
+  const showChecklist = includeChecklist && allChecklist.length > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -88,40 +83,49 @@ export function ExportShareModal({
 
   // Keep selectedCard valid when switching trips or toggles
   useEffect(() => {
-    if (selectedCard === "links-checklist" && !showLinksChecklistCard) {
+    if (selectedCard === "checklist" && !showChecklist) {
       setSelectedCard("full");
       return;
     }
     if (
       selectedCard !== "full" &&
-      selectedCard !== "links-checklist" &&
+      selectedCard !== "checklist" &&
       !trip.days.some((d) => d.id === selectedCard)
     ) {
       setSelectedCard("full");
     }
-  }, [trip, selectedCard, showLinksChecklistCard]);
+  }, [trip, selectedCard, showChecklist]);
 
-  // Live render PNG preview whenever Images tab is active
+  const exportOpts: ExportOptions = {
+    includeBudget,
+    includeNotes,
+    includeFlights,
+    includeChecklist,
+  };
+
+  // Shows exactly what will be saved
   useEffect(() => {
-    if (!open || tab !== "images") return;
-    const opts: ExportOptions = {
-      includeBudget,
-      includeNotes,
-      includeFlights,
-      includeLinks,
-      includeChecklist,
+    if (!open || (tab !== "images" && tab !== "pdf")) return;
+    let stale = false;
+    const day = trip.days.find((d) => d.id === selectedCard);
+    const drawn =
+      tab === "pdf"
+        ? renderTripPages(trip, rates, exportOpts).then((pages) =>
+            pages.map((p) => p.canvas.toDataURL("image/jpeg", 0.8))
+          )
+        : (selectedCard === "checklist"
+            ? renderChecklistImage(trip, rates, exportOpts)
+            : day
+              ? renderDayImage(trip, day, rates, exportOpts)
+              : renderTripImage(trip, rates, exportOpts)
+          ).then((url) => [url]);
+    void drawn.then((urls) => {
+      if (!stale) setPreview(urls);
+    });
+    return () => {
+      stale = true;
     };
-
-    if (selectedCard === "full") {
-      setPreviewDataUrl(renderFullTripGlancePng(trip, rates, opts));
-    } else if (selectedCard === "links-checklist") {
-      setPreviewDataUrl(renderLinksAndChecklistPng(trip, opts));
-    } else {
-      const day = trip.days.find((d) => d.id === selectedCard) ?? trip.days[0];
-      if (day) {
-        setPreviewDataUrl(renderDayGlancePng(trip, day, rates, opts));
-      }
-    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     open,
     tab,
@@ -129,51 +133,36 @@ export function ExportShareModal({
     includeBudget,
     includeNotes,
     includeFlights,
-    includeLinks,
     includeChecklist,
     trip,
     rates,
   ]);
 
-  const exportOpts: ExportOptions = {
-    includeBudget,
-    includeNotes,
-    includeFlights,
-    includeLinks,
-    includeChecklist,
-  };
+  const dayName = (day: Trip["days"][number]) =>
+    `${trip.title}-${formatDayShortDate(day.date)}-${day.city}`;
 
-  function handleDownloadCurrentPng() {
-    if (!previewDataUrl) return;
-    if (selectedCard === "full") {
-      triggerDataUrlDownload(previewDataUrl, `${trip.title}-full-summary`);
-      onExportDone?.("Image saved");
-    } else if (selectedCard === "links-checklist") {
-      triggerDataUrlDownload(previewDataUrl, `${trip.title}-links-checklist`);
-      onExportDone?.("Image saved");
-    } else {
-      const day = trip.days.find((d) => d.id === selectedCard);
-      const label = day
-        ? `${trip.title}-day-${day.dayNumber}-${day.city}`
-        : `${trip.title}-day`;
-      triggerDataUrlDownload(previewDataUrl, label);
-      onExportDone?.(
-        "Image saved"
-      );
-    }
+  function handleDownloadImage() {
+    if (!preview[0]) return;
+    const day = trip.days.find((d) => d.id === selectedCard);
+    downloadDataUrl(
+      preview[0],
+      day ? dayName(day) : selectedCard === "checklist" ? `${trip.title}-checklist` : trip.title
+    );
+    onExportDone?.("Image saved");
   }
 
-  function handleDownloadAllDayPngs() {
-    trip.days.forEach((day, idx) => {
-      setTimeout(() => {
-        const url = renderDayGlancePng(trip, day, rates, exportOpts);
-        triggerDataUrlDownload(
-          url,
-          `${trip.title}-day-${day.dayNumber}-${day.city}`
-        );
-      }, idx * 220);
-    });
-    onExportDone?.(`Saving ${trip.days.length} images`);
+  async function handleDownloadAllDays() {
+    setBusy(true);
+    try {
+      for (const day of trip.days) {
+        downloadDataUrl(await renderDayImage(trip, day, rates, exportOpts), dayName(day));
+        // Browsers drop downloads that start all at once
+        await new Promise((next) => setTimeout(next, 220));
+      }
+      onExportDone?.(`Saved ${trip.days.length} images`);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleDownloadPdf() {
@@ -200,78 +189,59 @@ export function ExportShareModal({
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
   const chatSummaryText = (() => {
-    const lines: string[] = [];
-    lines.push(`✈️ ${trip.title}${trip.subtitle ? ` (${trip.subtitle})` : ""}`);
+    const lines: string[] = [trip.title];
     lines.push(
-      `📅 ${trip.startDate} → ${trip.endDate} · ${travelerCount} travelers`
+      [
+        `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
+        includeBudget && metrics.phpPerPerson > 0
+          ? `${formatPhp(metrics.phpPerPerson)} per person`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
     );
-    if (includeBudget) {
-      lines.push(
-        `💰 Est. Budget: ${formatPhp(metrics.phpPerPerson)}/pax (${formatPhp(metrics.phpGroupTotal)} group)`
-      );
-    }
 
     if (includeFlights && trip.details?.flights?.length) {
-      lines.push("");
-      lines.push("🛫 FLIGHTS");
+      lines.push("", "Flights");
       for (const f of trip.details.flights) {
         lines.push(
-          `• ${f.label}: ${f.airline} ${f.flightNumber} (${f.fromCode}→${f.toCode}) ${formatDayShortDate(f.date)} ${f.departTime}-${f.arriveTime}${f.bookingRef ? ` · PNR: ${f.bookingRef}` : ""}`
+          `${formatDayShortDate(f.date)}, ${f.departTime}–${f.arriveTime}: ${f.fromCode} to ${f.toCode}, ${f.flightNumber || f.airline}${f.bookingRef ? ` (${f.bookingRef})` : ""}`
         );
       }
     }
 
     for (const day of trip.days) {
-      const dayItems = getSortedDayTimedItems(trip, day.id);
-      const dayAllDay = getDayAllDayItems(trip, day.id);
-      lines.push("");
+      const items = [
+        ...getDayAllDayItems(trip, day.id),
+        ...getSortedDayTimedItems(trip, day.id),
+      ];
       lines.push(
-        `📍 DAY ${day.dayNumber} (${formatDayShortDate(day.date)}) — ${day.city}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
+        "",
+        `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)} · ${day.city}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
       );
-      for (const ad of dayAllDay) {
-        lines.push(`  ★ [All Day] ${ad.title}`);
-        if (includeNotes && ad.notes?.trim()) {
-          lines.push(`    ${ad.notes.trim()}`);
-        }
-      }
-      if (dayItems.length === 0 && dayAllDay.length === 0) {
-        lines.push("  (Open day — no stops scheduled yet)");
-      }
-      for (const it of dayItems) {
-        const effB = getEffectiveField(it.budget);
-        const phpVal = getBudgetPhpPerPerson(effB, travelerCount, rates.toPhp);
-        lines.push(
-          `  • ${formatMinutesToTime(it.startMinutes)} ${it.title}${includeBudget && phpVal > 0 ? ` (~${formatPhp(phpVal)}/pax)` : ""}`
+      if (items.length === 0) lines.push("Nothing planned yet");
+      for (const it of items) {
+        const php = getBudgetPhpPerPerson(
+          getEffectiveField(it.budget),
+          travelerCount,
+          rates.toPhp
         );
-        if (includeNotes && it.notes?.trim()) {
-          lines.push(`    ${it.notes.trim()}`);
-        }
+        lines.push(
+          `${it.isAllDay ? "All day" : formatMinutesToTime(it.startMinutes)} ${it.title}${includeBudget && php > 0 ? ` (${formatPhp(php)})` : ""}`
+        );
+        if (includeNotes && it.notes?.trim()) lines.push(`   ${it.notes.trim()}`);
       }
     }
 
-    if (includeChecklist && allChecklist.length > 0) {
-      const doneCount = allChecklist.filter((c) => c.isComplete).length;
-      lines.push("");
-      lines.push(`✅ CHECKLIST (${doneCount}/${allChecklist.length})`);
+    if (showChecklist) {
+      lines.push(
+        "",
+        `Checklist (${allChecklist.filter((c) => c.isComplete).length}/${allChecklist.length})`
+      );
       for (const c of allChecklist) {
-        const mark = c.isComplete ? "☑️" : "⬜";
-        const suffix = [c.context, c.assigneeSummary].filter(Boolean).join(" · ");
         lines.push(
-          `• ${mark} ${c.text}${suffix ? ` (${suffix})` : ""}`
+          `${c.isComplete ? "✓" : "–"} ${c.text}${c.assigneeSummary ? ` (${c.assigneeSummary})` : ""}`
         );
-      }
-    }
-
-    if (includeLinks && allQuickLinks.length > 0) {
-      lines.push("");
-      lines.push(`🔗 QUICK LINKS (${allQuickLinks.length})`);
-      for (const lnk of allQuickLinks) {
-        const ctx = lnk.context ? ` · ${lnk.context}` : "";
-        lines.push(`• [${lnk.tag}] ${lnk.title}${ctx}`);
-        lines.push(`  ${lnk.url}`);
-        if (lnk.note) {
-          lines.push(`  ${lnk.note}`);
-        }
       }
     }
 
@@ -317,7 +287,10 @@ export function ExportShareModal({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  if (t.id !== tab) setPreview([]);
+                  setTab(t.id);
+                }}
                 className={`troupe-tab flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-xs font-bold transition ${
                   active
                     ? "bg-surface text-accent"
@@ -366,17 +339,6 @@ export function ExportShareModal({
             <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
               <input
                 type="checkbox"
-                checked={includeLinks}
-                onChange={(e) => setIncludeLinks(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-accent"
-              />
-              <span>Links</span>
-            </label>
-          )}
-          {tab !== "calendar" && (
-            <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
-              <input
-                type="checkbox"
                 checked={includeChecklist}
                 onChange={(e) => setIncludeChecklist(e.target.checked)}
                 className="h-3.5 w-3.5 rounded accent-accent"
@@ -401,17 +363,17 @@ export function ExportShareModal({
               >
                 Whole trip
               </button>
-              {showLinksChecklistCard && (
+              {showChecklist && (
                 <button
                   type="button"
-                  onClick={() => setSelectedCard("links-checklist")}
+                  onClick={() => setSelectedCard("checklist")}
                   className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
-                    selectedCard === "links-checklist"
+                    selectedCard === "checklist"
                       ? "border-accent bg-accent text-on-accent"
                       : "border-line bg-surface text-ink hover:border-accent"
                   }`}
                 >
-                  Links
+                  Checklist
                 </button>
               )}
               {trip.days.map((day) => (
@@ -430,25 +392,12 @@ export function ExportShareModal({
               ))}
             </div>
 
-            {/* Live High-Res Card Preview */}
-            <div className="max-h-[21rem] overflow-y-auto rounded-2xl border border-line bg-wash p-2">
-              {previewDataUrl ? (
-                <img
-                  src={previewDataUrl}
-                  alt="Trip summary PNG card preview"
-                  className="mx-auto w-full max-w-[22rem] rounded-xl"
-                />
-              ) : (
-                <div className="py-16 text-center text-xs text-hint">
-                  Loading…
-                </div>
-              )}
-            </div>
+            <Preview pages={preview} />
 
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={handleDownloadCurrentPng}
+                onClick={handleDownloadImage}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
@@ -458,11 +407,11 @@ export function ExportShareModal({
               </button>
               <button
                 type="button"
-                onClick={handleDownloadAllDayPngs}
+                disabled={busy}
+                onClick={() => void handleDownloadAllDays()}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs font-bold text-ink hover:bg-wash"
               >
-                <ImageIcon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>Every day</span>
+                <span>Save every day</span>
               </button>
             </div>
           </div>
@@ -470,7 +419,8 @@ export function ExportShareModal({
 
         {/* TAB 2: PRINTABLE / OFFLINE PDF SUMMARY */}
         {tab === "pdf" && (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
+            <Preview pages={preview} />
             <button
               type="button"
               disabled={busy}
@@ -568,5 +518,21 @@ export function ExportShareModal({
         )}
       </div>
     </ModalSheet>
+  );
+}
+
+function Preview({ pages }: { pages: string[] }) {
+  return (
+    <div className="h-[46dvh] space-y-3 overflow-y-auto rounded-lg border border-line bg-wash p-3">
+      {pages.map((src, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={i}
+          src={src}
+          alt={pages.length > 1 ? `Preview, page ${i + 1}` : "Preview"}
+          className="mx-auto w-full max-w-[24rem] rounded-md shadow-sm"
+        />
+      ))}
+    </div>
   );
 }

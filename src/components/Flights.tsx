@@ -7,28 +7,11 @@ import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { IconButton } from "@/components/Shell";
 import { AIRLINE_NAMES, airlineOf } from "@/lib/brands";
-import { toMinutes } from "@/lib/day-plan";
-import { zonedInstant, zoneForAirport } from "@/lib/timezones";
-import { formatDuration } from "@/lib/travel";
+import { timeInAir } from "@/lib/flights";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
 import type { FlightDetail, ImageAttachment, Trip } from "@/types/trip";
 
 const LEGS = ["Outbound", "Return", "Connecting", "Domestic"];
-
-/** Both times are local, so the airports' time zones decide how long the flight is. */
-function timeInAir(flight: FlightDetail): { label: string; nextDay: boolean } {
-  const from = zoneForAirport(flight.fromCode);
-  const to = zoneForAirport(flight.toCode);
-  if (!from || !to || !flight.departTime || !flight.arriveTime) {
-    return { label: "", nextDay: false };
-  }
-  const left = zonedInstant(flight.date, toMinutes(flight.departTime), from);
-  const landed = zonedInstant(flight.date, toMinutes(flight.arriveTime), to);
-  let minutes = Math.round((landed.getTime() - left.getTime()) / 60_000);
-  const nextDay = minutes <= 0;
-  if (nextDay) minutes += 1440;
-  return { label: formatDuration(minutes), nextDay };
-}
 
 function BookingCode({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);

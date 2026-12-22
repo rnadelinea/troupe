@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Camera,
   Download,
   Globe,
   ImagePlus,
@@ -28,7 +27,6 @@ interface ImageAttachmentsPanelProps {
   currentUserId: string;
   attachments: ImageAttachment[];
   onChange: (next: ImageAttachment[], addedLabel?: string) => void;
-  title?: string;
   uploadButtonLabel?: string;
   /** Enables 1-tap "Fetch from Internet" photo search pre-filled with this query */
   searchQuery?: string;
@@ -44,7 +42,6 @@ export function ImageAttachmentsPanel({
   currentUserId,
   attachments,
   onChange,
-  title,
   uploadButtonLabel = "Upload",
   searchQuery,
   searchCity,
@@ -257,20 +254,6 @@ export function ImageAttachmentsPanel({
 
   return (
     <div className="space-y-2.5" onPaste={handlePaste}>
-      {title && (
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-            <Camera className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            <span>{title}</span>
-            {attachments.length > 0 && (
-              <span className="rounded-md bg-wash px-1.5 py-0.5 text-xs font-bold text-muted tabular-nums">
-                {attachments.length}
-              </span>
-            )}
-          </span>
-        </div>
-      )}
-
       {/* Thumbnails grid */}
       {attachments.length > 0 && (
         <div
