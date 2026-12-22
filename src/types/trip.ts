@@ -198,6 +198,7 @@ export interface TripDetails {
 export type ActivityActionType =
   | "trip_created"
   | "member_invited"
+  | "member_left"
   | "day_city_updated"
   | "list_created"
   | "list_updated"

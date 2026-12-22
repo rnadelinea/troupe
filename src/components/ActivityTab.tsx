@@ -5,8 +5,10 @@ import {
   Check,
   Copy,
   History,
+  LogOut,
   RotateCcw,
   ShieldCheck,
+  Trash2,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -20,6 +22,8 @@ interface ActivityTabProps {
   onOpenIdentityModal: () => void;
   onInviteMember: (name: string, email: string, role: MemberRole) => void;
   onUndo: () => void;
+  onRequestLeaveTrip: (trip: Trip) => void;
+  onRequestDeleteTrip: (trip: Trip) => void;
 }
 
 export function ActivityTab({
@@ -29,6 +33,8 @@ export function ActivityTab({
   onOpenIdentityModal,
   onInviteMember,
   onUndo,
+  onRequestLeaveTrip,
+  onRequestDeleteTrip,
 }: ActivityTabProps) {
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -226,6 +232,43 @@ export function ActivityTab({
             Add to Trip
           </button>
         </form>
+
+        {/* Trip Membership & Owner Controls */}
+        {currentUser && (
+          <div className="space-y-2 border-t border-slate-100 pt-3">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+              Trip Controls
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(currentUser.role !== "owner" || trip.members.length > 1) && (
+                <button
+                  type="button"
+                  onClick={() => onRequestLeaveTrip(trip)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Leave Trip</span>
+                </button>
+              )}
+
+              {currentUser.role === "owner" && (
+                <button
+                  type="button"
+                  onClick={() => onRequestDeleteTrip(trip)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Delete Trip</span>
+                </button>
+              )}
+            </div>
+            {currentUser.role !== "owner" && (
+              <p className="text-[10px] text-slate-400">
+                Only the trip owner can permanently delete this trip.
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       {/* ACTIVITY LOG / CHANGE HISTORY */}

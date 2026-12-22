@@ -9,9 +9,11 @@ import {
   ChevronDown,
   Compass,
   History,
+  LogOut,
   MapPin,
   Plus,
   RotateCcw,
+  Trash2,
 } from "lucide-react";
 import { ActivityTab } from "@/components/ActivityTab";
 import { AddPlaceModal } from "@/components/AddPlaceModal";
@@ -97,6 +99,10 @@ export function TroupeApp() {
   const [tripSwitcherOpen, setTripSwitcherOpen] = useState(false);
   const [identityModalOpen, setIdentityModalOpen] = useState(false);
   const [joinInviteCode, setJoinInviteCode] = useState<string | null>(null);
+  const [confirmTripAction, setConfirmTripAction] = useState<{
+    kind: "delete" | "leave";
+    trip: Trip;
+  } | null>(null);
 
   // Toast feedback
   const [toast, setToast] = useState<{
@@ -120,8 +126,8 @@ export function TroupeApp() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Trip[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Backfill placeLists for trips persisted before custom lists were added
+        if (Array.isArray(parsed)) {
+          // Backfill placeLists, checklists, and details for older persisted trips
           const normalized = parsed.map((t) => {
             const seedMatch = SEED_TRIPS.find((s) => s.id === t.id);
             return {
@@ -187,8 +193,12 @@ export function TroupeApp() {
             };
           });
           setTrips(normalized);
-          setActiveTripId(normalized[0].id);
-          setActiveDayId(normalized[0].days[1]?.id ?? normalized[0].days[0].id);
+          if (normalized.length > 0) {
+            setActiveTripId(normalized[0].id);
+            setActiveDayId(
+              normalized[0].days[1]?.id ?? normalized[0].days[0]?.id ?? ""
+            );
+          }
         }
       }
       // Restore persisted per-device identity & detect invite link (?join=CODE)
@@ -255,28 +265,32 @@ export function TroupeApp() {
     void fetchRates();
   }, [fetchRates]);
 
-  const activeTrip = trips.find((t) => t.id === activeTripId) ?? trips[0];
-  const activeDay =
-    activeTrip.days.find((d) => d.id === activeDayId) ?? activeTrip.days[0];
-  const currentUser =
-    activeTrip.members.find((m) => m.id === currentUserId) ??
-    activeTrip.members[0];
+  const resolvedTrip = trips.find((t) => t.id === activeTripId) ?? trips[0] ?? null;
+  const resolvedDay = resolvedTrip
+    ? resolvedTrip.days.find((d) => d.id === activeDayId) ?? resolvedTrip.days[0]
+    : null;
+  const resolvedUser = resolvedTrip
+    ? resolvedTrip.members.find((m) => m.id === currentUserId) ??
+      resolvedTrip.members[0]
+    : null;
 
   // Ensure activeDayId & currentUserId stay valid when switching trips
   useEffect(() => {
-    if (!activeTrip.days.some((d) => d.id === activeDayId)) {
-      setActiveDayId(activeTrip.days[0]?.id ?? "");
+    if (!resolvedTrip) return;
+    if (!resolvedTrip.days.some((d) => d.id === activeDayId)) {
+      setActiveDayId(resolvedTrip.days[0]?.id ?? "");
     }
-    if (!activeTrip.members.some((m) => m.id === currentUserId)) {
-      setCurrentUserId(activeTrip.members[0]?.id ?? "u-you");
+    if (!resolvedTrip.members.some((m) => m.id === currentUserId)) {
+      setCurrentUserId(resolvedTrip.members[0]?.id ?? "u-you");
     }
-  }, [activeTrip, activeDayId, currentUserId]);
+  }, [resolvedTrip, activeDayId, currentUserId]);
 
   const mutateActiveTrip = useCallback(
     (updater: (trip: Trip) => Trip, pushUndo = true) => {
+      if (!resolvedTrip) return;
       setTrips((prev) =>
         prev.map((t) => {
-          if (t.id !== activeTrip.id) return t;
+          if (t.id !== resolvedTrip.id) return t;
           if (pushUndo) {
             setUndoStack((stack) => [t, ...stack].slice(0, 15));
           }
@@ -284,7 +298,7 @@ export function TroupeApp() {
         })
       );
     },
-    [activeTrip.id]
+    [resolvedTrip]
   );
 
   // Auto-compute live travel time for consecutive pairs on a day
@@ -365,6 +379,68 @@ export function TroupeApp() {
     },
     []
   );
+
+  function handleCreateTrip(newTrip: Trip) {
+    setTrips((prev) => [newTrip, ...prev]);
+    setActiveTripId(newTrip.id);
+    setActiveDayId(newTrip.days[0].id);
+    setCurrentUserId(newTrip.members[0].id);
+    setActiveTab("calendar");
+    showToast(`Created trip ${newTrip.title}`);
+  }
+
+  // Empty workspace state when user has deleted or left all trips
+  if (!resolvedTrip || !resolvedDay || !resolvedUser) {
+    return (
+      <div className="min-h-dvh flex flex-col items-center justify-center px-5 py-12 text-center">
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-md">
+          <Compass className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 text-xl font-extrabold text-slate-900">
+          No trips in Troupe yet
+        </h1>
+        <p className="mt-1.5 max-w-sm text-xs text-slate-500">
+          Start a new multi-city itinerary with your companions or reload the
+          sample Japan trip to explore.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setNewTripOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Create New Trip</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTrips(SEED_TRIPS);
+              setActiveTripId(SEED_TRIPS[0].id);
+              setActiveDayId(
+                SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
+              );
+              setCurrentUserId("u-you");
+              showToast("Loaded sample Japan Autumn '26 trip");
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          >
+            Load Sample Trip
+          </button>
+        </div>
+
+        <NewTripModal
+          open={newTripOpen}
+          onClose={() => setNewTripOpen(false)}
+          onCreateTrip={handleCreateTrip}
+        />
+      </div>
+    );
+  }
+
+  const activeTrip = resolvedTrip;
+  const activeDay = resolvedDay;
+  const currentUser = resolvedUser;
 
   function handleUndo() {
     if (undoStack.length === 0) return;
@@ -1087,13 +1163,74 @@ export function TroupeApp() {
     showToast(`Updated your display name to ${newName}`);
   }
 
-  function handleCreateTrip(newTrip: Trip) {
-    setTrips((prev) => [newTrip, ...prev]);
-    setActiveTripId(newTrip.id);
-    setActiveDayId(newTrip.days[0].id);
-    setCurrentUserId(newTrip.members[0].id);
-    setActiveTab("calendar");
-    showToast(`Created trip ${newTrip.title}`);
+  function handleDeleteTripConfirmed(targetTrip: Trip) {
+    const member = targetTrip.members.find((m) => m.id === currentUserId);
+    if (member?.role !== "owner") {
+      showToast("Only the trip owner can delete this trip");
+      return;
+    }
+
+    const remaining = trips.filter((t) => t.id !== targetTrip.id);
+    setTrips(remaining);
+    setUndoStack((stack) => stack.filter((s) => s.id !== targetTrip.id));
+    if (remaining.length > 0) {
+      setActiveTripId(remaining[0].id);
+      setActiveDayId(remaining[0].days[0]?.id ?? "");
+    } else {
+      setActiveTripId("");
+      setActiveDayId("");
+    }
+    setConfirmTripAction(null);
+    setTripSwitcherOpen(false);
+    showToast(`Deleted trip "${targetTrip.title}"`);
+  }
+
+  function handleLeaveTripConfirmed(targetTrip: Trip) {
+    const leavingMember =
+      targetTrip.members.find((m) => m.id === currentUserId) ??
+      targetTrip.members[0];
+    if (!leavingMember) return;
+
+    const remainingMembers = targetTrip.members.filter(
+      (m) => m.id !== leavingMember.id
+    );
+
+    // If this was the sole member, remove the trip cleanly
+    if (remainingMembers.length === 0) {
+      const remainingTrips = trips.filter((t) => t.id !== targetTrip.id);
+      setTrips(remainingTrips);
+      setActiveTripId(remainingTrips[0]?.id ?? "");
+      setActiveDayId(remainingTrips[0]?.days[0]?.id ?? "");
+      setConfirmTripAction(null);
+      setTripSwitcherOpen(false);
+      showToast(`Left and removed empty trip "${targetTrip.title}"`);
+      return;
+    }
+
+    // Remove trip from the leaving user's workspace (and transfer ownership if owner left)
+    const remainingTrips = trips.filter((t) => t.id !== targetTrip.id);
+    const nextOwner =
+      leavingMember.role === "owner"
+        ? remainingMembers.find((m) => m.role === "editor") ??
+          remainingMembers[0]
+        : null;
+
+    setTrips(remainingTrips);
+    setUndoStack((stack) => stack.filter((s) => s.id !== targetTrip.id));
+    if (remainingTrips.length > 0) {
+      setActiveTripId(remainingTrips[0].id);
+      setActiveDayId(remainingTrips[0].days[0]?.id ?? "");
+    } else {
+      setActiveTripId("");
+      setActiveDayId("");
+    }
+    setConfirmTripAction(null);
+    setTripSwitcherOpen(false);
+    showToast(
+      nextOwner
+        ? `Left "${targetTrip.title}" (ownership transferred to ${nextOwner.name})`
+        : `Left "${targetTrip.title}"`
+    );
   }
 
   const tripMetrics = computeTripMetrics(activeTrip, rates.toPhp);
@@ -1311,6 +1448,12 @@ export function TroupeApp() {
             onOpenIdentityModal={() => setIdentityModalOpen(true)}
             onInviteMember={handleInviteMember}
             onUndo={handleUndo}
+            onRequestLeaveTrip={(t) =>
+              setConfirmTripAction({ kind: "leave", trip: t })
+            }
+            onRequestDeleteTrip={(t) =>
+              setConfirmTripAction({ kind: "delete", trip: t })
+            }
           />
         )}
       </main>
@@ -1417,40 +1560,80 @@ export function TroupeApp() {
         open={tripSwitcherOpen}
         onClose={() => setTripSwitcherOpen(false)}
         title="Your Trips"
-        subtitle="Switch between trips or start planning a new multi-city getaway"
+        subtitle="Switch between trips, leave a shared trip, or start a new getaway"
       >
         <div className="space-y-2.5">
           {trips.map((t) => {
             const isActive = t.id === activeTrip.id;
+            const myMember =
+              t.members.find((m) => m.id === currentUserId) ?? t.members[0];
+            const isOwner = myMember?.role === "owner";
+
             return (
-              <button
+              <div
                 key={t.id}
-                type="button"
-                onClick={() => {
-                  setActiveTripId(t.id);
-                  setTripSwitcherOpen(false);
-                }}
-                className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                className={`flex items-center justify-between gap-2 rounded-2xl border p-3 transition ${
                   isActive
                     ? "border-teal-600 bg-teal-50/70"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                    : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900">
-                    {t.title}
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTripId(t.id);
+                    setTripSwitcherOpen(false);
+                  }}
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {t.title}
+                    </p>
+                    {isActive && (
+                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white">
+                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-0.5 text-xs text-slate-500">
                     {t.subtitle || `${t.days.length} days`} · {t.members.length}{" "}
-                    companions
+                    companions ·{" "}
+                    <span className="capitalize font-semibold text-slate-600">
+                      {myMember?.role ?? "member"}
+                    </span>
                   </p>
+                </button>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  {(!isOwner || t.members.length > 1) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmTripAction({ kind: "leave", trip: t })
+                      }
+                      aria-label={`Leave ${t.title}`}
+                      title="Leave trip"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100"
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmTripAction({ kind: "delete", trip: t })
+                      }
+                      aria-label={`Delete ${t.title}`}
+                      title="Delete trip (owner only)"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-                {isActive && (
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                )}
-              </button>
+              </div>
             );
           })}
 
@@ -1466,6 +1649,95 @@ export function TroupeApp() {
             <span>Create New Trip</span>
           </button>
         </div>
+      </ModalSheet>
+
+      {/* CONFIRM DELETE / LEAVE TRIP MODAL */}
+      <ModalSheet
+        open={Boolean(confirmTripAction)}
+        onClose={() => setConfirmTripAction(null)}
+        title={
+          confirmTripAction?.kind === "delete"
+            ? `Delete "${confirmTripAction.trip.title}"?`
+            : `Leave "${confirmTripAction?.trip.title ?? ""}"?`
+        }
+        subtitle={
+          confirmTripAction?.kind === "delete"
+            ? "Owner action · Cannot be undone"
+            : `Signed in as ${currentUser.name}`
+        }
+      >
+        {confirmTripAction && (
+          <div className="space-y-4">
+            {confirmTripAction.kind === "delete" ? (
+              <p className="text-xs leading-relaxed text-slate-600">
+                This will permanently delete{" "}
+                <strong className="text-slate-900">
+                  {confirmTripAction.trip.title}
+                </strong>
+                , including all scheduled days, saved place lists, flights,
+                shared links, and activity history.
+              </p>
+            ) : (
+              <div className="space-y-2 text-xs leading-relaxed text-slate-600">
+                <p>
+                  You will leave{" "}
+                  <strong className="text-slate-900">
+                    {confirmTripAction.trip.title}
+                  </strong>{" "}
+                  and remove it from your trips list on this device.
+                </p>
+                {confirmTripAction.trip.members.find(
+                  (m) => m.id === currentUserId
+                )?.role === "owner" &&
+                  confirmTripAction.trip.members.length > 1 && (
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 font-medium text-amber-900">
+                      Since you are the owner, ownership will transfer to{" "}
+                      <strong>
+                        {(
+                          confirmTripAction.trip.members.find(
+                            (m) =>
+                              m.id !== currentUserId && m.role === "editor"
+                          ) ??
+                          confirmTripAction.trip.members.find(
+                            (m) => m.id !== currentUserId
+                          )
+                        )?.name ?? "another companion"}
+                      </strong>
+                      .
+                    </p>
+                  )}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmTripAction(null)}
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  confirmTripAction.kind === "delete"
+                    ? handleDeleteTripConfirmed(confirmTripAction.trip)
+                    : handleLeaveTripConfirmed(confirmTripAction.trip)
+                }
+                className={`flex-1 rounded-xl py-2.5 text-xs font-bold text-white ${
+                  confirmTripAction.kind === "delete"
+                    ? "bg-rose-600 hover:bg-rose-700"
+                    : "bg-amber-600 hover:bg-amber-700"
+                }`}
+              >
+                {confirmTripAction.kind === "delete"
+                  ? "Delete Trip"
+                  : "Leave Trip"}
+              </button>
+            </div>
+          </div>
+        )}
       </ModalSheet>
 
       {/* DEVICE IDENTITY MODAL */}
