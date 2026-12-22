@@ -403,6 +403,56 @@ export async function searchInternetPhotosClient(
   return candidates.slice(0, 6);
 }
 
+const autoCoverCache = new Map<string, string | null>();
+const AUTO_COVER_STORAGE_PREFIX = "troupe_autocover_v1::";
+
+/**
+ * Lightweight cached lookup for a place/item's first cover photo from
+ * Wikipedia / Wikimedia Commons ($0, no API key). Caches in memory + sessionStorage
+ * so scrolling or switching tabs never re-fetches.
+ */
+export async function fetchAutoCoverPhotoUrl(
+  query: string,
+  city?: string
+): Promise<string | null> {
+  const key = `${query.trim().toLowerCase()}|${(city ?? "").trim().toLowerCase()}`;
+  if (!query.trim()) return null;
+
+  if (autoCoverCache.has(key)) {
+    return autoCoverCache.get(key) ?? null;
+  }
+
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      const stored = sessionStorage.getItem(AUTO_COVER_STORAGE_PREFIX + key);
+      if (stored !== null) {
+        const val = stored === "__none__" ? null : stored;
+        autoCoverCache.set(key, val);
+        return val;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const results = await searchInternetPhotosClient(query, city);
+  const first = results[0]?.thumbUrl ?? null;
+  autoCoverCache.set(key, first);
+
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      sessionStorage.setItem(
+        AUTO_COVER_STORAGE_PREFIX + key,
+        first ?? "__none__"
+      );
+    } catch {
+      // ignore quota errors
+    }
+  }
+
+  return first;
+}
+
 /**
  * Downloads a selected internet photo, compresses it client-side, and stores it
  * in the trip's Firestore images subcollection + offline IndexedDB cache.

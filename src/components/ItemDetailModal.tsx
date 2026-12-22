@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { ChecklistSection } from "@/components/ChecklistSection";
+import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { resolveCityMeta } from "@/lib/city-catalog";
@@ -707,6 +708,29 @@ export function ItemDetailModal({
       } · Edit schedule, budget, pin, travel & notes`}
     >
       <form onSubmit={handleSaveAll} className="space-y-4">
+        {/* COVER PHOTO BANNER */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 shadow-2xs">
+          <CoverPhotoBanner
+            tripId={tripId}
+            firebaseUid={firebaseUid}
+            currentUserId={currentUserId}
+            attachments={attachments}
+            searchQuery={title || item.title}
+            searchCity={city}
+            heightClass="h-44"
+            roundedClass="rounded-none"
+            onChange={(next, addedLabel) => {
+              setAttachments(next);
+              onSave(
+                { ...buildDraftItem(), attachments: next },
+                addedLabel
+                  ? `Updated cover photo "${addedLabel}" for ${title.trim() || item.title}`
+                  : `Updated cover photo for ${title.trim() || item.title}`
+              );
+            }}
+          />
+        </div>
+
         {/* COMPACT SCHEDULE CARD */}
         <section className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs space-y-2.5">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">

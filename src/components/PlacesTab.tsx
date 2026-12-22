@@ -21,7 +21,7 @@ import {
   Ticket,
   Trash2,
 } from "lucide-react";
-import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
+import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlacesMapView } from "@/components/PlacesMapView";
 import {
@@ -573,106 +573,105 @@ export function PlacesTab({
             return (
               <article
                 key={place.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${cat.badge}`}
-                      >
-                        {cat.label}
-                      </span>
-                      {place.klookUrl && (
-                        <span className="inline-flex items-center gap-0.5 rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-[#ff5b00]">
-                          <Ticket className="h-3 w-3" aria-hidden="true" />
-                          Klook
-                        </span>
-                      )}
-                      {scheduledDayNum && (
-                        <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-                          Day {scheduledDayNum}
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemovePlace(place)}
-                      aria-label={`Remove ${place.name} from saved places`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <h3 className="mt-2 text-sm font-bold text-slate-900">
-                    {place.name}
-                  </h3>
-                  {effLoc && (
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
-                      <MapPin
-                        className="h-3.5 w-3.5 shrink-0 text-slate-400"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">
-                        {effLoc.city} · {effLoc.address}
-                      </span>
-                    </p>
-                  )}
-
-                  {/* Custom List Membership Chips */}
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    {assignedLists.map((list) => (
-                      <button
-                        key={list.id}
-                        type="button"
-                        onClick={() => setAssignPlaceId(place.id)}
-                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:border-slate-300"
-                      >
+                  <CoverPhotoBanner
+                    tripId={trip.id}
+                    firebaseUid={firebaseUid}
+                    currentUserId={currentUserId}
+                    attachments={place.attachments ?? []}
+                    searchQuery={place.name}
+                    searchCity={effLoc?.city}
+                    heightClass="h-36"
+                    roundedClass="rounded-t-2xl"
+                    onChange={(next, addedLabel) =>
+                      onUpdatePlaceAttachments(place.id, next, addedLabel)
+                    }
+                    topLeftSlot={
+                      <>
                         <span
-                          style={{ backgroundColor: list.color }}
-                          className="h-2 w-2 rounded-full"
+                          className={`rounded-md border px-2 py-0.5 text-[10px] font-bold shadow-2xs backdrop-blur-xs ${cat.badge}`}
+                        >
+                          {cat.label}
+                        </span>
+                        {place.klookUrl && (
+                          <span className="inline-flex items-center gap-0.5 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#ff5b00] shadow-2xs backdrop-blur-xs">
+                            <Ticket className="h-3 w-3" aria-hidden="true" />
+                            Klook
+                          </span>
+                        )}
+                        {scheduledDayNum && (
+                          <span className="rounded-md bg-teal-700/90 px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs backdrop-blur-xs">
+                            Day {scheduledDayNum}
+                          </span>
+                        )}
+                      </>
+                    }
+                    topRightSlot={
+                      <button
+                        type="button"
+                        onClick={() => onRemovePlace(place)}
+                        aria-label={`Remove ${place.name} from saved places`}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/55 text-white backdrop-blur-xs hover:bg-rose-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    }
+                  />
+
+                  <div className="px-4 pt-3">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      {place.name}
+                    </h3>
+                    {effLoc && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                        <MapPin
+                          className="h-3.5 w-3.5 shrink-0 text-slate-400"
                           aria-hidden="true"
                         />
-                        <span>{list.name}</span>
+                        <span className="truncate">
+                          {effLoc.city} · {effLoc.address}
+                        </span>
+                      </p>
+                    )}
+
+                    {/* Custom List Membership Chips */}
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      {assignedLists.map((list) => (
+                        <button
+                          key={list.id}
+                          type="button"
+                          onClick={() => setAssignPlaceId(place.id)}
+                          className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:border-slate-300"
+                        >
+                          <span
+                            style={{ backgroundColor: list.color }}
+                            className="h-2 w-2 rounded-full"
+                            aria-hidden="true"
+                          />
+                          <span>{list.name}</span>
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setAssignPlaceId(place.id)}
+                        className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[10px] font-semibold text-slate-500 hover:border-teal-500 hover:text-teal-700"
+                      >
+                        <Tag className="h-2.5 w-2.5" aria-hidden="true" />
+                        <span>{assignedLists.length > 0 ? "Edit lists" : "+ List"}</span>
                       </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => setAssignPlaceId(place.id)}
-                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[10px] font-semibold text-slate-500 hover:border-teal-500 hover:text-teal-700"
-                    >
-                      <Tag className="h-2.5 w-2.5" aria-hidden="true" />
-                      <span>{assignedLists.length > 0 ? "Edit lists" : "+ List"}</span>
-                    </button>
-                  </div>
+                    </div>
 
-                  {place.notes && (
-                    <p className="mt-2 rounded-xl bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 line-clamp-2">
-                      {place.notes}
-                    </p>
-                  )}
-
-                  <div className="mt-2.5">
-                    <ImageAttachmentsPanel
-                      tripId={trip.id}
-                      firebaseUid={firebaseUid}
-                      currentUserId={currentUserId}
-                      attachments={place.attachments ?? []}
-                      searchQuery={place.name}
-                      searchCity={effLoc?.city}
-                      enableWebSearch
-                      compact
-                      uploadButtonLabel="Upload"
-                      maxImages={6}
-                      onChange={(next, addedLabel) =>
-                        onUpdatePlaceAttachments(place.id, next, addedLabel)
-                      }
-                    />
+                    {place.notes && (
+                      <p className="mt-2 rounded-xl bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 line-clamp-2">
+                        {place.notes}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-slate-100 px-4 pb-4 pt-3">
                   <div className="tabular-nums">
                     {effBudget && effBudget.amount > 0 ? (
                       <>
