@@ -1,9 +1,6 @@
-import { airlineOf } from "@/lib/brands";
 import { formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
-import { citiesOfTrip, collectTripChecklist, slugify, type ChecklistExportItem } from "@/lib/export-helpers";
-import { loadImage, SCENE_INKS, sceneImage } from "@/lib/export-scene";
+import { collectTripChecklist, slugify, type ChecklistExportItem } from "@/lib/export-helpers";
 import { timeInAir } from "@/lib/flights";
-import { sceneFor } from "@/lib/theme";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   computeDayMetrics,
@@ -17,7 +14,6 @@ import {
 import {
   getEffectiveField,
   type ExchangeRatesState,
-  type FlightDetail,
   type Trip,
   type TripDay,
 } from "@/types/trip";
@@ -29,8 +25,8 @@ export interface ExportOptions {
   includeChecklist: boolean;
 }
 
-// The app's own light colors
-export const PAPER = "#f7f7f4";
+// The app's own light colors, on white so it prints without a tint
+export const PAPER = "#fff";
 export const INK = "#1b2230";
 export const MUTED = "#5d6470";
 export const EDGE = "#d3d4ce";
@@ -162,52 +158,23 @@ class Layout {
     this.right = width - this.left;
   }
 
-  gap(height: number) {
-    this.blocks.push({ height, draw: () => {} });
+  gap(height: number, keep = false) {
+    this.blocks.push({ height, keep, draw: () => {} });
   }
 
-  async header(title: string, facts: string[], share?: number) {
-    const { trip, width, left } = this;
-    const theme = sceneFor(citiesOfTrip(trip));
-    const image = theme && (await sceneImage(theme, share));
-    const color = theme ? SCENE_INKS[theme].print : "#fff";
-    const titleLines = wrap(this.measure, title, width - left * 2, 74, 700, 2);
-    // Narrow enough to stay clear of the mountain
-    const lines = facts.flatMap((fact) =>
-      wrap(this.measure, fact, image ? width * 0.4 : width - left * 2, 30, 700)
-    );
-    const textHeight = 66 + titleLines.length * 78 + lines.length * 42;
-    const tall = (width * 150) / 360;
-    // Room for the words above what stands on the ground, and for the whole sun
-    const height = image ? Math.max(textHeight + tall * 0.42 + 24, tall * 1.08) : textHeight + 30;
-    this.blocks.push({
-      height,
-      draw: ({ ctx }, y) => {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, y, width, height);
-        ctx.clip();
-        ctx.fillStyle = theme ? SCENE_INKS[theme].sky : "#243a5e";
-        ctx.fillRect(0, y, width, height);
-        if (image) {
-          ctx.drawImage(image, 0, y + height - tall, width, tall);
-        }
-        ctx.restore();
-      },
-    });
-    // The words go on top, as a block of no height
-    this.blocks.push({
-      height: 0,
-      draw: (pen, y) => {
-        let at = y - height + 56;
-        for (const line of titleLines) pen.text(line, left, (at += 74), 74, { weight: 700, color });
-        at += 12;
-        for (const line of lines) {
-          pen.text(line, left, (at += 42), 30, { weight: line.startsWith("₱") ? 700 : 500, color });
-        }
-      },
-    });
-    this.gap(44);
+  header(title: string, facts: string[]) {
+    const { left } = this;
+    const room = this.right - left;
+    this.gap(52);
+    for (const line of wrap(this.measure, title, room, 52, 700, 2)) {
+      this.blocks.push({
+        height: 60,
+        draw: (pen, y) => void pen.text(line, left, y + 48, 52, { weight: 700 }),
+      });
+    }
+    this.gap(4);
+    this.paragraph(facts.join(" · "), 28);
+    this.gap(28);
   }
 
   heading(title: string, note = "", right = "") {
@@ -224,78 +191,28 @@ class Layout {
     });
   }
 
-  async flights() {
+  flights() {
     const flights = this.options.includeFlights ? (this.trip.details?.flights ?? []) : [];
     if (flights.length === 0) return;
-    const drawn = await Promise.all(
-      flights.map(async (flight) => {
-        const airline = airlineOf(flight.flightNumber, flight.airline);
-        return { flight, airline, logo: airline.logo ? await loadImage(airline.logo) : null };
-      })
-    );
-    const between = 20;
-    const across = flights.length === 1 ? 1 : 2;
-    const wide = (this.right - this.left - between * (across - 1)) / across;
-    for (let i = 0; i < drawn.length; i += across) {
+    this.heading("Flights");
+    for (const flight of flights) {
       this.blocks.push({
-        height: 316,
-        draw: (pen, y) =>
-          drawn
-            .slice(i, i + across)
-            .forEach((t, n) => this.ticket(pen, this.left + n * (wide + between), y, wide, t)),
+        height: 46,
+        draw: (pen, y) => {
+          const plus = timeInAir(flight).nextDay ? " +1" : "";
+          pen.text(`${formatDayWeekday(flight.date)}, ${formatDayShortDate(flight.date)}`, this.left, y + 28, 27, { color: MUTED });
+          pen.text(
+            `${flight.fromCode} ${flight.departTime} → ${flight.toCode} ${flight.arriveTime}${plus}`,
+            this.left + 190, y + 28, 29, { weight: 600 }
+          );
+          pen.text(
+            [flight.flightNumber, flight.bookingRef].filter(Boolean).join(" · "),
+            this.right, y + 28, 26, { color: MUTED, align: "right" }
+          );
+        },
       });
     }
-    this.gap(32);
-  }
-
-  private ticket(
-    pen: Pen,
-    x: number,
-    y: number,
-    width: number,
-    { flight, airline, logo }: {
-      flight: FlightDetail;
-      airline: { id: string; name: string };
-      logo: HTMLImageElement | null;
-    }
-  ) {
-    const { ctx } = pen;
-    const [height, tear, pad] = [296, 212, 28];
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 14);
-    ctx.fill();
-    ctx.fillStyle = PAPER;
-    for (const edge of [x, x + width]) {
-      ctx.beginPath();
-      ctx.arc(edge, y + tear, 13, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    pen.line(x + 22, y + tear, x + width - 22, EDGE, [5, 6]);
-
-    const [from, to] = [x + pad, x + width - pad];
-    const day = `${formatDayWeekday(flight.date)}, ${formatDayShortDate(flight.date)}`;
-    const dayWidth = pen.text(day, to, y + 56, 25, { weight: 600, align: "right" });
-    const room = width - pad * 2 - dayWidth - 20;
-    if (logo) {
-      const ratio = logo.naturalWidth / logo.naturalHeight;
-      let tall = airline.id === "airasia" ? 62 : airline.id === "cebu" ? 48 : 36;
-      tall = Math.min(tall, room / ratio);
-      ctx.drawImage(logo, from, y + 47 - tall / 2, tall * ratio, tall);
-    } else {
-      pen.text(wrap(ctx, airline.name || "Flight", room, 27, 600, 1)[0], from, y + 56, 27, { weight: 600 });
-    }
-
-    const air = timeInAir(flight);
-    const a = pen.text(flight.fromCode, from, y + 144, 54, { weight: 700 });
-    const b = pen.text(flight.toCode, to, y + 144, 54, { weight: 700, align: "right" });
-    pen.text(flight.departTime, from, y + 184, 28, { weight: 600 });
-    pen.text(flight.arriveTime + (air.nextDay ? " +1" : ""), to, y + 184, 28, { weight: 600, align: "right" });
-    pen.line(from + a + 20, y + 128, to - b - 20, EDGE);
-    pen.text(air.label, (from + a + to - b) / 2, y + 114, 21, { color: MUTED, align: "center" });
-
-    pen.text(flight.flightNumber, from, y + 264, 25, { color: MUTED });
-    if (flight.bookingRef) pen.text(flight.bookingRef, to, y + 264, 27, { weight: 700, align: "right" });
+    this.gap(28);
   }
 
   /** `detail` adds addresses, notes, the original price and the way to the next stop. */
@@ -308,7 +225,7 @@ class Layout {
 
     if (detail && options.includeNotes && day.notes?.trim()) {
       this.paragraph(day.notes, 26, true);
-      this.gap(20);
+      this.gap(20, true);
     }
     if (items.length === 0) this.paragraph("Nothing planned yet", 27);
 
@@ -398,12 +315,8 @@ class Layout {
           ctx.beginPath();
           ctx.roundRect(left + 1, y + 6, 26, 26, 6);
           ctx.lineWidth = 2.5;
-          ctx.strokeStyle = ctx.fillStyle = item.isComplete ? MUTED : "#8d939c";
+          ctx.strokeStyle = "#8d939c";
           if (item.isComplete) {
-            ctx.fill();
-            ctx.strokeStyle = "#fff";
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
             ctx.moveTo(left + 7, y + 19);
             ctx.lineTo(left + 12, y + 25);
             ctx.lineTo(left + 21, y + 13);
@@ -485,8 +398,8 @@ export async function renderTripImage(
 ): Promise<string> {
   await fontsReady();
   const layout = new Layout(trip, rates, options, 1080);
-  await layout.header(trip.title, tripLines(trip, rates, options));
-  await layout.flights();
+  layout.header(trip.title, tripLines(trip, rates, options));
+  layout.flights();
   for (const day of trip.days) {
     layout.dayHeading(day);
     layout.day(day, false);
@@ -506,14 +419,13 @@ export async function renderDayImage(
   const layout = new Layout(trip, rates, options, 1080);
   const index = trip.days.findIndex((d) => d.id === day.id);
   const { phpPerPerson } = computeDayMetrics(trip, day.id, rates.toPhp);
-  await layout.header(
+  layout.header(
     longDay.format(new Date(`${day.date}T12:00:00Z`)),
     [
       `${formatDayShortDate(day.date)} · Day ${index + 1} of ${trip.days.length}`,
       cityLine(day),
       options.includeBudget && phpPerPerson > 0 ? `${formatPhp(phpPerPerson)} per person` : "",
-    ].filter(Boolean),
-    trip.days.length > 1 ? index / (trip.days.length - 1) : 0.5
+    ].filter(Boolean)
   );
   layout.day(day, true);
   if (options.includeChecklist) layout.checklist(collectTripChecklist(trip, day.id));
@@ -528,7 +440,7 @@ export async function renderChecklistImage(
   await fontsReady();
   const items = collectTripChecklist(trip);
   const layout = new Layout(trip, rates, { ...options, includeBudget: false }, 1080);
-  await layout.header("Checklist", [
+  layout.header("Checklist", [
     trip.title,
     `${items.filter((i) => i.isComplete).length} of ${items.length} done`,
   ]);
@@ -543,17 +455,17 @@ export async function renderTripPages(
   options: ExportOptions
 ): Promise<ExportPage[]> {
   await fontsReady();
-  const width = 1440;
+  const width = 1700;
   const layout = new Layout(trip, rates, options, width);
-  await layout.header(trip.title, tripLines(trip, rates, options));
-  await layout.flights();
+  layout.header(trip.title, tripLines(trip, rates, options));
+  layout.flights();
   for (const day of trip.days) {
     layout.dayHeading(day);
     layout.day(day, true);
   }
   layout.notes();
   if (options.includeChecklist) layout.checklist(collectTripChecklist(trip));
-  return layout.pages(1.25, Math.round((width * 297) / 210));
+  return layout.pages(1.1, Math.round((width * 297) / 210));
 }
 
 export function downloadDataUrl(dataUrl: string, name: string) {

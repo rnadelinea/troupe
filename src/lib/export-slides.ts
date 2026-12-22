@@ -1,11 +1,8 @@
-import { airlineOf } from "@/lib/brands";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
-import { citiesOfTrip, collectTripChecklist, slugify } from "@/lib/export-helpers";
+import { collectTripChecklist, slugify } from "@/lib/export-helpers";
 import { EDGE, INK, MUTED, PAPER, type ExportOptions } from "@/lib/export-image";
-import { SCENE_INKS, sceneImage } from "@/lib/export-scene";
 import { getBasePath } from "@/lib/firebase";
 import { timeInAir } from "@/lib/flights";
-import { sceneFor } from "@/lib/theme";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeDayMetrics,
@@ -21,8 +18,6 @@ type Options = Record<string, unknown>;
 type Cell = { text: string | Array<{ text: string; options?: Options }>; options?: Options };
 interface Slide {
   background: { color: string };
-  addShape: (name: string, opts: Options) => void;
-  addImage: (opts: Options) => void;
   addText: (text: string, opts: Options) => void;
   addTable: (rows: Cell[][], opts: Options) => void;
 }
@@ -100,60 +95,30 @@ export async function downloadGoogleSlidesDeck(
     );
   };
 
-  // Cover
-  {
-    const slide = deck.addSlide();
-    const theme = sceneFor(citiesOfTrip(trip));
-    const color = theme ? hex(SCENE_INKS[theme].print) : "FFFFFF";
-    slide.background = { color: hex(theme ? SCENE_INKS[theme].sky : "#243a5e") };
-    const scene = theme && (await sceneImage(theme));
-    if (scene) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 2000;
-      canvas.height = 833;
-      const ctx = canvas.getContext("2d")!;
-      ctx.fillStyle = SCENE_INKS[theme].sky;
-      ctx.fillRect(0, 0, 2000, 833);
-      ctx.drawImage(scene, 0, 0, 2000, 833);
-      slide.addImage({ data: canvas.toDataURL("image/png"), x: 0, y: 7.5 - 5.555, w: 13.333, h: 5.555 });
-    }
-    slide.addText(trip.title, { x: LEFT, y: 0.7, w: WIDE, h: 1, margin: 0, fontFace: FONT, fontSize: 54, bold: true, color });
-    const { phpPerPerson } = computeTripMetrics(trip, rates.toPhp);
-    slide.addText(
-      [
-        `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
-        trip.subtitle,
-        options.includeBudget && phpPerPerson > 0 ? `${formatPhp(phpPerPerson)} per person` : "",
-      ]
-        .filter(Boolean)
-        .join("\n"),
-      { x: LEFT, y: 1.75, w: 5.2, h: 1.25, margin: 0, valign: "top", fontFace: FONT, fontSize: 19, color }
-    );
-  }
-
-  // Flights, as tickets
+  // The trip and its flights
+  const { phpPerPerson: tripTotal } = computeTripMetrics(trip, rates.toPhp);
+  const facts = [
+    `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
+    trip.subtitle,
+    options.includeBudget && tripTotal > 0 ? `${formatPhp(tripTotal)} per person` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const flights = options.includeFlights ? (trip.details?.flights ?? []) : [];
-  for (const group of chunk(flights, 4)) {
-    const slide = page("Flights");
-    group.forEach((flight, i) => {
-      const w = 5.72;
-      const x = LEFT + (i % 2) * (w + 0.29);
-      const y = 1.8 + Math.floor(i / 2) * 2.6;
-      const at = (text: string, dx: number, dy: number, width: number, more: Options) =>
-        slide.addText(text, { x: x + dx, y: y + dy, w: width, h: 0.35, margin: 0, fontFace: FONT, fontSize: 15, color: ink, ...more });
-      slide.addShape("roundRect", { x, y, w, h: 2.35, rectRadius: 0.1, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" } });
-      at(airlineOf(flight.flightNumber, flight.airline).name, 0.3, 0.2, 3, { bold: true });
-      at(`${formatDayWeekday(flight.date)}, ${formatDayShortDate(flight.date)}`, 3.3, 0.2, 2.12, { align: "right" });
-      const air = timeInAir(flight);
-      at(flight.fromCode, 0.3, 0.65, 1.7, { h: 0.55, fontSize: 32, bold: true });
-      at(flight.toCode, 3.72, 0.65, 1.7, { h: 0.55, fontSize: 32, bold: true, align: "right" });
-      at(air.label, 2, 0.75, 1.72, { align: "center", fontSize: 12, color: muted });
-      at(flight.departTime, 0.3, 1.2, 1.7, {});
-      at(flight.arriveTime + (air.nextDay ? " +1 day" : ""), 3.72, 1.2, 1.7, { align: "right" });
-      slide.addShape("line", { x: x + 0.15, y: y + 1.68, w: w - 0.3, h: 0, line: { color: hex(EDGE), width: 1, dashType: "dash" } });
-      at(flight.flightNumber, 0.3, 1.84, 2.5, { color: muted });
-      at(flight.bookingRef ?? "", 2.92, 1.84, 2.5, { align: "right", bold: true });
-    });
+  if (flights.length === 0) page(trip.title, facts);
+  for (const group of chunk(flights, 9)) {
+    table(
+      page(trip.title, facts),
+      group.map((flight) => [
+        { text: `${formatDayWeekday(flight.date)}, ${formatDayShortDate(flight.date)}`, options: { color: muted } },
+        {
+          text: `${flight.fromCode} ${flight.departTime} → ${flight.toCode} ${flight.arriveTime}${timeInAir(flight).nextDay ? " +1" : ""}`,
+          options: { bold: true },
+        },
+        { text: [flight.flightNumber, flight.bookingRef].filter(Boolean).join(" · "), options: { align: "right", color: muted } },
+      ]),
+      [2, 6.13, 3.6]
+    );
   }
 
   for (const day of trip.days) {
