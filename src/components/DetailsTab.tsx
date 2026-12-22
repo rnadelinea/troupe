@@ -16,10 +16,12 @@ import {
   ChecklistSection,
   isChecklistEntryComplete,
 } from "@/components/ChecklistSection";
+import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatDayShortDate, formatRelativeTime } from "@/lib/trip-helpers";
 import type {
   FlightDetail,
+  ImageAttachment,
   ItemChecklistEntry,
   SharedLink,
   SharedLinkTag,
@@ -28,9 +30,19 @@ import type {
 
 interface DetailsTabProps {
   trip: Trip;
+  firebaseUid: string | null;
   currentUserId: string;
   onAddFlight: (flight: FlightDetail) => void;
   onRemoveFlight: (flight: FlightDetail) => void;
+  onUpdateFlightAttachments: (
+    flightId: string,
+    attachments: ImageAttachment[],
+    addedLabel?: string
+  ) => void;
+  onUpdateBookingScreenshots: (
+    attachments: ImageAttachment[],
+    addedLabel?: string
+  ) => void;
   onAddLink: (link: SharedLink) => void;
   onRemoveLink: (link: SharedLink) => void;
   onUpdateGeneralNotes: (notes: string) => void;
@@ -109,9 +121,12 @@ function inferTitleFromUrl(url: string): string {
 
 export function DetailsTab({
   trip,
+  firebaseUid,
   currentUserId,
   onAddFlight,
   onRemoveFlight,
+  onUpdateFlightAttachments,
+  onUpdateBookingScreenshots,
   onAddLink,
   onRemoveLink,
   onUpdateGeneralNotes,
@@ -324,10 +339,42 @@ export function DetailsTab({
                   {flt.notes && (
                     <p className="text-xs text-slate-600">{flt.notes}</p>
                   )}
+
+                  <div className="pt-1">
+                    <ImageAttachmentsPanel
+                      tripId={trip.id}
+                      firebaseUid={firebaseUid}
+                      currentUserId={currentUserId}
+                      attachments={flt.attachments ?? []}
+                      compact
+                      uploadButtonLabel="Boarding Pass / Booking"
+                      onChange={(next, addedLabel) =>
+                        onUpdateFlightAttachments(flt.id, next, addedLabel)
+                      }
+                    />
+                  </div>
                 </article>
               ))}
             </div>
           )}
+
+          {/* Hotel & General Booking Screenshots */}
+          <div className="border-t border-slate-100 pt-3">
+            <ImageAttachmentsPanel
+              tripId={trip.id}
+              firebaseUid={firebaseUid}
+              currentUserId={currentUserId}
+              attachments={details.bookingScreenshots ?? []}
+              searchCity={trip.days[0]?.city}
+              enableWebSearch
+              title="Hotel & Booking Screenshots"
+              uploadButtonLabel="Upload Booking"
+              placeholderLabel="Label (e.g., Hotel Voucher, JR Pass, Insurance)"
+              onChange={(next, addedLabel) =>
+                onUpdateBookingScreenshots(next, addedLabel)
+              }
+            />
+          </div>
         </section>
 
         {/* SHARED TRIP NOTES & CHECKLIST CARD */}

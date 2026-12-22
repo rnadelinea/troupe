@@ -103,6 +103,19 @@ export interface ItemVoucherLink {
   url: string;
 }
 
+export interface ImageAttachment {
+  id: string;
+  label: string;
+  mimeType: "image/webp" | "image/jpeg" | "image/png";
+  width: number;
+  height: number;
+  sizeBytes: number;
+  uploadedBy: string;
+  uploadedAt: string;
+  /** Inline preview / local-only cache (stripped before saving main trip doc to Firestore) */
+  localDataUrl?: string;
+}
+
 export interface SavedPlace {
   id: string;
   name: string;
@@ -116,6 +129,7 @@ export interface SavedPlace {
   notes?: string;
   checklist?: ItemChecklistEntry[];
   savedLinks?: ItemVoucherLink[];
+  attachments?: ImageAttachment[];
   listIds?: string[];
   addedBy: string;
   addedAt: string;
@@ -133,6 +147,7 @@ export interface ItineraryItem {
   notes: string;
   checklist?: ItemChecklistEntry[];
   savedLinks?: ItemVoucherLink[];
+  attachments?: ImageAttachment[];
   location: OverridableField<LocationValue>;
   budget: OverridableField<BudgetValue>;
   klookUrl?: string;
@@ -163,6 +178,7 @@ export interface FlightDetail {
   bookingRef?: string;
   terminal?: string;
   notes?: string;
+  attachments?: ImageAttachment[];
   addedBy: string;
   addedAt: string;
 }
@@ -193,6 +209,7 @@ export interface TripDetails {
   links: SharedLink[];
   generalNotes: string;
   checklist: TripChecklistItem[];
+  bookingScreenshots?: ImageAttachment[];
 }
 
 export type ActivityActionType =

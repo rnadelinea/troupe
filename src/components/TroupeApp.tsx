@@ -57,6 +57,7 @@ import {
   type CurrencyCode,
   type ExchangeRatesState,
   type FlightDetail,
+  type ImageAttachment,
   type ItemChecklistEntry,
   type ItineraryItem,
   type MemberRole,
@@ -676,6 +677,7 @@ export function TroupeApp() {
         : place.klookUrl
           ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: place.klookUrl }]
           : [],
+      attachments: place.attachments ? [...place.attachments] : [],
       location: { ...place.location },
       budget: { ...place.budget },
       klookUrl: place.klookUrl,
@@ -768,6 +770,7 @@ export function TroupeApp() {
         : place.klookUrl
           ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: place.klookUrl }]
           : [],
+      attachments: place.attachments ? [...place.attachments] : [],
       location: { ...place.location },
       budget: { ...place.budget },
       klookUrl: place.klookUrl,
@@ -1291,6 +1294,104 @@ export function TroupeApp() {
     );
   }
 
+  function handleUpdatePlaceAttachments(
+    placeId: string,
+    attachments: ImageAttachment[],
+    addedLabel?: string
+  ) {
+    const place = activeTrip.savedPlaces.find((p) => p.id === placeId);
+    const event = addedLabel
+      ? createActivityEvent({
+          tripId: activeTrip.id,
+          actorId: currentUser.id,
+          actionType: "place_list_updated",
+          entityTitle: place?.name,
+          summary: `uploaded photo "${addedLabel}" to ${place?.name ?? "place"}`,
+        })
+      : null;
+
+    mutateActiveTrip(
+      (t) => ({
+        ...t,
+        savedPlaces: t.savedPlaces.map((p) =>
+          p.id === placeId ? { ...p, attachments } : p
+        ),
+        activityLog: event ? [event, ...t.activityLog] : t.activityLog,
+      }),
+      false
+    );
+    if (addedLabel) showToast(`Added photo "${addedLabel}"`);
+  }
+
+  function handleUpdateFlightAttachments(
+    flightId: string,
+    attachments: ImageAttachment[],
+    addedLabel?: string
+  ) {
+    const flt = activeTrip.details?.flights.find((f) => f.id === flightId);
+    const event = addedLabel
+      ? createActivityEvent({
+          tripId: activeTrip.id,
+          actorId: currentUser.id,
+          actionType: "flight_added",
+          entityTitle: flt ? `${flt.airline} ${flt.flightNumber}` : undefined,
+          summary: `attached "${addedLabel}" to flight ${flt?.fromCode ?? ""}→${flt?.toCode ?? ""}`,
+        })
+      : null;
+
+    mutateActiveTrip(
+      (t) => ({
+        ...t,
+        details: {
+          ...(t.details ?? {
+            flights: [],
+            links: [],
+            generalNotes: "",
+            checklist: [],
+          }),
+          flights: (t.details?.flights ?? []).map((f) =>
+            f.id === flightId ? { ...f, attachments } : f
+          ),
+        },
+        activityLog: event ? [event, ...t.activityLog] : t.activityLog,
+      }),
+      false
+    );
+    if (addedLabel) showToast(`Attached "${addedLabel}" to flight`);
+  }
+
+  function handleUpdateBookingScreenshots(
+    attachments: ImageAttachment[],
+    addedLabel?: string
+  ) {
+    const event = addedLabel
+      ? createActivityEvent({
+          tripId: activeTrip.id,
+          actorId: currentUser.id,
+          actionType: "trip_notes_updated",
+          summary: `uploaded booking screenshot "${addedLabel}"`,
+        })
+      : null;
+
+    mutateActiveTrip(
+      (t) => ({
+        ...t,
+        details: {
+          ...(t.details ?? {
+            flights: [],
+            links: [],
+            generalNotes: "",
+            checklist: [],
+          }),
+          bookingScreenshots: attachments,
+        },
+        activityLog: event ? [event, ...t.activityLog] : t.activityLog,
+      }),
+      false
+    );
+    if (addedLabel) showToast(`Uploaded "${addedLabel}"`);
+  }
+
   function handleJoinAsNewMember(name: string, email: string) {
     const initials = name
       .split(/\s+/)
@@ -1685,6 +1786,8 @@ export function TroupeApp() {
         {activeTab === "places" && (
           <PlacesTab
             trip={activeTrip}
+            firebaseUid={firebaseUid}
+            currentUserId={currentUser.id}
             activeDayId={activeDay.id}
             rates={rates}
             onOpenAddPlace={(m = "places", defaultListId = null) => {
@@ -1695,6 +1798,7 @@ export function TroupeApp() {
             onSuggestPlaces={handleSuggestMorePlaces}
             onSchedulePlace={handleScheduleSavedPlace}
             onRemovePlace={handleRemovePlace}
+            onUpdatePlaceAttachments={handleUpdatePlaceAttachments}
             onCreateList={handleCreateList}
             onCreateListsBatch={handleCreateListsBatch}
             onUpdateList={handleUpdateList}
@@ -1706,9 +1810,12 @@ export function TroupeApp() {
         {activeTab === "details" && (
           <DetailsTab
             trip={activeTrip}
+            firebaseUid={firebaseUid}
             currentUserId={currentUser.id}
             onAddFlight={handleAddFlight}
             onRemoveFlight={handleRemoveFlight}
+            onUpdateFlightAttachments={handleUpdateFlightAttachments}
+            onUpdateBookingScreenshots={handleUpdateBookingScreenshots}
             onAddLink={handleAddLink}
             onRemoveLink={handleRemoveLink}
             onUpdateGeneralNotes={handleUpdateGeneralNotes}
@@ -1815,6 +1922,8 @@ export function TroupeApp() {
 
       <ItemDetailModal
         open={Boolean(selectedItem)}
+        tripId={activeTrip.id}
+        firebaseUid={firebaseUid}
         item={selectedItem}
         previousItem={selectedItemPrevious}
         travelSegment={selectedItemTravelSegment}

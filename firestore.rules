@@ -26,14 +26,32 @@ rules_version = '2';
 //   - savedPlaces: list<map> (required, 0..500 items)
 //   - items: list<map> (required, 0..1000 items)
 //   - travelSegments: map (required, 0..1000 entries; keyed by `${fromItemId}__${toItemId}`)
-//   - details: map (required; keys strictly ['flights', 'links', 'generalNotes', 'checklist'])
+//   - details: map (required; keys strictly ['flights', 'links', 'generalNotes', 'checklist']
+//       plus optional 'bookingScreenshots')
 //       - flights: list<map> (0..100 items)
 //       - links: list<map> (0..200 items)
 //       - generalNotes: string (0..20000 chars)
 //       - checklist: list<map> (0..300 items)
+//       - bookingScreenshots: list<map> (optional, 0..100 items)
 //   - activityLog: list<map> (required, 0..500 items)
 //   - updatedAt: string (required, ISO 8601 timestamp string, 19..40 chars)
 //   - updatedByUid: string (required, 1..128 chars; must equal request.auth.uid)
+//
+// Subcollection: trips/{tripId}/images/{imageId}
+// Document ID: imageId (string, 1..128 chars; must match `id` field)
+// Access: Trip members only (checked against parent trip's `memberUids`). Immutable once created.
+// Fields:
+//   - id: string (required, immutable, must equal imageId, 1..128 chars)
+//   - tripId: string (required, immutable, must equal tripId, 1..128 chars)
+//   - label: string (required, 1..120 chars)
+//   - dataUrl: string (required, 20..500000 chars, ^data:image/(webp|jpeg|png);base64,.*)
+//   - mimeType: string (required, one of ['image/webp', 'image/jpeg', 'image/png'])
+//   - width: int (required, 1..4096)
+//   - height: int (required, 1..4096)
+//   - sizeBytes: int (required, 1..450000)
+//   - uploadedBy: string (required, 1..128 chars)
+//   - uploadedByUid: string (required, must equal request.auth.uid)
+//   - uploadedAt: string (required, ISO 8601 timestamp string, 19..40 chars)
 //
 // Collection: inviteCodes/{code}
 // Document ID: code (string, 6..32 chars)
@@ -129,19 +147,61 @@ service cloud.firestore {
              request.auth.uid in data.memberUids;
     }
 
+    // Check if the authenticated user is a member of the parent trip document (for subcollections)
+    function isParentTripMember(tripId) {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/trips/$(tripId)) &&
+             request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberUids;
+    }
+
     // ===============================================================
     // Domain Validators (Used in BOTH create and update)
     // ===============================================================
 
     function isValidTripDetails(details) {
-      let allowedKeys = ['flights', 'links', 'generalNotes', 'checklist'];
+      let allowedKeys = ['flights', 'links', 'generalNotes', 'checklist', 'bookingScreenshots'];
+      let requiredKeys = ['flights', 'links', 'generalNotes', 'checklist'];
       return details is map &&
              details.keys().hasOnly(allowedKeys) &&
-             details.keys().hasAll(allowedKeys) &&
+             details.keys().hasAll(requiredKeys) &&
              isValidList(details.flights, 0, 100) &&
              isValidList(details.links, 0, 200) &&
              isValidString(details.generalNotes, 0, 20000) &&
-             isValidList(details.checklist, 0, 300);
+             isValidList(details.checklist, 0, 300) &&
+             (!('bookingScreenshots' in details) || isValidList(details.bookingScreenshots, 0, 100));
+    }
+
+    function isValidTripImage(data, tripId, imageId) {
+      let fields = [
+        'id',
+        'tripId',
+        'label',
+        'dataUrl',
+        'mimeType',
+        'width',
+        'height',
+        'sizeBytes',
+        'uploadedBy',
+        'uploadedByUid',
+        'uploadedAt'
+      ];
+      return hasOnlyAllowedFields(data, fields) &&
+             hasRequiredFields(data, fields) &&
+             isValidString(data.id, 1, 128) &&
+             data.id == imageId &&
+             isValidString(data.tripId, 1, 128) &&
+             data.tripId == tripId &&
+             isValidString(data.label, 1, 120) &&
+             isValidString(data.dataUrl, 20, 500000) &&
+             data.dataUrl.matches('^data:image/(webp|jpeg|png);base64,.*') &&
+             data.mimeType in ['image/webp', 'image/jpeg', 'image/png'] &&
+             data.width is int && data.width > 0 && data.width <= 4096 &&
+             data.height is int && data.height > 0 && data.height <= 4096 &&
+             data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 450000 &&
+             isValidString(data.uploadedBy, 1, 128) &&
+             isValidString(data.uploadedByUid, 1, 128) &&
+             data.uploadedByUid == request.auth.uid &&
+             isValidIsoTimestamp(data.uploadedAt);
     }
 
     function isValidTrip(data, tripId) {
@@ -293,6 +353,15 @@ service cloud.firestore {
 
       // Only the trip owner may delete the trip
       allow delete: if isDocOwner();
+
+      // Compressed image attachments subcollection
+      match /images/{imageId} {
+        allow read: if isParentTripMember(tripId);
+        allow create: if isParentTripMember(tripId) &&
+                         isValidTripImage(request.resource.data, tripId, imageId);
+        allow update: if false;
+        allow delete: if isParentTripMember(tripId);
+      }
     }
 
     match /inviteCodes/{code} {

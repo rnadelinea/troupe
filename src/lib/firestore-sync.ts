@@ -22,17 +22,18 @@ export interface FirestoreTripDoc extends Trip {
 }
 
 /**
- * Recursively strips `undefined` properties because Firestore rejects undefined values.
+ * Recursively strips `undefined` properties and inline `localDataUrl` blobs
+ * (actual image bytes live in `trips/{tripId}/images/{imageId}` subcollection).
  */
-function stripUndefined<T>(value: T): T {
+function stripForFirestore<T>(value: T): T {
   if (Array.isArray(value)) {
-    return value.map((v) => stripUndefined(v)) as unknown as T;
+    return value.map((v) => stripForFirestore(v)) as unknown as T;
   }
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (v !== undefined) {
-        out[k] = stripUndefined(v);
+      if (v !== undefined && k !== "localDataUrl") {
+        out[k] = stripForFirestore(v);
       }
     }
     return out as T;
@@ -90,13 +91,16 @@ export async function saveTripToFirestore(
     ])
   );
 
-  const payload: FirestoreTripDoc = stripUndefined({
+  const payload: FirestoreTripDoc = stripForFirestore({
     ...trip,
     details: {
       flights: trip.details?.flights ?? [],
       links: trip.details?.links ?? [],
       generalNotes: trip.details?.generalNotes ?? "",
       checklist: trip.details?.checklist ?? [],
+      ...(trip.details?.bookingScreenshots
+        ? { bookingScreenshots: trip.details.bookingScreenshots }
+        : {}),
     },
     ownerUid,
     memberUids,
@@ -187,8 +191,8 @@ export async function resolveAndJoinTripByInviteCode(params: {
   // Self-join: append uid to memberUids & append member + activity entry
   await updateDoc(doc(db, "trips", tripId), {
     memberUids: arrayUnion(params.uid),
-    members: arrayUnion(stripUndefined(params.newMember)),
-    activityLog: arrayUnion(stripUndefined(params.joinEvent)),
+    members: arrayUnion(stripForFirestore(params.newMember)),
+    activityLog: arrayUnion(stripForFirestore(params.joinEvent)),
     updatedAt: new Date().toISOString(),
     updatedByUid: params.uid,
   });

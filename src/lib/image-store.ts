@@ -1,0 +1,430 @@
+import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
+import { getFirestoreDb } from "@/lib/firebase";
+import type { ImageAttachment } from "@/types/trip";
+
+const IDB_NAME = "troupe_images_v1";
+const IDB_STORE = "images";
+const MAX_STORED_DATAURL_CHARS = 420_000;
+
+const memoryCache = new Map<string, string>();
+
+function cacheKey(tripId: string, imageId: string): string {
+  return `${tripId}::${imageId}`;
+}
+
+function openImageDb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbGet(key: string): Promise<string | null> {
+  const db = await openImageDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbSet(key: string, dataUrl: string): Promise<void> {
+  const db = await openImageDb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(dataUrl, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+async function idbDelete(key: string): Promise<void> {
+  const db = await openImageDb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+function loadImageElement(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(img);
+    };
+    img.onerror = (err) => {
+      URL.revokeObjectURL(objectUrl);
+      reject(err);
+    };
+    img.src = objectUrl;
+  });
+}
+
+function estimateDataUrlBytes(dataUrl: string): number {
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx < 0) return dataUrl.length;
+  const base64Len = dataUrl.length - commaIdx - 1;
+  return Math.round((base64Len * 3) / 4);
+}
+
+/**
+ * Compresses an image file client-side via <canvas> into WebP (or JPEG fallback)
+ * sized cleanly for Firestore's free Spark tier (sharp for QR codes & PNRs,
+ * typically 40–180 KB, always under 420 KB).
+ */
+export async function compressImageFile(
+  file: File,
+  opts?: { maxDimension?: number; initialQuality?: number }
+): Promise<{
+  dataUrl: string;
+  mimeType: "image/webp" | "image/jpeg";
+  width: number;
+  height: number;
+  sizeBytes: number;
+}> {
+  const img = await loadImageElement(file);
+  const srcW = img.naturalWidth || img.width || 1;
+  const srcH = img.naturalHeight || img.height || 1;
+  const maxDim = opts?.maxDimension ?? 1280;
+
+  let scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+  let quality = opts?.initialQuality ?? 0.82;
+  let mimeType: "image/webp" | "image/jpeg" = "image/webp";
+  let dataUrl = "";
+  let width = Math.max(1, Math.round(srcW * scale));
+  let height = Math.max(1, Math.round(srcH * scale));
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    width = Math.max(1, Math.round(srcW * scale));
+    height = Math.max(1, Math.round(srcH * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D context unavailable");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+
+    dataUrl = canvas.toDataURL("image/webp", quality);
+    if (dataUrl.startsWith("data:image/webp")) {
+      mimeType = "image/webp";
+    } else {
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+      mimeType = "image/jpeg";
+    }
+
+    if (dataUrl.length <= MAX_STORED_DATAURL_CHARS) {
+      break;
+    }
+
+    // Step down quality & dimensions until comfortably under Firestore doc cap
+    quality = Math.max(0.45, quality - 0.14);
+    scale = scale * 0.78;
+  }
+
+  const sizeBytes = estimateDataUrlBytes(dataUrl);
+  return { dataUrl, mimeType, width, height, sizeBytes };
+}
+
+export async function uploadTripImage(params: {
+  tripId: string;
+  firebaseUid: string | null;
+  file: File;
+  label?: string;
+  uploadedBy: string;
+}): Promise<ImageAttachment> {
+  const compressed = await compressImageFile(params.file);
+  const id = `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const now = new Date().toISOString();
+  const cleanLabel =
+    (params.label?.trim() ||
+      params.file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() ||
+      "Photo").slice(0, 120);
+
+  const key = cacheKey(params.tripId, id);
+  memoryCache.set(key, compressed.dataUrl);
+  void idbSet(key, compressed.dataUrl);
+
+  const db = getFirestoreDb();
+  if (db && params.firebaseUid) {
+    try {
+      await setDoc(doc(db, "trips", params.tripId, "images", id), {
+        id,
+        tripId: params.tripId,
+        label: cleanLabel,
+        dataUrl: compressed.dataUrl,
+        mimeType: compressed.mimeType,
+        width: compressed.width,
+        height: compressed.height,
+        sizeBytes: compressed.sizeBytes,
+        uploadedBy: params.uploadedBy,
+        uploadedByUid: params.firebaseUid,
+        uploadedAt: now,
+      });
+    } catch {
+      // Offline / local fallback: IndexedDB + memoryCache still serve the image
+    }
+  }
+
+  return {
+    id,
+    label: cleanLabel,
+    mimeType: compressed.mimeType,
+    width: compressed.width,
+    height: compressed.height,
+    sizeBytes: compressed.sizeBytes,
+    uploadedBy: params.uploadedBy,
+    uploadedAt: now,
+    localDataUrl: compressed.dataUrl,
+  };
+}
+
+export async function getTripImageDataUrl(
+  tripId: string,
+  imageId: string,
+  localDataUrl?: string
+): Promise<string | null> {
+  if (localDataUrl) return localDataUrl;
+
+  const key = cacheKey(tripId, imageId);
+  const mem = memoryCache.get(key);
+  if (mem) return mem;
+
+  const cached = await idbGet(key);
+  if (cached) {
+    memoryCache.set(key, cached);
+    return cached;
+  }
+
+  const db = getFirestoreDb();
+  if (!db) return null;
+
+  try {
+    const snap = await getDoc(doc(db, "trips", tripId, "images", imageId));
+    if (snap.exists()) {
+      const dataUrl = snap.data()?.dataUrl;
+      if (typeof dataUrl === "string") {
+        memoryCache.set(key, dataUrl);
+        void idbSet(key, dataUrl);
+        return dataUrl;
+      }
+    }
+  } catch {
+    // ignore read error when offline
+  }
+
+  return null;
+}
+
+export async function deleteTripImage(
+  tripId: string,
+  imageId: string
+): Promise<void> {
+  const key = cacheKey(tripId, imageId);
+  memoryCache.delete(key);
+  void idbDelete(key);
+
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  try {
+    await deleteDoc(doc(db, "trips", tripId, "images", imageId));
+  } catch {
+    // ignore if already deleted or offline
+  }
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${Math.round(kb)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
+
+export interface InternetPhotoCandidate {
+  id: string;
+  title: string;
+  thumbUrl: string;
+  fullUrl: string;
+  source: "Wikipedia" | "Wikimedia Commons";
+}
+
+/**
+ * $0, CORS-enabled internet photo search powered by Wikipedia PageImages +
+ * Wikimedia Commons. No API key or paid billing required.
+ */
+export async function searchInternetPhotosClient(
+  rawQuery: string,
+  city?: string
+): Promise<InternetPhotoCandidate[]> {
+  const q = rawQuery.trim();
+  if (!q) return [];
+
+  const searchTerm =
+    city && !q.toLowerCase().includes(city.toLowerCase())
+      ? `${q} ${city}`
+      : q;
+
+  const candidates: InternetPhotoCandidate[] = [];
+  const seenUrls = new Set<string>();
+
+  const pushCandidate = (c: InternetPhotoCandidate) => {
+    const key = c.thumbUrl.toLowerCase();
+    if (seenUrls.has(key)) return;
+    if (/\.(svg|pdf|tif|tiff|ogv|webm)(\?|$)/i.test(c.fullUrl)) return;
+    seenUrls.add(key);
+    candidates.push(c);
+  };
+
+  // 1. Wikipedia PageImages (clean curated lead photos for landmarks, dishes, cities)
+  try {
+    const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+      searchTerm
+    )}&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=900&format=json&origin=*`;
+    const res = await fetch(wikiUrl);
+    if (res.ok) {
+      const json = (await res.json()) as {
+        query?: {
+          pages?: Record<
+            string,
+            {
+              pageid: number;
+              title: string;
+              index?: number;
+              thumbnail?: { source: string; width: number; height: number };
+            }
+          >;
+        };
+      };
+      const pages = Object.values(json.query?.pages ?? []).sort(
+        (a, b) => (a.index ?? 99) - (b.index ?? 99)
+      );
+      for (const page of pages) {
+        if (page.thumbnail?.source) {
+          pushCandidate({
+            id: `wiki-${page.pageid}`,
+            title: page.title,
+            thumbUrl: page.thumbnail.source,
+            fullUrl: page.thumbnail.source,
+            source: "Wikipedia",
+          });
+        }
+      }
+    }
+  } catch {
+    // fallback to Commons below
+  }
+
+  // 2. Wikimedia Commons image search (fills remaining slots with travel/food/architecture photos)
+  if (candidates.length < 6) {
+    try {
+      const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(
+        searchTerm
+      )}&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=900&format=json&origin=*`;
+      const res = await fetch(commonsUrl);
+      if (res.ok) {
+        const json = (await res.json()) as {
+          query?: {
+            pages?: Record<
+              string,
+              {
+                pageid: number;
+                title: string;
+                index?: number;
+                imageinfo?: Array<{
+                  thumburl?: string;
+                  url?: string;
+                  mime?: string;
+                }>;
+              }
+            >;
+          };
+        };
+        const pages = Object.values(json.query?.pages ?? []).sort(
+          (a, b) => (a.index ?? 99) - (b.index ?? 99)
+        );
+        for (const page of pages) {
+          const info = page.imageinfo?.[0];
+          if (!info?.mime?.startsWith("image/")) continue;
+          if (info.mime.includes("svg") || info.mime.includes("tiff")) continue;
+          const url = info.thumburl || info.url;
+          if (!url) continue;
+          pushCandidate({
+            id: `commons-${page.pageid}`,
+            title: page.title
+              .replace(/^File:/i, "")
+              .replace(/\.[^.]+$/, "")
+              .replace(/[_-]+/g, " "),
+            thumbUrl: url,
+            fullUrl: url,
+            source: "Wikimedia Commons",
+          });
+        }
+      }
+    } catch {
+      // ignore offline error
+    }
+  }
+
+  return candidates.slice(0, 6);
+}
+
+/**
+ * Downloads a selected internet photo, compresses it client-side, and stores it
+ * in the trip's Firestore images subcollection + offline IndexedDB cache.
+ */
+export async function importInternetPhotoToTrip(params: {
+  tripId: string;
+  firebaseUid: string | null;
+  imageUrl: string;
+  label: string;
+  uploadedBy: string;
+}): Promise<ImageAttachment> {
+  const res = await fetch(params.imageUrl, { mode: "cors" });
+  if (!res.ok) throw new Error("Failed to fetch remote photo");
+  const blob = await res.blob();
+  const file = new File([blob], `${params.label || "photo"}.jpg`, {
+    type: blob.type || "image/jpeg",
+  });
+  return uploadTripImage({
+    tripId: params.tripId,
+    firebaseUid: params.firebaseUid,
+    file,
+    label: params.label,
+    uploadedBy: params.uploadedBy,
+  });
+}

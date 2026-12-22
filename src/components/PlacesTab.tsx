@@ -21,6 +21,7 @@ import {
   Ticket,
   Trash2,
 } from "lucide-react";
+import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlacesMapView } from "@/components/PlacesMapView";
 import {
@@ -39,6 +40,7 @@ import { CATEGORY_STYLE } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
   type ExchangeRatesState,
+  type ImageAttachment,
   type PlaceList,
   type SavedPlace,
   type Trip,
@@ -57,6 +59,8 @@ const LIST_COLORS = [
 
 interface PlacesTabProps {
   trip: Trip;
+  firebaseUid: string | null;
+  currentUserId: string;
   activeDayId: string;
   rates: ExchangeRatesState;
   onOpenAddPlace: (
@@ -66,6 +70,11 @@ interface PlacesTabProps {
   onSuggestPlaces: () => Promise<void>;
   onSchedulePlace: (place: SavedPlace, dayId: string) => void;
   onRemovePlace: (place: SavedPlace) => void;
+  onUpdatePlaceAttachments: (
+    placeId: string,
+    attachments: ImageAttachment[],
+    addedLabel?: string
+  ) => void;
   onCreateList: (name: string, description: string, color: string) => void;
   onCreateListsBatch: (
     lists: Array<{ name: string; description: string; color: string }>
@@ -77,12 +86,15 @@ interface PlacesTabProps {
 
 export function PlacesTab({
   trip,
+  firebaseUid,
+  currentUserId,
   activeDayId,
   rates,
   onOpenAddPlace,
   onSuggestPlaces,
   onSchedulePlace,
   onRemovePlace,
+  onUpdatePlaceAttachments,
   onCreateList,
   onCreateListsBatch,
   onUpdateList,
@@ -640,6 +652,24 @@ export function PlacesTab({
                       {place.notes}
                     </p>
                   )}
+
+                  <div className="mt-2.5">
+                    <ImageAttachmentsPanel
+                      tripId={trip.id}
+                      firebaseUid={firebaseUid}
+                      currentUserId={currentUserId}
+                      attachments={place.attachments ?? []}
+                      searchQuery={place.name}
+                      searchCity={effLoc?.city}
+                      enableWebSearch
+                      compact
+                      uploadButtonLabel="Upload"
+                      maxImages={6}
+                      onChange={(next, addedLabel) =>
+                        onUpdatePlaceAttachments(place.id, next, addedLabel)
+                      }
+                    />
+                  </div>
                 </div>
 
                 <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-slate-100 pt-3">

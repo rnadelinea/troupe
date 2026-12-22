@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { ChecklistSection } from "@/components/ChecklistSection";
+import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import {
@@ -39,6 +40,7 @@ import {
   type BudgetValue,
   type CurrencyCode,
   type ExchangeRatesState,
+  type ImageAttachment,
   type ItemChecklistEntry,
   type ItemVoucherLink,
   type ItineraryItem,
@@ -54,6 +56,8 @@ import {
 
 interface ItemDetailModalProps {
   open: boolean;
+  tripId: string;
+  firebaseUid: string | null;
   item: ItineraryItem | null;
   previousItem: ItineraryItem | null;
   travelSegment: TravelSegment | null;
@@ -87,6 +91,8 @@ const TRAVEL_MODES: Array<{ id: TransportMode; label: string }> = [
 
 export function ItemDetailModal({
   open,
+  tripId,
+  firebaseUid,
   item,
   previousItem,
   travelSegment,
@@ -150,6 +156,7 @@ export function ItemDetailModal({
   const [notes, setNotes] = useState("");
   const [checklist, setChecklist] = useState<ItemChecklistEntry[]>([]);
   const [savedLinks, setSavedLinks] = useState<ItemVoucherLink[]>([]);
+  const [attachments, setAttachments] = useState<ImageAttachment[]>([]);
   const [newLinkLabel, setNewLinkLabel] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
 
@@ -218,6 +225,7 @@ export function ItemDetailModal({
           ? [{ id: "auto-klook", label: "Book on Klook", url }]
           : [])
     );
+    setAttachments(item.attachments ?? []);
     setNewLinkLabel("");
     setNewLinkUrl("");
   }, [item, travelSegment, open]);
@@ -273,6 +281,7 @@ export function ItemDetailModal({
       notes,
       checklist,
       savedLinks,
+      attachments,
       klookUrl: klookUrl.trim() || undefined,
       updatedBy: currentUserId,
       updatedAt: now,
@@ -1486,6 +1495,30 @@ export function ItemDetailModal({
                 Add
               </button>
             </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-3">
+            <ImageAttachmentsPanel
+              tripId={tripId}
+              firebaseUid={firebaseUid}
+              currentUserId={currentUserId}
+              attachments={attachments}
+              searchQuery={title || item.title}
+              searchCity={city}
+              enableWebSearch
+              title="Vouchers, QR Codes & Photos"
+              uploadButtonLabel="Upload Voucher / QR"
+              placeholderLabel="Label (e.g., Klook QR, Entry Ticket)"
+              onChange={(next, addedLabel) => {
+                setAttachments(next);
+                onSave(
+                  { ...buildDraftItem(), attachments: next },
+                  addedLabel
+                    ? `Uploaded "${addedLabel}" to ${title.trim() || item.title}`
+                    : `Updated voucher images on ${title.trim() || item.title}`
+                );
+              }}
+            />
           </div>
         </section>
 
