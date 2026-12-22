@@ -1,0 +1,10 @@
+{
+  "name": "Troupe — Collaborative Trip Planner",
+  "short_name": "Troupe",
+  "description": "Lightweight mobile-first collaborative trip planner with multi-city calendar, Klook pricing, and PHP budget summary.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary"
+}
