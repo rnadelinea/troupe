@@ -8,6 +8,7 @@ import {
   Check,
   ChevronDown,
   Compass,
+  Download,
   History,
   LogOut,
   MapPin,
@@ -19,6 +20,7 @@ import { ActivityTab } from "@/components/ActivityTab";
 import { AddPlaceModal } from "@/components/AddPlaceModal";
 import { CalendarTab } from "@/components/CalendarTab";
 import { DetailsTab } from "@/components/DetailsTab";
+import { ExportShareModal } from "@/components/ExportShareModal";
 import { IdentityModal } from "@/components/IdentityModal";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -103,6 +105,10 @@ export function TroupeApp() {
     kind: "delete" | "leave";
     trip: Trip;
   } | null>(null);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [exportInitialTab, setExportInitialTab] = useState<
+    "images" | "pdf" | "slides"
+  >("images");
 
   // Toast feedback
   const [toast, setToast] = useState<{
@@ -1414,8 +1420,22 @@ export function TroupeApp() {
             })}
           </nav>
 
-          {/* Right Actions: Active Companion + Quick Add */}
+          {/* Right Actions: Export + Active Companion + Quick Add */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setExportInitialTab("images");
+                setExportModalOpen(true);
+              }}
+              aria-label="Export summary PNG, PDF, or Google Slides"
+              title="Export PNG, PDF, or Google Slides"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-teal-400 hover:text-teal-800"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden md:inline">Export</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setIdentityModalOpen(true)}
@@ -1513,6 +1533,10 @@ export function TroupeApp() {
             refreshingRates={refreshingRates}
             onRefreshRates={() => void fetchRates()}
             onSelectItem={(item) => setSelectedItemId(item.id)}
+            onOpenExport={(initialTab) => {
+              setExportInitialTab(initialTab);
+              setExportModalOpen(true);
+            }}
           />
         )}
 
@@ -1630,6 +1654,16 @@ export function TroupeApp() {
         open={newTripOpen}
         onClose={() => setNewTripOpen(false)}
         onCreateTrip={handleCreateTrip}
+      />
+
+      {/* EXPORT PNG / PDF / GOOGLE SLIDES MODAL */}
+      <ExportShareModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        trip={activeTrip}
+        rates={rates}
+        initialTab={exportInitialTab}
+        onExportDone={(msg) => showToast(msg)}
       />
 
       {/* TRIP SWITCHER SHEET */}

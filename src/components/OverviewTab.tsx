@@ -3,10 +3,13 @@
 import { useState } from "react";
 import {
   Clock,
+  FileText,
+  Image as ImageIcon,
   ListTree,
   Loader2,
   MapPin,
   Pencil,
+  Presentation,
   RefreshCw,
   Table2,
   Ticket,
@@ -43,6 +46,7 @@ interface OverviewTabProps {
   refreshingRates: boolean;
   onRefreshRates: () => void;
   onSelectItem: (item: ItineraryItem) => void;
+  onOpenExport: (initialTab: "images" | "pdf" | "slides") => void;
 }
 
 export function OverviewTab({
@@ -51,6 +55,7 @@ export function OverviewTab({
   refreshingRates,
   onRefreshRates,
   onSelectItem,
+  onOpenExport,
 }: OverviewTabProps) {
   const [viewMode, setViewMode] = useState<"timeline" | "table">("timeline");
   const travelerCount = Math.max(1, trip.members.length);
@@ -118,6 +123,46 @@ export function OverviewTab({
           </p>
         </div>
       </div>
+
+      {/* Offline Glance Exports & Google Slides Bar */}
+      <section className="rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/90 via-white to-amber-50/60 p-3.5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-teal-900">
+              Take Your Trip Offline or Present
+            </h2>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              Save phone-ready glance PNGs/PDF for offline viewing, or export a Google Slides deck.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onOpenExport("images")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3 py-2 text-xs font-bold text-teal-800 shadow-2xs hover:bg-teal-50"
+            >
+              <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>PNG Cards</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenExport("pdf")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50"
+            >
+              <FileText className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              <span>Save PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenExport("slides")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-bold text-white shadow-2xs hover:bg-teal-800"
+            >
+              <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Google Slides</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* Multi-Currency Breakdown & FX Rate Strip */}
       <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">

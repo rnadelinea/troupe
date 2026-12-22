@@ -9,9 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.511.0",
     "maplibre-gl": "^6.23.1",
     "next": "^15.3.0",
+    "pptxgenjs": "^4.0.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
