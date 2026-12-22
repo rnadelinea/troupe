@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { currentDrag, type DropHandler } from "@/components/plan/drag";
+import { useEffect, useRef } from "react";
+import { useDropZone } from "@/components/plan/drag";
 import type { Trip } from "@/types/trip";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
@@ -27,12 +27,10 @@ interface DateGridProps {
   trip: Trip;
   activeDayId: string | null;
   onSelect: (dayId: string) => void;
-  onDrop: DropHandler;
 }
 
-export function DateGrid({ trip, activeDayId, onSelect, onDrop }: DateGridProps) {
+export function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
-  const [over, setOver] = useState<string | null>(null);
   const rows = Math.ceil(trip.days.length / 7);
   const long = rows > MAX_ROWS;
 
@@ -83,25 +81,14 @@ export function DateGrid({ trip, activeDayId, onSelect, onDrop }: DateGridProps)
           count ? `, ${count} ${count === 1 ? "stop" : "stops"}` : ""
         }`;
         return (
-          <button
+          <DateButton
             key={day.id}
-            type="button"
-            className="date-button"
+            trip={trip}
+            dayId={day.id}
             aria-pressed={active}
             aria-label={name}
             title={name}
-            data-over={over === day.id ? "" : undefined}
             onClick={() => onSelect(day.id)}
-            onDragOver={(e) => {
-              if (!currentDrag()) return;
-              e.preventDefault();
-              setOver(day.id);
-            }}
-            onDragLeave={() => setOver(null)}
-            onDrop={(e) => {
-              setOver(null);
-              onDrop(e, day.id);
-            }}
           >
             {active && <span className="date-disc" />}
             <span className="date-number">{at(day.date).getUTCDate()}</span>
@@ -112,9 +99,33 @@ export function DateGrid({ trip, activeDayId, onSelect, onDrop }: DateGridProps)
                 ))}
               </span>
             )}
-          </button>
+          </DateButton>
         );
       })}
     </div>
+  );
+}
+
+/** A stop dropped on a date keeps its time. */
+function DateButton({
+  trip,
+  dayId,
+  ...props
+}: { trip: Trip; dayId: string } & React.ComponentProps<"button">) {
+  const zone = `date-${dayId}`;
+  const over = useDropZone(zone, ({ payload }) => ({
+    key: zone,
+    dayId,
+    same:
+      payload.kind === "stop" && trip.items.find((i) => i.id === payload.id)?.dayId === dayId,
+  }));
+  return (
+    <button
+      type="button"
+      className="date-button"
+      data-drop={zone}
+      data-over={over ? "" : undefined}
+      {...props}
+    />
   );
 }

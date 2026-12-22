@@ -1240,7 +1240,9 @@ export function TroupeApp() {
   function handleMoveItemTime(
     itemId: string,
     newStartMinutes: number,
-    newDayId?: string
+    newDayId?: string,
+    /** Later stops that make room for it */
+    pushed?: Map<string, number>
   ) {
     const existing = activeTrip.items.find((i) => i.id === itemId);
     if (!existing) return;
@@ -1280,7 +1282,14 @@ export function TroupeApp() {
               startMinutes: newStartMinutes,
               updatedAt: new Date().toISOString(),
             }
-          : i
+          : pushed?.has(i.id)
+            ? {
+                ...i,
+                startMinutes: pushed.get(i.id)!,
+                updatedBy: currentUser.id,
+                updatedAt: new Date().toISOString(),
+              }
+            : i
       ),
       activityLog: [event, ...t.activityLog],
     }));
@@ -2352,6 +2361,7 @@ export function TroupeApp() {
             }
             onAddPlaceToDay={handleSavePlace}
             onMoveItem={handleMoveItemTime}
+            onRemoveItem={handleDeleteItem}
             onResizeItem={(item, durationMinutes) =>
               handleSaveItemDetail(
                 {

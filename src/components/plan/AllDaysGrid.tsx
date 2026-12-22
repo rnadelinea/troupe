@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertTriangle,
   Camera,
@@ -8,7 +8,7 @@ import {
   Pencil,
   StickyNote,
 } from "lucide-react";
-import { endDrag, startDrag, type DropHandler } from "@/components/plan/drag";
+import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { KlookMark } from "@/components/KlookMark";
 import { TransportIcon } from "@/components/plan/TransportIcon";
@@ -55,7 +55,6 @@ interface AllDaysGridProps {
     segment: TravelSegment
   ) => void;
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
-  onDrop: DropHandler;
 }
 
 /** Every day side by side. Stops can be dragged across days and hours. */
@@ -69,13 +68,9 @@ export function AllDaysGrid({
   onSelectItem,
   onSelectSegment,
   onResizeItem,
-  onDrop,
 }: AllDaysGridProps) {
   const [pulling, setPulling] = useState<{ id: string; minutes: number } | null>(null);
-  const [dragOverCell, setDragOverCell] = useState<{
-    dayId: string;
-    hour: number;
-  } | null>(null);
+  const carried = useCarriedStop();
   const travelerCount = Math.max(1, trip.members.length);
   const hasAnyAllDayItems = trip.items.some((i) => i.isAllDay);
   const totalGridHeightPx = SCHEDULE_HOURS.length * HOUR_HEIGHT_PX;
@@ -189,12 +184,17 @@ export function AllDaysGrid({
                 return (
                   <div
                     key={day.id}
+                    data-drop={`grid-${day.id}`}
                     className="border-r border-line last:border-r-0 p-1.5 space-y-1"
                   >
                     {pins.map((item) => (
                       <button
                         key={item.id}
                         type="button"
+                        data-stop={item.id}
+                        onPointerDown={(e) =>
+                          startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
+                        }
                         onClick={() => onSelectItem(item)}
                         className="w-full truncate rounded-lg border border-line bg-wash px-2 py-1 text-left text-xs font-bold text-accent hover:bg-selected"
                       >
@@ -239,49 +239,20 @@ export function AllDaysGrid({
               return (
                 <div
                   key={day.id}
+                  data-drop={`grid-${day.id}`}
                   style={{ height: `${totalGridHeightPx}px` }}
                   className={`relative border-r border-line last:border-r-0 ${
                     isSelectedCol ? "bg-selected" : "bg-surface"
                   }`}
                 >
-                  {/* Background Droppable Hour Slots */}
-                  {SCHEDULE_HOURS.map((hour) => {
-                    const isOver =
-                      dragOverCell?.dayId === day.id &&
-                      dragOverCell?.hour === hour;
-                    return (
-                      <div
-                        key={hour}
-                        style={{ height: `${HOUR_HEIGHT_PX}px` }}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setDragOverCell({ dayId: day.id, hour });
-                        }}
-                        onDragLeave={() => {
-                          setDragOverCell((prev) =>
-                            prev?.dayId === day.id && prev?.hour === hour
-                              ? null
-                              : prev
-                          );
-                        }}
-                        onDrop={(e) => {
-                          setDragOverCell(null);
-                          onDrop(e, day.id, () => hour * 60);
-                        }}
-                        className={`border-b border-line transition-colors ${
-                          isOver
-                            ? "bg-selected ring-2 ring-inset ring-accent"
-                            : ""
-                        }`}
-                      >
-                        {isOver && (
-                          <div className="px-1.5 pt-1 text-xs font-bold text-accent">
-                            Drop · {formatMinutesToTime(hour * 60)}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {SCHEDULE_HOURS.map((hour) => (
+                    <div
+                      key={hour}
+                      style={{ height: `${HOUR_HEIGHT_PX}px` }}
+                      className="border-b border-line"
+                    />
+                  ))}
+                  <GridDrop trip={trip} dayId={day.id} />
 
                   {/* Absolutely Positioned Proportional Event Blocks */}
                   {dayTimed.map((item, idx) => {
@@ -334,18 +305,14 @@ export function AllDaysGrid({
                     return (
                       <div key={item.id}>
                         <div
-                          draggable={pulling === null}
-                          onDragStart={(e) =>
-                            startDrag(e, {
-                              kind: "itinerary-item",
+                          data-stop={item.id}
+                          onPointerDown={(e) =>
+                            startPress(e, {
+                              kind: "stop",
                               id: item.id,
                               minutes: item.durationMinutes,
                             })
                           }
-                          onDragEnd={() => {
-                            endDrag();
-                            setDragOverCell(null);
-                          }}
                           onClick={() => onSelectItem(item)}
                           role="button"
                           tabIndex={0}
@@ -363,7 +330,7 @@ export function AllDaysGrid({
                           }}
                           className={`grid-stop absolute z-10 cursor-pointer overflow-hidden rounded-xl border border-line bg-surface px-2 py-1.5 transition hover:z-15 hover:border-accent ${
                             pulling?.id === item.id ? "z-20 border-accent" : ""
-                          }`}
+                          } ${carried === item.id ? "opacity-30" : ""}`}
                         >
                           <div className="flex items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums">
                             <span className="truncate">
@@ -472,5 +439,47 @@ export function AllDaysGrid({
         </div>
       </div>
     </section>
+  );
+}
+
+/** Fills a day's column behind its stops, and shows the time a stop would land on. */
+function GridDrop({ trip, dayId }: { trip: Trip; dayId: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const zone = `grid-${dayId}`;
+  const over = useDropZone(zone, ({ payload, top }) => {
+    if (payload.kind === "stop" && payload.allDay) {
+      return {
+        key: zone,
+        dayId,
+        same: trip.items.some((i) => i.id === payload.id && i.dayId === dayId),
+      };
+    }
+    const y = top - (ref.current?.getBoundingClientRect().top ?? 0);
+    const start = Math.max(
+      START_HOUR * 60,
+      Math.min(END_HOUR * 60 - 15, START_HOUR * 60 + Math.round(((y / HOUR_HEIGHT_PX) * 60) / 15) * 15)
+    );
+    return {
+      key: `${zone}-${start}`,
+      dayId,
+      start,
+      same:
+        payload.kind === "stop" &&
+        trip.items.some((i) => i.id === payload.id && i.dayId === dayId && i.startMinutes === start),
+      slot: {
+        top: ((start - START_HOUR * 60) / 60) * HOUR_HEIGHT_PX + 2,
+        height: Math.max(46, (payload.minutes / 60) * HOUR_HEIGHT_PX - 4),
+        grows: 0,
+      },
+    };
+  });
+  return (
+    <div ref={ref} className="pointer-events-none absolute inset-0">
+      {over?.slot && (
+        <div className="grid-slot" style={{ top: over.slot.top, height: over.slot.height }}>
+          {formatMinutesToTime(over.start!)}
+        </div>
+      )}
+    </div>
   );
 }

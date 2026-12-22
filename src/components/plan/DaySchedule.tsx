@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import {
-  currentDrag,
-  endDrag,
-  startDrag,
-  type DropHandler,
-} from "@/components/plan/drag";
+import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
@@ -32,7 +27,6 @@ interface DayScheduleProps {
   onSelectItem: (item: ItineraryItem) => void;
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onAdd: () => void;
-  onDrop: DropHandler;
 }
 
 /** One day drawn to scale, beside a rail in the colors of the sky. */
@@ -42,10 +36,8 @@ export function DaySchedule({
   onSelectItem,
   onResizeItem,
   onAdd,
-  onDrop,
 }: DayScheduleProps) {
   const lanesRef = useRef<HTMLDivElement>(null);
-  const [slot, setSlot] = useState<{ start: number; minutes: number } | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -63,11 +55,20 @@ export function DaySchedule({
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from / 60 + i);
   const px = (minutes: number) => (minutes / 60) * HOUR_PX;
 
-  function startAt(clientY: number, grabOffsetPx: number): number {
-    const top = lanesRef.current?.getBoundingClientRect().top ?? 0;
-    const minutes = from + ((clientY - grabOffsetPx - top) / HOUR_PX) * 60;
-    return Math.max(from, Math.min(to - STEP, snap(minutes)));
-  }
+  const zone = `schedule-${day.id}`;
+  const slot = useDropZone(zone, ({ payload, top }) => {
+    if (payload.kind === "stop" && payload.allDay) return null;
+    const y = top - (lanesRef.current?.getBoundingClientRect().top ?? 0);
+    const start = Math.max(from, Math.min(to - STEP, snap(from + (y / HOUR_PX) * 60)));
+    return {
+      key: `${zone}-${start}`,
+      dayId: day.id,
+      start,
+      same:
+        payload.kind === "stop" && stops.some((s) => s.id === payload.id && s.startMinutes === start),
+      slot: { top: px(start - from), height: payload.minutes, grows: 0 },
+    };
+  });
 
   return (
     <div className="schedule winter">
@@ -84,6 +85,10 @@ export function DaySchedule({
               key={item.id}
               type="button"
               className="loose-stop"
+              data-stop={item.id}
+              onPointerDown={(e) =>
+                startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
+              }
               onClick={() => onSelectItem(item)}
             >
               <span className="block-photo">
@@ -105,31 +110,16 @@ export function DaySchedule({
         <div
           ref={lanesRef}
           className="lanes"
-          data-drop={slot ? "slot" : undefined}
-          data-at={slot ? formatMinutesToTime(slot.start) : undefined}
+          data-drop={zone}
+          data-at={slot ? formatMinutesToTime(slot.start!) : undefined}
           style={
-            slot
+            slot?.slot
               ? ({
-                  "--at": `${px(slot.start - from)}px`,
-                  "--slot": slot.minutes,
+                  "--at": `${slot.slot.top}px`,
+                  "--slot": slot.slot.height,
                 } as React.CSSProperties)
               : undefined
           }
-          onDragOver={(e) => {
-            const drag = currentDrag();
-            if (!drag) return;
-            e.preventDefault();
-            const start = startAt(e.clientY, drag.grabOffsetPx);
-            if (slot?.start !== start) setSlot({ start, minutes: drag.minutes });
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSlot(null);
-          }}
-          onDrop={(e) => {
-            setSlot(null);
-            const { clientY } = e;
-            onDrop(e, day.id, (offset) => startAt(clientY, offset));
-          }}
         >
           <button
             type="button"
@@ -192,7 +182,7 @@ function Block({
   onResize: (minutes: number) => void;
 }) {
   const [preview, setPreview] = useState<number | null>(null);
-  const [lifting, setLifting] = useState(false);
+  const lifting = useCarriedStop() === item.id;
   const longest = 1440 - item.startMinutes;
   const minutes = preview ?? item.durationMinutes;
   const height = Math.max(34, (Math.min(minutes, longest) / 60) * HOUR_PX - 3);
@@ -211,15 +201,10 @@ function Block({
         left: `${lane.lane * width}%`,
         width: `calc(${width}% - ${lane.totalLanes > 1 ? 4 : 0}px)`,
       }}
-      draggable={preview === null}
-      onDragStart={(e) => {
-        startDrag(e, { kind: "itinerary-item", id: item.id, minutes: item.durationMinutes });
-        setLifting(true);
-      }}
-      onDragEnd={() => {
-        endDrag();
-        setLifting(false);
-      }}
+      data-stop={item.id}
+      onPointerDown={(e) =>
+        startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
+      }
     >
       <button type="button" className="block-stop" aria-haspopup="dialog" onClick={onSelect}>
         <span className="block-photo">

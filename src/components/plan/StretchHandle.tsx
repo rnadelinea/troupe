@@ -57,12 +57,7 @@ export function StretchHandle({
       aria-valuemax={longest}
       aria-valuenow={item.durationMinutes}
       aria-valuetext={formatDuration(item.durationMinutes)}
-      // Pulling the bar changes the length, so it must not start a move or open the stop
-      draggable
-      onDragStart={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
+      // Pulling the bar changes the length, so it must not open the stop
       onClick={(e) => e.stopPropagation()}
       onPointerDown={pull}
       onPointerMove={pull}

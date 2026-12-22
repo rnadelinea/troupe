@@ -259,7 +259,7 @@
   opacity: 0.3;
 }
 /* A carried stop is drawn here at its real size, at the time it will land on. */
-.lanes[data-drop="slot"]::after {
+.lanes[data-at]::after {
   content: attr(data-at);
   box-sizing: border-box;
   position: absolute;
@@ -280,6 +280,7 @@
   font-variant-numeric: tabular-nums;
   box-shadow: 0 8px 24px #0814213d;
   pointer-events: none;
+  transition: top 0.12s var(--ease);
 }
 .now {
   position: absolute;

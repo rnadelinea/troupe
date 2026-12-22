@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useRef } from "react";
 import {
   AlertTriangle,
   BedDouble,
@@ -13,12 +13,13 @@ import {
   TrainFront,
 } from "lucide-react";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import { currentDrag, endDrag, startDrag, type DropHandler } from "@/components/plan/drag";
+import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { TransportIcon } from "@/components/plan/TransportIcon";
 import { IconButton } from "@/components/Shell";
 import { convertToPhp, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import { getItemIssues, lastTrainTimes, minutesIfToday } from "@/lib/day-plan";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
+import { placeInOrder } from "@/lib/reorder";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   computeDayMetrics,
@@ -51,7 +52,6 @@ export interface DayActions {
   ) => void;
   onOpenFlights: () => void;
   onRunningLate: () => void;
-  onDrop: DropHandler;
 }
 
 interface DayListProps extends DayActions {
@@ -72,9 +72,9 @@ export function DayList({
   onSelectSegment,
   onOpenFlights,
   onRunningLate,
-  onDrop,
 }: DayListProps) {
-  const [over, setOver] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
+  const carried = useCarriedStop();
   const stops = getSortedDayTimedItems(trip, day.id);
   const allDay = getDayAllDayItems(trip, day.id);
   const flights = (trip.details?.flights ?? []).filter((f) => f.date === day.date);
@@ -85,23 +85,66 @@ export function DayList({
     totals.totalTravelMinutes > 0 ? `${formatDuration(totals.totalTravelMinutes)} getting around` : "",
   ].filter(Boolean);
 
+  const zone = `list-${day.id}`;
+  const over = useDropZone(zone, ({ payload, top: cardTop, middle }) => {
+    const list = listRef.current;
+    const id = payload.kind === "stop" ? payload.id : "";
+    const moving = trip.items.find((i) => i.id === id);
+    const others = stops.filter((s) => s.id !== id);
+    const home = stops.findIndex((s) => s.id === id);
+    if (payload.kind === "stop" && payload.allDay) {
+      return { key: zone, dayId: day.id, same: moving?.dayId === day.id };
+    }
+    if (!list || others.length === 0) return { key: zone, dayId: day.id, same: home >= 0 };
+
+    // Where every stop rests, whatever it has slid to for now
+    const rows = [...list.querySelectorAll<HTMLElement>("[data-stop]")].map((el) => ({
+      id: el.dataset.stop!,
+      top: el.offsetTop,
+      height: el.offsetHeight,
+    }));
+    // A neighbor gives way once the card's leading edge is halfway over it
+    const listTop = list.getBoundingClientRect().top;
+    const [leadUp, center, leadDown] = [cardTop, middle, 2 * middle - cardTop].map((y) => y - listTop);
+    const index = rows.filter((r, i) => {
+      const edge = home < 0 ? center : i < home ? leadUp : leadDown;
+      return r.id !== id && r.top + r.height / 2 < edge;
+    }).length;
+
+    // Stack them in the new order, keeping the space between one place and the next
+    const height = rows.find((r) => r.id === id)?.height ?? 84;
+    const order = rows.filter((r) => r.id !== id);
+    order.splice(index, 0, { id: "", top: 0, height });
+    const shifts = new Map<string, number>();
+    let slotTop = 0;
+    let top = rows[0].top;
+    order.forEach((row, i) => {
+      if (row.id) shifts.set(row.id, top - row.top);
+      else slotTop = top;
+      const here = rows[i];
+      const next = rows[i + 1];
+      top += row.height + (here && next ? next.top - here.top - here.height : 0);
+    });
+    const placed = placeInOrder(trip, others, index, payload.minutes, moving);
+    const same = home === index;
+    return {
+      key: `${zone}-${index}`,
+      dayId: day.id,
+      same,
+      start: same ? moving?.startMinutes : placed?.start,
+      pushed: placed?.pushed,
+      shifts,
+      slot: { top: slotTop, height, grows: home < 0 ? height : 0 },
+    };
+  });
+  const sorting = over?.slot ?? null;
+
   return (
     <section
       className={`day-block winter ${agenda ? "agenda-block" : ""}`}
       aria-label={name}
       data-over={over ? "" : undefined}
-      onDragOver={(e) => {
-        if (!currentDrag()) return;
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
-      }}
-      onDrop={(e) => {
-        setOver(false);
-        onDrop(e, day.id);
-      }}
+      data-drop={zone}
     >
       {agenda ? (
         <div className="day-title">
@@ -163,7 +206,14 @@ export function DayList({
             </li>
           ))}
           {allDay.map((item) => (
-            <li key={item.id}>
+            <li
+              key={item.id}
+              data-stop={item.id}
+              data-lifting={carried === item.id ? "" : undefined}
+              onPointerDown={(e) =>
+                startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
+              }
+            >
               <button type="button" onClick={() => onSelectItem(item)}>
                 {item.category === "stay" ? (
                   <BedDouble aria-hidden="true" />
@@ -180,13 +230,27 @@ export function DayList({
 
       {!agenda && sums.length > 0 && <p className="day-sum">{sums.join(" · ")}</p>}
 
-      <ol className="timeline" aria-label={name}>
+      <ol
+        ref={listRef}
+        className="timeline"
+        aria-label={name}
+        data-sorting={sorting ? "" : undefined}
+        style={sorting ? ({ "--grows": `${sorting.grows}px` } as React.CSSProperties) : undefined}
+      >
         {stops.map((item, i) => {
           const next = stops[i + 1];
           const segment = next ? resolveTravelSegment(trip, item, next) : null;
           return (
             <Fragment key={item.id}>
-              <Stop trip={trip} day={day} item={item} rates={rates} onSelect={onSelectItem} />
+              <Stop
+                trip={trip}
+                day={day}
+                item={item}
+                rates={rates}
+                lifting={carried === item.id}
+                shift={over?.shifts?.get(item.id) ?? 0}
+                onSelect={onSelectItem}
+              />
               {next && segment && !agenda && (
                 <TravelLine
                   from={item}
@@ -199,6 +263,15 @@ export function DayList({
             </Fragment>
           );
         })}
+        {sorting && (
+          <li
+            className="drop-slot"
+            aria-hidden="true"
+            style={{ height: sorting.height, transform: `translateY(${sorting.top}px)` }}
+          >
+            {over?.start !== undefined && formatMinutesToTime(over.start)}
+          </li>
+        )}
       </ol>
       {stops.length === 0 && !agenda && <p className="empty-plan">Nothing planned yet</p>}
     </section>
@@ -210,12 +283,17 @@ function Stop({
   day,
   item,
   rates,
+  lifting,
+  shift,
   onSelect,
 }: {
   trip: Trip;
   day: TripDay;
   item: ItineraryItem;
   rates: ExchangeRatesState;
+  lifting: boolean;
+  /** How far it slides to make room */
+  shift: number;
   onSelect: (item: ItineraryItem) => void;
 }) {
   const place = trip.savedPlaces.find((p) => p.id === item.savedPlaceId);
@@ -231,11 +309,12 @@ function Stop({
   return (
     <li
       className="planned-stop"
-      draggable
-      onDragStart={(e) =>
-        startDrag(e, { kind: "itinerary-item", id: item.id, minutes: item.durationMinutes })
+      data-stop={item.id}
+      data-lifting={lifting ? "" : undefined}
+      style={shift ? { transform: `translateY(${shift}px)` } : undefined}
+      onPointerDown={(e) =>
+        startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
       }
-      onDragEnd={endDrag}
     >
       <button
         type="button"

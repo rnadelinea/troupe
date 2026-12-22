@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Bookmark, Check, Dices, Plus, Search } from "lucide-react";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import { endDrag, startDrag } from "@/components/plan/drag";
+import { startPress } from "@/components/plan/drag";
 import { placeResultToSavedPlace } from "@/lib/client-services";
 import { findGuide, guideDateIssue } from "@/lib/guide";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
@@ -143,11 +143,9 @@ export function PlaceLibrary({
             <article
               key={place.name}
               className="place-tile"
-              draggable
-              onDragStart={(e) =>
-                startDrag(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
+              onPointerDown={(e) =>
+                startPress(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
               }
-              onDragEnd={endDrag}
             >
               <button
                 type="button"

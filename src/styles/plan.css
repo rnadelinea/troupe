@@ -87,9 +87,6 @@
 .planned-stop {
   grid-template-columns: 54px minmax(0, 1fr) 40px;
 }
-.planned-stop[draggable="true"] {
-  cursor: grab;
-}
 .stop-label time span {
   color: var(--muted);
   font-weight: 400;
@@ -131,7 +128,6 @@
   border-radius: var(--radius);
   outline: 2px solid var(--cover-ink);
 }
-.day-block[data-over] .timeline,
 .day-block[data-over] .empty-plan {
   border-radius: var(--radius);
   background: var(--selected);
@@ -159,9 +155,6 @@
   height: 2px;
   border-radius: 2px;
   background: var(--accent);
-}
-.place-tile[draggable="true"] {
-  cursor: grab;
 }
 .saved-tools {
   display: flex;

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { getItemIssues, lastTrainTimes, planDelay } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
 import { buildReelFeed, parseReel } from "@/lib/reels";
+import { placeInOrder } from "@/lib/reorder";
 import { wallClock, zonedInstant } from "@/lib/timezones";
 import type { ItineraryItem, Trip } from "@/types/trip";
 
@@ -105,4 +106,23 @@ test("the group's links lead the feed and guide reels follow the route", () => {
   assert.ok(!feed.some((c) => c.guides.some((g) => g.city === "Takayama")));
   assert.equal(new Set(feed.map((c) => c.id)).size, feed.length);
   assert.deepEqual(buildReelFeed([], ["Hanoi"]), []);
+});
+
+test("a stop dropped in order follows the one before and only moves what's in the way", () => {
+  const t = trip({});
+  const others = [
+    stop("a", "d", 540),
+    stop("b", "d", 600),
+    stop("train", "d", 700, { category: "transit" }),
+    stop("c", "d", 1000),
+  ];
+  // First: before the day starts, or in the first stop's place when that is too early
+  assert.deepEqual(placeInOrder(t, others, 0, 60), { start: 480, pushed: new Map() });
+  assert.equal(placeInOrder(t, others, 0, 180)!.start, 540);
+  // Between two that touch: the next moves along, the train never does
+  assert.deepEqual(placeInOrder(t, others, 1, 60), { start: 600, pushed: new Map([["b", 660]]) });
+  // Before a train there is no waiting for it
+  assert.deepEqual(placeInOrder(t, others, 2, 60), { start: 640, pushed: new Map() });
+  assert.deepEqual(placeInOrder(t, others, 4, 60), { start: 1065, pushed: new Map() });
+  assert.equal(placeInOrder(t, [], 0, 60), null);
 });

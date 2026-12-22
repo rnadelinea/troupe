@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { CalendarPlus, Download } from "lucide-react";
+import { CalendarPlus, Download, Trash2 } from "lucide-react";
 import { AllDaysGrid } from "@/components/plan/AllDaysGrid";
 import { DateGrid } from "@/components/plan/DateGrid";
 import { DayEditorSheet } from "@/components/plan/DayEditorSheet";
 import { DayHero } from "@/components/plan/DayHero";
 import { DayList } from "@/components/plan/DayList";
 import { DaySchedule } from "@/components/plan/DaySchedule";
-import { currentDrag, endDrag, type DropHandler } from "@/components/plan/drag";
+import { useCarriedStop, useDragHost, useLeaving } from "@/components/plan/drag";
 import { PlaceLibrary } from "@/components/plan/PlaceLibrary";
 import { ViewMenu, type PlanView } from "@/components/plan/ViewMenu";
 import { RunningLateSheet } from "@/components/RunningLateSheet";
@@ -45,7 +45,13 @@ interface PlanTabProps {
     segment: TravelSegment
   ) => void;
   onAddPlaceToDay: (place: SavedPlace, dayId: string, startMinutes?: number) => void;
-  onMoveItem: (itemId: string, startMinutes: number, dayId?: string) => void;
+  onMoveItem: (
+    itemId: string,
+    startMinutes: number,
+    dayId?: string,
+    pushed?: Map<string, number>
+  ) => void;
+  onRemoveItem: (item: ItineraryItem) => void;
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onDelayDay: (startTimes: Map<string, number>, delayMinutes: number) => void;
   onOpenPlace: (place: SavedPlace) => void;
@@ -72,6 +78,7 @@ export function PlanTab({
   onSelectSegment,
   onAddPlaceToDay,
   onMoveItem,
+  onRemoveItem,
   onResizeItem,
   onDelayDay,
   onOpenPlace,
@@ -93,23 +100,20 @@ export function PlanTab({
     window.scrollTo(0, 0);
   }
 
-  const handleDrop: DropHandler = (e, dayId, startAt) => {
-    const drag = currentDrag();
-    if (!drag) return;
-    e.preventDefault();
-    e.stopPropagation();
-    endDrag();
-    const start = startAt?.(drag.grabOffsetPx);
-    if (drag.kind === "place") {
-      onAddPlaceToDay(drag.place, dayId, start);
-      return;
-    }
-    const item = trip.items.find((i) => i.id === drag.id);
-    if (!item || (item.dayId === dayId && (start ?? item.startMinutes) === item.startMinutes)) {
-      return;
-    }
-    onMoveItem(item.id, start ?? item.startMinutes, dayId);
-  };
+  useDragHost({
+    onDrop: (payload, { dayId, start, pushed }) => {
+      if (payload.kind === "place") {
+        onAddPlaceToDay(payload.place, dayId, start);
+        return;
+      }
+      const item = trip.items.find((i) => i.id === payload.id);
+      if (item) onMoveItem(item.id, start ?? item.startMinutes, dayId, pushed);
+    },
+    onRemove: (id) => {
+      const item = trip.items.find((i) => i.id === id);
+      if (item) onRemoveItem(item);
+    },
+  });
 
   const dayActions = {
     onEditDay: setEditingDay,
@@ -117,7 +121,6 @@ export function PlanTab({
     onSelectSegment,
     onOpenFlights,
     onRunningLate: () => setLate(true),
-    onDrop: handleDrop,
   };
   const first = trip.days[0];
   const last = trip.days[trip.days.length - 1];
@@ -148,7 +151,6 @@ export function PlanTab({
               trip={trip}
               activeDayId={single ? activeDay.id : null}
               onSelect={(id) => show(id, single ? view : "day")}
-              onDrop={handleDrop}
             />
           </div>
 
@@ -169,7 +171,6 @@ export function PlanTab({
                 onSelectItem={onSelectItem}
                 onResizeItem={onResizeItem}
                 onAdd={onOpenAddPlace}
-                onDrop={handleDrop}
               />
             )}
             {view === "agenda" && (
@@ -214,7 +215,6 @@ export function PlanTab({
                 onSelectItem={onSelectItem}
                 onSelectSegment={onSelectSegment}
                 onResizeItem={onResizeItem}
-                onDrop={handleDrop}
               />
             )}
           </div>
@@ -235,6 +235,7 @@ export function PlanTab({
         />
       </div>
 
+      <RemoveBar />
       <DayEditorSheet day={editingDay} onClose={closeEditor} onSave={onUpdateDay} />
       <RunningLateSheet
         open={late}
@@ -244,5 +245,18 @@ export function PlanTab({
         onApply={onDelayDay}
       />
     </>
+  );
+}
+
+/** Shown while a stop is carried. Anywhere outside the itinerary removes it too. */
+function RemoveBar() {
+  const carried = useCarriedStop();
+  const leaving = useLeaving();
+  if (!carried) return null;
+  return (
+    <div className="remove-bar winter" data-over={leaving ? "" : undefined} aria-hidden="true">
+      <Trash2 />
+      {leaving ? "Let go to remove" : "Drag out to remove"}
+    </div>
   );
 }
