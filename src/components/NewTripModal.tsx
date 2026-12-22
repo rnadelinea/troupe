@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
+import { suggestPlacesForTripClient } from "@/lib/client-services";
 import { PLACE_LIST_TEMPLATES } from "@/lib/list-templates";
 import type { SavedPlace, Trip, TripDay } from "@/types/trip";
 
@@ -63,7 +64,11 @@ export function NewTripModal({
         });
       }
 
-      const tripId = `trip-${Date.now()}`;
+      const randomSuffix =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID().replace(/-/g, "").slice(0, 12)
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const tripId = `trip-${randomSuffix}`;
       const now = new Date().toISOString();
       const initials = yourName
         .split(/\s+/)
@@ -86,19 +91,11 @@ export function NewTripModal({
       let suggestedPlaces: SavedPlace[] = [];
       if (autoSuggest && baseCities.length > 0) {
         try {
-          const res = await fetch("/api/places/suggest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              cities: baseCities,
-              memberId: "u-you",
-              placeLists: starterLists,
-            }),
+          suggestedPlaces = await suggestPlacesForTripClient({
+            cities: baseCities,
+            memberId: "u-you",
+            placeLists: starterLists,
           });
-          if (res.ok) {
-            const data = (await res.json()) as { suggestions?: SavedPlace[] };
-            suggestedPlaces = data.suggestions ?? [];
-          }
         } catch {
           // Graceful fallback: create trip with empty pool if offline
         }

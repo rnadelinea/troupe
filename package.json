@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.511.0",
     "maplibre-gl": "^6.23.1",

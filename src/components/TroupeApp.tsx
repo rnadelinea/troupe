@@ -29,7 +29,21 @@ import { OverviewTab } from "@/components/OverviewTab";
 import { PlacesTab } from "@/components/PlacesTab";
 import { TravelSegmentModal } from "@/components/TravelSegmentModal";
 import { SEED_TRIPS } from "@/data/seed";
+import {
+  fetchExchangeRatesClient,
+  fetchTravelTimeClient,
+  suggestPlacesForTripClient,
+} from "@/lib/client-services";
 import { formatPhp, INITIAL_EXCHANGE_RATES } from "@/lib/currency";
+import { ensureAnonymousAuth, isFirebaseConfigured } from "@/lib/firebase";
+import {
+  deleteTripFromFirestore,
+  leaveTripInFirestore,
+  resolveAndJoinTripByInviteCode,
+  saveTripToFirestore,
+  subscribeUserTrips,
+  type FirestoreTripDoc,
+} from "@/lib/firestore-sync";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeTripMetrics,
@@ -82,6 +96,12 @@ export function TroupeApp() {
   // Live multi-currency FX rates -> PHP
   const [rates, setRates] = useState<ExchangeRatesState>(INITIAL_EXCHANGE_RATES);
   const [refreshingRates, setRefreshingRates] = useState(false);
+
+  // Firebase Firestore live real-time sync state
+  const [firebaseUid, setFirebaseUid] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<
+    "local" | "connecting" | "live" | "error"
+  >(() => (isFirebaseConfigured() ? "connecting" : "local"));
 
   // Modals
   const [addPlaceOpen, setAddPlaceOpen] = useState(false);
@@ -249,16 +269,70 @@ export function TroupeApp() {
     }
   }, [trips, hydrated]);
 
+  // Firebase Anonymous Auth + real-time Firestore subscription
+  useEffect(() => {
+    if (!isFirebaseConfigured()) {
+      setSyncStatus("local");
+      return;
+    }
+
+    let cancelled = false;
+    let unsubscribe: (() => void) | null = null;
+
+    async function connectFirestore() {
+      setSyncStatus("connecting");
+      const user = await ensureAnonymousAuth();
+      if (cancelled) return;
+      if (!user) {
+        setSyncStatus("local");
+        return;
+      }
+
+      const uid = user.uid;
+      setFirebaseUid(uid);
+      unsubscribe = subscribeUserTrips(
+        uid,
+        (cloudTrips) => {
+          if (cancelled) return;
+          setSyncStatus("live");
+          if (cloudTrips.length > 0) {
+            setTrips(cloudTrips);
+            setActiveTripId((prev) =>
+              cloudTrips.some((t) => t.id === prev) ? prev : cloudTrips[0].id
+            );
+          }
+        },
+        () => {
+          if (!cancelled) setSyncStatus("error");
+        }
+      );
+    }
+
+    void connectFirestore();
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
+
+  const persistTripToCloud = useCallback(
+    (trip: Trip) => {
+      if (!firebaseUid) return;
+      void saveTripToFirestore(trip, firebaseUid).catch(() => {
+        // Offline or rules fallback — localStorage still preserves changes
+      });
+    },
+    [firebaseUid]
+  );
+
   // Fetch live exchange rates summarized in PHP
   const fetchRates = useCallback(async () => {
     setRefreshingRates(true);
     try {
-      const res = await fetch("/api/exchange-rates");
-      if (res.ok) {
-        const data = (await res.json()) as ExchangeRatesState;
-        if (data?.toPhp?.PHP === 1) {
-          setRates(data);
-        }
+      const data = await fetchExchangeRatesClient();
+      if (data?.toPhp?.PHP === 1) {
+        setRates(data);
       }
     } catch {
       // fallback already populated
@@ -294,17 +368,60 @@ export function TroupeApp() {
   const mutateActiveTrip = useCallback(
     (updater: (trip: Trip) => Trip, pushUndo = true) => {
       if (!resolvedTrip) return;
+      let nextForCloud: Trip | null = null;
+      let reassignedTripId: string | null = null;
+
       setTrips((prev) =>
         prev.map((t) => {
           if (t.id !== resolvedTrip.id) return t;
           if (pushUndo) {
             setUndoStack((stack) => [t, ...stack].slice(0, 15));
           }
-          return updater(t);
+          let updated = updater(t);
+
+          // If editing the static sample trip for the first time with cloud sync on,
+          // give it a unique tripId & inviteCode so users never collide in Firestore.
+          const docMeta = updated as Partial<FirestoreTripDoc>;
+          if (
+            firebaseUid &&
+            updated.id === "trip-japan-2026" &&
+            !docMeta.ownerUid
+          ) {
+            const suffix =
+              typeof crypto !== "undefined" &&
+              typeof crypto.randomUUID === "function"
+                ? crypto.randomUUID().replace(/-/g, "").slice(0, 10)
+                : Math.random().toString(36).slice(2, 10);
+            const newId = `trip-${suffix}`;
+            const newCode = `TROUPE-${Math.random()
+              .toString(36)
+              .slice(2, 7)
+              .toUpperCase()}`;
+            updated = {
+              ...updated,
+              id: newId,
+              inviteCode: newCode,
+              activityLog: updated.activityLog.map((ev) => ({
+                ...ev,
+                tripId: newId,
+              })),
+            };
+            reassignedTripId = newId;
+          }
+
+          nextForCloud = updated;
+          return updated;
         })
       );
+
+      if (reassignedTripId) {
+        setActiveTripId(reassignedTripId);
+      }
+      if (nextForCloud) {
+        persistTripToCloud(nextForCloud);
+      }
     },
-    [resolvedTrip]
+    [resolvedTrip, firebaseUid, persistTripToCloud]
   );
 
   // Auto-compute live travel time for consecutive pairs on a day
@@ -323,18 +440,10 @@ export function TroupeApp() {
         if (!fromLoc || !toLoc) continue;
 
         try {
-          const res = await fetch("/api/travel-time", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ from: fromLoc, to: toLoc }),
+          const data = await fetchTravelTimeClient({
+            from: fromLoc,
+            to: toLoc,
           });
-          if (!res.ok) continue;
-          const data = (await res.json()) as {
-            travelTime?: TravelTimeValue;
-            estimatedFare?: { amount: number; currency: CurrencyCode };
-            sourceLabel?: string;
-            fetchedAt?: string;
-          };
           if (!data.travelTime) continue;
 
           const segment: TravelSegment = {
@@ -365,25 +474,31 @@ export function TroupeApp() {
               : undefined,
           };
 
+          let updatedForCloud: Trip | null = null;
           setTrips((prev) =>
             prev.map((t) => {
               if (t.id !== tripSnapshot.id) return t;
               if (t.travelSegments[key]?.travelTime.isOverridden) return t;
-              return {
+              const next = {
                 ...t,
                 travelSegments: {
                   ...t.travelSegments,
                   [key]: segment,
                 },
               };
+              updatedForCloud = next;
+              return next;
             })
           );
+          if (updatedForCloud) {
+            persistTripToCloud(updatedForCloud);
+          }
         } catch {
           // client fallback handles rendering cleanly
         }
       }
     },
-    []
+    [persistTripToCloud]
   );
 
   function handleCreateTrip(newTrip: Trip) {
@@ -392,6 +507,7 @@ export function TroupeApp() {
     setActiveDayId(newTrip.days[0].id);
     setCurrentUserId(newTrip.members[0].id);
     setActiveTab("calendar");
+    persistTripToCloud(newTrip);
     showToast(`Created trip ${newTrip.title}`);
   }
 
@@ -466,22 +582,12 @@ export function TroupeApp() {
 
   async function handleSuggestMorePlaces() {
     try {
-      const res = await fetch("/api/places/suggest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cities: activeTripCities,
-          memberId: currentUser.id,
-          placeLists: activeTrip.placeLists ?? [],
-          limit: 18,
-        }),
+      const incoming = await suggestPlacesForTripClient({
+        cities: activeTripCities,
+        memberId: currentUser.id,
+        placeLists: activeTrip.placeLists ?? [],
+        limit: 18,
       });
-      if (!res.ok) {
-        showToast("Could not load suggestions right now");
-        return;
-      }
-      const data = (await res.json()) as { suggestions?: SavedPlace[] };
-      const incoming = data.suggestions ?? [];
       const existingNames = new Set(
         activeTrip.savedPlaces.map((p) => p.name.trim().toLowerCase())
       );
@@ -1206,6 +1312,55 @@ export function TroupeApp() {
       joinedAt: new Date().toISOString(),
     };
 
+    if (firebaseUid && joinInviteCode) {
+      const codeToJoin = joinInviteCode;
+      const cloudJoinEvent = createActivityEvent({
+        tripId: activeTrip.id,
+        actorId: newId,
+        actionType: "member_invited",
+        summary: `joined via invite code ${codeToJoin.toUpperCase()}`,
+      });
+      void resolveAndJoinTripByInviteCode({
+        inviteCode: codeToJoin,
+        uid: firebaseUid,
+        newMember,
+        joinEvent: cloudJoinEvent,
+      })
+        .then((joined) => {
+          if (joined) {
+            setActiveTripId(joined.tripId);
+            setCurrentUserId(newId);
+            setJoinInviteCode(null);
+            if (typeof window !== "undefined") {
+              const url = new URL(window.location.href);
+              url.searchParams.delete("join");
+              window.history.replaceState({}, "", url.toString());
+            }
+            showToast(`Joined "${joined.tripTitle}" as ${name} (live sync active)`);
+          } else {
+            // Fallback to local trip if invite code wasn't found in Firestore
+            const event = createActivityEvent({
+              tripId: activeTrip.id,
+              actorId: newId,
+              actionType: "member_invited",
+              summary: `joined ${activeTrip.title} on their device`,
+            });
+            mutateActiveTrip((t) => ({
+              ...t,
+              members: [...t.members, newMember],
+              activityLog: [event, ...t.activityLog],
+            }));
+            setCurrentUserId(newId);
+            setJoinInviteCode(null);
+            showToast(`Signed in on this device as ${name}`);
+          }
+        })
+        .catch(() => {
+          showToast("Could not join trip right now — please try again");
+        });
+      return;
+    }
+
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: newId,
@@ -1254,6 +1409,11 @@ export function TroupeApp() {
     const remaining = trips.filter((t) => t.id !== targetTrip.id);
     setTrips(remaining);
     setUndoStack((stack) => stack.filter((s) => s.id !== targetTrip.id));
+    if (firebaseUid) {
+      void deleteTripFromFirestore(targetTrip.id, targetTrip.inviteCode).catch(
+        () => {}
+      );
+    }
     if (remaining.length > 0) {
       setActiveTripId(remaining[0].id);
       setActiveDayId(remaining[0].days[0]?.id ?? "");
@@ -1280,6 +1440,12 @@ export function TroupeApp() {
     if (remainingMembers.length === 0) {
       const remainingTrips = trips.filter((t) => t.id !== targetTrip.id);
       setTrips(remainingTrips);
+      if (firebaseUid) {
+        void deleteTripFromFirestore(
+          targetTrip.id,
+          targetTrip.inviteCode
+        ).catch(() => {});
+      }
       setActiveTripId(remainingTrips[0]?.id ?? "");
       setActiveDayId(remainingTrips[0]?.days[0]?.id ?? "");
       setConfirmTripAction(null);
@@ -1295,6 +1461,21 @@ export function TroupeApp() {
         ? remainingMembers.find((m) => m.role === "editor") ??
           remainingMembers[0]
         : null;
+
+    if (firebaseUid) {
+      const cloudDoc = targetTrip as Partial<FirestoreTripDoc>;
+      if (cloudDoc.memberUids) {
+        const nextOwnerUid =
+          cloudDoc.ownerUid === firebaseUid
+            ? cloudDoc.memberUids.find((u) => u !== firebaseUid)
+            : cloudDoc.ownerUid;
+        void leaveTripInFirestore(
+          cloudDoc as FirestoreTripDoc,
+          firebaseUid,
+          nextOwnerUid
+        ).catch(() => {});
+      }
+    }
 
     setTrips(remainingTrips);
     setUndoStack((stack) => stack.filter((s) => s.id !== targetTrip.id));
@@ -1377,6 +1558,15 @@ export function TroupeApp() {
                 <span className="text-[10px] font-bold text-slate-500 tabular-nums">
                   {formatPhp(tripMetrics.phpPerPerson)}/pax
                 </span>
+                {syncStatus === "live" && (
+                  <span
+                    title="Real-time Firebase Firestore sync active"
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 ring-1 ring-emerald-200/80"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Live
+                  </span>
+                )}
               </div>
               <button
                 type="button"

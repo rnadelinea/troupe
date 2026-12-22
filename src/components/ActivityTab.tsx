@@ -47,7 +47,7 @@ export function ActivityTab({
 
   const inviteUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}/?join=${trip.inviteCode}`
+      ? `${window.location.origin}${window.location.pathname}?join=${trip.inviteCode}`
       : `https://troupe.app/?join=${trip.inviteCode}`;
 
   function handleCopyLink() {
