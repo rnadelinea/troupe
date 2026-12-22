@@ -1,0 +1,801 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  ExternalLink,
+  Link2,
+  Loader2,
+  MapPin,
+  Plus,
+  Search,
+  Sparkles,
+  Ticket,
+} from "lucide-react";
+import { ModalSheet } from "@/components/ModalSheet";
+import {
+  convertToPhp,
+  formatCurrency,
+  formatPhp,
+  SUPPORTED_CURRENCIES,
+} from "@/lib/currency";
+import type {
+  CurrencyCode,
+  ExchangeRatesState,
+  PlaceCategory,
+  PlaceList,
+  SavedPlace,
+} from "@/types/trip";
+
+interface PlaceSearchItem {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  lat: number;
+  lng: number;
+  category: PlaceCategory;
+  defaultDurationMinutes: number;
+  estimatedPrice?: { amount: number; currency: CurrencyCode };
+  source: "nominatim" | "estimate";
+}
+
+interface KlookItem {
+  id: string;
+  title: string;
+  city: string;
+  address: string;
+  lat: number;
+  lng: number;
+  price: number;
+  currency: CurrencyCode;
+  durationMinutes: number;
+  category: PlaceCategory;
+  klookUrl: string;
+  note?: string;
+}
+
+interface AddPlaceModalProps {
+  open: boolean;
+  onClose: () => void;
+  activeCity: string;
+  activeDayLabel: string;
+  currentUserId: string;
+  rates: ExchangeRatesState;
+  placeLists: PlaceList[];
+  defaultListId?: string | null;
+  initialMode?: "places" | "klook" | "custom";
+  onSavePlace: (place: SavedPlace, scheduleNow: boolean) => void;
+}
+
+export function AddPlaceModal({
+  open,
+  onClose,
+  activeCity,
+  activeDayLabel,
+  currentUserId,
+  rates,
+  placeLists,
+  defaultListId = null,
+  initialMode = "places",
+  onSavePlace,
+}: AddPlaceModalProps) {
+  const [mode, setMode] = useState<"places" | "klook" | "custom">(initialMode);
+  const [selectedListId, setSelectedListId] = useState<string>(defaultListId ?? "");
+
+  // Places Search state
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [placeLoading, setPlaceLoading] = useState(false);
+  const [placeResults, setPlaceResults] = useState<PlaceSearchItem[]>([]);
+
+  // Klook URL / Search state
+  const [klookInput, setKlookInput] = useState("");
+  const [klookLoading, setKlookLoading] = useState(false);
+  const [klookResults, setKlookResults] = useState<KlookItem[]>([]);
+  const [klookNotice, setKlookNotice] = useState<string | null>(null);
+  const [klookSearchUrl, setKlookSearchUrl] = useState<string | null>(null);
+
+  // Custom entry state
+  const [customName, setCustomName] = useState("");
+  const [customCategory, setCustomCategory] = useState<PlaceCategory>("sight");
+  const [customCity, setCustomCity] = useState(activeCity);
+  const [customAddress, setCustomAddress] = useState("");
+  const [customAmount, setCustomAmount] = useState("");
+  const [customCurrency, setCustomCurrency] = useState<CurrencyCode>("JPY");
+  const [customUnit, setCustomUnit] = useState<"per_person" | "group_total">(
+    "per_person"
+  );
+  const [customDuration, setCustomDuration] = useState(90);
+  const [customNotes, setCustomNotes] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    setMode(initialMode);
+    setCustomCity(activeCity);
+    setSelectedListId(defaultListId ?? "");
+  }, [open, initialMode, activeCity, defaultListId]);
+
+  // Initial curated suggestions when opening Places or Klook tabs
+  useEffect(() => {
+    if (!open) return;
+    if (mode === "places" && placeResults.length === 0) {
+      void runPlaceSearch("");
+    }
+    if (mode === "klook" && klookResults.length === 0) {
+      void runKlookLookup("", false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mode]);
+
+  async function runPlaceSearch(q: string) {
+    setPlaceLoading(true);
+    try {
+      const res = await fetch(
+        `/api/places/search?q=${encodeURIComponent(q)}&city=${encodeURIComponent(
+          activeCity
+        )}`
+      );
+      const data = (await res.json()) as { results?: PlaceSearchItem[] };
+      setPlaceResults(data.results ?? []);
+    } finally {
+      setPlaceLoading(false);
+    }
+  }
+
+  async function runKlookLookup(input: string, isExplicitSubmit = true) {
+    setKlookLoading(true);
+    setKlookNotice(null);
+    const trimmed = input.trim();
+    const isUrl = /^https?:\/\/.*klook\.com/i.test(trimmed);
+
+    try {
+      const res = await fetch("/api/klook/lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          isUrl
+            ? { url: trimmed, cityHint: activeCity }
+            : { query: trimmed, cityHint: activeCity }
+        ),
+      });
+      const data = (await res.json()) as {
+        mode?: string;
+        fetchStatus?: string;
+        message?: string;
+        result?: KlookItem;
+        results?: KlookItem[];
+        klookSearchUrl?: string;
+      };
+
+      if (data.mode === "url" && data.result) {
+        setKlookResults([data.result]);
+        if (data.message) {
+          setKlookNotice(data.message);
+        } else if (data.fetchStatus === "live-html") {
+          setKlookNotice("Fetched live listing details from Klook URL.");
+        } else if (isExplicitSubmit) {
+          setKlookNotice("Matched Klook activity details & pricing.");
+        }
+      } else {
+        setKlookResults(data.results ?? []);
+        setKlookSearchUrl(data.klookSearchUrl ?? null);
+      }
+    } finally {
+      setKlookLoading(false);
+    }
+  }
+
+  function saveFromPlaceResult(item: PlaceSearchItem, scheduleNow: boolean) {
+    const now = new Date().toISOString();
+    const place: SavedPlace = {
+      id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: item.name,
+      category: item.category,
+      defaultDurationMinutes: item.defaultDurationMinutes,
+      location: {
+        auto: {
+          address: item.address,
+          city: item.city,
+          lat: item.lat,
+          lng: item.lng,
+        },
+        manual: null,
+        isOverridden: false,
+        source: item.source,
+        sourceLabel: item.source === "nominatim" ? "OpenStreetMap" : "Place Search",
+        fetchedAt: now,
+      },
+      budget: {
+        auto: item.estimatedPrice
+          ? {
+              amount: item.estimatedPrice.amount,
+              currency: item.estimatedPrice.currency,
+              unit: "per_person",
+            }
+          : { amount: 0, currency: "PHP", unit: "per_person" },
+        manual: null,
+        isOverridden: false,
+        source: "estimate",
+        sourceLabel: "Estimate",
+        fetchedAt: now,
+      },
+      listIds: selectedListId ? [selectedListId] : [],
+      addedBy: currentUserId,
+      addedAt: now,
+    };
+    onSavePlace(place, scheduleNow);
+    onClose();
+  }
+
+  function saveFromKlookResult(item: KlookItem, scheduleNow: boolean) {
+    const now = new Date().toISOString();
+    const place: SavedPlace = {
+      id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: item.title,
+      category: item.category,
+      defaultDurationMinutes: item.durationMinutes,
+      location: {
+        auto: {
+          address: item.address,
+          city: item.city,
+          lat: item.lat,
+          lng: item.lng,
+        },
+        manual: null,
+        isOverridden: false,
+        source: "klook",
+        sourceLabel: "Klook Activity",
+        sourceUrl: item.klookUrl,
+        fetchedAt: now,
+      },
+      budget: {
+        auto: {
+          amount: item.price,
+          currency: item.currency,
+          unit: "per_person",
+        },
+        manual: null,
+        isOverridden: false,
+        source: "klook",
+        sourceLabel: "Klook",
+        sourceUrl: item.klookUrl,
+        fetchedAt: now,
+      },
+      klookUrl: item.klookUrl,
+      klookPackageNote: item.note,
+      notes: item.note,
+      listIds: selectedListId ? [selectedListId] : [],
+      addedBy: currentUserId,
+      addedAt: now,
+    };
+    onSavePlace(place, scheduleNow);
+    onClose();
+  }
+
+  function handleCustomSubmit(e: React.FormEvent, scheduleNow: boolean) {
+    e.preventDefault();
+    if (!customName.trim()) return;
+    const now = new Date().toISOString();
+    const parsedAmount = Number(customAmount) || 0;
+
+    const place: SavedPlace = {
+      id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: customName.trim(),
+      category: customCategory,
+      defaultDurationMinutes: customDuration,
+      location: {
+        auto: null,
+        manual: {
+          address: customAddress.trim() || `${customCity.trim() || activeCity}`,
+          city: customCity.trim() || activeCity,
+          lat: 35.6762,
+          lng: 139.6503,
+        },
+        isOverridden: true,
+        source: "manual",
+        sourceLabel: "Manual",
+        editedBy: currentUserId,
+        editedAt: now,
+      },
+      budget: {
+        auto: null,
+        manual: {
+          amount: parsedAmount,
+          currency: customCurrency,
+          unit: customUnit,
+        },
+        isOverridden: true,
+        source: "manual",
+        sourceLabel: "Manual",
+        editedBy: currentUserId,
+        editedAt: now,
+      },
+      notes: customNotes.trim() || undefined,
+      listIds: selectedListId ? [selectedListId] : [],
+      addedBy: currentUserId,
+      addedAt: now,
+    };
+
+    onSavePlace(place, scheduleNow);
+    setCustomName("");
+    setCustomAddress("");
+    setCustomAmount("");
+    setCustomNotes("");
+    onClose();
+  }
+
+  return (
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      title="Add Destination or Activity"
+      subtitle={`Biased to ${activeCity} · Save to pool or drop directly onto ${activeDayLabel}`}
+    >
+      {/* Accessible mode tablist */}
+      <div
+        role="tablist"
+        aria-label="Add place method"
+        className="mb-3 flex rounded-xl bg-slate-100 p-1"
+      >
+        {(
+          [
+            { id: "places", label: "Places", icon: MapPin },
+            { id: "klook", label: "Klook URL / Search", icon: Ticket },
+            { id: "custom", label: "Custom", icon: Plus },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = mode === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setMode(tab.id)}
+              className={`troupe-tab flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
+                active
+                  ? "bg-white text-teal-800 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Optional Save-to-List picker */}
+      {placeLists.length > 0 && (
+        <div className="mb-3.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <span className="font-semibold text-slate-600">Save to list:</span>
+          <select
+            aria-label="Target list for new saved place"
+            value={selectedListId}
+            onChange={(e) => setSelectedListId(e.target.value)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600"
+          >
+            <option value="">No specific list (All Places)</option>
+            {placeLists.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* TAB 1: PLACES SEARCH */}
+      {mode === "places" && (
+        <div className="space-y-3">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runPlaceSearch(placeQuery);
+            }}
+            className="flex gap-2"
+          >
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={placeQuery}
+                onChange={(e) => setPlaceQuery(e.target.value)}
+                placeholder={`Search cafes, sights in ${activeCity}...`}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={placeLoading}
+              className="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+            >
+              {placeLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                "Search"
+              )}
+            </button>
+          </form>
+
+          <div className="space-y-2">
+            {placeResults.map((item) => {
+              const phpEst = item.estimatedPrice
+                ? convertToPhp(
+                    item.estimatedPrice.amount,
+                    item.estimatedPrice.currency,
+                    rates.toPhp
+                  )
+                : 0;
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 text-sm">
+                        {item.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500 line-clamp-2">
+                        {item.address}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600 capitalize">
+                          {item.category}
+                        </span>
+                        <span className="rounded-md bg-teal-50 px-2 py-0.5 font-medium text-teal-700">
+                          {item.city}
+                        </span>
+                        {item.estimatedPrice && item.estimatedPrice.amount > 0 && (
+                          <span className="tabular-nums text-slate-600">
+                            {formatCurrency(
+                              item.estimatedPrice.amount,
+                              item.estimatedPrice.currency
+                            )}{" "}
+                            <span className="text-slate-400">
+                              (≈ {formatPhp(phpEst)})
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => saveFromPlaceResult(item, false)}
+                      className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    >
+                      Save to Pool
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => saveFromPlaceResult(item, true)}
+                      className="flex-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
+                    >
+                      + Add to {activeDayLabel}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+            {!placeLoading && placeResults.length === 0 && (
+              <p className="py-6 text-center text-xs text-slate-500">
+                No matching places yet. Try another keyword or switch to the Custom tab.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: KLOOK URL / ACTIVITY SEARCH */}
+      {mode === "klook" && (
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-orange-200/70 bg-orange-50/70 p-3 text-xs text-orange-900">
+            <div className="flex items-center gap-1.5 font-semibold text-orange-800">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Klook Activity Pricing</span>
+            </div>
+            <p className="mt-1 text-orange-800/90">
+              Paste any <strong>klook.com</strong> activity URL to pull its details &
+              price, or search activities below. Multi-currency prices auto-convert to{" "}
+              <strong>PHP (₱)</strong>.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runKlookLookup(klookInput, true);
+            }}
+            className="flex gap-2"
+          >
+            <div className="relative flex-1">
+              <Link2
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={klookInput}
+                onChange={(e) => setKlookInput(e.target.value)}
+                placeholder="Paste klook.com URL or search e.g. USJ, Disney..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={klookLoading}
+              className="rounded-xl bg-[#ff5b00] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e55200] disabled:opacity-60"
+            >
+              {klookLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                "Lookup"
+              )}
+            </button>
+          </form>
+
+          {klookNotice && (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 border border-amber-200/70">
+              {klookNotice}
+            </p>
+          )}
+
+          <div className="space-y-2.5">
+            {klookResults.map((item) => {
+              const phpVal = convertToPhp(item.price, item.currency, rates.toPhp);
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#ff5b00]">
+                          <Ticket className="h-3 w-3" aria-hidden="true" />
+                          Klook
+                        </span>
+                        <span className="text-[11px] font-medium text-slate-500">
+                          {item.city}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-semibold text-sm text-slate-900">
+                        {item.title}
+                      </p>
+                      {item.note && (
+                        <p className="mt-0.5 text-xs text-slate-500">{item.note}</p>
+                      )}
+                    </div>
+                    <div className="shrink-0 text-right tabular-nums">
+                      <p className="text-sm font-bold text-slate-900">
+                        {formatCurrency(item.price, item.currency)}
+                      </p>
+                      {item.currency !== "PHP" && (
+                        <p className="text-[11px] font-semibold text-teal-700">
+                          ≈ {formatPhp(phpVal)}/pax
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => saveFromKlookResult(item, false)}
+                      className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    >
+                      Save to Pool
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => saveFromKlookResult(item, true)}
+                      className="flex-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
+                    >
+                      + Add to {activeDayLabel}
+                    </button>
+                    <a
+                      href={item.klookUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${item.title} on Klook`}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-[#ff5b00]"
+                    >
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+
+            {klookSearchUrl && (
+              <a
+                href={klookSearchUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-orange-300 bg-orange-50/40 px-3 py-2.5 text-xs font-semibold text-[#ff5b00] hover:bg-orange-50"
+              >
+                <span>Browse live results on Klook & paste URL back here</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: CUSTOM ENTRY */}
+      {mode === "custom" && (
+        <form
+          onSubmit={(e) => handleCustomSubmit(e, true)}
+          className="space-y-3.5"
+        >
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Place or Activity Name
+            </label>
+            <input
+              type="text"
+              required
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              placeholder="e.g., Blue Bottle Coffee Kiyosumi"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Category
+              </label>
+              <select
+                value={customCategory}
+                onChange={(e) =>
+                  setCustomCategory(e.target.value as PlaceCategory)
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              >
+                <option value="activity">Activity</option>
+                <option value="food">Food & Drink</option>
+                <option value="sight">Sightseeing</option>
+                <option value="stay">Hotel / Stay</option>
+                <option value="transit">Transit</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                City
+              </label>
+              <input
+                type="text"
+                value={customCity}
+                onChange={(e) => setCustomCity(e.target.value)}
+                placeholder="Tokyo"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Address / Area
+            </label>
+            <input
+              type="text"
+              value={customAddress}
+              onChange={(e) => setCustomAddress(e.target.value)}
+              placeholder="Optional street or station exit"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Est. Cost
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={customAmount}
+                onChange={(e) => setCustomAmount(e.target.value)}
+                placeholder="0"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm tabular-nums outline-none focus:border-teal-600 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Currency
+              </label>
+              <select
+                value={customCurrency}
+                onChange={(e) =>
+                  setCustomCurrency(e.target.value as CurrencyCode)
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              >
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Basis
+              </label>
+              <select
+                value={customUnit}
+                onChange={(e) =>
+                  setCustomUnit(e.target.value as "per_person" | "group_total")
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs outline-none focus:border-teal-600 focus:bg-white"
+              >
+                <option value="per_person">Per Pax</option>
+                <option value="group_total">Group Total</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Default Duration (mins)
+            </label>
+            <div className="flex gap-1.5">
+              {[45, 60, 90, 120, 180].map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => setCustomDuration(mins)}
+                  className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                    customDuration === mins
+                      ? "bg-teal-700 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {mins}m
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Notes
+            </label>
+            <textarea
+              rows={2}
+              value={customNotes}
+              onChange={(e) => setCustomNotes(e.target.value)}
+              placeholder="Booking ref, tips, dress code..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={(e) => handleCustomSubmit(e, false)}
+              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Save to Pool
+            </button>
+            <button
+              type="submit"
+              className="flex-1 rounded-xl bg-teal-700 py-2.5 text-xs font-semibold text-white hover:bg-teal-800"
+            >
+              Save & Add to {activeDayLabel}
+            </button>
+          </div>
+        </form>
+      )}
+    </ModalSheet>
+  );
+}
