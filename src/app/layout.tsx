@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") || "";
+
 export const metadata: Metadata = {
   title: "Troupe — Collaborative Trip Planner",
   description:
     "Mobile-first collaborative trip planner with multi-city calendar, Klook activity pricing, live travel times, and PHP budget summary.",
-  manifest: "/manifest.webmanifest",
+  manifest: `${basePath}/manifest.webmanifest`,
 };
 
 export const viewport: Viewport = {

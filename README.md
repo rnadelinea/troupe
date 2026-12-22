@@ -1,6 +1,8 @@
 # Troupe
 
-**Troupe** is a lightweight, mobile-first collaborative trip planner built for planning multi-city trips with companions. It combines a Google Calendar–style multi-day itinerary, custom saved location lists, an English OpenStreetMap pin map, **\$0 Google Maps export**, **Klook** activity pricing lookup, and multi-currency budget estimates summarized in **PHP (`₱`)**.
+**Troupe** is a lightweight, mobile-first collaborative trip planner built for planning multi-city trips with companions. It combines a Google Calendar–style multi-day itinerary, **real-time Firebase Firestore sync**, custom saved location lists, an English OpenStreetMap pin map, **\$0 Google Maps export**, **Klook** activity pricing lookup, and multi-currency budget estimates summarized in **PHP (`₱`)**.
+
+**Live App:** [https://rnadelinea.github.io/troupe/](https://rnadelinea.github.io/troupe/)
 
 ---
 
@@ -48,7 +50,8 @@
 - **Styling:** Tailwind CSS v4 + native HTML `<dialog>` bottom sheets & container-query responsive tables
 - **Maps (\$0 / No API Key):** MapLibre GL JS + OpenFreeMap vector tiles (English labels), OpenStreetMap Nominatim search, OSRM routing, Google Maps URL deep links, and `.KML` export
 - **Icons:** Lucide React
-- **State Persistence (Phase 1):** Browser `localStorage` (ready to swap for Supabase/Firebase real-time sync in Phase 2)
+- **Real-Time Multi-User Sync:** Firebase Firestore (`onSnapshot`) + Firebase Anonymous Auth with member-scoped `firestore.rules` (automatic offline fallback to `localStorage`)
+- **Hosting (\$0):** Static Next.js export deployed via GitHub Actions to **GitHub Pages** (`https://rnadelinea.github.io/troupe/`)
 
 ---
 
