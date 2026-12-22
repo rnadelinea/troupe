@@ -277,7 +277,7 @@ export function PlacesMapView({
                 <span className="font-bold text-ink">
                   {formatCurrency(selectedBudget.amount, selectedBudget.currency)}{" "}
                   <span className="text-accent">
-                    (≈ {formatPhp(selectedPhp)}/pax)
+                    (≈ {formatPhp(selectedPhp)})
                   </span>
                 </span>
               ) : (

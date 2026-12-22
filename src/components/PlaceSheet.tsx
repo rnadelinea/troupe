@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CalendarCheck, CalendarPlus, Check, ChevronDown, Info, MapPin } from "lucide-react";
+import { CalendarCheck, CalendarPlus, Check, Info, MapPin } from "lucide-react";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
+import { More } from "@/components/More";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
 import { PlacePhoto } from "@/components/PlacePhoto";
@@ -132,7 +133,6 @@ function PlaceBody({
   const budget = getEffectiveField(place.budget);
   const alert = inSeason || guide?.closedMonths ? guide?.alert : undefined;
   const lists = trip.placeLists ?? [];
-  const addedBy = trip.members.find((m) => m.id === place.addedBy)?.name;
   const story = guide?.summary ?? place.notes;
   const price =
     budget && budget.amount > 0
@@ -172,7 +172,7 @@ function PlaceBody({
           </dl>
         )}
         {(guide?.access || guide?.bullets) && (
-          <More label="Tips and getting there">
+          <More label="Tips">
             {guide.access && <p className="access">{guide.access}</p>}
             {guide.bullets && (
               <ul className="tips">
@@ -226,7 +226,7 @@ function PlaceBody({
           </More>
         )}
         {saved && (
-          <More label="Your photos">
+          <More label="Photos">
             <ImageAttachmentsPanel
               tripId={trip.id}
               firebaseUid={firebaseUid}
@@ -240,21 +240,8 @@ function PlaceBody({
             />
           </More>
         )}
-        {saved && addedBy && <p className="tagline">Saved by {addedBy}</p>}
       </div>
     </div>
-  );
-}
-
-function More({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <details className="more">
-      <summary>
-        {label}
-        <ChevronDown aria-hidden="true" />
-      </summary>
-      <div className="more-body">{children}</div>
-    </details>
   );
 }
 

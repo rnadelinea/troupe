@@ -3,15 +3,9 @@
 import { useEffect, useState } from "react";
 import {
   Check,
-  Clock,
   ExternalLink,
-  Link2,
   Loader2,
-  MapPin,
-  Pencil,
   RefreshCw,
-  StickyNote,
-  Tag,
   Trash2,
   X,
 } from "lucide-react";
@@ -19,6 +13,7 @@ import { ChecklistSection } from "@/components/ChecklistSection";
 import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
 import { GuideCard } from "@/components/GuideCard";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
+import { More } from "@/components/More";
 import { ModalSheet } from "@/components/ModalSheet";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import {
@@ -36,8 +31,8 @@ import {
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide, guidePhotoUrl } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
-import { formatMinutesToTime } from "@/lib/travel";
-import { formatRelativeTime } from "@/lib/trip-helpers";
+import { formatDuration, formatMinutesToTime } from "@/lib/travel";
+import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
   type BudgetValue,
@@ -155,6 +150,7 @@ export function ItemDetailModal({
   const [travelMins, setTravelMins] = useState("15");
   const [travelFareAmt, setTravelFareAmt] = useState("0");
   const [travelFareCurr, setTravelFareCurr] = useState<CurrencyCode>("JPY");
+  const [travelDirty, setTravelDirty] = useState(false);
   const [travelRefetching, setTravelRefetching] = useState(false);
   const [freshTravelOffer, setFreshTravelOffer] = useState<{
     travelTime: TravelTimeValue;
@@ -225,6 +221,7 @@ export function ItemDetailModal({
       setTravelFareAmt(tf ? String(tf.amount) : "0");
       setTravelFareCurr(tf?.currency ?? cityFallback?.currency ?? "PHP");
     }
+    setTravelDirty(false);
     setFreshTravelOffer(null);
 
     setNotes(item.notes ?? "");
@@ -243,9 +240,6 @@ export function ItemDetailModal({
   if (!item) return null;
 
   const travelerCount = Math.max(1, members.length);
-  const getMemberName = (id?: string) =>
-    members.find((m) => m.id === id)?.name ?? "Companion";
-
   // Category-aware Klook logic:
   // Only show full Klook pricing UI when item has a Klook URL/packages OR is an activity/transit
   const hasKlookContext =
@@ -271,9 +265,6 @@ export function ItemDetailModal({
     travelerCount,
     rates.toPhp
   );
-  const origGroupTotal =
-    unit === "per_person" ? parsedAmount * travelerCount : parsedAmount;
-
   function buildDraftItem(): ItineraryItem {
     const now = new Date().toISOString();
     const [hh, mm] = startTimeStr.split(":").map(Number);
@@ -323,27 +314,6 @@ export function ItemDetailModal({
       updated,
       `Selected Klook package "${pkg.name}" for ${updated.title}`,
       `${formatCurrency(pkg.price, pkg.currency)}/pax`
-    );
-  }
-
-  function handleSaveManualBudget() {
-    const now = new Date().toISOString();
-    const updated: ItineraryItem = {
-      ...buildDraftItem(),
-      budget: {
-        ...item!.budget,
-        manual: { amount: parsedAmount, currency, unit },
-        isOverridden: true,
-        editedBy: currentUserId,
-        editedAt: now,
-      },
-    };
-    setBudgetDirty(false);
-    setSelectedPackageId(null);
-    onSave(
-      updated,
-      `Manually edited budget for ${updated.title}`,
-      `${formatCurrency(parsedAmount, currency)} (${unit === "per_person" ? "per pax" : "group"}) · ≈ ${formatPhp(phpPerPax)}/pax`
     );
   }
 
@@ -432,41 +402,6 @@ export function ItemDetailModal({
   }
 
   // --- Card 2 Handlers: Location & Pin ---
-  function handleSaveCustomLocation() {
-    const now = new Date().toISOString();
-    const parsedLat = Number(latStr);
-    const parsedLng = Number(lngStr);
-    const fallbackLoc = getEffectiveField(item!.location);
-    const cityMeta = resolveCityMeta(city.trim() || fallbackLoc?.city);
-    const nextLoc: LocationValue = {
-      address: address.trim() || city.trim() || "Destination",
-      city: city.trim() || fallbackLoc?.city || "Destination",
-      lat: Number.isFinite(parsedLat)
-        ? parsedLat
-        : fallbackLoc?.lat ?? cityMeta?.lat ?? 14.5995,
-      lng: Number.isFinite(parsedLng)
-        ? parsedLng
-        : fallbackLoc?.lng ?? cityMeta?.lng ?? 120.9842,
-    };
-
-    const updated: ItineraryItem = {
-      ...buildDraftItem(),
-      location: {
-        ...item!.location,
-        manual: nextLoc,
-        isOverridden: true,
-        editedBy: currentUserId,
-        editedAt: now,
-      },
-    };
-    setLocationDirty(false);
-    onSave(
-      updated,
-      `Saved custom location for ${updated.title}`,
-      `${nextLoc.address} (${nextLoc.lat.toFixed(4)}, ${nextLoc.lng.toFixed(4)})`
-    );
-  }
-
   async function handleRefetchLocation() {
     setLocationRefetching(true);
     setFreshLocationOffer(null);
@@ -593,6 +528,7 @@ export function ItemDetailModal({
     const now = new Date().toISOString();
     setTravelMode(freshTravelOffer.travelTime.mode);
     setTravelMins(String(freshTravelOffer.travelTime.minutes));
+    setTravelDirty(false);
     if (freshTravelOffer.estimatedFare) {
       setTravelFareAmt(String(freshTravelOffer.estimatedFare.amount));
       setTravelFareCurr(freshTravelOffer.estimatedFare.currency);
@@ -696,6 +632,7 @@ export function ItemDetailModal({
     }
 
     onSave(draft, `Updated ${draft.title}`);
+    if (travelDirty) handleSaveManualTravel();
     onClose();
   }
 
@@ -713,10 +650,29 @@ export function ItemDetailModal({
       open={open}
       onClose={onClose}
       title={item.title}
+      footer={
+        <>
+          <button
+            type="button"
+            className="icon-button hover:text-danger"
+            aria-label={`Remove ${item.title}`}
+            title="Remove"
+            onClick={() => {
+              onDelete(item);
+              onClose();
+            }}
+          >
+            <Trash2 aria-hidden="true" />
+          </button>
+          <button type="submit" form="edit-stop" className="primary flex-1">
+            Save
+          </button>
+        </>
+      }
     >
-      <form onSubmit={handleSaveAll} className="space-y-5">
+      <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-4">
         {/* COVER PHOTO BANNER */}
-        <div className="overflow-hidden rounded-2xl border border-line">
+        <div className="overflow-hidden rounded-lg">
           <CoverPhotoBanner
             tripId={tripId}
             firebaseUid={firebaseUid}
@@ -773,9 +729,9 @@ export function ItemDetailModal({
               className="rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
             >
               <option value="activity">Activity</option>
-              <option value="food">Restaurant / Food</option>
-              <option value="sight">Sight / Landmark</option>
-              <option value="stay">Hotel / Stay</option>
+              <option value="food">Food</option>
+              <option value="sight">Sight</option>
+              <option value="stay">Stay</option>
               <option value="transit">Transit</option>
               <option value="other">Other</option>
             </select>
@@ -790,7 +746,7 @@ export function ItemDetailModal({
             >
               {days.map((d) => (
                 <option key={d.id} value={d.id}>
-                  Day {d.dayNumber} · {d.city}
+                  {formatDayShortDate(d.date)}
                   {d.transferToCity ? ` → ${d.transferToCity}` : ""}
                 </option>
               ))}
@@ -803,7 +759,7 @@ export function ItemDetailModal({
                 onChange={(e) => setIsAllDay(e.target.checked)}
                 className="h-3.5 w-3.5 rounded accent-accent"
               />
-              <span>All-day pin</span>
+              <span>All day</span>
             </label>
           </div>
 
@@ -827,7 +783,7 @@ export function ItemDetailModal({
                   −15m
                 </button>
                 <span className="flex-1 text-center text-xs font-bold text-ink tabular-nums">
-                  {durationMinutes} min
+                  {formatDuration(durationMinutes)}
                 </span>
                 <button
                   type="button"
@@ -846,53 +802,29 @@ export function ItemDetailModal({
         {/* ============================================================ */}
         {/* CARD 1: BUDGET & PRICING (Category-Aware: Klook vs Non-Klook) */}
         {/* ============================================================ */}
-        <section className="space-y-3 border-t border-line pt-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <Tag
-                className={`h-4 w-4 ${
-                  hasKlookContext ? "text-accent" : "text-accent"
-                }`}
-                aria-hidden="true"
-              />
-              <h2 className="text-base font-bold text-ink">
-                {hasKlookContext ? "Budget & Klook Pricing" : "Budget"}
-              </h2>
-            </div>
-
-            {item.budget.isOverridden || budgetDirty ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-0.5 text-xs font-bold text-warning">
-                <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
-                Manual
-              </span>
-            ) : hasKlookContext && item.budget.source === "klook" ? (
-              <span className="rounded-md bg-wash px-2.5 py-0.5 text-xs font-bold text-[#c2410c]">
-                Auto · Klook
-              </span>
-            ) : (
-              <span className="rounded-md bg-wash px-2.5 py-0.5 text-xs font-bold text-muted">
-                Estimate
-              </span>
-            )}
-          </div>
-
+        <div>
+        <More
+          label="Cost"
+          value={parsedAmount > 0 ? `${formatPhp(phpPerPax)} per person` : undefined}
+        >
+          <div className="space-y-3">
           {/* Klook Packages (only when Klook applies & packages exist) */}
           {hasKlookContext &&
             item.klookPackages &&
             item.klookPackages.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#9a3412]">
-                    Klook Packages (live reference)
+                  <span className="font-semibold text-accent">
+                    Klook packages
                   </span>
                   {klookUrl && (
                     <a
                       href={klookUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-bold text-[#ea580c] hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
                     >
-                      <span>Open on Klook</span>
+                      <span>Klook</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
@@ -913,7 +845,7 @@ export function ItemDetailModal({
                         onClick={() => handleSelectPackage(pkg)}
                         className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${
                           isSelected
-                            ? "border-[#ea580c] bg-wash ring-1 ring-[#ea580c]"
+                            ? "border-accent bg-wash ring-1 ring-accent"
                             : "border-line bg-surface hover:border-line"
                         }`}
                       >
@@ -928,11 +860,11 @@ export function ItemDetailModal({
                           )}
                         </div>
                         <div className="shrink-0 text-right tabular-nums">
-                          <p className="text-sm font-bold text-[#ea580c]">
+                          <p className="text-sm font-bold text-accent">
                             {formatCurrency(pkg.price, pkg.currency)}
                           </p>
                           <p className="text-xs font-semibold text-muted">
-                            ≈ {formatPhp(pkgPhp)} / pax
+                            {formatPhp(pkgPhp)} each
                           </p>
                         </div>
                       </button>
@@ -946,7 +878,7 @@ export function ItemDetailModal({
           {freshBudgetOffer && (
             <div className="rounded-xl border border-line bg-selected p-3 text-xs">
               <p className="font-semibold text-accent">
-                Fresh {freshBudgetOffer.sourceLabel} price:{" "}
+                {freshBudgetOffer.sourceLabel}:{" "}
                 <span className="tabular-nums">
                   {formatCurrency(
                     freshBudgetOffer.budget.amount,
@@ -961,7 +893,7 @@ export function ItemDetailModal({
                     rates.toPhp
                   )
                 )}
-                /pax)
+                )
               </p>
               <div className="mt-2 flex gap-2">
                 <button
@@ -970,25 +902,25 @@ export function ItemDetailModal({
                   className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
                 >
                   <Check className="h-3 w-3" aria-hidden="true" />
-                  Apply Live Price
+                  Use this
                 </button>
                 <button
                   type="button"
                   onClick={() => setFreshBudgetOffer(null)}
                   className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
                 >
-                  Keep Mine
+                  Keep mine
                 </button>
               </div>
             </div>
           )}
 
           {/* Price / Currency / Applies-To Inner Panel */}
-          <div className="rounded-xl border border-line bg-wash p-3 space-y-3">
+          <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[1fr_5.5rem_1fr]">
               <div>
                 <label className="mb-1 block text-xs font-bold text-muted">
-                  Price ({currency})
+                  Price
                 </label>
                 <input
                   type="number"
@@ -1028,7 +960,7 @@ export function ItemDetailModal({
 
               <div className="col-span-2 sm:col-span-1">
                 <label className="mb-1 block text-xs font-bold text-muted">
-                  Applies To
+                  For
                 </label>
                 <select
                   aria-label="Applies to"
@@ -1048,36 +980,17 @@ export function ItemDetailModal({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <div className="text-xs tabular-nums">
-                <span className="text-muted">Total: </span>
-                <strong className="font-bold text-ink">
-                  {formatPhp(phpGroupTotal)}
-                </strong>
-                <span className="ml-1 text-xs font-semibold text-accent">
-                  ({formatPhp(phpPerPax)}/pax)
-                </span>
-                {currency !== "PHP" && origGroupTotal > 0 && (
-                  <span className="block text-xs text-hint">
-                    {formatCurrency(origGroupTotal, currency)} group
-                  </span>
-                )}
-              </div>
+              <p className="text-xs text-muted tabular-nums">
+                {formatPhp(phpGroupTotal)} for the group
+              </p>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleSaveManualBudget}
-                  className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent"
-                >
-                  <Pencil className="h-3 w-3" aria-hidden="true" />
-                  <span>Save price</span>
-                </button>
                 {hasKlookContext && (
                   <button
                     type="button"
                     onClick={() => void handleFetchFromKlook()}
                     disabled={budgetRefetching}
-                    className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-[#c2410c] hover:bg-wash disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent hover:bg-wash disabled:opacity-60"
                   >
                     {budgetRefetching ? (
                       <Loader2
@@ -1087,7 +1000,7 @@ export function ItemDetailModal({
                     ) : (
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     )}
-                    <span>Fetch from Klook</span>
+                    <span>Update from Klook</span>
                   </button>
                 )}
               </div>
@@ -1101,7 +1014,7 @@ export function ItemDetailModal({
                 type="url"
                 value={klookUrl}
                 onChange={(e) => setKlookUrl(e.target.value)}
-                placeholder="Paste klook.com activity URL for live reference..."
+                placeholder="Klook link"
                 className="flex-1 rounded-xl border border-line bg-wash px-3 py-1.5 text-xs outline-none focus:border-line focus:bg-surface"
               />
               {klookUrl && (
@@ -1120,41 +1033,23 @@ export function ItemDetailModal({
             <button
               type="button"
               onClick={() => setShowOptionalKlookInput(true)}
-              className="text-xs font-semibold text-hint hover:text-[#ea580c]"
+              className="text-xs font-semibold text-hint hover:text-accent"
             >
-              + Have a Klook voucher for this spot? Attach Klook URL
+              Add a Klook link
             </button>
           )}
-        </section>
+        </div>
+        </More>
 
         {/* ============================================================ */}
         {/* CARD 2: LOCATION & PIN                                       */}
         {/* ============================================================ */}
-        <section className="space-y-3 border-t border-line pt-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-              <h2 className="text-base font-bold text-ink">
-                Location
-              </h2>
-            </div>
-
-            {item.location.isOverridden || locationDirty ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-0.5 text-xs font-bold text-warning">
-                <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
-                Manual Pin
-              </span>
-            ) : (
-              <span className="rounded-md bg-selected px-2.5 py-0.5 text-xs font-bold text-accent">
-                Auto · {item.location.sourceLabel || "OSM / Places"}
-              </span>
-            )}
-          </div>
-
+        <More label="Location" value={address || city}>
+          <div className="space-y-3">
           {freshLocationOffer && (
             <div className="rounded-xl border border-line bg-selected p-3 text-xs">
               <p className="font-semibold text-accent">
-                Live lookup: {freshLocationOffer.address} (
+                {freshLocationOffer.address} (
                 {freshLocationOffer.lat.toFixed(4)},{" "}
                 {freshLocationOffer.lng.toFixed(4)})
               </p>
@@ -1165,14 +1060,14 @@ export function ItemDetailModal({
                   className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent"
                 >
                   <Check className="h-3 w-3" aria-hidden="true" />
-                  Apply Location
+                  Use this
                 </button>
                 <button
                   type="button"
                   onClick={() => setFreshLocationOffer(null)}
                   className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
                 >
-                  Keep Mine
+                  Keep mine
                 </button>
               </div>
             </div>
@@ -1180,7 +1075,7 @@ export function ItemDetailModal({
 
           <div>
             <label className="mb-1 block text-xs font-bold text-muted">
-              Address / Meeting Point
+              Address
             </label>
             <input
               type="text"
@@ -1189,7 +1084,6 @@ export function ItemDetailModal({
                 setAddress(e.target.value);
                 setLocationDirty(true);
               }}
-              placeholder="Street address, station exit, or meeting spot"
               className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs font-medium outline-none focus:border-accent focus:bg-surface"
             />
           </div>
@@ -1246,19 +1140,11 @@ export function ItemDetailModal({
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
             >
-              <span>Open in Google Maps</span>
+              <span>Google Maps</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleSaveCustomLocation}
-                className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent"
-              >
-                <Pencil className="h-3 w-3" aria-hidden="true" />
-                <span>Save location</span>
-              </button>
               <button
                 type="button"
                 onClick={() => void handleRefetchLocation()}
@@ -1274,41 +1160,15 @@ export function ItemDetailModal({
               </button>
             </div>
           </div>
-        </section>
+        </div>
+        </More>
 
         {/* ============================================================ */}
         {/* CARD 3: TRAVEL TIME FROM PREVIOUS                            */}
         {/* ============================================================ */}
         {previousItem && travelSegment && !isAllDay && (
-          <section className="space-y-3 border-t border-line pt-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-start gap-1.5">
-                <Clock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h2 className="text-base font-bold text-ink">
-                    Travel Time From Previous
-                  </h2>
-                  <p className="text-xs text-muted">
-                    From: {previousItem.title}
-                  </p>
-                </div>
-              </div>
-
-              {travelSegment.travelTime.isOverridden ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-0.5 text-xs font-bold text-warning">
-                  <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
-                  Manual
-                </span>
-              ) : (
-                <span className="rounded-md bg-wash px-2.5 py-0.5 text-xs font-bold text-accent">
-                  Auto · {travelSegment.travelTime.sourceLabel || "Routes"}
-                </span>
-              )}
-            </div>
-
+          <More label="Getting there" value={formatDuration(Number(travelMins) || 0)}>
+            <div className="space-y-3">
             {/* 5 Transport Mode Pills */}
             <div className="flex flex-wrap gap-1.5">
               {TRAVEL_MODES.map((m) => {
@@ -1319,6 +1179,7 @@ export function ItemDetailModal({
                     type="button"
                     onClick={() => {
                       setTravelMode(m.id);
+                      setTravelDirty(true);
                       void handleRefetchTravel(m.id);
                     }}
                     className={`rounded-md border px-3 py-1 text-xs font-bold transition ${
@@ -1348,14 +1209,14 @@ export function ItemDetailModal({
                     className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white"
                   >
                     <Check className="h-3 w-3" aria-hidden="true" />
-                    Apply Live Route
+                    Use this
                   </button>
                   <button
                     type="button"
                     onClick={() => setFreshTravelOffer(null)}
                     className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
                   >
-                    Keep Mine
+                    Keep mine
                   </button>
                 </div>
               </div>
@@ -1364,21 +1225,24 @@ export function ItemDetailModal({
             <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="mb-1 block text-xs font-bold text-muted">
-                  Duration (Minutes)
+                  Minutes
                 </label>
                 <input
                   type="number"
                   min="1"
                   max="1440"
                   value={travelMins}
-                  onChange={(e) => setTravelMins(e.target.value)}
+                  onChange={(e) => {
+                    setTravelMins(e.target.value);
+                    setTravelDirty(true);
+                  }}
                   className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-line focus:bg-surface"
                 />
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-muted">
-                  Est. Fare ({travelFareCurr} / Pax)
+                  Fare per person
                 </label>
                 <div className="flex gap-1.5">
                   <input
@@ -1386,15 +1250,19 @@ export function ItemDetailModal({
                     min="0"
                     step="any"
                     value={travelFareAmt}
-                    onChange={(e) => setTravelFareAmt(e.target.value)}
+                    onChange={(e) => {
+                      setTravelFareAmt(e.target.value);
+                      setTravelDirty(true);
+                    }}
                     className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-sm font-bold tabular-nums outline-none focus:border-line focus:bg-surface"
                   />
                   <select
                     aria-label="Travel fare currency"
                     value={travelFareCurr}
-                    onChange={(e) =>
-                      setTravelFareCurr(e.target.value as CurrencyCode)
-                    }
+                    onChange={(e) => {
+                      setTravelFareCurr(e.target.value as CurrencyCode);
+                      setTravelDirty(true);
+                    }}
                     className="rounded-xl border border-line bg-wash px-1.5 py-2 text-xs font-semibold outline-none focus:border-line"
                   >
                     {SUPPORTED_CURRENCIES.map((c) => (
@@ -1409,21 +1277,13 @@ export function ItemDetailModal({
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <span className="text-xs text-muted tabular-nums">
-                {effTravel?.distanceKm ?? 0} km · Group transit:{" "}
+                {effTravel?.distanceKm ?? 0} km · Group{" "}
                 <strong className="font-bold text-ink">
                   {formatPhp(travelGroupPhp)}
                 </strong>
               </span>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleSaveManualTravel}
-                  className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent"
-                >
-                  <Pencil className="h-3 w-3" aria-hidden="true" />
-                  <span>Save price</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => void handleRefetchTravel(travelMode)}
@@ -1438,52 +1298,50 @@ export function ItemDetailModal({
                   ) : (
                     <RefreshCw className="h-3 w-3" aria-hidden="true" />
                   )}
-                  <span>Re-fetch Route</span>
+                  <span>Look up again</span>
                 </button>
               </div>
             </div>
-          </section>
+          </div>
+        </More>
         )}
 
         {/* ============================================================ */}
         {/* CARD 4: ITINERARY NOTES, CHECKLIST & SAVED LINKS / VOUCHERS  */}
         {/* ============================================================ */}
-        <section className="space-y-3 border-t border-line pt-5">
-          <div className="flex items-center gap-1.5">
-            <StickyNote
-              className="h-4 w-4 text-warning"
-              aria-hidden="true"
-            />
-            <h2 className="text-base font-bold text-ink">
-              Notes and checklist
-            </h2>
-          </div>
-
+        <More label="Notes" value={notes}>
+          <div className="space-y-3">
           <textarea
             rows={3}
             aria-label="Itinerary notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Booking confirmation, meet-up exit, tips for companions..."
             className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-xs leading-relaxed text-ink outline-none focus:border-accent focus:bg-surface"
           />
 
+          </div>
+        </More>
+
+        <More
+          label="Checklist"
+          value={checklist.length > 0 ? String(checklist.length) : undefined}
+        >
           {/* Per-Item Multi-Assignee Checklist */}
           <ChecklistSection
             items={checklist}
             members={members}
             currentUserId={currentUserId}
-            placeholder="Add checklist item (e.g., Buy Klook QR)..."
+            placeholder="Add an item"
             onChange={setChecklist}
           />
 
-          {/* Saved Links & Vouchers */}
-          <div className="space-y-2 border-t border-line pt-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
-              <Link2 className="h-3.5 w-3.5 text-hint" aria-hidden="true" />
-              <span>Saved Links &amp; Vouchers</span>
-            </p>
+        </More>
 
+        <More
+          label="Links"
+          value={savedLinks.length > 0 ? String(savedLinks.length) : undefined}
+        >
+          <div className="space-y-2">
             {savedLinks.map((lnk) => (
               <div
                 key={lnk.id}
@@ -1493,11 +1351,11 @@ export function ItemDetailModal({
                   href={lnk.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex flex-1 items-center justify-between gap-2 text-xs font-bold text-[#9a3412] hover:underline min-w-0"
+                  className="flex flex-1 items-center justify-between gap-2 text-xs font-bold text-accent hover:underline min-w-0"
                 >
                   <span className="truncate">{lnk.label}</span>
                   <ExternalLink
-                    className="h-3.5 w-3.5 shrink-0 text-[#ea580c]"
+                    className="h-3.5 w-3.5 shrink-0 text-accent"
                     aria-hidden="true"
                   />
                 </a>
@@ -1519,7 +1377,7 @@ export function ItemDetailModal({
                 type="text"
                 value={newLinkLabel}
                 onChange={(e) => setNewLinkLabel(e.target.value)}
-                placeholder="Label"
+                placeholder="Name"
                 className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
               />
               <input
@@ -1532,7 +1390,7 @@ export function ItemDetailModal({
                     handleAddSavedLink();
                   }
                 }}
-                placeholder="https://..."
+                placeholder="Link"
                 className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
               />
               <button
@@ -1545,7 +1403,13 @@ export function ItemDetailModal({
             </div>
           </div>
 
-          <div className="border-t border-line pt-3">
+        </More>
+
+        <More
+          label="Photos and tickets"
+          value={attachments.length > 0 ? String(attachments.length) : undefined}
+        >
+          <div>
             <ImageAttachmentsPanel
               tripId={tripId}
               firebaseUid={firebaseUid}
@@ -1554,9 +1418,6 @@ export function ItemDetailModal({
               searchQuery={title || item.title}
               searchCity={city}
               enableWebSearch
-              title="Vouchers, QR Codes & Photos"
-              uploadButtonLabel="Upload Voucher / QR"
-              placeholderLabel="Label (e.g., Klook QR, Entry Ticket)"
               onChange={(next, addedLabel) => {
                 setAttachments(next);
                 onSave(
@@ -1568,42 +1429,8 @@ export function ItemDetailModal({
               }}
             />
           </div>
-        </section>
-
-        {/* FOOTER: ATTRIBUTION + REMOVE + SAVE */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-          <p className="text-xs text-muted">
-            Added by{" "}
-            <strong className="font-semibold text-ink">
-              {getMemberName(item.addedBy)}
-            </strong>{" "}
-            · Edited by{" "}
-            <strong className="font-semibold text-ink">
-              {getMemberName(item.updatedBy ?? item.addedBy)}
-            </strong>{" "}
-            ({formatRelativeTime(item.updatedAt)})
-          </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                onDelete(item);
-                onClose();
-              }}
-              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold text-danger hover:bg-danger/10"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Remove</span>
-            </button>
-            <button
-              type="submit"
-              className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-on-accent hover:bg-ink"
-            >
-              Save
-            </button>
-          </div>
-        </footer>
+        </More>
+        </div>
       </form>
     </ModalSheet>
   );

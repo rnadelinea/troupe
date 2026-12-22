@@ -5,7 +5,9 @@ import type { SharedLink } from "@/types/trip";
 export interface ReelClip {
   id: string;
   url: string;
-  embedUrl: string;
+  /** The video itself, where a copy is hosted. Otherwise the reel opens in its own app. */
+  videoUrl?: string;
+  coverUrl?: string;
   title: string;
   subtitle: string;
   /** Links the group shared lead the feed */
@@ -14,8 +16,15 @@ export interface ReelClip {
   guides: GuideEntry[];
 }
 
-/** The platform's own player, or null for a link that can't be embedded. */
-export function toEmbed(raw: string): { id: string; embedUrl: string } | null {
+const REELS_URL = (
+  process.env.NEXT_PUBLIC_REELS_URL ||
+  `${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")}/reels`
+).replace(/\/+$/, "");
+
+/** Which video a link points to, or null when it isn't an Instagram, TikTok or YouTube video. */
+export function parseReel(
+  raw: string
+): Pick<ReelClip, "id" | "videoUrl" | "coverUrl"> | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -28,14 +37,12 @@ export function toEmbed(raw: string): { id: string; embedUrl: string } | null {
       /^\/(?:(?!share\/)[\w.]+\/)?(?:p|reels?|tv)\/([\w-]{8,15})\/?$/
     )?.[1];
     return code
-      ? { id: `ig-${code}`, embedUrl: `https://www.instagram.com/p/${code}/embed/` }
+      ? { id: `ig-${code}`, videoUrl: `${REELS_URL}/${code}.mp4` }
       : null;
   }
   if (host === "tiktok.com") {
     const id = url.pathname.match(/\/video\/(\d{10,25})/)?.[1];
-    return id
-      ? { id: `tt-${id}`, embedUrl: `https://www.tiktok.com/embed/v2/${id}` }
-      : null;
+    return id ? { id: `tt-${id}` } : null;
   }
   if (host === "youtube.com" || host === "youtu.be") {
     const id =
@@ -44,7 +51,7 @@ export function toEmbed(raw: string): { id: string; embedUrl: string } | null {
         : url.searchParams.get("v") ??
           url.pathname.match(/^\/(?:shorts|embed)\/([\w-]+)/)?.[1];
     return id && /^[\w-]{11}$/.test(id)
-      ? { id: `yt-${id}`, embedUrl: `https://www.youtube-nocookie.com/embed/${id}` }
+      ? { id: `yt-${id}`, coverUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }
       : null;
   }
   return null;
@@ -55,10 +62,10 @@ const GUIDE_COUNTRY = "Japan";
 export function buildReelFeed(links: SharedLink[], cities: string[]): ReelClip[] {
   const clips = new Map<string, ReelClip>();
   for (const link of links) {
-    const embed = toEmbed(link.url);
-    if (!embed || clips.has(embed.id)) continue;
-    clips.set(embed.id, {
-      ...embed,
+    const reel = parseReel(link.url);
+    if (!reel || clips.has(reel.id)) continue;
+    clips.set(reel.id, {
+      ...reel,
       url: link.url,
       title: link.title,
       subtitle: link.note ?? "",
@@ -78,14 +85,14 @@ export function buildReelFeed(links: SharedLink[], cities: string[]): ReelClip[]
     if (!relevant) continue;
     for (const code of guide.reels ?? []) {
       const url = `https://www.instagram.com/p/${code}/`;
-      const embed = toEmbed(url)!;
-      const existing = clips.get(embed.id);
+      const reel = parseReel(url)!;
+      const existing = clips.get(reel.id);
       if (existing) {
         existing.guides.push(guide);
         continue;
       }
-      clips.set(embed.id, {
-        ...embed,
+      clips.set(reel.id, {
+        ...reel,
         url,
         title: guide.name,
         subtitle: guide.creator ?? "",

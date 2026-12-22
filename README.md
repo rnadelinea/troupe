@@ -21,7 +21,7 @@
 
 ### Trip Details (Flights, Shared Reels/Links & Notes)
 - **Flight Details:** Log outbound, return, or connecting flights with airline, flight number, route (`MNL → NRT`), times, terminal, baggage notes, and 1-tap **PNR copy**.
-- **Shared Links & Reels Dump:** Drop Instagram Reels, TikToks, YouTube vlogs, Klook links, or travel guides with auto-detected platform badges, category tags, companion notes, and attribution.
+- **Shared Links & Reels Dump:** Drop Instagram Reels, TikToks, YouTube vlogs, Klook links, or travel guides with category tags and notes.
 - **Shared Trip Notes & Multi-Assignee Checklists:** Keep group-wide reminders (visa, eSIM, cash, luggage forwarding) and assign pre-trip or per-itinerary checklist items to multiple companions with per-person completion tracking (`2/4` done).
 
 ### Klook Activity Pricing & Multi-Currency PHP (`₱`) Summary
@@ -38,7 +38,7 @@
 
 ### Japan Winter Guide & On-the-Day Tools
 - **Place Guide:** Checked hours, access, closures, photos and links for winter spots around Kyoto, Nara, Osaka, Takayama, Shiga and Nagoya, shown on matching saved places, suggestions and stops.
-- **Explore & Reels Tabs:** Browse the guide by city, or swipe through the group's shared Instagram, TikTok and YouTube links plus the guide's reels, and save or schedule a place from the clip. Clips are embedded, not stored. Some Instagram posts only offer a link to Instagram.
+- **Explore & Reels Tabs:** Browse the guide by city, or swipe through the group's shared Instagram, TikTok and YouTube links plus the guide's reels, and save or schedule a place from the clip. A reel plays full screen when its video is hosted at `NEXT_PUBLIC_REELS_URL` (or in `public/reels/`, which git ignores) as `{instagram-code}.mp4`. Otherwise its cover opens the original post.
 - **Date Warnings:** Stops are flagged when a place is closed, or when they clash with a flight or the last train home.
 - **Running Late:** Push back the rest of a day in one step, keep fixed bookings in place, and undo it.
 - **Winter Starter Trip:** *Start from Japan Winter '27* in the trip switcher creates an editable copy of the route.
@@ -125,6 +125,7 @@ src/
 │   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & Google Slides deck exporter
 │   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
 │   ├── GuideCard.tsx        # Hours, access, alerts and links from the place guide
+│   ├── ReelPlayer.tsx       # Full-screen video player for reels
 │   ├── ReelsTab.tsx         # Feed of shared and guide reels
 │   ├── RunningLateSheet.tsx # Push back the rest of a day
 │   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)

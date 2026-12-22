@@ -3,21 +3,21 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenText,
-  ChevronDown,
-  ChevronUp,
   Clapperboard,
   ExternalLink,
+  Play,
   Plus,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
+import { ReelPlayer } from "@/components/ReelPlayer";
 import { FilterBar, IconButton } from "@/components/Shell";
 import {
   placeResultToSavedPlace,
   type PlaceSearchResult,
 } from "@/lib/client-services";
 import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
-import { buildReelFeed, toEmbed, type ReelClip } from "@/lib/reels";
+import { buildReelFeed, parseReel, type ReelClip } from "@/lib/reels";
 import { useCatalog } from "@/lib/use-catalog";
 import type { SavedPlace, SharedLink, Trip } from "@/types/trip";
 
@@ -36,7 +36,7 @@ interface ReelsTabProps {
   trip: Trip;
   tripCities: string[];
   currentUserId: string;
-  /** Clip to start on, as given by toEmbed */
+  /** Clip to start on, as given by parseReel */
   startId: string | null;
   /** Where the feed was left, so coming back resumes it */
   onWatch: (clipId: string) => void;
@@ -108,7 +108,7 @@ export function ReelsTab({
       {visible.length === 0 ? (
         <div className="blank reel-blank">
           <Clapperboard aria-hidden="true" />
-          <p>Add an Instagram, TikTok or YouTube link and it plays here.</p>
+          <p>No reels yet</p>
           <button type="button" className="secondary" onClick={() => setAdding(true)}>
             Add a reel
           </button>
@@ -121,6 +121,11 @@ export function ReelsTab({
           aria-label="Travel reels"
           tabIndex={0}
           onKeyDown={(e) => {
+            if (e.key === " " && e.target === e.currentTarget) {
+              e.preventDefault();
+              e.currentTarget.querySelector<HTMLElement>(".play-surface")?.click();
+              return;
+            }
             const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
             if (!by || !visible[index + by]) return;
             e.preventDefault();
@@ -141,8 +146,6 @@ export function ReelsTab({
               active={i === index}
               near={Math.abs(i - index) <= 1}
               placeFor={(guide) => placeForGuide(trip, catalog, currentUserId, guide)}
-              onPrevious={i > 0 ? () => goTo(i - 1) : undefined}
-              onNext={i < visible.length - 1 ? () => goTo(i + 1) : undefined}
               onOpenPlace={onOpenPlace}
               onToggleSave={onToggleSave}
             />
@@ -194,8 +197,6 @@ function Slide({
   active,
   near,
   placeFor,
-  onPrevious,
-  onNext,
   onOpenPlace,
   onToggleSave,
 }: {
@@ -203,93 +204,91 @@ function Slide({
   active: boolean;
   near: boolean;
   placeFor: (guide: GuideEntry) => { place: SavedPlace; saved: boolean } | null;
-  onPrevious?: () => void;
-  onNext?: () => void;
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
 }) {
   const [choice, setChoice] = useState(0);
+  const [missing, setMissing] = useState(false);
   const guide = clip.guides[choice];
   const found = guide ? placeFor(guide) : null;
-  const still = guidePhotoUrl(guide ?? null);
-  const text = guide?.tip ? guide.summary : clip.subtitle;
+  const still = clip.coverUrl ?? guidePhotoUrl(guide ?? null) ?? undefined;
+  const plays = Boolean(clip.videoUrl) && !missing;
 
   return (
     <article className="reel-slide" inert={!active} aria-label={clip.title}>
-      <div className="reel-frame with-embed">
+      <div className="reel-frame">
         {near && still && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={still} alt="" className="reel-still" />
         )}
-        <div className="reel-embed">
-          {/* Only the reel on screen loads its player */}
-          {active && (
+        {near && plays && (
+          <ReelPlayer
+            src={clip.videoUrl!}
+            poster={still}
+            title={clip.title}
+            active={active}
+            onMissing={() => setMissing(true)}
+          />
+        )}
+        {!plays && (
+          <a
+            className="play-surface"
+            href={clip.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Watch ${clip.title}`}
+          >
+            <span>
+              <Play fill="currentColor" aria-hidden="true" />
+            </span>
+          </a>
+        )}
+
+        <div className="reel-actions" role="group" aria-label="Reel actions">
+          {found && (
             <>
-              <span className="reel-loading" aria-hidden="true" />
-              <iframe
-                src={clip.embedUrl}
-                title={clip.title}
-                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                allowFullScreen
+              <SaveButton
+                place={found.place}
+                saved={found.saved}
+                onToggle={() => onToggleSave(found.place)}
+              />
+              <IconButton
+                icon={BookOpenText}
+                label="Details"
+                aria-haspopup="dialog"
+                onClick={() => onOpenPlace(found.place)}
               />
             </>
           )}
+          <a
+            className="icon-button"
+            href={clip.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open original"
+            title="Open original"
+          >
+            <ExternalLink aria-hidden="true" />
+          </a>
         </div>
-        <div className="reel-foot">
+
+        <div className="reel-caption">
           {clip.guides.length > 1 ? (
-            <FilterBar
-              label="Places in this reel"
-              options={clip.guides.map((g, i) => ({ id: String(i), label: g.name }))}
-              value={String(choice)}
-              onChange={(id) => setChoice(Number(id))}
-            />
+            <div role="group" className="reel-destinations" aria-label="Places in this reel">
+              {clip.guides.map((g, i) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={i === choice}
+                  onClick={() => setChoice(i)}
+                >
+                  {g.name}
+                </button>
+              ))}
+            </div>
           ) : (
             <strong>{clip.title}</strong>
           )}
-          {text && <p className="line-clamp-2">{text}</p>}
-          <div className="reel-foot-actions">
-            {found && (
-              <>
-                <SaveButton
-                  place={found.place}
-                  saved={found.saved}
-                  onToggle={() => onToggleSave(found.place)}
-                />
-                <button
-                  type="button"
-                  className="secondary"
-                  aria-haspopup="dialog"
-                  onClick={() => onOpenPlace(found.place)}
-                >
-                  <BookOpenText aria-hidden="true" />
-                  Details
-                </button>
-              </>
-            )}
-            <a
-              className="icon-button"
-              href={clip.url}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open ${clip.title} in its own app`}
-              title="Open in its own app"
-            >
-              <ExternalLink aria-hidden="true" />
-            </a>
-            <IconButton
-              icon={ChevronUp}
-              label="Previous reel"
-              className="ml-auto"
-              disabled={!onPrevious}
-              onClick={onPrevious}
-            />
-            <IconButton
-              icon={ChevronDown}
-              label="Next reel"
-              disabled={!onNext}
-              onClick={onNext}
-            />
-          </div>
         </div>
       </div>
     </article>
@@ -315,7 +314,7 @@ function AddReelSheet({
     e.preventDefault();
     const raw = url.trim();
     const full = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-    if (!toEmbed(full)) {
+    if (!parseReel(full)) {
       setError("Use the full link to an Instagram, TikTok or YouTube video.");
       return;
     }

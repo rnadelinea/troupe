@@ -8,7 +8,6 @@ import {
   MapPin,
   Plus,
   Search,
-  Sparkles,
   Ticket,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -102,9 +101,6 @@ export function AddPlaceModal({
   const [searchCategory, setSearchCategory] = useState<DiscoverCategoryFilter>("all");
   const [placeLoading, setPlaceLoading] = useState(false);
   const [placeResults, setPlaceResults] = useState<PlaceSearchItem[]>([]);
-  const [placeSearchSource, setPlaceSearchSource] = useState<string | null>(
-    null
-  );
   const searchSeqRef = useRef(0);
 
   // Klook URL / Search state
@@ -190,7 +186,6 @@ export function AddPlaceModal({
       });
       if (seq !== searchSeqRef.current) return;
       setPlaceResults(data.results ?? []);
-      setPlaceSearchSource(data.source ?? null);
     } finally {
       if (seq === searchSeqRef.current && !skipLive) {
         setPlaceLoading(false);
@@ -418,7 +413,7 @@ export function AddPlaceModal({
         {(
           [
             { id: "places", label: "Places", icon: MapPin },
-            { id: "klook", label: "Klook URL / Search", icon: Ticket },
+            { id: "klook", label: "Klook", icon: Ticket },
             { id: "custom", label: "Custom", icon: Plus },
           ] as const
         ).map((tab) => {
@@ -446,15 +441,15 @@ export function AddPlaceModal({
 
       {/* Optional Save-to-List picker */}
       {placeLists.length > 0 && (
-        <div className="mb-3.5 flex items-center justify-between gap-2 rounded-xl border border-line bg-wash px-3 py-2 text-xs">
-          <span className="font-semibold text-muted">Save to list:</span>
+        <div className="mb-3.5 flex items-center justify-between gap-2 px-1 text-xs">
+          <span className="font-semibold text-muted">List</span>
           <select
             aria-label="Target list for new saved place"
             value={selectedListId}
             onChange={(e) => setSelectedListId(e.target.value)}
             className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink outline-none focus:border-accent"
           >
-            <option value="">No specific list (All Places)</option>
+            <option value="">None</option>
             {placeLists.map((list) => (
               <option key={list.id} value={list.id}>
                 {list.name}
@@ -483,7 +478,7 @@ export function AddPlaceModal({
                 type="search"
                 value={placeQuery}
                 onChange={(e) => setPlaceQuery(e.target.value)}
-                placeholder={`Search ${searchCity} or paste a Google Maps URL...`}
+                placeholder={`Search ${searchCity} or paste a Maps link`}
                 className="w-full rounded-xl border border-line bg-wash py-2.5 pl-9 pr-3 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
@@ -545,19 +540,6 @@ export function AddPlaceModal({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-            <span>
-              {placeSearchSource === "google-maps-url"
-                ? "From your Google Maps link"
-                : placeSearchSource === "hybrid"
-                  ? "From the guide and the web"
-                  : placeSearchSource === "photon" ||
-                      placeSearchSource === "nominatim" ||
-                      placeSearchSource === "live-discovery"
-                    ? "From OpenStreetMap and Wikipedia"
-                    : placeSearchSource === "catalog"
-                      ? `Instant local catalog for ${searchCity}`
-                      : `Catalog + live search · paste any Google Maps URL for exact pins`}
-            </span>
             <a
               href={`https://www.google.com/maps/search/?api=1&hl=en&query=${encodeURIComponent(
                 placeQuery.trim()
@@ -568,7 +550,7 @@ export function AddPlaceModal({
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
             >
-              <span>Search Google Maps</span>
+              <span>Google Maps</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
           </div>
@@ -600,19 +582,7 @@ export function AddPlaceModal({
                           {item.notes}
                         </p>
                       )}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="rounded-md bg-wash px-2 py-0.5 font-medium text-muted capitalize">
-                          {item.category}
-                        </span>
-                        <span className="rounded-md bg-selected px-2 py-0.5 font-medium text-accent">
-                          {item.city}
-                        </span>
-                        {item.klookUrl && (
-                          <span className="inline-flex items-center gap-0.5 rounded-md bg-wash px-1.5 py-0.5 text-xs font-bold text-accent">
-                            <Ticket className="h-3 w-3" aria-hidden="true" />
-                            Klook
-                          </span>
-                        )}
+                      <div className="mt-1 text-xs">
                         {item.estimatedPrice && item.estimatedPrice.amount > 0 && (
                           <span className="tabular-nums text-muted">
                             {formatCurrency(
@@ -646,7 +616,7 @@ export function AddPlaceModal({
             })}
             {!placeLoading && placeResults.length === 0 && (
               <p className="py-6 text-center text-xs text-muted">
-                No matching places yet. Try another keyword or switch to the Custom tab.
+                Nothing found
               </p>
             )}
           </div>
@@ -656,18 +626,6 @@ export function AddPlaceModal({
       {/* TAB 2: KLOOK URL / ACTIVITY SEARCH */}
       {mode === "klook" && (
         <div className="space-y-3">
-          <div className="rounded-2xl border border-line bg-wash p-3 text-xs text-accent">
-            <div className="flex items-center gap-1.5 font-semibold text-accent">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Klook Activity Pricing</span>
-            </div>
-            <p className="mt-1 text-accent">
-              Paste any <strong>klook.com</strong> activity URL to pull its details &
-              price, or search activities below. Multi-currency prices auto-convert to{" "}
-              <strong>PHP (₱)</strong>.
-            </p>
-          </div>
-
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -684,7 +642,7 @@ export function AddPlaceModal({
                 type="text"
                 value={klookInput}
                 onChange={(e) => setKlookInput(e.target.value)}
-                placeholder={`Paste klook.com URL or search ${activeCity} activities...`}
+                placeholder={"Search or paste a Klook link"}
                 className="w-full rounded-xl border border-line bg-wash py-2.5 pl-9 pr-3 text-sm outline-none focus:border-line focus:bg-surface"
               />
             </div>
@@ -696,7 +654,7 @@ export function AddPlaceModal({
               {klookLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                "Lookup"
+                "Search"
               )}
             </button>
           </form>
@@ -717,15 +675,6 @@ export function AddPlaceModal({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-wash px-1.5 py-0.5 text-xs font-bold text-accent">
-                          <Ticket className="h-3 w-3" aria-hidden="true" />
-                          Klook
-                        </span>
-                        <span className="text-xs font-medium text-muted">
-                          {item.city}
-                        </span>
-                      </div>
                       <p className="mt-1 font-semibold text-sm text-ink">
                         {item.title}
                       </p>
@@ -739,7 +688,7 @@ export function AddPlaceModal({
                       </p>
                       {item.currency !== "PHP" && (
                         <p className="text-xs font-semibold text-accent">
-                          ≈ {formatPhp(phpVal)}/pax
+                          {formatPhp(phpVal)} each
                         </p>
                       )}
                     </div>
@@ -773,12 +722,7 @@ export function AddPlaceModal({
 
             {!klookLoading && klookResults.length === 0 && (
               <p className="rounded-xl border border-dashed border-line bg-wash px-3 py-5 text-center text-xs text-muted">
-                No curated Klook activities matched{" "}
-                <strong className="text-ink">
-                  {klookInput.trim() || activeCity}
-                </strong>{" "}
-                yet. Paste any klook.com activity URL above or browse live
-                results below.
+                Nothing found
               </p>
             )}
 
@@ -789,7 +733,7 @@ export function AddPlaceModal({
                 rel="noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-wash px-3 py-2.5 text-xs font-semibold text-accent hover:bg-selected"
               >
-                <span>Browse live results on Klook & paste URL back here</span>
+                <span>See all on Klook</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
@@ -805,14 +749,13 @@ export function AddPlaceModal({
         >
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink">
-              Place or Activity Name
+              Name
             </label>
             <input
               type="text"
               required
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
-              placeholder={`e.g., Local Coffee Spot in ${activeCity}`}
               className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
             />
           </div>
@@ -830,9 +773,9 @@ export function AddPlaceModal({
                 className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
               >
                 <option value="activity">Activity</option>
-                <option value="food">Food & Drink</option>
-                <option value="sight">Sightseeing</option>
-                <option value="stay">Hotel / Stay</option>
+                <option value="food">Food</option>
+                <option value="sight">Sight</option>
+                <option value="stay">Stay</option>
                 <option value="transit">Transit</option>
                 <option value="other">Other</option>
               </select>
@@ -853,13 +796,12 @@ export function AddPlaceModal({
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink">
-              Address / Area
+              Address
             </label>
             <input
               type="text"
               value={customAddress}
               onChange={(e) => setCustomAddress(e.target.value)}
-              placeholder="Optional street or station exit"
               className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
             />
           </div>
@@ -867,7 +809,7 @@ export function AddPlaceModal({
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-ink">
-                Est. Cost
+                Cost
               </label>
               <input
                 type="number"
@@ -899,7 +841,7 @@ export function AddPlaceModal({
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-ink">
-                Basis
+                For
               </label>
               <select
                 value={customUnit}
@@ -908,15 +850,15 @@ export function AddPlaceModal({
                 }
                 className="w-full rounded-xl border border-line bg-wash px-2 py-2.5 text-xs outline-none focus:border-accent focus:bg-surface"
               >
-                <option value="per_person">Per Pax</option>
-                <option value="group_total">Group Total</option>
+                <option value="per_person">Each</option>
+                <option value="group_total">Group</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink">
-              Default Duration (mins)
+              Minutes
             </label>
             <div className="flex gap-1.5">
               {[45, 60, 90, 120, 180].map((mins) => (
@@ -944,7 +886,6 @@ export function AddPlaceModal({
               rows={2}
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
-              placeholder="Booking ref, tips, dress code..."
               className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
             />
           </div>
@@ -959,7 +900,7 @@ export function AddPlaceModal({
             </button>
             <ScheduleDayButton
               days={days}
-              label="Save and add to day"
+              label="Add to plan"
               disabled={!customName.trim()}
               onSelectDay={(dayId) => handleCustomSubmit(null, dayId)}
             />

@@ -12,7 +12,6 @@ import {
   Loader2,
   MessageSquareText,
   Presentation,
-  Sparkles,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
@@ -72,7 +71,7 @@ export function ExportShareModal({
 
   const [previewDataUrl, setPreviewDataUrl] = useState<string>("");
   const [busy, setBusy] = useState(false);
-  const [slidesDownloaded, setSlidesDownloaded] = useState<string | null>(null);
+  const [slidesDownloaded, setSlidesDownloaded] = useState(false);
   const [copiedChat, setCopiedChat] = useState(false);
 
   const allQuickLinks = collectTripQuickLinks(trip);
@@ -84,7 +83,7 @@ export function ExportShareModal({
   useEffect(() => {
     if (!open) return;
     setTab(initialTab);
-    setSlidesDownloaded(null);
+    setSlidesDownloaded(false);
   }, [open, initialTab]);
 
   // Keep selectedCard valid when switching trips or toggles
@@ -148,10 +147,10 @@ export function ExportShareModal({
     if (!previewDataUrl) return;
     if (selectedCard === "full") {
       triggerDataUrlDownload(previewDataUrl, `${trip.title}-full-summary`);
-      onExportDone?.("Saved Full Trip Summary PNG");
+      onExportDone?.("Image saved");
     } else if (selectedCard === "links-checklist") {
       triggerDataUrlDownload(previewDataUrl, `${trip.title}-links-checklist`);
-      onExportDone?.("Saved Quick Links & Checklist PNG");
+      onExportDone?.("Image saved");
     } else {
       const day = trip.days.find((d) => d.id === selectedCard);
       const label = day
@@ -159,7 +158,7 @@ export function ExportShareModal({
         : `${trip.title}-day`;
       triggerDataUrlDownload(previewDataUrl, label);
       onExportDone?.(
-        `Saved Day ${day?.dayNumber ?? ""} Glance Card PNG`
+        "Image saved"
       );
     }
   }
@@ -174,7 +173,7 @@ export function ExportShareModal({
         );
       }, idx * 220);
     });
-    onExportDone?.(`Downloading ${trip.days.length} Day Glance PNG cards`);
+    onExportDone?.(`Saving ${trip.days.length} images`);
   }
 
   async function handleDownloadPdf() {
@@ -190,29 +189,13 @@ export function ExportShareModal({
   async function handleDownloadSlides() {
     setBusy(true);
     try {
-      const { filename, slideCount } = await downloadGoogleSlidesDeck(
-        trip,
-        rates,
-        exportOpts
-      );
-      setSlidesDownloaded(`${filename} (${slideCount} slides)`);
-      onExportDone?.(`Created ${slideCount}-slide Google Slides deck`);
+      await downloadGoogleSlidesDeck(trip, rates, exportOpts);
+      setSlidesDownloaded(true);
+      onExportDone?.("Slides saved");
     } finally {
       setBusy(false);
     }
   }
-
-  const hasLogisticsSlide =
-    (includeFlights && (trip.details?.flights?.length ?? 0) > 0) ||
-    (includeNotes && Boolean(trip.details?.generalNotes?.trim())) ||
-    (includeChecklist && allChecklist.length > 0);
-  const hasInspoSlide =
-    trip.savedPlaces.length > 0 || (includeLinks && allQuickLinks.length > 0);
-  const estimatedSlides =
-    2 +
-    (hasLogisticsSlide ? 1 : 0) +
-    trip.days.length +
-    (hasInspoSlide ? 1 : 0);
 
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
@@ -309,7 +292,6 @@ export function ExportShareModal({
       open={open}
       onClose={onClose}
       title="Export and share"
-      subtitle="Save offline glanceable PNGs/PDF, copy for group chat, or generate a presentation deck"
     >
       <div className="space-y-4">
         {/* Format Tabs */}
@@ -320,7 +302,7 @@ export function ExportShareModal({
         >
           {(
             [
-              { id: "images", label: "PNG", icon: ImageIcon },
+              { id: "images", label: "Image", icon: ImageIcon },
               { id: "pdf", label: "PDF", icon: FileText },
               { id: "slides", label: "Slides", icon: Presentation },
               { id: "calendar", label: "Calendar", icon: CalendarDays },
@@ -350,7 +332,7 @@ export function ExportShareModal({
         </div>
 
         {/* Shared Content Toggles */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-wash px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
           {tab !== "calendar" && (
             <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
               <input
@@ -359,7 +341,7 @@ export function ExportShareModal({
                 onChange={(e) => setIncludeBudget(e.target.checked)}
                 className="h-3.5 w-3.5 rounded accent-accent"
               />
-              <span>PHP Budget</span>
+              <span>Budget</span>
             </label>
           )}
           <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
@@ -388,7 +370,7 @@ export function ExportShareModal({
                 onChange={(e) => setIncludeLinks(e.target.checked)}
                 className="h-3.5 w-3.5 rounded accent-accent"
               />
-              <span>Quick Links</span>
+              <span>Links</span>
             </label>
           )}
           {tab !== "calendar" && (
@@ -417,7 +399,7 @@ export function ExportShareModal({
                     : "border-line bg-surface text-ink hover:border-accent"
                 }`}
               >
-                Full Trip Glance
+                Whole trip
               </button>
               {showLinksChecklistCard && (
                 <button
@@ -429,7 +411,7 @@ export function ExportShareModal({
                       : "border-line bg-surface text-ink hover:border-accent"
                   }`}
                 >
-                  Links &amp; Checklist
+                  Links
                 </button>
               )}
               {trip.days.map((day) => (
@@ -443,7 +425,7 @@ export function ExportShareModal({
                       : "border-line bg-surface text-ink hover:border-accent"
                   }`}
                 >
-                  Day {day.dayNumber} · {day.city}
+                  {formatDayShortDate(day.date)}
                 </button>
               ))}
             </div>
@@ -458,7 +440,7 @@ export function ExportShareModal({
                 />
               ) : (
                 <div className="py-16 text-center text-xs text-hint">
-                  Rendering crisp 1080px card...
+                  Loading…
                 </div>
               )}
             </div>
@@ -471,15 +453,7 @@ export function ExportShareModal({
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  Save{" "}
-                  {selectedCard === "full"
-                    ? "Full Summary PNG"
-                    : selectedCard === "links-checklist"
-                      ? "Links & Checklist PNG"
-                      : `Day ${
-                          trip.days.find((d) => d.id === selectedCard)
-                            ?.dayNumber ?? ""
-                        } PNG`}
+                  Save image
                 </span>
               </button>
               <button
@@ -488,64 +462,15 @@ export function ExportShareModal({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs font-bold text-ink hover:bg-wash"
               >
                 <ImageIcon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>All {trip.days.length} Days</span>
+                <span>Every day</span>
               </button>
             </div>
-            <p className="text-xs text-muted">
-              Tip: Save to your phone&apos;s photo gallery or lock screen so you can glance at times, PNRs &amp; transit offline.
-            </p>
           </div>
         )}
 
         {/* TAB 2: PRINTABLE / OFFLINE PDF SUMMARY */}
         {tab === "pdf" && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl border border-line bg-surface p-4 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-selected text-accent">
-                  <FileText className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-ink">
-                    {trip.title} — Offline Travel PDF
-                  </p>
-                  <p className="text-xs text-muted">
-                    A4 crisp vector PDF · {formatDayShortDate(trip.startDate)} –{" "}
-                    {formatDayShortDate(trip.endDate)}
-                  </p>
-                </div>
-              </div>
-
-              <ul className="space-y-1.5 pl-1 text-xs text-muted">
-                <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
-                  <span>
-                    Trip header, companions &amp; PHP multi-currency budget summary
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
-                  <span>
-                    Flight details with PNRs &amp; terminals (
-                    {trip.details?.flights?.length ?? 0} logged)
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
-                  <span>
-                    All {trip.days.length} days with times, addresses, travel connectors &amp; notes
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
-                  <span>
-                    Checklist ({includeChecklist ? `${allChecklist.length} tasks` : "hidden"}) &amp;
-                    Quick Links ({includeLinks ? `${allQuickLinks.length} clickable links` : "hidden"})
-                  </span>
-                </li>
-              </ul>
-            </div>
-
             <button
               type="button"
               disabled={busy}
@@ -557,7 +482,7 @@ export function ExportShareModal({
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}
-              <span>Download Travel Summary PDF (.pdf)</span>
+              <span>Download PDF</span>
             </button>
           </div>
         )}
@@ -565,74 +490,10 @@ export function ExportShareModal({
         {/* TAB 3: GOOGLE SLIDES PRESENTATION DECK */}
         {tab === "slides" && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl border border-warning/25 bg-warning-fill p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-warning-fill text-warning">
-                    <Presentation className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-ink">
-                      Google Slides Trip Deck ({estimatedSlides} Slides)
-                    </p>
-                    <p className="text-xs text-muted">
-                      Widescreen, no sign-in needed
-                    </p>
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2.5 py-1 text-xs font-bold text-warning border border-warning/25">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  Ready
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-1.5 pt-1 text-xs text-ink">
-                <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
-                  <strong>1. Cover Slide</strong> · Route &amp; crew
-                </div>
-                <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
-                  <strong>2. Budget (PHP)</strong> · FX &amp; totals
-                </div>
-                {hasLogisticsSlide && (
-                  <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
-                    <strong>3. Flights &amp; Checklist</strong> · PNRs
-                  </div>
-                )}
-                <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
-                  <strong>{trip.days.length} Day Slides</strong> · 1 slide/day
-                </div>
-                {hasInspoSlide && (
-                  <div className="col-span-2 rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
-                    <strong>Final Slide</strong> · Saved Places &amp; clickable Reels/Links
-                  </div>
-                )}
-              </div>
-            </div>
-
             {slidesDownloaded && (
-              <div className="rounded-xl border border-line bg-selected p-3 text-xs text-accent space-y-1.5">
-                <p className="font-bold">
-                  Downloaded {slidesDownloaded}!
-                </p>
-                <ol className="list-decimal space-y-1 pl-4 text-xs text-accent">
-                  <li>
-                    Open{" "}
-                    <a
-                      href="https://slides.new"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-bold underline"
-                    >
-                      Google Slides (slides.new)
-                    </a>{" "}
-                    or drag the file into Google Drive.
-                  </li>
-                  <li>
-                    Click <strong>File → Import slides</strong> (or{" "}
-                    <strong>Open with Google Slides</strong>) to edit &amp; share with your companions!
-                  </li>
-                </ol>
-              </div>
+              <p className="text-sm text-muted">
+                In Google Slides, choose <b>File</b>, then <b>Import slides</b>.
+              </p>
             )}
 
             <div className="flex flex-wrap gap-2">
@@ -647,7 +508,7 @@ export function ExportShareModal({
                 ) : (
                   <Download className="h-4 w-4" aria-hidden="true" />
                 )}
-                <span>Download for Google Slides (.pptx)</span>
+                <span>Download slides</span>
               </button>
               <a
                 href="https://slides.new"
@@ -655,7 +516,7 @@ export function ExportShareModal({
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3 py-3 text-xs font-bold text-ink hover:bg-wash"
               >
-                <span>Open Slides</span>
+                <span>Google Slides</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -665,10 +526,7 @@ export function ExportShareModal({
         {tab === "calendar" && (
           <div className="space-y-3">
             <p className="text-xs leading-relaxed text-muted">
-              Adds every stop to your phone&apos;s calendar in the
-              destination&apos;s time zone, with map links. A last train home
-              comes with an alert 15 minutes before you need to leave. The file
-              is a copy, so export again after the plan changes.
+              Export again if the plan changes.
             </p>
             <button
               type="button"
@@ -679,7 +537,7 @@ export function ExportShareModal({
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              <span>Download calendar (.ics)</span>
+              <span>Download calendar</span>
             </button>
           </div>
         )}
@@ -702,8 +560,8 @@ export function ExportShareModal({
               )}
               <span>
                 {copiedChat
-                  ? "Copied for Chat!"
-                  : "Copy for Messenger / WhatsApp / Viber"}
+                  ? "Copied"
+                  : "Copy"}
               </span>
             </button>
           </div>

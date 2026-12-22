@@ -94,11 +94,6 @@ export function DaySchedule({
         </div>
       )}
 
-      <p className="schedule-hint">
-        <i />
-        Pull the bar under a stop to change how long it takes. Drag a stop to move it.
-      </p>
-
       <div className="day-grid" style={{ height: px(to - from) }}>
         <div className="sky-rail" style={{ background: skyBetween(from, to) }} />
         {hours.map((h) => (

@@ -47,8 +47,8 @@ export function ImageAttachmentsPanel({
   attachments,
   onChange,
   title,
-  uploadButtonLabel = "Upload Photo",
-  placeholderLabel = "Label (e.g., Klook QR, Hotel Voucher)",
+  uploadButtonLabel = "Upload",
+  placeholderLabel = "Name",
   searchQuery,
   searchCity,
   enableWebSearch = false,
@@ -150,7 +150,7 @@ export function ImageAttachmentsPanel({
         );
       }
     } catch {
-      setErrorMsg("Could not process image. Please try a JPG, PNG, or WebP.");
+      setErrorMsg("Use a JPG, PNG or WebP image");
     } finally {
       setUploading(false);
     }
@@ -186,10 +186,10 @@ export function ImageAttachmentsPanel({
       const results = await searchInternetPhotosClient(trimmed, searchCity);
       setWebResults(results);
       if (results.length === 0) {
-        setErrorMsg("No web photos found for that query — try a broader landmark or upload your own.");
+        setErrorMsg("No photos found");
       }
     } catch {
-      setErrorMsg("Could not search web photos right now.");
+      setErrorMsg("Search isn’t working right now");
     } finally {
       setWebSearching(false);
     }
@@ -225,7 +225,7 @@ export function ImageAttachmentsPanel({
       setWebSearchOpen(false);
       onChange([...attachments, att], att.label);
     } catch {
-      setErrorMsg("That photo blocked direct import — try another result or upload manually.");
+      setErrorMsg("That photo can’t be saved. Pick another.");
     } finally {
       setImportingId(null);
     }
@@ -268,9 +268,6 @@ export function ImageAttachmentsPanel({
                 {attachments.length}
               </span>
             )}
-          </span>
-          <span className="text-xs text-hint">
-            Paste or upload
           </span>
         </div>
       )}
@@ -328,14 +325,14 @@ export function ImageAttachmentsPanel({
 
       {/* Upload + Fetch from Internet row */}
       {attachments.length < maxImages && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className={`flex items-center gap-1.5 ${compact ? "flex-wrap" : ""}`}>
           {!compact && (
             <input
               type="text"
               value={labelDraft}
               onChange={(e) => setLabelDraft(e.target.value)}
               placeholder={placeholderLabel}
-              className="min-w-[10rem] flex-1 rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
+              className="min-w-0 flex-1 rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
             />
           )}
           <input
@@ -350,6 +347,8 @@ export function ImageAttachmentsPanel({
             <button
               type="button"
               onClick={handleToggleWebSearch}
+              aria-label={webSearchOpen ? "Close photo search" : "Find a photo online"}
+              title={webSearchOpen ? "Close" : "Find online"}
               className={`inline-flex items-center gap-1.5 rounded-xl border font-semibold transition ${
                 webSearchOpen
                   ? "border-accent bg-accent text-on-accent"
@@ -359,7 +358,6 @@ export function ImageAttachmentsPanel({
               } ${compact ? "px-2.5 py-1.5 text-xs" : "px-3 py-2 text-xs"}`}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{webSearchOpen ? "Close Search" : "Fetch Photo"}</span>
             </button>
           )}
           <button
@@ -377,14 +375,14 @@ export function ImageAttachmentsPanel({
             ) : (
               <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{uploading ? "Compressing..." : uploadButtonLabel}</span>
+            <span>{uploading ? "Saving…" : uploadButtonLabel}</span>
           </button>
         </div>
       )}
 
       {/* Internet Photo Finder Drawer */}
       {webSearchOpen && (
-        <div className="rounded-2xl border border-line bg-selected p-3 space-y-2.5">
+        <div className="space-y-2.5">
           <div className="flex items-center gap-1.5">
             <input
               type="text"
@@ -396,7 +394,7 @@ export function ImageAttachmentsPanel({
                   void runWebPhotoSearch(webQuery);
                 }
               }}
-              placeholder="Search place or landmark photo..."
+              placeholder="Search photos"
               className="flex-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
             />
             <button
@@ -417,7 +415,7 @@ export function ImageAttachmentsPanel({
           {webSearching ? (
             <div className="flex items-center justify-center gap-2 py-5 text-xs text-accent">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Fetching photos from Wikipedia &amp; Wikimedia...</span>
+              <span>Searching…</span>
             </div>
           ) : webResults.length > 0 ? (
             <div className="grid grid-cols-3 gap-2">
@@ -455,9 +453,6 @@ export function ImageAttachmentsPanel({
             </div>
           ) : null}
 
-          <p className="text-xs text-muted">
-            Tap any photo to save &amp; sync offline, or use <strong>{uploadButtonLabel}</strong> for your own photos &amp; QR codes.
-          </p>
         </div>
       )}
 
@@ -524,7 +519,7 @@ export function ImageAttachmentsPanel({
               ) : (
                 <div className="flex flex-col items-center gap-2 py-16 text-muted">
                   <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-                  <span className="text-xs">Loading image...</span>
+                  <span className="text-xs">Loading…</span>
                 </div>
               )}
             </div>

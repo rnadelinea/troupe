@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, LogIn, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, LogIn } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { suggestPlacesForTripClient } from "@/lib/client-services";
 import {
@@ -216,13 +216,7 @@ export function NewTripModal({
     >
       {requireSignIn && !authEmail ? (
         <div className="space-y-3 rounded-2xl border border-line bg-wash p-4 text-center">
-          <p className="text-sm font-bold text-ink">
-            Sign in to create a trip
-          </p>
-          <p className="text-xs text-muted">
-            Sign in with Google or email &amp; password so your trips are saved
-            to your account and synced across devices.
-          </p>
+          <p className="text-sm text-muted">Sign in to save your trips</p>
           <button
             type="button"
             onClick={() => {
@@ -232,7 +226,7 @@ export function NewTripModal({
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
-            <span>Sign In</span>
+            <span>Sign in</span>
           </button>
         </div>
       ) : (
@@ -245,7 +239,7 @@ export function NewTripModal({
               htmlFor={titleId}
               className="mb-1 block text-xs font-semibold text-ink"
             >
-              Trip Name <span className="text-danger" aria-hidden="true">*</span>
+              Name
             </label>
             <input
               id={titleId}
@@ -254,7 +248,6 @@ export function NewTripModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Vietnam Barkada Trip"
               className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
             />
           </div>
@@ -264,7 +257,7 @@ export function NewTripModal({
               htmlFor={citiesId}
               className="mb-1 block text-xs font-semibold text-ink"
             >
-              Cities or Country (comma-separated for multi-city)
+              Cities
             </label>
             <input
               id={citiesId}
@@ -283,7 +276,7 @@ export function NewTripModal({
                 htmlFor={startDateId}
                 className="mb-1 block text-xs font-semibold text-ink"
               >
-                Start Date
+                Starts
               </label>
               <input
                 id={startDateId}
@@ -299,7 +292,7 @@ export function NewTripModal({
                 htmlFor={dayCountId}
                 className="mb-1 block text-xs font-semibold text-ink"
               >
-                Number of Days
+                Days
               </label>
               <input
                 id={dayCountId}
@@ -319,7 +312,7 @@ export function NewTripModal({
               htmlFor={ownerNameId}
               className="mb-1 block text-xs font-semibold text-ink"
             >
-              Your Display Name <span className="text-danger" aria-hidden="true">*</span>
+              Your name
             </label>
             <input
               ref={nameInputRef}
@@ -336,7 +329,6 @@ export function NewTripModal({
                 if (nameError) setNameError(null);
               }}
               onBlur={() => setNameError(validateName(yourName))}
-              placeholder="e.g., Alex Rivera"
               className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
             />
             {nameError && (
@@ -351,27 +343,22 @@ export function NewTripModal({
             {authEmail && (
               <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-accent">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Account email: {authEmail}</span>
+                <span>{authEmail}</span>
               </p>
             )}
           </div>
 
-          <label className="flex items-start gap-2.5 rounded-xl border border-line bg-selected p-3 cursor-pointer">
+          <label className="flex cursor-pointer items-center gap-2.5">
             <input
               type="checkbox"
               checked={autoSuggest}
               onChange={(e) => setAutoSuggest(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded accent-accent"
+              className="h-4 w-4 rounded accent-accent"
             />
             <div className="text-xs">
-              <span className="inline-flex items-center gap-1 font-bold text-accent">
-                <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                Add starter places for these cities
+              <span className="text-sm font-semibold">
+                Suggest places
               </span>
-              <p className="mt-0.5 text-xs text-accent">
-                Seeds this trip&apos;s own Places pool with sights, restaurants &amp;
-                Klook activities tailored to your destinations.
-              </p>
             </div>
           </label>
 
@@ -383,10 +370,10 @@ export function NewTripModal({
             {creating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Finding suggestions for {citiesRaw || "your trip"}...</span>
+                <span>Finding places…</span>
               </>
             ) : (
-              <span>Create Trip</span>
+              <span>Create</span>
             )}
           </button>
         </form>

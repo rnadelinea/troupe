@@ -188,31 +188,21 @@
     max-width: 440px;
   }
 }
-/* Reels: the player sits between the filters and the caption, never under them */
+/* Reels */
 .reel-filters {
-  padding-right: 7px;
+  padding-right: 52px;
 }
-.reel-foot {
-  z-index: 3;
-  padding: 12px 16px 14px;
-  background: var(--paper);
+.reel-actions .icon-button {
+  width: 56px;
+  min-height: 52px;
+  color: #fff;
 }
-.reel-foot strong {
-  display: block;
-  font-size: 20px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+.reel-actions .icon-button:hover {
+  background: none;
 }
-.reel-foot p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-}
-.reel-foot-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 6px;
+a.play-surface {
+  display: grid;
+  place-items: center;
 }
 .reel-frame.with-embed {
   display: flex;
@@ -328,8 +318,8 @@
 .more > summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
+  gap: 10px;
+  min-height: 52px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -338,7 +328,18 @@
 .more > summary::-webkit-details-marker {
   display: none;
 }
+.more > summary span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .more > summary svg {
+  flex: none;
+  margin-left: auto;
   width: 18px;
   height: 18px;
   color: var(--muted);

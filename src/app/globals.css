@@ -210,7 +210,10 @@ dialog.troupe-sheet[open] {
   inline-size: 100%;
   max-block-size: calc(100dvh - var(--top) - 12px);
   overflow: hidden;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 64%, transparent);
+  backdrop-filter: blur(26px) saturate(1.5);
+  --wash: color-mix(in srgb, var(--ink) 6%, transparent);
+  --line: color-mix(in srgb, var(--ink) 11%, transparent);
   border-radius: 14px 14px 0 0;
   --pad: clamp(17px, 5vw, 26px);
 }
@@ -293,13 +296,19 @@ dialog.troupe-sheet[open] {
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .troupe-sheet .popup {
+    background: var(--surface);
+  }
+}
+
 /* Mandatory overscroll containment for native modal dialogs */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  background: #06122278;
+  background: #0612221f;
   overflow: hidden;
   overscroll-behavior: contain;
 }

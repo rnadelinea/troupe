@@ -49,7 +49,6 @@ export function RunningLateSheet({
       open={open}
       onClose={onClose}
       title="Running late"
-      subtitle={`Day ${day.dayNumber}: push back what's still ahead`}
     >
       <div className="space-y-3.5">
         <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="How late">
@@ -72,7 +71,7 @@ export function RunningLateSheet({
 
         {rows.length === 0 ? (
           <p className="py-6 text-center text-xs text-muted">
-            Nothing timed is left on this day.
+            Nothing left today
           </p>
         ) : (
           <ul className="divide-y divide-line">

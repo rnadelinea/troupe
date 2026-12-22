@@ -121,7 +121,7 @@ export function AllDaysGrid({
                       className="min-w-0 text-left"
                     >
                       <p className="text-xs font-bold text-hint">
-                        Day {day.dayNumber} · {formatDayWeekday(day.date)}{" "}
+                        {formatDayWeekday(day.date)}{" "}
                         {formatDayShortDate(day.date)}
                       </p>
                       <p className="mt-0.5 flex items-center gap-1 text-xs font-bold text-ink">
@@ -150,7 +150,7 @@ export function AllDaysGrid({
 
                   <div className="mt-1.5 flex items-center justify-between gap-1 text-xs tabular-nums">
                     <span className="rounded-md bg-selected px-1.5 py-0.5 font-bold text-accent">
-                      {formatPhp(dm.phpPerPerson)}/pax
+                      {formatPhp(dm.phpPerPerson)}
                     </span>
                     <button
                       type="button"

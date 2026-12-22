@@ -14,7 +14,6 @@ import {
 import {
   deleteTripImage,
   fetchAutoCoverPhotoUrl,
-  formatFileSize,
   getTripImageDataUrl,
   importInternetPhotoToTrip,
   searchInternetPhotosClient,
@@ -131,7 +130,6 @@ export function CoverPhotoBanner({
   }, [lightboxOpen]);
 
   const activeCoverUrl = savedCoverUrl || guidePhotoUrl || autoCoverUrl;
-  const isCustomCover = Boolean(primaryAttachment);
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -152,7 +150,7 @@ export function CoverPhotoBanner({
       // Put newly uploaded cover photo at index 0 so it becomes the cover
       onChange([att, ...attachments], att.label);
     } catch {
-      setErrorMsg("Could not process photo. Try a JPG, PNG, or WebP.");
+      setErrorMsg("Use a JPG, PNG or WebP image");
     } finally {
       setUploading(false);
     }
@@ -167,10 +165,10 @@ export function CoverPhotoBanner({
       const results = await searchInternetPhotosClient(trimmed, searchCity);
       setWebResults(results);
       if (results.length === 0) {
-        setErrorMsg("No web photos found — try a broader name or upload your own.");
+        setErrorMsg("No photos found");
       }
     } catch {
-      setErrorMsg("Could not search web photos right now.");
+      setErrorMsg("Search isn’t working right now");
     } finally {
       setWebSearching(false);
     }
@@ -202,7 +200,7 @@ export function CoverPhotoBanner({
       setPickerOpen(false);
       onChange([att, ...attachments], att.label);
     } catch {
-      setErrorMsg("That photo blocked direct import — try another or upload manually.");
+      setErrorMsg("That photo can’t be saved. Pick another.");
     } finally {
       setImportingId(null);
     }
@@ -226,7 +224,7 @@ export function CoverPhotoBanner({
   return (
     <div>
       <div
-        className={`group relative ${heightClass} w-full overflow-hidden ${roundedClass} bg-gradient-to-br from-wash via-slate-100 to-wash`}
+        className={`group relative ${heightClass} w-full overflow-hidden ${roundedClass} bg-gradient-to-br from-wash via-selected to-wash`}
       >
         {activeCoverUrl ? (
           <button
@@ -251,9 +249,6 @@ export function CoverPhotoBanner({
             ) : (
               <ImageIcon className="h-6 w-6 opacity-40" aria-hidden="true" />
             )}
-            <span className="text-xs font-medium text-muted">
-              {autoLoading ? "Finding cover photo..." : "No cover photo yet"}
-            </span>
           </div>
         )}
 
@@ -269,21 +264,6 @@ export function CoverPhotoBanner({
           <div className="absolute right-2.5 top-2.5 z-10">{topRightSlot}</div>
         )}
 
-        {/* Bottom-left subtle source/count pill */}
-        <div className="pointer-events-none absolute bottom-2 left-2.5 z-10 flex items-center gap-1">
-          {isCustomCover ? (
-            <span className="rounded-md bg-slate-950/60 px-2 py-0.5 text-xs font-semibold text-white">
-              {attachments.length > 1
-                ? `${attachments.length} photos`
-                : "Saved photo"}
-            </span>
-          ) : activeCoverUrl ? (
-            <span className="rounded-md bg-slate-950/55 px-2 py-0.5 text-xs font-semibold text-white/90">
-              {guidePhotoUrl ? "Guide" : "Auto · Web"}
-            </span>
-          ) : null}
-        </div>
-
         {/* Bottom-right quick cover controls: Fetch / Upload */}
         <div className="absolute bottom-2 right-2.5 z-10 flex items-center gap-1">
           <input
@@ -296,29 +276,29 @@ export function CoverPhotoBanner({
           <button
             type="button"
             onClick={handleTogglePicker}
-            title="Search & pick cover photo from the internet"
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition ${
+            title="Find another photo"
+            aria-label="Find another photo"
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition ${
               pickerOpen
                 ? "bg-accent text-on-accent"
-                : "bg-slate-950/60 text-white hover:bg-slate-950/80"
+                : "bg-slate-950/45 text-white hover:bg-slate-950/70"
             }`}
           >
-            <Globe className="h-3 w-3" aria-hidden="true" />
-            <span>{pickerOpen ? "Close" : "Change"}</span>
+            <Globe className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            title="Upload your own cover photo"
-            className="inline-flex items-center gap-1 rounded-md bg-slate-950/60 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-slate-950/80 disabled:opacity-60"
+            title="Upload a photo"
+            aria-label="Upload a photo"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-950/45 text-white transition hover:bg-slate-950/70 disabled:opacity-60"
           >
             {uploading ? (
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             ) : (
-              <Camera className="h-3 w-3" aria-hidden="true" />
+              <Camera className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>{uploading ? "..." : "Upload"}</span>
           </button>
         </div>
       </div>
@@ -337,7 +317,7 @@ export function CoverPhotoBanner({
                   void runWebSearch(webQuery);
                 }
               }}
-              placeholder="Search internet photo..."
+              placeholder="Search photos"
               className="flex-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
             />
             <button
@@ -358,7 +338,7 @@ export function CoverPhotoBanner({
           {webSearching ? (
             <div className="flex items-center justify-center gap-2 py-4 text-xs text-accent">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              <span>Searching Wikipedia &amp; Wikimedia...</span>
+              <span>Searching…</span>
             </div>
           ) : webResults.length > 0 ? (
             <div className="grid grid-cols-3 gap-1.5">
@@ -412,13 +392,6 @@ export function CoverPhotoBanner({
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-ink">
                   {primaryAttachment?.label || searchQuery}
-                </p>
-                <p className="text-xs text-muted">
-                  {primaryAttachment
-                    ? `${primaryAttachment.width}×${primaryAttachment.height} · ${formatFileSize(primaryAttachment.sizeBytes)}`
-                    : guidePhotoUrl
-                      ? "Photo from the trip guide"
-                      : "Auto-fetched web cover photo"}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">

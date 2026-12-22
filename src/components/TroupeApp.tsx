@@ -62,13 +62,12 @@ import {
 } from "@/lib/firestore-sync";
 import {
   computeInitials,
-  isValidEmail,
   loadSavedUserProfile,
   saveUserProfile,
 } from "@/lib/invite";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { inGuideSeason } from "@/lib/guide";
-import { toEmbed } from "@/lib/reels";
+import { parseReel } from "@/lib/reels";
 import { sceneFor, THEME_KEY } from "@/lib/theme";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
@@ -81,7 +80,6 @@ import {
 import { buildWinterTrip, WINTER_TITLE } from "@/lib/winter-trip";
 import {
   getEffectiveField,
-  type CurrencyCode,
   type ExchangeRatesState,
   type FlightDetail,
   type ImageAttachment,
@@ -92,7 +90,6 @@ import {
   type SavedPlace,
   type SharedLink,
   type TravelSegment,
-  type TravelTimeValue,
   type Trip,
   type TripDay,
   type TripMember,
@@ -924,7 +921,7 @@ export function TroupeApp() {
   }
 
   function openReels(url?: string) {
-    setReelId((url && toEmbed(url)?.id) || null);
+    setReelId((url && parseReel(url)?.id) || null);
     setOpenedPlace(null);
     setSelectedItemId(null);
     showTab("reels");
@@ -951,7 +948,6 @@ export function TroupeApp() {
       inviteLookupPending={pendingInviteInfo?.status === "loading"}
       inviteNotFound={pendingInviteInfo?.status === "not_found"}
       prefillEmail={joinInviteEmail}
-      inviteRole={joinInviteRole}
       firebaseEnabled={isFirebaseConfigured()}
       authUser={authUser}
       onAuthSuccess={handleAuthSuccess}
@@ -970,9 +966,6 @@ export function TroupeApp() {
         <h1 className="mt-4 text-xl font-bold text-ink">
           No trips yet
         </h1>
-        <p className="mt-1.5 max-w-sm text-xs text-muted">
-          Start your own, or open one that’s already planned.
-        </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
@@ -1005,14 +998,14 @@ export function TroupeApp() {
             }}
             className="rounded-xl border border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-wash"
           >
-            Open the sample trip
+            Sample trip
           </button>
           <button
             type="button"
             onClick={() => void handleCreateWinterTrip()}
             className="rounded-xl border border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-wash"
           >
-            Start from {WINTER_TITLE}
+            {WINTER_TITLE}
           </button>
         </div>
 
@@ -1066,7 +1059,7 @@ export function TroupeApp() {
     );
     updateTripsState(nextTrips);
     persistTripToCloud(previous);
-    showToast("Undid last change");
+    showToast("Undone");
   }
 
   function handleSavePlace(
@@ -2445,15 +2438,8 @@ export function TroupeApp() {
                   currentUserId={currentUser.id}
                   isOwner={isCurrentTripOwner}
                   canUndo={undoStack.length > 0}
-                  onOpenIdentityModal={() => setIdentityModalOpen(true)}
                   onLogEmailInvite={handleLogEmailInvite}
                   onUndo={handleUndo}
-                  onRequestLeaveTrip={(t) =>
-                    setConfirmTripAction({ kind: "leave", trip: t })
-                  }
-                  onRequestDeleteTrip={(t) =>
-                    setConfirmTripAction({ kind: "delete", trip: t })
-                  }
                   onBeforeCopyInvite={handleEnsureInviteSynced}
                 />
               )}
@@ -2539,7 +2525,6 @@ export function TroupeApp() {
         fromItem={segFromItem}
         toItem={segToItem}
         segment={selectedSegmentCtx?.segment ?? null}
-        members={activeTrip.members}
         currentUserId={currentUser.id}
         rates={rates}
         onClose={() => setSelectedSegmentCtx(null)}
@@ -2618,11 +2603,7 @@ export function TroupeApp() {
                     )}
                   </div>
                   <p className="mt-0.5 text-xs text-muted">
-                    {t.subtitle || `${t.days.length} days`} · {t.members.length}{" "}
-                    {t.members.length === 1 ? "person" : "people"} ·{" "}
-                    <span className="capitalize font-semibold text-muted">
-                      {myMember?.role ?? "member"}
-                    </span>
+                    {t.subtitle || `${t.days.length} days`}
                   </p>
                 </button>
 
@@ -2647,7 +2628,7 @@ export function TroupeApp() {
                         setConfirmTripAction({ kind: "delete", trip: t })
                       }
                       aria-label={`Delete ${t.title}`}
-                      title="Delete trip (owner only)"
+                      title="Delete trip"
                       className="inline-flex h-11 w-9 items-center justify-center rounded-lg text-muted hover:text-danger"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2677,6 +2658,7 @@ export function TroupeApp() {
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New trip</span>
           </button>
+          {!trips.some((t) => t.title === WINTER_TITLE) && (
           <button
             type="button"
             onClick={() => {
@@ -2685,8 +2667,9 @@ export function TroupeApp() {
             }}
             className="secondary w-full"
           >
-            <span>Start from {WINTER_TITLE}</span>
+            <span>Add {WINTER_TITLE}</span>
           </button>
+          )}
         </div>
       </ModalSheet>
 
@@ -2699,38 +2682,21 @@ export function TroupeApp() {
             ? `Delete "${confirmTripAction.trip.title}"?`
             : `Leave "${confirmTripAction?.trip.title ?? ""}"?`
         }
-        subtitle={
-          confirmTripAction?.kind === "delete"
-            ? "Owner action · Cannot be undone"
-            : `Signed in as ${currentUser.name}`
-        }
       >
         {confirmTripAction && (
           <div className="space-y-4">
             {confirmTripAction.kind === "delete" ? (
-              <p className="text-xs leading-relaxed text-muted">
-                This will permanently delete{" "}
-                <strong className="text-ink">
-                  {confirmTripAction.trip.title}
-                </strong>
-                , including all scheduled days, saved place lists, flights,
-                shared links, and activity history.
+              <p className="text-sm text-muted">
+                It’s deleted for everyone and can’t be undone.
               </p>
             ) : (
               <div className="space-y-2 text-xs leading-relaxed text-muted">
-                <p>
-                  You will leave{" "}
-                  <strong className="text-ink">
-                    {confirmTripAction.trip.title}
-                  </strong>{" "}
-                  and remove it from your trips list on this device.
-                </p>
                 {confirmTripAction.trip.members.find(
                   (m) => m.id === currentUserId
                 )?.role === "owner" &&
                   confirmTripAction.trip.members.length > 1 && (
                     <p className="rounded-xl border border-warning/25 bg-warning-fill p-2.5 font-medium text-warning">
-                      Since you are the owner, ownership will transfer to{" "}
+                      The new owner will be{" "}
                       <strong>
                         {(
                           confirmTripAction.trip.members.find(
@@ -2771,8 +2737,8 @@ export function TroupeApp() {
                 }`}
               >
                 {confirmTripAction.kind === "delete"
-                  ? "Delete Trip"
-                  : "Leave Trip"}
+                  ? "Delete"
+                  : "Leave"}
               </button>
             </div>
           </div>

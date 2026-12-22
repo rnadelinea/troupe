@@ -42,17 +42,6 @@
   align-self: stretch;
   width: 52px;
 }
-.schedule-hint {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
-}
-/* The same bar people see under each stop. */
-.schedule-hint i,
 .stretch::before {
   width: 30px;
   height: 5px;

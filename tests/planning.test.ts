@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getItemIssues, lastTrainTimes, planDelay } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
-import { buildReelFeed, toEmbed } from "@/lib/reels";
+import { buildReelFeed, parseReel } from "@/lib/reels";
 import { wallClock, zonedInstant } from "@/lib/timezones";
 import type { ItineraryItem, Trip } from "@/types/trip";
 
@@ -88,13 +88,13 @@ test("the calendar file uses local zones, escapes text and folds lines", () => {
   assert.doesNotMatch(buildTripCalendar(t, { includeNotes: false, includeFlights: false }), /5J|é/);
 });
 
-test("only real video links embed", () => {
-  assert.equal(toEmbed("https://www.instagram.com/reel/DgutbPQh4d3/?igsh=x")?.id, "ig-DgutbPQh4d3");
-  assert.equal(toEmbed("https://www.tiktok.com/@a/video/7234567890123456789")?.id, "tt-7234567890123456789");
-  assert.equal(toEmbed("https://youtu.be/zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
-  assert.equal(toEmbed("https://www.youtube.com/watch?v=zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
+test("only real video links count as reels", () => {
+  assert.equal(parseReel("https://www.instagram.com/reel/DgutbPQh4d3/?igsh=x")?.id, "ig-DgutbPQh4d3");
+  assert.equal(parseReel("https://www.tiktok.com/@a/video/7234567890123456789")?.id, "tt-7234567890123456789");
+  assert.equal(parseReel("https://youtu.be/zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
+  assert.equal(parseReel("https://www.youtube.com/watch?v=zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
   for (const bad of ["javascript:alert(1)", "https://evil.com/instagram.com/p/DgutbPQh4d3", "https://www.instagram.com/reel/japan-autumn-kyoto-hidden-cafes/", "nope"])
-    assert.equal(toEmbed(bad), null, bad);
+    assert.equal(parseReel(bad), null, bad);
 });
 
 test("the group's links lead the feed and guide reels follow the route", () => {

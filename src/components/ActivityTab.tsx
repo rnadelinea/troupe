@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -8,13 +8,10 @@ import {
   Link2,
   Loader2,
   Lock,
-  LogOut,
   Mail,
   RotateCcw,
   Send,
   Share2,
-  ShieldCheck,
-  Trash2,
 } from "lucide-react";
 import {
   buildEmailInviteMessage,
@@ -26,7 +23,7 @@ import {
   isValidEmail,
   sendInviteEmailViaEmailJs,
 } from "@/lib/invite";
-import { formatRelativeTime } from "@/lib/trip-helpers";
+import { formatDayShortDate, formatRelativeTime } from "@/lib/trip-helpers";
 import type { MemberRole, Trip } from "@/types/trip";
 
 type InviteTab = "link" | "email";
@@ -36,14 +33,11 @@ interface ActivityTabProps {
   currentUserId: string;
   isOwner: boolean;
   canUndo: boolean;
-  onOpenIdentityModal: () => void;
   onLogEmailInvite: (
     email: string,
     role: Exclude<MemberRole, "owner">
   ) => void;
   onUndo: () => void;
-  onRequestLeaveTrip: (trip: Trip) => void;
-  onRequestDeleteTrip: (trip: Trip) => void;
   onBeforeCopyInvite?: () => string;
 }
 
@@ -52,11 +46,8 @@ export function ActivityTab({
   currentUserId,
   isOwner,
   canUndo,
-  onOpenIdentityModal,
   onLogEmailInvite,
   onUndo,
-  onRequestLeaveTrip,
-  onRequestDeleteTrip,
   onBeforeCopyInvite,
 }: ActivityTabProps) {
   const idPrefix = useId();
@@ -87,9 +78,6 @@ export function ActivityTab({
 
   const currentUser =
     trip.members.find((m) => m.id === currentUserId) ?? trip.members[0];
-  const currentUserHasEmail = Boolean(
-    currentUser?.email && isValidEmail(currentUser.email)
-  );
   const canInvite = isOwner || currentUser?.role === "editor";
 
   useEffect(() => {
@@ -103,53 +91,6 @@ export function ActivityTab({
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
-
-  const defaultInviteUrl = useMemo(
-    () => buildInviteUrl(trip.inviteCode),
-    [trip.inviteCode]
-  );
-
-  const defaultInviteMsg = useMemo(
-    () =>
-      buildInviteMessage({
-        tripTitle: trip.title,
-        tripSubtitle: trip.subtitle,
-        startDate: trip.startDate,
-        endDate: trip.endDate,
-        inviterName: currentUser?.name || "A friend",
-        inviteUrl: defaultInviteUrl,
-      }),
-    [
-      trip.title,
-      trip.subtitle,
-      trip.startDate,
-      trip.endDate,
-      currentUser?.name,
-      defaultInviteUrl,
-    ]
-  );
-
-  const defaultEmailMsgPreview = useMemo(
-    () =>
-      buildEmailInviteMessage({
-        tripTitle: trip.title,
-        tripSubtitle: trip.subtitle,
-        startDate: trip.startDate,
-        endDate: trip.endDate,
-        inviterName: currentUser?.name || "A companion",
-        role: inviteRole,
-        inviteUrl: defaultInviteUrl,
-      }),
-    [
-      trip.title,
-      trip.subtitle,
-      trip.startDate,
-      trip.endDate,
-      currentUser?.name,
-      inviteRole,
-      defaultInviteUrl,
-    ]
-  );
 
   // Clear email state when switching trips
   useEffect(() => {
@@ -305,65 +246,14 @@ export function ActivityTab({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold tracking-tight text-ink">
-              Companions ({trip.members.length})
+              Group
             </h2>
           </div>
-          {canInvite && (
-            <span className="rounded-md bg-selected px-2 py-0.5 text-xs font-bold text-accent">
-              Code: {trip.inviteCode}
-            </span>
-          )}
         </div>
-
-        {/* Locked Device Identity Banner */}
-        {currentUser && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-selected p-2.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                style={{ backgroundColor: currentUser.color }}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-              >
-                {currentUser.initials}
-              </span>
-              <div className="min-w-0">
-                <p className="flex items-center gap-1 text-xs font-bold text-accent">
-                  <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>This device</span>
-                </p>
-                <p className="truncate text-xs font-bold text-ink">
-                  {currentUser.name}
-                </p>
-                {currentUserHasEmail ? (
-                  <p className="truncate text-xs text-accent">
-                    {currentUser.email}
-                  </p>
-                ) : (
-                  <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-warning-fill px-1.5 py-0.5 text-xs font-bold text-warning">
-                    <AlertCircle className="h-2.5 w-2.5" aria-hidden="true" />
-                    Email required
-                  </span>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenIdentityModal}
-              className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-accent hover:bg-selected"
-            >
-              Edit profile
-            </button>
-          </div>
-        )}
 
         {/* INVITE COMPANIONS PANEL (Owner & Editor only) */}
         {canInvite ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-ink">
-              Invite companions
-            </p>
-          </div>
-
             {/* 2-tab switcher */}
             <div
               role="tablist"
@@ -382,7 +272,7 @@ export function ActivityTab({
                 }`}
               >
                 <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Invite link</span>
+                <span>Link</span>
               </button>
               <button
                 type="button"
@@ -402,15 +292,6 @@ export function ActivityTab({
 
             {inviteTab === "link" ? (
               <div className="space-y-2.5">
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-ink">
-                    Invite message preview
-                  </p>
-                  <div className="whitespace-pre-line break-words rounded-lg bg-wash px-3 py-2.5 text-xs leading-relaxed text-ink">
-                    {defaultInviteMsg.body}
-                  </div>
-                </div>
-
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <button
@@ -432,7 +313,7 @@ export function ActivityTab({
                           ? "Copied!"
                           : copiedState === "fail"
                             ? "Copy failed"
-                            : "Copy message and link"}
+                            : "Copy invite"}
                       </span>
                     </button>
                     <span
@@ -457,15 +338,11 @@ export function ActivityTab({
                       className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink hover:bg-wash"
                     >
                       <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Share…</span>
+                      <span>Share</span>
                     </button>
                   )}
                 </div>
 
-                <p className="text-xs leading-relaxed text-muted">
-                  Companions open the link and enter their own name and email to
-                  join.
-                </p>
               </div>
             ) : (
               <form
@@ -477,7 +354,7 @@ export function ActivityTab({
                     htmlFor={emailToId}
                     className="mb-1 block text-xs font-semibold text-ink"
                   >
-                    Recipient Email{" "}
+                    Email{" "}
                     <span className="text-danger" aria-hidden="true">*</span>
                   </label>
                   <input
@@ -519,7 +396,7 @@ export function ActivityTab({
 
                 <fieldset className="space-y-1">
                   <legend className="text-xs font-semibold text-ink">
-                    Access role
+                    Can
                   </legend>
                   <div className="grid grid-cols-2 gap-1.5">
                     {(
@@ -527,12 +404,12 @@ export function ActivityTab({
                         {
                           value: "editor",
                           label: "Editor",
-                          hint: "Can edit itinerary",
+                          hint: "Plan together",
                         },
                         {
                           value: "viewer",
                           label: "Viewer",
-                          hint: "Read-only view",
+                          hint: "Look only",
                         },
                       ] as const
                     ).map((opt) => {
@@ -568,15 +445,6 @@ export function ActivityTab({
                   </div>
                 </fieldset>
 
-                <div>
-                  <p className="mb-1 text-xs font-semibold text-ink">
-                    Email message preview
-                  </p>
-                  <div className="whitespace-pre-line break-words rounded-lg bg-wash px-3 py-2.5 text-xs leading-relaxed text-ink">
-                    {defaultEmailMsgPreview.body}
-                  </div>
-                </div>
-
                 <button
                   type="submit"
                   disabled={sendingEmail || !emailJsEnabled}
@@ -588,19 +456,19 @@ export function ActivityTab({
                         className="h-3.5 w-3.5 animate-spin"
                         aria-hidden="true"
                       />
-                      <span>Sending invite email…</span>
+                      <span>Sending…</span>
                     </>
                   ) : (
                     <>
                       <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Send Invite Email</span>
+                      <span>Send</span>
                     </>
                   )}
                 </button>
 
                 {!emailJsEnabled && (
                   <p className="text-xs text-warning">
-                    Direct email sending is not configured in this environment.
+                    Email isn’t set up. Share the link instead.
                   </p>
                 )}
 
@@ -627,20 +495,13 @@ export function ActivityTab({
               aria-hidden="true"
             />
             <div>
-              <p className="font-bold text-ink">Inviting companions</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                Only trip owners and editors can send invite links or email
-                invitations.
-              </p>
+              <p>Only owners and editors can invite</p>
             </div>
           </div>
         )}
 
         {/* Read-Only Member List */}
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-muted">
-            Members in this trip
-          </p>
           {trip.members.map((member) => {
             const isCurrent = member.id === currentUserId;
             return (
@@ -659,17 +520,15 @@ export function ActivityTab({
                     <p className="truncate text-xs font-bold text-ink">
                       {member.name}
                       {isCurrent && (
-                        <span className="ml-1.5 rounded bg-accent px-1.5 py-0.5 text-xs font-bold text-on-accent">
-                          You
-                        </span>
+                        <span className="font-normal text-muted"> (you)</span>
                       )}
                     </p>
                     <p className="truncate text-xs text-muted">
-                      {member.email || "Email not set"}
+                      {member.email || "No email"}
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-md bg-wash px-2 py-0.5 text-xs font-semibold capitalize text-muted">
+                <span className="shrink-0 text-xs capitalize text-muted">
                   {member.role}
                 </span>
               </div>
@@ -677,42 +536,6 @@ export function ActivityTab({
           })}
         </div>
 
-        {/* Trip Membership & Owner Controls */}
-        {currentUser && (
-          <div className="space-y-2 border-t border-line pt-3">
-            <p className="text-xs font-bold text-hint">
-              This trip
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {(!isOwner || trip.members.length > 1) && (
-                <button
-                  type="button"
-                  onClick={() => onRequestLeaveTrip(trip)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-warning/25 bg-warning-fill px-3 py-2 text-xs font-bold text-warning transition hover:bg-warning-fill"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Leave trip</span>
-                </button>
-              )}
-
-              {isOwner && (
-                <button
-                  type="button"
-                  onClick={() => onRequestDeleteTrip(trip)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs font-bold text-danger transition hover:bg-danger/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Delete trip</span>
-                </button>
-              )}
-            </div>
-            {!isOwner && (
-              <p className="text-xs text-hint">
-                Only the trip owner can permanently delete this trip.
-              </p>
-            )}
-          </div>
-        )}
       </section>
 
       {/* ACTIVITY LOG / CHANGE HISTORY */}
@@ -732,7 +555,7 @@ export function ActivityTab({
                 className="inline-flex items-center gap-1 rounded-xl border border-line bg-wash px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-selected"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Undo Last</span>
+                <span>Undo</span>
               </button>
             )}
             <select
@@ -741,7 +564,7 @@ export function ActivityTab({
               onChange={(e) => setFilterMember(e.target.value)}
               className="rounded-xl border border-line bg-wash px-2.5 py-1.5 text-xs font-semibold text-ink outline-none focus:bg-surface"
             >
-              <option value="all">All members</option>
+              <option value="all">Everyone</option>
               {trip.members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -782,7 +605,7 @@ export function ActivityTab({
                     <span>{formatRelativeTime(ev.createdAt)}</span>
                     {day && (
                       <span className="rounded bg-wash px-1.5 py-0.5 font-semibold text-muted">
-                        Day {day.dayNumber} · {day.city}
+                        {formatDayShortDate(day.date)}
                       </span>
                     )}
                   </div>
@@ -792,7 +615,7 @@ export function ActivityTab({
           })}
           {filteredLogs.length === 0 && (
             <li className="py-8 text-center text-xs text-hint">
-              No activity recorded for this filter yet.
+              No changes yet
             </li>
           )}
         </ol>

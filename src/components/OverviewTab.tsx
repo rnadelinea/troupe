@@ -12,6 +12,7 @@ import {
   Ticket,
   TrainFront,
 } from "lucide-react";
+import { More } from "@/components/More";
 import {
   convertToPhp,
   formatCurrency,
@@ -97,7 +98,7 @@ function ItemThumbnail({
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden border border-line bg-gradient-to-br from-wash via-slate-100 to-wash ${sizeClass}`}
+      className={`relative shrink-0 overflow-hidden border border-line bg-gradient-to-br from-wash via-selected to-wash ${sizeClass}`}
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -139,127 +140,64 @@ export function OverviewTab({
 
   return (
     <div className="space-y-4 pb-24 lg:pb-8">
-      {/* KPI Summary Cards (Summarized in PHP) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-accent p-3.5 text-on-accent">
-          <p className="text-xs font-bold text-on-accent">
-            Per person
-          </p>
-          <p className="mt-1 text-xl font-bold tabular-nums">
+      <div className="flex items-end justify-between gap-4">
+        <p>
+          <span className="block text-3xl font-bold tracking-tight tabular-nums">
             {formatPhp(metrics.phpPerPerson)}
+          </span>
+          <span className="text-sm text-muted">per person</span>
+        </p>
+        {travelerCount > 1 && (
+          <p className="text-right">
+            <span className="block text-lg font-bold tabular-nums">
+              {formatPhp(metrics.phpGroupTotal)}
+            </span>
+            <span className="text-sm text-muted">for {travelerCount}</span>
           </p>
-          <p className="mt-0.5 text-xs text-on-accent">
-            Summarized in PHP
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-line bg-surface p-3.5">
-          <p className="text-xs font-bold text-hint">
-            Group Total ({travelerCount} pax)
-          </p>
-          <p className="mt-1 text-xl font-bold text-ink tabular-nums">
-            {formatPhp(metrics.phpGroupTotal)}
-          </p>
-          <p className="mt-0.5 text-xs text-muted">
-            Lightweight estimate
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-line bg-surface p-3.5">
-          <p className="text-xs font-bold text-hint">
-            Planned Stops
-          </p>
-          <p className="mt-1 text-xl font-bold text-ink tabular-nums">
-            {metrics.totalStops}
-          </p>
-          <p className="mt-0.5 text-xs text-muted">
-            Across {trip.days.length} days
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-line bg-surface p-3.5">
-          <p className="text-xs font-bold text-hint">
-            Computed Transit
-          </p>
-          <p className="mt-1 text-xl font-bold text-ink tabular-nums">
-            {formatDuration(metrics.totalTravelMinutes)}
-          </p>
-          <p className="mt-0.5 text-xs text-muted">
-            Between timed stops
-          </p>
-        </div>
+        )}
       </div>
 
-      {/* Multi-Currency Breakdown & FX Rate Strip */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-ink">
-              Multi-Currency Breakdown (Per Person → PHP)
-            </h2>
-            <p className="mt-0.5 text-xs text-hint tabular-nums">
-              FX rates: {rates.source === "live" ? "Live" : "Cached"} · 1 JPY = ₱
-              {rates.toPhp.JPY.toFixed(3)} · 1 USD = ₱
-              {rates.toPhp.USD.toFixed(2)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onRefreshRates}
-            disabled={refreshingRates}
-            className="inline-flex items-center gap-1 rounded-xl border border-line bg-wash px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-selected disabled:opacity-60"
+      {categoryEntries.length > 0 && (
+        <dl className="divide-y divide-line text-sm">
+          {categoryEntries.map(([cat, phpAmt]) => (
+            <div key={cat} className="flex justify-between gap-3 py-2">
+              <dt className="text-muted">{CATEGORY_STYLE[cat].label}</dt>
+              <dd className="font-semibold tabular-nums">{formatPhp(phpAmt)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {currencyEntries.some(([code]) => code !== "PHP") && (
+        <div className="winter">
+          <More
+            label="Currencies"
+            value={currencyEntries.map(([code]) => code).join(", ")}
           >
-            {refreshingRates ? (
-              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-            ) : (
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
-            )}
-            <span>Refresh FX</span>
-          </button>
-        </div>
-
-        {currencyEntries.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {currencyEntries.map(([code, amt]) => {
-              const phpVal = convertToPhp(amt, code, rates.toPhp);
-              return (
-                <div
-                  key={code}
-                  className="rounded-xl border border-line bg-wash px-3 py-2 text-xs tabular-nums"
-                >
-                  <span className="font-bold text-ink">
-                    {formatCurrency(amt, code)}
-                  </span>
-                  {code !== "PHP" && (
-                    <span className="ml-1.5 font-semibold text-accent">
-                      ≈ {formatPhp(phpVal)}
-                    </span>
-                  )}
+            <dl className="space-y-2 text-sm tabular-nums">
+              {currencyEntries.map(([code, amt]) => (
+                <div key={code} className="flex justify-between gap-3">
+                  <dt className="text-muted">{formatCurrency(amt, code)}</dt>
+                  <dd>{formatPhp(convertToPhp(amt, code, rates.toPhp))}</dd>
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="text-xs text-muted">
-            Add estimated costs to itinerary items to see your multi-currency PHP rollup.
-          </p>
-        )}
-
-        {/* Lightweight Category Rollup */}
-        {categoryEntries.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 border-t border-line pt-2.5">
-            {categoryEntries.map(([cat, phpAmt]) => (
-              <span
-                key={cat}
-                className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2.5 py-1 text-xs font-semibold tabular-nums"
-              >
-                <span>{CATEGORY_STYLE[cat].label}:</span>
-                <strong>{formatPhp(phpAmt)}</strong>
-              </span>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+            </dl>
+            <button
+              type="button"
+              onClick={onRefreshRates}
+              disabled={refreshingRates}
+              className="secondary mt-3"
+            >
+              {refreshingRates ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw aria-hidden="true" />
+              )}
+              Update rates
+            </button>
+          </More>
+        </div>
+      )}
 
       {/* View Switcher: Timeline vs Compact Responsive Table */}
       <div className="flex items-center justify-between gap-2">
@@ -330,7 +268,7 @@ export function OverviewTab({
                   </div>
                   <div className="text-right tabular-nums">
                     <p className="text-sm font-bold text-accent">
-                      {formatPhp(dm.phpPerPerson)}/pax
+                      {formatPhp(dm.phpPerPerson)} each
                     </p>
                     <p className="text-xs text-muted">
                       {formatDuration(dm.totalTravelMinutes)} travel
@@ -340,7 +278,7 @@ export function OverviewTab({
 
                 {allDay.length === 0 && timed.length === 0 ? (
                   <p className="py-4 text-center text-xs text-hint">
-                    Nothing scheduled yet for Day {day.dayNumber}.
+                    Nothing planned yet
                   </p>
                 ) : (
                   <ol className="mt-3 space-y-2.5">
@@ -381,7 +319,7 @@ export function OverviewTab({
                                   <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                                   <span className="truncate">
                                     {item.isAllDay
-                                      ? "All-Day"
+                                      ? "All day"
                                       : `${formatMinutesToTime(
                                           item.startMinutes
                                         )} (${formatDuration(item.durationMinutes)})`}
@@ -465,10 +403,10 @@ export function OverviewTab({
             <thead>
               <tr>
                 <th scope="col">Stop</th>
-                <th scope="col">Day &amp; Time</th>
+                <th scope="col">Time</th>
                 <th scope="col">City</th>
-                <th scope="col">Travel to Next</th>
-                <th scope="col">Est. Cost (Orig → PHP/pax)</th>
+                <th scope="col">Travel</th>
+                <th scope="col">Cost</th>
               </tr>
             </thead>
             <tbody>
@@ -520,21 +458,21 @@ export function OverviewTab({
                           </div>
                         </div>
                       </th>
-                      <td data-label="Day & Time" className="tabular-nums text-muted">
+                      <td data-label="Time" className="tabular-nums text-muted">
                         D{day.dayNumber} ·{" "}
                         {item.isAllDay
-                          ? "All-Day"
+                          ? "All day"
                           : formatMinutesToTime(item.startMinutes)}
                       </td>
                       <td data-label="City" className="text-muted">
                         {effLoc?.city ?? day.city}
                       </td>
-                      <td data-label="Travel to Next" className="tabular-nums text-muted">
+                      <td data-label="Travel" className="tabular-nums text-muted">
                         {segTime
                           ? `${formatDuration(segTime.minutes)} (${segTime.mode})`
                           : "—"}
                       </td>
-                      <td data-label="Est. Cost" className="tabular-nums">
+                      <td data-label="Cost" className="tabular-nums">
                         {effBudget && effBudget.amount > 0 ? (
                           <span className="font-semibold text-accent">
                             {formatPhp(phpVal)}

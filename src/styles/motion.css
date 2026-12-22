@@ -124,20 +124,6 @@
   .day-hero .depth-sky {
     transition: transform 0.7s var(--ease);
   }
-  /* Shows once what the bar does, on the first stop in the schedule. */
-  @keyframes pull-bar {
-    0%,
-    100% {
-      transform: none;
-    }
-    40% {
-      transform: translateY(9px);
-    }
-  }
-  .teaching .block-stop + .stretch::before,
-  .schedule-hint i {
-    animation: pull-bar 1.1s 0.7s var(--ease) 2;
-  }
   /* Weather and water, slow enough to notice only if you look. */
   @keyframes drift {
     50% {

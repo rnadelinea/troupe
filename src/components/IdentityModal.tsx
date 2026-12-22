@@ -7,11 +7,7 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  Lock,
   LogOut,
-  Mail,
-  ShieldCheck,
-  UserPlus,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import {
@@ -24,7 +20,7 @@ import {
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
 import { isValidEmail } from "@/lib/invite";
-import type { MemberRole, TripMember } from "@/types/trip";
+import type { TripMember } from "@/types/trip";
 
 interface IdentityModalProps {
   open: boolean;
@@ -36,7 +32,6 @@ interface IdentityModalProps {
   inviteLookupPending?: boolean;
   inviteNotFound?: boolean;
   prefillEmail?: string | null;
-  inviteRole?: Exclude<MemberRole, "owner">;
   firebaseEnabled?: boolean;
   authUser?: FirebaseAuthSummary | null;
   onAuthSuccess?: (user: FirebaseAuthSummary, upgradedAnonymous: boolean) => void;
@@ -84,7 +79,6 @@ export function IdentityModal({
   inviteLookupPending = false,
   inviteNotFound = false,
   prefillEmail = null,
-  inviteRole = "editor",
   firebaseEnabled = false,
   authUser = null,
   onAuthSuccess,
@@ -314,14 +308,9 @@ export function IdentityModal({
     ? "Google"
     : "Email & Password";
 
-  function renderSignInPanel(heading: string, description: string) {
+  function renderSignInPanel() {
     return (
-      <section className="space-y-3 rounded-2xl border border-line bg-wash p-3.5">
-        <div>
-          <p className="text-xs font-bold text-ink">{heading}</p>
-          <p className="mt-0.5 text-xs text-muted">{description}</p>
-        </div>
-
+      <section className="space-y-3">
         <button
           type="button"
           disabled={authBusy !== null}
@@ -350,8 +339,8 @@ export function IdentityModal({
             className="rounded-md px-1.5 py-0.5 text-muted hover:bg-selected hover:text-ink"
           >
             {showEmailAuth
-              ? "Hide email sign-in"
-              : "Or use email & password"}
+              ? "Hide email"
+              : "Use email"}
           </button>
           <span className="h-px flex-1 bg-wash" />
         </div>
@@ -406,7 +395,7 @@ export function IdentityModal({
                   htmlFor={authNameId}
                   className="mb-1 block text-xs font-semibold text-ink"
                 >
-                  Display Name
+                  Name
                 </label>
                 <input
                   id={authNameId}
@@ -416,7 +405,6 @@ export function IdentityModal({
                   autoComplete="name"
                   value={authName}
                   onChange={(e) => setAuthName(e.target.value)}
-                  placeholder="e.g., Alex Rivera"
                   className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:bg-surface"
                 />
               </div>
@@ -440,7 +428,6 @@ export function IdentityModal({
                 spellCheck={false}
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
-                placeholder="you@example.com"
                 className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:bg-surface"
               />
             </div>
@@ -547,16 +534,7 @@ export function IdentityModal({
           ? `Join "${inviteTripTitle ?? tripTitle}"`
           : needsSignIn
             ? "Sign in to Troupe"
-            : "Account & Profile Settings"
-      }
-      subtitle={
-        isInviteMode
-          ? needsSignIn
-            ? "Sign in with Google or email to join this trip"
-            : "Confirm your display name to join this trip"
-          : needsSignIn
-            ? "Sign in to access your trips across all your devices"
-            : "Manage your synced account and display name"
+            : "Account"
       }
     >
       <div className="space-y-4">
@@ -570,10 +548,7 @@ export function IdentityModal({
                 />
                 <div>
                   <p className="font-bold">
-                    Checking invite link ({joinBannerCode})…
-                  </p>
-                  <p className="mt-0.5 text-accent">
-                    Verifying your trip invitation.
+                    Checking the invite…
                   </p>
                 </div>
               </div>
@@ -588,15 +563,10 @@ export function IdentityModal({
                   />
                   <div>
                     <p className="font-bold">
-                      Invite link invalid or expired
+                      This invite doesn’t work
                     </p>
                     <p className="mt-1 leading-relaxed text-danger">
-                      We couldn&apos;t find an active trip for invite code{" "}
-                      <code className="rounded bg-surface px-1.5 py-0.5 font-bold">
-                        {joinBannerCode}
-                      </code>
-                      . Please ask a trip owner or editor to send you a new
-                      invite link or email invitation.
+                      Ask for a new link.
                     </p>
                   </div>
                 </div>
@@ -612,30 +582,12 @@ export function IdentityModal({
 
             {!inviteLookupPending && !inviteNotFound && (
               <>
-                <div className="rounded-2xl border border-line bg-selected p-3 text-xs text-accent">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="inline-flex items-center gap-1.5 font-bold">
-                      <UserPlus className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                      <span>You&apos;re invited ({joinBannerCode})</span>
-                    </p>
-                    <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-bold capitalize text-accent border border-line">
-                      Joining as {inviteRole}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-accent">
-                    Sign in to sync this trip across all your devices.
-                  </p>
-                </div>
-
                 {needsSignIn ? (
-                  renderSignInPanel(
-                    "Sign in to accept this invite",
-                    "Your verified account email will be used automatically."
-                  )
+                  renderSignInPanel()
                 ) : (
                   <form
                     onSubmit={handleJoinSubmit}
-                    className="space-y-3 rounded-2xl border border-line bg-wash p-3.5"
+                    className="space-y-3"
                   >
                     {authUser?.email && (
                       <div className="flex items-center gap-2 rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-accent">
@@ -654,8 +606,8 @@ export function IdentityModal({
                         htmlFor={nameId}
                         className="mb-1 block text-xs font-semibold text-ink"
                       >
-                        Display Name{" "}
-                        <span className="text-danger" aria-hidden="true">*</span>
+                        Name{" "}
+                        
                       </label>
                       <input
                         ref={nameInputRef}
@@ -672,7 +624,6 @@ export function IdentityModal({
                           if (nameError) setNameError(null);
                         }}
                         onBlur={() => setNameError(validateName(nameDraft))}
-                        placeholder="e.g., Sam Santos"
                         className="troupe-input w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none"
                       />
                       {nameError && (
@@ -691,7 +642,7 @@ export function IdentityModal({
                       disabled={inviteLookupPending}
                       className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
                     >
-                      Join Trip
+                      Join
                     </button>
                   </form>
                 )}
@@ -699,10 +650,7 @@ export function IdentityModal({
             )}
           </>
         ) : needsSignIn ? (
-          renderSignInPanel(
-            "Sign in required",
-            "Use Google or email & password to create trips, join invites, and sync across your phone and computer."
-          )
+          renderSignInPanel()
         ) : (
           <>
             {firebaseEnabled && isSignedIn && (
@@ -714,14 +662,11 @@ export function IdentityModal({
                       aria-hidden="true"
                     />
                     <span className="text-xs font-bold text-accent">
-                      Synced via {providerLabel}
+                      {providerLabel}
                     </span>
                   </div>
                   <p className="mt-0.5 truncate text-xs font-bold text-ink">
                     {authUser?.email ?? authUser?.displayName}
-                  </p>
-                  <p className="text-xs text-muted">
-                    Your trips automatically appear on any device you sign in to.
                   </p>
                 </div>
                 <button
@@ -738,54 +683,22 @@ export function IdentityModal({
                   ) : (
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  <span>Sign Out</span>
+                  <span>Sign out</span>
                 </button>
-              </section>
-            )}
-
-            {currentUser && (
-              <section className="rounded-2xl border border-line bg-selected p-3.5">
-                <div className="flex items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      style={{ backgroundColor: currentUser.color }}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                    >
-                      {currentUser.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <ShieldCheck
-                          className="h-3.5 w-3.5 text-accent shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="text-xs font-bold text-accent">
-                          Profile on this trip
-                        </span>
-                      </div>
-                      <p className="truncate text-sm font-bold text-ink">
-                        {currentUser.name}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="shrink-0 rounded-md bg-surface px-2.5 py-0.5 text-xs font-bold capitalize text-accent border border-line">
-                    {currentUser.role}
-                  </span>
-                </div>
               </section>
             )}
 
             <form
               onSubmit={handleProfileSubmit}
-              className="space-y-3 rounded-2xl border border-line bg-surface p-3.5"
+              className="space-y-3"
             >
               <div>
                 <label
                   htmlFor={nameId}
                   className="mb-1 block text-xs font-semibold text-ink"
                 >
-                  Display Name{" "}
-                  <span className="text-danger" aria-hidden="true">*</span>
+                  Name{" "}
+                  
                 </label>
                 <input
                   ref={nameInputRef}
@@ -802,7 +715,6 @@ export function IdentityModal({
                     if (nameError) setNameError(null);
                   }}
                   onBlur={() => setNameError(validateName(nameDraft))}
-                  placeholder="e.g., Alex Rivera"
                   className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
                 />
                 {nameError && (
@@ -820,19 +732,9 @@ export function IdentityModal({
                 type="submit"
                 className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
               >
-                Save Display Name
+                Save
               </button>
             </form>
-
-            <div className="flex items-start gap-2 rounded-xl border border-line bg-wash p-3 text-xs leading-relaxed text-muted">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-hint" aria-hidden="true" />
-              <p>
-                Want to add a companion? Trip owners and editors can share an
-                invite link or send an{" "}
-                <Mail className="inline h-3 w-3 text-muted" aria-hidden="true" />{" "}
-                email invitation from <strong className="text-ink">Trip, Group</strong>.
-              </p>
-            </div>
 
             <div className="winter preference">
               <span id={`${idPrefix}-dark`}>Dark mode</span>

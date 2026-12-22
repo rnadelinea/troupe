@@ -23,7 +23,7 @@ export function ChecklistSection({
   items,
   members,
   currentUserId,
-  placeholder = "Add checklist item...",
+  placeholder = "Add an item",
   onChange,
 }: ChecklistSectionProps) {
   const [newText, setNewText] = useState("");
@@ -176,26 +176,19 @@ export function ChecklistSection({
   return (
     <div className="space-y-2">
       {/* Existing Checklist Items */}
-      <div className="space-y-2">
+      <div className="divide-y divide-line">
         {items.map((entry) => {
           const assignees = (entry.assigneeIds ?? []).filter((id) =>
             allMemberIds.includes(id)
           );
           const checkedSet = new Set(entry.checkedByIds ?? []);
-          const checkedCount = assignees.filter((id) =>
-            checkedSet.has(id)
-          ).length;
           const fullyDone = isChecklistEntryComplete(entry);
           const isEditingAssignees = editingAssigneesId === entry.id;
 
           return (
             <div
               key={entry.id}
-              className={`rounded-xl border p-2.5 space-y-2 transition ${
-                fullyDone
-                  ? "border-line bg-selected"
-                  : "border-line bg-wash"
-              }`}
+              className="space-y-2 py-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <button
@@ -226,18 +219,6 @@ export function ChecklistSection({
                 </button>
 
                 <div className="flex shrink-0 items-center gap-1">
-                  {assignees.length > 0 && (
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${
-                        fullyDone
-                          ? "bg-selected text-accent"
-                          : "bg-surface text-muted border border-line"
-                      }`}
-                    >
-                      {checkedCount}/{assignees.length}
-                    </span>
-                  )}
-
                   <button
                     type="button"
                     onClick={() =>
@@ -246,8 +227,8 @@ export function ChecklistSection({
                       )
                     }
                     aria-label={`Assign people to ${entry.text}`}
-                    title="Assign companions"
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-lg transition ${
+                    title="Assign"
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${
                       isEditingAssignees
                         ? "bg-accent text-on-accent"
                         : "text-hint hover:bg-selected hover:text-ink"
@@ -262,7 +243,7 @@ export function ChecklistSection({
                       onChange(items.filter((it) => it.id !== entry.id))
                     }
                     aria-label={`Remove ${entry.text}`}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-hint hover:bg-danger/10 hover:text-danger"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-hint hover:bg-danger/10 hover:text-danger"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -316,15 +297,15 @@ export function ChecklistSection({
 
               {/* Inline Assignee Editor */}
               {isEditingAssignees && (
-                <div className="ml-6 rounded-xl border border-line bg-surface p-2 space-y-1.5">
+                <div className="ml-6 space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-bold text-muted">
-                    <span>Assigned companions</span>
+                    <span>Assigned to</span>
                     <button
                       type="button"
                       onClick={() => handleAssignAllToEntry(entry)}
                       className="text-accent hover:underline"
                     >
-                      Assign Everyone
+                      Everyone
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -360,7 +341,7 @@ export function ChecklistSection({
       </div>
 
       {/* Add New Checklist Item + Quick Assignees Picker */}
-      <div className="rounded-xl border border-line bg-wash p-2.5 space-y-2">
+      <div className="space-y-2">
         <div className="flex gap-1.5">
           <input
             type="text"
@@ -373,7 +354,7 @@ export function ChecklistSection({
               }
             }}
             placeholder={placeholder}
-            className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-accent"
+            className="flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
           />
           <button
             type="button"
@@ -386,10 +367,8 @@ export function ChecklistSection({
         </div>
 
         {/* Assign To Picker for the new item */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-bold text-hint">
-            Assign:
-          </span>
+        {newText.trim() && (
+        <div role="group" aria-label="Assign to" className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() =>
@@ -427,6 +406,7 @@ export function ChecklistSection({
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );

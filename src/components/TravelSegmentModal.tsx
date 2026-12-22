@@ -5,7 +5,6 @@ import {
   Check,
   ExternalLink,
   Loader2,
-  Pencil,
   RefreshCw,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -23,7 +22,6 @@ import {
   type TransportMode,
   type TravelSegment,
   type TravelTimeValue,
-  type TripMember,
 } from "@/types/trip";
 
 interface TravelSegmentModalProps {
@@ -31,7 +29,6 @@ interface TravelSegmentModalProps {
   fromItem: ItineraryItem | null;
   toItem: ItineraryItem | null;
   segment: TravelSegment | null;
-  members: TripMember[];
   currentUserId: string;
   rates: ExchangeRatesState;
   onClose: () => void;
@@ -48,7 +45,6 @@ export function TravelSegmentModal({
   fromItem,
   toItem,
   segment,
-  members,
   currentUserId,
   rates,
   onClose,
@@ -59,7 +55,6 @@ export function TravelSegmentModal({
   const [noteSummary, setNoteSummary] = useState("");
   const [fareAmount, setFareAmount] = useState("0");
   const [fareCurrency, setFareCurrency] = useState<CurrencyCode>("JPY");
-  const [dirty, setDirty] = useState(false);
   const [refetching, setRefetching] = useState(false);
   const [freshOffer, setFreshOffer] = useState<{
     travelTime: TravelTimeValue;
@@ -78,7 +73,6 @@ export function TravelSegmentModal({
       : null;
     setFareAmount(fare ? String(fare.amount) : "0");
     setFareCurrency(fare?.currency ?? "JPY");
-    setDirty(false);
     setFreshOffer(null);
   }, [open, segment]);
 
@@ -128,7 +122,6 @@ export function TravelSegmentModal({
       setFareAmount(String(freshOffer.estimatedFare.amount));
       setFareCurrency(freshOffer.estimatedFare.currency);
     }
-    setDirty(false);
 
     const updated: TravelSegment = {
       ...segment,
@@ -211,9 +204,6 @@ export function TravelSegmentModal({
     onClose();
   }
 
-  const editorName = members.find(
-    (m) => m.id === segment.travelTime.editedBy
-  )?.name;
   const phpFare = convertToPhp(
     Math.max(0, Number(fareAmount) || 0),
     fareCurrency,
@@ -228,19 +218,7 @@ export function TravelSegmentModal({
       subtitle={`${fromItem.title} → ${toItem.title}`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            {segment.travelTime.isOverridden || dirty ? (
-              <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-1 text-xs font-bold text-warning">
-                <Pencil className="h-3 w-3" aria-hidden="true" />
-                Edited manually{editorName ? ` by ${editorName}` : ""}
-              </span>
-            ) : (
-              <span className="rounded-md bg-selected px-2.5 py-1 text-xs font-semibold text-accent">
-                Estimated
-              </span>
-            )}
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => void handleRefetch(mode)}
@@ -269,14 +247,14 @@ export function TravelSegmentModal({
                 className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent"
               >
                 <Check className="h-3 w-3" aria-hidden="true" />
-                Apply Live Route
+                Use this
               </button>
               <button
                 type="button"
                 onClick={() => setFreshOffer(null)}
                 className="rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-muted border border-line"
               >
-                Keep Mine
+                Keep mine
               </button>
             </div>
           </div>
@@ -284,9 +262,6 @@ export function TravelSegmentModal({
 
         {/* Mode selector */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-ink">
-            Transport Mode
-          </label>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -304,7 +279,6 @@ export function TravelSegmentModal({
                   type="button"
                   onClick={() => {
                     setMode(opt.id);
-                    setDirty(true);
                     void handleRefetch(opt.id);
                   }}
                   className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
@@ -323,7 +297,7 @@ export function TravelSegmentModal({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink">
-              Travel Time (minutes)
+              Minutes
             </label>
             <input
               type="number"
@@ -332,14 +306,13 @@ export function TravelSegmentModal({
               value={minutes}
               onChange={(e) => {
                 setMinutes(Number(e.target.value) || 0);
-                setDirty(true);
               }}
               className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm font-semibold tabular-nums outline-none focus:border-accent focus:bg-surface"
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-ink">
-              Transit Fare / pax
+              Fare per person
             </label>
             <div className="flex gap-1.5">
               <input
@@ -349,7 +322,6 @@ export function TravelSegmentModal({
                 value={fareAmount}
                 onChange={(e) => {
                   setFareAmount(e.target.value);
-                  setDirty(true);
                 }}
                 className="w-full rounded-xl border border-line bg-wash px-2.5 py-2.5 text-sm font-semibold tabular-nums outline-none focus:border-accent focus:bg-surface"
               />
@@ -358,7 +330,6 @@ export function TravelSegmentModal({
                 value={fareCurrency}
                 onChange={(e) => {
                   setFareCurrency(e.target.value as CurrencyCode);
-                  setDirty(true);
                 }}
                 className="rounded-xl border border-line bg-wash px-2 py-2 text-xs outline-none focus:border-accent"
               >
@@ -371,7 +342,7 @@ export function TravelSegmentModal({
             </div>
             {phpFare > 0 && (
               <p className="mt-1 text-xs font-medium text-accent tabular-nums">
-                ≈ {formatPhp(phpFare)} / pax
+                {formatPhp(phpFare)}
               </p>
             )}
           </div>
@@ -379,16 +350,14 @@ export function TravelSegmentModal({
 
         <div>
           <label className="mb-1 block text-xs font-semibold text-ink">
-            Route Note (optional)
+            Note
           </label>
           <input
             type="text"
             value={noteSummary}
             onChange={(e) => {
               setNoteSummary(e.target.value);
-              setDirty(true);
             }}
-            placeholder="e.g., Yurikamome Line from Shimbashi or private van"
             className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
           />
         </div>

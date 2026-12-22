@@ -96,7 +96,6 @@ export function SavedTab({
 
   // KML / Google My Maps guide modal
   const [kmlGuideOpen, setKmlGuideOpen] = useState(false);
-  const [lastKmlLabel, setLastKmlLabel] = useState("");
 
   // Reset trip-scoped filters whenever the user switches trips
   useEffect(() => {
@@ -207,7 +206,6 @@ export function SavedTab({
       ratesToPhp: rates.toPhp,
     });
     downloadKmlFile(label, kml);
-    setLastKmlLabel(label);
     setKmlGuideOpen(true);
   }
 
@@ -367,7 +365,7 @@ export function SavedTab({
               )}
               <button type="button" className="secondary" onClick={handleExportKml}>
                 <Download aria-hidden="true" />
-                Export for My Maps
+                Export
               </button>
             </div>
           </div>
@@ -378,28 +376,12 @@ export function SavedTab({
       <ModalSheet
         open={listModalOpen}
         onClose={() => setListModalOpen(false)}
-        title={editingList ? `Edit "${editingList.name}"` : "Create Location List"}
-        subtitle="Pick a ready-made category template or create your own custom list"
+        title={editingList ? `Edit "${editingList.name}"` : "New list"}
       >
         <div className="space-y-4">
           {/* Quick Category Templates (only when creating a new list) */}
           {!editingList && (
-            <section className="rounded-2xl border border-line bg-wash p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-bold text-muted">
-                  Quick Category Templates
-                </h2>
-                {missingEssentials.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleAddMissingEssentials}
-                    className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold text-on-accent hover:bg-ink"
-                  >
-                    + Add {missingEssentials.length} Essentials
-                  </button>
-                )}
-              </div>
-
+            <section className="space-y-2.5">
               <div className="flex flex-wrap gap-1.5">
                 {PLACE_LIST_TEMPLATES.map((tpl) => {
                   const alreadyExists = existingListNamesLower.has(
@@ -434,38 +416,41 @@ export function SavedTab({
                   );
                 })}
               </div>
+              {missingEssentials.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleAddMissingEssentials}
+                  className="py-1 text-xs font-bold text-accent hover:underline"
+                >
+                  Add all
+                </button>
+              )}
             </section>
           )}
 
           <form onSubmit={handleListSubmit} className="space-y-4">
-            {!editingList && (
-              <p className="text-xs font-bold text-muted">
-                Or Create Custom List
-              </p>
-            )}
             <div>
               <label className="mb-1 block text-xs font-semibold text-ink">
-                List Name
+                Name
               </label>
               <input
                 type="text"
                 required
                 value={listName}
                 onChange={(e) => setListName(e.target.value)}
-                placeholder="e.g., Rainy Day Backups or Ginza Thrift"
                 className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-ink">
-                Short Description (optional)
+                Description
               </label>
               <input
                 type="text"
                 value={listDesc}
                 onChange={(e) => setListDesc(e.target.value)}
-                placeholder="e.g., Tax-free thrift shops & bookstores"
+                placeholder="Optional"
                 className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
@@ -476,18 +461,8 @@ export function SavedTab({
                   htmlFor="troupe-pin-color-picker"
                   className="text-xs font-semibold text-ink"
                 >
-                  Pin Color
+                  Colour
                 </label>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
-                  <span
-                    style={{ backgroundColor: listColor }}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white"
-                    aria-hidden="true"
-                  >
-                    1
-                  </span>
-                  <code className="">{listColor}</code>
-                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -554,7 +529,7 @@ export function SavedTab({
                 type="submit"
                 className="flex-1 rounded-xl bg-accent py-2.5 text-sm font-semibold text-on-accent hover:bg-ink"
               >
-                {editingList ? "Save List" : "Create Custom List"}
+                {editingList ? "Save" : "Create"}
               </button>
             </div>
           </form>
@@ -565,15 +540,9 @@ export function SavedTab({
       <ModalSheet
         open={kmlGuideOpen}
         onClose={() => setKmlGuideOpen(false)}
-        title="KML Exported for Google Maps"
-        subtitle={`${lastKmlLabel} · 100% free via Google My Maps`}
+        title="Open in My Maps"
       >
         <div className="space-y-3.5 text-xs text-ink">
-          <p className="rounded-xl bg-selected p-3 font-medium text-accent">
-            Your <strong>.kml</strong> file has been downloaded with all pins,
-            notes, Klook links, and PHP estimates grouped by list.
-          </p>
-
           <ol className="space-y-2.5 pl-1">
             <li className="flex items-start gap-2.5">
               <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
@@ -589,7 +558,7 @@ export function SavedTab({
                 >
                   Google My Maps
                 </a>{" "}
-                and click <strong>Create a new map</strong>.
+                and choose <strong>Create a new map</strong>.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
@@ -597,8 +566,7 @@ export function SavedTab({
                 2
               </span>
               <span>
-                Click <strong>Import</strong> in the left layer panel and upload
-                the downloaded <code>.kml</code> file.
+                Choose <strong>Import</strong> and pick the downloaded file.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
@@ -606,9 +574,8 @@ export function SavedTab({
                 3
               </span>
               <span>
-                On your phone, open the regular <strong>Google Maps app</strong>{" "}
-                → tap <strong>You</strong> (Saved) → <strong>Maps</strong> to
-                overlay all your Troupe pins live!
+                On your phone, open Google Maps, then <strong>You</strong> and{" "}
+                <strong>Maps</strong>.
               </span>
             </li>
           </ol>
@@ -619,7 +586,7 @@ export function SavedTab({
             rel="noreferrer"
             className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
           >
-            <span>Open Google My Maps</span>
+            <span>Google My Maps</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
