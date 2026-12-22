@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   Clock,
@@ -23,6 +23,10 @@ import {
   formatPhp,
   getBudgetPhpPerPerson,
 } from "@/lib/currency";
+import {
+  fetchAutoCoverPhotoUrl,
+  getTripImageDataUrl,
+} from "@/lib/image-store";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   CATEGORY_STYLE,
@@ -49,6 +53,73 @@ interface OverviewTabProps {
   onRefreshRates: () => void;
   onSelectItem: (item: ItineraryItem) => void;
   onOpenExport: (initialTab: "images" | "pdf" | "slides") => void;
+}
+
+function ItemThumbnail({
+  trip,
+  item,
+  city,
+  sizeClass = "h-14 w-14 rounded-xl",
+}: {
+  trip: Trip;
+  item: ItineraryItem;
+  city?: string;
+  sizeClass?: string;
+}) {
+  const linkedPlace = item.savedPlaceId
+    ? trip.savedPlaces.find((p) => p.id === item.savedPlaceId)
+    : undefined;
+  const primaryAtt =
+    item.attachments?.[0] ?? linkedPlace?.attachments?.[0] ?? null;
+
+  const [src, setSrc] = useState<string | null>(
+    primaryAtt?.localDataUrl ?? null
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function resolve() {
+      if (primaryAtt) {
+        const url = await getTripImageDataUrl(
+          trip.id,
+          primaryAtt.id,
+          primaryAtt.localDataUrl
+        );
+        if (!cancelled && url) {
+          setSrc(url);
+          return;
+        }
+      }
+      const autoUrl = await fetchAutoCoverPhotoUrl(item.title, city);
+      if (!cancelled) setSrc(autoUrl);
+    }
+
+    void resolve();
+    return () => {
+      cancelled = true;
+    };
+  }, [trip.id, primaryAtt, item.title, city]);
+
+  return (
+    <div
+      className={`relative shrink-0 overflow-hidden border border-slate-200/80 bg-gradient-to-br from-teal-900/10 via-slate-100 to-amber-500/10 ${sizeClass}`}
+    >
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={item.title}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-slate-400">
+          <MapPin className="h-4 w-4 opacity-50" aria-hidden="true" />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function OverviewTab({
@@ -385,6 +456,7 @@ export function OverviewTab({
                   <ol className="mt-3 space-y-2.5">
                     {[...allDay, ...timed].map((item, idx) => {
                       const effBudget = getEffectiveField(item.budget);
+                      const effLoc = getEffectiveField(item.location);
                       const phpVal = getBudgetPhpPerPerson(
                         effBudget,
                         travelerCount,
@@ -405,33 +477,41 @@ export function OverviewTab({
                           <button
                             type="button"
                             onClick={() => onSelectItem(item)}
-                            className="flex w-full items-start justify-between gap-3 rounded-xl bg-slate-50/80 p-2.5 text-left transition hover:bg-teal-50/50"
+                            className="flex w-full items-center justify-between gap-3 rounded-xl bg-slate-50/80 p-2.5 text-left transition hover:bg-teal-50/50"
                           >
-                            <div className="min-w-0">
-                              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 tabular-nums">
-                                <Clock className="h-3 w-3" aria-hidden="true" />
-                                <span>
-                                  {item.isAllDay
-                                    ? "All-Day"
-                                    : `${formatMinutesToTime(
-                                        item.startMinutes
-                                      )} (${formatDuration(item.durationMinutes)})`}
-                                </span>
-                                {item.budget.source === "klook" && (
-                                  <span className="inline-flex items-center gap-0.5 rounded bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[#ff5b00]">
-                                    <Ticket className="h-2.5 w-2.5" aria-hidden="true" />
-                                    Klook
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                              <ItemThumbnail
+                                trip={trip}
+                                item={item}
+                                city={effLoc?.city ?? day.city}
+                                sizeClass="h-14 w-14 rounded-xl"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 tabular-nums">
+                                  <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  <span className="truncate">
+                                    {item.isAllDay
+                                      ? "All-Day"
+                                      : `${formatMinutesToTime(
+                                          item.startMinutes
+                                        )} (${formatDuration(item.durationMinutes)})`}
                                   </span>
-                                )}
-                              </p>
-                              <p className="mt-0.5 text-sm font-bold text-slate-900">
-                                {item.title}
-                              </p>
-                              {item.notes && (
-                                <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
-                                  {item.notes}
+                                  {item.budget.source === "klook" && (
+                                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[#ff5b00]">
+                                      <Ticket className="h-2.5 w-2.5" aria-hidden="true" />
+                                      Klook
+                                    </span>
+                                  )}
                                 </p>
-                              )}
+                                <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
+                                  {item.title}
+                                </p>
+                                {item.notes && (
+                                  <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
+                                    {item.notes}
+                                  </p>
+                                )}
+                              </div>
                             </div>
                             <div className="shrink-0 text-right tabular-nums">
                               {effBudget && effBudget.amount > 0 ? (
@@ -532,14 +612,22 @@ export function OverviewTab({
                       className="cursor-pointer transition hover:bg-teal-50/40"
                     >
                       <th scope="row" className="text-slate-900">
-                        <div className="flex items-center gap-1.5">
-                          <span>{item.title}</span>
-                          {item.budget.isOverridden && (
-                            <Pencil
-                              className="h-3 w-3 text-amber-600 shrink-0"
-                              aria-label="Manually edited"
-                            />
-                          )}
+                        <div className="flex items-center gap-2.5">
+                          <ItemThumbnail
+                            trip={trip}
+                            item={item}
+                            city={effLoc?.city ?? day.city}
+                            sizeClass="h-9 w-9 rounded-lg"
+                          />
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate">{item.title}</span>
+                            {item.budget.isOverridden && (
+                              <Pencil
+                                className="h-3 w-3 text-amber-600 shrink-0"
+                                aria-label="Manually edited"
+                              />
+                            )}
+                          </div>
                         </div>
                       </th>
                       <td data-label="Day & Time" className="tabular-nums text-slate-600">
