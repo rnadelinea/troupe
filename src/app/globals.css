@@ -323,3 +323,15 @@ dialog::backdrop {
     flex-shrink: 0;
   }
 }
+
+/* Post-interaction form validation styling (shows only after blur/submit) */
+:is(input, textarea).troupe-input:user-invalid {
+  border-color: #e11d48;
+  background-color: #fff1f2;
+}
+
+:is(input, textarea).troupe-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.14);
+}

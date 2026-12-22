@@ -45,6 +45,12 @@ import {
   subscribeUserTrips,
   type FirestoreTripDoc,
 } from "@/lib/firestore-sync";
+import {
+  computeInitials,
+  isValidEmail,
+  loadSavedUserProfile,
+  saveUserProfile,
+} from "@/lib/invite";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeTripMetrics,
@@ -69,6 +75,7 @@ import {
   type TravelTimeValue,
   type Trip,
   type TripDay,
+  type TripMember,
 } from "@/types/trip";
 
 const STORAGE_KEY = "troupe_trips_v1";
@@ -83,6 +90,53 @@ const MEMBER_COLORS = [
 ];
 
 type MainTab = "calendar" | "places" | "details" | "overview" | "activity";
+
+function resolveMemberForTrip(
+  trip: Trip,
+  storedUserId: string,
+  uid: string | null
+): TripMember | null {
+  if (trip.members.length === 0) return null;
+  if (uid) {
+    const byUid = trip.members.find((m) => m.uid === uid);
+    if (byUid) return byUid;
+  }
+  const byStoredId = trip.members.find(
+    (m) => m.id === storedUserId && (!uid || !m.uid || m.uid === uid)
+  );
+  if (byStoredId) return byStoredId;
+
+  const savedProfile = loadSavedUserProfile();
+  if (savedProfile?.email) {
+    const targetEmail = savedProfile.email.toLowerCase();
+    const byEmail = trip.members.find(
+      (m) => m.email?.toLowerCase() === targetEmail
+    );
+    if (byEmail) return byEmail;
+  }
+  return trip.members[0];
+}
+
+function isUserTripOwner(
+  trip: Trip,
+  member: TripMember | null,
+  uid: string | null
+): boolean {
+  const docMeta = trip as Partial<FirestoreTripDoc>;
+  if (docMeta.ownerUid && uid) {
+    return docMeta.ownerUid === uid;
+  }
+  return member?.role === "owner";
+}
+
+function clearJoinUrlParams() {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("join");
+  url.searchParams.delete("email");
+  url.searchParams.delete("role");
+  window.history.replaceState({}, "", url.toString());
+}
 
 export function TroupeApp() {
   const [trips, setTrips] = useState<Trip[]>(SEED_TRIPS);
@@ -141,6 +195,9 @@ export function TroupeApp() {
   const [tripSwitcherOpen, setTripSwitcherOpen] = useState(false);
   const [identityModalOpen, setIdentityModalOpen] = useState(false);
   const [joinInviteCode, setJoinInviteCode] = useState<string | null>(null);
+  const [joinInviteEmail, setJoinInviteEmail] = useState<string | null>(null);
+  const [joinInviteRole, setJoinInviteRole] =
+    useState<Exclude<MemberRole, "owner">>("editor");
   const [confirmTripAction, setConfirmTripAction] = useState<{
     kind: "delete" | "leave";
     trip: Trip;
@@ -178,6 +235,25 @@ export function TroupeApp() {
             const seedMatch = SEED_TRIPS.find((s) => s.id === t.id);
             return {
               ...t,
+              members: (t.members ?? []).map((m) => {
+                const isLegacyDefault =
+                  t.id === "trip-japan-26" &&
+                  m.id === "u-you" &&
+                  m.name === "You (Nad)" &&
+                  m.email === "nad@troupe.app";
+                if (isLegacyDefault) {
+                  return {
+                    ...m,
+                    name: "Alex",
+                    initials: "AL",
+                    email: "alex@troupe.app",
+                  };
+                }
+                return {
+                  ...m,
+                  email: m.email ?? "",
+                };
+              }),
               placeLists:
                 Array.isArray(t.placeLists) && t.placeLists.length > 0
                   ? t.placeLists
@@ -258,7 +334,11 @@ export function TroupeApp() {
       const params = new URLSearchParams(window.location.search);
       const joinCode = params.get("join");
       if (joinCode) {
-        setJoinInviteCode(joinCode);
+        const rawEmail = params.get("email")?.trim() ?? "";
+        const rawRole = params.get("role")?.trim().toLowerCase();
+        setJoinInviteCode(joinCode.trim().toUpperCase());
+        setJoinInviteEmail(rawEmail || null);
+        setJoinInviteRole(rawRole === "viewer" ? "viewer" : "editor");
         setIdentityModalOpen(true);
       }
     } catch {
@@ -395,13 +475,30 @@ export function TroupeApp() {
 
   // Resolve invite code metadata when opening a ?join=CODE link
   useEffect(() => {
-    if (!joinInviteCode || !isFirebaseConfigured()) {
+    if (!joinInviteCode) {
       setPendingInviteInfo(null);
       return;
     }
 
+    const code = joinInviteCode.trim().toUpperCase();
+    if (!isFirebaseConfigured()) {
+      const localMatch = tripsRef.current.find(
+        (t) => t.inviteCode?.toUpperCase() === code
+      );
+      if (localMatch) {
+        setPendingInviteInfo({
+          code,
+          status: "found",
+          tripId: localMatch.id,
+          tripTitle: localMatch.title,
+        });
+      } else {
+        setPendingInviteInfo({ code, status: "not_found" });
+      }
+      return;
+    }
+
     let cancelled = false;
-    const code = joinInviteCode;
     setPendingInviteInfo({ code, status: "loading" });
 
     async function resolveInvite() {
@@ -490,9 +587,11 @@ export function TroupeApp() {
     ? resolvedTrip.days.find((d) => d.id === activeDayId) ?? resolvedTrip.days[0]
     : null;
   const resolvedUser = resolvedTrip
-    ? resolvedTrip.members.find((m) => m.id === currentUserId) ??
-      resolvedTrip.members[0]
+    ? resolveMemberForTrip(resolvedTrip, currentUserId, firebaseUid)
     : null;
+  const isCurrentTripOwner = resolvedTrip
+    ? isUserTripOwner(resolvedTrip, resolvedUser, firebaseUid)
+    : false;
 
   // Ensure activeDayId & currentUserId stay valid when switching trips
   useEffect(() => {
@@ -547,6 +646,11 @@ export function TroupeApp() {
           ...updated,
           id: newId,
           inviteCode: newCode,
+          members: uid
+            ? updated.members.map((m) =>
+                m.id === currentUserId ? { ...m, uid } : m
+              )
+            : updated.members,
           activityLog: updated.activityLog.map((ev) => ({
             ...ev,
             tripId: newId,
@@ -701,6 +805,8 @@ export function TroupeApp() {
           open={newTripOpen}
           onClose={() => setNewTripOpen(false)}
           onCreateTrip={handleCreateTrip}
+          firebaseUid={firebaseUid}
+          defaultProfile={loadSavedUserProfile()}
         />
       </div>
     );
@@ -1152,39 +1258,37 @@ export function TroupeApp() {
     showToast(`Updated Day ${updatedDay.dayNumber} (${label})`, true);
   }
 
-  function handleInviteMember(name: string, email: string, role: MemberRole) {
-    const initials = name
-      .split(/\s+/)
-      .map((s) => s[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-    const color =
-      MEMBER_COLORS[activeTrip.members.length % MEMBER_COLORS.length];
-
-    const newMember = {
-      id: `u-${Date.now()}`,
-      name,
-      initials: initials || "TR",
-      color,
-      role,
-      email: email || undefined,
-      joinedAt: new Date().toISOString(),
-    };
-
+  function handleLogEmailInvite(
+    email: string,
+    role: Exclude<MemberRole, "owner">,
+    method: "emailjs" | "mail_app" | "gmail"
+  ) {
+    const detailLabel =
+      method === "emailjs"
+        ? "Sent via email"
+        : method === "gmail"
+          ? "Opened in Gmail"
+          : "Opened in email app";
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
       actionType: "member_invited",
-      summary: `invited ${name} (${role}) to the trip`,
+      summary: `sent an invite email to ${email} (${role})`,
+      detail: detailLabel,
     });
 
-    mutateActiveTrip((t) => ({
-      ...t,
-      members: [...t.members, newMember],
-      activityLog: [event, ...t.activityLog],
-    }));
-    showToast(`Added ${name} to ${activeTrip.title}`, true);
+    mutateActiveTrip(
+      (t) => ({
+        ...t,
+        activityLog: [event, ...t.activityLog],
+      }),
+      false
+    );
+    showToast(
+      method === "emailjs"
+        ? `Sent invite email to ${email}`
+        : `Prepared invite email for ${email}`
+    );
   }
 
   function handleCreateList(name: string, description: string, color: string) {
@@ -1525,29 +1629,29 @@ export function TroupeApp() {
     if (addedLabel) showToast(`Uploaded "${addedLabel}"`);
   }
 
-  async function handleJoinAsNewMember(name: string, email: string) {
-    const codeToJoin = joinInviteCode;
-    const initials = name
-      .split(/\s+/)
-      .map((s) => s[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+  async function handleJoinViaInvite(name: string, email: string) {
+    const codeToJoin = joinInviteCode?.trim().toUpperCase();
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!codeToJoin) {
+      showToast("An invite link from the trip owner is required to join");
+      return;
+    }
+    if (!trimmedName || !isValidEmail(trimmedEmail)) {
+      showToast("Please enter a valid name and email address");
+      return;
+    }
+
+    saveUserProfile({ name: trimmedName, email: trimmedEmail });
+
+    const assignedRole: Exclude<MemberRole, "owner"> =
+      joinInviteRole === "viewer" ? "viewer" : "editor";
+    const initials = computeInitials(trimmedName, "TR");
     const color =
       MEMBER_COLORS[activeTrip.members.length % MEMBER_COLORS.length];
-    const newId = `u-${Date.now()}`;
 
-    const newMember = {
-      id: newId,
-      name,
-      initials: initials || "TR",
-      color,
-      role: "editor" as MemberRole,
-      email: email || undefined,
-      joinedAt: new Date().toISOString(),
-    };
-
-    if (codeToJoin && isFirebaseConfigured()) {
+    if (isFirebaseConfigured()) {
       let uid = firebaseUidRef.current;
       if (!uid) {
         try {
@@ -1565,11 +1669,22 @@ export function TroupeApp() {
       }
 
       if (uid) {
+        const newId = `u-${uid.slice(0, 12)}`;
+        const newMember: TripMember = {
+          id: newId,
+          uid,
+          name: trimmedName,
+          initials,
+          color,
+          role: assignedRole,
+          email: trimmedEmail,
+          joinedAt: new Date().toISOString(),
+        };
         const cloudJoinEvent = {
           id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           actorId: newId,
           actionType: "member_invited" as const,
-          summary: `joined via invite code ${codeToJoin.toUpperCase()}`,
+          summary: `joined via invite link (${codeToJoin})`,
           createdAt: new Date().toISOString(),
         };
         try {
@@ -1579,46 +1694,28 @@ export function TroupeApp() {
             newMember,
             joinEvent: cloudJoinEvent,
           });
-          if (joined) {
-            pendingJoinedRef.current = {
-              tripId: joined.tripId,
-              memberId: joined.alreadyMember ? undefined : newId,
-            };
-            setActiveTripId(joined.tripId);
-            if (!joined.alreadyMember) {
-              setCurrentUserId(newId);
-            }
-            setJoinInviteCode(null);
-            setPendingInviteInfo(null);
-            if (typeof window !== "undefined") {
-              const url = new URL(window.location.href);
-              url.searchParams.delete("join");
-              window.history.replaceState({}, "", url.toString());
-            }
-            showToast(
-              joined.alreadyMember
-                ? `You're already in "${joined.tripTitle}" (live sync active)`
-                : `Joined "${joined.tripTitle}" as ${name} (live sync active)`
-            );
+          if (!joined) {
+            setPendingInviteInfo({ code: codeToJoin, status: "not_found" });
+            showToast("Invite link is invalid or expired");
             return;
           }
-          // Fallback to local trip if invite code wasn't found in Firestore
-          const event = createActivityEvent({
-            tripId: activeTrip.id,
-            actorId: newId,
-            actionType: "member_invited",
-            summary: `joined ${activeTrip.title} on their device`,
-          });
-          mutateActiveTrip((t) => ({
-            ...t,
-            members: [...t.members, newMember],
-            activityLog: [event, ...t.activityLog],
-          }));
-          setCurrentUserId(newId);
+          pendingJoinedRef.current = {
+            tripId: joined.tripId,
+            memberId: joined.alreadyMember ? undefined : newId,
+          };
+          setActiveTripId(joined.tripId);
+          if (!joined.alreadyMember) {
+            setCurrentUserId(newId);
+          }
           setJoinInviteCode(null);
+          setJoinInviteEmail(null);
+          setJoinInviteRole("editor");
           setPendingInviteInfo(null);
+          clearJoinUrlParams();
           showToast(
-            `Invite code not found in cloud — signed in locally as ${name}`
+            joined.alreadyMember
+              ? `You're already in "${joined.tripTitle}" (live sync active)`
+              : `Joined "${joined.tripTitle}" as ${trimmedName} (live sync active)`
           );
           return;
         } catch (err) {
@@ -1629,22 +1726,76 @@ export function TroupeApp() {
       }
     }
 
-    const event = createActivityEvent({
-      tripId: activeTrip.id,
-      actorId: newId,
-      actionType: "member_invited",
-      summary: `joined ${activeTrip.title} on their device`,
-    });
+    // Offline / local-only mode: only join a local trip matching the invite code
+    const matchedLocalTrip = tripsRef.current.find(
+      (t) => t.inviteCode?.toUpperCase() === codeToJoin
+    );
+    if (!matchedLocalTrip) {
+      setPendingInviteInfo({ code: codeToJoin, status: "not_found" });
+      showToast("Invite code not found");
+      return;
+    }
 
-    mutateActiveTrip((t) => ({
-      ...t,
-      members: [...t.members, newMember],
-      activityLog: [event, ...t.activityLog],
-    }));
-    setCurrentUserId(newId);
+    const existingMember = matchedLocalTrip.members.find(
+      (m) => m.email?.toLowerCase() === trimmedEmail.toLowerCase()
+    );
+    const localColor =
+      MEMBER_COLORS[matchedLocalTrip.members.length % MEMBER_COLORS.length];
+
+    if (existingMember) {
+      const updatedTrip: Trip = {
+        ...matchedLocalTrip,
+        members: matchedLocalTrip.members.map((m) =>
+          m.id === existingMember.id
+            ? { ...m, name: trimmedName, initials, email: trimmedEmail }
+            : m
+        ),
+      };
+      updateTripsState(
+        tripsRef.current.map((t) =>
+          t.id === matchedLocalTrip.id ? updatedTrip : t
+        )
+      );
+      setActiveTripId(matchedLocalTrip.id);
+      setCurrentUserId(existingMember.id);
+      showToast(`Signed in to "${matchedLocalTrip.title}" as ${trimmedName}`);
+    } else {
+      const newId = `u-${Date.now()}`;
+      const newMember: TripMember = {
+        id: newId,
+        name: trimmedName,
+        initials,
+        color: localColor,
+        role: assignedRole,
+        email: trimmedEmail,
+        joinedAt: new Date().toISOString(),
+      };
+      const event = createActivityEvent({
+        tripId: matchedLocalTrip.id,
+        actorId: newId,
+        actionType: "member_invited",
+        summary: `joined ${matchedLocalTrip.title} via invite link`,
+      });
+      const updatedTrip: Trip = {
+        ...matchedLocalTrip,
+        members: [...matchedLocalTrip.members, newMember],
+        activityLog: [event, ...matchedLocalTrip.activityLog],
+      };
+      updateTripsState(
+        tripsRef.current.map((t) =>
+          t.id === matchedLocalTrip.id ? updatedTrip : t
+        )
+      );
+      setActiveTripId(matchedLocalTrip.id);
+      setCurrentUserId(newId);
+      showToast(`Joined "${matchedLocalTrip.title}" as ${trimmedName}`);
+    }
+
     setJoinInviteCode(null);
+    setJoinInviteEmail(null);
+    setJoinInviteRole("editor");
     setPendingInviteInfo(null);
-    showToast(`Signed in on this device as ${name}`);
+    clearJoinUrlParams();
   }
 
   function handleEnsureInviteSynced(): string {
@@ -1662,30 +1813,41 @@ export function TroupeApp() {
     return activeTrip.inviteCode;
   }
 
-  function handleRenameCurrentUser(newName: string) {
-    const initials = newName
-      .split(/\s+/)
-      .map((s) => s[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
+  function handleUpdateCurrentUser(newName: string, newEmail: string) {
+    const trimmedName = newName.trim();
+    const trimmedEmail = newEmail.trim();
+    if (!trimmedName || !isValidEmail(trimmedEmail)) {
+      showToast("Please enter a valid name and email address");
+      return;
+    }
+
+    saveUserProfile({ name: trimmedName, email: trimmedEmail });
+    const initials = computeInitials(trimmedName, currentUser.initials || "TR");
+    const uid = firebaseUidRef.current;
+
     mutateActiveTrip(
       (t) => ({
         ...t,
         members: t.members.map((m) =>
           m.id === currentUser.id
-            ? { ...m, name: newName, initials: initials || m.initials }
+            ? {
+                ...m,
+                name: trimmedName,
+                email: trimmedEmail,
+                initials,
+                ...(uid ? { uid } : {}),
+              }
             : m
         ),
       }),
       false
     );
-    showToast(`Updated your display name to ${newName}`);
+    showToast("Updated your profile");
   }
 
   function handleDeleteTripConfirmed(targetTrip: Trip) {
-    const member = targetTrip.members.find((m) => m.id === currentUserId);
-    if (member?.role !== "owner") {
+    const member = resolveMemberForTrip(targetTrip, currentUserId, firebaseUid);
+    if (!isUserTripOwner(targetTrip, member, firebaseUid)) {
       showToast("Only the trip owner can delete this trip");
       return;
     }
@@ -1942,7 +2104,7 @@ export function TroupeApp() {
             <button
               type="button"
               onClick={() => setIdentityModalOpen(true)}
-              title={`Signed in on this device as ${currentUser.name} — tap to verify or switch`}
+              title={`Signed in as ${currentUser.name} — tap to edit profile`}
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 p-1 sm:pr-2.5 text-[11px] font-bold text-slate-700 transition hover:border-teal-400 hover:bg-teal-50/50"
             >
               <span
@@ -2049,9 +2211,10 @@ export function TroupeApp() {
           <ActivityTab
             trip={activeTrip}
             currentUserId={currentUser.id}
+            isOwner={isCurrentTripOwner}
             canUndo={undoStack.length > 0}
             onOpenIdentityModal={() => setIdentityModalOpen(true)}
-            onInviteMember={handleInviteMember}
+            onLogEmailInvite={handleLogEmailInvite}
             onUndo={handleUndo}
             onRequestLeaveTrip={(t) =>
               setConfirmTripAction({ kind: "leave", trip: t })
@@ -2162,6 +2325,12 @@ export function TroupeApp() {
         open={newTripOpen}
         onClose={() => setNewTripOpen(false)}
         onCreateTrip={handleCreateTrip}
+        firebaseUid={firebaseUid}
+        defaultProfile={
+          currentUser
+            ? { name: currentUser.name, email: currentUser.email }
+            : loadSavedUserProfile()
+        }
       />
 
       {/* EXPORT PNG / PDF / GOOGLE SLIDES MODAL */}
@@ -2184,9 +2353,8 @@ export function TroupeApp() {
         <div className="space-y-2.5">
           {trips.map((t) => {
             const isActive = t.id === activeTrip.id;
-            const myMember =
-              t.members.find((m) => m.id === currentUserId) ?? t.members[0];
-            const isOwner = myMember?.role === "owner";
+            const myMember = resolveMemberForTrip(t, currentUserId, firebaseUid);
+            const isOwner = isUserTripOwner(t, myMember, firebaseUid);
 
             return (
               <div
@@ -2359,17 +2527,18 @@ export function TroupeApp() {
         )}
       </ModalSheet>
 
-      {/* DEVICE IDENTITY MODAL */}
+      {/* DEVICE PROFILE SETTINGS / INVITE JOIN MODAL */}
       <IdentityModal
         open={identityModalOpen}
         onClose={() => {
           setIdentityModalOpen(false);
           setJoinInviteCode(null);
+          setJoinInviteEmail(null);
+          setJoinInviteRole("editor");
           setPendingInviteInfo(null);
         }}
         tripTitle={activeTrip.title}
-        members={activeTrip.members}
-        currentUserId={currentUser.id}
+        currentUser={currentUser}
         joinBannerCode={joinInviteCode}
         inviteTripTitle={
           pendingInviteInfo?.status === "found"
@@ -2377,81 +2546,11 @@ export function TroupeApp() {
             : null
         }
         inviteLookupPending={pendingInviteInfo?.status === "loading"}
-        isRemoteInvite={Boolean(
-          joinInviteCode &&
-            pendingInviteInfo?.status === "found" &&
-            pendingInviteInfo.tripId &&
-            !trips.some((t) => t.id === pendingInviteInfo.tripId)
-        )}
-        onConfirmIdentity={(memberId) => {
-          const codeToJoin = joinInviteCode;
-          const inviteInfo = pendingInviteInfo;
-          setCurrentUserId(memberId);
-          setJoinInviteCode(null);
-          setPendingInviteInfo(null);
-          const target = activeTrip.members.find((m) => m.id === memberId);
-
-          if (
-            codeToJoin &&
-            isFirebaseConfigured() &&
-            inviteInfo?.status === "found" &&
-            inviteInfo.tripId
-          ) {
-            const matchedTrip = tripsRef.current.find(
-              (t) => t.id === inviteInfo.tripId
-            ) as Partial<FirestoreTripDoc> | undefined;
-            const currentUid = firebaseUidRef.current;
-            const alreadyCloudMember = Boolean(
-              currentUid && matchedTrip?.memberUids?.includes(currentUid)
-            );
-            if (!alreadyCloudMember) {
-              void (async () => {
-                try {
-                  let uid = firebaseUidRef.current;
-                  if (!uid) {
-                    const user = await ensureAnonymousAuth();
-                    if (user) {
-                      uid = user.uid;
-                      firebaseUidRef.current = uid;
-                      setFirebaseUid(uid);
-                    }
-                  }
-                  if (!uid) return;
-                  const joined = await resolveAndJoinTripByInviteCode({
-                    inviteCode: codeToJoin,
-                    uid,
-                  });
-                  if (joined) {
-                    pendingJoinedRef.current = {
-                      tripId: joined.tripId,
-                      memberId,
-                    };
-                    setActiveTripId(joined.tripId);
-                    if (typeof window !== "undefined") {
-                      const url = new URL(window.location.href);
-                      url.searchParams.delete("join");
-                      window.history.replaceState({}, "", url.toString());
-                    }
-                    showToast(
-                      `Joined "${joined.tripTitle}" as ${target?.name ?? "companion"} (live sync active)`
-                    );
-                  }
-                } catch (err) {
-                  console.error(
-                    "[Troupe] Failed to join trip while claiming profile:",
-                    err
-                  );
-                  showToast("Could not sync invite join — please try again");
-                }
-              })();
-              return;
-            }
-          }
-
-          if (target) showToast(`Locked device identity to ${target.name}`);
-        }}
-        onJoinAsNewMember={(name, email) => void handleJoinAsNewMember(name, email)}
-        onRenameCurrentUser={handleRenameCurrentUser}
+        inviteNotFound={pendingInviteInfo?.status === "not_found"}
+        prefillEmail={joinInviteEmail}
+        inviteRole={joinInviteRole}
+        onJoinViaInvite={(name, email) => void handleJoinViaInvite(name, email)}
+        onUpdateCurrentUser={handleUpdateCurrentUser}
       />
     </div>
   );

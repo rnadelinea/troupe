@@ -54,11 +54,12 @@ export interface TravelTimeValue {
 
 export interface TripMember {
   id: string;
+  uid?: string;
   name: string;
   initials: string;
   color: string;
   role: MemberRole;
-  email?: string;
+  email: string;
   joinedAt: string;
 }
 

@@ -39,7 +39,8 @@
 - **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
 
 ### Companions & Activity Log
-- **Invite Companions & Locked Device Identity:** Share a trip invite link (`/?join=CODE`) that prompts companions to set their own name on their device, plus explicit 2-step confirmation before switching profiles so nobody logs edits as someone else.
+- **Owner-Only Invites (Link with Message & Email):** Only the trip owner can share an invite link (with an editable invitation message, Copy, and native Share) or send an invite via email (direct send via EmailJS when configured, with automatic fallback to your default email app or Gmail compose).
+- **Locked Device Profiles & Required Email:** Every user must have a valid email address and can only edit their own Name and Email on their device (no manual user creation or switching into another companion's profile).
 - **Full Change History:** Track who created lists, saved places, scheduled/moved itinerary items, edited notes, overrode fields, or re-fetched live data — complete with member filtering and **Undo**.
 
 ---

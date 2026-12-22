@@ -12,11 +12,11 @@ export const SEED_TRIPS: Trip[] = [
     members: [
       {
         id: "u-you",
-        name: "You (Nad)",
-        initials: "NA",
+        name: "Alex",
+        initials: "AL",
         color: "#0f766e",
         role: "owner",
-        email: "nad@troupe.app",
+        email: "alex@troupe.app",
         joinedAt: "2026-12-20T09:00:00Z",
       },
       {
@@ -299,7 +299,7 @@ export const SEED_TRIPS: Trip[] = [
         startMinutes: 900,
         durationMinutes: 60,
         isAllDay: true,
-        notes: "Booking ref #JP-99214. 2 twin rooms booked under Nad.",
+        notes: "Booking ref #JP-99214. 2 twin rooms booked under Alex.",
         location: {
           auto: {
             address: "2-14-5 Kabukicho, Shinjuku-ku, Tokyo",
