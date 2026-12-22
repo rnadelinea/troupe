@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { matchCatalogForCities } from "@/lib/city-catalog";
+import {
+  doesPlaceMatchCityToken,
+  matchCatalogForCities,
+  resolveCityMeta,
+} from "@/lib/city-catalog";
 import type { PlaceList, SavedPlace } from "@/types/trip";
 
 export async function POST(request: Request) {
@@ -8,17 +12,20 @@ export async function POST(request: Request) {
       cities?: string[];
       memberId?: string;
       placeLists?: PlaceList[];
+      limit?: number;
     };
 
     const cities = (body.cities ?? []).map((c) => c.trim()).filter(Boolean);
     const memberId = body.memberId ?? "u-you";
     const lists = body.placeLists ?? [];
+    const limit = Math.max(8, Math.min(24, body.limit ?? 18));
     const now = new Date().toISOString();
 
     const findListId = (keyword: string) =>
       lists.find((l) => l.name.toLowerCase().includes(keyword))?.id;
 
     const restaurantsListId = findListId("restaurant");
+    const cafesListId = findListId("cafe") ?? findListId("coffee");
     const activitiesListId = findListId("activit");
     const sightsListId = findListId("sight");
     const shoppingListId = findListId("shop");
@@ -26,7 +33,11 @@ export async function POST(request: Request) {
     const mapCategoryToListId = (
       key: "restaurants" | "activities" | "sights" | "shopping" | "cafes"
     ): string[] => {
-      if (key === "restaurants" || key === "cafes") {
+      if (key === "cafes") {
+        if (cafesListId) return [cafesListId];
+        return restaurantsListId ? [restaurantsListId] : [];
+      }
+      if (key === "restaurants") {
         return restaurantsListId ? [restaurantsListId] : [];
       }
       if (key === "activities") {
@@ -38,8 +49,8 @@ export async function POST(request: Request) {
       return sightsListId ? [sightsListId] : [];
     };
 
-    // 1. Match rich curated travel suggestions for the requested cities/countries
-    const curated = matchCatalogForCities(cities);
+    // 1. Match rich, city-balanced curated travel suggestions for the requested cities/countries
+    const curated = matchCatalogForCities(cities, { limit });
     const suggestions: SavedPlace[] = curated.map((c, idx) => ({
       id: `sp-sug-${Date.now()}-${idx}-${c.id}`,
       name: c.name,
@@ -82,17 +93,13 @@ export async function POST(request: Request) {
     }));
 
     // 2. For any city NOT covered by curated catalog, query OpenStreetMap live for real English POIs
-    const coveredCities = new Set(
-      curated.flatMap((c) => [c.city.toLowerCase(), c.country.toLowerCase()])
+    const uncoveredCities = cities.filter(
+      (city) =>
+        !curated.some((c) => doesPlaceMatchCityToken(c.city, c.country, city) !== null)
     );
-    const uncoveredCities = cities.filter((city) => {
-      const lower = city.toLowerCase();
-      return !Array.from(coveredCities).some(
-        (cc) => cc.includes(lower) || lower.includes(cc)
-      );
-    });
 
     for (const city of uncoveredCities.slice(0, 3)) {
+      const cityCurrency = resolveCityMeta(city)?.currency ?? "PHP";
       const queries: Array<{
         q: string;
         category: SavedPlace["category"];
@@ -106,7 +113,7 @@ export async function POST(request: Request) {
         try {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 3500);
-          const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&accept-language=en&limit=2&q=${encodeURIComponent(
+          const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&accept-language=en&limit=3&q=${encodeURIComponent(
             spec.q
           )}`;
           const res = await fetch(url, {
@@ -156,7 +163,7 @@ export async function POST(request: Request) {
                 fetchedAt: now,
               },
               budget: {
-                auto: { amount: 0, currency: "PHP", unit: "per_person" },
+                auto: { amount: 0, currency: cityCurrency, unit: "per_person" },
                 manual: null,
                 isOverridden: false,
                 source: "estimate",

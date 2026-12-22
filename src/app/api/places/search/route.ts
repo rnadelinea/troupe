@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
-import { CITY_PLACES_CATALOG, matchCatalogForCities } from "@/lib/city-catalog";
+import {
+  CITY_PLACES_CATALOG,
+  detectCountryForCities,
+  doesPlaceMatchCityToken,
+  matchCatalogForCities,
+  normalizeDestinationToken,
+  resolveCityMeta,
+} from "@/lib/city-catalog";
 import type { CurrencyCode, PlaceCategory } from "@/types/trip";
 
 export interface PlaceSearchResult {
@@ -16,6 +23,7 @@ export interface PlaceSearchResult {
     currency: CurrencyCode;
   };
   klookUrl?: string;
+  notes?: string;
   source: "nominatim" | "google-maps-url" | "estimate";
 }
 
@@ -87,6 +95,22 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") ?? "").trim();
   const city = (searchParams.get("city") ?? "").trim();
+  const citiesParam = (searchParams.get("cities") ?? "").trim();
+
+  const extraCities = citiesParam
+    ? citiesParam
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean)
+    : [];
+
+  const targetCities = Array.from(
+    new Set(
+      [city, ...extraCities].filter(
+        (c) => Boolean(c) && c.toLowerCase() !== "destination"
+      )
+    )
+  );
 
   // 1. Check if user pasted a Google Maps URL directly
   if (/^https?:\/\/.*google\./i.test(q)) {
@@ -100,9 +124,12 @@ export async function GET(request: Request) {
     }
   }
 
-  // 2. Empty query: return city-relevant curated suggestions (or live city POIs)
+  // 2. Empty query: return rich city/trip-relevant curated suggestions (or live city POIs)
   if (!q) {
-    const cityMatches = matchCatalogForCities(city ? [city] : []).map((c) => ({
+    const cityMatches = matchCatalogForCities(targetCities, {
+      limit: 14,
+      prioritizeFirstCity: true,
+    }).map((c) => ({
       id: c.id,
       name: c.name,
       address: c.address,
@@ -113,6 +140,7 @@ export async function GET(request: Request) {
       defaultDurationMinutes: c.defaultDurationMinutes,
       estimatedPrice: c.estimatedPrice,
       klookUrl: c.klookUrl,
+      notes: c.notes,
       source: "estimate" as const,
     }));
 
@@ -123,8 +151,8 @@ export async function GET(request: Request) {
       });
     }
 
-    // If city isn't in curated catalog, try live Photon search for attractions in that city
-    if (city) {
+    // If city isn't in curated catalog, try live OSM search for attractions in that city
+    if (city && city.toLowerCase() !== "destination") {
       const liveCityResults = await queryLiveGeocoders(
         `attractions ${city}`,
         city
@@ -136,10 +164,14 @@ export async function GET(request: Request) {
           fetchedAt: new Date().toISOString(),
         });
       }
+      return NextResponse.json({
+        results: [],
+        source: "curated",
+      });
     }
 
     return NextResponse.json({
-      results: CITY_PLACES_CATALOG.slice(0, 6).map((c) => ({
+      results: CITY_PLACES_CATALOG.slice(0, 8).map((c) => ({
         id: c.id,
         name: c.name,
         address: c.address,
@@ -150,43 +182,74 @@ export async function GET(request: Request) {
         defaultDurationMinutes: c.defaultDurationMinutes,
         estimatedPrice: c.estimatedPrice,
         klookUrl: c.klookUrl,
+        notes: c.notes,
         source: "estimate" as const,
       })),
       source: "curated",
     });
   }
 
-  // 3. Match curated catalog
+  // 3. Match curated catalog (scoped to active trip's destination unless user explicitly named another city/country)
+  const normQ = normalizeDestinationToken(q);
+  const queryTokens = normQ.split(/\s+/).filter(Boolean);
+  const queryExplicitDest = resolveCityMeta(q);
+  const tripCountry = detectCountryForCities(targetCities);
+  const hasTripContext = targetCities.length > 0;
+
   const curatedMatches: PlaceSearchResult[] = CITY_PLACES_CATALOG.filter((p) => {
-    const hay = `${p.name} ${p.city} ${p.country} ${p.address}`.toLowerCase();
-    return q
-      .toLowerCase()
-      .split(/\s+/)
-      .every((t) => hay.includes(t));
-  }).map((c) => ({
-    id: c.id,
-    name: c.name,
-    address: c.address,
-    city: c.city,
-    lat: c.lat,
-    lng: c.lng,
-    category: c.category,
-    defaultDurationMinutes: c.defaultDurationMinutes,
-    estimatedPrice: c.estimatedPrice,
-    klookUrl: c.klookUrl,
-    source: "estimate",
-  }));
+    const hay = normalizeDestinationToken(
+      `${p.name} ${p.city} ${p.country} ${p.address} ${p.notes ?? ""}`
+    );
+    if (!queryTokens.every((t) => hay.includes(t))) return false;
+
+    if (hasTripContext && !queryExplicitDest) {
+      const inTripCity = targetCities.some(
+        (tc) => doesPlaceMatchCityToken(p.city, p.country, tc) !== null
+      );
+      const inTripCountry =
+        tripCountry !== null &&
+        normalizeDestinationToken(p.country) ===
+          normalizeDestinationToken(tripCountry);
+      return inTripCity || inTripCountry;
+    }
+
+    return true;
+  })
+    .sort((a, b) => {
+      if (!city) return 0;
+      const aMatch = doesPlaceMatchCityToken(a.city, a.country, city) === "city" ? 1 : 0;
+      const bMatch = doesPlaceMatchCityToken(b.city, b.country, city) === "city" ? 1 : 0;
+      return bMatch - aMatch;
+    })
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      address: c.address,
+      city: c.city,
+      lat: c.lat,
+      lng: c.lng,
+      category: c.category,
+      defaultDurationMinutes: c.defaultDurationMinutes,
+      estimatedPrice: c.estimatedPrice,
+      klookUrl: c.klookUrl,
+      notes: c.notes,
+      source: "estimate",
+    }));
 
   // 4. Query live free English OSM geocoders (Nominatim + Photon fallback)
   const queryStr =
-    city && !q.toLowerCase().includes(city.toLowerCase()) ? `${q}, ${city}` : q;
+    city &&
+    city.toLowerCase() !== "destination" &&
+    !normQ.includes(normalizeDestinationToken(city))
+      ? `${q}, ${city}`
+      : q;
   const liveResults = await queryLiveGeocoders(queryStr, city);
 
   const seen = new Set(curatedMatches.map((c) => c.name.toLowerCase()));
   const merged = [
     ...curatedMatches,
     ...liveResults.filter((r) => !seen.has(r.name.toLowerCase())),
-  ].slice(0, 8);
+  ].slice(0, 12);
 
   return NextResponse.json({
     results: merged,

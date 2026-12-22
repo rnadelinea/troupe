@@ -442,6 +442,81 @@ export function TroupeApp() {
   const activeDay = resolvedDay;
   const currentUser = resolvedUser;
 
+  const activeTripCities = (() => {
+    const raw = [
+      ...activeTrip.days.flatMap((d) => [d.city, d.transferToCity]),
+      ...(activeTrip.subtitle ? activeTrip.subtitle.split(/→|,|\//) : []),
+    ]
+      .map((s) => (s ?? "").trim())
+      .filter((s) => Boolean(s) && s.toLowerCase() !== "destination");
+    const unique = Array.from(new Set(raw));
+    return unique.length > 0 ? unique : [activeTrip.title];
+  })();
+
+  const activeCityForModal =
+    activeDay?.city && activeDay.city.toLowerCase() !== "destination"
+      ? activeDay.city
+      : activeTripCities[0] ?? "Destination";
+
+  async function handleSuggestMorePlaces() {
+    try {
+      const res = await fetch("/api/places/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cities: activeTripCities,
+          memberId: currentUser.id,
+          placeLists: activeTrip.placeLists ?? [],
+          limit: 18,
+        }),
+      });
+      if (!res.ok) {
+        showToast("Could not load suggestions right now");
+        return;
+      }
+      const data = (await res.json()) as { suggestions?: SavedPlace[] };
+      const incoming = data.suggestions ?? [];
+      const existingNames = new Set(
+        activeTrip.savedPlaces.map((p) => p.name.trim().toLowerCase())
+      );
+      const existingKlook = new Set(
+        activeTrip.savedPlaces
+          .map((p) => p.klookUrl?.trim().toLowerCase())
+          .filter(Boolean) as string[]
+      );
+      const fresh = incoming.filter(
+        (p) =>
+          !existingNames.has(p.name.trim().toLowerCase()) &&
+          (!p.klookUrl || !existingKlook.has(p.klookUrl.trim().toLowerCase()))
+      );
+
+      if (fresh.length === 0) {
+        showToast(
+          `Your pool already has all curated places for ${activeTripCities.join(", ")}`
+        );
+        return;
+      }
+
+      const event = createActivityEvent({
+        tripId: activeTrip.id,
+        actorId: currentUser.id,
+        actionType: "place_saved",
+        summary: `added ${fresh.length} suggested places for ${activeTripCities.join(", ")}`,
+      });
+      mutateActiveTrip((t) => ({
+        ...t,
+        savedPlaces: [...t.savedPlaces, ...fresh],
+        activityLog: [event, ...t.activityLog],
+      }));
+      showToast(
+        `Added ${fresh.length} suggested places for ${activeTripCities.join(", ")}`,
+        true
+      );
+    } catch {
+      showToast("Could not load suggestions right now");
+    }
+  }
+
   function handleUndo() {
     if (undoStack.length === 0) return;
     const [previous, ...rest] = undoStack;
@@ -1407,6 +1482,7 @@ export function TroupeApp() {
               setAddPlaceDefaultListId(defaultListId);
               setAddPlaceOpen(true);
             }}
+            onSuggestPlaces={handleSuggestMorePlaces}
             onSchedulePlace={handleScheduleSavedPlace}
             onRemovePlace={handleRemovePlace}
             onCreateList={handleCreateList}
@@ -1512,7 +1588,8 @@ export function TroupeApp() {
       <AddPlaceModal
         open={addPlaceOpen}
         onClose={() => setAddPlaceOpen(false)}
-        activeCity={activeDay?.city ?? "Tokyo"}
+        activeCity={activeCityForModal}
+        tripCities={activeTripCities}
         activeDayLabel={`Day ${activeDay?.dayNumber ?? 1}`}
         currentUserId={currentUser.id}
         rates={rates}

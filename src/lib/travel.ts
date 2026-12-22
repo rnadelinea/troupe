@@ -101,6 +101,27 @@ export function estimateTravelBetween(
       estimatedFare = { amount: 2.1, currency: "SGD" };
     } else if (cityStr.includes("bangkok") || cityStr.includes("thailand")) {
       estimatedFare = { amount: 45, currency: "THB" };
+    } else if (
+      cityStr.includes("vietnam") ||
+      cityStr.includes("hanoi") ||
+      cityStr.includes("da nang") ||
+      cityStr.includes("danang") ||
+      cityStr.includes("hoi an") ||
+      cityStr.includes("ho chi minh") ||
+      cityStr.includes("saigon") ||
+      cityStr.includes("sapa") ||
+      cityStr.includes("ninh binh") ||
+      cityStr.includes("phu quoc") ||
+      cityStr.includes("hue") ||
+      cityStr.includes("da lat")
+    ) {
+      const vnd =
+        mode === "drive"
+          ? Math.max(35000, Math.round((25000 + routeKm * 15000) / 5000) * 5000)
+          : routeKm > 30
+            ? 150000
+            : Math.max(15000, Math.round((10000 + routeKm * 8000) / 5000) * 5000);
+      estimatedFare = { amount: vnd, currency: "VND" };
     } else {
       estimatedFare = { amount: Math.max(30, Math.round(routeKm * 18)), currency: "PHP" };
     }

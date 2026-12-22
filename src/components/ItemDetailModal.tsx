@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { ModalSheet } from "@/components/ModalSheet";
+import { resolveCityMeta } from "@/lib/city-catalog";
 import {
   convertToPhp,
   formatCurrency,
@@ -156,9 +157,13 @@ export function ItemDetailModal({
     setDurationMinutes(item.durationMinutes);
     setIsAllDay(Boolean(item.isAllDay));
 
+    const effLoc = getEffectiveField(item.location);
+    const cityFallback = resolveCityMeta(
+      effLoc?.city || days.find((d) => d.id === item.dayId)?.city
+    );
     const effBudget = getEffectiveField(item.budget);
     setAmount(effBudget ? String(effBudget.amount) : "0");
-    setCurrency(effBudget?.currency ?? "JPY");
+    setCurrency(effBudget?.currency ?? cityFallback?.currency ?? "PHP");
     setUnit(effBudget?.unit ?? "per_person");
     const url = item.klookUrl ?? item.budget.sourceUrl ?? "";
     setKlookUrl(url);
@@ -173,11 +178,18 @@ export function ItemDetailModal({
     setBudgetDirty(false);
     setFreshBudgetOffer(null);
 
-    const effLoc = getEffectiveField(item.location);
     setAddress(effLoc?.address ?? "");
-    setCity(effLoc?.city ?? "");
-    setLatStr(effLoc ? String(Number(effLoc.lat.toFixed(4))) : "35.6762");
-    setLngStr(effLoc ? String(Number(effLoc.lng.toFixed(4))) : "139.6503");
+    setCity(effLoc?.city ?? cityFallback?.city ?? "");
+    setLatStr(
+      effLoc
+        ? String(Number(effLoc.lat.toFixed(4)))
+        : String(cityFallback?.lat ?? 14.5995)
+    );
+    setLngStr(
+      effLoc
+        ? String(Number(effLoc.lng.toFixed(4)))
+        : String(cityFallback?.lng ?? 120.9842)
+    );
     setLocationDirty(false);
     setFreshLocationOffer(null);
 
@@ -189,7 +201,7 @@ export function ItemDetailModal({
         ? getEffectiveField(travelSegment.transitFare)
         : null;
       setTravelFareAmt(tf ? String(tf.amount) : "0");
-      setTravelFareCurr(tf?.currency ?? "JPY");
+      setTravelFareCurr(tf?.currency ?? cityFallback?.currency ?? "PHP");
     }
     setFreshTravelOffer(null);
 
@@ -317,13 +329,23 @@ export function ItemDetailModal({
     try {
       const targetUrl =
         klookUrl.trim() || item!.klookUrl || item!.budget.sourceUrl;
+      const tripCities = Array.from(
+        new Set(
+          days
+            .flatMap((d) => [d.city, d.transferToCity])
+            .map((c) => (c ?? "").trim())
+            .filter(Boolean)
+        )
+      );
+      const activeDayCity =
+        days.find((d) => d.id === dayId)?.city ?? tripCities[0] ?? "";
       const res = await fetch("/api/klook/lookup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           targetUrl
-            ? { url: targetUrl, cityHint: city }
-            : { query: title, cityHint: city }
+            ? { url: targetUrl, cityHint: city || activeDayCity, tripCities }
+            : { query: title, cityHint: city || activeDayCity, tripCities }
         ),
       });
       const data = (await res.json()) as {
@@ -403,11 +425,16 @@ export function ItemDetailModal({
     const parsedLat = Number(latStr);
     const parsedLng = Number(lngStr);
     const fallbackLoc = getEffectiveField(item!.location);
+    const cityMeta = resolveCityMeta(city.trim() || fallbackLoc?.city);
     const nextLoc: LocationValue = {
       address: address.trim() || city.trim() || "Destination",
       city: city.trim() || fallbackLoc?.city || "Destination",
-      lat: Number.isFinite(parsedLat) ? parsedLat : fallbackLoc?.lat ?? 35.6762,
-      lng: Number.isFinite(parsedLng) ? parsedLng : fallbackLoc?.lng ?? 139.6503,
+      lat: Number.isFinite(parsedLat)
+        ? parsedLat
+        : fallbackLoc?.lat ?? cityMeta?.lat ?? 14.5995,
+      lng: Number.isFinite(parsedLng)
+        ? parsedLng
+        : fallbackLoc?.lng ?? cityMeta?.lng ?? 120.9842,
     };
 
     const updated: ItineraryItem = {
@@ -651,6 +678,7 @@ export function ItemDetailModal({
       const parsedLat = Number(latStr);
       const parsedLng = Number(lngStr);
       const fallbackLoc = getEffectiveField(item!.location);
+      const cityMeta = resolveCityMeta(city.trim() || fallbackLoc?.city);
       draft = {
         ...draft,
         location: {
@@ -658,8 +686,12 @@ export function ItemDetailModal({
           manual: {
             address: address.trim() || city.trim(),
             city: city.trim() || fallbackLoc?.city || "Destination",
-            lat: Number.isFinite(parsedLat) ? parsedLat : fallbackLoc?.lat ?? 35.6762,
-            lng: Number.isFinite(parsedLng) ? parsedLng : fallbackLoc?.lng ?? 139.6503,
+            lat: Number.isFinite(parsedLat)
+              ? parsedLat
+              : fallbackLoc?.lat ?? cityMeta?.lat ?? 14.5995,
+            lng: Number.isFinite(parsedLng)
+              ? parsedLng
+              : fallbackLoc?.lng ?? cityMeta?.lng ?? 120.9842,
           },
           isOverridden: true,
           editedBy: currentUserId,

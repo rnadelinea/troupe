@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FolderPlus,
   LayoutGrid,
+  Loader2,
   Map as MapIcon,
   MapPin,
   Navigation,
@@ -15,6 +16,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Tag,
   Ticket,
   Trash2,
@@ -61,6 +63,7 @@ interface PlacesTabProps {
     initialMode?: "places" | "klook" | "custom",
     defaultListId?: string | null
   ) => void;
+  onSuggestPlaces: () => Promise<void>;
   onSchedulePlace: (place: SavedPlace, dayId: string) => void;
   onRemovePlace: (place: SavedPlace) => void;
   onCreateList: (name: string, description: string, color: string) => void;
@@ -77,6 +80,7 @@ export function PlacesTab({
   activeDayId,
   rates,
   onOpenAddPlace,
+  onSuggestPlaces,
   onSchedulePlace,
   onRemovePlace,
   onCreateList,
@@ -106,6 +110,17 @@ export function PlacesTab({
   // KML / Google My Maps guide modal
   const [kmlGuideOpen, setKmlGuideOpen] = useState(false);
   const [lastKmlLabel, setLastKmlLabel] = useState("");
+  const [suggesting, setSuggesting] = useState(false);
+
+  async function handleSuggestClick() {
+    if (suggesting) return;
+    setSuggesting(true);
+    try {
+      await onSuggestPlaces();
+    } finally {
+      setSuggesting(false);
+    }
+  }
 
   // Reset trip-scoped filters whenever the user switches trips
   useEffect(() => {
@@ -350,6 +365,19 @@ export function PlacesTab({
           </div>
 
           <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              disabled={suggesting}
+              onClick={() => void handleSuggestClick()}
+              className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 shadow-2xs hover:bg-teal-100 disabled:opacity-60"
+            >
+              {suggesting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{suggesting ? "Suggesting..." : "Suggest Places"}</span>
+            </button>
             <button
               type="button"
               onClick={() => onOpenAddPlace("klook", activeList?.id ?? null)}

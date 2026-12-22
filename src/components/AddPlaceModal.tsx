@@ -12,6 +12,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
+import { resolveCityMeta } from "@/lib/city-catalog";
 import {
   convertToPhp,
   formatCurrency,
@@ -37,6 +38,7 @@ interface PlaceSearchItem {
   defaultDurationMinutes: number;
   estimatedPrice?: { amount: number; currency: CurrencyCode };
   klookUrl?: string;
+  notes?: string;
   source: "nominatim" | "google-maps-url" | "estimate";
 }
 
@@ -59,6 +61,7 @@ interface AddPlaceModalProps {
   open: boolean;
   onClose: () => void;
   activeCity: string;
+  tripCities?: string[];
   activeDayLabel: string;
   currentUserId: string;
   rates: ExchangeRatesState;
@@ -72,6 +75,7 @@ export function AddPlaceModal({
   open,
   onClose,
   activeCity,
+  tripCities = [],
   activeDayLabel,
   currentUserId,
   rates,
@@ -104,42 +108,56 @@ export function AddPlaceModal({
   const [customCity, setCustomCity] = useState(activeCity);
   const [customAddress, setCustomAddress] = useState("");
   const [customAmount, setCustomAmount] = useState("");
-  const [customCurrency, setCustomCurrency] = useState<CurrencyCode>("JPY");
+  const [customCurrency, setCustomCurrency] = useState<CurrencyCode>(
+    () => resolveCityMeta(activeCity)?.currency ?? "PHP"
+  );
   const [customUnit, setCustomUnit] = useState<"per_person" | "group_total">(
     "per_person"
   );
   const [customDuration, setCustomDuration] = useState(90);
   const [customNotes, setCustomNotes] = useState("");
 
+  const tripCitiesKey = tripCities.join(",");
+
   useEffect(() => {
     if (!open) return;
     setMode(initialMode);
     setCustomCity(activeCity);
+    setCustomCurrency(resolveCityMeta(activeCity)?.currency ?? "PHP");
     setSelectedListId(defaultListId ?? "");
     setPlaceQuery("");
     setKlookInput("");
     setKlookNotice(null);
+    setPlaceResults([]);
+    setKlookResults([]);
+    setKlookSearchUrl(null);
   }, [open, initialMode, activeCity, defaultListId]);
 
   // Always refresh suggestions for the active trip's city when modal opens or city/mode changes
   useEffect(() => {
     if (!open) return;
     if (mode === "places") {
+      setPlaceResults([]);
       void runPlaceSearch("");
     } else if (mode === "klook") {
+      setKlookResults([]);
+      setKlookNotice(null);
       void runKlookLookup("", false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, mode, activeCity]);
+  }, [open, mode, activeCity, tripCitiesKey]);
 
   async function runPlaceSearch(q: string) {
     setPlaceLoading(true);
     try {
-      const res = await fetch(
-        `/api/places/search?q=${encodeURIComponent(q)}&city=${encodeURIComponent(
-          activeCity
-        )}`
-      );
+      const params = new URLSearchParams({
+        q,
+        city: activeCity,
+      });
+      if (tripCities.length > 0) {
+        params.set("cities", tripCities.join(","));
+      }
+      const res = await fetch(`/api/places/search?${params.toString()}`);
       const data = (await res.json()) as {
         results?: PlaceSearchItem[];
         source?: string;
@@ -163,8 +181,8 @@ export function AddPlaceModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           isUrl
-            ? { url: trimmed, cityHint: activeCity }
-            : { query: trimmed, cityHint: activeCity }
+            ? { url: trimmed, cityHint: activeCity, tripCities }
+            : { query: trimmed, cityHint: activeCity, tripCities }
         ),
       });
       const data = (await res.json()) as {
@@ -235,6 +253,7 @@ export function AddPlaceModal({
         fetchedAt: now,
       },
       klookUrl: item.klookUrl,
+      notes: item.notes,
       listIds: selectedListId ? [selectedListId] : [],
       addedBy: currentUserId,
       addedAt: now,
@@ -294,6 +313,7 @@ export function AddPlaceModal({
     const now = new Date().toISOString();
     const parsedAmount = Number(customAmount) || 0;
 
+    const resolvedMeta = resolveCityMeta(customCity.trim() || activeCity);
     const place: SavedPlace = {
       id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: customName.trim(),
@@ -304,8 +324,8 @@ export function AddPlaceModal({
         manual: {
           address: customAddress.trim() || `${customCity.trim() || activeCity}`,
           city: customCity.trim() || activeCity,
-          lat: 35.6762,
-          lng: 139.6503,
+          lat: resolvedMeta?.lat ?? 14.5995,
+          lng: resolvedMeta?.lng ?? 120.9842,
         },
         isOverridden: true,
         source: "manual",
@@ -483,6 +503,11 @@ export function AddPlaceModal({
                       <p className="mt-0.5 text-xs text-slate-500 line-clamp-2">
                         {item.address}
                       </p>
+                      {item.notes && (
+                        <p className="mt-1 text-[11px] text-slate-600 line-clamp-2">
+                          {item.notes}
+                        </p>
+                      )}
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
                         <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600 capitalize">
                           {item.category}
@@ -490,6 +515,12 @@ export function AddPlaceModal({
                         <span className="rounded-md bg-teal-50 px-2 py-0.5 font-medium text-teal-700">
                           {item.city}
                         </span>
+                        {item.klookUrl && (
+                          <span className="inline-flex items-center gap-0.5 rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-[#ff5b00]">
+                            <Ticket className="h-3 w-3" aria-hidden="true" />
+                            Klook
+                          </span>
+                        )}
                         {item.estimatedPrice && item.estimatedPrice.amount > 0 && (
                           <span className="tabular-nums text-slate-600">
                             {formatCurrency(
@@ -563,7 +594,7 @@ export function AddPlaceModal({
                 type="text"
                 value={klookInput}
                 onChange={(e) => setKlookInput(e.target.value)}
-                placeholder="Paste klook.com URL or search e.g. USJ, Disney..."
+                placeholder={`Paste klook.com URL or search ${activeCity} activities...`}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
               />
             </div>
@@ -652,6 +683,17 @@ export function AddPlaceModal({
               );
             })}
 
+            {!klookLoading && klookResults.length === 0 && (
+              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-5 text-center text-xs text-slate-500">
+                No curated Klook activities matched{" "}
+                <strong className="text-slate-700">
+                  {klookInput.trim() || activeCity}
+                </strong>{" "}
+                yet. Paste any klook.com activity URL above or browse live
+                results below.
+              </p>
+            )}
+
             {klookSearchUrl && (
               <a
                 href={klookSearchUrl}
@@ -682,7 +724,7 @@ export function AddPlaceModal({
               required
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
-              placeholder="e.g., Blue Bottle Coffee Kiyosumi"
+              placeholder={`e.g., Local Coffee Spot in ${activeCity}`}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
             />
           </div>
@@ -715,7 +757,7 @@ export function AddPlaceModal({
                 type="text"
                 value={customCity}
                 onChange={(e) => setCustomCity(e.target.value)}
-                placeholder="Tokyo"
+                placeholder={activeCity || "City"}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600 focus:bg-white"
               />
             </div>
