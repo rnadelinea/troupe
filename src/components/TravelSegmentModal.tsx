@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
+import { fetchTravelTimeClient } from "@/lib/client-services";
 import {
   convertToPhp,
   formatPhp,
@@ -100,20 +101,11 @@ export function TravelSegmentModal({
     setRefetching(true);
     setFreshOffer(null);
     try {
-      const res = await fetch("/api/travel-time", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: fromLoc,
-          to: toLoc,
-          mode: targetMode,
-        }),
+      const data = await fetchTravelTimeClient({
+        from: fromLoc,
+        to: toLoc,
+        mode: targetMode,
       });
-      const data = (await res.json()) as {
-        travelTime?: TravelTimeValue;
-        estimatedFare?: { amount: number; currency: CurrencyCode };
-        sourceLabel?: string;
-      };
       if (data.travelTime) {
         setFreshOffer({
           travelTime: data.travelTime,

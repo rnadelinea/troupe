@@ -19,6 +19,10 @@ import { ChecklistSection } from "@/components/ChecklistSection";
 import { ModalSheet } from "@/components/ModalSheet";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import {
+  fetchTravelTimeClient,
+  searchPlacesClient,
+} from "@/lib/client-services";
+import {
   convertToPhp,
   formatCurrency,
   formatPhp,
@@ -27,6 +31,7 @@ import {
   SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
+import { lookupKlookClient } from "@/lib/klook-client";
 import { formatMinutes24h } from "@/lib/travel";
 import { formatRelativeTime } from "@/lib/trip-helpers";
 import {
@@ -339,23 +344,11 @@ export function ItemDetailModal({
       );
       const activeDayCity =
         days.find((d) => d.id === dayId)?.city ?? tripCities[0] ?? "";
-      const res = await fetch("/api/klook/lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          targetUrl
-            ? { url: targetUrl, cityHint: city || activeDayCity, tripCities }
-            : { query: title, cityHint: city || activeDayCity, tripCities }
-        ),
-      });
-      const data = (await res.json()) as {
-        result?: { price: number; currency: CurrencyCode; klookUrl: string };
-        results?: Array<{
-          price: number;
-          currency: CurrencyCode;
-          klookUrl: string;
-        }>;
-      };
+      const data = await lookupKlookClient(
+        targetUrl
+          ? { url: targetUrl, cityHint: city || activeDayCity, tripCities }
+          : { query: title, cityHint: city || activeDayCity, tripCities }
+      );
       const match = data.result ?? data.results?.[0];
       if (match) {
         setFreshBudgetOffer({
@@ -459,19 +452,7 @@ export function ItemDetailModal({
     setLocationRefetching(true);
     setFreshLocationOffer(null);
     try {
-      const res = await fetch(
-        `/api/places/search?q=${encodeURIComponent(
-          title
-        )}&city=${encodeURIComponent(city)}`
-      );
-      const data = (await res.json()) as {
-        results?: Array<{
-          address: string;
-          city: string;
-          lat: number;
-          lng: number;
-        }>;
-      };
+      const data = await searchPlacesClient({ q: title, city });
       const first = data.results?.[0];
       if (first) {
         setFreshLocationOffer({
@@ -527,16 +508,11 @@ export function ItemDetailModal({
     setTravelRefetching(true);
     setFreshTravelOffer(null);
     try {
-      const res = await fetch("/api/travel-time", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from: fromLoc, to: toLoc, mode: targetMode }),
+      const data = await fetchTravelTimeClient({
+        from: fromLoc,
+        to: toLoc,
+        mode: targetMode,
       });
-      const data = (await res.json()) as {
-        travelTime?: TravelTimeValue;
-        estimatedFare?: { amount: number; currency: CurrencyCode };
-        sourceLabel?: string;
-      };
       if (data.travelTime) {
         setFreshTravelOffer({
           travelTime: data.travelTime,

@@ -13,12 +13,14 @@ import {
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { resolveCityMeta } from "@/lib/city-catalog";
+import { searchPlacesClient } from "@/lib/client-services";
 import {
   convertToPhp,
   formatCurrency,
   formatPhp,
   SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
+import { lookupKlookClient } from "@/lib/klook-client";
 import type {
   CurrencyCode,
   ExchangeRatesState,
@@ -150,18 +152,11 @@ export function AddPlaceModal({
   async function runPlaceSearch(q: string) {
     setPlaceLoading(true);
     try {
-      const params = new URLSearchParams({
+      const data = await searchPlacesClient({
         q,
         city: activeCity,
+        tripCities,
       });
-      if (tripCities.length > 0) {
-        params.set("cities", tripCities.join(","));
-      }
-      const res = await fetch(`/api/places/search?${params.toString()}`);
-      const data = (await res.json()) as {
-        results?: PlaceSearchItem[];
-        source?: string;
-      };
       setPlaceResults(data.results ?? []);
       setPlaceSearchSource(data.source ?? null);
     } finally {
@@ -176,30 +171,16 @@ export function AddPlaceModal({
     const isUrl = /^https?:\/\/.*klook\.com/i.test(trimmed);
 
     try {
-      const res = await fetch("/api/klook/lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          isUrl
-            ? { url: trimmed, cityHint: activeCity, tripCities }
-            : { query: trimmed, cityHint: activeCity, tripCities }
-        ),
-      });
-      const data = (await res.json()) as {
-        mode?: string;
-        fetchStatus?: string;
-        message?: string;
-        result?: KlookItem;
-        results?: KlookItem[];
-        klookSearchUrl?: string;
-      };
+      const data = await lookupKlookClient(
+        isUrl
+          ? { url: trimmed, cityHint: activeCity, tripCities }
+          : { query: trimmed, cityHint: activeCity, tripCities }
+      );
 
       if (data.mode === "url" && data.result) {
         setKlookResults([data.result]);
         if (data.message) {
           setKlookNotice(data.message);
-        } else if (data.fetchStatus === "live-html") {
-          setKlookNotice("Fetched live listing details from Klook URL.");
         } else if (isExplicitSubmit) {
           setKlookNotice("Matched Klook activity details & pricing.");
         }

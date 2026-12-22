@@ -7,6 +7,7 @@ import {
   formatPhp,
   getBudgetPhpPerPerson,
 } from "@/lib/currency";
+import { getBasePath } from "@/lib/firebase";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import {
   getEffectiveField,
@@ -93,7 +94,7 @@ export function PlacesMapView({
       const maplibregl = await import("maplibre-gl");
       if (cancelled || !containerRef.current) return;
 
-      maplibregl.setWorkerUrl("/api/maplibre-worker");
+      maplibregl.setWorkerUrl(`${getBasePath()}/maplibre-gl-worker.mjs`);
 
       const map = new maplibregl.Map({
         container: containerRef.current,

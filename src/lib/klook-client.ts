@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import {
   detectCountryForCities,
   doesPlaceMatchCityToken,
@@ -23,7 +22,7 @@ export interface KlookCatalogItem {
   note?: string;
 }
 
-const KLOOK_CATALOG: KlookCatalogItem[] = [
+export const KLOOK_CATALOG: KlookCatalogItem[] = [
   // =========================================================================
   // VIETNAM
   // =========================================================================
@@ -638,98 +637,6 @@ function titleFromKlookUrl(url: string): string {
   }
 }
 
-function detectCurrency(raw?: string): CurrencyCode {
-  const upper = (raw ?? "").toUpperCase();
-  const allowed: CurrencyCode[] = [
-    "PHP",
-    "JPY",
-    "KRW",
-    "USD",
-    "SGD",
-    "THB",
-    "TWD",
-    "HKD",
-    "EUR",
-    "GBP",
-    "AUD",
-    "VND",
-  ];
-  return allowed.includes(upper as CurrencyCode) ? (upper as CurrencyCode) : "PHP";
-}
-
-async function tryScrapeKlookPage(url: string): Promise<{
-  title?: string;
-  price?: number;
-  currency?: CurrencyCode;
-} | null> {
-  try {
-    const parsed = new URL(url);
-    if (!parsed.hostname.includes("klook.com")) return null;
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-        Accept: "text/html,application/xhtml+xml",
-        "Accept-Language": "en-US,en;q=0.9",
-      },
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-
-    const html = await res.text();
-
-    let title: string | undefined;
-    let price: number | undefined;
-    let currency: CurrencyCode | undefined;
-
-    // 1. Parse JSON-LD product/offer price if present
-    const ldMatches = html.matchAll(
-      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-    );
-    for (const m of ldMatches) {
-      try {
-        const json = JSON.parse(m[1].trim());
-        const items = Array.isArray(json) ? json : [json];
-        for (const obj of items) {
-          if (obj?.name && !title) title = String(obj.name);
-          const offer = Array.isArray(obj?.offers) ? obj.offers[0] : obj?.offers;
-          const rawPrice = offer?.lowPrice ?? offer?.price;
-          if (rawPrice && !price) {
-            const num = Number(String(rawPrice).replace(/[^0-9.]/g, ""));
-            if (Number.isFinite(num) && num > 0) price = num;
-          }
-          if (offer?.priceCurrency && !currency) {
-            currency = detectCurrency(String(offer.priceCurrency));
-          }
-        }
-      } catch {
-        // ignore malformed json-ld block
-      }
-    }
-
-    // 2. Fallback to og:title
-    if (!title) {
-      const og = html.match(
-        /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i
-      );
-      if (og?.[1]) {
-        title = og[1].replace(/\s*[-|]\s*Klook.*$/i, "").trim();
-      }
-    }
-
-    if (title || price) {
-      return { title, price, currency };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 function scoreItemForContext(
   item: KlookCatalogItem,
   cityHint: string,
@@ -761,172 +668,136 @@ function scoreItemForContext(
   return 0;
 }
 
-export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as {
-      url?: string;
-      query?: string;
-      cityHint?: string;
-      tripCities?: string[];
-    };
+export interface KlookLookupResponse {
+  mode: "url" | "search";
+  fetchStatus?: "catalog-match" | "slug-parse";
+  fetchedAt: string;
+  message?: string;
+  result?: KlookCatalogItem;
+  results?: KlookCatalogItem[];
+  klookSearchUrl?: string;
+}
 
-    const cityHint = (body.cityHint ?? "").trim();
-    const tripCities = Array.from(
-      new Set(
-        [cityHint, ...(body.tripCities ?? [])]
-          .map((c) => c.trim())
-          .filter((c) => Boolean(c) && c.toLowerCase() !== "destination")
-      )
+export async function lookupKlookClient(params: {
+  url?: string;
+  query?: string;
+  cityHint?: string;
+  tripCities?: string[];
+}): Promise<KlookLookupResponse> {
+  const cityHint = (params.cityHint ?? "").trim();
+  const tripCities = Array.from(
+    new Set(
+      [cityHint, ...(params.tripCities ?? [])]
+        .map((c) => c.trim())
+        .filter((c) => Boolean(c) && c.toLowerCase() !== "destination")
+    )
+  );
+  const fallbackMeta = resolveCityMeta(cityHint || tripCities[0]);
+
+  // Mode 1: Pasted Klook URL lookup
+  if (params.url && params.url.trim().length > 0) {
+    const rawUrl = params.url.trim();
+    const activityId = extractKlookId(rawUrl);
+    const catalogMatch = KLOOK_CATALOG.find(
+      (item) =>
+        (activityId && item.id === activityId) ||
+        item.klookUrl.toLowerCase() === rawUrl.toLowerCase()
     );
-    const fallbackMeta = resolveCityMeta(cityHint || tripCities[0]);
 
-    // Mode 1: Pasted Klook URL lookup (also used by "Re-fetch from Klook")
-    if (body.url && body.url.trim().length > 0) {
-      const rawUrl = body.url.trim();
-      const activityId = extractKlookId(rawUrl);
-      const catalogMatch = KLOOK_CATALOG.find(
-        (item) =>
-          (activityId && item.id === activityId) ||
-          item.klookUrl.toLowerCase() === rawUrl.toLowerCase()
-      );
-
-      const scraped = await tryScrapeKlookPage(rawUrl);
-
-      if (scraped?.price) {
-        return NextResponse.json({
-          mode: "url",
-          fetchStatus: "live-html",
-          fetchedAt: new Date().toISOString(),
-          result: {
-            id: activityId ?? `klook-${Date.now()}`,
-            title: scraped.title ?? catalogMatch?.title ?? titleFromKlookUrl(rawUrl),
-            city: catalogMatch?.city ?? fallbackMeta?.city ?? (cityHint || "Destination"),
-            country: catalogMatch?.country ?? fallbackMeta?.country ?? "",
-            address:
-              catalogMatch?.address ??
-              `See Klook voucher (${cityHint || fallbackMeta?.city || "Destination"})`,
-            lat: catalogMatch?.lat ?? fallbackMeta?.lat ?? 14.5995,
-            lng: catalogMatch?.lng ?? fallbackMeta?.lng ?? 120.9842,
-            price: scraped.price,
-            currency:
-              scraped.currency ??
-              catalogMatch?.currency ??
-              fallbackMeta?.currency ??
-              "PHP",
-            durationMinutes: catalogMatch?.durationMinutes ?? 120,
-            category: catalogMatch?.category ?? "activity",
-            klookUrl: rawUrl,
-            note: catalogMatch?.note ?? "Live price fetched from Klook listing",
-          } satisfies KlookCatalogItem,
-        });
-      }
-
-      if (catalogMatch) {
-        return NextResponse.json({
-          mode: "url",
-          fetchStatus: "catalog-match",
-          fetchedAt: new Date().toISOString(),
-          result: {
-            ...catalogMatch,
-            klookUrl: rawUrl,
-          },
-        });
-      }
-
-      // Graceful fallback for arbitrary Klook URLs when bot-protected
-      const inferredTitle = scraped?.title ?? titleFromKlookUrl(rawUrl);
-      return NextResponse.json({
+    if (catalogMatch) {
+      return {
         mode: "url",
-        fetchStatus: "slug-parse",
+        fetchStatus: "catalog-match",
         fetchedAt: new Date().toISOString(),
-        message:
-          "Klook page is bot-protected; extracted title & link. Enter or verify the latest price from Klook.",
         result: {
-          id: activityId ?? `klook-${Date.now()}`,
-          title: inferredTitle,
-          city: fallbackMeta?.city ?? (cityHint || "Destination"),
-          country: fallbackMeta?.country ?? "",
-          address: `Klook Activity (${cityHint || fallbackMeta?.city || "Verify location"})`,
-          lat: fallbackMeta?.lat ?? 14.5995,
-          lng: fallbackMeta?.lng ?? 120.9842,
-          price: fallbackMeta?.currency === "VND" ? 500000 : 1500,
-          currency: fallbackMeta?.currency ?? "PHP",
-          durationMinutes: 120,
-          category: "activity",
+          ...catalogMatch,
           klookUrl: rawUrl,
-          note: "Check live package options on Klook — editable anytime",
-        } satisfies KlookCatalogItem,
-      });
+        },
+      };
     }
 
-    // Mode 2: Klook activity search (strictly scoped to the active trip's destination)
-    const rawQ = (body.query ?? "").trim();
-    const normQ = normalizeDestinationToken(rawQ);
-    const hasDestinationContext = tripCities.length > 0;
-    const tripCountry = detectCountryForCities(tripCities);
-
-    // Check if the user explicitly typed a different destination city/country in their search box
-    const queryExplicitDestination = normQ ? resolveCityMeta(rawQ) : null;
-
-    const scored = KLOOK_CATALOG.map((item) => ({
-      item,
-      contextScore: scoreItemForContext(item, cityHint, tripCities, tripCountry),
-    }));
-
-    let filtered: KlookCatalogItem[];
-
-    if (!normQ) {
-      if (hasDestinationContext) {
-        // Strictly show activities belonging to this trip's cities/country — never leak Tokyo/other cities
-        filtered = scored
-          .filter((entry) => entry.contextScore > 0)
-          .sort((a, b) => b.contextScore - a.contextScore)
-          .map((entry) => entry.item);
-      } else {
-        filtered = KLOOK_CATALOG;
-      }
-    } else {
-      const tokens = normQ.split(/\s+/).filter(Boolean);
-      const textMatched = scored.filter(({ item }) => {
-        const haystack = normalizeDestinationToken(
-          `${item.title} ${item.city} ${item.country} ${item.address} ${item.note ?? ""}`
-        );
-        return tokens.every((token) => haystack.includes(token));
-      });
-
-      if (hasDestinationContext && !queryExplicitDestination) {
-        // Keep results scoped to this trip's cities/country so generic queries (e.g. "cruise", "esim")
-        // never leak Tokyo/Japan Klook URLs into a Vietnam trip
-        filtered = textMatched
-          .filter((entry) => entry.contextScore > 0)
-          .sort((a, b) => b.contextScore - a.contextScore)
-          .map((entry) => entry.item);
-      } else {
-        filtered = textMatched
-          .sort((a, b) => b.contextScore - a.contextScore)
-          .map((entry) => entry.item);
-      }
-    }
-
-    const searchTarget =
-      rawQ && cityHint && !normQ.includes(normalizeDestinationToken(cityHint))
-        ? `${rawQ} ${cityHint}`
-        : rawQ || cityHint || tripCities[0] || "activities";
-
-    const klookSearchUrl = `https://www.klook.com/en-PH/search/result/?query=${encodeURIComponent(
-      searchTarget
-    )}`;
-
-    return NextResponse.json({
-      mode: "search",
+    const inferredTitle = titleFromKlookUrl(rawUrl);
+    return {
+      mode: "url",
+      fetchStatus: "slug-parse",
       fetchedAt: new Date().toISOString(),
-      results: filtered.slice(0, 12),
-      klookSearchUrl,
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "Unable to complete Klook lookup" },
-      { status: 400 }
-    );
+      message:
+        "Extracted title & link from Klook URL. Verify or edit the latest package price from Klook.",
+      result: {
+        id: activityId ?? `klook-${Date.now()}`,
+        title: inferredTitle,
+        city: fallbackMeta?.city ?? (cityHint || "Destination"),
+        country: fallbackMeta?.country ?? "",
+        address: `Klook Activity (${cityHint || fallbackMeta?.city || "Verify location"})`,
+        lat: fallbackMeta?.lat ?? 14.5995,
+        lng: fallbackMeta?.lng ?? 120.9842,
+        price: fallbackMeta?.currency === "VND" ? 500000 : 1500,
+        currency: fallbackMeta?.currency ?? "PHP",
+        durationMinutes: 120,
+        category: "activity",
+        klookUrl: rawUrl,
+        note: "Check live package options on Klook — editable anytime",
+      },
+    };
   }
+
+  // Mode 2: Destination-scoped Klook activity search
+  const rawQ = (params.query ?? "").trim();
+  const normQ = normalizeDestinationToken(rawQ);
+  const hasDestinationContext = tripCities.length > 0;
+  const tripCountry = detectCountryForCities(tripCities);
+  const queryExplicitDestination = normQ ? resolveCityMeta(rawQ) : null;
+
+  const scored = KLOOK_CATALOG.map((item) => ({
+    item,
+    contextScore: scoreItemForContext(item, cityHint, tripCities, tripCountry),
+  }));
+
+  let filtered: KlookCatalogItem[];
+
+  if (!normQ) {
+    if (hasDestinationContext) {
+      filtered = scored
+        .filter((entry) => entry.contextScore > 0)
+        .sort((a, b) => b.contextScore - a.contextScore)
+        .map((entry) => entry.item);
+    } else {
+      filtered = KLOOK_CATALOG;
+    }
+  } else {
+    const tokens = normQ.split(/\s+/).filter(Boolean);
+    const textMatched = scored.filter(({ item }) => {
+      const haystack = normalizeDestinationToken(
+        `${item.title} ${item.city} ${item.country} ${item.address} ${item.note ?? ""}`
+      );
+      return tokens.every((token) => haystack.includes(token));
+    });
+
+    if (hasDestinationContext && !queryExplicitDestination) {
+      filtered = textMatched
+        .filter((entry) => entry.contextScore > 0)
+        .sort((a, b) => b.contextScore - a.contextScore)
+        .map((entry) => entry.item);
+    } else {
+      filtered = textMatched
+        .sort((a, b) => b.contextScore - a.contextScore)
+        .map((entry) => entry.item);
+    }
+  }
+
+  const searchTarget =
+    rawQ && cityHint && !normQ.includes(normalizeDestinationToken(cityHint))
+      ? `${rawQ} ${cityHint}`
+      : rawQ || cityHint || tripCities[0] || "activities";
+
+  const klookSearchUrl = `https://www.klook.com/en-PH/search/result/?query=${encodeURIComponent(
+    searchTarget
+  )}`;
+
+  return {
+    mode: "search",
+    fetchedAt: new Date().toISOString(),
+    results: filtered.slice(0, 12),
+    klookSearchUrl,
+  };
 }
