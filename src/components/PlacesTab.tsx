@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarPlus,
   Check,
@@ -106,6 +106,15 @@ export function PlacesTab({
   // KML / Google My Maps guide modal
   const [kmlGuideOpen, setKmlGuideOpen] = useState(false);
   const [lastKmlLabel, setLastKmlLabel] = useState("");
+
+  // Reset trip-scoped filters whenever the user switches trips
+  useEffect(() => {
+    setSelectedListFilter("all");
+    setFilterText("");
+    setStatusFilter("all");
+    setTargetDayId(activeDayId);
+    setAssignPlaceId(null);
+  }, [trip.id, activeDayId]);
 
   const placeLists = trip.placeLists ?? [];
   const travelerCount = Math.max(1, trip.members.length);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
@@ -145,6 +145,11 @@ export function CalendarTab({
   const [calendarView, setCalendarView] = useState<"all" | "day">("all");
   const [trayExpanded, setTrayExpanded] = useState(false);
   const [trayListFilter, setTrayListFilter] = useState<string>("all");
+
+  // Reset tray list filter when switching between trips so each trip's pool stays isolated
+  useEffect(() => {
+    setTrayListFilter("all");
+  }, [trip.id]);
   const [dragOverCell, setDragOverCell] = useState<{
     dayId: string;
     hour: number;

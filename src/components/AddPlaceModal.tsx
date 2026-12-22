@@ -36,7 +36,8 @@ interface PlaceSearchItem {
   category: PlaceCategory;
   defaultDurationMinutes: number;
   estimatedPrice?: { amount: number; currency: CurrencyCode };
-  source: "nominatim" | "estimate";
+  klookUrl?: string;
+  source: "nominatim" | "google-maps-url" | "estimate";
 }
 
 interface KlookItem {
@@ -86,6 +87,9 @@ export function AddPlaceModal({
   const [placeQuery, setPlaceQuery] = useState("");
   const [placeLoading, setPlaceLoading] = useState(false);
   const [placeResults, setPlaceResults] = useState<PlaceSearchItem[]>([]);
+  const [placeSearchSource, setPlaceSearchSource] = useState<string | null>(
+    null
+  );
 
   // Klook URL / Search state
   const [klookInput, setKlookInput] = useState("");
@@ -112,19 +116,21 @@ export function AddPlaceModal({
     setMode(initialMode);
     setCustomCity(activeCity);
     setSelectedListId(defaultListId ?? "");
+    setPlaceQuery("");
+    setKlookInput("");
+    setKlookNotice(null);
   }, [open, initialMode, activeCity, defaultListId]);
 
-  // Initial curated suggestions when opening Places or Klook tabs
+  // Always refresh suggestions for the active trip's city when modal opens or city/mode changes
   useEffect(() => {
     if (!open) return;
-    if (mode === "places" && placeResults.length === 0) {
+    if (mode === "places") {
       void runPlaceSearch("");
-    }
-    if (mode === "klook" && klookResults.length === 0) {
+    } else if (mode === "klook") {
       void runKlookLookup("", false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, mode]);
+  }, [open, mode, activeCity]);
 
   async function runPlaceSearch(q: string) {
     setPlaceLoading(true);
@@ -134,8 +140,12 @@ export function AddPlaceModal({
           activeCity
         )}`
       );
-      const data = (await res.json()) as { results?: PlaceSearchItem[] };
+      const data = (await res.json()) as {
+        results?: PlaceSearchItem[];
+        source?: string;
+      };
       setPlaceResults(data.results ?? []);
+      setPlaceSearchSource(data.source ?? null);
     } finally {
       setPlaceLoading(false);
     }
@@ -200,8 +210,13 @@ export function AddPlaceModal({
         },
         manual: null,
         isOverridden: false,
-        source: item.source,
-        sourceLabel: item.source === "nominatim" ? "OpenStreetMap" : "Place Search",
+        source: item.source === "google-maps-url" ? "maps" : item.source,
+        sourceLabel:
+          item.source === "google-maps-url"
+            ? "Google Maps URL"
+            : item.source === "nominatim"
+              ? "OpenStreetMap"
+              : "City Suggestion",
         fetchedAt: now,
       },
       budget: {
@@ -214,10 +229,12 @@ export function AddPlaceModal({
           : { amount: 0, currency: "PHP", unit: "per_person" },
         manual: null,
         isOverridden: false,
-        source: "estimate",
-        sourceLabel: "Estimate",
+        source: item.klookUrl ? "klook" : "estimate",
+        sourceLabel: item.klookUrl ? "Klook" : "Estimate",
+        sourceUrl: item.klookUrl,
         fetchedAt: now,
       },
+      klookUrl: item.klookUrl,
       listIds: selectedListId ? [selectedListId] : [],
       addedBy: currentUserId,
       addedAt: now,
@@ -404,7 +421,7 @@ export function AddPlaceModal({
                 type="search"
                 value={placeQuery}
                 onChange={(e) => setPlaceQuery(e.target.value)}
-                placeholder={`Search cafes, sights in ${activeCity}...`}
+                placeholder={`Search ${activeCity} or paste a Google Maps URL...`}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-teal-600 focus:bg-white"
               />
             </div>
@@ -420,6 +437,29 @@ export function AddPlaceModal({
               )}
             </button>
           </form>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>
+              {placeSearchSource === "google-maps-url"
+                ? "Parsed exact pin from Google Maps URL ($0)"
+                : placeSearchSource === "live-osm"
+                  ? "Live English search via OpenStreetMap ($0)"
+                  : `Free OSM search · paste any Google Maps place URL for exact pins`}
+            </span>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&hl=en&query=${encodeURIComponent(
+                placeQuery.trim()
+                  ? `${placeQuery.trim()}, ${activeCity}`
+                  : `top places in ${activeCity}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-bold text-teal-700 hover:underline"
+            >
+              <span>Search Google Maps</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </div>
 
           <div className="space-y-2">
             {placeResults.map((item) => {

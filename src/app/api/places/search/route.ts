@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CITY_PLACES_CATALOG, matchCatalogForCities } from "@/lib/city-catalog";
 import type { CurrencyCode, PlaceCategory } from "@/types/trip";
 
 export interface PlaceSearchResult {
@@ -14,115 +15,72 @@ export interface PlaceSearchResult {
     amount: number;
     currency: CurrencyCode;
   };
-  source: "nominatim" | "estimate";
+  klookUrl?: string;
+  source: "nominatim" | "google-maps-url" | "estimate";
 }
-
-const POPULAR_PLACES: PlaceSearchResult[] = [
-  {
-    id: "pop-meiji",
-    name: "Meiji Jingu Shrine",
-    address: "1-1 Yoyogikamizonocho, Shibuya-ku, Tokyo",
-    city: "Tokyo",
-    lat: 35.6764,
-    lng: 139.6993,
-    category: "sight",
-    defaultDurationMinutes: 90,
-    estimatedPrice: { amount: 0, currency: "JPY" },
-    source: "estimate",
-  },
-  {
-    id: "pop-tsukiji",
-    name: "Tsukiji Outer Market",
-    address: "4-16-2 Tsukiji, Chuo City, Tokyo",
-    city: "Tokyo",
-    lat: 35.6655,
-    lng: 139.7707,
-    category: "food",
-    defaultDurationMinutes: 90,
-    estimatedPrice: { amount: 2500, currency: "JPY" },
-    source: "estimate",
-  },
-  {
-    id: "pop-fushimi",
-    name: "Fushimi Inari Taisha",
-    address: "68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto",
-    city: "Kyoto",
-    lat: 34.9671,
-    lng: 135.7727,
-    category: "sight",
-    defaultDurationMinutes: 120,
-    estimatedPrice: { amount: 0, currency: "JPY" },
-    source: "estimate",
-  },
-  {
-    id: "pop-kinkakuji",
-    name: "Kinkaku-ji (Golden Pavilion)",
-    address: "1 Kinkakujicho, Kita Ward, Kyoto",
-    city: "Kyoto",
-    lat: 35.0394,
-    lng: 135.7292,
-    category: "sight",
-    defaultDurationMinutes: 75,
-    estimatedPrice: { amount: 500, currency: "JPY" },
-    source: "estimate",
-  },
-  {
-    id: "pop-osaka-castle",
-    name: "Osaka Castle Park",
-    address: "1-1 Osakajo, Chuo Ward, Osaka",
-    city: "Osaka",
-    lat: 34.6873,
-    lng: 135.5262,
-    category: "sight",
-    defaultDurationMinutes: 105,
-    estimatedPrice: { amount: 600, currency: "JPY" },
-    source: "estimate",
-  },
-  {
-    id: "pop-kuromon",
-    name: "Kuromon Ichiba Market",
-    address: "2-4-1 Nipponbashi, Chuo Ward, Osaka",
-    city: "Osaka",
-    lat: 34.6655,
-    lng: 135.5064,
-    category: "food",
-    defaultDurationMinutes: 90,
-    estimatedPrice: { amount: 2800, currency: "JPY" },
-    source: "estimate",
-  },
-  {
-    id: "pop-myeongdong",
-    name: "Myeongdong Night Market",
-    address: "Myeongdong-gil, Jung-gu, Seoul",
-    city: "Seoul",
-    lat: 37.5636,
-    lng: 126.9827,
-    category: "food",
-    defaultDurationMinutes: 120,
-    estimatedPrice: { amount: 25000, currency: "KRW" },
-    source: "estimate",
-  },
-  {
-    id: "pop-jewel",
-    name: "Jewel Changi Airport Rain Vortex",
-    address: "78 Airport Blvd, Singapore",
-    lat: 1.3602,
-    lng: 103.9898,
-    city: "Singapore",
-    category: "sight",
-    defaultDurationMinutes: 90,
-    estimatedPrice: { amount: 8, currency: "SGD" },
-    source: "estimate",
-  },
-];
 
 function inferCategory(type?: string, cls?: string): PlaceCategory {
   const combined = `${cls ?? ""} ${type ?? ""}`.toLowerCase();
-  if (/restaurant|cafe|food|bar|bakery|ramen|sushi|market/.test(combined)) return "food";
-  if (/hotel|hostel|guest_house|resort|motel/.test(combined)) return "stay";
-  if (/station|airport|bus|ferry|rail/.test(combined)) return "transit";
-  if (/theme_park|museum|zoo|aquarium|attraction|park/.test(combined)) return "activity";
+  if (/restaurant|cafe|food|bar|bakery|ramen|sushi|market|pub|fast_food/.test(combined)) {
+    return "food";
+  }
+  if (/hotel|hostel|guest_house|resort|motel|lodging/.test(combined)) {
+    return "stay";
+  }
+  if (/station|airport|bus|ferry|rail|aerodrome/.test(combined)) {
+    return "transit";
+  }
+  if (/theme_park|museum|zoo|aquarium|attraction|park|gallery|theatre/.test(combined)) {
+    return "activity";
+  }
   return "sight";
+}
+
+/**
+ * Parses a pasted Google Maps Place URL ($0 — extracts place name + exact @lat,lng coordinates).
+ * Example: https://www.google.com/maps/place/Banh+Mi+25/@21.0368,105.8498,17z/...
+ */
+function parseGoogleMapsUrl(
+  raw: string,
+  cityHint: string
+): PlaceSearchResult | null {
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    if (!host.includes("google.") || !parsed.pathname.includes("/maps")) {
+      return null;
+    }
+
+    // Extract name from /maps/place/<Name>/
+    const placeMatch = parsed.pathname.match(/\/maps\/place\/([^/]+)/i);
+    const decodedName = placeMatch?.[1]
+      ? decodeURIComponent(placeMatch[1].replace(/\+/g, " "))
+      : parsed.searchParams.get("q") || "Google Maps Pin";
+
+    // Extract coordinates from /@lat,lng or !3dlat!4dlng
+    const atMatch = parsed.pathname.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    const dataMatch = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    const lat = Number(dataMatch?.[1] ?? atMatch?.[1]);
+    const lng = Number(dataMatch?.[2] ?? atMatch?.[2]);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return null;
+    }
+
+    return {
+      id: `gmaps-${Date.now()}`,
+      name: decodedName.trim(),
+      address: `${decodedName.trim()}${cityHint ? `, ${cityHint}` : ""}`,
+      city: cityHint || "Destination",
+      lat,
+      lng,
+      category: "sight",
+      defaultDurationMinutes: 90,
+      source: "google-maps-url",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function GET(request: Request) {
@@ -130,33 +88,123 @@ export async function GET(request: Request) {
   const q = (searchParams.get("q") ?? "").trim();
   const city = (searchParams.get("city") ?? "").trim();
 
+  // 1. Check if user pasted a Google Maps URL directly
+  if (/^https?:\/\/.*google\./i.test(q)) {
+    const parsed = parseGoogleMapsUrl(q, city);
+    if (parsed) {
+      return NextResponse.json({
+        results: [parsed],
+        source: "google-maps-url",
+        fetchedAt: new Date().toISOString(),
+      });
+    }
+  }
+
+  // 2. Empty query: return city-relevant curated suggestions (or live city POIs)
   if (!q) {
-    const local = city
-      ? POPULAR_PLACES.filter((p) =>
-          p.city.toLowerCase().includes(city.toLowerCase())
-        )
-      : POPULAR_PLACES;
+    const cityMatches = matchCatalogForCities(city ? [city] : []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      address: c.address,
+      city: c.city,
+      lat: c.lat,
+      lng: c.lng,
+      category: c.category,
+      defaultDurationMinutes: c.defaultDurationMinutes,
+      estimatedPrice: c.estimatedPrice,
+      klookUrl: c.klookUrl,
+      source: "estimate" as const,
+    }));
+
+    if (cityMatches.length > 0) {
+      return NextResponse.json({
+        results: cityMatches,
+        source: "curated",
+      });
+    }
+
+    // If city isn't in curated catalog, try live Photon search for attractions in that city
+    if (city) {
+      const liveCityResults = await queryLiveGeocoders(
+        `attractions ${city}`,
+        city
+      );
+      if (liveCityResults.length > 0) {
+        return NextResponse.json({
+          results: liveCityResults,
+          source: "live-osm",
+          fetchedAt: new Date().toISOString(),
+        });
+      }
+    }
+
     return NextResponse.json({
-      results: local.length > 0 ? local : POPULAR_PLACES.slice(0, 6),
+      results: CITY_PLACES_CATALOG.slice(0, 6).map((c) => ({
+        id: c.id,
+        name: c.name,
+        address: c.address,
+        city: c.city,
+        lat: c.lat,
+        lng: c.lng,
+        category: c.category,
+        defaultDurationMinutes: c.defaultDurationMinutes,
+        estimatedPrice: c.estimatedPrice,
+        klookUrl: c.klookUrl,
+        source: "estimate" as const,
+      })),
       source: "curated",
     });
   }
 
-  const curatedMatches = POPULAR_PLACES.filter((p) => {
-    const hay = `${p.name} ${p.city} ${p.address}`.toLowerCase();
+  // 3. Match curated catalog
+  const curatedMatches: PlaceSearchResult[] = CITY_PLACES_CATALOG.filter((p) => {
+    const hay = `${p.name} ${p.city} ${p.country} ${p.address}`.toLowerCase();
     return q
       .toLowerCase()
       .split(/\s+/)
       .every((t) => hay.includes(t));
-  });
+  }).map((c) => ({
+    id: c.id,
+    name: c.name,
+    address: c.address,
+    city: c.city,
+    lat: c.lat,
+    lng: c.lng,
+    category: c.category,
+    defaultDurationMinutes: c.defaultDurationMinutes,
+    estimatedPrice: c.estimatedPrice,
+    klookUrl: c.klookUrl,
+    source: "estimate",
+  }));
 
+  // 4. Query live free English OSM geocoders (Nominatim + Photon fallback)
+  const queryStr =
+    city && !q.toLowerCase().includes(city.toLowerCase()) ? `${q}, ${city}` : q;
+  const liveResults = await queryLiveGeocoders(queryStr, city);
+
+  const seen = new Set(curatedMatches.map((c) => c.name.toLowerCase()));
+  const merged = [
+    ...curatedMatches,
+    ...liveResults.filter((r) => !seen.has(r.name.toLowerCase())),
+  ].slice(0, 8);
+
+  return NextResponse.json({
+    results: merged,
+    source: liveResults.length > 0 ? "live-osm" : "curated-fallback",
+    liveAvailable: liveResults.length > 0,
+    fetchedAt: new Date().toISOString(),
+  });
+}
+
+async function queryLiveGeocoders(
+  queryStr: string,
+  cityHint: string
+): Promise<PlaceSearchResult[]> {
+  // Primary: OpenStreetMap Nominatim with English namedetails
   try {
-    const queryStr = city && !q.toLowerCase().includes(city.toLowerCase())
-      ? `${q}, ${city}`
-      : q;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&accept-language=en&limit=6&q=${encodeURIComponent(
       queryStr
     )}`;
     const res = await fetch(url, {
@@ -168,65 +216,106 @@ export async function GET(request: Request) {
     });
     clearTimeout(timer);
 
-    if (!res.ok) throw new Error(`Nominatim ${res.status}`);
-    const data = (await res.json()) as Array<{
-      place_id: number;
-      name?: string;
-      display_name: string;
-      lat: string;
-      lon: string;
-      class?: string;
-      type?: string;
-      address?: {
-        city?: string;
-        town?: string;
-        village?: string;
-        state?: string;
-        suburb?: string;
-      };
-    }>;
+    if (res.ok) {
+      const data = (await res.json()) as Array<{
+        place_id: number;
+        name?: string;
+        display_name: string;
+        lat: string;
+        lon: string;
+        class?: string;
+        type?: string;
+        namedetails?: Record<string, string>;
+        address?: {
+          city?: string;
+          town?: string;
+          village?: string;
+          state?: string;
+        };
+      }>;
 
-    const liveResults: PlaceSearchResult[] = data.map((item) => {
-      const detectedCity =
-        item.address?.city ??
-        item.address?.town ??
-        item.address?.state ??
-        city ??
-        "Destination";
-      const shortName =
-        item.name?.trim() || item.display_name.split(",")[0]?.trim() || q;
-      const category = inferCategory(item.type, item.class);
-
-      return {
-        id: `nom-${item.place_id}`,
-        name: shortName,
-        address: item.display_name,
-        city: detectedCity,
-        lat: Number(item.lat),
-        lng: Number(item.lon),
-        category,
-        defaultDurationMinutes: category === "food" ? 75 : 90,
-        source: "nominatim",
-      };
-    });
-
-    // Deduplicate curated + live
-    const seen = new Set(curatedMatches.map((c) => c.name.toLowerCase()));
-    const merged = [
-      ...curatedMatches,
-      ...liveResults.filter((r) => !seen.has(r.name.toLowerCase())),
-    ].slice(0, 8);
-
-    return NextResponse.json({
-      results: merged,
-      source: "nominatim",
-      fetchedAt: new Date().toISOString(),
-    });
+      if (data.length > 0) {
+        return data.map((item) => {
+          const englishName =
+            item.namedetails?.["name:en"] ||
+            item.namedetails?.["int_name"] ||
+            item.name?.trim() ||
+            item.display_name.split(",")[0]?.trim() ||
+            queryStr;
+          const detectedCity =
+            item.address?.city ??
+            item.address?.town ??
+            item.address?.state ??
+            cityHint ??
+            "Destination";
+          const category = inferCategory(item.type, item.class);
+          return {
+            id: `nom-${item.place_id}`,
+            name: englishName,
+            address: item.display_name,
+            city: detectedCity,
+            lat: Number(item.lat),
+            lng: Number(item.lon),
+            category,
+            defaultDurationMinutes: category === "food" ? 75 : 90,
+            source: "nominatim",
+          };
+        });
+      }
+    }
   } catch {
-    return NextResponse.json({
-      results: curatedMatches,
-      source: "curated-fallback",
-      fetchedAt: new Date().toISOString(),
-    });
+    // Try Photon fallback below
+  }
+
+  // Secondary: Photon (fuzzy English OSM geocoder, $0, no API key)
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const url = `https://photon.komoot.io/api/?lang=en&limit=6&q=${encodeURIComponent(
+      queryStr
+    )}`;
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+
+    const json = (await res.json()) as {
+      features?: Array<{
+        geometry: { coordinates: [number, number] };
+        properties: {
+          osm_id?: number;
+          name?: string;
+          city?: string;
+          state?: string;
+          country?: string;
+          street?: string;
+          osm_key?: string;
+          osm_value?: string;
+        };
+      }>;
+    };
+
+    return (json.features ?? [])
+      .filter((f) => Boolean(f.properties?.name))
+      .map((f, idx) => {
+        const p = f.properties;
+        const [lng, lat] = f.geometry.coordinates;
+        const addr = [p.street, p.city, p.state, p.country]
+          .filter(Boolean)
+          .join(", ");
+        const category = inferCategory(p.osm_value, p.osm_key);
+        return {
+          id: `ph-${p.osm_id ?? idx}-${Date.now()}`,
+          name: p.name!,
+          address: addr || cityHint || "Destination",
+          city: p.city || p.state || cityHint || "Destination",
+          lat,
+          lng,
+          category,
+          defaultDurationMinutes: category === "food" ? 75 : 90,
+          source: "nominatim",
+        };
+      });
+  } catch {
+    return [];
   }
 }
