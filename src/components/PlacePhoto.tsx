@@ -10,6 +10,7 @@ import {
   Utensils,
   type LucideIcon,
 } from "lucide-react";
+import { railwayLogo } from "@/lib/brands";
 import { findGuide, guidePhotoUrl } from "@/lib/guide";
 import { fetchAutoCoverPhotoUrl, getTripImageDataUrl } from "@/lib/image-store";
 import type { ImageAttachment, PlaceCategory } from "@/types/trip";
@@ -80,6 +81,15 @@ export function PlacePhoto({
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt="" loading="lazy" decoding="async" />;
+  }
+  const railway = category === "transit" ? railwayLogo(name) : undefined;
+  if (railway) {
+    return (
+      <span ref={ref} className="placeholder-photo with-logo">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={railway} alt="" />
+      </span>
+    );
   }
   return (
     <span ref={ref} className="placeholder-photo">

@@ -232,3 +232,8 @@
     color: #fff;
   }
 }
+.more-ideas .dice {
+  flex: none;
+  width: 48px;
+  padding: 0;
+}

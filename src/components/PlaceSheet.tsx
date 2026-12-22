@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { CalendarCheck, CalendarPlus, Check, Info, MapPin } from "lucide-react";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
+import { KlookMark } from "@/components/KlookMark";
 import { More } from "@/components/More";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
@@ -192,7 +193,7 @@ function PlaceBody({
             )}
             {place.klookUrl && (
               <a href={place.klookUrl} target="_blank" rel="noreferrer">
-                Book on Klook
+                <KlookMark label="" /> Book on Klook
               </a>
             )}
             {guide?.links.map((l) => (

@@ -6,7 +6,7 @@
   min-width: 0;
 }
 .expanded .photo-track {
-  height: min(44dvh, 72vw);
+  height: min(26dvh, 48vw);
   background: var(--wash);
 }
 .expanded .photo-track:focus-visible {

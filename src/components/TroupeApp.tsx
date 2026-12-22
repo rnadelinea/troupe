@@ -6,12 +6,14 @@ import {
   ChevronDown,
   Download,
   LogOut,
+  Pencil,
   Plus,
   RotateCcw,
   Trash2,
 } from "lucide-react";
 import { ActivityTab } from "@/components/ActivityTab";
 import { AddPlaceModal } from "@/components/AddPlaceModal";
+import { EditTripSheet } from "@/components/EditTripSheet";
 import { DetailsTab } from "@/components/DetailsTab";
 import { ExploreTab } from "@/components/ExploreTab";
 import { ExportShareModal } from "@/components/ExportShareModal";
@@ -237,6 +239,7 @@ export function TroupeApp() {
   } | null>(null);
   const [newTripOpen, setNewTripOpen] = useState(false);
   const [tripSwitcherOpen, setTripSwitcherOpen] = useState(false);
+  const [editingTrip, setEditingTrip] = useState(false);
   const [identityModalOpen, setIdentityModalOpen] = useState(false);
   const [joinInviteCode, setJoinInviteCode] = useState<string | null>(null);
   const [joinInviteEmail, setJoinInviteEmail] = useState<string | null>(null);
@@ -1612,6 +1615,27 @@ export function TroupeApp() {
     showToast(`Added flight ${flight.fromCode} → ${flight.toCode}`, true);
   }
 
+  function handleUpdateFlight(flight: FlightDetail) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "flight_updated",
+      entityTitle: `${flight.airline} ${flight.flightNumber}`.trim(),
+      summary: `edited flight ${flight.fromCode} → ${flight.toCode}`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        flights: (t.details?.flights ?? []).map((f) =>
+          f.id === flight.id ? { ...flight, attachments: f.attachments } : f
+        ),
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast("Flight updated", true);
+  }
+
   function handleRemoveFlight(flight: FlightDetail) {
     const event = createActivityEvent({
       tripId: activeTrip.id,
@@ -1648,6 +1672,49 @@ export function TroupeApp() {
       activityLog: [event, ...t.activityLog],
     }));
     showToast(`Shared "${link.title}"`, true);
+  }
+
+  function handleUpdateLink(link: SharedLink) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "link_updated",
+      entityTitle: link.title,
+      summary: `edited link "${link.title}"`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      details: {
+        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+        links: (t.details?.links ?? []).map((l) => (l.id === link.id ? link : l)),
+      },
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast("Link updated", true);
+  }
+
+  /** Moving the start moves every day with it. Flights keep their own dates. */
+  function handleUpdateTrip(title: string, startDate: string) {
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "trip_updated",
+      summary: `edited the trip "${title}"`,
+    });
+    mutateActiveTrip((t) => {
+      const by = Date.parse(startDate) - Date.parse(t.startDate);
+      const shift = (date: string) =>
+        new Date(Date.parse(date) + by).toISOString().slice(0, 10);
+      return {
+        ...t,
+        title,
+        startDate,
+        endDate: shift(t.endDate),
+        days: t.days.map((d) => ({ ...d, date: shift(d.date) })),
+        activityLog: [event, ...t.activityLog],
+      };
+    });
+    showToast("Trip updated", true);
   }
 
   function handleRemoveLink(link: SharedLink) {
@@ -2413,10 +2480,12 @@ export function TroupeApp() {
                   firebaseUid={firebaseUid}
                   currentUserId={currentUser.id}
                   onAddFlight={handleAddFlight}
+                  onUpdateFlight={handleUpdateFlight}
                   onRemoveFlight={handleRemoveFlight}
                   onUpdateFlightAttachments={handleUpdateFlightAttachments}
                   onUpdateBookingScreenshots={handleUpdateBookingScreenshots}
                   onAddLink={handleAddLink}
+                  onUpdateLink={handleUpdateLink}
                   onRemoveLink={handleRemoveLink}
                   onUpdateGeneralNotes={handleUpdateGeneralNotes}
                   onUpdateChecklist={handleUpdatePreTripChecklist}
@@ -2567,6 +2636,12 @@ export function TroupeApp() {
         onExportDone={(msg) => showToast(msg)}
       />
 
+      <EditTripSheet
+        trip={editingTrip ? activeTrip : null}
+        onClose={() => setEditingTrip(false)}
+        onSave={handleUpdateTrip}
+      />
+
       {/* TRIP SWITCHER SHEET */}
       <ModalSheet
         open={tripSwitcherOpen}
@@ -2608,6 +2683,20 @@ export function TroupeApp() {
                 </button>
 
                 <div className="flex shrink-0 items-center gap-1">
+                  {isActive && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTripSwitcherOpen(false);
+                        setEditingTrip(true);
+                      }}
+                      aria-label={`Edit ${t.title}`}
+                      title="Edit trip"
+                      className="inline-flex h-11 w-9 items-center justify-center rounded-lg text-muted hover:text-accent"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                   {(!isOwner || t.members.length > 1) && (
                     <button
                       type="button"

@@ -1,7 +1,8 @@
 "use client";
 
+import { KlookMark } from "@/components/KlookMark";
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, MapPin, Ticket, X } from "lucide-react";
+import { ExternalLink, MapPin, X } from "lucide-react";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import {
   formatCurrency,
@@ -241,10 +242,7 @@ export function PlacesMapView({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 {selectedPlace.klookUrl && (
-                  <span className="inline-flex items-center gap-0.5 rounded bg-wash px-1.5 py-0.5 text-xs font-bold text-accent">
-                    <Ticket className="h-2.5 w-2.5" aria-hidden="true" />
-                    Klook
-                  </span>
+                  <KlookMark />
                 )}
                 {selectedLoc && (
                   <span className="text-xs font-semibold text-accent">

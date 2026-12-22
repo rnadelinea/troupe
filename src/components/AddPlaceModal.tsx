@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ExternalLink,
+  Bookmark,
   Link2,
+  MapPinned,
   Loader2,
   MapPin,
   Plus,
   Search,
-  Ticket,
 } from "lucide-react";
+import { KlookMark } from "@/components/KlookMark";
+import { IconButton } from "@/components/Shell";
 import { ModalSheet } from "@/components/ModalSheet";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { resolveCityMeta } from "@/lib/city-catalog";
@@ -413,7 +416,7 @@ export function AddPlaceModal({
         {(
           [
             { id: "places", label: "Places", icon: MapPin },
-            { id: "klook", label: "Klook", icon: Ticket },
+            { id: "klook", label: "Klook", icon: null },
             { id: "custom", label: "Custom", icon: Plus },
           ] as const
         ).map((tab) => {
@@ -432,7 +435,11 @@ export function AddPlaceModal({
                   : "text-muted hover:text-ink"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {Icon ? (
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <KlookMark label="" />
+              )}
               <span>{tab.label}</span>
             </button>
           );
@@ -440,7 +447,7 @@ export function AddPlaceModal({
       </div>
 
       {/* Optional Save-to-List picker */}
-      {placeLists.length > 0 && (
+      {placeLists.length > 0 && (mode === "custom" || selectedListId) && (
         <div className="mb-3.5 flex items-center justify-between gap-2 px-1 text-xs">
           <span className="font-semibold text-muted">List</span>
           <select
@@ -478,7 +485,7 @@ export function AddPlaceModal({
                 type="search"
                 value={placeQuery}
                 onChange={(e) => setPlaceQuery(e.target.value)}
-                placeholder={`Search ${searchCity} or paste a Maps link`}
+                placeholder="Search or paste a Maps link"
                 className="w-full rounded-xl border border-line bg-wash py-2.5 pl-9 pr-3 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
@@ -495,51 +502,31 @@ export function AddPlaceModal({
             </button>
           </form>
 
-          {/* City selector chips (multi-city trips) */}
-          {tripCities.length > 1 && (
-            <div className="day-strip-scroller gap-1.5">
-              {tripCities.map((c) => {
-                const active = searchCity === c;
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setSearchCity(c)}
-                    className={`day-strip-item rounded-md border px-2.5 py-1 text-xs font-bold transition ${
-                      active
-                        ? "border-accent bg-accent text-on-accent"
-                        : "border-line bg-surface text-muted hover:border-accent"
-                    }`}
-                  >
-                    {c}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Category filter chips */}
-          <div className="day-strip-scroller gap-1">
-            {SEARCH_CATEGORIES.map((cat) => {
-              const active = searchCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSearchCategory(cat.id)}
-                  className={`day-strip-item rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                    active
-                      ? "bg-selected text-accent ring-1 ring-accent"
-                      : "bg-wash text-muted hover:text-ink"
-                  }`}
-                >
+          <div className="flex items-center gap-2">
+            {tripCities.length > 1 && (
+              <select
+                aria-label="City"
+                value={searchCity}
+                onChange={(e) => setSearchCity(e.target.value)}
+                className="min-w-0 flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink outline-none focus:border-accent"
+              >
+                {[...new Set([...tripCities, searchCity])].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            )}
+            <select
+              aria-label="Type"
+              value={searchCategory}
+              onChange={(e) => setSearchCategory(e.target.value as typeof searchCategory)}
+              className="min-w-0 flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink outline-none focus:border-accent"
+            >
+              {SEARCH_CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
                   {cat.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                </option>
+              ))}
+            </select>
             <a
               href={`https://www.google.com/maps/search/?api=1&hl=en&query=${encodeURIComponent(
                 placeQuery.trim()
@@ -548,10 +535,11 @@ export function AddPlaceModal({
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+              aria-label="Search on Google Maps"
+              title="Search on Google Maps"
+              className="icon-button"
             >
-              <span>Google Maps</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              <MapPinned aria-hidden="true" />
             </a>
           </div>
 
@@ -569,8 +557,8 @@ export function AddPlaceModal({
                   key={item.id}
                   className="border-t border-line py-3.5"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className="flex items-center gap-1">
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold text-ink text-sm">
                         {item.name}
                       </p>
@@ -596,18 +584,15 @@ export function AddPlaceModal({
                         )}
                       </div>
                     </div>
-                  </div>
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      type="button"
+                    <IconButton
+                      icon={Bookmark}
+                      label={`Save ${item.name}`}
                       onClick={() => saveFromPlaceResult(item, null)}
-                      className="flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink transition hover:bg-selected"
-                    >
-                      Save
-                    </button>
+                    />
                     <ScheduleDayButton
+                      iconOnly
                       days={days}
-
+                      ariaLabel={`Add ${item.name} to the plan`}
                       onSelectDay={(dayId) => saveFromPlaceResult(item, dayId)}
                     />
                   </div>
@@ -673,48 +658,31 @@ export function AddPlaceModal({
                   key={item.id}
                   className="border-t border-line py-3.5"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="mt-1 font-semibold text-sm text-ink">
-                        {item.title}
-                      </p>
-                      {item.note && (
-                        <p className="mt-0.5 text-xs text-muted">{item.note}</p>
-                      )}
-                    </div>
-                    <div className="shrink-0 text-right tabular-nums">
-                      <p className="text-sm font-bold text-ink">
-                        {formatCurrency(item.price, item.currency)}
-                      </p>
-                      {item.currency !== "PHP" && (
-                        <p className="text-xs font-semibold text-accent">
-                          {formatPhp(phpVal)} each
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => saveFromKlookResult(item, null)}
-                      className="flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink transition hover:bg-selected"
-                    >
-                      Save
-                    </button>
-                    <ScheduleDayButton
-                      days={days}
-
-                      onSelectDay={(dayId) => saveFromKlookResult(item, dayId)}
-                    />
+                  <div className="flex items-center gap-1">
                     <a
                       href={item.klookUrl}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label={`Open ${item.title} on Klook`}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-muted hover:bg-wash hover:text-accent"
+                      title="Open on Klook"
+                      className="min-w-0 flex-1"
                     >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <span className="block text-sm font-semibold text-ink">{item.title}</span>
+                      <span className="mt-0.5 block text-xs text-muted tabular-nums">
+                        {formatCurrency(item.price, item.currency)}
+                        {item.currency !== "PHP" && ` · ${formatPhp(phpVal)}`}
+                      </span>
                     </a>
+                    <IconButton
+                      icon={Bookmark}
+                      label={`Save ${item.title}`}
+                      onClick={() => saveFromKlookResult(item, null)}
+                    />
+                    <ScheduleDayButton
+                      iconOnly
+                      days={days}
+                      ariaLabel={`Add ${item.title} to the plan`}
+                      onSelectDay={(dayId) => saveFromKlookResult(item, dayId)}
+                    />
                   </div>
                 </div>
               );
@@ -733,6 +701,7 @@ export function AddPlaceModal({
                 rel="noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-wash px-3 py-2.5 text-xs font-semibold text-accent hover:bg-selected"
               >
+                <KlookMark label="" />
                 <span>See all on Klook</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>

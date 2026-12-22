@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { endDrag, startDrag, type DropHandler } from "@/components/plan/drag";
 import { StretchHandle } from "@/components/plan/StretchHandle";
+import { KlookMark } from "@/components/KlookMark";
 import { TransportIcon } from "@/components/plan/TransportIcon";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import { getItemIssues } from "@/lib/day-plan";
@@ -414,9 +415,7 @@ export function AllDaysGrid({
                             <div className="mt-1 flex items-center gap-1.5 text-xs text-hint">
                               <span>{formatDuration(minutes)}</span>
                               {item.budget.source === "klook" && (
-                                <span className="font-bold text-accent">
-                                  · Klook
-                                </span>
+                                <KlookMark />
                               )}
                               {item.notes && (
                                 <StickyNote

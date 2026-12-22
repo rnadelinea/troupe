@@ -9,9 +9,9 @@ import {
   Pencil,
   RefreshCw,
   Table2,
-  Ticket,
   TrainFront,
 } from "lucide-react";
+import { KlookMark } from "@/components/KlookMark";
 import { More } from "@/components/More";
 import {
   convertToPhp,
@@ -325,10 +325,7 @@ export function OverviewTab({
                                         )} (${formatDuration(item.durationMinutes)})`}
                                   </span>
                                   {item.budget.source === "klook" && (
-                                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-wash px-1.5 py-0.5 text-xs font-bold text-accent">
-                                      <Ticket className="h-2.5 w-2.5" aria-hidden="true" />
-                                      Klook
-                                    </span>
+                                    <KlookMark />
                                   )}
                                 </p>
                                 <p className="mt-0.5 truncate text-sm font-bold text-ink">

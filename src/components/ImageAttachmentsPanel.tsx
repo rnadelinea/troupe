@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import {
   deleteTripImage,
-  formatFileSize,
   getTripImageDataUrl,
   importInternetPhotoToTrip,
   searchInternetPhotosClient,
@@ -31,7 +30,6 @@ interface ImageAttachmentsPanelProps {
   onChange: (next: ImageAttachment[], addedLabel?: string) => void;
   title?: string;
   uploadButtonLabel?: string;
-  placeholderLabel?: string;
   /** Enables 1-tap "Fetch from Internet" photo search pre-filled with this query */
   searchQuery?: string;
   searchCity?: string;
@@ -48,7 +46,6 @@ export function ImageAttachmentsPanel({
   onChange,
   title,
   uploadButtonLabel = "Upload",
-  placeholderLabel = "Name",
   searchQuery,
   searchCity,
   enableWebSearch = false,
@@ -58,7 +55,6 @@ export function ImageAttachmentsPanel({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const [labelDraft, setLabelDraft] = useState("");
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resolvedUrls, setResolvedUrls] = useState<Record<string, string>>({});
@@ -131,7 +127,6 @@ export function ImageAttachmentsPanel({
           tripId,
           firebaseUid,
           file,
-          label: toUpload.length === 1 ? labelDraft : undefined,
           uploadedBy: currentUserId,
         });
         newlyUploaded.push(att);
@@ -141,7 +136,6 @@ export function ImageAttachmentsPanel({
       }
 
       if (newlyUploaded.length > 0) {
-        setLabelDraft("");
         onChange(
           [...attachments, ...newlyUploaded],
           newlyUploaded.length === 1
@@ -215,13 +209,12 @@ export function ImageAttachmentsPanel({
         tripId,
         firebaseUid,
         imageUrl: candidate.fullUrl,
-        label: labelDraft.trim() || searchQuery?.trim() || candidate.title,
+        label: searchQuery?.trim() || candidate.title,
         uploadedBy: currentUserId,
       });
       if (att.localDataUrl) {
         setResolvedUrls((prev) => ({ ...prev, [att.id]: att.localDataUrl! }));
       }
-      setLabelDraft("");
       setWebSearchOpen(false);
       onChange([...attachments, att], att.label);
     } catch {
@@ -229,6 +222,12 @@ export function ImageAttachmentsPanel({
     } finally {
       setImportingId(null);
     }
+  }
+
+  function handleRename(att: ImageAttachment, name: string) {
+    const label = name.trim();
+    if (!label || label === att.label) return;
+    onChange(attachments.map((a) => (a.id === att.id ? { ...a, label } : a)));
   }
 
   function handleDelete(att: ImageAttachment) {
@@ -326,15 +325,6 @@ export function ImageAttachmentsPanel({
       {/* Upload + Fetch from Internet row */}
       {attachments.length < maxImages && (
         <div className={`flex items-center gap-1.5 ${compact ? "flex-wrap" : ""}`}>
-          {!compact && (
-            <input
-              type="text"
-              value={labelDraft}
-              onChange={(e) => setLabelDraft(e.target.value)}
-              placeholder={placeholderLabel}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
-            />
-          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -472,31 +462,37 @@ export function ImageAttachmentsPanel({
         {lightboxImg && (
           <div className="flex flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-ink">
-                  {lightboxImg.label}
-                </p>
-                <p className="text-xs text-muted">
-                  {lightboxImg.width}×{lightboxImg.height} ·{" "}
-                  {formatFileSize(lightboxImg.sizeBytes)}
-                </p>
+              <div className="min-w-0 flex-1">
+                <input
+                  key={lightboxImg.id}
+                  type="text"
+                  aria-label="Name"
+                  defaultValue={lightboxImg.label}
+                  onBlur={(e) => handleRename(lightboxImg, e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  }}
+                  className="w-full rounded-lg border border-transparent bg-transparent py-1 text-sm font-bold text-ink outline-none hover:bg-wash focus:border-accent focus:px-2"
+                />
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleDownload(lightboxImg)}
+                  aria-label="Download"
                   className="inline-flex h-8 items-center gap-1 rounded-xl border border-line bg-wash px-2.5 text-xs font-semibold text-ink hover:bg-selected"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Save</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(lightboxImg)}
+                  aria-label="Delete"
                   className="inline-flex h-8 items-center gap-1 rounded-xl border border-danger/30 bg-danger/10 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Delete</span>
                 </button>
                 <button
                   type="button"

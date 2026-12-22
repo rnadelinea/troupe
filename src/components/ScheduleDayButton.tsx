@@ -15,6 +15,7 @@ interface ScheduleDayButtonProps {
   fullWidth?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
+  iconOnly?: boolean;
 }
 
 export function ScheduleDayButton({
@@ -27,6 +28,7 @@ export function ScheduleDayButton({
   fullWidth = false,
   disabled = false,
   ariaLabel,
+  iconOnly = false,
 }: ScheduleDayButtonProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -188,13 +190,13 @@ export function ScheduleDayButton({
         aria-controls={days.length > 1 ? menuId : undefined}
         aria-label={ariaLabel ?? (days.length > 1 ? `${computedLabel}, choose a day` : computedLabel)}
         onClick={handleTriggerClick}
-        className={`${variant === "primary" ? "primary" : "secondary"} whitespace-nowrap ${
+        className={iconOnly ? "icon-button" : `${variant === "primary" ? "primary" : "secondary"} whitespace-nowrap ${
           size === "sm" ? "min-h-9 px-2.5 text-xs" : ""
         } ${fullWidth ? "w-full" : ""}`}
       >
         <CalendarPlus aria-hidden="true" />
-        <span>{computedLabel}</span>
-        {days.length > 1 && (
+        {!iconOnly && <span>{computedLabel}</span>}
+        {!iconOnly && days.length > 1 && (
           <ChevronDown
             className={`shrink-0 transition-transform ${
               open ? "rotate-180" : ""

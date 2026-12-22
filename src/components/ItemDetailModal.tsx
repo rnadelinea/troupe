@@ -12,7 +12,7 @@ import {
   Plus,
 } from "lucide-react";
 import { ChecklistSection } from "@/components/ChecklistSection";
-import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
+import { KlookMark } from "@/components/KlookMark";
 import { GuideCard } from "@/components/GuideCard";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { More } from "@/components/More";
@@ -31,7 +31,7 @@ import {
   SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
-import { findGuide, guidePhotoUrl } from "@/lib/guide";
+import { findGuide } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -676,32 +676,8 @@ export function ItemDetailModal({
       }
     >
       <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-4">
-        {/* COVER PHOTO BANNER */}
-        <div className="overflow-hidden rounded-lg">
-          <CoverPhotoBanner
-            tripId={tripId}
-            firebaseUid={firebaseUid}
-            currentUserId={currentUserId}
-            attachments={attachments}
-            searchQuery={title || item.title}
-            searchCity={city}
-            guidePhotoUrl={guidePhotoUrl(guide)}
-            heightClass="h-44"
-            roundedClass="rounded-none"
-            onChange={(next, addedLabel) => {
-              setAttachments(next);
-              onSave(
-                { ...buildDraftItem(), attachments: next },
-                addedLabel
-                  ? `Updated cover photo "${addedLabel}" for ${title.trim() || item.title}`
-                  : `Updated cover photo for ${title.trim() || item.title}`
-              );
-            }}
-          />
-        </div>
-
         {issues.length > 0 && (
-          <ul className="space-y-1 rounded-2xl border border-warning/25 bg-warning-fill px-3.5 py-2.5 text-xs font-semibold text-warning">
+          <ul className="space-y-1 text-sm font-semibold text-warning">
             {issues.map((issue) => (
               <li key={issue}>{issue}</li>
             ))}
@@ -718,30 +694,6 @@ export function ItemDetailModal({
 
         {/* COMPACT SCHEDULE CARD */}
         <section className="space-y-2.5">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
-            <input
-              type="text"
-              required
-              aria-label="Place or activity title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold text-ink outline-none focus:border-accent focus:bg-surface"
-            />
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as PlaceCategory)}
-              className="rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
-            >
-              <option value="activity">Activity</option>
-              <option value="food">Food</option>
-              <option value="sight">Sight</option>
-              <option value="stay">Stay</option>
-              <option value="transit">Transit</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
           <div className="grid grid-cols-2 gap-2">
             <select
               aria-label="Scheduled day"
@@ -846,7 +798,7 @@ export function ItemDetailModal({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-accent">
-                    Klook packages
+                    Packages
                   </span>
                   {klookUrl && (
                     <a
@@ -855,7 +807,7 @@ export function ItemDetailModal({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
                     >
-                      <span>Klook</span>
+                      <KlookMark label="Open on Klook" />
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
@@ -1031,7 +983,7 @@ export function ItemDetailModal({
                     ) : (
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     )}
-                    <span>Update from Klook</span>
+                    <span>Update price</span>
                   </button>
                 )}
               </div>
@@ -1066,7 +1018,7 @@ export function ItemDetailModal({
               onClick={() => setShowOptionalKlookInput(true)}
               className="text-xs font-semibold text-hint hover:text-accent"
             >
-              Add a Klook link
+              <KlookMark label="" /> Add a Klook link
             </button>
           )}
         </div>
@@ -1376,7 +1328,7 @@ export function ItemDetailModal({
             {savedLinks.map((lnk) => (
               <div
                 key={lnk.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-line bg-wash px-3 py-2"
+                className="flex min-h-11 items-center justify-between gap-2"
               >
                 <a
                   href={lnk.url}
@@ -1437,7 +1389,7 @@ export function ItemDetailModal({
         </More>
 
         <More
-          label="Photos and tickets"
+          label="Photos"
           value={attachments.length > 0 ? String(attachments.length) : undefined}
         >
           <div>
@@ -1459,6 +1411,31 @@ export function ItemDetailModal({
                 );
               }}
             />
+          </div>
+        </More>
+
+        <More label="Name and type">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+            <input
+              type="text"
+              aria-label="Place or activity title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold text-ink outline-none focus:border-accent focus:bg-surface"
+            />
+            <select
+              aria-label="Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as PlaceCategory)}
+              className="rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
+            >
+              <option value="activity">Activity</option>
+              <option value="food">Food</option>
+              <option value="sight">Sight</option>
+              <option value="stay">Stay</option>
+              <option value="transit">Transit</option>
+              <option value="other">Other</option>
+            </select>
           </div>
         </More>
         </div>

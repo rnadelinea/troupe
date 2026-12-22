@@ -191,9 +191,8 @@ export function PlaceLibrary({
           <button type="button" className="secondary" onClick={() => setSource("all")}>
             Browse all places
           </button>
-          <button type="button" className="secondary" aria-haspopup="dialog" onClick={surprise}>
+          <button type="button" className="secondary dice" aria-label="Surprise me" title="Surprise me" aria-haspopup="dialog" onClick={surprise}>
             <Dices aria-hidden="true" />
-            Surprise me
           </button>
         </div>
       )}

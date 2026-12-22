@@ -278,13 +278,13 @@ export function SavedTab({
         {trip.savedPlaces.length > 0 && (
           <div className="result-tools">
             <select
-              aria-label="Planned or not"
+              aria-label="Show"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
             >
-              <option value="all">Planned or not</option>
-              <option value="unscheduled">Not planned yet</option>
-              <option value="scheduled">Planned</option>
+              <option value="all">All places</option>
+              <option value="unscheduled">Not in the plan</option>
+              <option value="scheduled">In the plan</option>
             </select>
             <span>
               {filtered.length} {filtered.length === 1 ? "place" : "places"}

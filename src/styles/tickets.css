@@ -1,0 +1,176 @@
+/* Flights, drawn as tickets. */
+.booking {
+  padding: 16px 16px 4px;
+  border-radius: var(--radius);
+}
+.booking:not(.cover-band) {
+  background: var(--paper);
+}
+.booking > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.booking h4 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.booking-note {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.booking > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  margin-top: 8px;
+}
+.booking-ref {
+  display: block;
+  min-height: 48px;
+  max-width: 100%;
+  text-align: left;
+}
+.booking-ref small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.booking-ref b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.booking-ref svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+.booking-actions {
+  display: flex;
+  gap: 4px;
+  margin: 0 -8px 0 auto;
+}
+.booking-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 8px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* A flight: the airline's logo is the only color. */
+.booking-flight > header {
+  align-items: center;
+  min-height: 30px;
+}
+.airline {
+  width: auto;
+  height: 28px;
+}
+.airline-pal {
+  height: 22px;
+}
+.airline-airasia {
+  height: 40px;
+}
+.dark :is(.airline-cebu, .airline-pal) {
+  filter: brightness(0) invert(1);
+}
+.flight-date {
+  flex: none;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: right;
+}
+.flight-date :is(b, small) {
+  display: block;
+}
+.flight-date small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, 96px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.airport :is(b, span),
+.airport time {
+  display: block;
+}
+.airport b {
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.airport .long-name {
+  font-size: 19px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.airport span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.airport time {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.airport time small {
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 400;
+}
+.airport:last-child {
+  text-align: right;
+}
+.flight-path {
+  height: 15px;
+  border-bottom: 1.5px solid var(--edge);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A brand keeps its own colors, so its mark always sits on white. */
+.brand-mark {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  vertical-align: -5px;
+}
+.placeholder-photo.with-logo {
+  background: #fff;
+}
+.placeholder-photo.placeholder-photo.with-logo img {
+  position: static;
+  width: 66%;
+  height: 66%;
+  border-radius: 0;
+  object-fit: contain;
+}

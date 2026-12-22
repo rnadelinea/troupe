@@ -245,9 +245,12 @@ export type ActivityActionType =
   | "field_refetched"
   | "travel_updated"
   | "flight_added"
+  | "flight_updated"
   | "flight_removed"
   | "link_shared"
+  | "link_updated"
   | "link_removed"
+  | "trip_updated"
   | "trip_notes_updated";
 
 export interface ActivityEvent {

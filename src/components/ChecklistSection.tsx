@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckSquare, Plus, Square, Users, X } from "lucide-react";
+import { Check, CheckSquare, Plus, Square, Pencil, X } from "lucide-react";
 import type { ItemChecklistEntry, TripMember } from "@/types/trip";
 
 export function isChecklistEntryComplete(entry: ItemChecklistEntry): boolean {
@@ -226,15 +226,15 @@ export function ChecklistSection({
                         prev === entry.id ? null : entry.id
                       )
                     }
-                    aria-label={`Assign people to ${entry.text}`}
-                    title="Assign"
+                    aria-label={`Edit ${entry.text}`}
+                    title="Edit"
                     className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${
                       isEditingAssignees
                         ? "bg-accent text-on-accent"
                         : "text-hint hover:bg-selected hover:text-ink"
                     }`}
                   >
-                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
 
                   <button
@@ -297,7 +297,24 @@ export function ChecklistSection({
 
               {/* Inline Assignee Editor */}
               {isEditingAssignees && (
-                <div className="ml-6 space-y-1.5">
+                <div className="ml-6 space-y-2">
+                  <input
+                    type="text"
+                    aria-label="Item"
+                    defaultValue={entry.text}
+                    onBlur={(e) => {
+                      const text = e.target.value.trim();
+                      if (text && text !== entry.text)
+                        onChange(items.map((it) => (it.id === entry.id ? { ...it, text } : it)));
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      setEditingAssigneesId(null);
+                    }}
+                    className="w-full rounded-lg border border-line bg-wash px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+                  />
                   <div className="flex items-center justify-between text-xs font-bold text-muted">
                     <span>Assigned to</span>
                     <button

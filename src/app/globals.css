@@ -12,6 +12,7 @@
 @import "../styles/details.css" layer(components);
 @import "../styles/late.css" layer(components);
 @import "../styles/reels.css" layer(components);
+@import "../styles/tickets.css" layer(components);
 @import "../styles/plan.css" layer(components);
 @import "../styles/motion.css";
 
