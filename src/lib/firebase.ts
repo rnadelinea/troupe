@@ -127,8 +127,9 @@ export function formatAuthError(err: unknown): string {
       return "Your browser blocked the sign-in popup. Please allow popups and try again.";
     case "auth/unauthorized-domain":
       return "This domain is not yet authorized in Firebase Authentication settings.";
-    case "auth/invalid-credential":
     case "auth/user-not-found":
+      return "No account found with this email. Please check the address or create an account.";
+    case "auth/invalid-credential":
     case "auth/wrong-password":
       return "Incorrect email or password. Please try again.";
     case "auth/email-already-in-use":

@@ -252,7 +252,7 @@ export function IdentityModal({
       await sendPasswordReset(trimmedEmail);
       setAuthFeedback({
         kind: "success",
-        text: `Password reset email sent to ${trimmedEmail}.`,
+        text: `If an account exists for ${trimmedEmail}, a password reset link has been sent. Check your inbox (and spam folder), or switch to Create Account if you haven't signed up yet.`,
       });
     } catch (err) {
       setAuthFeedback({ kind: "error", text: formatAuthError(err) });
@@ -402,7 +402,7 @@ export function IdentityModal({
                   htmlFor={authNameId}
                   className="mb-1 block text-[11px] font-semibold text-slate-700"
                 >
-                  Full Name
+                  Display Name
                 </label>
                 <input
                   id={authNameId}
