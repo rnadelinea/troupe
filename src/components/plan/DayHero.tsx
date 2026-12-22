@@ -39,6 +39,8 @@ export function DayHero({
   return (
     <header
       className={`day-hero ${scene ? `art-${scene}` : "hero-plain"}`}
+      // The entrance plays once per visit, so the prebuilt page never matches
+      suppressHydrationWarning
       data-live={first ? "" : undefined}
       style={{ "--trip": share } as React.CSSProperties}
     >
