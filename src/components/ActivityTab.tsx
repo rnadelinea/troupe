@@ -9,6 +9,7 @@ import {
   History,
   Link2,
   Loader2,
+  Lock,
   LogOut,
   Mail,
   RotateCcw,
@@ -19,12 +20,12 @@ import {
   Users,
 } from "lucide-react";
 import {
+  buildEmailInviteMessage,
   buildGmailComposeUrl,
   buildInviteMessage,
   buildInviteUrl,
   buildMailtoUrl,
   copyTextToClipboard,
-  ensureInviteUrlInMessage,
   formatTripDateRange,
   isEmailJsConfigured,
   isValidEmail,
@@ -70,15 +71,11 @@ export function ActivityTab({
   const lastCopyMsgRef = useRef<string>("");
 
   const [inviteTab, setInviteTab] = useState<InviteTab>("link");
-  const [inviteMessageDraft, setInviteMessageDraft] = useState("");
-  const [inviteMessageEdited, setInviteMessageEdited] = useState(false);
 
   const [emailTo, setEmailTo] = useState("");
   const [emailToError, setEmailToError] = useState<string | null>(null);
   const [inviteRole, setInviteRole] =
     useState<Exclude<MemberRole, "owner">>("editor");
-  const [emailMessageDraft, setEmailMessageDraft] = useState("");
-  const [emailMessageEdited, setEmailMessageEdited] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailFeedback, setEmailFeedback] = useState<{
     kind: "success" | "error";
@@ -105,6 +102,7 @@ export function ActivityTab({
   const currentUserHasEmail = Boolean(
     currentUser?.email && isValidEmail(currentUser.email)
   );
+  const canInvite = isOwner || currentUser?.role === "editor";
 
   useEffect(() => {
     setCanWebShare(
@@ -143,22 +141,30 @@ export function ActivityTab({
     ]
   );
 
-  useEffect(() => {
-    if (!inviteMessageEdited) {
-      setInviteMessageDraft(defaultInviteMsg.body);
-    }
-  }, [defaultInviteMsg.body, inviteMessageEdited]);
+  const defaultEmailMsgPreview = useMemo(
+    () =>
+      buildEmailInviteMessage({
+        tripTitle: trip.title,
+        tripSubtitle: trip.subtitle,
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+        inviterName: currentUser?.name || "A companion",
+        role: inviteRole,
+        inviteUrl: defaultInviteUrl,
+      }),
+    [
+      trip.title,
+      trip.subtitle,
+      trip.startDate,
+      trip.endDate,
+      currentUser?.name,
+      inviteRole,
+      defaultInviteUrl,
+    ]
+  );
 
+  // Clear email state when switching trips
   useEffect(() => {
-    if (!emailMessageEdited) {
-      setEmailMessageDraft(defaultInviteMsg.shareText);
-    }
-  }, [defaultInviteMsg.shareText, emailMessageEdited]);
-
-  // Reset customized drafts when switching trips
-  useEffect(() => {
-    setInviteMessageEdited(false);
-    setEmailMessageEdited(false);
     setEmailFeedback(null);
     setEmailToError(null);
   }, [trip.id]);
@@ -180,8 +186,15 @@ export function ActivityTab({
   async function handleCopyMessageAndLink() {
     const code = onBeforeCopyInvite ? onBeforeCopyInvite() : trip.inviteCode;
     const finalUrl = buildInviteUrl(code);
-    const fullText = ensureInviteUrlInMessage(inviteMessageDraft, finalUrl);
-    const ok = await copyTextToClipboard(fullText);
+    const fixedMessage = buildInviteMessage({
+      tripTitle: trip.title,
+      tripSubtitle: trip.subtitle,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      inviterName: currentUser?.name || "A companion",
+      inviteUrl: finalUrl,
+    });
+    const ok = await copyTextToClipboard(fixedMessage.body);
     reportCopyResult(ok);
   }
 
@@ -189,13 +202,18 @@ export function ActivityTab({
     if (typeof navigator === "undefined" || !navigator.share) return;
     const code = onBeforeCopyInvite ? onBeforeCopyInvite() : trip.inviteCode;
     const finalUrl = buildInviteUrl(code);
-    const textWithoutJoinUrl = inviteMessageDraft
-      .replace(/https?:\/\/[^\s]*\?[^\s]*\bjoin=[^\s]+/gi, "")
-      .trim();
+    const fixedMessage = buildInviteMessage({
+      tripTitle: trip.title,
+      tripSubtitle: trip.subtitle,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      inviterName: currentUser?.name || "A companion",
+      inviteUrl: finalUrl,
+    });
     try {
       await navigator.share({
-        title: defaultInviteMsg.subject,
-        text: textWithoutJoinUrl || defaultInviteMsg.shareText,
+        title: fixedMessage.subject,
+        text: fixedMessage.shareText,
         url: finalUrl,
       });
     } catch (err) {
@@ -226,25 +244,31 @@ export function ActivityTab({
       email: trimmedEmail,
       role: inviteRole,
     });
-    const fullBody = ensureInviteUrlInMessage(
-      emailMessageDraft,
-      finalInviteUrl
-    );
+    const emailMsg = buildEmailInviteMessage({
+      tripTitle: trip.title,
+      tripSubtitle: trip.subtitle,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      inviterName: currentUser?.name || "A companion",
+      role: inviteRole,
+      inviteUrl: finalInviteUrl,
+    });
     const mailtoUrl = buildMailtoUrl(
       trimmedEmail,
-      defaultInviteMsg.subject,
-      fullBody
+      emailMsg.subject,
+      emailMsg.body
     );
     const gmailUrl = buildGmailComposeUrl(
       trimmedEmail,
-      defaultInviteMsg.subject,
-      fullBody
+      emailMsg.subject,
+      emailMsg.body
     );
     return {
       trimmedEmail,
       code,
       finalInviteUrl,
-      fullBody,
+      subject: emailMsg.subject,
+      fullBody: emailMsg.body,
       mailtoUrl,
       gmailUrl,
     };
@@ -285,7 +309,7 @@ export function ActivityTab({
         inviteUrl: payload.finalInviteUrl,
         inviteCode: payload.code,
         role: inviteRole,
-        subject: defaultInviteMsg.subject,
+        subject: payload.subject,
         message: payload.fullBody,
       });
 
@@ -339,10 +363,8 @@ export function ActivityTab({
     filterMember === "all" ? true : ev.actorId === filterMember
   );
 
-  const linkMessageId = `${idPrefix}-link-message`;
   const emailToId = `${idPrefix}-email-to`;
   const emailToErrId = `${idPrefix}-email-to-error`;
-  const emailMsgId = `${idPrefix}-email-message`;
 
   return (
     <div className="space-y-4 pb-24 lg:grid lg:grid-cols-[23rem_1fr] lg:items-start lg:gap-5 lg:space-y-0 lg:pb-8">
@@ -355,9 +377,11 @@ export function ActivityTab({
               Trip Companions ({trip.members.length})
             </h2>
           </div>
-          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-            Code: {trip.inviteCode}
-          </span>
+          {canInvite && (
+            <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+              Code: {trip.inviteCode}
+            </span>
+          )}
         </div>
 
         {/* Locked Device Identity Banner */}
@@ -400,7 +424,8 @@ export function ActivityTab({
           </div>
         )}
 
-        {/* INVITE COMPANIONS PANEL (Link & Email) */}
+        {/* INVITE COMPANIONS PANEL (Owner & Editor only) */}
+        {canInvite ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-bold text-slate-800">
@@ -447,37 +472,12 @@ export function ActivityTab({
             {inviteTab === "link" ? (
               <div className="space-y-2.5">
                 <div>
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <label
-                      htmlFor={linkMessageId}
-                      className="text-[11px] font-semibold text-slate-700"
-                    >
-                      Invite message (sent with link)
-                    </label>
-                    {inviteMessageEdited && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setInviteMessageEdited(false);
-                          setInviteMessageDraft(defaultInviteMsg.body);
-                        }}
-                        className="text-[10px] font-bold text-teal-700 hover:underline"
-                      >
-                        Reset
-                      </button>
-                    )}
+                  <p className="mb-1 text-[11px] font-semibold text-slate-700">
+                    Invite message preview
+                  </p>
+                  <div className="whitespace-pre-line break-words rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] leading-relaxed text-slate-700">
+                    {defaultInviteMsg.body}
                   </div>
-                  <textarea
-                    id={linkMessageId}
-                    name="inviteLinkMessage"
-                    rows={5}
-                    value={inviteMessageDraft}
-                    onChange={(e) => {
-                      setInviteMessageEdited(true);
-                      setInviteMessageDraft(e.target.value);
-                    }}
-                    className="troupe-input w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-700 outline-none"
-                  />
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -638,41 +638,12 @@ export function ActivityTab({
                 </fieldset>
 
                 <div>
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <label
-                      htmlFor={emailMsgId}
-                      className="text-[11px] font-semibold text-slate-700"
-                    >
-                      Personal message
-                    </label>
-                    {emailMessageEdited && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEmailMessageEdited(false);
-                          setEmailMessageDraft(defaultInviteMsg.shareText);
-                        }}
-                        className="text-[10px] font-bold text-teal-700 hover:underline"
-                      >
-                        Reset
-                      </button>
-                    )}
-                  </div>
-                  <textarea
-                    id={emailMsgId}
-                    name="inviteEmailMessage"
-                    rows={3}
-                    value={emailMessageDraft}
-                    onChange={(e) => {
-                      setEmailMessageEdited(true);
-                      setEmailMessageDraft(e.target.value);
-                    }}
-                    className="troupe-input w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-700 outline-none"
-                  />
-                  <p className="mt-1 text-[10px] text-slate-500">
-                    The personalized invite link is automatically included in
-                    the email.
+                  <p className="mb-1 text-[11px] font-semibold text-slate-700">
+                    Email message preview
                   </p>
+                  <div className="whitespace-pre-line break-words rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] leading-relaxed text-slate-700">
+                    {defaultEmailMsgPreview.body}
+                  </div>
                 </div>
 
                 {emailJsEnabled ? (
@@ -814,6 +785,21 @@ export function ActivityTab({
               </form>
             )}
           </div>
+        ) : (
+          <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+            <Lock
+              className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-bold text-slate-700">Inviting companions</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                Only trip owners and editors can send invite links or email
+                invitations.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Read-Only Member List */}
         <div className="space-y-1.5">

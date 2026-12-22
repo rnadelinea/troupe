@@ -39,7 +39,8 @@
 - **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
 
 ### Companions & Activity Log
-- **Invite Links (with Message) & Email Invitations:** Any trip member can share an invite link (with an editable invitation message, Copy, and native Share) or send an invite via email (direct send via EmailJS when configured, with automatic fallback to your default email app or Gmail compose).
+- **Invite Links (with Message) & Email Invitations:** Trip owners and editors can share an invite link (with a fixed invitation message, Copy, and native Share) or send an invite via email (direct send via EmailJS when configured, with automatic fallback to your default email app or Gmail compose).
+- **Google Sign-In & Optional Email/Password:** Sign in with Google or Email/Password to access all your trips across phones and computers, or continue as a guest and upgrade your account later with zero data loss.
 - **Locked Device Profiles & Required Email:** Every user must have a valid email address and can only edit their own Name and Email on their device (no manual user creation or switching into another companion's profile).
 - **Full Change History:** Track who created lists, saved places, scheduled/moved itinerary items, edited notes, overrode fields, or re-fetched live data — complete with member filtering and **Undo**.
 
@@ -51,7 +52,7 @@
 - **Styling:** Tailwind CSS v4 + native HTML `<dialog>` bottom sheets & container-query responsive tables
 - **Maps (\$0 / No API Key):** MapLibre GL JS + OpenFreeMap vector tiles (English labels), OpenStreetMap Nominatim search, OSRM routing, Google Maps URL deep links, and `.KML` export
 - **Icons:** Lucide React
-- **Real-Time Multi-User Sync:** Firebase Firestore (`onSnapshot`) + Firebase Anonymous Auth with member-scoped `firestore.rules` (automatic offline fallback to `localStorage`)
+- **Real-Time Multi-User Sync:** Firebase Firestore (`onSnapshot`) + Firebase Auth (Google Sign-In, optional Email/Password, and Anonymous guest mode) with member-scoped `firestore.rules` (automatic offline fallback to `localStorage`)
 - **Hosting (\$0):** Static Next.js export deployed via GitHub Actions to **GitHub Pages** (`https://rnadelinea.github.io/troupe/`)
 
 ---

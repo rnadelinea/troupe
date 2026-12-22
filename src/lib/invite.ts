@@ -92,20 +92,36 @@ export function buildInviteMessage(params: {
   endDate: string;
   inviterName: string;
   inviteUrl: string;
-  customNote?: string;
 }): { subject: string; body: string; shareText: string } {
   const dateRange = formatTripDateRange(params.startDate, params.endDate);
   const subtitlePart = params.tripSubtitle ? ` (${params.tripSubtitle})` : "";
   const datePart = dateRange ? ` (${dateRange})` : "";
-  const notePart = params.customNote?.trim()
-    ? `\n\n${params.customNote.trim()}`
-    : "";
 
   const subject = `You're invited to join "${params.tripTitle}" on Troupe`;
-  const shareText = `Hi! ${params.inviterName} invited you to plan "${params.tripTitle}"${subtitlePart}${datePart} together on Troupe.${notePart}\n\nTap the link below to join our trip itinerary:`;
+  const shareText = `Hey! ${params.inviterName} invited you to plan "${params.tripTitle}"${subtitlePart}${datePart} together on Troupe.\n\nTap the link to view the itinerary and join the trip:`;
   const body = `${shareText}\n${params.inviteUrl}`;
 
   return { subject, body, shareText };
+}
+
+export function buildEmailInviteMessage(params: {
+  tripTitle: string;
+  tripSubtitle?: string;
+  startDate: string;
+  endDate: string;
+  inviterName: string;
+  role: Exclude<MemberRole, "owner">;
+  inviteUrl: string;
+}): { subject: string; body: string } {
+  const dateRange = formatTripDateRange(params.startDate, params.endDate);
+  const subtitlePart = params.tripSubtitle ? ` (${params.tripSubtitle})` : "";
+  const datePart = dateRange ? ` (${dateRange})` : "";
+  const roleLabel = params.role === "editor" ? "an editor" : "a viewer";
+
+  const subject = `You're invited to join "${params.tripTitle}" on Troupe`;
+  const body = `Hi!\n\n${params.inviterName} invited you to join "${params.tripTitle}"${subtitlePart}${datePart} on Troupe as ${roleLabel}.\n\nOpen the link below to view the itinerary and join the trip:\n${params.inviteUrl}`;
+
+  return { subject, body };
 }
 
 export function ensureInviteUrlInMessage(
