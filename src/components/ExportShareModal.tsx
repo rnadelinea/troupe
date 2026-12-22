@@ -3,15 +3,18 @@
 import { useEffect, useState } from "react";
 import {
   Check,
+  Copy,
   Download,
   ExternalLink,
   FileText,
   Image as ImageIcon,
   Loader2,
+  MessageSquareText,
   Presentation,
   Sparkles,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
+import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import {
   renderDayGlancePng,
   renderFullTripGlancePng,
@@ -20,15 +23,27 @@ import {
 } from "@/lib/export-image";
 import { downloadTripSummaryPdf } from "@/lib/export-pdf";
 import { downloadGoogleSlidesDeck } from "@/lib/export-slides";
-import { formatDayShortDate } from "@/lib/trip-helpers";
-import type { ExchangeRatesState, Trip } from "@/types/trip";
+import { formatMinutesToTime } from "@/lib/travel";
+import {
+  computeTripMetrics,
+  formatDayShortDate,
+  getDayAllDayItems,
+  getSortedDayTimedItems,
+} from "@/lib/trip-helpers";
+import {
+  getEffectiveField,
+  type ExchangeRatesState,
+  type Trip,
+} from "@/types/trip";
+
+export type ExportTab = "images" | "pdf" | "slides" | "chat";
 
 interface ExportShareModalProps {
   open: boolean;
   onClose: () => void;
   trip: Trip;
   rates: ExchangeRatesState;
-  initialTab?: "images" | "pdf" | "slides";
+  initialTab?: ExportTab;
   onExportDone?: (message: string) => void;
 }
 
@@ -40,7 +55,7 @@ export function ExportShareModal({
   initialTab = "images",
   onExportDone,
 }: ExportShareModalProps) {
-  const [tab, setTab] = useState<"images" | "pdf" | "slides">(initialTab);
+  const [tab, setTab] = useState<ExportTab>(initialTab);
   const [selectedCard, setSelectedCard] = useState<string>("full"); // "full" | dayId
   const [includeBudget, setIncludeBudget] = useState(true);
   const [includeNotes, setIncludeNotes] = useState(true);
@@ -49,6 +64,7 @@ export function ExportShareModal({
   const [previewDataUrl, setPreviewDataUrl] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [slidesDownloaded, setSlidesDownloaded] = useState<string | null>(null);
+  const [copiedChat, setCopiedChat] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -167,12 +183,76 @@ export function ExportShareModal({
     trip.days.length +
     (hasInspoSlide ? 1 : 0);
 
+  const travelerCount = Math.max(1, trip.members.length);
+  const metrics = computeTripMetrics(trip, rates.toPhp);
+  const chatSummaryText = (() => {
+    const lines: string[] = [];
+    lines.push(`✈️ ${trip.title}${trip.subtitle ? ` (${trip.subtitle})` : ""}`);
+    lines.push(
+      `📅 ${trip.startDate} → ${trip.endDate} · ${travelerCount} travelers`
+    );
+    if (includeBudget) {
+      lines.push(
+        `💰 Est. Budget: ${formatPhp(metrics.phpPerPerson)}/pax (${formatPhp(metrics.phpGroupTotal)} group)`
+      );
+    }
+
+    if (includeFlights && trip.details?.flights?.length) {
+      lines.push("");
+      lines.push("🛫 FLIGHTS");
+      for (const f of trip.details.flights) {
+        lines.push(
+          `• ${f.label}: ${f.airline} ${f.flightNumber} (${f.fromCode}→${f.toCode}) ${formatDayShortDate(f.date)} ${f.departTime}-${f.arriveTime}${f.bookingRef ? ` · PNR: ${f.bookingRef}` : ""}`
+        );
+      }
+    }
+
+    for (const day of trip.days) {
+      const dayItems = getSortedDayTimedItems(trip, day.id);
+      const dayAllDay = getDayAllDayItems(trip, day.id);
+      lines.push("");
+      lines.push(
+        `📍 DAY ${day.dayNumber} (${formatDayShortDate(day.date)}) — ${day.city}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
+      );
+      for (const ad of dayAllDay) {
+        lines.push(`  ★ [All Day] ${ad.title}`);
+        if (includeNotes && ad.notes?.trim()) {
+          lines.push(`    ${ad.notes.trim()}`);
+        }
+      }
+      if (dayItems.length === 0 && dayAllDay.length === 0) {
+        lines.push("  (Open day — no stops scheduled yet)");
+      }
+      for (const it of dayItems) {
+        const effB = getEffectiveField(it.budget);
+        const phpVal = getBudgetPhpPerPerson(effB, travelerCount, rates.toPhp);
+        lines.push(
+          `  • ${formatMinutesToTime(it.startMinutes)} ${it.title}${includeBudget && phpVal > 0 ? ` (~${formatPhp(phpVal)}/pax)` : ""}`
+        );
+        if (includeNotes && it.notes?.trim()) {
+          lines.push(`    ${it.notes.trim()}`);
+        }
+      }
+    }
+
+    return lines.join("\n");
+  })();
+
+  function handleCopyChatSummary() {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(chatSummaryText);
+    }
+    setCopiedChat(true);
+    onExportDone?.("Copied trip summary for group chat");
+    setTimeout(() => setCopiedChat(false), 2200);
+  }
+
   return (
     <ModalSheet
       open={open}
       onClose={onClose}
       title="Export Summary & Google Slides"
-      subtitle="Save offline glanceable PNGs/PDF for your phone or generate a presentation deck"
+      subtitle="Save offline glanceable PNGs/PDF, copy for group chat, or generate a presentation deck"
     >
       <div className="space-y-4">
         {/* Format Tabs */}
@@ -183,9 +263,10 @@ export function ExportShareModal({
         >
           {(
             [
-              { id: "images", label: "Images (PNG)", icon: ImageIcon },
-              { id: "pdf", label: "PDF Summary", icon: FileText },
-              { id: "slides", label: "Google Slides", icon: Presentation },
+              { id: "images", label: "PNG", icon: ImageIcon },
+              { id: "pdf", label: "PDF", icon: FileText },
+              { id: "slides", label: "Slides", icon: Presentation },
+              { id: "chat", label: "Copy for Chat", icon: MessageSquareText },
             ] as const
           ).map((t) => {
             const Icon = t.icon;
@@ -197,14 +278,14 @@ export function ExportShareModal({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`troupe-tab flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${
+                className={`troupe-tab flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-bold transition ${
                   active
                     ? "bg-white text-teal-800 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.label}</span>
+                <span className="truncate">{t.label}</span>
               </button>
             );
           })}
@@ -480,6 +561,30 @@ export function ExportShareModal({
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
+          </div>
+        )}
+        {/* TAB 4: COPY FOR GROUP CHAT */}
+        {tab === "chat" && (
+          <div className="space-y-3">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-50 p-3.5 font-sans text-xs leading-relaxed text-slate-800">
+              {chatSummaryText}
+            </pre>
+            <button
+              type="button"
+              onClick={handleCopyChatSummary}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+            >
+              {copiedChat ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>
+                {copiedChat
+                  ? "Copied for Chat!"
+                  : "Copy for Messenger / WhatsApp / Viber"}
+              </span>
+            </button>
           </div>
         )}
       </div>

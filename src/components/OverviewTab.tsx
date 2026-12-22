@@ -2,16 +2,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  Check,
   Clock,
-  Copy,
-  FileText,
-  Image as ImageIcon,
   ListTree,
   Loader2,
   MapPin,
   Pencil,
-  Presentation,
   RefreshCw,
   Table2,
   Ticket,
@@ -52,7 +47,6 @@ interface OverviewTabProps {
   refreshingRates: boolean;
   onRefreshRates: () => void;
   onSelectItem: (item: ItineraryItem) => void;
-  onOpenExport: (initialTab: "images" | "pdf" | "slides") => void;
 }
 
 function ItemThumbnail({
@@ -128,61 +122,10 @@ export function OverviewTab({
   refreshingRates,
   onRefreshRates,
   onSelectItem,
-  onOpenExport,
 }: OverviewTabProps) {
   const [viewMode, setViewMode] = useState<"timeline" | "table">("timeline");
-  const [copiedChat, setCopiedChat] = useState(false);
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
-
-  function handleCopyForGroupChat() {
-    const lines: string[] = [];
-    lines.push(`✈️ ${trip.title}${trip.subtitle ? ` (${trip.subtitle})` : ""}`);
-    lines.push(
-      `📅 ${trip.startDate} → ${trip.endDate} · ${trip.members.length} travelers`
-    );
-    lines.push(
-      `💰 Est. Budget: ${formatPhp(metrics.phpPerPerson)}/pax (${formatPhp(metrics.phpGroupTotal)} group)`
-    );
-
-    if (trip.details?.flights?.length) {
-      lines.push("");
-      lines.push("🛫 FLIGHTS");
-      for (const f of trip.details.flights) {
-        lines.push(
-          `• ${f.label}: ${f.airline} ${f.flightNumber} (${f.fromCode}→${f.toCode}) ${formatDayShortDate(f.date)} ${f.departTime}-${f.arriveTime}${f.bookingRef ? ` · PNR: ${f.bookingRef}` : ""}`
-        );
-      }
-    }
-
-    for (const day of trip.days) {
-      const dayItems = getSortedDayTimedItems(trip, day.id);
-      const dayAllDay = getDayAllDayItems(trip, day.id);
-      lines.push("");
-      lines.push(
-        `📍 DAY ${day.dayNumber} (${formatDayShortDate(day.date)}) — ${day.city}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
-      );
-      for (const ad of dayAllDay) {
-        lines.push(`  ★ [All Day] ${ad.title}`);
-      }
-      if (dayItems.length === 0 && dayAllDay.length === 0) {
-        lines.push("  (Open day — no stops scheduled yet)");
-      }
-      for (const it of dayItems) {
-        const effB = getEffectiveField(it.budget);
-        const phpVal = getBudgetPhpPerPerson(effB, travelerCount, rates.toPhp);
-        lines.push(
-          `  • ${formatMinutesToTime(it.startMinutes)} ${it.title}${phpVal > 0 ? ` (~${formatPhp(phpVal)}/pax)` : ""}`
-        );
-      }
-    }
-
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(lines.join("\n"));
-    }
-    setCopiedChat(true);
-    setTimeout(() => setCopiedChat(false), 2200);
-  }
 
   const currencyEntries = Object.entries(metrics.byCurrencyPerPerson).filter(
     ([, amt]) => (amt ?? 0) > 0
@@ -246,59 +189,6 @@ export function OverviewTab({
           </p>
         </div>
       </div>
-
-      {/* Offline Glance Exports & Google Slides Bar */}
-      <section className="rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/90 via-white to-amber-50/60 p-3.5 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-teal-900">
-              Take Your Trip Offline or Present
-            </h2>
-            <p className="mt-0.5 text-[11px] text-slate-600">
-              Save phone-ready glance PNGs/PDF for offline viewing, or export a Google Slides deck.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onOpenExport("images")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3 py-2 text-xs font-bold text-teal-800 shadow-2xs hover:bg-teal-50"
-            >
-              <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>PNG Cards</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenExport("pdf")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50"
-            >
-              <FileText className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              <span>Save PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyForGroupChat}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50"
-              title="Copy plain-text summary for Messenger, Viber, or WhatsApp"
-            >
-              {copiedChat ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              )}
-              <span>{copiedChat ? "Copied!" : "Copy for Chat"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenExport("slides")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-bold text-white shadow-2xs hover:bg-teal-800"
-            >
-              <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Google Slides</span>
-            </button>
-          </div>
-        </div>
-      </section>
 
       {/* Multi-Currency Breakdown & FX Rate Strip */}
       <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
