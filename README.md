@@ -27,6 +27,11 @@
 - **Multi-Currency → PHP (`₱`) Rollups:** Enter or fetch estimates in 12 currencies (`PHP`, `JPY`, `KRW`, `USD`, `SGD`, `THB`, `TWD`, `HKD`, `EUR`, `GBP`, `AUD`, `VND`) and automatically convert per-person and group totals to **PHP** using live exchange rates.
 - **Overview Timeline & Responsive Table:** Review total stops, computed travel times, multi-currency breakdowns, and category rollups in either a chronological Timeline or a mobile-stacked Table view.
 
+### Offline Summary Exports (PNG Cards, PDF) & Google Slides Deck
+- **At-a-Glance PNG Cards:** Render crisp 1080px phone-friendly PNG summary cards (Full Trip Glance or individual Day cards) to save in your photo gallery for instant offline reference while traveling.
+- **Offline Travel PDF:** Download a clean multi-page A4 `.pdf` itinerary with PHP multi-currency budget rollups, flights/PNRs, travel times, notes, and pre-trip checklists.
+- **Google Slides Presentation (`.pptx`):** Generate a styled 16:9 presentation deck (Cover, PHP Budget Overview, Flights & Checklist, 1 slide per day, Saved Places & clickable Reels/Links) ready to import directly into Google Slides at **\$0 cost**.
+
 ### Smart Manual Override + Re-Fetch
 - **Never Locked to Auto-Fetch:** Manually override **budget**, **location**, or **travel time** whenever auto-fetched data is inaccurate or you have a custom deal/transfer.
 - **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
@@ -98,6 +103,7 @@ src/
 │   ├── ActivityTab.tsx      # Companions management, invite link & filterable Activity Log
 │   ├── ChecklistSection.tsx # Reusable multi-assignee collaborative checklist with per-person ticks
 │   ├── IdentityModal.tsx    # Locked per-device identity, invite join flow & 2-step profile switch
+│   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & Google Slides deck exporter
 │   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
 │   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)
 │   ├── TravelSegmentModal.tsx # Travel connector editor, mode switch & live route re-fetch
