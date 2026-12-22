@@ -16,8 +16,13 @@ import {
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import {
+  collectTripChecklist,
+  collectTripQuickLinks,
+} from "@/lib/export-helpers";
+import {
   renderDayGlancePng,
   renderFullTripGlancePng,
+  renderLinksAndChecklistPng,
   triggerDataUrlDownload,
   type ExportOptions,
 } from "@/lib/export-image";
@@ -56,15 +61,23 @@ export function ExportShareModal({
   onExportDone,
 }: ExportShareModalProps) {
   const [tab, setTab] = useState<ExportTab>(initialTab);
-  const [selectedCard, setSelectedCard] = useState<string>("full"); // "full" | dayId
+  const [selectedCard, setSelectedCard] = useState<string>("full"); // "full" | "links-checklist" | dayId
   const [includeBudget, setIncludeBudget] = useState(true);
   const [includeNotes, setIncludeNotes] = useState(true);
   const [includeFlights, setIncludeFlights] = useState(true);
+  const [includeLinks, setIncludeLinks] = useState(true);
+  const [includeChecklist, setIncludeChecklist] = useState(true);
 
   const [previewDataUrl, setPreviewDataUrl] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [slidesDownloaded, setSlidesDownloaded] = useState<string | null>(null);
   const [copiedChat, setCopiedChat] = useState(false);
+
+  const allQuickLinks = collectTripQuickLinks(trip);
+  const allChecklist = collectTripChecklist(trip);
+  const showLinksChecklistCard =
+    (includeLinks && allQuickLinks.length > 0) ||
+    (includeChecklist && allChecklist.length > 0);
 
   useEffect(() => {
     if (!open) return;
@@ -72,15 +85,20 @@ export function ExportShareModal({
     setSlidesDownloaded(null);
   }, [open, initialTab]);
 
-  // Keep selectedCard valid when switching trips
+  // Keep selectedCard valid when switching trips or toggles
   useEffect(() => {
+    if (selectedCard === "links-checklist" && !showLinksChecklistCard) {
+      setSelectedCard("full");
+      return;
+    }
     if (
       selectedCard !== "full" &&
+      selectedCard !== "links-checklist" &&
       !trip.days.some((d) => d.id === selectedCard)
     ) {
       setSelectedCard("full");
     }
-  }, [trip, selectedCard]);
+  }, [trip, selectedCard, showLinksChecklistCard]);
 
   // Live render PNG preview whenever Images tab is active
   useEffect(() => {
@@ -89,10 +107,14 @@ export function ExportShareModal({
       includeBudget,
       includeNotes,
       includeFlights,
+      includeLinks,
+      includeChecklist,
     };
 
     if (selectedCard === "full") {
       setPreviewDataUrl(renderFullTripGlancePng(trip, rates, opts));
+    } else if (selectedCard === "links-checklist") {
+      setPreviewDataUrl(renderLinksAndChecklistPng(trip, opts));
     } else {
       const day = trip.days.find((d) => d.id === selectedCard) ?? trip.days[0];
       if (day) {
@@ -106,6 +128,8 @@ export function ExportShareModal({
     includeBudget,
     includeNotes,
     includeFlights,
+    includeLinks,
+    includeChecklist,
     trip,
     rates,
   ]);
@@ -114,6 +138,8 @@ export function ExportShareModal({
     includeBudget,
     includeNotes,
     includeFlights,
+    includeLinks,
+    includeChecklist,
   };
 
   function handleDownloadCurrentPng() {
@@ -121,6 +147,9 @@ export function ExportShareModal({
     if (selectedCard === "full") {
       triggerDataUrlDownload(previewDataUrl, `${trip.title}-full-summary`);
       onExportDone?.("Saved Full Trip Summary PNG");
+    } else if (selectedCard === "links-checklist") {
+      triggerDataUrlDownload(previewDataUrl, `${trip.title}-links-checklist`);
+      onExportDone?.("Saved Quick Links & Checklist PNG");
     } else {
       const day = trip.days.find((d) => d.id === selectedCard);
       const label = day
@@ -174,9 +203,9 @@ export function ExportShareModal({
   const hasLogisticsSlide =
     (includeFlights && (trip.details?.flights?.length ?? 0) > 0) ||
     (includeNotes && Boolean(trip.details?.generalNotes?.trim())) ||
-    (trip.details?.checklist?.length ?? 0) > 0;
+    (includeChecklist && allChecklist.length > 0);
   const hasInspoSlide =
-    trip.savedPlaces.length > 0 || (trip.details?.links?.length ?? 0) > 0;
+    trip.savedPlaces.length > 0 || (includeLinks && allQuickLinks.length > 0);
   const estimatedSlides =
     2 +
     (hasLogisticsSlide ? 1 : 0) +
@@ -231,6 +260,32 @@ export function ExportShareModal({
         );
         if (includeNotes && it.notes?.trim()) {
           lines.push(`    ${it.notes.trim()}`);
+        }
+      }
+    }
+
+    if (includeChecklist && allChecklist.length > 0) {
+      const doneCount = allChecklist.filter((c) => c.isComplete).length;
+      lines.push("");
+      lines.push(`✅ CHECKLIST (${doneCount}/${allChecklist.length})`);
+      for (const c of allChecklist) {
+        const mark = c.isComplete ? "☑️" : "⬜";
+        const suffix = [c.context, c.assigneeSummary].filter(Boolean).join(" · ");
+        lines.push(
+          `• ${mark} ${c.text}${suffix ? ` (${suffix})` : ""}`
+        );
+      }
+    }
+
+    if (includeLinks && allQuickLinks.length > 0) {
+      lines.push("");
+      lines.push(`🔗 QUICK LINKS (${allQuickLinks.length})`);
+      for (const lnk of allQuickLinks) {
+        const ctx = lnk.context ? ` · ${lnk.context}` : "";
+        lines.push(`• [${lnk.tag}] ${lnk.title}${ctx}`);
+        lines.push(`  ${lnk.url}`);
+        if (lnk.note) {
+          lines.push(`  ${lnk.note}`);
         }
       }
     }
@@ -320,6 +375,24 @@ export function ExportShareModal({
             />
             <span>Flights</span>
           </label>
+          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeLinks}
+              onChange={(e) => setIncludeLinks(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-teal-700"
+            />
+            <span>Quick Links</span>
+          </label>
+          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeChecklist}
+              onChange={(e) => setIncludeChecklist(e.target.checked)}
+              className="h-3.5 w-3.5 rounded accent-teal-700"
+            />
+            <span>Checklist</span>
+          </label>
         </div>
 
         {/* TAB 1: PHONE-FRIENDLY PNG GLANCE CARDS */}
@@ -337,6 +410,19 @@ export function ExportShareModal({
               >
                 Full Trip Glance
               </button>
+              {showLinksChecklistCard && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCard("links-checklist")}
+                  className={`day-strip-item rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                    selectedCard === "links-checklist"
+                      ? "border-teal-700 bg-teal-700 text-white"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-teal-400"
+                  }`}
+                >
+                  Links &amp; Checklist
+                </button>
+              )}
               {trip.days.map((day) => (
                 <button
                   key={day.id}
@@ -379,10 +465,12 @@ export function ExportShareModal({
                   Save{" "}
                   {selectedCard === "full"
                     ? "Full Summary PNG"
-                    : `Day ${
-                        trip.days.find((d) => d.id === selectedCard)
-                          ?.dayNumber ?? ""
-                      } PNG`}
+                    : selectedCard === "links-checklist"
+                      ? "Links & Checklist PNG"
+                      : `Day ${
+                          trip.days.find((d) => d.id === selectedCard)
+                            ?.dayNumber ?? ""
+                        } PNG`}
                 </span>
               </button>
               <button
@@ -442,7 +530,8 @@ export function ExportShareModal({
                 <li className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
                   <span>
-                    Shared trip notes &amp; multi-assignee pre-trip checklist
+                    Checklist ({includeChecklist ? `${allChecklist.length} tasks` : "hidden"}) &amp;
+                    Quick Links ({includeLinks ? `${allQuickLinks.length} clickable links` : "hidden"})
                   </span>
                 </li>
               </ul>

@@ -1,0 +1,85 @@
+{
+  "slug": "phu-quoc",
+  "city": "Phu Quoc",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 10.2899,
+  "lng": 103.984,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-pq-hon-thom",
+      "name": "Sun World Hon Thom Nature Park Cable Car",
+      "address": "An Thoi Station, Sunset Town, Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.0252,
+      "lng": 104.0063,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 300,
+      "estimatedPrice": {
+        "amount": 650000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/19697-hon-thom-cable-car-phu-quoc/",
+      "notes": "World's longest 3-wire sea-crossing cable car + Aquatopia Water Park.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-pq-vinwonders",
+      "name": "VinWonders & Vinpearl Safari Phu Quoc",
+      "address": "Bai Dai, Ganh Dau, Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.3358,
+      "lng": 103.8543,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 360,
+      "estimatedPrice": {
+        "amount": 1350000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/43354-vinwonders-phu-quoc-ticket/",
+      "notes": "Safari in the morning (cooler for animals) + theme park & Sea Shell aquarium afternoon.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-pq-sunset-town",
+      "name": "Sunset Town & Kiss Bridge Phu Quoc",
+      "address": "An Thoi, Phu Quoc, Kien Giang, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.0285,
+      "lng": 104.0018,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 100000,
+        "currency": "VND"
+      },
+      "notes": "Mediterranean-style seaside town + Kiss of the Sea evening fireworks show.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-pq-night-market",
+      "name": "Duong Dong Night Market Seafood",
+      "address": "6 Bach Dang, Duong Dong, Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.2152,
+      "lng": 103.9597,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 260000,
+        "currency": "VND"
+      },
+      "notes": "Grilled sea urchin, coconut ice cream & Phu Quoc pepper snacks.",
+      "source": "curated"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarPlus, ExternalLink, MapPin, Ticket, X } from "lucide-react";
+import { ExternalLink, MapPin, Ticket, X } from "lucide-react";
+import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import {
   formatCurrency,
   formatPhp,
@@ -14,16 +15,18 @@ import {
   type ExchangeRatesState,
   type PlaceList,
   type SavedPlace,
+  type TripDay,
 } from "@/types/trip";
 
 interface PlacesMapViewProps {
   places: SavedPlace[];
   placeLists: PlaceList[];
   activeListColor?: string;
-  targetDayNumber: number;
+  days: TripDay[];
+  scheduledDaysByPlaceId: Map<string, string[]>;
   travelerCount: number;
   rates: ExchangeRatesState;
-  onSchedulePlace: (place: SavedPlace) => void;
+  onSchedulePlace: (place: SavedPlace, dayId: string) => void;
 }
 
 const OPENFREEMAP_STYLE_URL = "https://tiles.openfreemap.org/styles/bright";
@@ -64,7 +67,8 @@ export function PlacesMapView({
   places,
   placeLists,
   activeListColor,
-  targetDayNumber,
+  days,
+  scheduledDaysByPlaceId,
   travelerCount,
   rates,
   onSchedulePlace,
@@ -291,14 +295,12 @@ export function PlacesMapView({
                 <span>Google Maps</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
-              <button
-                type="button"
-                onClick={() => onSchedulePlace(selectedPlace)}
-                className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-teal-800"
-              >
-                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Add to Day {targetDayNumber}</span>
-              </button>
+              <ScheduleDayButton
+                days={days}
+                scheduledDayIds={scheduledDaysByPlaceId.get(selectedPlace.id)}
+                onSelectDay={(dayId) => onSchedulePlace(selectedPlace, dayId)}
+                size="sm"
+              />
             </div>
           </div>
         </div>

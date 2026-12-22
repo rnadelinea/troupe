@@ -1,0 +1,565 @@
+[
+  {
+    "slug": "hanoi",
+    "city": "Hanoi",
+    "country": "Vietnam",
+    "lat": 21.0285,
+    "lng": 105.8542,
+    "currency": "VND",
+    "aliases": [
+      "hanoi",
+      "ha noi",
+      "halong",
+      "ha long",
+      "halong bay",
+      "ha long bay"
+    ]
+  },
+  {
+    "slug": "da-nang",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.0544,
+    "lng": 108.2022,
+    "currency": "VND",
+    "aliases": [
+      "da nang",
+      "danang",
+      "ba na hills",
+      "bana hills"
+    ]
+  },
+  {
+    "slug": "hoi-an",
+    "city": "Hoi An",
+    "country": "Vietnam",
+    "lat": 15.8801,
+    "lng": 108.338,
+    "currency": "VND",
+    "aliases": [
+      "hoi an",
+      "hoian"
+    ]
+  },
+  {
+    "slug": "ho-chi-minh-city",
+    "city": "Ho Chi Minh City",
+    "country": "Vietnam",
+    "lat": 10.7769,
+    "lng": 106.7009,
+    "currency": "VND",
+    "aliases": [
+      "ho chi minh",
+      "ho chi minh city",
+      "hcmc",
+      "saigon",
+      "sai gon",
+      "tphcm"
+    ]
+  },
+  {
+    "slug": "sapa",
+    "city": "Sapa",
+    "country": "Vietnam",
+    "lat": 22.3364,
+    "lng": 103.8438,
+    "currency": "VND",
+    "aliases": [
+      "sapa",
+      "sa pa",
+      "fansipan"
+    ]
+  },
+  {
+    "slug": "ninh-binh",
+    "city": "Ninh Binh",
+    "country": "Vietnam",
+    "lat": 20.2506,
+    "lng": 105.9745,
+    "currency": "VND",
+    "aliases": [
+      "ninh binh",
+      "ninhbinh",
+      "trang an",
+      "tam coc"
+    ]
+  },
+  {
+    "slug": "phu-quoc",
+    "city": "Phu Quoc",
+    "country": "Vietnam",
+    "lat": 10.2899,
+    "lng": 103.984,
+    "currency": "VND",
+    "aliases": [
+      "phu quoc",
+      "phuquoc"
+    ]
+  },
+  {
+    "slug": "hue",
+    "city": "Hue",
+    "country": "Vietnam",
+    "lat": 16.4637,
+    "lng": 107.5909,
+    "currency": "VND",
+    "aliases": [
+      "hue",
+      "hue city"
+    ]
+  },
+  {
+    "slug": "da-lat",
+    "city": "Da Lat",
+    "country": "Vietnam",
+    "lat": 11.9404,
+    "lng": 108.4583,
+    "currency": "VND",
+    "aliases": [
+      "da lat",
+      "dalat"
+    ]
+  },
+  {
+    "slug": "nha-trang",
+    "city": "Nha Trang",
+    "country": "Vietnam",
+    "lat": 12.2388,
+    "lng": 109.1967,
+    "currency": "VND",
+    "aliases": [
+      "nha trang",
+      "nhatrang"
+    ]
+  },
+  {
+    "slug": "tokyo",
+    "city": "Tokyo",
+    "country": "Japan",
+    "lat": 35.6762,
+    "lng": 139.6503,
+    "currency": "JPY",
+    "aliases": [
+      "tokyo",
+      "shibuya",
+      "shinjuku",
+      "asakusa",
+      "ginza",
+      "harajuku"
+    ]
+  },
+  {
+    "slug": "kyoto",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0116,
+    "lng": 135.7681,
+    "currency": "JPY",
+    "aliases": [
+      "kyoto",
+      "gion",
+      "arashiyama"
+    ]
+  },
+  {
+    "slug": "osaka",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6937,
+    "lng": 135.5023,
+    "currency": "JPY",
+    "aliases": [
+      "osaka",
+      "dotonbori",
+      "namba",
+      "umeda"
+    ]
+  },
+  {
+    "slug": "seoul",
+    "city": "Seoul",
+    "country": "South Korea",
+    "lat": 37.5665,
+    "lng": 126.978,
+    "currency": "KRW",
+    "aliases": [
+      "seoul",
+      "myeongdong",
+      "hongdae",
+      "gangnam"
+    ]
+  },
+  {
+    "slug": "busan",
+    "city": "Busan",
+    "country": "South Korea",
+    "lat": 35.1796,
+    "lng": 129.0756,
+    "currency": "KRW",
+    "aliases": [
+      "busan",
+      "haeundae"
+    ]
+  },
+  {
+    "slug": "taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.033,
+    "lng": 121.5654,
+    "currency": "TWD",
+    "aliases": [
+      "taipei",
+      "jiufen",
+      "ximending"
+    ]
+  },
+  {
+    "slug": "bangkok",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "lat": 13.7563,
+    "lng": 100.5018,
+    "currency": "THB",
+    "aliases": [
+      "bangkok",
+      "bkk"
+    ]
+  },
+  {
+    "slug": "singapore",
+    "city": "Singapore",
+    "country": "Singapore",
+    "lat": 1.3521,
+    "lng": 103.8198,
+    "currency": "SGD",
+    "aliases": [
+      "singapore",
+      "sentosa"
+    ]
+  },
+  {
+    "slug": "hong-kong",
+    "city": "Hong Kong",
+    "country": "Hong Kong",
+    "lat": 22.3193,
+    "lng": 114.1694,
+    "currency": "HKD",
+    "aliases": [
+      "hong kong",
+      "hongkong",
+      "hk",
+      "kowloon"
+    ]
+  },
+  {
+    "slug": "el-nido",
+    "city": "El Nido",
+    "country": "Philippines",
+    "lat": 11.1803,
+    "lng": 119.3895,
+    "currency": "PHP",
+    "aliases": [
+      "el nido",
+      "elnido",
+      "palawan"
+    ]
+  },
+  {
+    "slug": "siargao",
+    "city": "Siargao",
+    "country": "Philippines",
+    "lat": 9.8482,
+    "lng": 126.0458,
+    "currency": "PHP",
+    "aliases": [
+      "siargao",
+      "general luna"
+    ]
+  },
+  {
+    "slug": "manila",
+    "city": "Manila",
+    "country": "Philippines",
+    "lat": 14.5995,
+    "lng": 120.9842,
+    "currency": "PHP",
+    "aliases": [
+      "manila",
+      "bgc",
+      "makati",
+      "intramuros",
+      "quezon city",
+      "pasay"
+    ]
+  },
+  {
+    "slug": "cebu",
+    "city": "Cebu",
+    "country": "Philippines",
+    "lat": 10.3157,
+    "lng": 123.8854,
+    "currency": "PHP",
+    "aliases": [
+      "cebu",
+      "cebu city",
+      "mactan",
+      "moalboal",
+      "oslob"
+    ]
+  },
+  {
+    "slug": "boracay",
+    "city": "Boracay",
+    "country": "Philippines",
+    "lat": 11.9674,
+    "lng": 121.9248,
+    "currency": "PHP",
+    "aliases": [
+      "boracay",
+      "caticlan",
+      "white beach"
+    ]
+  },
+  {
+    "slug": "bohol",
+    "city": "Bohol",
+    "country": "Philippines",
+    "lat": 9.85,
+    "lng": 124.1435,
+    "currency": "PHP",
+    "aliases": [
+      "bohol",
+      "panglao",
+      "tagbilaran",
+      "chocolate hills"
+    ]
+  },
+  {
+    "slug": "baguio",
+    "city": "Baguio",
+    "country": "Philippines",
+    "lat": 16.4023,
+    "lng": 120.596,
+    "currency": "PHP",
+    "aliases": [
+      "baguio",
+      "baguio city"
+    ]
+  },
+  {
+    "slug": "bali",
+    "city": "Bali",
+    "country": "Indonesia",
+    "lat": -8.6705,
+    "lng": 115.2126,
+    "currency": "USD",
+    "aliases": [
+      "bali",
+      "ubud",
+      "canggu",
+      "seminyak",
+      "kuta",
+      "uluwatu",
+      "denpasar"
+    ]
+  },
+  {
+    "slug": "kuala-lumpur",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
+    "lat": 3.139,
+    "lng": 101.6869,
+    "currency": "SGD",
+    "aliases": [
+      "kuala lumpur",
+      "kl",
+      "bukit bintang",
+      "klcc"
+    ]
+  },
+  {
+    "slug": "chiang-mai",
+    "city": "Chiang Mai",
+    "country": "Thailand",
+    "lat": 18.7883,
+    "lng": 98.9853,
+    "currency": "THB",
+    "aliases": [
+      "chiang mai",
+      "chiangmai",
+      "nimman"
+    ]
+  },
+  {
+    "slug": "phuket",
+    "city": "Phuket",
+    "country": "Thailand",
+    "lat": 7.8804,
+    "lng": 98.3923,
+    "currency": "THB",
+    "aliases": [
+      "phuket",
+      "patong"
+    ]
+  },
+  {
+    "slug": "sapporo",
+    "city": "Sapporo",
+    "country": "Japan",
+    "lat": 43.0618,
+    "lng": 141.3545,
+    "currency": "JPY",
+    "aliases": [
+      "sapporo",
+      "hokkaido",
+      "otaru",
+      "susukino"
+    ]
+  },
+  {
+    "slug": "fukuoka",
+    "city": "Fukuoka",
+    "country": "Japan",
+    "lat": 33.5902,
+    "lng": 130.4017,
+    "currency": "JPY",
+    "aliases": [
+      "fukuoka",
+      "hakata",
+      "tenjin"
+    ]
+  },
+  {
+    "slug": "nara",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6851,
+    "lng": 135.8048,
+    "currency": "JPY",
+    "aliases": [
+      "nara",
+      "nara park"
+    ]
+  },
+  {
+    "slug": "kaohsiung",
+    "city": "Kaohsiung",
+    "country": "Taiwan",
+    "lat": 22.6273,
+    "lng": 120.3014,
+    "currency": "TWD",
+    "aliases": [
+      "kaohsiung"
+    ]
+  },
+  {
+    "slug": "macau",
+    "city": "Macau",
+    "country": "Macau",
+    "lat": 22.1987,
+    "lng": 113.5439,
+    "currency": "HKD",
+    "aliases": [
+      "macau",
+      "macao",
+      "cotai",
+      "taipa"
+    ]
+  },
+  {
+    "slug": "paris",
+    "city": "Paris",
+    "country": "France",
+    "lat": 48.8566,
+    "lng": 2.3522,
+    "currency": "EUR",
+    "aliases": [
+      "paris",
+      "montmartre",
+      "louvre"
+    ]
+  },
+  {
+    "slug": "london",
+    "city": "London",
+    "country": "United Kingdom",
+    "lat": 51.5072,
+    "lng": -0.1276,
+    "currency": "GBP",
+    "aliases": [
+      "london",
+      "soho",
+      "westminster",
+      "covent garden"
+    ]
+  },
+  {
+    "slug": "rome",
+    "city": "Rome",
+    "country": "Italy",
+    "lat": 41.9028,
+    "lng": 12.4964,
+    "currency": "EUR",
+    "aliases": [
+      "rome",
+      "roma",
+      "vatican",
+      "trastevere"
+    ]
+  },
+  {
+    "slug": "barcelona",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.3874,
+    "lng": 2.1686,
+    "currency": "EUR",
+    "aliases": [
+      "barcelona",
+      "bcn",
+      "gothic quarter"
+    ]
+  },
+  {
+    "slug": "sydney",
+    "city": "Sydney",
+    "country": "Australia",
+    "lat": -33.8688,
+    "lng": 151.2093,
+    "currency": "AUD",
+    "aliases": [
+      "sydney",
+      "circular quay",
+      "bondi"
+    ]
+  },
+  {
+    "slug": "melbourne",
+    "city": "Melbourne",
+    "country": "Australia",
+    "lat": -37.8136,
+    "lng": 144.9631,
+    "currency": "AUD",
+    "aliases": [
+      "melbourne",
+      "fitzroy",
+      "southbank"
+    ]
+  },
+  {
+    "slug": "new-york",
+    "city": "New York",
+    "country": "United States",
+    "lat": 40.7128,
+    "lng": -74.006,
+    "currency": "USD",
+    "aliases": [
+      "new york",
+      "nyc",
+      "manhattan",
+      "brooklyn",
+      "times square"
+    ]
+  }
+]

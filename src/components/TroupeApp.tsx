@@ -32,7 +32,6 @@ import { SEED_TRIPS } from "@/data/seed";
 import {
   fetchExchangeRatesClient,
   fetchTravelTimeClient,
-  suggestPlacesForTripClient,
 } from "@/lib/client-services";
 import { formatPhp, INITIAL_EXCHANGE_RATES } from "@/lib/currency";
 import {
@@ -907,55 +906,6 @@ export function TroupeApp() {
       ? activeDay.city
       : activeTripCities[0] ?? "Destination";
 
-  async function handleSuggestMorePlaces() {
-    try {
-      const incoming = await suggestPlacesForTripClient({
-        cities: activeTripCities,
-        memberId: currentUser.id,
-        placeLists: activeTrip.placeLists ?? [],
-        limit: 18,
-      });
-      const existingNames = new Set(
-        activeTrip.savedPlaces.map((p) => p.name.trim().toLowerCase())
-      );
-      const existingKlook = new Set(
-        activeTrip.savedPlaces
-          .map((p) => p.klookUrl?.trim().toLowerCase())
-          .filter(Boolean) as string[]
-      );
-      const fresh = incoming.filter(
-        (p) =>
-          !existingNames.has(p.name.trim().toLowerCase()) &&
-          (!p.klookUrl || !existingKlook.has(p.klookUrl.trim().toLowerCase()))
-      );
-
-      if (fresh.length === 0) {
-        showToast(
-          `Your pool already has all curated places for ${activeTripCities.join(", ")}`
-        );
-        return;
-      }
-
-      const event = createActivityEvent({
-        tripId: activeTrip.id,
-        actorId: currentUser.id,
-        actionType: "place_saved",
-        summary: `added ${fresh.length} suggested places for ${activeTripCities.join(", ")}`,
-      });
-      mutateActiveTrip((t) => ({
-        ...t,
-        savedPlaces: [...t.savedPlaces, ...fresh],
-        activityLog: [event, ...t.activityLog],
-      }));
-      showToast(
-        `Added ${fresh.length} suggested places for ${activeTripCities.join(", ")}`,
-        true
-      );
-    } catch {
-      showToast("Could not load suggestions right now");
-    }
-  }
-
   function handleUndo() {
     if (undoStack.length === 0) return;
     const [previous, ...rest] = undoStack;
@@ -971,7 +921,8 @@ export function TroupeApp() {
   function handleScheduleSavedPlace(
     place: SavedPlace,
     dayId: string,
-    explicitStartMinutes?: number
+    explicitStartMinutes?: number,
+    options?: { switchToCalendar?: boolean }
   ) {
     const targetDay =
       activeTrip.days.find((d) => d.id === dayId) ?? activeTrip.days[0];
@@ -1038,35 +989,59 @@ export function TroupeApp() {
     }
 
     setActiveDayId(targetDay.id);
-    setActiveTab("calendar");
+    if (options?.switchToCalendar) {
+      setActiveTab("calendar");
+    }
     showToast(
-      `Scheduled ${newItem.title} at ${formatMinutesToTime(startMinutes)}`,
+      `Scheduled ${newItem.title} on Day ${targetDay.dayNumber} (${targetDay.city}) at ${formatMinutesToTime(startMinutes)}`,
       true
     );
   }
 
-  function handleSavePlace(place: SavedPlace, scheduleNow: boolean) {
+  function handleSavePlace(
+    place: SavedPlace,
+    scheduleDayId?: string | null | boolean
+  ) {
+    const resolvedDayId =
+      typeof scheduleDayId === "string" && scheduleDayId.trim()
+        ? scheduleDayId
+        : scheduleDayId === true
+          ? activeDay.id
+          : null;
+
+    const existingPlace = activeTrip.savedPlaces.find(
+      (p) => p.name.trim().toLowerCase() === place.name.trim().toLowerCase()
+    );
+    const placeToUse = existingPlace ?? place;
+
     const saveEvent = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
       actionType: "place_saved",
-      entityTitle: place.name,
-      summary: `saved ${place.name} to Places pool`,
-      detail: place.klookUrl ? "Source: Klook" : undefined,
+      entityTitle: placeToUse.name,
+      summary: `saved ${placeToUse.name} to Places pool`,
+      detail: placeToUse.klookUrl ? "Source: Klook" : undefined,
     });
 
-    if (!scheduleNow) {
+    if (!resolvedDayId) {
+      if (existingPlace) {
+        showToast(`${existingPlace.name} is already in your pool`);
+        return;
+      }
       mutateActiveTrip((t) => ({
         ...t,
-        savedPlaces: [place, ...t.savedPlaces],
+        savedPlaces: [placeToUse, ...t.savedPlaces],
         activityLog: [saveEvent, ...t.activityLog],
       }));
-      showToast(`Saved ${place.name} to pool`, true);
+      showToast(`Saved ${placeToUse.name} to pool`, true);
       return;
     }
 
-    // Save + schedule onto active day in one atomic step
-    const existingTimed = getSortedDayTimedItems(activeTrip, activeDay.id);
+    const targetDay =
+      activeTrip.days.find((d) => d.id === resolvedDayId) ?? activeDay;
+
+    // Save (if new) + schedule onto the chosen day in one atomic step
+    const existingTimed = getSortedDayTimedItems(activeTrip, targetDay.id);
     const startMinutes =
       existingTimed.length === 0
         ? 540
@@ -1083,24 +1058,26 @@ export function TroupeApp() {
     const now = new Date().toISOString();
     const newItem: ItineraryItem = {
       id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      dayId: activeDay.id,
-      savedPlaceId: place.id,
-      title: place.name,
-      category: place.category,
+      dayId: targetDay.id,
+      savedPlaceId: placeToUse.id,
+      title: placeToUse.name,
+      category: placeToUse.category,
       startMinutes,
-      durationMinutes: place.defaultDurationMinutes,
-      notes: place.notes ?? "",
-      checklist: place.checklist ? [...place.checklist] : [],
-      savedLinks: place.savedLinks
-        ? [...place.savedLinks]
-        : place.klookUrl
-          ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: place.klookUrl }]
+      durationMinutes: placeToUse.defaultDurationMinutes,
+      notes: placeToUse.notes ?? "",
+      checklist: placeToUse.checklist ? [...placeToUse.checklist] : [],
+      savedLinks: placeToUse.savedLinks
+        ? [...placeToUse.savedLinks]
+        : placeToUse.klookUrl
+          ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: placeToUse.klookUrl }]
           : [],
-      attachments: place.attachments ? [...place.attachments] : [],
-      location: { ...place.location },
-      budget: { ...place.budget },
-      klookUrl: place.klookUrl,
-      klookPackages: place.klookPackages ? [...place.klookPackages] : undefined,
+      attachments: placeToUse.attachments ? [...placeToUse.attachments] : [],
+      location: { ...placeToUse.location },
+      budget: { ...placeToUse.budget },
+      klookUrl: placeToUse.klookUrl,
+      klookPackages: placeToUse.klookPackages
+        ? [...placeToUse.klookPackages]
+        : undefined,
       addedBy: currentUser.id,
       updatedBy: currentUser.id,
       updatedAt: now,
@@ -1110,23 +1087,53 @@ export function TroupeApp() {
       tripId: activeTrip.id,
       actorId: currentUser.id,
       actionType: "item_scheduled",
-      dayId: activeDay.id,
+      dayId: targetDay.id,
       entityTitle: newItem.title,
-      summary: `added ${newItem.title} to Day ${activeDay.dayNumber}`,
-      detail: formatMinutesToTime(startMinutes),
+      summary: `added ${newItem.title} to Day ${targetDay.dayNumber}`,
+      detail: `${formatMinutesToTime(startMinutes)} · ${targetDay.city}`,
     });
 
     const snap = mutateActiveTrip((t) => ({
       ...t,
-      savedPlaces: [place, ...t.savedPlaces],
+      savedPlaces: existingPlace ? t.savedPlaces : [placeToUse, ...t.savedPlaces],
       items: [...t.items, newItem],
-      activityLog: [schedEvent, saveEvent, ...t.activityLog],
+      activityLog: existingPlace
+        ? [schedEvent, ...t.activityLog]
+        : [schedEvent, saveEvent, ...t.activityLog],
     }));
 
     if (snap) {
-      void computeTravelForDay(snap, activeDay.id);
+      void computeTravelForDay(snap, targetDay.id);
     }
-    showToast(`Added ${place.name} to Day ${activeDay.dayNumber}`, true);
+    showToast(
+      `Added ${placeToUse.name} to Day ${targetDay.dayNumber} (${targetDay.city})`,
+      true
+    );
+  }
+
+  function handleSavePlacesBatch(places: SavedPlace[]) {
+    const existingNames = new Set(
+      activeTrip.savedPlaces.map((p) => p.name.trim().toLowerCase())
+    );
+    const fresh = places.filter(
+      (p) => !existingNames.has(p.name.trim().toLowerCase())
+    );
+    if (fresh.length === 0) {
+      showToast("All selected places are already in your pool");
+      return;
+    }
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "place_saved",
+      summary: `saved ${fresh.length} suggested places to pool`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      savedPlaces: [...fresh, ...t.savedPlaces],
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Saved ${fresh.length} places to pool`, true);
   }
 
   function handleRemovePlace(place: SavedPlace) {
@@ -2339,16 +2346,17 @@ export function TroupeApp() {
         {activeTab === "places" && (
           <PlacesTab
             trip={activeTrip}
+            tripCities={activeTripCities}
             firebaseUid={firebaseUid}
             currentUserId={currentUser.id}
-            activeDayId={activeDay.id}
             rates={rates}
             onOpenAddPlace={(m = "places", defaultListId = null) => {
               setAddPlaceMode(m);
               setAddPlaceDefaultListId(defaultListId);
               setAddPlaceOpen(true);
             }}
-            onSuggestPlaces={handleSuggestMorePlaces}
+            onSavePlace={handleSavePlace}
+            onSavePlacesBatch={handleSavePlacesBatch}
             onSchedulePlace={handleScheduleSavedPlace}
             onRemovePlace={handleRemovePlace}
             onUpdatePlaceAttachments={handleUpdatePlaceAttachments}
@@ -2462,6 +2470,8 @@ export function TroupeApp() {
         onClose={() => setAddPlaceOpen(false)}
         activeCity={activeCityForModal}
         tripCities={activeTripCities}
+        days={activeTrip.days}
+        activeDayId={activeDay.id}
         activeDayLabel={`Day ${activeDay?.dayNumber ?? 1}`}
         currentUserId={currentUser.id}
         rates={rates}

@@ -1,0 +1,66 @@
+{
+  "slug": "ninh-binh",
+  "city": "Ninh Binh",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 20.2506,
+  "lng": 105.9745,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-nb-trang-an",
+      "name": "Trang An Scenic Landscape Boat Tour",
+      "address": "Trang An Wharf, Hoa Lu, Ninh Binh, Vietnam",
+      "city": "Ninh Binh",
+      "country": "Vietnam",
+      "lat": 20.2506,
+      "lng": 105.9154,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/13924-ninh-binh-full-day-tour-hanoi/",
+      "notes": "UNESCO limestone karst grottos; pick Route 2 or 3 for the best caves & river temples.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-nb-hang-mua",
+      "name": "Hang Mua (Mua Cave) Dragon Peak Viewpoint",
+      "address": "Khe Dau Ha, Ninh Xuan, Hoa Lu, Ninh Binh",
+      "city": "Ninh Binh",
+      "country": "Vietnam",
+      "lat": 20.2305,
+      "lng": 105.9371,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 100000,
+        "currency": "VND"
+      },
+      "notes": "Go early morning or 4 PM for golden light over Tam Coc river.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-nb-tam-coc",
+      "name": "Tam Coc River Rowboat & Bich Dong Pagoda",
+      "address": "Tam Coc Wharf, Ninh Hai, Hoa Lu, Ninh Binh",
+      "city": "Ninh Binh",
+      "country": "Vietnam",
+      "lat": 20.2156,
+      "lng": 105.9301,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "notes": "Rent a bicycle along flat rice-field lanes between Tam Coc & Bich Dong Pagoda.",
+      "source": "curated"
+    }
+  ]
+}

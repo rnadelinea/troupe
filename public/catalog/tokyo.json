@@ -1,0 +1,63 @@
+{
+  "slug": "tokyo",
+  "city": "Tokyo",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 35.6762,
+  "lng": 139.6503,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "jp-meiji",
+      "name": "Meiji Jingu Shrine",
+      "address": "1-1 Yoyogikamizonocho, Shibuya-ku, Tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "lat": 35.6764,
+      "lng": 139.6993,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "jp-tsukiji",
+      "name": "Tsukiji Outer Market",
+      "address": "4-16-2 Tsukiji, Chuo City, Tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "lat": 35.6655,
+      "lng": 139.7707,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2500,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "jp-shibuya-sky",
+      "name": "SHIBUYA SKY Observation Deck",
+      "address": "2-24-12 Shibuya, Shibuya-ku, Tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "lat": 35.6584,
+      "lng": 139.7022,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2700,
+        "currency": "JPY"
+      },
+      "klookUrl": "https://www.klook.com/activity/70672-shibuya-sky-tokyo/",
+      "source": "curated"
+    }
+  ]
+}

@@ -3,6 +3,13 @@ import {
   formatPhp,
   getBudgetPhpPerPerson,
 } from "@/lib/currency";
+import {
+  collectTripChecklist,
+  collectTripQuickLinks,
+  formatCompactUrl,
+  type ChecklistExportItem,
+  type QuickLinkExportItem,
+} from "@/lib/export-helpers";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   computeDayMetrics,
@@ -25,6 +32,212 @@ export interface ExportOptions {
   includeBudget: boolean;
   includeNotes: boolean;
   includeFlights: boolean;
+  includeLinks: boolean;
+  includeChecklist: boolean;
+}
+
+function measureChecklistCardHeight(items: ChecklistExportItem[]): number {
+  if (items.length === 0) return 0;
+  return (
+    72 +
+    items.reduce(
+      (sum, item) => sum + (item.context || item.assigneeSummary ? 74 : 56),
+      0
+    ) +
+    14
+  );
+}
+
+function measureQuickLinksCardHeight(items: QuickLinkExportItem[]): number {
+  if (items.length === 0) return 0;
+  return (
+    72 +
+    items.reduce(
+      (sum, item) => sum + (item.context || item.note ? 96 : 74),
+      0
+    ) +
+    14
+  );
+}
+
+function drawChecklistCard(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  title: string,
+  items: ChecklistExportItem[],
+  fontSans: string
+): number {
+  if (items.length === 0) return y;
+  const doneCount = items.filter((i) => i.isComplete).length;
+  const boxH = measureChecklistCardHeight(items);
+
+  drawRoundedRect(ctx, x, y, w, boxH, 22);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "#e2e8e6";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  drawRoundedRect(ctx, x, y, w, 60, 22);
+  ctx.fillStyle = "#f0fdfa";
+  ctx.fill();
+
+  ctx.fillStyle = "#0f766e";
+  ctx.font = `800 22px ${fontSans}`;
+  ctx.fillText(title, x + 24, y + 38);
+
+  const countLabel = `${doneCount}/${items.length} DONE`;
+  ctx.font = `700 19px ${fontSans}`;
+  ctx.fillStyle = "#115e59";
+  ctx.fillText(
+    countLabel,
+    x + w - 24 - ctx.measureText(countLabel).width,
+    y + 38
+  );
+
+  let ry = y + 74;
+  for (const item of items) {
+    const meta = [item.context, item.assigneeSummary].filter(Boolean).join(" · ");
+    const rowH = meta ? 66 : 48;
+
+    // Checkbox / completion marker
+    if (item.isComplete) {
+      ctx.fillStyle = "#0f766e";
+      drawRoundedRect(ctx, x + 24, ry + 8, 28, 28, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x + 31, ry + 22);
+      ctx.lineTo(x + 36, ry + 27);
+      ctx.lineTo(x + 45, ry + 16);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, x + 24, ry + 8, 28, 28, 8);
+      ctx.stroke();
+    }
+
+    // Status pill right
+    ctx.font = `700 18px ${fontSans}`;
+    const badgeW = ctx.measureText(item.statusText).width + 20;
+    drawRoundedRect(ctx, x + w - 24 - badgeW, ry + 8, badgeW, 30, 10);
+    ctx.fillStyle = item.isComplete ? "#ccfbf1" : "#f1f5f9";
+    ctx.fill();
+    ctx.fillStyle = item.isComplete ? "#0f766e" : "#475569";
+    ctx.fillText(item.statusText, x + w - 24 - badgeW + 10, ry + 29);
+
+    // Task text
+    ctx.fillStyle = item.isComplete ? "#64748b" : "#0f172a";
+    ctx.font = `600 22px ${fontSans}`;
+    const taskLine = wrapText(ctx, item.text, w - badgeW - 104, 1);
+    ctx.fillText(taskLine[0] ?? item.text, x + 66, ry + 30);
+
+    if (meta) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = `500 18px ${fontSans}`;
+      const metaLine = wrapText(ctx, meta, w - badgeW - 104, 1);
+      ctx.fillText(metaLine[0] ?? meta, x + 66, ry + 56);
+    }
+
+    ry += rowH + 8;
+  }
+
+  return y + boxH;
+}
+
+function drawQuickLinksCard(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  title: string,
+  items: QuickLinkExportItem[],
+  fontSans: string
+): number {
+  if (items.length === 0) return y;
+  const boxH = measureQuickLinksCardHeight(items);
+
+  drawRoundedRect(ctx, x, y, w, boxH, 22);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "#e2e8e6";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  drawRoundedRect(ctx, x, y, w, 60, 22);
+  ctx.fillStyle = "#fdf4ff";
+  ctx.fill();
+
+  ctx.fillStyle = "#a21caf";
+  ctx.font = `800 22px ${fontSans}`;
+  ctx.fillText(title, x + 24, y + 38);
+
+  const countLabel = `${items.length} ${items.length === 1 ? "LINK" : "LINKS"}`;
+  ctx.font = `700 19px ${fontSans}`;
+  ctx.fillStyle = "#86198f";
+  ctx.fillText(
+    countLabel,
+    x + w - 24 - ctx.measureText(countLabel).width,
+    y + 38
+  );
+
+  let ry = y + 74;
+  for (const item of items) {
+    const sub = [item.context, item.note].filter(Boolean).join(" · ");
+    const rowH = sub ? 88 : 66;
+
+    drawRoundedRect(ctx, x + 20, ry, w - 40, rowH - 8, 14);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+
+    // Tag pill
+    const tagUpper = item.tag.toUpperCase();
+    ctx.font = `800 16px ${fontSans}`;
+    const tagW = Math.max(76, ctx.measureText(tagUpper).width + 22);
+    drawRoundedRect(ctx, x + 34, ry + 14, tagW, 30, 8);
+    ctx.fillStyle =
+      item.tag === "Klook"
+        ? "#fff7ed"
+        : item.tag === "Reel"
+          ? "#fae8ff"
+          : "#e6f4f1";
+    ctx.fill();
+    ctx.fillStyle =
+      item.tag === "Klook"
+        ? "#ea580c"
+        : item.tag === "Reel"
+          ? "#a21caf"
+          : "#0f766e";
+    ctx.fillText(tagUpper, x + 34 + 11, ry + 35);
+
+    // Link title
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `700 22px ${fontSans}`;
+    const titleLine = wrapText(ctx, item.title, w - tagW - 104, 1);
+    ctx.fillText(titleLine[0] ?? item.title, x + 34 + tagW + 14, ry + 36);
+
+    // Compact URL
+    const compact = formatCompactUrl(item.url);
+    ctx.fillStyle = "#0f766e";
+    ctx.font = `600 18px ${fontSans}`;
+    const urlLine = wrapText(ctx, compact, w - 76, 1);
+    ctx.fillText(urlLine[0] ?? compact, x + 34, ry + 64);
+
+    if (sub) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = `500 17px ${fontSans}`;
+      const subLine = wrapText(ctx, sub, w - 76, 1);
+      ctx.fillText(subLine[0] ?? sub, x + 34, ry + 86);
+    }
+
+    ry += rowH + 8;
+  }
+
+  return y + boxH;
 }
 
 const CAT_COLORS: Record<PlaceCategory, string> = {
@@ -117,6 +330,12 @@ export function renderDayGlancePng(
   const dm = computeDayMetrics(trip, day.id, rates.toPhp);
   const allDay = getDayAllDayItems(trip, day.id);
   const timed = getSortedDayTimedItems(trip, day.id);
+  const dayChecklist = options.includeChecklist
+    ? collectTripChecklist(trip, day.id)
+    : [];
+  const dayLinks = options.includeLinks
+    ? collectTripQuickLinks(trip, day.id)
+    : [];
 
   // Measure pass to compute dynamic canvas height cleanly
   const headerH = 268;
@@ -131,10 +350,14 @@ export function renderDayGlancePng(
           const connectorH = idx < timed.length - 1 ? 56 : 0;
           return acc + cardH + connectorH + 14;
         }, 0);
+  const extrasChecklistH =
+    dayChecklist.length > 0 ? measureChecklistCardHeight(dayChecklist) + 24 : 0;
+  const extrasLinksH =
+    dayLinks.length > 0 ? measureQuickLinksCardHeight(dayLinks) + 24 : 0;
   const footerH = 110;
   const totalH = Math.max(
     900,
-    headerH + 36 + dayNoteH + allDayH + itemsH + footerH
+    headerH + 36 + dayNoteH + allDayH + itemsH + extrasChecklistH + extrasLinksH + footerH
   );
 
   const canvas = document.createElement("canvas");
@@ -360,6 +583,33 @@ export function renderDayGlancePng(
     });
   }
 
+  // Day Checklist & Quick Links
+  if (dayChecklist.length > 0) {
+    y = drawChecklistCard(
+      ctx,
+      PAD,
+      y + 8,
+      CARD_W,
+      `DAY ${day.dayNumber} CHECKLIST`,
+      dayChecklist,
+      fontSans
+    );
+    y += 16;
+  }
+
+  if (dayLinks.length > 0) {
+    y = drawQuickLinksCard(
+      ctx,
+      PAD,
+      y + 8,
+      CARD_W,
+      `DAY ${day.dayNumber} QUICK LINKS`,
+      dayLinks,
+      fontSans
+    );
+    y += 16;
+  }
+
   // Footer
   ctx.fillStyle = "#94a3b8";
   ctx.font = `600 20px ${fontSans}`;
@@ -390,6 +640,8 @@ export function renderFullTripGlancePng(
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
   const flights = options.includeFlights ? trip.details?.flights ?? [] : [];
+  const checklist = options.includeChecklist ? collectTripChecklist(trip) : [];
+  const quickLinks = options.includeLinks ? collectTripQuickLinks(trip) : [];
 
   // Pre-calculate height
   const headerH = 290;
@@ -402,7 +654,14 @@ export function renderFullTripGlancePng(
     const rowsH = Math.max(1, stops.length) * 64;
     return sum + 76 + rowsH + 28;
   }, 0);
-  const totalH = Math.max(960, headerH + 34 + flightsH + daysH + 96);
+  const checklistH =
+    checklist.length > 0 ? measureChecklistCardHeight(checklist) + 24 : 0;
+  const linksH =
+    quickLinks.length > 0 ? measureQuickLinksCardHeight(quickLinks) + 24 : 0;
+  const totalH = Math.max(
+    960,
+    headerH + 34 + flightsH + daysH + checklistH + linksH + 96
+  );
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -607,6 +866,34 @@ export function renderFullTripGlancePng(
     y += cardH + 24;
   }
 
+  // Checklist Card
+  if (checklist.length > 0) {
+    y = drawChecklistCard(
+      ctx,
+      PAD,
+      y,
+      CARD_W,
+      "CHECKLIST",
+      checklist,
+      fontSans
+    );
+    y += 24;
+  }
+
+  // Quick Links Card
+  if (quickLinks.length > 0) {
+    y = drawQuickLinksCard(
+      ctx,
+      PAD,
+      y,
+      CARD_W,
+      "QUICK LINKS",
+      quickLinks,
+      fontSans
+    );
+    y += 24;
+  }
+
   // Footer
   ctx.fillStyle = "#94a3b8";
   ctx.font = `600 20px ${fontSans}`;
@@ -616,6 +903,113 @@ export function renderFullTripGlancePng(
     totalH - 36
   );
   const foot = "Troupe · Saved for offline trip glance";
+  ctx.fillText(foot, W - PAD - ctx.measureText(foot).width, totalH - 36);
+
+  return canvas.toDataURL("image/png");
+}
+
+export function renderLinksAndChecklistPng(
+  trip: Trip,
+  options: ExportOptions
+): string {
+  const W = 1080;
+  const PAD = 52;
+  const CARD_W = W - PAD * 2;
+  const checklist = options.includeChecklist ? collectTripChecklist(trip) : [];
+  const quickLinks = options.includeLinks ? collectTripQuickLinks(trip) : [];
+
+  const headerH = 236;
+  const checklistH =
+    checklist.length > 0 ? measureChecklistCardHeight(checklist) + 26 : 0;
+  const linksH =
+    quickLinks.length > 0 ? measureQuickLinksCardHeight(quickLinks) + 26 : 0;
+  const emptyH = checklist.length === 0 && quickLinks.length === 0 ? 150 : 0;
+  const totalH = Math.max(
+    860,
+    headerH + 36 + checklistH + linksH + emptyH + 96
+  );
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = totalH;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+
+  const fontSans =
+    'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+  ctx.fillStyle = "#f4f7f6";
+  ctx.fillRect(0, 0, W, totalH);
+
+  ctx.fillStyle = "#0f766e";
+  ctx.fillRect(0, 0, W, headerH);
+
+  ctx.fillStyle = "#99f6e4";
+  ctx.font = `700 22px ${fontSans}`;
+  ctx.fillText("TROUPE  ·  QUICK LINKS & CHECKLIST", PAD, 64);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 50px ${fontSans}`;
+  ctx.fillText(trip.title, PAD, 132);
+
+  ctx.fillStyle = "#ccfbf1";
+  ctx.font = `600 24px ${fontSans}`;
+  ctx.fillText(
+    `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(
+      trip.endDate
+    )}   ·   ${checklist.length} tasks   ·   ${quickLinks.length} links`,
+    PAD,
+    182
+  );
+
+  let y = headerH + 36;
+  if (checklist.length > 0) {
+    y = drawChecklistCard(
+      ctx,
+      PAD,
+      y,
+      CARD_W,
+      "CHECKLIST",
+      checklist,
+      fontSans
+    );
+    y += 26;
+  }
+
+  if (quickLinks.length > 0) {
+    y = drawQuickLinksCard(
+      ctx,
+      PAD,
+      y,
+      CARD_W,
+      "QUICK LINKS",
+      quickLinks,
+      fontSans
+    );
+    y += 26;
+  }
+
+  if (checklist.length === 0 && quickLinks.length === 0) {
+    drawRoundedRect(ctx, PAD, y, CARD_W, 118, 22);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.fillStyle = "#64748b";
+    ctx.font = `600 24px ${fontSans}`;
+    ctx.fillText(
+      "Enable Quick Links or Checklist above, or add items in your trip.",
+      PAD + 32,
+      y + 68
+    );
+  }
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = `600 20px ${fontSans}`;
+  ctx.fillText(
+    `Companions: ${trip.members.map((m) => m.name.split(" ")[0]).join(" · ")}`,
+    PAD,
+    totalH - 36
+  );
+  const foot = "Troupe · Quick Links & Checklist";
   ctx.fillText(foot, W - PAD - ctx.measureText(foot).width, totalH - 36);
 
   return canvas.toDataURL("image/png");

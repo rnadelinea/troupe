@@ -1,0 +1,231 @@
+{
+  "slug": "hanoi",
+  "city": "Hanoi",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 21.0285,
+  "lng": 105.8542,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-hanoi-old-quarter",
+      "name": "Hanoi Old Quarter & Hoan Kiem Lake",
+      "address": "Hoan Kiem District, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0285,
+      "lng": 105.8542,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 50000,
+        "currency": "VND"
+      },
+      "notes": "Weekend walking street starts Friday 7 PM; cross red Huc Bridge to Ngoc Son Temple.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-halong-bay",
+      "name": "Ha Long Bay 1-Day Luxury Cruise from Hanoi",
+      "address": "Tuan Chau Marina / Hanoi Old Quarter Pickup",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 20.9101,
+      "lng": 107.1839,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 480,
+      "estimatedPrice": {
+        "amount": 1150000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/13913-halong-bay-day-tour-hanoi/",
+      "notes": "Includes roundtrip expressway shuttle, Sung Sot Cave, kayaking & Titop Island.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-ninh-binh-day-tour",
+      "name": "Ninh Binh Full-Day Tour (Trang An, Hoa Lu & Mua Cave)",
+      "address": "Hanoi Old Quarter Pickup → Ninh Binh, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 20.2506,
+      "lng": 105.9154,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 540,
+      "estimatedPrice": {
+        "amount": 980000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/13924-ninh-binh-full-day-tour-hanoi/",
+      "notes": "Climb 500 steps at Hang Mua for the iconic dragon-ridge rice valley view.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-banh-mi-25",
+      "name": "Banh Mi 25",
+      "address": "25 Hang Ca, Hoan Kiem, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0368,
+      "lng": 105.8498,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 45000,
+        "currency": "VND"
+      },
+      "notes": "Crispy baguette with grilled pork, pate & herbs; sit-down cafe across the street.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-giang-egg-coffee",
+      "name": "Cafe Giang (Original Hanoi Egg Coffee)",
+      "address": "39 Nguyen Huu Huan, Hoan Kiem, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0324,
+      "lng": 105.8549,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 40000,
+        "currency": "VND"
+      },
+      "notes": "Hidden alleyway entrance; order both hot & iced Ca Phe Trung (egg coffee).",
+      "source": "curated"
+    },
+    {
+      "id": "vn-bun-cha-huong-lien",
+      "name": "Bun Cha Huong Lien (Obama Bun Cha)",
+      "address": "24 Le Van Huu, Hai Ba Trung, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0181,
+      "lng": 105.8537,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 110000,
+        "currency": "VND"
+      },
+      "notes": "Order the Combo Obama: smoky grilled pork bun cha + seafood nem spring roll.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-pho-bat-dan",
+      "name": "Pho Gia Truyen Bat Dan",
+      "address": "49 Bat Dan, Hoan Kiem, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0332,
+      "lng": 105.8466,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 65000,
+        "currency": "VND"
+      },
+      "notes": "Classic Northern-style beef pho with clear broth; go before 9 AM to beat the line.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-train-street",
+      "name": "Hanoi Train Street Cafes",
+      "address": "3 Tran Phu, Hoan Kiem, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0299,
+      "lng": 105.8438,
+      "category": "sight",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 65000,
+        "currency": "VND"
+      },
+      "notes": "Enter with a cafe host; check daily train pass times (~3:30 PM & 7:30 PM).",
+      "source": "curated"
+    },
+    {
+      "id": "vn-temple-literature",
+      "name": "Temple of Literature & St. Joseph's Cathedral",
+      "address": "58 Quoc Tu Giam, Dong Da, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0276,
+      "lng": 105.8355,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 105,
+      "estimatedPrice": {
+        "amount": 70000,
+        "currency": "VND"
+      },
+      "notes": "Vietnam's first national university (1070 AD); pair with lemon tea near St. Joseph's.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-water-puppet",
+      "name": "Thang Long Water Puppet Theatre",
+      "address": "57B Dinh Tien Hoang, Hoan Kiem, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0316,
+      "lng": 105.8535,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 200000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/19471-thang-long-water-puppet-show-hanoi/",
+      "notes": "50-minute traditional water puppet show with live Vietnamese folk instruments.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-dong-xuan-market",
+      "name": "Dong Xuan Market & Old Quarter Night Market",
+      "address": "Dong Xuan, Hoan Kiem, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0382,
+      "lng": 105.8495,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 105,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "notes": "Great for Vietnamese coffee beans, dried mango, silk scarves & street snacks.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-lotte-sky-hanoi",
+      "name": "Lotte Center Hanoi Observation Deck (65F)",
+      "address": "54 Lieu Giai, Ba Dinh, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.0319,
+      "lng": 105.8126,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 230000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/16380-lotte-center-observation-deck-hanoi/",
+      "notes": "Glass Sky Walk floor 272m up; stunning sunset views over West Lake.",
+      "source": "curated"
+    }
+  ]
+}

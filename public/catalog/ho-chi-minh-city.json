@@ -1,0 +1,195 @@
+{
+  "slug": "ho-chi-minh-city",
+  "city": "Ho Chi Minh City",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 10.7769,
+  "lng": 106.7009,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-cu-chi",
+      "name": "Cu Chi Tunnels Half-Day Guided Tour",
+      "address": "Phu Hiep, Cu Chi, Ho Chi Minh City",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 11.1424,
+      "lng": 106.4622,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 300,
+      "estimatedPrice": {
+        "amount": 450000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/1398-cu-chi-tunnels-ho-chi-minh-city/",
+      "notes": "Wear comfy walking shoes and bring mosquito repellent; morning tour beats the heat.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-mekong-delta",
+      "name": "Mekong Delta Full-Day Tour (My Tho & Ben Tre)",
+      "address": "District 1 Pickup → Mekong Delta, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.3541,
+      "lng": 106.3646,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 480,
+      "estimatedPrice": {
+        "amount": 620000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/1396-mekong-delta-day-tour-ho-chi-minh-city/",
+      "notes": "Sampan rowboat through coconut canals, tropical fruit orchards & honey tea tasting.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-saigon-dinner-cruise",
+      "name": "Saigon River Dinner Cruise",
+      "address": "Saigon Port, 5 Nguyen Tat Thanh, District 4, HCMC",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7681,
+      "lng": 106.7072,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 520000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/14231-saigon-river-dinner-cruise-ho-chi-minh-city/",
+      "notes": "2-hour evening skyline cruise past Bitexco & Landmark 81 with Vietnamese set dinner.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-landmark-81",
+      "name": "Landmark 81 SkyView Observation Deck",
+      "address": "720A Dien Bien Phu, Binh Thanh, Ho Chi Minh City",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.795,
+      "lng": 106.7218,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 420000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/25150-landmark-81-skyview-ho-chi-minh-city/",
+      "notes": "Vietnam's tallest skyscraper (79F–81F); go right before sunset for day-to-night views.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-war-remnants-palace",
+      "name": "War Remnants Museum & Independence Palace",
+      "address": "28 Vo Van Tan, District 3, Ho Chi Minh City",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7795,
+      "lng": 106.6921,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 105000,
+        "currency": "VND"
+      },
+      "notes": "Essential Saigon history; both landmarks are a 10-minute shaded walk apart.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-post-office-book-street",
+      "name": "Saigon Central Post Office, Notre-Dame & Book Street",
+      "address": "2 Cong Xa Paris, Ben Nghe, District 1, HCMC",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7799,
+      "lng": 106.6999,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "VND"
+      },
+      "notes": "Iconic French-colonial yellow Post Office; browse Nguyen Van Binh Book Street next door.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-ben-thanh",
+      "name": "Ben Thanh Market & Saigon Night Eats",
+      "address": "Le Loi, Ben Thanh, District 1, Ho Chi Minh City",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7725,
+      "lng": 106.698,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "notes": "Bargain politely for coffee beans, lacquerware & dried snacks; night market outside after 6 PM.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-pho-hoa",
+      "name": "Pho Hoa Pasteur",
+      "address": "260C Pasteur, District 3, Ho Chi Minh City",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7852,
+      "lng": 106.6889,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 110000,
+        "currency": "VND"
+      },
+      "notes": "Classic Michelin Bib Gourmand Southern-style beef pho loaded with fresh herbs.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-cafe-apartments",
+      "name": "The Cafe Apartments (42 Nguyen Hue) & Banh Mi Huynh Hoa",
+      "address": "42 Nguyen Hue, Ben Nghe, District 1, HCMC",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7745,
+      "lng": 106.7037,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 95000,
+        "currency": "VND"
+      },
+      "notes": "9-story vintage apartment block packed with indie cafes & boutiques overlooking Walking Street.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-pizza-4ps",
+      "name": "Pizza 4P's Ben Thanh",
+      "address": "8 Thu Khoa Huan, District 1, Ho Chi Minh City",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.7736,
+      "lng": 106.6984,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 350000,
+        "currency": "VND"
+      },
+      "notes": "Reserve online ahead — famous house-made burrata Parma ham pizza & crab tomato pasta.",
+      "source": "curated"
+    }
+  ]
+}

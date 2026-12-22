@@ -1,0 +1,84 @@
+{
+  "slug": "sapa",
+  "city": "Sapa",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 22.3364,
+  "lng": 103.8438,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-sapa-fansipan",
+      "name": "Sun World Fansipan Legend Cable Car",
+      "address": "Nguyen Chi Thanh, Sa Pa, Lao Cai, Vietnam",
+      "city": "Sapa",
+      "country": "Vietnam",
+      "lat": 22.3274,
+      "lng": 103.8294,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 240,
+      "estimatedPrice": {
+        "amount": 850000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/19961-fansipan-cable-car-ticket-sapa/",
+      "notes": "Ride to the Roof of Indochina (3,143m); pack a windbreaker even in summer.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-sapa-cat-cat",
+      "name": "Cat Cat Village & Muong Hoa Valley Trek",
+      "address": "San Sa Ho, Sa Pa, Lao Cai, Vietnam",
+      "city": "Sapa",
+      "country": "Vietnam",
+      "lat": 22.3257,
+      "lng": 103.8304,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 150000,
+        "currency": "VND"
+      },
+      "notes": "H'Mong ethnic village, terraced rice fields & Tien Sa waterfall trail.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-sapa-moana",
+      "name": "Moana Sapa & Ham Rong Viewpoint",
+      "address": "68 Violet, Cau May, Sa Pa, Lao Cai, Vietnam",
+      "city": "Sapa",
+      "country": "Vietnam",
+      "lat": 22.3304,
+      "lng": 103.8453,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 80000,
+        "currency": "VND"
+      },
+      "notes": "Cloud-sea photo viewpoints overlooking Hoang Lien Son range.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-sapa-salmon-hotpot",
+      "name": "Sapa Night Market & Salmon Hotpot",
+      "address": "Dien Bien Phu, Sa Pa, Lao Cai, Vietnam",
+      "city": "Sapa",
+      "country": "Vietnam",
+      "lat": 22.3396,
+      "lng": 103.8458,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "notes": "Warm up in cool mountain air with local Sapa sturgeon/salmon hotpot & BBQ skewers.",
+      "source": "curated"
+    }
+  ]
+}

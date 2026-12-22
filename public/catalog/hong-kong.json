@@ -1,0 +1,63 @@
+{
+  "slug": "hong-kong",
+  "city": "Hong Kong",
+  "country": "Hong Kong",
+  "currency": "HKD",
+  "lat": 22.3193,
+  "lng": 114.1694,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "hk-disneyland",
+      "name": "Hong Kong Disneyland 1-Day Ticket",
+      "address": "Lantau Island, Hong Kong",
+      "city": "Hong Kong",
+      "country": "Hong Kong",
+      "lat": 22.313,
+      "lng": 114.0413,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 420,
+      "estimatedPrice": {
+        "amount": 639,
+        "currency": "HKD"
+      },
+      "klookUrl": "https://www.klook.com/activity/39-hong-kong-disneyland-resort-hong-kong/",
+      "source": "curated"
+    },
+    {
+      "id": "hk-victoria-peak",
+      "name": "Victoria Peak Tram & Sky Terrace 428",
+      "address": "33 Garden Rd, Central, Hong Kong",
+      "city": "Hong Kong",
+      "country": "Hong Kong",
+      "lat": 22.2759,
+      "lng": 114.1455,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 148,
+        "currency": "HKD"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "hk-dimsum",
+      "name": "One Dim Sum / Bakehouse Tsim Sha Tsui",
+      "address": "44 Hankow Rd, Tsim Sha Tsui, Hong Kong",
+      "city": "Hong Kong",
+      "country": "Hong Kong",
+      "lat": 22.2974,
+      "lng": 114.1707,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 120,
+        "currency": "HKD"
+      },
+      "source": "curated"
+    }
+  ]
+}

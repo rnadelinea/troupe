@@ -1,0 +1,46 @@
+{
+  "slug": "el-nido",
+  "city": "El Nido",
+  "country": "Philippines",
+  "currency": "PHP",
+  "lat": 11.1803,
+  "lng": 119.3895,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "ph-elnido-tour-a",
+      "name": "El Nido Island Hopping Tour A (Big Lagoon)",
+      "address": "El Nido Town Pier, Palawan",
+      "city": "El Nido",
+      "country": "Philippines",
+      "lat": 11.1803,
+      "lng": 119.3895,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 420,
+      "estimatedPrice": {
+        "amount": 1350,
+        "currency": "PHP"
+      },
+      "klookUrl": "https://www.klook.com/activity/1779-island-hopping-tour-a-palawan/",
+      "source": "curated"
+    },
+    {
+      "id": "ph-elnido-las-cabanas",
+      "name": "Las Cabanas Beach Sunset",
+      "address": "Corong Corong, El Nido, Palawan",
+      "city": "El Nido",
+      "country": "Philippines",
+      "lat": 11.1476,
+      "lng": 119.3941,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "PHP"
+      },
+      "source": "curated"
+    }
+  ]
+}

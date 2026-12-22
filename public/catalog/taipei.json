@@ -1,0 +1,81 @@
+{
+  "slug": "taipei",
+  "city": "Taipei",
+  "country": "Taiwan",
+  "currency": "TWD",
+  "lat": 25.033,
+  "lng": 121.5654,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "tw-taipei-101",
+      "name": "Taipei 101 Observatory",
+      "address": "No. 7, Section 5, Xinyi Rd, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0339,
+      "lng": 121.5645,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 600,
+        "currency": "TWD"
+      },
+      "klookUrl": "https://www.klook.com/activity/1659-taipei-101-observatory-taipei/",
+      "source": "curated"
+    },
+    {
+      "id": "tw-raohe",
+      "name": "Raohe Street Night Market",
+      "address": "Raohe St, Songshan District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0509,
+      "lng": 121.5775,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 450,
+        "currency": "TWD"
+      },
+      "notes": "Must-try Fuzhou black pepper bun right at the entrance!",
+      "source": "curated"
+    },
+    {
+      "id": "tw-jiufen",
+      "name": "Jiufen Old Street & Shifen Lantern Day Tour",
+      "address": "Jishan St, Ruifang District, New Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.1099,
+      "lng": 121.8452,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 300,
+      "estimatedPrice": {
+        "amount": 850,
+        "currency": "TWD"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "tw-ximending",
+      "name": "Ximending Walking District",
+      "address": "Wanhua District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0422,
+      "lng": 121.507,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 600,
+        "currency": "TWD"
+      },
+      "source": "curated"
+    }
+  ]
+}

@@ -2,6 +2,10 @@ import {
   convertToPhp,
   getBudgetPhpPerPerson,
 } from "@/lib/currency";
+import {
+  collectTripChecklist,
+  collectTripQuickLinks,
+} from "@/lib/export-helpers";
 import type { ExportOptions } from "@/lib/export-image";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
@@ -410,48 +414,112 @@ export async function downloadTripSummaryPdf(
     y += 4;
   }
 
-  // --- SHARED NOTES & PRE-TRIP CHECKLIST ---
+  // --- SHARED NOTES, CHECKLIST & QUICK LINKS ---
   const generalNotes = options.includeNotes
     ? trip.details?.generalNotes?.trim()
     : "";
-  const checklist = trip.details?.checklist ?? [];
+  const checklist = options.includeChecklist ? collectTripChecklist(trip) : [];
+  const quickLinks = options.includeLinks ? collectTripQuickLinks(trip) : [];
 
-  if (generalNotes || checklist.length > 0) {
-    ensureSpace(26);
+  if (generalNotes) {
+    ensureSpace(22);
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
     doc.roundedRect(M, y, contentW, 8, 2, 2, "FD");
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
-    doc.text("SHARED NOTES & PRE-TRIP CHECKLIST", M + 3, y + 5.4);
+    doc.text("SHARED TRIP NOTES", M + 3, y + 5.4);
     y += 12;
 
-    if (generalNotes) {
-      doc.setTextColor(51, 65, 85);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      const lines = doc.splitTextToSize(pdfSafe(generalNotes), contentW - 4) as string[];
-      ensureSpace(lines.length * 4 + 4);
-      doc.text(lines, M + 2, y);
-      y += lines.length * 4 + 4;
-    }
+    doc.setTextColor(51, 65, 85);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    const lines = doc.splitTextToSize(pdfSafe(generalNotes), contentW - 4) as string[];
+    ensureSpace(lines.length * 4 + 4);
+    doc.text(lines, M + 2, y);
+    y += lines.length * 4 + 5;
+  }
+
+  if (checklist.length > 0) {
+    const doneCount = checklist.filter((c) => c.isComplete).length;
+    ensureSpace(20);
+    doc.setFillColor(240, 253, 250);
+    doc.setDrawColor(153, 246, 228);
+    doc.roundedRect(M, y, contentW, 8, 2, 2, "FD");
+    doc.setTextColor(15, 118, 110);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text(
+      `CHECKLIST  (${doneCount}/${checklist.length} DONE)`,
+      M + 3,
+      y + 5.4
+    );
+    y += 12;
 
     for (const c of checklist) {
-      ensureSpace(6);
-      const assignees = c.assigneeIds ?? [];
-      const checked = c.checkedByIds ?? [];
-      const prefix =
-        assignees.length > 0
-          ? `[${checked.length}/${assignees.length}]`
-          : c.done
-            ? "[x]"
-            : "[ ]";
-      doc.setTextColor(30, 41, 59);
+      const meta = [c.context, c.assigneeSummary].filter(Boolean).join(" | ");
+      const mainLines = doc.splitTextToSize(
+        pdfSafe(`${c.statusText} ${c.text}`),
+        contentW - 4
+      ) as string[];
+      ensureSpace(mainLines.length * 4.2 + (meta ? 4 : 0) + 2);
+      doc.setTextColor(c.isComplete ? 100 : 30, c.isComplete ? 116 : 41, c.isComplete ? 139 : 59);
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.text(pdfSafe(`${prefix} ${c.text}`), M + 2, y);
-      y += 4.8;
+      doc.setFontSize(8.2);
+      doc.text(mainLines, M + 2, y);
+      y += mainLines.length * 4.1;
+      if (meta) {
+        doc.setTextColor(100, 116, 139);
+        doc.setFontSize(7.2);
+        doc.text(pdfSafe(`    ${meta}`), M + 2, y);
+        y += 3.8;
+      }
+      y += 1.2;
+    }
+    y += 4;
+  }
+
+  if (quickLinks.length > 0) {
+    ensureSpace(22);
+    doc.setFillColor(253, 244, 255);
+    doc.setDrawColor(245, 208, 254);
+    doc.roundedRect(M, y, contentW, 8, 2, 2, "FD");
+    doc.setTextColor(162, 28, 175);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text(`QUICK LINKS  (${quickLinks.length})`, M + 3, y + 5.4);
+    y += 12;
+
+    for (const lnk of quickLinks) {
+      const heading = pdfSafe(`[${lnk.tag.toUpperCase()}] ${lnk.title}`);
+      const headingLine = (doc.splitTextToSize(heading, contentW - 4) as string[])[0] ?? heading;
+      const urlLines = doc.splitTextToSize(pdfSafe(lnk.url), contentW - 8) as string[];
+      const subText = [lnk.context, lnk.note].filter(Boolean).join(" | ");
+      const subLines = subText
+        ? (doc.splitTextToSize(pdfSafe(subText), contentW - 8) as string[]).slice(0, 2)
+        : [];
+      ensureSpace(6 + urlLines.length * 3.6 + subLines.length * 3.6 + 2);
+
+      doc.setTextColor(15, 118, 110);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.3);
+      doc.textWithLink(headingLine, M + 2, y, { url: lnk.url });
+      y += 4;
+
+      doc.setTextColor(71, 85, 105);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.2);
+      doc.text(urlLines, M + 4, y);
+      y += urlLines.length * 3.5;
+
+      if (subLines.length > 0) {
+        doc.setTextColor(100, 116, 139);
+        doc.setFont("helvetica", "italic");
+        doc.text(subLines, M + 4, y);
+        y += subLines.length * 3.5;
+      }
+      y += 2;
     }
   }
 

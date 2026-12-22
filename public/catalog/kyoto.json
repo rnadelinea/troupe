@@ -1,0 +1,45 @@
+{
+  "slug": "kyoto",
+  "city": "Kyoto",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 35.0116,
+  "lng": 135.7681,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "jp-fushimi",
+      "name": "Fushimi Inari Taisha",
+      "address": "68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.9671,
+      "lng": 135.7727,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "jp-kinkakuji",
+      "name": "Kinkaku-ji (Golden Pavilion)",
+      "address": "1 Kinkakujicho, Kita Ward, Kyoto",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0394,
+      "lng": 135.7292,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    }
+  ]
+}

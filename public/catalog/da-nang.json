@@ -1,0 +1,176 @@
+{
+  "slug": "da-nang",
+  "city": "Da Nang",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 16.0544,
+  "lng": 108.2022,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-bana-hills",
+      "name": "Sun World Ba Na Hills & Golden Bridge",
+      "address": "Hoa Ninh, Hoa Vang, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 15.9977,
+      "lng": 107.9881,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 360,
+      "estimatedPrice": {
+        "amount": 950000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/13275-ba-na-hills-ticket-da-nang/",
+      "notes": "Take the first cable car (~7:30 AM) for crowd-free Golden Hand Bridge photos.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-marble-mountains",
+      "name": "Marble Mountains (Ngu Hanh Son) & Am Phu Cave",
+      "address": "81 Huyen Tran Cong Chua, Ngu Hanh Son, Da Nang",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0033,
+      "lng": 108.2633,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 80000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/15740-marble-mountains-lady-buddha-tour-da-nang/",
+      "notes": "Limestone caves, hidden pagodas & panoramic coastal overlook; glass elevator available.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-my-khe-son-tra",
+      "name": "My Khe Beach & Son Tra Peninsula (Lady Buddha)",
+      "address": "Vo Nguyen Giap / Linh Ung Pagoda, Son Tra, Da Nang",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0999,
+      "lng": 108.2776,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "VND"
+      },
+      "notes": "67m Lady Buddha statue overlooking Da Nang bay; swim at My Khe late afternoon.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-dragon-bridge-night-market",
+      "name": "Dragon Bridge Fire Show & Son Tra Night Market",
+      "address": "Mai Hac De & Ly Nam De, Son Tra, Da Nang",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0611,
+      "lng": 108.2297,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 180000,
+        "currency": "VND"
+      },
+      "notes": "Dragon breathes fire & water Fri–Sun at 9:00 PM; seafood skewers right beside it.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-han-river-cruise",
+      "name": "Da Nang Han River Night Cruise",
+      "address": "Han River Port, 32 Bach Dang, Hai Chau, Da Nang",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0772,
+      "lng": 108.2248,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 150000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/18139-han-river-cruise-da-nang/",
+      "notes": "Glide past illuminated Dragon Bridge & Love Lock Bridge; book 8:30 PM on weekends.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-mi-quang-ba-mua",
+      "name": "Mi Quang Ba Mua (Local Da Nang Noodles)",
+      "address": "19 Tran Binh Trong, Hai Chau, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0674,
+      "lng": 108.2193,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 65000,
+        "currency": "VND"
+      },
+      "notes": "Signature turmeric rice noodles topped with shrimp, pork, peanuts & sesame cracker.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-be-man-seafood",
+      "name": "Hai San Be Man (My Khe Beachfront Seafood)",
+      "address": "Lo 8 Vo Nguyen Giap, Son Tra, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0739,
+      "lng": 108.2454,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 320000,
+        "currency": "VND"
+      },
+      "notes": "Pick live clams, garlic-butter prawns & grilled squid by weight; lively group dinner.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-cong-caphe-danang",
+      "name": "Cong Caphe (Bach Dang Riverfront Coconut Coffee)",
+      "address": "98-96 Bach Dang, Hai Chau, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0697,
+      "lng": 108.2245,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 65000,
+        "currency": "VND"
+      },
+      "notes": "Famous blended coconut coffee slushie overlooking Han River & Dragon Bridge.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-han-market",
+      "name": "Han Market (Da Nang Souvenirs & Ao Dai)",
+      "address": "119 Tran Phu, Hai Chau, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0684,
+      "lng": 108.2242,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "notes": "2-story market for rattan bags, Trung Nguyen coffee, cashews & 2-hour tailored Ao Dai.",
+      "source": "curated"
+    }
+  ]
+}

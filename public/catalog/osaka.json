@@ -1,0 +1,63 @@
+{
+  "slug": "osaka",
+  "city": "Osaka",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 34.6937,
+  "lng": 135.5023,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "jp-osaka-castle",
+      "name": "Osaka Castle Park",
+      "address": "1-1 Osakajo, Chuo Ward, Osaka",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6873,
+      "lng": 135.5262,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 105,
+      "estimatedPrice": {
+        "amount": 600,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "jp-kuromon",
+      "name": "Kuromon Ichiba Market",
+      "address": "2-4-1 Nipponbashi, Chuo Ward, Osaka",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6655,
+      "lng": 135.5064,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2800,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "jp-usj",
+      "name": "Universal Studios Japan (1-Day Pass)",
+      "address": "2-1-33 Sakurajima, Konohana Ward, Osaka",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6654,
+      "lng": 135.4323,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 420,
+      "estimatedPrice": {
+        "amount": 8900,
+        "currency": "JPY"
+      },
+      "klookUrl": "https://www.klook.com/activity/46604-universal-studios-japan-e-ticket-osaka-qr-code-direct-entry/",
+      "source": "curated"
+    }
+  ]
+}

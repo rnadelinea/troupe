@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  CalendarPlus,
   Check,
   Download,
   ExternalLink,
   FolderPlus,
   LayoutGrid,
-  Loader2,
   Map as MapIcon,
   MapPin,
   Navigation,
@@ -24,6 +22,8 @@ import {
 import { CoverPhotoBanner } from "@/components/CoverPhotoBanner";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlacesMapView } from "@/components/PlacesMapView";
+import { ScheduleDayButton } from "@/components/ScheduleDayButton";
+import { SuggestPlacesModal } from "@/components/SuggestPlacesModal";
 import {
   formatCurrency,
   formatPhp,
@@ -59,15 +59,16 @@ const LIST_COLORS = [
 
 interface PlacesTabProps {
   trip: Trip;
+  tripCities: string[];
   firebaseUid: string | null;
   currentUserId: string;
-  activeDayId: string;
   rates: ExchangeRatesState;
   onOpenAddPlace: (
     initialMode?: "places" | "klook" | "custom",
     defaultListId?: string | null
   ) => void;
-  onSuggestPlaces: () => Promise<void>;
+  onSavePlace: (place: SavedPlace, scheduleDayId?: string | null) => void;
+  onSavePlacesBatch: (places: SavedPlace[]) => void;
   onSchedulePlace: (place: SavedPlace, dayId: string) => void;
   onRemovePlace: (place: SavedPlace) => void;
   onUpdatePlaceAttachments: (
@@ -86,12 +87,13 @@ interface PlacesTabProps {
 
 export function PlacesTab({
   trip,
+  tripCities,
   firebaseUid,
   currentUserId,
-  activeDayId,
   rates,
   onOpenAddPlace,
-  onSuggestPlaces,
+  onSavePlace,
+  onSavePlacesBatch,
   onSchedulePlace,
   onRemovePlace,
   onUpdatePlaceAttachments,
@@ -107,7 +109,6 @@ export function PlacesTab({
     "all" | "unscheduled" | "scheduled"
   >("all");
   const [viewMode, setViewMode] = useState<"cards" | "map">("cards");
-  const [targetDayId, setTargetDayId] = useState(activeDayId);
 
   // Create / Edit List modal state
   const [listModalOpen, setListModalOpen] = useState(false);
@@ -122,35 +123,34 @@ export function PlacesTab({
   // KML / Google My Maps guide modal
   const [kmlGuideOpen, setKmlGuideOpen] = useState(false);
   const [lastKmlLabel, setLastKmlLabel] = useState("");
-  const [suggesting, setSuggesting] = useState(false);
-
-  async function handleSuggestClick() {
-    if (suggesting) return;
-    setSuggesting(true);
-    try {
-      await onSuggestPlaces();
-    } finally {
-      setSuggesting(false);
-    }
-  }
+  const [suggestModalOpen, setSuggestModalOpen] = useState(false);
 
   // Reset trip-scoped filters whenever the user switches trips
   useEffect(() => {
     setSelectedListFilter("all");
     setFilterText("");
     setStatusFilter("all");
-    setTargetDayId(activeDayId);
     setAssignPlaceId(null);
-  }, [trip.id, activeDayId]);
+    setSuggestModalOpen(false);
+  }, [trip.id]);
 
   const placeLists = trip.placeLists ?? [];
   const travelerCount = Math.max(1, trip.members.length);
 
-  const scheduledMap = new Map<string, number>();
+  const scheduledDaysByPlaceId = new Map<string, string[]>();
+  const scheduledDayNumsByPlaceId = new Map<string, number[]>();
   for (const item of trip.items) {
     if (!item.savedPlaceId) continue;
     const day = trip.days.find((d) => d.id === item.dayId);
-    if (day) scheduledMap.set(item.savedPlaceId, day.dayNumber);
+    if (!day) continue;
+    const ids = scheduledDaysByPlaceId.get(item.savedPlaceId) ?? [];
+    if (!ids.includes(day.id)) ids.push(day.id);
+    scheduledDaysByPlaceId.set(item.savedPlaceId, ids);
+
+    const nums = scheduledDayNumsByPlaceId.get(item.savedPlaceId) ?? [];
+    if (!nums.includes(day.dayNumber)) nums.push(day.dayNumber);
+    nums.sort((a, b) => a - b);
+    scheduledDayNumsByPlaceId.set(item.savedPlaceId, nums);
   }
 
   const activeList = placeLists.find((l) => l.id === selectedListFilter) ?? null;
@@ -162,7 +162,7 @@ export function PlacesTab({
       if (!place.listIds?.includes(selectedListFilter)) return false;
     }
 
-    const isSched = scheduledMap.has(place.id);
+    const isSched = scheduledDaysByPlaceId.has(place.id);
     if (statusFilter === "unscheduled" && isSched) return false;
     if (statusFilter === "scheduled" && !isSched) return false;
 
@@ -172,8 +172,6 @@ export function PlacesTab({
     return hay.includes(filterText.trim().toLowerCase());
   });
 
-  const resolvedTargetDay =
-    trip.days.find((d) => d.id === targetDayId) ?? trip.days[0];
   const multiStopMapsUrl = buildMultiStopMapsUrl(filtered);
   const assignPlace = assignPlaceId
     ? trip.savedPlaces.find((p) => p.id === assignPlaceId) ?? null
@@ -379,16 +377,11 @@ export function PlacesTab({
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
-              disabled={suggesting}
-              onClick={() => void handleSuggestClick()}
-              className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 shadow-2xs hover:bg-teal-100 disabled:opacity-60"
+              onClick={() => setSuggestModalOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 shadow-2xs hover:bg-teal-100"
             >
-              {suggesting ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{suggesting ? "Suggesting..." : "Suggest Places"}</span>
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Suggest Places</span>
             </button>
             <button
               type="button"
@@ -480,7 +473,7 @@ export function PlacesTab({
           </div>
         </div>
 
-        {/* Search + Status + Quick Schedule Day */}
+        {/* Search + Status */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[11rem]">
             <Search
@@ -518,19 +511,6 @@ export function PlacesTab({
               </button>
             ))}
           </div>
-
-          <select
-            aria-label="Target day for quick scheduling"
-            value={resolvedTargetDay?.id ?? ""}
-            onChange={(e) => setTargetDayId(e.target.value)}
-            className="rounded-xl border border-teal-200 bg-teal-50/70 px-2.5 py-2 text-xs font-semibold text-teal-900 outline-none"
-          >
-            {trip.days.map((d) => (
-              <option key={d.id} value={d.id}>
-                Schedule → Day {d.dayNumber} ({d.city})
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -540,12 +520,11 @@ export function PlacesTab({
           places={filtered}
           placeLists={placeLists}
           activeListColor={activeList?.color}
-          targetDayNumber={resolvedTargetDay?.dayNumber ?? 1}
+          days={trip.days}
+          scheduledDaysByPlaceId={scheduledDaysByPlaceId}
           travelerCount={travelerCount}
           rates={rates}
-          onSchedulePlace={(place) =>
-            resolvedTargetDay && onSchedulePlace(place, resolvedTargetDay.id)
-          }
+          onSchedulePlace={onSchedulePlace}
         />
       )}
 
@@ -561,7 +540,8 @@ export function PlacesTab({
               rates.toPhp
             );
             const cat = CATEGORY_STYLE[place.category];
-            const scheduledDayNum = scheduledMap.get(place.id);
+            const scheduledDayNums = scheduledDayNumsByPlaceId.get(place.id) ?? [];
+            const scheduledDayIds = scheduledDaysByPlaceId.get(place.id) ?? [];
             const addedByName =
               trip.members.find((m) => m.id === place.addedBy)?.name ??
               "Companion";
@@ -601,9 +581,9 @@ export function PlacesTab({
                             Klook
                           </span>
                         )}
-                        {scheduledDayNum && (
+                        {scheduledDayNums.length > 0 && (
                           <span className="rounded-md bg-teal-700/90 px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs backdrop-blur-xs">
-                            Day {scheduledDayNum}
+                            Day {scheduledDayNums.join(", ")}
                           </span>
                         )}
                       </>
@@ -715,17 +695,12 @@ export function PlacesTab({
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
                     )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        resolvedTargetDay &&
-                        onSchedulePlace(place, resolvedTargetDay.id)
-                      }
-                      className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-bold text-white hover:bg-teal-800"
-                    >
-                      <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>D{resolvedTargetDay?.dayNumber}</span>
-                    </button>
+                    <ScheduleDayButton
+                      days={trip.days}
+                      scheduledDayIds={scheduledDayIds}
+                      onSelectDay={(dayId) => onSchedulePlace(place, dayId)}
+                      ariaLabel={`Add ${place.name} to a day`}
+                    />
                   </div>
                 </div>
               </article>
@@ -1077,6 +1052,17 @@ export function PlacesTab({
           </a>
         </div>
       </ModalSheet>
+
+      <SuggestPlacesModal
+        open={suggestModalOpen}
+        onClose={() => setSuggestModalOpen(false)}
+        trip={trip}
+        tripCities={tripCities}
+        currentUserId={currentUserId}
+        rates={rates}
+        onSavePlace={onSavePlace}
+        onSavePlacesBatch={onSavePlacesBatch}
+      />
     </div>
   );
 }

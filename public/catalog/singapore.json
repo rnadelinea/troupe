@@ -1,0 +1,81 @@
+{
+  "slug": "singapore",
+  "city": "Singapore",
+  "country": "Singapore",
+  "currency": "SGD",
+  "lat": 1.3521,
+  "lng": 103.8198,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "sg-gardens",
+      "name": "Gardens by the Bay (Flower Dome + Cloud Forest)",
+      "address": "18 Marina Gardens Dr, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.2816,
+      "lng": 103.8636,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 32,
+        "currency": "SGD"
+      },
+      "klookUrl": "https://www.klook.com/activity/127-gardens-by-the-bay-singapore/",
+      "source": "curated"
+    },
+    {
+      "id": "sg-uss",
+      "name": "Universal Studios Singapore 1-Day Ticket",
+      "address": "8 Sentosa Gateway, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.254,
+      "lng": 103.8238,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 360,
+      "estimatedPrice": {
+        "amount": 83,
+        "currency": "SGD"
+      },
+      "klookUrl": "https://www.klook.com/activity/117-universal-studios-singapore/",
+      "source": "curated"
+    },
+    {
+      "id": "sg-maxwell",
+      "name": "Maxwell Food Centre (Tian Tian Chicken Rice)",
+      "address": "1 Kadayanallur St, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.2803,
+      "lng": 103.8448,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 12,
+        "currency": "SGD"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "sg-jewel",
+      "name": "Jewel Changi Rain Vortex",
+      "address": "78 Airport Blvd, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.3602,
+      "lng": 103.9898,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "SGD"
+      },
+      "source": "curated"
+    }
+  ]
+}

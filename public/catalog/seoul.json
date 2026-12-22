@@ -1,0 +1,81 @@
+{
+  "slug": "seoul",
+  "city": "Seoul",
+  "country": "South Korea",
+  "currency": "KRW",
+  "lat": 37.5665,
+  "lng": 126.978,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "kr-gyeongbokgung",
+      "name": "Gyeongbokgung Palace & Bukchon Hanok Village",
+      "address": "161 Sajik-ro, Jongno-gu, Seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5796,
+      "lng": 126.977,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 3000,
+        "currency": "KRW"
+      },
+      "notes": "Free admission if wearing rented Hanbok.",
+      "source": "curated"
+    },
+    {
+      "id": "kr-myeongdong",
+      "name": "Myeongdong Night Market & Olive Young Flagship",
+      "address": "Myeongdong-gil, Jung-gu, Seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5636,
+      "lng": 126.9827,
+      "category": "food",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 25000,
+        "currency": "KRW"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "kr-n-seoul-tower",
+      "name": "N Seoul Tower Observatory Ticket",
+      "address": "105 Namsangongwon-gil, Yongsan-gu, Seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5512,
+      "lng": 126.9882,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 19500,
+        "currency": "KRW"
+      },
+      "klookUrl": "https://www.klook.com/activity/1842-n-seoul-tower-seoul/",
+      "source": "curated"
+    },
+    {
+      "id": "kr-seongsu",
+      "name": "Seongsu-dong Cafes & Pop-up Street",
+      "address": "Seongsu-dong, Seongdong-gu, Seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5445,
+      "lng": 127.056,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 18000,
+        "currency": "KRW"
+      },
+      "source": "curated"
+    }
+  ]
+}

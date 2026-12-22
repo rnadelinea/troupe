@@ -1,0 +1,80 @@
+{
+  "slug": "bangkok",
+  "city": "Bangkok",
+  "country": "Thailand",
+  "currency": "THB",
+  "lat": 13.7563,
+  "lng": 100.5018,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "th-grand-palace",
+      "name": "Wat Arun & Grand Palace",
+      "address": "158 Thanon Wang Doem, Bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.7437,
+      "lng": 100.4888,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "THB"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "th-chao-phraya",
+      "name": "Chao Phraya Princess Dinner Cruise",
+      "address": "ICONSIAM Pier 2, Bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.7267,
+      "lng": 100.5105,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 980,
+        "currency": "THB"
+      },
+      "klookUrl": "https://www.klook.com/activity/19432-chao-phraya-princess-cruise-bangkok/",
+      "source": "curated"
+    },
+    {
+      "id": "th-jodd-fairs",
+      "name": "Jodd Fairs Night Market & Street Food",
+      "address": "Rama IX Rd, Huai Khwang, Bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.7568,
+      "lng": 100.5665,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 450,
+        "currency": "THB"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "th-platinum",
+      "name": "Platinum Fashion Mall & Pratunam",
+      "address": "222 Phetchaburi Rd, Ratchathewi, Bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.75,
+      "lng": 100.5397,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "THB"
+      },
+      "source": "curated"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "da-lat",
+  "city": "Da Lat",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 11.9404,
+  "lng": 108.4583,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-dalat-datanla",
+      "name": "Datanla New Alpine Coaster & Waterfall",
+      "address": "QL20 Deo Prenn, Ward 3, Da Lat, Vietnam",
+      "city": "Da Lat",
+      "country": "Vietnam",
+      "lat": 11.9029,
+      "lng": 108.4494,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/40246-datanla-alpine-coaster-da-lat/",
+      "notes": "2,400m self-controlled forest roller coaster down to Datanla Falls.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-dalat-crazy-house",
+      "name": "Crazy House & Xuan Huong Lake",
+      "address": "03 Huynh Thuc Khang, Ward 4, Da Lat, Vietnam",
+      "city": "Da Lat",
+      "country": "Vietnam",
+      "lat": 11.9347,
+      "lng": 108.4307,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 80000,
+        "currency": "VND"
+      },
+      "notes": "Whimsical treehouse-inspired architecture + lakeside coffee in crisp highland weather.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-dalat-night-market",
+      "name": "Da Lat Night Market (Banh Trang Nuong & Soy Milk)",
+      "address": "Nguyen Thi Minh Khai, Ward 1, Da Lat, Vietnam",
+      "city": "Da Lat",
+      "country": "Vietnam",
+      "lat": 11.9422,
+      "lng": 108.4375,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 120000,
+        "currency": "VND"
+      },
+      "notes": "Try Vietnamese grilled rice-paper pizza, warm soy milk & strawberry desserts.",
+      "source": "curated"
+    }
+  ]
+}

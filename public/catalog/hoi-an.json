@@ -1,0 +1,139 @@
+{
+  "slug": "hoi-an",
+  "city": "Hoi An",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 15.8801,
+  "lng": 108.338,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-hoian-old-town",
+      "name": "Hoi An Ancient Town & Lantern Boat Ride",
+      "address": "Minh An Ward, Hoi An, Quang Nam, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8774,
+      "lng": 108.327,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 150000,
+        "currency": "VND"
+      },
+      "notes": "Lanterns glow after 6 PM; cross Japanese Covered Bridge & float wish lanterns on Thu Bon River.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-cam-thanh-basket-boat",
+      "name": "Cam Thanh Coconut Basket Boat & Cooking Class",
+      "address": "Cam Thanh Coconut Forest, Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8758,
+      "lng": 108.3688,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 420000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/16932-cam-thanh-coconut-village-basket-boat-hoi-an/",
+      "notes": "Paddle bamboo basket boats through nipa palm canals + hands-on banh xeo cooking.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-hoian-memories-show",
+      "name": "Hoi An Memories Show & Impression Theme Park",
+      "address": "200 Nguyen Tri Phuong, Cam Nam, Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8748,
+      "lng": 108.3389,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 600000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/20560-hoi-an-memories-show-ticket-da-nang/",
+      "notes": "Open-air spectacle with 500 performers; enter park at 5 PM for mini-shows before 8 PM main show.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-banh-mi-phuong",
+      "name": "Banh Mi Phuong",
+      "address": "2B Phan Chu Trinh, Cam Chau, Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8789,
+      "lng": 108.3324,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 40000,
+        "currency": "VND"
+      },
+      "notes": "Anthony Bourdain's favorite Hoi An banh mi — order #3 Thap Cam (mixed) with house chili.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-morning-glory",
+      "name": "Morning Glory Original (Cao Lau & White Rose)",
+      "address": "106 Nguyen Thai Hoc, Minh An, Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8768,
+      "lng": 108.3279,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 240000,
+        "currency": "VND"
+      },
+      "notes": "Must-try Hoi An specialties: Cao Lau noodles, White Rose dumplings & crispy wontons.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-mot-faifo-coffee",
+      "name": "Mot Hoi An Herbal Tea & Faifo Coffee Rooftop",
+      "address": "130 Tran Phu, Minh An, Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8777,
+      "lng": 108.3282,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 60000,
+        "currency": "VND"
+      },
+      "notes": "Sip lotus-petal herbal tea at Mot, then head to Faifo's 3F rooftop for golden-hour tiled roofs.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-hoian-night-market",
+      "name": "Hoi An Night Market & Custom Tailors",
+      "address": "Nguyen Hoang Street, An Hoi Island, Hoi An",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.8758,
+      "lng": 108.3249,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 250000,
+        "currency": "VND"
+      },
+      "notes": "Glow-in-the-dark silk lantern stalls, mango cakes & 24-hour bespoke linen/suit tailors.",
+      "source": "curated"
+    }
+  ]
+}

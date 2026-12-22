@@ -4,6 +4,10 @@ import {
   formatPhp,
   getBudgetPhpPerPerson,
 } from "@/lib/currency";
+import {
+  collectTripChecklist,
+  collectTripQuickLinks,
+} from "@/lib/export-helpers";
 import type { ExportOptions } from "@/lib/export-image";
 import { getBasePath } from "@/lib/firebase";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
@@ -429,7 +433,7 @@ export async function downloadGoogleSlidesDeck(
   const generalNotes = options.includeNotes
     ? trip.details?.generalNotes?.trim() ?? ""
     : "";
-  const checklist = trip.details?.checklist ?? [];
+  const checklist = options.includeChecklist ? collectTripChecklist(trip) : [];
 
   if (flights.length > 0 || generalNotes || checklist.length > 0) {
     const s = pptx.addSlide();
@@ -548,16 +552,24 @@ export async function downloadGoogleSlidesDeck(
       line: { color: BORDER, width: 1 },
       rectRadius: 0.14,
     });
-    s.addText("Shared Notes & Pre-Trip Checklist", {
-      x: 7.25,
-      y: 1.72,
-      w: 5.15,
-      h: 0.35,
-      fontSize: 14,
-      bold: true,
-      color: TEAL,
-      fontFace: "Helvetica",
-    });
+    const doneCount = checklist.filter((c) => c.isComplete).length;
+    s.addText(
+      checklist.length > 0 && !generalNotes
+        ? `Checklist (${doneCount}/${checklist.length} done)`
+        : checklist.length > 0
+          ? `Notes & Checklist (${doneCount}/${checklist.length} done)`
+          : "Shared Trip Notes",
+      {
+        x: 7.25,
+        y: 1.72,
+        w: 5.15,
+        h: 0.35,
+        fontSize: 14,
+        bold: true,
+        color: TEAL,
+        fontFace: "Helvetica",
+      }
+    );
 
     let rightY = 2.2;
     if (generalNotes) {
@@ -575,23 +587,16 @@ export async function downloadGoogleSlidesDeck(
     }
 
     if (checklist.length > 0) {
-      const checkLines = checklist.slice(0, 6).map((c) => {
-        const assignees = c.assigneeIds ?? [];
-        const checked = c.checkedByIds ?? [];
-        const status =
-          assignees.length > 0
-            ? `[${checked.length}/${assignees.length}]`
-            : c.done
-              ? "[✓]"
-              : "[ ]";
-        return `${status} ${c.text}`;
+      const checkLines = checklist.slice(0, 9).map((c) => {
+        const ctx = c.context ? ` (${c.context})` : "";
+        return `${c.statusText} ${c.text}${ctx}`;
       });
       s.addText(checkLines.join("\n"), {
         x: 7.25,
         y: rightY,
         w: 5.15,
-        h: 2.6,
-        fontSize: 11,
+        h: generalNotes ? 2.6 : 4.4,
+        fontSize: 10.5,
         color: INK,
         valign: "top",
         paraSpaceAfter: 6,
@@ -796,9 +801,9 @@ export async function downloadGoogleSlidesDeck(
     }
   }
 
-  // FINAL SLIDE: SAVED PLACES & SHARED REELS / LINKS
-  const links = trip.details?.links ?? [];
-  if (trip.savedPlaces.length > 0 || links.length > 0) {
+  // FINAL SLIDE: SAVED PLACES & QUICK LINKS
+  const quickLinks = options.includeLinks ? collectTripQuickLinks(trip) : [];
+  if (trip.savedPlaces.length > 0 || quickLinks.length > 0) {
     const s = pptx.addSlide();
     slideCount++;
     s.background = { color: BG };
@@ -813,7 +818,7 @@ export async function downloadGoogleSlidesDeck(
       color: TEAL,
       fontFace: "Helvetica",
     });
-    s.addText("Saved Places & Shared Reels / Links", {
+    s.addText("Saved Places & Quick Links", {
       x: 0.65,
       y: 0.75,
       w: 11.5,
@@ -876,7 +881,7 @@ export async function downloadGoogleSlidesDeck(
       line: { color: BORDER, width: 1 },
       rectRadius: 0.14,
     });
-    s.addText(`Shared Links & Reels (${links.length})`, {
+    s.addText(`Quick Links & Reels (${quickLinks.length})`, {
       x: 7.25,
       y: 1.72,
       w: 5.15,
@@ -887,35 +892,41 @@ export async function downloadGoogleSlidesDeck(
       fontFace: "Helvetica",
     });
 
-    if (links.length === 0) {
-      s.addText("No shared links or reels added yet.", {
-        x: 7.25,
-        y: 2.25,
-        w: 5.15,
-        h: 0.4,
-        fontSize: 11.5,
-        color: MUTED,
-        fontFace: "Helvetica",
-      });
+    if (quickLinks.length === 0) {
+      s.addText(
+        options.includeLinks
+          ? "No quick links or reels added yet."
+          : "Quick links hidden in export options.",
+        {
+          x: 7.25,
+          y: 2.25,
+          w: 5.15,
+          h: 0.4,
+          fontSize: 11.5,
+          color: MUTED,
+          fontFace: "Helvetica",
+        }
+      );
     } else {
-      links.slice(0, 6).forEach((lnk, idx) => {
-        const ly = 2.2 + idx * 0.72;
+      quickLinks.slice(0, 7).forEach((lnk, idx) => {
+        const ly = 2.2 + idx * 0.64;
+        const meta = [lnk.context, lnk.note].filter(Boolean).join(" · ");
         s.addText(
           [
             {
-              text: `${lnk.title} ↗`,
+              text: `[${lnk.tag}] ${lnk.title} ↗`,
               options: {
                 hyperlink: { url: lnk.url },
                 color: TEAL,
                 bold: true,
-                fontSize: 11,
+                fontSize: 10.5,
               },
             },
-            ...(lnk.note
+            ...(meta
               ? [
                   {
-                    text: `\n${lnk.note.slice(0, 80)}`,
-                    options: { color: MUTED, fontSize: 9.5 },
+                    text: `\n${meta.slice(0, 80)}`,
+                    options: { color: MUTED, fontSize: 9 },
                   },
                 ]
               : []),
@@ -924,7 +935,7 @@ export async function downloadGoogleSlidesDeck(
             x: 7.25,
             y: ly,
             w: 5.15,
-            h: 0.65,
+            h: 0.58,
             fontFace: "Helvetica",
           }
         );

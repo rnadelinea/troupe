@@ -1,0 +1,299 @@
+{
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "cities": [
+    {
+      "slug": "hanoi",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "count": 12,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "da-nang",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "count": 9,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "hoi-an",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "count": 7,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "ho-chi-minh-city",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "count": 10,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "sapa",
+      "city": "Sapa",
+      "country": "Vietnam",
+      "count": 4,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "ninh-binh",
+      "city": "Ninh Binh",
+      "country": "Vietnam",
+      "count": 3,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "phu-quoc",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "count": 4,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "hue",
+      "city": "Hue",
+      "country": "Vietnam",
+      "count": 3,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "da-lat",
+      "city": "Da Lat",
+      "country": "Vietnam",
+      "count": 3,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "nha-trang",
+      "city": "Nha Trang",
+      "country": "Vietnam",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "count": 3,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "kyoto",
+      "city": "Kyoto",
+      "country": "Japan",
+      "count": 2,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "osaka",
+      "city": "Osaka",
+      "country": "Japan",
+      "count": 3,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "count": 4,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "busan",
+      "city": "Busan",
+      "country": "South Korea",
+      "count": 2,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "count": 4,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "count": 4,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "count": 4,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "hong-kong",
+      "city": "Hong Kong",
+      "country": "Hong Kong",
+      "count": 3,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "el-nido",
+      "city": "El Nido",
+      "country": "Philippines",
+      "count": 2,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "siargao",
+      "city": "Siargao",
+      "country": "Philippines",
+      "count": 2,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "manila",
+      "city": "Manila",
+      "country": "Philippines",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "cebu",
+      "city": "Cebu",
+      "country": "Philippines",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "boracay",
+      "city": "Boracay",
+      "country": "Philippines",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "bohol",
+      "city": "Bohol",
+      "country": "Philippines",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "baguio",
+      "city": "Baguio",
+      "country": "Philippines",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "bali",
+      "city": "Bali",
+      "country": "Indonesia",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "kuala-lumpur",
+      "city": "Kuala Lumpur",
+      "country": "Malaysia",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "chiang-mai",
+      "city": "Chiang Mai",
+      "country": "Thailand",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "phuket",
+      "city": "Phuket",
+      "country": "Thailand",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "sapporo",
+      "city": "Sapporo",
+      "country": "Japan",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "fukuoka",
+      "city": "Fukuoka",
+      "country": "Japan",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "nara",
+      "city": "Nara",
+      "country": "Japan",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "kaohsiung",
+      "city": "Kaohsiung",
+      "country": "Taiwan",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "macau",
+      "city": "Macau",
+      "country": "Macau",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "paris",
+      "city": "Paris",
+      "country": "France",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "london",
+      "city": "London",
+      "country": "United Kingdom",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "rome",
+      "city": "Rome",
+      "country": "Italy",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "barcelona",
+      "city": "Barcelona",
+      "country": "Spain",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "sydney",
+      "city": "Sydney",
+      "country": "Australia",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "melbourne",
+      "city": "Melbourne",
+      "country": "Australia",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "new-york",
+      "city": "New York",
+      "country": "United States",
+      "count": 0,
+      "updatedAt": "2026-12-22T14:51:01.653Z"
+    }
+  ]
+}

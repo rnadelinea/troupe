@@ -1,0 +1,45 @@
+{
+  "slug": "siargao",
+  "city": "Siargao",
+  "country": "Philippines",
+  "currency": "PHP",
+  "lat": 9.8482,
+  "lng": 126.0458,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "ph-siargao-cloud9",
+      "name": "Cloud 9 Boardwalk & Surf Lessons",
+      "address": "General Luna, Siargao Island",
+      "city": "Siargao",
+      "country": "Philippines",
+      "lat": 9.8127,
+      "lng": 126.1651,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 600,
+        "currency": "PHP"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "ph-siargao-kermit",
+      "name": "Kermit Siargao Wood-Fired Pizza",
+      "address": "Tourism Rd, General Luna, Siargao",
+      "city": "Siargao",
+      "country": "Philippines",
+      "lat": 9.7897,
+      "lng": 126.1615,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 650,
+        "currency": "PHP"
+      },
+      "source": "curated"
+    }
+  ]
+}

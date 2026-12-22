@@ -1,0 +1,46 @@
+{
+  "slug": "busan",
+  "city": "Busan",
+  "country": "South Korea",
+  "currency": "KRW",
+  "lat": 35.1796,
+  "lng": 129.0756,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "kr-haeundae-capsule",
+      "name": "Haeundae Blueline Park Sky Capsule",
+      "address": "13 Dalmaji-gil 62beon-gil, Haeundae-gu, Busan",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.1612,
+      "lng": 129.1704,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 35000,
+        "currency": "KRW"
+      },
+      "notes": "Book Mipo → Cheongsapo sunset slot early.",
+      "source": "curated"
+    },
+    {
+      "id": "kr-gamcheon",
+      "name": "Gamcheon Culture Village",
+      "address": "203 Gamnae 2-ro, Saha-gu, Busan",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.0975,
+      "lng": 129.0106,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "KRW"
+      },
+      "source": "curated"
+    }
+  ]
+}

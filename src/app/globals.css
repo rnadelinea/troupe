@@ -355,3 +355,13 @@ dialog::backdrop {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgb(15 118 110 / 0.14);
 }
+
+/* Native top-layer popover reset for inline Day Picker menus */
+[popover].troupe-day-popover {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  inset: auto;
+  background: transparent;
+  overflow: visible;
+}

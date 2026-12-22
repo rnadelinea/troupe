@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ExternalLink,
   Link2,
@@ -12,8 +12,13 @@ import {
   Ticket,
 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
+import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { resolveCityMeta } from "@/lib/city-catalog";
-import { searchPlacesClient } from "@/lib/client-services";
+import {
+  searchPlacesClient,
+  type DiscoverCategoryFilter,
+  type PlaceSearchResult,
+} from "@/lib/client-services";
 import {
   convertToPhp,
   formatCurrency,
@@ -23,26 +28,24 @@ import {
 import { lookupKlookClient } from "@/lib/klook-client";
 import type {
   CurrencyCode,
+  DataSource,
   ExchangeRatesState,
   PlaceCategory,
   PlaceList,
   SavedPlace,
+  TripDay,
 } from "@/types/trip";
 
-interface PlaceSearchItem {
-  id: string;
-  name: string;
-  address: string;
-  city: string;
-  lat: number;
-  lng: number;
-  category: PlaceCategory;
-  defaultDurationMinutes: number;
-  estimatedPrice?: { amount: number; currency: CurrencyCode };
-  klookUrl?: string;
-  notes?: string;
-  source: "nominatim" | "google-maps-url" | "estimate";
-}
+type PlaceSearchItem = PlaceSearchResult;
+
+const SEARCH_CATEGORIES: Array<{ id: DiscoverCategoryFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "sights", label: "Sights" },
+  { id: "restaurants", label: "Food" },
+  { id: "cafes", label: "Cafes" },
+  { id: "activities", label: "Activities" },
+  { id: "shopping", label: "Shopping" },
+];
 
 interface KlookItem {
   id: string;
@@ -64,13 +67,15 @@ interface AddPlaceModalProps {
   onClose: () => void;
   activeCity: string;
   tripCities?: string[];
+  days: TripDay[];
+  activeDayId: string;
   activeDayLabel: string;
   currentUserId: string;
   rates: ExchangeRatesState;
   placeLists: PlaceList[];
   defaultListId?: string | null;
   initialMode?: "places" | "klook" | "custom";
-  onSavePlace: (place: SavedPlace, scheduleNow: boolean) => void;
+  onSavePlace: (place: SavedPlace, scheduleDayId?: string | null) => void;
 }
 
 export function AddPlaceModal({
@@ -78,6 +83,8 @@ export function AddPlaceModal({
   onClose,
   activeCity,
   tripCities = [],
+  days,
+  activeDayId,
   activeDayLabel,
   currentUserId,
   rates,
@@ -91,11 +98,14 @@ export function AddPlaceModal({
 
   // Places Search state
   const [placeQuery, setPlaceQuery] = useState("");
+  const [searchCity, setSearchCity] = useState(activeCity);
+  const [searchCategory, setSearchCategory] = useState<DiscoverCategoryFilter>("all");
   const [placeLoading, setPlaceLoading] = useState(false);
   const [placeResults, setPlaceResults] = useState<PlaceSearchItem[]>([]);
   const [placeSearchSource, setPlaceSearchSource] = useState<string | null>(
     null
   );
+  const searchSeqRef = useRef(0);
 
   // Klook URL / Search state
   const [klookInput, setKlookInput] = useState("");
@@ -124,6 +134,8 @@ export function AddPlaceModal({
   useEffect(() => {
     if (!open) return;
     setMode(initialMode);
+    setSearchCity(activeCity);
+    setSearchCategory("all");
     setCustomCity(activeCity);
     setCustomCurrency(resolveCityMeta(activeCity)?.currency ?? "PHP");
     setSelectedListId(defaultListId ?? "");
@@ -135,32 +147,54 @@ export function AddPlaceModal({
     setKlookSearchUrl(null);
   }, [open, initialMode, activeCity, defaultListId]);
 
-  // Always refresh suggestions for the active trip's city when modal opens or city/mode changes
+  // Refresh suggestions when modal opens or city/mode/category changes
   useEffect(() => {
     if (!open) return;
     if (mode === "places") {
-      setPlaceResults([]);
-      void runPlaceSearch("");
+      const trimmed = placeQuery.trim();
+      if (!trimmed) {
+        void runPlaceSearch("", false, searchCity, searchCategory);
+      } else {
+        // Immediate 0ms local catalog filter, followed by debounced live search
+        void runPlaceSearch(trimmed, true, searchCity, searchCategory);
+        if (trimmed.length >= 2) {
+          const timer = window.setTimeout(() => {
+            void runPlaceSearch(trimmed, false, searchCity, searchCategory);
+          }, 300);
+          return () => window.clearTimeout(timer);
+        }
+      }
     } else if (mode === "klook") {
       setKlookResults([]);
       setKlookNotice(null);
       void runKlookLookup("", false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, mode, activeCity, tripCitiesKey]);
+  }, [open, mode, searchCity, searchCategory, placeQuery, tripCitiesKey]);
 
-  async function runPlaceSearch(q: string) {
-    setPlaceLoading(true);
+  async function runPlaceSearch(
+    q: string,
+    skipLive = false,
+    cityOverride?: string,
+    catOverride?: DiscoverCategoryFilter
+  ) {
+    const seq = ++searchSeqRef.current;
+    if (!skipLive) setPlaceLoading(true);
     try {
       const data = await searchPlacesClient({
         q,
-        city: activeCity,
+        city: cityOverride ?? searchCity,
         tripCities,
+        category: catOverride ?? searchCategory,
+        skipLive,
       });
+      if (seq !== searchSeqRef.current) return;
       setPlaceResults(data.results ?? []);
       setPlaceSearchSource(data.source ?? null);
     } finally {
-      setPlaceLoading(false);
+      if (seq === searchSeqRef.current && !skipLive) {
+        setPlaceLoading(false);
+      }
     }
   }
 
@@ -193,8 +227,37 @@ export function AddPlaceModal({
     }
   }
 
-  function saveFromPlaceResult(item: PlaceSearchItem, scheduleNow: boolean) {
+  function saveFromPlaceResult(
+    item: PlaceSearchItem,
+    scheduleDayId?: string | null
+  ) {
     const now = new Date().toISOString();
+    const mappedSource: DataSource =
+      item.source === "google-maps-url"
+        ? "maps"
+        : item.klookUrl
+          ? "klook"
+          : item.source === "photon" ||
+              item.source === "nominatim" ||
+              item.source === "overpass"
+            ? "nominatim"
+            : "estimate";
+
+    const sourceLabel =
+      item.source === "google-maps-url"
+        ? "Google Maps URL"
+        : item.klookUrl
+          ? "Klook Activity"
+          : item.source === "catalog"
+            ? "Local Catalog"
+            : item.source === "wikipedia"
+              ? "Wikipedia"
+              : item.source === "photon" ||
+                  item.source === "nominatim" ||
+                  item.source === "overpass"
+                ? "OpenStreetMap"
+                : "City Suggestion";
+
     const place: SavedPlace = {
       id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: item.name,
@@ -209,13 +272,8 @@ export function AddPlaceModal({
         },
         manual: null,
         isOverridden: false,
-        source: item.source === "google-maps-url" ? "maps" : item.source,
-        sourceLabel:
-          item.source === "google-maps-url"
-            ? "Google Maps URL"
-            : item.source === "nominatim"
-              ? "OpenStreetMap"
-              : "City Suggestion",
+        source: mappedSource,
+        sourceLabel,
         fetchedAt: now,
       },
       budget: {
@@ -239,11 +297,11 @@ export function AddPlaceModal({
       addedBy: currentUserId,
       addedAt: now,
     };
-    onSavePlace(place, scheduleNow);
+    onSavePlace(place, scheduleDayId ?? null);
     onClose();
   }
 
-  function saveFromKlookResult(item: KlookItem, scheduleNow: boolean) {
+  function saveFromKlookResult(item: KlookItem, scheduleDayId?: string | null) {
     const now = new Date().toISOString();
     const place: SavedPlace = {
       id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -284,12 +342,15 @@ export function AddPlaceModal({
       addedBy: currentUserId,
       addedAt: now,
     };
-    onSavePlace(place, scheduleNow);
+    onSavePlace(place, scheduleDayId ?? null);
     onClose();
   }
 
-  function handleCustomSubmit(e: React.FormEvent, scheduleNow: boolean) {
-    e.preventDefault();
+  function handleCustomSubmit(
+    e: React.FormEvent | null,
+    scheduleDayId?: string | null
+  ) {
+    e?.preventDefault();
     if (!customName.trim()) return;
     const now = new Date().toISOString();
     const parsedAmount = Number(customAmount) || 0;
@@ -333,7 +394,7 @@ export function AddPlaceModal({
       addedAt: now,
     };
 
-    onSavePlace(place, scheduleNow);
+    onSavePlace(place, scheduleDayId ?? null);
     setCustomName("");
     setCustomAddress("");
     setCustomAmount("");
@@ -409,7 +470,7 @@ export function AddPlaceModal({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void runPlaceSearch(placeQuery);
+              void runPlaceSearch(placeQuery, false, searchCity, searchCategory);
             }}
             className="flex gap-2"
           >
@@ -422,7 +483,7 @@ export function AddPlaceModal({
                 type="search"
                 value={placeQuery}
                 onChange={(e) => setPlaceQuery(e.target.value)}
-                placeholder={`Search ${activeCity} or paste a Google Maps URL...`}
+                placeholder={`Search ${searchCity} or paste a Google Maps URL...`}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-teal-600 focus:bg-white"
               />
             </div>
@@ -439,19 +500,69 @@ export function AddPlaceModal({
             </button>
           </form>
 
+          {/* City selector chips (multi-city trips) */}
+          {tripCities.length > 1 && (
+            <div className="day-strip-scroller gap-1.5">
+              {tripCities.map((c) => {
+                const active = searchCity === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setSearchCity(c)}
+                    className={`day-strip-item rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                      active
+                        ? "border-teal-700 bg-teal-700 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-teal-300"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Category filter chips */}
+          <div className="day-strip-scroller gap-1">
+            {SEARCH_CATEGORIES.map((cat) => {
+              const active = searchCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSearchCategory(cat.id)}
+                  className={`day-strip-item rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                    active
+                      ? "bg-teal-50 text-teal-800 ring-1 ring-teal-200"
+                      : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
             <span>
               {placeSearchSource === "google-maps-url"
                 ? "Parsed exact pin from Google Maps URL ($0)"
-                : placeSearchSource === "live-osm"
-                  ? "Live English search via OpenStreetMap ($0)"
-                  : `Free OSM search · paste any Google Maps place URL for exact pins`}
+                : placeSearchSource === "hybrid"
+                  ? "Local catalog + live city-biased search ($0)"
+                  : placeSearchSource === "photon" ||
+                      placeSearchSource === "nominatim" ||
+                      placeSearchSource === "live-discovery"
+                    ? "Live English search via OpenStreetMap / Wikipedia ($0)"
+                    : placeSearchSource === "catalog"
+                      ? `Instant local catalog for ${searchCity}`
+                      : `Catalog + live search · paste any Google Maps URL for exact pins`}
             </span>
             <a
               href={`https://www.google.com/maps/search/?api=1&hl=en&query=${encodeURIComponent(
                 placeQuery.trim()
-                  ? `${placeQuery.trim()}, ${activeCity}`
-                  : `top places in ${activeCity}`
+                  ? `${placeQuery.trim()}, ${searchCity}`
+                  : `top places in ${searchCity}`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -519,18 +630,16 @@ export function AddPlaceModal({
                   <div className="mt-3 flex gap-2">
                     <button
                       type="button"
-                      onClick={() => saveFromPlaceResult(item, false)}
+                      onClick={() => saveFromPlaceResult(item, null)}
                       className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
                     >
                       Save to Pool
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => saveFromPlaceResult(item, true)}
-                      className="flex-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
-                    >
-                      + Add to {activeDayLabel}
-                    </button>
+                    <ScheduleDayButton
+                      days={days}
+                      label="Add to Day"
+                      onSelectDay={(dayId) => saveFromPlaceResult(item, dayId)}
+                    />
                   </div>
                 </div>
               );
@@ -638,18 +747,16 @@ export function AddPlaceModal({
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => saveFromKlookResult(item, false)}
+                      onClick={() => saveFromKlookResult(item, null)}
                       className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
                     >
                       Save to Pool
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => saveFromKlookResult(item, true)}
-                      className="flex-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
-                    >
-                      + Add to {activeDayLabel}
-                    </button>
+                    <ScheduleDayButton
+                      days={days}
+                      label="Add to Day"
+                      onSelectDay={(dayId) => saveFromKlookResult(item, dayId)}
+                    />
                     <a
                       href={item.klookUrl}
                       target="_blank"
@@ -693,7 +800,7 @@ export function AddPlaceModal({
       {/* TAB 3: CUSTOM ENTRY */}
       {mode === "custom" && (
         <form
-          onSubmit={(e) => handleCustomSubmit(e, true)}
+          onSubmit={(e) => handleCustomSubmit(e, activeDayId)}
           className="space-y-3.5"
         >
           <div>
@@ -845,17 +952,17 @@ export function AddPlaceModal({
           <div className="flex gap-2 pt-1">
             <button
               type="button"
-              onClick={(e) => handleCustomSubmit(e, false)}
+              onClick={(e) => handleCustomSubmit(e, null)}
               className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
               Save to Pool
             </button>
-            <button
-              type="submit"
-              className="flex-1 rounded-xl bg-teal-700 py-2.5 text-xs font-semibold text-white hover:bg-teal-800"
-            >
-              Save & Add to {activeDayLabel}
-            </button>
+            <ScheduleDayButton
+              days={days}
+              label="Save & Add to Day"
+              disabled={!customName.trim()}
+              onSelectDay={(dayId) => handleCustomSubmit(null, dayId)}
+            />
           </div>
         </form>
       )}

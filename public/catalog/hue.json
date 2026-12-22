@@ -1,0 +1,66 @@
+{
+  "slug": "hue",
+  "city": "Hue",
+  "country": "Vietnam",
+  "currency": "VND",
+  "lat": 16.4637,
+  "lng": 107.5909,
+  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "places": [
+    {
+      "id": "vn-hue-citadel",
+      "name": "Imperial City of Hue (The Citadel)",
+      "address": "23 Thang 8, Thuan Hoa, Hue, Vietnam",
+      "city": "Hue",
+      "country": "Vietnam",
+      "lat": 16.4698,
+      "lng": 107.5784,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 200000,
+        "currency": "VND"
+      },
+      "klookUrl": "https://www.klook.com/activity/13935-hue-city-day-tour-da-nang/",
+      "notes": "UNESCO Nguyen Dynasty walled palace; go early to avoid midday sun.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-hue-thien-mu",
+      "name": "Thien Mu Pagoda & Perfume River Boat",
+      "address": "Huong Hoa, Hue, Thua Thien Hue, Vietnam",
+      "city": "Hue",
+      "country": "Vietnam",
+      "lat": 16.4533,
+      "lng": 107.5453,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 120000,
+        "currency": "VND"
+      },
+      "notes": "Seven-story riverside pagoda + sunset dragon boat along the Perfume River.",
+      "source": "curated"
+    },
+    {
+      "id": "vn-hue-bun-bo",
+      "name": "Bun Bo Hue Ba Tuyet & Dong Ba Market",
+      "address": "47 Nguyen Cong Tru, Phu Hoi, Hue, Vietnam",
+      "city": "Hue",
+      "country": "Vietnam",
+      "lat": 16.4673,
+      "lng": 107.5955,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 65000,
+        "currency": "VND"
+      },
+      "notes": "Rich lemongrass beef noodle soup in its birthplace + Hue banh beo rice cakes.",
+      "source": "curated"
+    }
+  ]
+}
