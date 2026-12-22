@@ -1,0 +1,324 @@
+.day-stack {
+  padding-inline: var(--gutter);
+}
+.day-block {
+  position: relative;
+  min-width: 0;
+  padding: 16px 0 8px;
+}
+.day-title,
+.agenda-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.day-title h2 {
+  margin-right: auto;
+  font-size: 22px;
+}
+.day-title h2 button {
+  font: inherit;
+  text-align: left;
+}
+.add-stop {
+  height: 44px;
+  white-space: nowrap;
+  gap: 5px;
+  padding: 0 14px 0 10px;
+  position: relative;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+.add-stop svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+/* The trip's sky, edge to edge under the calendar. */
+.day-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 204px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 16px var(--gutter);
+  overflow: hidden;
+  background: var(--sky);
+  color: var(--print);
+}
+.hero-title {
+  margin-right: auto;
+  min-width: 0;
+}
+.day-hero h2 {
+  font-size: 30px;
+  line-height: 1.1;
+}
+.day-hero p {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.day-hero .icon-button {
+  color: inherit;
+}
+.day-hero:not(.hero-plain) .add-stop {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 14px;
+}
+.day-hero.hero-plain {
+  min-height: 0;
+  background: none;
+  color: inherit;
+  padding-bottom: 4px;
+}
+/* A low arc from the first day to the last. */
+.day-hero:is(.art-japan, .art-vietnam) .depth-sky {
+  --off: calc(var(--trip) - 0.5);
+  transform: translate(calc(var(--off) * 130px - 16px), calc(var(--off) * var(--off) * 90px - 12px));
+}
+.editor-info,
+.form-alert,
+.alert-note {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.43;
+  font-weight: 400;
+}
+.editor-info svg,
+.form-alert svg,
+.alert-note svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: none;
+}
+.warn {
+  color: var(--warning);
+}
+.own-note {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.own-note svg {
+  width: 16px;
+  height: 16px;
+}
+p.own-note {
+  min-height: 0;
+}
+.own-note-input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.empty-plan {
+  padding: 16px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.agenda-heading {
+  justify-content: space-between;
+  padding: 17px 0 5px;
+  min-height: 50px;
+}
+.agenda-heading strong {
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.agenda-heading .export {
+  color: var(--accent);
+  font-size: 14px;
+  min-height: 44px;
+}
+.agenda-heading svg {
+  width: 17px;
+  height: 17px;
+}
+.agenda-block {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 16px;
+}
+.agenda-block h2 {
+  font-size: 18px;
+}
+.agenda-block h2 button {
+  min-height: 44px;
+}
+.agenda-block .day-title > .icon-button:last-child {
+  margin-right: -8px;
+}
+.timeline {
+  position: relative;
+  list-style: none;
+}
+.timeline:not(:empty) {
+  padding-top: 12px;
+}
+.planned-stop {
+  display: grid;
+  position: relative;
+  grid-template-columns: 54px minmax(0, 1fr) 34px 32px;
+  align-items: center;
+  gap: 9px;
+  min-height: 84px;
+  padding: 11px 0;
+}
+.planned-stop + .planned-stop {
+  border-top: 1px solid var(--line);
+}
+.stop-photo {
+  height: 60px;
+  border-radius: var(--radius-small);
+  background: var(--wash);
+  overflow: hidden;
+}
+.stop-photo img,
+.stop-photo .placeholder-photo {
+  height: 60px;
+  width: 100%;
+}
+.stop-main,
+.stop-label {
+  min-width: 0;
+  display: block;
+  text-align: left;
+}
+.stop-label {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.stop-label time {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.stop-label b {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.stop-label .note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.36;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.stop-warning {
+  display: flex;
+  align-items: start;
+  gap: 5px;
+  font-size: 13px;
+  margin-top: 5px;
+  color: var(--warning);
+}
+.stop-warning svg {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+.planned-stop .icon-button {
+  justify-self: center;
+}
+.planned-stop .reorder {
+  height: 54px;
+  color: var(--hint);
+}
+.reorder svg {
+  width: 19px;
+}
+.agenda-heading strong {
+  margin-right: auto;
+}
+@media (max-width: 359px) {
+  .day-title h2 {
+    font-size: 20px;
+  }
+  .planned-stop {
+    grid-template-columns: 46px minmax(0, 1fr) 35px 32px;
+    gap: 7px;
+  }
+  .stop-label b {
+    font-size: 15px;
+  }
+  .add-stop {
+    min-width: 67px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .day-stack {
+    padding-inline: 0;
+    padding-bottom: 12px;
+  }
+  .day-hero {
+    margin: 16px 0 0;
+    padding-inline: 18px;
+    border-radius: var(--radius);
+  }
+  .day-hero:not(.hero-plain) .add-stop {
+    right: 14px;
+  }
+  .hero-plain {
+    padding-inline: 0;
+  }
+  .day-block {
+    padding-top: 21px;
+  }
+  .day-title h2 {
+    font-size: clamp(20px, 1.7vw, 23px);
+  }
+  .agenda-block h2 {
+    font-size: 18px;
+  }
+  .agenda-block {
+    padding-top: 10px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .day-title h2 button:hover,
+  .stop-label:hover,
+  .day-title h2 button:focus-visible {
+    color: var(--accent);
+  }
+  .add-stop:hover {
+    background: var(--ink);
+  }
+}

@@ -1,0 +1,407 @@
+@font-face {
+  font-family: "Familjen";
+  src: url("./fonts/familjen-grotesk-vietnamese-wght-normal.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face {
+  font-family: "Familjen";
+  src: url("./fonts/familjen-grotesk-latin-ext-wght-normal.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Familjen";
+  src: url("./fonts/familjen-grotesk-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root {
+  color-scheme: light;
+  --cover: #243a5e;
+  --cover-ink: #fff;
+  --paper: #f7f7f4;
+  --surface: #fff;
+  --ink: #1b2230;
+  --muted: #5d6470;
+  --hint: #6d7480;
+  --line: #e3e3dd;
+  --edge: #d3d4ce;
+  --wash: #eeeeea;
+  --selected: color-mix(in srgb, var(--cover) 16%, var(--surface));
+  /* The trip's ink marks what you can act on. Vermilion is kept for now, and for removing. */
+  --accent: var(--cover);
+  --stamp: #cf3f2a;
+  --danger: #b93522;
+  --warning: #8a4612;
+  --warning-fill: #fbeedd;
+  --shade: #08142166;
+  --radius: 8px;
+  --radius-small: 6px;
+  --gutter: clamp(16px, 4.5vw, 28px);
+  --top: env(safe-area-inset-top, 0px);
+  --safe: env(safe-area-inset-bottom, 0px);
+  --dock: calc(62px + var(--safe));
+  --side: 0px;
+  --calendar: calc(86px + var(--weeks, 2) * 46px + var(--top));
+  --ease: cubic-bezier(0.2, 0.75, 0.24, 1);
+  --sheet-speed: 300ms;
+  --family: Familjen, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 400 16px/1.5 var(--family);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  font-synthesis: none;
+  background: var(--paper);
+  color: var(--ink);
+  scroll-padding-block: 78px calc(10px + var(--dock));
+}
+:root[data-scene="japan"] {
+  --cover: #21365f;
+}
+:root[data-scene="vietnam"] {
+  --cover: #1c5a4b;
+}
+:root[data-scene="korea"] {
+  --cover: #6a3350;
+}
+:root.dark {
+  color-scheme: dark;
+  --cover: #243349;
+  --paper: #14161a;
+  --surface: #1d2025;
+  --ink: #f4f4f1;
+  --muted: #b3b7be;
+  --hint: #a2a7af;
+  --line: #2d3138;
+  --edge: #3a3f48;
+  --wash: #272b31;
+  --selected: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  --accent: #b3c6ee;
+  --stamp: #ee6a54;
+  --danger: #ff917b;
+  --warning: #ffc88e;
+  --warning-fill: #422e1e;
+}
+:root.dark[data-scene="japan"] {
+  --cover: #1b2c52;
+}
+:root.dark[data-scene="vietnam"] {
+  --cover: #173e35;
+  --accent: #a5d6c5;
+}
+:root.dark[data-scene="korea"] {
+  --cover: #452338;
+  --accent: #e9b9d0;
+}
+/* Everything on the cover is printed in one pale ink. */
+.cover-band {
+  --paper: var(--cover);
+  --ink: var(--cover-ink);
+  --muted: #ffffffc4;
+  --hint: #ffffffa8;
+  --accent: var(--cover-ink);
+  --line: transparent;
+  --wash: #ffffff1f;
+  background: var(--cover);
+  color: var(--cover-ink);
+}
+:where(.winter) {
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ol,
+  ul,
+  dl,
+  dd,
+  figure,
+  fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  h3 {
+    font-size: 18px;
+  }
+  b,
+  strong {
+    font-weight: 600;
+  }
+  small {
+    font-size: 13px;
+  }
+  button,
+  input,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-weight: 600;
+    line-height: 1.3;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      scale 0.18s var(--ease),
+      background-color 0.14s,
+      color 0.14s;
+  }
+  button:active:not(:disabled) {
+    scale: 0.965;
+  }
+  button:disabled,
+  button[data-disabled] {
+    cursor: default;
+    opacity: 0.35;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  svg.lucide {
+    display: block;
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.8;
+    flex: none;
+  }
+  img,
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  img {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+  }
+}
+input,
+select,
+textarea {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+::selection {
+  background: var(--selected);
+  color: var(--ink);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.skip {
+  position: fixed;
+  left: 8px;
+  top: 8px;
+  z-index: 100;
+  transform: translateY(-160%);
+  background: var(--surface);
+  padding: 12px;
+}
+.skip:focus {
+  transform: none;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.icon-button > span {
+  display: grid;
+  place-items: center;
+}
+.icon-button[aria-pressed="true"],
+.save-button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: var(--radius);
+  line-height: 1.2;
+  text-decoration: none;
+  padding: 0 15px;
+  transition:
+    background-color 0.18s,
+    scale 0.18s var(--ease);
+}
+.primary {
+  background: var(--accent);
+  color: var(--paper);
+}
+.secondary {
+  background: var(--wash);
+  color: var(--ink);
+}
+.primary svg,
+.secondary svg {
+  width: 18px;
+  height: 18px;
+}
+.meta {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.placeholder-photo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--wash);
+  color: var(--accent);
+}
+.map-link {
+  color: var(--muted);
+}
+.map-link svg {
+  width: 19px;
+  height: 19px;
+}
+.options {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--wash);
+  border-radius: var(--radius);
+  padding: 3px;
+  isolation: isolate;
+}
+.options button {
+  position: relative;
+  min-height: 39px;
+  min-width: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  gap: 5px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.options button[data-pressed] {
+  color: var(--ink);
+}
+.option-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface);
+  box-shadow: 0 1px 5px #1020301c;
+  border-radius: var(--radius-small);
+}
+.options svg {
+  width: 18px;
+  height: 18px;
+}
+.options button:active:not(:disabled) {
+  scale: 1;
+}
+@media (max-width: 359px) {
+  :root {
+    --gutter: 12px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+}
+@media (min-width: 900px) {
+  :root {
+    --dock: 0px;
+    --side: 84px;
+    --gutter: clamp(24px, 3vw, 52px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover {
+    background: var(--wash);
+  }
+  .primary:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .secondary:hover {
+    background: var(--selected);
+  }
+  .map-link:hover {
+    color: var(--accent);
+  }
+}

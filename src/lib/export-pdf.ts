@@ -89,7 +89,7 @@ export async function downloadTripSummaryPdf(
   };
 
   // --- HEADER BANNER ---
-  doc.setFillColor(15, 118, 110); // Teal #0f766e
+  doc.setFillColor(33, 54, 95);
   doc.rect(0, 0, pageW, 38, "F");
 
   doc.setTextColor(153, 246, 228);
@@ -101,7 +101,7 @@ export async function downloadTripSummaryPdf(
   doc.setFontSize(20);
   doc.text(pdfSafe(trip.title), M, 21);
 
-  doc.setTextColor(204, 251, 241);
+  doc.setTextColor(223, 230, 234);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   const routeLine = `${trip.subtitle || `${trip.days.length} Days`}  |  ${formatDayShortDate(
@@ -235,7 +235,7 @@ export async function downloadTripSummaryPdf(
     const cityLabel = day.transferToCity
       ? `${day.city} -> ${day.transferToCity}`
       : day.city;
-    doc.setTextColor(15, 118, 110);
+    doc.setTextColor(33, 54, 95);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.text(
@@ -319,7 +319,7 @@ export async function downloadTripSummaryPdf(
         ensureSpace(rowH + 6);
 
         // Time column
-        doc.setTextColor(15, 118, 110);
+        doc.setTextColor(33, 54, 95);
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8.5);
         doc.text(formatMinutesToTime(item.startMinutes), M + 2, y + 3.5);
@@ -341,7 +341,7 @@ export async function downloadTripSummaryPdf(
 
         // Price right
         if (options.includeBudget && effBudget && effBudget.amount > 0) {
-          doc.setTextColor(15, 118, 110);
+          doc.setTextColor(33, 54, 95);
           doc.setFont("helvetica", "bold");
           doc.setFontSize(8.5);
           doc.text(`${pdfPhp(phpVal)}/pax`, pageW - M - 2, y + 3.5, {
@@ -447,7 +447,7 @@ export async function downloadTripSummaryPdf(
     doc.setFillColor(240, 253, 250);
     doc.setDrawColor(153, 246, 228);
     doc.roundedRect(M, y, contentW, 8, 2, 2, "FD");
-    doc.setTextColor(15, 118, 110);
+    doc.setTextColor(33, 54, 95);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.text(
@@ -501,7 +501,7 @@ export async function downloadTripSummaryPdf(
         : [];
       ensureSpace(6 + urlLines.length * 3.6 + subLines.length * 3.6 + 2);
 
-      doc.setTextColor(15, 118, 110);
+      doc.setTextColor(33, 54, 95);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.3);
       doc.textWithLink(headingLine, M + 2, y, { url: lnk.url });

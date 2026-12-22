@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CalendarPlus, Check, ChevronDown } from "lucide-react";
+import { formatDayShortDate } from "@/lib/trip-helpers";
 import type { TripDay } from "@/types/trip";
 
 interface ScheduleDayButtonProps {
@@ -14,15 +15,6 @@ interface ScheduleDayButtonProps {
   fullWidth?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
-}
-
-function formatShortDate(dateStr?: string): string {
-  if (!dateStr) return "";
-  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return "";
-  const d = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 export function ScheduleDayButton({
@@ -48,19 +40,17 @@ export function ScheduleDayButton({
   }>({ top: 0, left: 0, placement: "bottom" });
 
   const scheduledSet = new Set(scheduledDayIds);
-  const scheduledDayNums = days
+  const scheduledDates = days
     .filter((d) => scheduledSet.has(d.id))
-    .map((d) => d.dayNumber);
+    .map((d) => formatDayShortDate(d.date));
 
   const computedLabel =
     label ??
-    (scheduledDayNums.length === 1
-      ? `Day ${scheduledDayNums[0]}`
-      : scheduledDayNums.length > 1
-        ? `Add Day (${scheduledDayNums.length})`
-        : days.length === 1
-          ? `Day ${days[0].dayNumber}`
-          : "Add to Day");
+    (scheduledDates.length === 1
+      ? `Planned ${scheduledDates[0]}`
+      : scheduledDates.length > 1
+        ? `Planned ${scheduledDates.length} days`
+        : "Add to plan");
 
   const supportsPopover = () =>
     typeof window !== "undefined" &&
@@ -185,20 +175,10 @@ export function ScheduleDayButton({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const sizeClasses =
-    size === "sm"
-      ? "px-2.5 py-1.5 text-[11px] rounded-xl gap-1"
-      : "px-3 py-2 text-xs rounded-xl gap-1.5";
-
-  const variantClasses =
-    variant === "primary"
-      ? "bg-teal-700 text-white hover:bg-teal-800 shadow-2xs"
-      : "border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100";
-
   const useNativePopover = supportsPopover();
 
   return (
-    <div className={fullWidth ? "w-full" : "inline-flex"}>
+    <div className={fullWidth ? "min-w-0 flex-1" : "inline-flex"}>
       <button
         ref={triggerRef}
         type="button"
@@ -206,17 +186,17 @@ export function ScheduleDayButton({
         aria-haspopup={days.length > 1 ? "menu" : undefined}
         aria-expanded={days.length > 1 ? open : undefined}
         aria-controls={days.length > 1 ? menuId : undefined}
-        aria-label={ariaLabel ?? (days.length > 1 ? `${computedLabel} — choose day` : computedLabel)}
+        aria-label={ariaLabel ?? (days.length > 1 ? `${computedLabel}, choose a day` : computedLabel)}
         onClick={handleTriggerClick}
-        className={`inline-flex items-center justify-center font-bold transition disabled:opacity-60 whitespace-nowrap ${sizeClasses} ${variantClasses} ${
-          fullWidth ? "w-full" : ""
-        }`}
+        className={`${variant === "primary" ? "primary" : "secondary"} whitespace-nowrap ${
+          size === "sm" ? "min-h-9 px-2.5 text-xs" : ""
+        } ${fullWidth ? "w-full" : ""}`}
       >
-        <CalendarPlus className={size === "sm" ? "h-3 w-3 shrink-0" : "h-3.5 w-3.5 shrink-0"} aria-hidden="true" />
+        <CalendarPlus aria-hidden="true" />
         <span>{computedLabel}</span>
         {days.length > 1 && (
           <ChevronDown
-            className={`${size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5"} shrink-0 opacity-85 transition-transform ${
+            className={`shrink-0 transition-transform ${
               open ? "rotate-180" : ""
             }`}
             aria-hidden="true"
@@ -244,14 +224,14 @@ export function ScheduleDayButton({
             !useNativePopover && !open ? "hidden" : ""
           }`}
         >
-          <div className="rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-slate-900/5">
-            <div className="px-2.5 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
+            <div className="px-2.5 pb-1 pt-1 text-xs font-bold text-hint">
               Add to day
             </div>
             <div className="max-h-60 overflow-y-auto space-y-0.5">
               {days.map((day) => {
                 const isScheduled = scheduledSet.has(day.id);
-                const shortDate = formatShortDate(day.date);
+                const shortDate = formatDayShortDate(day.date);
                 return (
                   <button
                     key={day.id}
@@ -264,29 +244,24 @@ export function ScheduleDayButton({
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition ${
                       isScheduled
-                        ? "bg-teal-50/90 text-teal-900 hover:bg-teal-100/80"
-                        : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                        ? "bg-selected text-accent hover:bg-selected"
+                        : "text-ink hover:bg-wash hover:text-ink"
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold whitespace-nowrap">
-                          Day {day.dayNumber}
+                          {shortDate}
                         </span>
-                        {shortDate && (
-                          <span className="text-[10px] font-medium text-slate-400">
-                            {shortDate}
-                          </span>
-                        )}
                       </div>
-                      <p className="truncate text-[11px] text-slate-500">
+                      <p className="truncate text-xs text-muted">
                         {day.city}
                       </p>
                     </div>
                     {isScheduled && (
                       <span
                         title="Already scheduled on this day"
-                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white"
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent"
                       >
                         <Check className="h-3 w-3" aria-hidden="true" />
                       </span>

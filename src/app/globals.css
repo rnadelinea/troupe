@@ -1,38 +1,56 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
-:root {
-  --bg-page: #f5f7f6;
-  --surface: #ffffff;
-  --surface-subtle: #f0f4f2;
-  --ink: #0f172a;
-  --ink-muted: #475569;
-  --border: #e2e8e6;
-  --accent: #0f766e;
-  --accent-strong: #115e59;
-  --accent-soft: #e6f4f1;
-  --klook: #ff5b00;
-  --klook-soft: #fff2eb;
-  --target-size: 28px;
-}
+@import "../styles/base.css" layer(base);
+@import "../styles/navigation.css" layer(components);
+@import "../styles/calendar.css" layer(components);
+@import "../styles/scene.css" layer(components);
+@import "../styles/day.css" layer(components);
+@import "../styles/schedule.css" layer(components);
+@import "../styles/places.css" layer(components);
+@import "../styles/guide.css" layer(components);
+@import "../styles/details.css" layer(components);
+@import "../styles/late.css" layer(components);
+@import "../styles/reels.css" layer(components);
+@import "../styles/plan.css" layer(components);
+@import "../styles/motion.css";
 
-@media (pointer: coarse) {
-  :root {
-    --target-size: 44px;
-  }
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
-html {
-  background-color: var(--bg-page);
-  color: var(--ink);
-  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+/* Utilities use the same inks as the rest of the app, so light, dark and each
+   country's colour are set once, in styles/base.css. */
+@theme inline {
+  --color-cover: var(--cover);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hint: var(--hint);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-wash: var(--wash);
+  --color-selected: var(--selected);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--paper);
+  --color-warning: var(--warning);
+  --color-warning-fill: var(--warning-fill);
+  --color-danger: var(--danger);
+  --font-sans: var(--family);
+  --font-mono: var(--family);
+  --radius-sm: 4px;
+  --radius-md: var(--radius-small);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4;
 }
 
 body {
-  background-color: var(--bg-page);
-  color: var(--ink);
   overflow-wrap: break-word;
-  -webkit-font-smoothing: antialiased;
 }
 
 @layer base {
@@ -79,7 +97,7 @@ select:not([multiple]) {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23808792' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
   background-size: 0.95rem 0.95rem;
@@ -89,13 +107,13 @@ select:not([multiple]) {
 }
 
 select:not([multiple]):hover {
-  border-color: #94a3b8;
+  border-color: var(--edge);
 }
 
 select:not([multiple]):focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.14);
+  box-shadow: 0 0 0 2px var(--selected);
 }
 
 select:not([multiple]):disabled {
@@ -123,9 +141,9 @@ select:not([multiple]):disabled {
   select:not([multiple])::picker(select) {
     margin-block: 0.35rem;
     padding: 0.35rem;
-    border-radius: 0.9rem;
-    border: 1px solid #d5dfdc;
-    background: #ffffff;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface);
     color: var(--ink);
     box-shadow:
       0 14px 30px -10px rgb(15 23 42 / 0.18),
@@ -138,10 +156,10 @@ select:not([multiple]):disabled {
     align-items: center;
     gap: 0.45rem;
     padding: 0.48rem 0.7rem;
-    border-radius: 0.6rem;
+    border-radius: var(--radius-small);
     font-size: 0.78rem;
     font-weight: 600;
-    color: #1e293b;
+    color: var(--ink);
     background: transparent;
     cursor: pointer;
     outline: none;
@@ -150,19 +168,19 @@ select:not([multiple]):disabled {
 
   select:not([multiple]) option:hover,
   select:not([multiple]) option:focus-visible {
-    background: #f0f4f2;
-    color: #0f172a;
+    background: var(--wash);
+    color: var(--ink);
     outline: none;
   }
 
   select:not([multiple]) option:checked {
-    background: #e6f4f1;
-    color: #0f766e;
+    background: var(--selected);
+    color: var(--ink);
     font-weight: 700;
   }
 
   select:not([multiple]) option::checkmark {
-    color: #0f766e;
+    color: var(--accent);
     font-size: 0.75rem;
     font-weight: 800;
   }
@@ -186,7 +204,84 @@ dialog.troupe-sheet[open] {
   justify-content: flex-end;
 }
 
+.troupe-sheet .popup {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-block-size: calc(100dvh - var(--top) - 12px);
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 14px 14px 0 0;
+  --pad: clamp(17px, 5vw, 26px);
+}
+
+.pull {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 21px;
+  touch-action: none;
+}
+
+.pull i {
+  width: 37px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.troupe-sheet,
+  dialog.troupe-sheet::backdrop {
+    transition:
+      display 0.22s allow-discrete,
+      overlay 0.22s allow-discrete,
+      opacity 0.22s ease;
+  }
+
+  dialog.troupe-sheet .popup {
+    transition: transform var(--sheet-speed) var(--ease);
+  }
+
+  dialog.troupe-sheet:not([open]) .popup {
+    transform: translateY(103%);
+  }
+
+  dialog.troupe-sheet:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    dialog.troupe-sheet[open] .popup {
+      transform: translateY(103%);
+    }
+
+    dialog.troupe-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
 @media (min-width: 640px) {
+  .troupe-sheet .popup {
+    border-radius: var(--radius);
+    box-shadow: 0 18px 90px #020b1c35;
+    --pad: 24px;
+  }
+
+  .pull {
+    display: none;
+  }
+
+  dialog.troupe-sheet:not([open]) {
+    opacity: 0;
+  }
+
+  dialog.troupe-sheet:not([open]) .popup {
+    transform: translateY(8px) scale(0.985);
+  }
+
   dialog.troupe-sheet {
     margin: auto;
     max-inline-size: 36rem;
@@ -204,17 +299,9 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgb(15 23 42 / 0.48);
-  backdrop-filter: blur(3px);
+  background: #06122278;
   overflow: hidden;
   overscroll-behavior: contain;
-}
-
-/* Touch-friendly bottom navigation safe-area padding */
-.bottom-nav-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
-  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
-  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
 }
 
 /* Accessible non-color-only selected tab underline */
@@ -252,8 +339,8 @@ dialog::backdrop {
   overflow: auto;
   max-inline-size: 100%;
   container-type: inline-size;
-  border-radius: 1rem;
-  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
   background: var(--surface);
 }
 
@@ -269,24 +356,22 @@ dialog::backdrop {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: #f0f4f2;
+  background: var(--wash);
 }
 
 .troupe-table thead th {
   padding: 0.75rem 0.875rem;
   font-weight: 600;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
 .troupe-table tbody th,
 .troupe-table tbody td {
   padding: 0.75rem 0.875rem;
-  border-bottom: 1px solid #eef2f0;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 
@@ -311,7 +396,7 @@ dialog::backdrop {
 
   .troupe-table tbody tr {
     padding: 0.75rem 0.875rem;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
 
   .troupe-table tbody tr:last-child {
@@ -338,7 +423,7 @@ dialog::backdrop {
     content: attr(data-label);
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--ink-muted);
+    color: var(--muted);
     text-align: left;
     flex-shrink: 0;
   }
@@ -346,14 +431,13 @@ dialog::backdrop {
 
 /* Post-interaction form validation styling (shows only after blur/submit) */
 :is(input, textarea).troupe-input:user-invalid {
-  border-color: #e11d48;
-  background-color: #fff1f2;
+  border-color: var(--danger);
 }
 
 :is(input, textarea).troupe-input:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.14);
+  box-shadow: 0 0 0 2px var(--selected);
 }
 
 /* Native top-layer popover reset for inline Day Picker menus */

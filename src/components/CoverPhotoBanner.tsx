@@ -226,7 +226,7 @@ export function CoverPhotoBanner({
   return (
     <div>
       <div
-        className={`group relative ${heightClass} w-full overflow-hidden ${roundedClass} bg-gradient-to-br from-teal-900/15 via-slate-100 to-amber-500/15`}
+        className={`group relative ${heightClass} w-full overflow-hidden ${roundedClass} bg-gradient-to-br from-wash via-slate-100 to-wash`}
       >
         {activeCoverUrl ? (
           <button
@@ -245,13 +245,13 @@ export function CoverPhotoBanner({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/10 to-slate-950/25" />
           </button>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-slate-400">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-hint">
             {autoLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-teal-700/60" aria-hidden="true" />
+              <Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
             ) : (
               <ImageIcon className="h-6 w-6 opacity-40" aria-hidden="true" />
             )}
-            <span className="text-[10px] font-medium text-slate-500/80">
+            <span className="text-xs font-medium text-muted">
               {autoLoading ? "Finding cover photo..." : "No cover photo yet"}
             </span>
           </div>
@@ -272,13 +272,13 @@ export function CoverPhotoBanner({
         {/* Bottom-left subtle source/count pill */}
         <div className="pointer-events-none absolute bottom-2 left-2.5 z-10 flex items-center gap-1">
           {isCustomCover ? (
-            <span className="rounded-full bg-slate-950/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+            <span className="rounded-md bg-slate-950/60 px-2 py-0.5 text-xs font-semibold text-white">
               {attachments.length > 1
                 ? `${attachments.length} photos`
                 : "Saved photo"}
             </span>
           ) : activeCoverUrl ? (
-            <span className="rounded-full bg-slate-950/55 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-xs">
+            <span className="rounded-md bg-slate-950/55 px-2 py-0.5 text-xs font-semibold text-white/90">
               {guidePhotoUrl ? "Guide" : "Auto · Web"}
             </span>
           ) : null}
@@ -297,9 +297,9 @@ export function CoverPhotoBanner({
             type="button"
             onClick={handleTogglePicker}
             title="Search & pick cover photo from the internet"
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold backdrop-blur-xs transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold transition ${
               pickerOpen
-                ? "bg-teal-600 text-white"
+                ? "bg-accent text-on-accent"
                 : "bg-slate-950/60 text-white hover:bg-slate-950/80"
             }`}
           >
@@ -311,7 +311,7 @@ export function CoverPhotoBanner({
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
             title="Upload your own cover photo"
-            className="inline-flex items-center gap-1 rounded-full bg-slate-950/60 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs transition hover:bg-slate-950/80 disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-md bg-slate-950/60 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-slate-950/80 disabled:opacity-60"
           >
             {uploading ? (
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -325,7 +325,7 @@ export function CoverPhotoBanner({
 
       {/* Inline Internet Cover Picker */}
       {pickerOpen && (
-        <div className="border-b border-slate-200/80 bg-teal-50/45 p-3 space-y-2">
+        <div className="border-b border-line bg-selected p-3 space-y-2">
           <div className="flex items-center gap-1.5">
             <input
               type="text"
@@ -338,13 +338,13 @@ export function CoverPhotoBanner({
                 }
               }}
               placeholder="Search internet photo..."
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+              className="flex-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
             />
             <button
               type="button"
               disabled={webSearching}
               onClick={() => void runWebSearch(webQuery)}
-              className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-xl bg-accent px-2.5 py-1.5 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
             >
               {webSearching ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -356,7 +356,7 @@ export function CoverPhotoBanner({
           </div>
 
           {webSearching ? (
-            <div className="flex items-center justify-center gap-2 py-4 text-xs text-teal-800">
+            <div className="flex items-center justify-center gap-2 py-4 text-xs text-accent">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               <span>Searching Wikipedia &amp; Wikimedia...</span>
             </div>
@@ -370,7 +370,7 @@ export function CoverPhotoBanner({
                     type="button"
                     disabled={Boolean(importingId)}
                     onClick={() => void handleSelectWebPhoto(cand)}
-                    className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-slate-200 bg-white hover:border-teal-500 disabled:opacity-60"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-surface hover:border-accent disabled:opacity-60"
                     title={`Set as cover: ${cand.title}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -392,7 +392,7 @@ export function CoverPhotoBanner({
           ) : null}
 
           {errorMsg && (
-            <p className="text-[11px] font-medium text-rose-600">{errorMsg}</p>
+            <p className="text-xs font-medium text-danger">{errorMsg}</p>
           )}
         </div>
       )}
@@ -404,16 +404,16 @@ export function CoverPhotoBanner({
         onClick={(e) => {
           if (e.target === dialogRef.current) setLightboxOpen(false);
         }}
-        className="m-auto w-[min(94vw,42rem)] max-h-[90dvh] rounded-3xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/75 backdrop:backdrop-blur-xs"
+        className="m-auto w-[min(94vw,42rem)] max-h-[90dvh] rounded-3xl border border-line bg-surface p-0 shadow-2xl backdrop:bg-slate-950/75"
       >
         {lightboxOpen && activeCoverUrl && (
           <div className="flex flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
+                <p className="truncate text-sm font-bold text-ink">
                   {primaryAttachment?.label || searchQuery}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-muted">
                   {primaryAttachment
                     ? `${primaryAttachment.width}×${primaryAttachment.height} · ${formatFileSize(primaryAttachment.sizeBytes)}`
                     : guidePhotoUrl
@@ -425,7 +425,7 @@ export function CoverPhotoBanner({
                 <button
                   type="button"
                   onClick={handleDownloadCover}
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-line bg-wash px-2.5 text-xs font-semibold text-ink hover:bg-selected"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Save</span>
@@ -434,7 +434,7 @@ export function CoverPhotoBanner({
                   <button
                     type="button"
                     onClick={handleRemoveCustomCover}
-                    className="inline-flex h-8 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    className="inline-flex h-8 items-center gap-1 rounded-xl border border-danger/30 bg-danger/10 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Remove</span>
@@ -444,7 +444,7 @@ export function CoverPhotoBanner({
                   type="button"
                   onClick={() => setLightboxOpen(false)}
                   aria-label="Close photo preview"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted hover:bg-wash"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -455,7 +455,7 @@ export function CoverPhotoBanner({
               <img
                 src={activeCoverUrl}
                 alt={searchQuery}
-                className="max-h-[70dvh] w-auto rounded-xl object-contain shadow-sm"
+                className="max-h-[70dvh] w-auto rounded-xl object-contain"
               />
             </div>
           </div>

@@ -14,46 +14,13 @@ import {
   type Trip,
 } from "@/types/trip";
 
-export const CATEGORY_STYLE: Record<
-  PlaceCategory,
-  { label: string; badge: string; cardAccent: string; dot: string }
-> = {
-  activity: {
-    label: "Activity",
-    badge: "bg-orange-50 text-orange-700 border-orange-200/70",
-    cardAccent: "border-l-orange-500",
-    dot: "bg-orange-500",
-  },
-  food: {
-    label: "Food",
-    badge: "bg-rose-50 text-rose-700 border-rose-200/70",
-    cardAccent: "border-l-rose-500",
-    dot: "bg-rose-500",
-  },
-  sight: {
-    label: "Sight",
-    badge: "bg-teal-50 text-teal-700 border-teal-200/70",
-    cardAccent: "border-l-teal-600",
-    dot: "bg-teal-600",
-  },
-  stay: {
-    label: "Stay",
-    badge: "bg-indigo-50 text-indigo-700 border-indigo-200/70",
-    cardAccent: "border-l-indigo-500",
-    dot: "bg-indigo-500",
-  },
-  transit: {
-    label: "Transit",
-    badge: "bg-sky-50 text-sky-700 border-sky-200/70",
-    cardAccent: "border-l-sky-500",
-    dot: "bg-sky-500",
-  },
-  other: {
-    label: "Other",
-    badge: "bg-slate-100 text-slate-700 border-slate-200",
-    cardAccent: "border-l-slate-400",
-    dot: "bg-slate-400",
-  },
+export const CATEGORY_STYLE: Record<PlaceCategory, { label: string }> = {
+  activity: { label: "Activity" },
+  food: { label: "Food" },
+  sight: { label: "Sight" },
+  stay: { label: "Stay" },
+  transit: { label: "Transit" },
+  other: { label: "Other" },
 };
 
 export function getSegmentKey(fromId: string, toId: string): string {

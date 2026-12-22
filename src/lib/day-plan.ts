@@ -1,5 +1,6 @@
 import { findGuide, guideDateIssue } from "@/lib/guide";
-import { formatMinutes24h } from "@/lib/travel";
+import { wallClock, zoneForCity } from "@/lib/timezones";
+import { formatMinutesToTime } from "@/lib/travel";
 import { getSortedDayTimedItems } from "@/lib/trip-helpers";
 import type { ItineraryItem, LastTrain, Trip, TripDay } from "@/types/trip";
 
@@ -9,6 +10,19 @@ export const DEFAULT_WALK_MINUTES = 15;
 export function toMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
   return h * 60 + m;
+}
+
+/** The date and time now where the day is spent. */
+export function nowThere(day: TripDay) {
+  const zone =
+    zoneForCity(day.city) ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return wallClock(new Date(), zone);
+}
+
+/** Minutes since midnight if it's this day there now, otherwise null. */
+export function minutesIfToday(day: TripDay): number | null {
+  const now = nowThere(day);
+  return now.date === day.date ? now.minutes : null;
 }
 
 const isTime = (time?: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time ?? "");
@@ -24,7 +38,7 @@ export function lastTrainTimes({ time, walkMinutes }: LastTrain): {
 } {
   const train = toMinutes(time) + (time < "04:00" ? 1440 : 0);
   const leave = train - walkMinutes;
-  return { train, leave, leaveLabel: formatMinutes24h(leave % 1440) };
+  return { train, leave, leaveLabel: formatMinutesToTime(leave % 1440) };
 }
 
 function flightIssue(
@@ -144,7 +158,7 @@ export function planDelay(
     const issue = clash
       ? `Overlaps ${clash.item.title}`
       : closes !== null && end > closes
-        ? `Closes at ${formatMinutes24h(closes)}`
+        ? `Closes at ${formatMinutesToTime(closes)}`
         : getItemIssues(trip, day, row.item, row.startMinutes)[0] ?? "";
     return { ...row, issue };
   });

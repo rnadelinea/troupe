@@ -43,6 +43,8 @@ interface IdentityModalProps {
   onSignOut?: () => Promise<void>;
   onJoinViaInvite: (name: string) => void;
   onUpdateCurrentUser: (name: string) => void;
+  dark: boolean;
+  onChangeTheme: (dark: boolean) => void;
 }
 
 function GoogleIcon() {
@@ -89,6 +91,8 @@ export function IdentityModal({
   onSignOut,
   onJoinViaInvite,
   onUpdateCurrentUser,
+  dark,
+  onChangeTheme,
 }: IdentityModalProps) {
   const idPrefix = useId();
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -312,21 +316,21 @@ export function IdentityModal({
 
   function renderSignInPanel(heading: string, description: string) {
     return (
-      <section className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5">
+      <section className="space-y-3 rounded-2xl border border-line bg-wash p-3.5">
         <div>
-          <p className="text-xs font-bold text-slate-900">{heading}</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">{description}</p>
+          <p className="text-xs font-bold text-ink">{heading}</p>
+          <p className="mt-0.5 text-xs text-muted">{description}</p>
         </div>
 
         <button
           type="button"
           disabled={authBusy !== null}
           onClick={() => void handleGoogleAuth()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 shadow-2xs transition hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-edge bg-surface px-3 py-2.5 text-xs font-bold text-ink transition hover:bg-wash disabled:opacity-60"
         >
           {authBusy === "google" ? (
             <Loader2
-              className="h-4 w-4 animate-spin text-teal-700"
+              className="h-4 w-4 animate-spin text-accent"
               aria-hidden="true"
             />
           ) : (
@@ -335,32 +339,32 @@ export function IdentityModal({
           <span>Continue with Google</span>
         </button>
 
-        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          <span className="h-px flex-1 bg-slate-200" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-hint">
+          <span className="h-px flex-1 bg-wash" />
           <button
             type="button"
             onClick={() => {
               setShowEmailAuth((prev) => !prev);
               setAuthFeedback(null);
             }}
-            className="rounded-md px-1.5 py-0.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+            className="rounded-md px-1.5 py-0.5 text-muted hover:bg-selected hover:text-ink"
           >
             {showEmailAuth
               ? "Hide email sign-in"
               : "Or use email & password"}
           </button>
-          <span className="h-px flex-1 bg-slate-200" />
+          <span className="h-px flex-1 bg-wash" />
         </div>
 
         {showEmailAuth && (
           <form
             onSubmit={(e) => void handleEmailAuthSubmit(e)}
-            className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3"
+            className="space-y-2.5 rounded-xl border border-line bg-surface p-3"
           >
             <div
               role="tablist"
               aria-label="Email authentication mode"
-              className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-0.5"
+              className="grid grid-cols-2 gap-1 rounded-lg bg-wash p-0.5"
             >
               <button
                 type="button"
@@ -370,10 +374,10 @@ export function IdentityModal({
                   setEmailAuthMode("signin");
                   setAuthFeedback(null);
                 }}
-                className={`rounded-md py-1.5 text-[11px] font-bold transition ${
+                className={`rounded-md py-1.5 text-xs font-bold transition ${
                   emailAuthMode === "signin"
-                    ? "bg-white text-teal-800 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-accent"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 Sign In
@@ -386,10 +390,10 @@ export function IdentityModal({
                   setEmailAuthMode("signup");
                   setAuthFeedback(null);
                 }}
-                className={`rounded-md py-1.5 text-[11px] font-bold transition ${
+                className={`rounded-md py-1.5 text-xs font-bold transition ${
                   emailAuthMode === "signup"
-                    ? "bg-white text-teal-800 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-accent"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 Create Account
@@ -400,7 +404,7 @@ export function IdentityModal({
               <div>
                 <label
                   htmlFor={authNameId}
-                  className="mb-1 block text-[11px] font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-ink"
                 >
                   Display Name
                 </label>
@@ -413,7 +417,7 @@ export function IdentityModal({
                   value={authName}
                   onChange={(e) => setAuthName(e.target.value)}
                   placeholder="e.g., Alex Rivera"
-                  className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white"
+                  className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:bg-surface"
                 />
               </div>
             )}
@@ -421,7 +425,7 @@ export function IdentityModal({
             <div>
               <label
                 htmlFor={authEmailId}
-                className="mb-1 block text-[11px] font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-ink"
               >
                 Email
               </label>
@@ -437,7 +441,7 @@ export function IdentityModal({
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:bg-white"
+                className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:bg-surface"
               />
             </div>
 
@@ -445,7 +449,7 @@ export function IdentityModal({
               <div className="mb-1 flex items-center justify-between">
                 <label
                   htmlFor={authPasswordId}
-                  className="text-[11px] font-semibold text-slate-700"
+                  className="text-xs font-semibold text-ink"
                 >
                   Password
                 </label>
@@ -454,7 +458,7 @@ export function IdentityModal({
                     type="button"
                     disabled={authBusy !== null}
                     onClick={() => void handlePasswordReset()}
-                    className="text-[10px] font-bold text-teal-700 hover:underline disabled:opacity-60"
+                    className="text-xs font-bold text-accent hover:underline disabled:opacity-60"
                   >
                     Forgot password?
                   </button>
@@ -479,14 +483,14 @@ export function IdentityModal({
                       ? "At least 6 characters"
                       : "Your password"
                   }
-                  className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-9 text-xs outline-none focus:bg-white"
+                  className="troupe-input w-full rounded-xl border border-line bg-wash py-2 pl-3 pr-9 text-xs outline-none focus:bg-surface"
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400 hover:text-slate-700"
+                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-hint hover:text-ink"
                 >
                   {showPassword ? (
                     <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -500,7 +504,7 @@ export function IdentityModal({
             <button
               type="submit"
               disabled={authBusy !== null}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent py-2 text-xs font-bold text-on-accent hover:bg-accent disabled:opacity-60"
             >
               {authBusy === "email" && (
                 <Loader2
@@ -521,10 +525,10 @@ export function IdentityModal({
           <div
             role="status"
             aria-live="polite"
-            className={`rounded-xl border p-2.5 text-[11px] font-medium ${
+            className={`rounded-xl border p-2.5 text-xs font-medium ${
               authFeedback.kind === "error"
-                ? "border-rose-200 bg-rose-50 text-rose-800"
-                : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "border-danger/30 bg-danger/10 text-danger"
+                : "border-line bg-wash text-accent"
             }`}
           >
             {authFeedback.text}
@@ -559,16 +563,16 @@ export function IdentityModal({
         {isInviteMode ? (
           <>
             {inviteLookupPending && (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-teal-200 bg-teal-50 p-3.5 text-xs text-teal-900">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-selected p-3.5 text-xs text-accent">
                 <Loader2
-                  className="h-4 w-4 shrink-0 animate-spin text-teal-700"
+                  className="h-4 w-4 shrink-0 animate-spin text-accent"
                   aria-hidden="true"
                 />
                 <div>
                   <p className="font-bold">
                     Checking invite link ({joinBannerCode})…
                   </p>
-                  <p className="mt-0.5 text-teal-800">
+                  <p className="mt-0.5 text-accent">
                     Verifying your trip invitation.
                   </p>
                 </div>
@@ -576,19 +580,19 @@ export function IdentityModal({
             )}
 
             {!inviteLookupPending && inviteNotFound && (
-              <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
+              <div className="space-y-3 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-xs text-danger">
                 <div className="flex items-start gap-2.5">
                   <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-danger"
                     aria-hidden="true"
                   />
                   <div>
                     <p className="font-bold">
                       Invite link invalid or expired
                     </p>
-                    <p className="mt-1 leading-relaxed text-rose-800">
+                    <p className="mt-1 leading-relaxed text-danger">
                       We couldn&apos;t find an active trip for invite code{" "}
-                      <code className="rounded bg-white/80 px-1.5 py-0.5 font-bold">
+                      <code className="rounded bg-surface px-1.5 py-0.5 font-bold">
                         {joinBannerCode}
                       </code>
                       . Please ask a trip owner or editor to send you a new
@@ -599,7 +603,7 @@ export function IdentityModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full rounded-xl bg-white py-2 text-xs font-bold text-rose-800 border border-rose-200 hover:bg-rose-100/60"
+                  className="w-full rounded-xl bg-surface py-2 text-xs font-bold text-danger border border-danger/30 hover:bg-danger/10"
                 >
                   Close
                 </button>
@@ -608,17 +612,17 @@ export function IdentityModal({
 
             {!inviteLookupPending && !inviteNotFound && (
               <>
-                <div className="rounded-2xl border border-teal-200 bg-teal-50 p-3 text-xs text-teal-900">
+                <div className="rounded-2xl border border-line bg-selected p-3 text-xs text-accent">
                   <div className="flex items-center justify-between gap-2">
                     <p className="inline-flex items-center gap-1.5 font-bold">
-                      <UserPlus className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      <UserPlus className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                       <span>You&apos;re invited ({joinBannerCode})</span>
                     </p>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold capitalize text-teal-800 border border-teal-200">
+                    <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-bold capitalize text-accent border border-line">
                       Joining as {inviteRole}
                     </span>
                   </div>
-                  <p className="mt-1 text-teal-800">
+                  <p className="mt-1 text-accent">
                     Sign in to sync this trip across all your devices.
                   </p>
                 </div>
@@ -631,12 +635,12 @@ export function IdentityModal({
                 ) : (
                   <form
                     onSubmit={handleJoinSubmit}
-                    className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5"
+                    className="space-y-3 rounded-2xl border border-line bg-wash p-3.5"
                   >
                     {authUser?.email && (
-                      <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-900">
+                      <div className="flex items-center gap-2 rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-accent">
                         <CheckCircle2
-                          className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+                          className="h-3.5 w-3.5 shrink-0 text-accent"
                           aria-hidden="true"
                         />
                         <span className="truncate">
@@ -648,10 +652,10 @@ export function IdentityModal({
                     <div>
                       <label
                         htmlFor={nameId}
-                        className="mb-1 block text-xs font-semibold text-slate-700"
+                        className="mb-1 block text-xs font-semibold text-ink"
                       >
                         Display Name{" "}
-                        <span className="text-rose-600" aria-hidden="true">*</span>
+                        <span className="text-danger" aria-hidden="true">*</span>
                       </label>
                       <input
                         ref={nameInputRef}
@@ -669,12 +673,12 @@ export function IdentityModal({
                         }}
                         onBlur={() => setNameError(validateName(nameDraft))}
                         placeholder="e.g., Sam Santos"
-                        className="troupe-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none"
+                        className="troupe-input w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none"
                       />
                       {nameError && (
                         <p
                           id={nameErrId}
-                          className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-700"
+                          className="mt-1 flex items-center gap-1 text-xs font-medium text-danger"
                         >
                           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{nameError}</span>
@@ -685,7 +689,7 @@ export function IdentityModal({
                     <button
                       type="submit"
                       disabled={inviteLookupPending}
-                      className="w-full rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+                      className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
                     >
                       Join Trip
                     </button>
@@ -702,21 +706,21 @@ export function IdentityModal({
         ) : (
           <>
             {firebaseEnabled && isSignedIn && (
-              <section className="flex items-center justify-between gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+              <section className="flex items-center justify-between gap-2.5 rounded-2xl border border-line bg-wash p-3.5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2
-                      className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+                      className="h-3.5 w-3.5 shrink-0 text-accent"
                       aria-hidden="true"
                     />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                    <span className="text-xs font-bold text-accent">
                       Synced via {providerLabel}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-xs font-bold text-slate-900">
+                  <p className="mt-0.5 truncate text-xs font-bold text-ink">
                     {authUser?.email ?? authUser?.displayName}
                   </p>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-xs text-muted">
                     Your trips automatically appear on any device you sign in to.
                   </p>
                 </div>
@@ -724,7 +728,7 @@ export function IdentityModal({
                   type="button"
                   disabled={authBusy !== null}
                   onClick={() => void handleSignOutClick()}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-wash disabled:opacity-60"
                 >
                   {authBusy === "signout" ? (
                     <Loader2
@@ -740,31 +744,31 @@ export function IdentityModal({
             )}
 
             {currentUser && (
-              <section className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5">
+              <section className="rounded-2xl border border-line bg-selected p-3.5">
                 <div className="flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       style={{ backgroundColor: currentUser.color }}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-xs"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                     >
                       {currentUser.initials}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <ShieldCheck
-                          className="h-3.5 w-3.5 text-teal-700 shrink-0"
+                          className="h-3.5 w-3.5 text-accent shrink-0"
                           aria-hidden="true"
                         />
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-teal-800">
+                        <span className="text-xs font-bold text-accent">
                           Profile on this trip
                         </span>
                       </div>
-                      <p className="truncate text-sm font-extrabold text-slate-900">
+                      <p className="truncate text-sm font-bold text-ink">
                         {currentUser.name}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold capitalize text-teal-800 border border-teal-200">
+                  <span className="shrink-0 rounded-md bg-surface px-2.5 py-0.5 text-xs font-bold capitalize text-accent border border-line">
                     {currentUser.role}
                   </span>
                 </div>
@@ -773,15 +777,15 @@ export function IdentityModal({
 
             <form
               onSubmit={handleProfileSubmit}
-              className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5"
+              className="space-y-3 rounded-2xl border border-line bg-surface p-3.5"
             >
               <div>
                 <label
                   htmlFor={nameId}
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-ink"
                 >
                   Display Name{" "}
-                  <span className="text-rose-600" aria-hidden="true">*</span>
+                  <span className="text-danger" aria-hidden="true">*</span>
                 </label>
                 <input
                   ref={nameInputRef}
@@ -799,12 +803,12 @@ export function IdentityModal({
                   }}
                   onBlur={() => setNameError(validateName(nameDraft))}
                   placeholder="e.g., Alex Rivera"
-                  className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+                  className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
                 />
                 {nameError && (
                   <p
                     id={nameErrId}
-                    className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-700"
+                    className="mt-1 flex items-center gap-1 text-xs font-medium text-danger"
                   >
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{nameError}</span>
@@ -814,20 +818,35 @@ export function IdentityModal({
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+                className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
               >
                 Save Display Name
               </button>
             </form>
 
-            <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-xl border border-line bg-wash p-3 text-xs leading-relaxed text-muted">
+              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-hint" aria-hidden="true" />
               <p>
                 Want to add a companion? Trip owners and editors can share an
                 invite link or send an{" "}
-                <Mail className="inline h-3 w-3 text-slate-500" aria-hidden="true" />{" "}
-                email invitation from the <strong className="text-slate-800">Activity</strong> tab.
+                <Mail className="inline h-3 w-3 text-muted" aria-hidden="true" />{" "}
+                email invitation from <strong className="text-ink">Trip, Group</strong>.
               </p>
+            </div>
+
+            <div className="winter preference">
+              <span id={`${idPrefix}-dark`}>Dark mode</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={dark}
+                aria-labelledby={`${idPrefix}-dark`}
+                data-checked={dark ? "" : undefined}
+                className="theme-switch"
+                onClick={() => onChangeTheme(!dark)}
+              >
+                <span />
+              </button>
             </div>
           </>
         )}

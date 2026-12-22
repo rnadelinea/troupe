@@ -1,0 +1,234 @@
+.place-library {
+  padding: 0 var(--gutter) 34px;
+  min-width: 0;
+}
+.source-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  background: var(--paper);
+}
+.source-tabs {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: clamp(20px, 6.3vw, 34px);
+}
+.source-tabs button {
+  min-height: 47px;
+  color: var(--muted);
+  font-size: 16px;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+.source-tabs button[data-active] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: var(--active-tab-width);
+  transform: translateX(var(--active-tab-left));
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition:
+    transform 0.27s var(--ease),
+    width 0.2s var(--ease);
+}
+.place-panel {
+  outline-offset: 5px;
+}
+.place-panel:focus-visible {
+  outline: none;
+}
+.place-library .field-search {
+  margin-bottom: 18px;
+}
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 21px 13px;
+}
+.place-tile {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-width: 0;
+}
+.place-open {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius) var(--radius) 3px 3px;
+  line-height: 1.25;
+}
+.place-image {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1.12;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+.place-image img {
+  position: absolute;
+  inset: 0;
+}
+.place-open strong {
+  font-size: 16px;
+  display: block;
+  margin: 10px 0 3px;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.place-open .meta {
+  font-size: 14px;
+}
+.place-tile .place-add {
+  width: 47px;
+  height: 47px;
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  color: white;
+  border-radius: var(--radius);
+}
+.place-tile .place-add {
+  right: 1px;
+  top: calc(89.2857cqw - 48px);
+}
+.place-add span {
+  height: 32px;
+  width: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: #fff;
+  color: #172330;
+  box-shadow: 0 2px 8px #09152226;
+}
+.place-add svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.25;
+}
+.place-add[aria-pressed="true"] span {
+  background: var(--accent);
+  color: var(--paper);
+}
+.place-tile .icon-button:hover {
+  background: none;
+}
+.place-tile .icon-button:focus-visible {
+  outline-offset: -3px;
+  outline-color: white;
+}
+.empty-library,
+.blank {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  flex-direction: column;
+  padding-block: 32px;
+  gap: 12px;
+  color: var(--muted);
+}
+.more-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.more-ideas button {
+  flex: 1 1 auto;
+}
+.empty-library button {
+  min-height: 44px;
+  color: var(--accent);
+}
+@supports not (width: 1cqw) {
+  .place-tile .place-add {
+    top: 0;
+  }
+}
+@media (max-width: 359px) {
+  .source-tabs {
+    gap: 17px;
+  }
+  .source-tabs button {
+    font-size: 15px;
+  }
+  .place-grid {
+    gap: 18px 10px;
+  }
+  .place-open strong {
+    font-size: 15px;
+  }
+}
+@media (min-width: 590px) and (max-width: 899px) {
+  .place-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 17px;
+  }
+}
+@media (min-width: 900px) {
+  .place-library {
+    padding-inline: 0;
+  }
+  .source-bar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    padding-top: 13px;
+    margin-bottom: 20px;
+  }
+  .source-tabs button {
+    min-height: 57px;
+    font-size: 17px;
+  }
+  .place-grid {
+    gap: 25px 18px;
+  }
+  .place-image {
+    aspect-ratio: 1.24;
+  }
+  .place-tile .place-add {
+    top: calc(80.645cqw - 50px);
+    right: 3px;
+  }
+  .place-open strong {
+    font-size: 18px;
+  }
+  .place-open .meta {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1300px) {
+  .place-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .place-open,
+  .reorder {
+    cursor: grab;
+  }
+  .place-open:hover strong,
+  .source-tabs button:hover {
+    color: var(--accent);
+  }
+  .place-add:hover span {
+    background: #192331;
+    color: #fff;
+  }
+}

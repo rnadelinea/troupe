@@ -1,0 +1,247 @@
+/* The date grid stays above every view of the plan. */
+html:has(.view-plan) {
+  scroll-padding-top: calc(var(--calendar) + 10px);
+}
+.planning-layout {
+  max-width: 1400px;
+  margin: auto;
+}
+.plan-column {
+  display: contents;
+}
+.calendar-top {
+  padding: var(--top) var(--gutter) 9px;
+  position: sticky;
+  top: 0;
+  z-index: 8;
+}
+.calendar-top .page-title {
+  min-height: 58px;
+}
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 18px repeat(var(--rows, 2), 46px);
+  align-items: center;
+}
+.weekday {
+  text-align: center;
+  line-height: 1;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.date-button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: var(--radius-small);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.date-number,
+.date-disc {
+  grid-area: 1/1;
+}
+.date-disc {
+  width: 40px;
+  height: 38px;
+  overflow: hidden;
+  z-index: -1;
+}
+.date-disc {
+  border-radius: var(--radius);
+  background: var(--cover-ink);
+}
+.date-number {
+  display: grid;
+  place-items: center;
+}
+.date-button[aria-pressed="true"] .date-number {
+  color: var(--cover);
+  font-weight: 700;
+}
+.date-dots {
+  position: absolute;
+  bottom: 9px;
+  display: flex;
+  gap: 3px;
+}
+.date-dots i {
+  width: 5px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.date-button[aria-pressed="true"] .date-dots {
+  color: var(--cover);
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .calendar-top .date-grid {
+    max-width: 540px;
+    margin-inline: auto;
+  }
+  .calendar-top .page-title {
+    max-width: 525px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 900px) {
+  .planning-layout {
+    padding: 0 var(--gutter);
+    display: grid;
+    align-items: start;
+    grid-template-columns: clamp(330px, 33vw, 448px) minmax(0, 1fr);
+    gap: clamp(25px, 2.9vw, 50px);
+  }
+  .plan-column {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding-right: clamp(18px, 2.5vw, 40px);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 212px 25px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .calendar-top {
+    margin-top: 13px;
+    padding: 5px 16px 12px;
+    border-radius: var(--radius);
+  }
+  .calendar-top .page-title h1 {
+    font-size: clamp(20px, 1.85vw, 25px);
+  }
+  .date-grid {
+    grid-template-rows: 25px repeat(var(--rows, 2), 50px);
+  }
+  .date-disc {
+    width: 42px;
+    height: 40px;
+  }
+  .date-dots {
+    bottom: 10px;
+  }
+  .date-button {
+    font-size: 18px;
+  }
+  .weekday {
+    font-size: 13px;
+  }
+  .calendar-top .date-grid {
+    margin-top: 6px;
+  }
+  .calendar-top .icon-button {
+    width: 40px;
+  }
+  .view-plan .place-library {
+    min-width: 0;
+  }
+}
+@media (max-width: 355px) {
+  .date-button {
+    font-size: 16px;
+  }
+  .date-disc {
+    width: 33px;
+    height: 33px;
+  }
+}
+@media (max-height: 530px) {
+  .calendar-top {
+    top: calc(-59px - var(--top));
+  }
+  :root {
+    --calendar: 120px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .date-button:not([aria-pressed="true"]):hover .date-number {
+    background: var(--wash);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    color: var(--ink);
+  }
+}
+.date-grid.long {
+  position: relative;
+  max-height: 179px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.long .weekday {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--paper);
+}
+.page-title h1 button {
+  min-height: 44px;
+  font: inherit;
+  letter-spacing: inherit;
+  gap: 4px;
+}
+@media (min-width: 900px) {
+  .date-grid.long {
+    max-height: 200px;
+  }
+}
+/* Three icons share this row with the dates. The year returns when there is room. */
+@media (max-width: 413px) {
+  .calendar-top .page-title h1 span {
+    display: none;
+  }
+}
+.view-menu-position {
+  z-index: 20;
+}
+.view-menu {
+  min-width: 176px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 16px #08142124;
+  outline: none;
+}
+.view-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+.view-item[data-highlighted] {
+  background: var(--wash);
+}
+.view-item[data-checked] {
+  font-weight: 600;
+}
+.view-item svg {
+  width: 18px;
+  height: 18px;
+}
+.view-check {
+  display: flex;
+  margin-left: auto;
+  color: var(--accent);
+}

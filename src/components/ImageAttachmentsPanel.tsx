@@ -260,17 +260,17 @@ export function ImageAttachmentsPanel({
     <div className="space-y-2.5" onPaste={handlePaste}>
       {title && (
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-            <Camera className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <Camera className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>{title}</span>
             {attachments.length > 0 && (
-              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 tabular-nums">
+              <span className="rounded-md bg-wash px-1.5 py-0.5 text-xs font-bold text-muted tabular-nums">
                 {attachments.length}
               </span>
             )}
           </span>
-          <span className="text-[10px] text-slate-400">
-            Paste screenshot or upload · $0 sync
+          <span className="text-xs text-hint">
+            Paste or upload
           </span>
         </div>
       )}
@@ -289,14 +289,14 @@ export function ImageAttachmentsPanel({
             return (
               <div
                 key={att.id}
-                className={`group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 ${
+                className={`group relative overflow-hidden rounded-xl border border-line bg-wash ${
                   compact ? "h-16 w-20" : "aspect-[4/3]"
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setLightboxImg(att)}
-                  className="block h-full w-full text-left focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="block h-full w-full text-left focus:outline-none focus:ring-2 focus:ring-accent"
                   title={`View ${att.label}`}
                 >
                   {src ? (
@@ -307,16 +307,16 @@ export function ImageAttachmentsPanel({
                       className="h-full w-full object-cover transition group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-400">
+                    <div className="flex h-full w-full items-center justify-center text-hint">
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     </div>
                   )}
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent px-2 py-1.5">
-                    <p className="truncate text-[10px] font-semibold text-white">
+                    <p className="truncate text-xs font-semibold text-white">
                       {att.label}
                     </p>
                   </div>
-                  <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-full bg-slate-950/55 p-1 text-white opacity-0 transition group-hover:opacity-100">
+                  <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-md bg-slate-950/55 p-1 text-white opacity-0 transition group-hover:opacity-100">
                     <ZoomIn className="h-3 w-3" aria-hidden="true" />
                   </span>
                 </button>
@@ -335,7 +335,7 @@ export function ImageAttachmentsPanel({
               value={labelDraft}
               onChange={(e) => setLabelDraft(e.target.value)}
               placeholder={placeholderLabel}
-              className="min-w-[10rem] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs outline-none focus:border-teal-600 focus:bg-white"
+              className="min-w-[10rem] flex-1 rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
             />
           )}
           <input
@@ -352,11 +352,11 @@ export function ImageAttachmentsPanel({
               onClick={handleToggleWebSearch}
               className={`inline-flex items-center gap-1.5 rounded-xl border font-semibold transition ${
                 webSearchOpen
-                  ? "border-teal-600 bg-teal-700 text-white"
+                  ? "border-accent bg-accent text-on-accent"
                   : compact
-                    ? "border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-teal-700 hover:border-teal-400 hover:bg-teal-50/60"
-                    : "border-slate-200 bg-white px-3 py-2 text-xs text-teal-700 hover:border-teal-400 hover:bg-teal-50/60"
-              } ${compact ? "px-2.5 py-1.5 text-[11px]" : "px-3 py-2 text-xs"}`}
+                    ? "border-line bg-surface px-2.5 py-1.5 text-xs text-accent hover:border-accent hover:bg-selected"
+                    : "border-line bg-surface px-3 py-2 text-xs text-accent hover:border-accent hover:bg-selected"
+              } ${compact ? "px-2.5 py-1.5 text-xs" : "px-3 py-2 text-xs"}`}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{webSearchOpen ? "Close Search" : "Fetch Photo"}</span>
@@ -368,8 +368,8 @@ export function ImageAttachmentsPanel({
             onClick={() => fileInputRef.current?.click()}
             className={`inline-flex items-center gap-1.5 rounded-xl border font-semibold transition disabled:opacity-60 ${
               compact
-                ? "border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-700 hover:border-teal-400 hover:bg-teal-50/60 hover:text-teal-800"
-                : "border-teal-200 bg-teal-50/70 px-3 py-2 text-xs text-teal-800 hover:bg-teal-100"
+                ? "border-line bg-surface px-2.5 py-1.5 text-xs text-ink hover:border-accent hover:bg-selected hover:text-accent"
+                : "border-line bg-selected px-3 py-2 text-xs text-accent hover:bg-selected"
             }`}
           >
             {uploading ? (
@@ -384,7 +384,7 @@ export function ImageAttachmentsPanel({
 
       {/* Internet Photo Finder Drawer */}
       {webSearchOpen && (
-        <div className="rounded-2xl border border-teal-200/80 bg-teal-50/40 p-3 space-y-2.5">
+        <div className="rounded-2xl border border-line bg-selected p-3 space-y-2.5">
           <div className="flex items-center gap-1.5">
             <input
               type="text"
@@ -397,13 +397,13 @@ export function ImageAttachmentsPanel({
                 }
               }}
               placeholder="Search place or landmark photo..."
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-600"
+              className="flex-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
             />
             <button
               type="button"
               disabled={webSearching}
               onClick={() => void runWebPhotoSearch(webQuery)}
-              className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
             >
               {webSearching ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -415,7 +415,7 @@ export function ImageAttachmentsPanel({
           </div>
 
           {webSearching ? (
-            <div className="flex items-center justify-center gap-2 py-5 text-xs text-teal-800">
+            <div className="flex items-center justify-center gap-2 py-5 text-xs text-accent">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               <span>Fetching photos from Wikipedia &amp; Wikimedia...</span>
             </div>
@@ -429,7 +429,7 @@ export function ImageAttachmentsPanel({
                     type="button"
                     disabled={Boolean(importingId)}
                     onClick={() => void handlePickInternetPhoto(cand)}
-                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-white text-left hover:border-teal-500 disabled:opacity-60"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-surface text-left hover:border-accent disabled:opacity-60"
                     title={`Tap to save: ${cand.title} (${cand.source})`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -440,7 +440,7 @@ export function ImageAttachmentsPanel({
                       className="h-full w-full object-cover transition group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent px-1.5 py-1">
-                      <p className="truncate text-[9px] font-semibold text-white">
+                      <p className="truncate text-xs font-semibold text-white">
                         {isImporting ? "Saving..." : cand.title}
                       </p>
                     </div>
@@ -455,14 +455,14 @@ export function ImageAttachmentsPanel({
             </div>
           ) : null}
 
-          <p className="text-[10px] text-slate-500">
+          <p className="text-xs text-muted">
             Tap any photo to save &amp; sync offline, or use <strong>{uploadButtonLabel}</strong> for your own photos &amp; QR codes.
           </p>
         </div>
       )}
 
       {errorMsg && (
-        <p className="text-[11px] font-medium text-rose-600">{errorMsg}</p>
+        <p className="text-xs font-medium text-danger">{errorMsg}</p>
       )}
 
       {/* Native HTML <dialog> Full-Screen Lightbox */}
@@ -472,16 +472,16 @@ export function ImageAttachmentsPanel({
         onClick={(e) => {
           if (e.target === dialogRef.current) setLightboxImg(null);
         }}
-        className="m-auto w-[min(94vw,42rem)] max-h-[90dvh] rounded-3xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/75 backdrop:backdrop-blur-xs"
+        className="m-auto w-[min(94vw,42rem)] max-h-[90dvh] rounded-3xl border border-line bg-surface p-0 shadow-2xl backdrop:bg-slate-950/75"
       >
         {lightboxImg && (
           <div className="flex flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
+                <p className="truncate text-sm font-bold text-ink">
                   {lightboxImg.label}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-muted">
                   {lightboxImg.width}×{lightboxImg.height} ·{" "}
                   {formatFileSize(lightboxImg.sizeBytes)}
                 </p>
@@ -490,7 +490,7 @@ export function ImageAttachmentsPanel({
                 <button
                   type="button"
                   onClick={() => handleDownload(lightboxImg)}
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-line bg-wash px-2.5 text-xs font-semibold text-ink hover:bg-selected"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Save</span>
@@ -498,7 +498,7 @@ export function ImageAttachmentsPanel({
                 <button
                   type="button"
                   onClick={() => handleDelete(lightboxImg)}
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-danger/30 bg-danger/10 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Delete</span>
@@ -507,7 +507,7 @@ export function ImageAttachmentsPanel({
                   type="button"
                   onClick={() => setLightboxImg(null)}
                   aria-label="Close image preview"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted hover:bg-wash"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -519,10 +519,10 @@ export function ImageAttachmentsPanel({
                 <img
                   src={resolvedUrls[lightboxImg.id] ?? lightboxImg.localDataUrl}
                   alt={lightboxImg.label}
-                  className="max-h-[70dvh] w-auto rounded-xl object-contain shadow-sm"
+                  className="max-h-[70dvh] w-auto rounded-xl object-contain"
                 />
               ) : (
-                <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
+                <div className="flex flex-col items-center gap-2 py-16 text-muted">
                   <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
                   <span className="text-xs">Loading image...</span>
                 </div>

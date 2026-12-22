@@ -103,8 +103,8 @@ export async function downloadGoogleSlidesDeck(
   pptx.title = `${trip.title} — Trip Presentation`;
   pptx.subject = trip.subtitle || "Collaborative Trip Itinerary";
 
-  const TEAL = "0F766E";
-  const TEAL_DARK = "115E59";
+  const TEAL = "21365F";
+  const TEAL_DARK = "1B2C52";
   const TEAL_SOFT = "E6F4F1";
   const BG = "F6F8F7";
   const INK = "0F172A";
@@ -173,7 +173,7 @@ export async function downloadGoogleSlidesDeck(
         w: 10.8,
         h: 0.55,
         fontSize: 18,
-        color: "CCFBF1",
+        color: "DFE6EA",
         fontFace: "Helvetica",
       }
     );

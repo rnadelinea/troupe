@@ -2,25 +2,39 @@
 
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { IconButton } from "@/components/Shell";
 
 interface ModalSheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
   subtitle?: string;
+  /** Buttons beside Close */
+  actions?: React.ReactNode;
+  /** Stays in reach below the scrolling content */
+  footer?: React.ReactNode;
+  /** The content sets its own padding, e.g. for a photo that runs to the edges */
+  flush?: boolean;
   children: React.ReactNode;
 }
+
+const DISMISS_PX = 90;
 
 export function ModalSheet({
   open,
   onClose,
   title,
   subtitle,
+  actions,
+  footer,
+  flush = false,
   children,
 }: ModalSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const pressedOutsideRef = useRef(false);
+  const pullFromRef = useRef<number | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -48,7 +62,7 @@ export function ModalSheet({
 
   // Fallback light-dismiss for browsers without native closedby="any" (e.g. Safari)
   const isOutsideCard = (e: React.PointerEvent<HTMLDialogElement>) => {
-    const panel = dialogRef.current?.firstElementChild;
+    const panel = panelRef.current;
     if (!panel) return false;
     const r = panel.getBoundingClientRect();
     return (
@@ -72,6 +86,27 @@ export function ModalSheet({
     pressedOutsideRef.current = false;
   };
 
+  function pull(e: React.PointerEvent) {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (e.type === "pointerdown") {
+      pullFromRef.current = e.clientY;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      panel.style.transition = "none";
+      return;
+    }
+    if (pullFromRef.current === null) return;
+    const by = Math.max(0, e.clientY - pullFromRef.current);
+    if (e.type === "pointermove") {
+      panel.style.transform = `translateY(${by}px)`;
+      return;
+    }
+    pullFromRef.current = null;
+    panel.style.transition = "";
+    panel.style.transform = "";
+    if (e.type === "pointerup" && by > DISMISS_PX) dialogRef.current?.close();
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -81,35 +116,45 @@ export function ModalSheet({
       onPointerUp={handlePointerUp}
       {...({ closedby: "any" } as Record<string, string>)}
     >
-      <div className="flex max-h-[90dvh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden">
-        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-10 rounded-full bg-slate-200"
-          />
+      <div ref={panelRef} className="popup">
+        <div
+          className="pull"
+          aria-hidden="true"
+          onPointerDown={pull}
+          onPointerMove={pull}
+          onPointerUp={pull}
+          onPointerCancel={pull}
+        >
+          <i />
         </div>
-        <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
-          <div className="min-w-0">
-            <h1
-              id={titleId}
-              className="text-base font-bold tracking-tight text-slate-900"
-            >
-              {title}
-            </h1>
+        <header className="winter flex min-h-[54px] flex-none items-center gap-1 pb-1.5 pl-(--pad) pr-[calc(var(--pad)-9px)] sm:min-h-[65px] sm:py-2">
+          <div className="min-w-0 flex-1">
+            <h2 id={titleId}>{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+              <p className="mt-0.5 text-xs text-muted">{subtitle}</p>
             )}
           </div>
-          <button
-            type="button"
+          {actions}
+          <IconButton
+            icon={X}
+            label="Close"
             onClick={() => dialogRef.current?.close()}
-            aria-label={`Close ${title}`}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          />
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${
+            flush
+              ? ""
+              : "px-(--pad) pb-[calc(22px+var(--safe))] pt-3"
+          }`}
+        >
+          {children}
+        </div>
+        {footer && (
+          <footer className="winter flex flex-none gap-2 border-t border-line px-(--pad) pb-[calc(12px+var(--safe))] pt-3">
+            {footer}
+          </footer>
+        )}
       </div>
     </dialog>
   );

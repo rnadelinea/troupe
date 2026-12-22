@@ -219,7 +219,7 @@ export function PlacesMapView({
   );
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
+    <div className="relative overflow-hidden rounded-2xl border border-line bg-surface">
       <div
         ref={containerRef}
         aria-label="English OpenStreetMap view of saved places"
@@ -227,36 +227,36 @@ export function PlacesMapView({
       />
 
       {/* Top-right pill count (clear of top-left zoom controls) */}
-      <div className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-slate-700 shadow-sm border border-slate-200/80">
-        <MapPin className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+      <div className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-md bg-surface px-3 py-1 text-xs font-bold text-ink border border-line">
+        <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
         <span>
-          {mappable.length} {mappable.length === 1 ? "pin" : "pins"} · English OSM
+          {mappable.length} {mappable.length === 1 ? "pin" : "pins"}
         </span>
       </div>
 
       {/* Selected Pin Bottom Floating Card */}
       {selectedPlace && (
-        <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-slate-200 bg-white/98 p-3.5 shadow-xl backdrop-blur-md">
+        <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-line bg-surface p-3.5 shadow-xl">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 {selectedPlace.klookUrl && (
-                  <span className="inline-flex items-center gap-0.5 rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-[#ff5b00]">
+                  <span className="inline-flex items-center gap-0.5 rounded bg-wash px-1.5 py-0.5 text-xs font-bold text-accent">
                     <Ticket className="h-2.5 w-2.5" aria-hidden="true" />
                     Klook
                   </span>
                 )}
                 {selectedLoc && (
-                  <span className="text-[11px] font-semibold text-teal-700">
+                  <span className="text-xs font-semibold text-accent">
                     {selectedLoc.city}
                   </span>
                 )}
               </div>
-              <h3 className="mt-0.5 truncate text-sm font-bold text-slate-900">
+              <h3 className="mt-0.5 truncate text-sm font-bold text-ink">
                 {selectedPlace.name}
               </h3>
               {selectedLoc && (
-                <p className="truncate text-[11px] text-slate-500">
+                <p className="truncate text-xs text-muted">
                   {selectedLoc.address}
                 </p>
               )}
@@ -265,7 +265,7 @@ export function PlacesMapView({
               type="button"
               onClick={() => setSelectedPlace(null)}
               aria-label="Close pin details"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wash text-muted hover:bg-selected"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -274,14 +274,14 @@ export function PlacesMapView({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="tabular-nums text-xs">
               {selectedBudget && selectedBudget.amount > 0 ? (
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-ink">
                   {formatCurrency(selectedBudget.amount, selectedBudget.currency)}{" "}
-                  <span className="text-teal-700">
+                  <span className="text-accent">
                     (≈ {formatPhp(selectedPhp)}/pax)
                   </span>
                 </span>
               ) : (
-                <span className="text-slate-400">Free / TBD</span>
+                <span className="text-hint">Free / TBD</span>
               )}
             </div>
 
@@ -290,7 +290,7 @@ export function PlacesMapView({
                 href={buildSinglePlaceMapsUrl(selectedPlace.name, selectedLoc)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                className="inline-flex items-center gap-1 rounded-xl border border-line bg-wash px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-selected"
               >
                 <span>Google Maps</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />

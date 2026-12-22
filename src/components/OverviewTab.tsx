@@ -97,7 +97,7 @@ function ItemThumbnail({
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden border border-slate-200/80 bg-gradient-to-br from-teal-900/10 via-slate-100 to-amber-500/10 ${sizeClass}`}
+      className={`relative shrink-0 overflow-hidden border border-line bg-gradient-to-br from-wash via-slate-100 to-wash ${sizeClass}`}
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -108,7 +108,7 @@ function ItemThumbnail({
           className="h-full w-full object-cover"
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-slate-400">
+        <div className="flex h-full w-full items-center justify-center text-hint">
           <MapPin className="h-4 w-4 opacity-50" aria-hidden="true" />
         </div>
       )}
@@ -141,63 +141,63 @@ export function OverviewTab({
     <div className="space-y-4 pb-24 lg:pb-8">
       {/* KPI Summary Cards (Summarized in PHP) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-2xl border border-teal-200/80 bg-teal-700 p-3.5 text-white shadow-xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-teal-100">
-            Est. Budget / Pax
+        <div className="rounded-2xl border border-line bg-accent p-3.5 text-on-accent">
+          <p className="text-xs font-bold text-on-accent">
+            Per person
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums">
+          <p className="mt-1 text-xl font-bold tabular-nums">
             {formatPhp(metrics.phpPerPerson)}
           </p>
-          <p className="mt-0.5 text-[11px] text-teal-100">
+          <p className="mt-0.5 text-xs text-on-accent">
             Summarized in PHP
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rounded-2xl border border-line bg-surface p-3.5">
+          <p className="text-xs font-bold text-hint">
             Group Total ({travelerCount} pax)
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-1 text-xl font-bold text-ink tabular-nums">
             {formatPhp(metrics.phpGroupTotal)}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-0.5 text-xs text-muted">
             Lightweight estimate
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rounded-2xl border border-line bg-surface p-3.5">
+          <p className="text-xs font-bold text-hint">
             Planned Stops
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-1 text-xl font-bold text-ink tabular-nums">
             {metrics.totalStops}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-0.5 text-xs text-muted">
             Across {trip.days.length} days
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rounded-2xl border border-line bg-surface p-3.5">
+          <p className="text-xs font-bold text-hint">
             Computed Transit
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">
+          <p className="mt-1 text-xl font-bold text-ink tabular-nums">
             {formatDuration(metrics.totalTravelMinutes)}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-0.5 text-xs text-muted">
             Between timed stops
           </p>
         </div>
       </div>
 
       {/* Multi-Currency Breakdown & FX Rate Strip */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+      <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <h2 className="text-lg font-bold tracking-tight text-ink">
               Multi-Currency Breakdown (Per Person → PHP)
             </h2>
-            <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+            <p className="mt-0.5 text-xs text-hint tabular-nums">
               FX rates: {rates.source === "live" ? "Live" : "Cached"} · 1 JPY = ₱
               {rates.toPhp.JPY.toFixed(3)} · 1 USD = ₱
               {rates.toPhp.USD.toFixed(2)}
@@ -207,7 +207,7 @@ export function OverviewTab({
             type="button"
             onClick={onRefreshRates}
             disabled={refreshingRates}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-xl border border-line bg-wash px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-selected disabled:opacity-60"
           >
             {refreshingRates ? (
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -225,13 +225,13 @@ export function OverviewTab({
               return (
                 <div
                   key={code}
-                  className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs tabular-nums"
+                  className="rounded-xl border border-line bg-wash px-3 py-2 text-xs tabular-nums"
                 >
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-ink">
                     {formatCurrency(amt, code)}
                   </span>
                   {code !== "PHP" && (
-                    <span className="ml-1.5 font-semibold text-teal-700">
+                    <span className="ml-1.5 font-semibold text-accent">
                       ≈ {formatPhp(phpVal)}
                     </span>
                   )}
@@ -240,18 +240,18 @@ export function OverviewTab({
             })}
           </div>
         ) : (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Add estimated costs to itinerary items to see your multi-currency PHP rollup.
           </p>
         )}
 
         {/* Lightweight Category Rollup */}
         {categoryEntries.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5">
+          <div className="flex flex-wrap gap-1.5 border-t border-line pt-2.5">
             {categoryEntries.map(([cat, phpAmt]) => (
               <span
                 key={cat}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums ${CATEGORY_STYLE[cat].badge}`}
+                className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2.5 py-1 text-xs font-semibold tabular-nums"
               >
                 <span>{CATEGORY_STYLE[cat].label}:</span>
                 <strong>{formatPhp(phpAmt)}</strong>
@@ -263,13 +263,13 @@ export function OverviewTab({
 
       {/* View Switcher: Timeline vs Compact Responsive Table */}
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-slate-900">
-          Itinerary Summary
+        <h2 className="text-lg font-bold tracking-tight text-ink">
+          By day
         </h2>
         <div
           role="tablist"
           aria-label="Summary view format"
-          className="inline-flex rounded-xl bg-slate-200/70 p-0.5"
+          className="inline-flex rounded-xl bg-wash p-0.5"
         >
           <button
             type="button"
@@ -278,8 +278,8 @@ export function OverviewTab({
             onClick={() => setViewMode("timeline")}
             className={`troupe-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "timeline"
-                ? "bg-white text-teal-800 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-surface text-accent"
+                : "text-muted hover:text-ink"
             }`}
           >
             <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
@@ -292,8 +292,8 @@ export function OverviewTab({
             onClick={() => setViewMode("table")}
             className={`troupe-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "table"
-                ? "bg-white text-teal-800 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-surface text-accent"
+                : "text-muted hover:text-ink"
             }`}
           >
             <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -313,15 +313,15 @@ export function OverviewTab({
             return (
               <section
                 key={day.id}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs"
+                className="border-t border-line pt-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                      Day {day.dayNumber} · {formatDayShortDate(day.date)}
+                    <p className="text-xs font-bold text-accent">
+                      {formatDayShortDate(day.date)}
                     </p>
-                    <h3 className="flex items-center gap-1 text-sm font-bold text-slate-900">
-                      <MapPin className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                    <h3 className="flex items-center gap-1 text-sm font-bold text-ink">
+                      <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                       <span>
                         {day.city}
                         {day.transferToCity ? ` → ${day.transferToCity}` : ""}
@@ -329,17 +329,17 @@ export function OverviewTab({
                     </h3>
                   </div>
                   <div className="text-right tabular-nums">
-                    <p className="text-sm font-extrabold text-teal-800">
+                    <p className="text-sm font-bold text-accent">
                       {formatPhp(dm.phpPerPerson)}/pax
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-muted">
                       {formatDuration(dm.totalTravelMinutes)} travel
                     </p>
                   </div>
                 </div>
 
                 {allDay.length === 0 && timed.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-slate-400">
+                  <p className="py-4 text-center text-xs text-hint">
                     Nothing scheduled yet for Day {day.dayNumber}.
                   </p>
                 ) : (
@@ -367,7 +367,7 @@ export function OverviewTab({
                           <button
                             type="button"
                             onClick={() => onSelectItem(item)}
-                            className="flex w-full items-center justify-between gap-3 rounded-xl bg-slate-50/80 p-2.5 text-left transition hover:bg-teal-50/50"
+                            className="flex w-full items-center justify-between gap-3 rounded-lg py-1.5 text-left transition hover:bg-selected"
                           >
                             <div className="flex min-w-0 flex-1 items-center gap-3">
                               <ItemThumbnail
@@ -377,7 +377,7 @@ export function OverviewTab({
                                 sizeClass="h-14 w-14 rounded-xl"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 tabular-nums">
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-muted tabular-nums">
                                   <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                                   <span className="truncate">
                                     {item.isAllDay
@@ -387,17 +387,17 @@ export function OverviewTab({
                                         )} (${formatDuration(item.durationMinutes)})`}
                                   </span>
                                   {item.budget.source === "klook" && (
-                                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-[#ff5b00]">
+                                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-wash px-1.5 py-0.5 text-xs font-bold text-accent">
                                       <Ticket className="h-2.5 w-2.5" aria-hidden="true" />
                                       Klook
                                     </span>
                                   )}
                                 </p>
-                                <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
+                                <p className="mt-0.5 truncate text-sm font-bold text-ink">
                                   {item.title}
                                 </p>
                                 {item.notes && (
-                                  <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
+                                  <p className="mt-0.5 text-xs text-muted line-clamp-1">
                                     {item.notes}
                                   </p>
                                 )}
@@ -406,11 +406,11 @@ export function OverviewTab({
                             <div className="shrink-0 text-right tabular-nums">
                               {effBudget && effBudget.amount > 0 ? (
                                 <>
-                                  <p className="text-xs font-bold text-slate-900">
+                                  <p className="text-xs font-bold text-ink">
                                     {formatPhp(phpVal)}
                                   </p>
                                   {effBudget.currency !== "PHP" && (
-                                    <p className="text-[10px] text-slate-400">
+                                    <p className="text-xs text-hint">
                                       {formatCurrency(
                                         effBudget.amount,
                                         effBudget.currency
@@ -420,7 +420,7 @@ export function OverviewTab({
                                   )}
                                 </>
                               ) : (
-                                <span className="text-[11px] text-slate-400">
+                                <span className="text-xs text-hint">
                                   —
                                 </span>
                               )}
@@ -428,8 +428,8 @@ export function OverviewTab({
                           </button>
 
                           {segTime && idx < allDay.length + timed.length - 1 && (
-                            <div className="flex items-center gap-1.5 pl-4 text-[11px] text-slate-500 tabular-nums">
-                              <TrainFront className="h-3 w-3 text-teal-600" aria-hidden="true" />
+                            <div className="flex items-center gap-1.5 pl-4 text-xs text-muted tabular-nums">
+                              <TrainFront className="h-3 w-3 text-accent" aria-hidden="true" />
                               <span>
                                 {formatDuration(segTime.minutes)} {segTime.mode}
                                 {seg?.travelTime.isOverridden ? " (manual)" : ""}
@@ -453,7 +453,7 @@ export function OverviewTab({
           tabIndex={0}
           role="region"
           aria-labelledby="itinerary-summary-caption"
-          className="troupe-table-wrapper shadow-2xs"
+          className="troupe-table-wrapper"
         >
           <table className="troupe-table">
             <caption
@@ -499,9 +499,9 @@ export function OverviewTab({
                     <tr
                       key={item.id}
                       onClick={() => onSelectItem(item)}
-                      className="cursor-pointer transition hover:bg-teal-50/40"
+                      className="cursor-pointer transition hover:bg-selected"
                     >
-                      <th scope="row" className="text-slate-900">
+                      <th scope="row" className="text-ink">
                         <div className="flex items-center gap-2.5">
                           <ItemThumbnail
                             trip={trip}
@@ -513,39 +513,39 @@ export function OverviewTab({
                             <span className="truncate">{item.title}</span>
                             {item.budget.isOverridden && (
                               <Pencil
-                                className="h-3 w-3 text-amber-600 shrink-0"
+                                className="h-3 w-3 text-warning shrink-0"
                                 aria-label="Manually edited"
                               />
                             )}
                           </div>
                         </div>
                       </th>
-                      <td data-label="Day & Time" className="tabular-nums text-slate-600">
+                      <td data-label="Day & Time" className="tabular-nums text-muted">
                         D{day.dayNumber} ·{" "}
                         {item.isAllDay
                           ? "All-Day"
                           : formatMinutesToTime(item.startMinutes)}
                       </td>
-                      <td data-label="City" className="text-slate-600">
+                      <td data-label="City" className="text-muted">
                         {effLoc?.city ?? day.city}
                       </td>
-                      <td data-label="Travel to Next" className="tabular-nums text-slate-600">
+                      <td data-label="Travel to Next" className="tabular-nums text-muted">
                         {segTime
                           ? `${formatDuration(segTime.minutes)} (${segTime.mode})`
                           : "—"}
                       </td>
                       <td data-label="Est. Cost" className="tabular-nums">
                         {effBudget && effBudget.amount > 0 ? (
-                          <span className="font-semibold text-teal-800">
+                          <span className="font-semibold text-accent">
                             {formatPhp(phpVal)}
                             {effBudget.currency !== "PHP" && (
-                              <span className="ml-1 font-normal text-slate-400">
+                              <span className="ml-1 font-normal text-hint">
                                 ({formatCurrency(effBudget.amount, effBudget.currency)})
                               </span>
                             )}
                           </span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-hint">—</span>
                         )}
                       </td>
                     </tr>

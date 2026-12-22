@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { THEME_KEY } from "@/lib/theme";
 import "./globals.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") || "";
@@ -14,8 +15,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f766e",
+  themeColor: "#21365f",
 };
+
+const THEME_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}")}catch(e){}if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")`;
 
 export default function RootLayout({
   children,
@@ -23,8 +26,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Before the first paint, so a dark phone never flashes white */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
         {children}
       </body>
     </html>

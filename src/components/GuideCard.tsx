@@ -22,13 +22,13 @@ export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
   ] as const;
 
   return (
-    <div className="space-y-2 text-xs text-slate-600">
+    <div className="space-y-2 text-xs text-muted">
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         {facts.map(
           ([label, value]) =>
             value && (
               <Fragment key={label}>
-                <dt className="font-semibold text-slate-500">{label}</dt>
+                <dt className="font-semibold text-muted">{label}</dt>
                 <dd>{value}</dd>
               </Fragment>
             )
@@ -36,7 +36,7 @@ export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
       </dl>
 
       {alert && (
-        <p className="flex items-start gap-1.5 font-semibold text-amber-800">
+        <p className="flex items-start gap-1.5 font-semibold text-warning">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{alert}</span>
         </p>
@@ -56,7 +56,7 @@ export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
             <button
               type="button"
               onClick={() => onWatchReel(reel)}
-              className="inline-flex items-center gap-1 py-1 font-bold text-teal-800 hover:underline"
+              className="inline-flex items-center gap-1 py-1 font-bold text-accent hover:underline"
             >
               <Clapperboard className="h-3 w-3" aria-hidden="true" />
               Watch reel
@@ -68,7 +68,7 @@ export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
               href={l.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 py-1 font-bold text-teal-800 hover:underline"
+              className="inline-flex items-center gap-1 py-1 font-bold text-accent hover:underline"
             >
               {l.label}
               <ExternalLink className="h-3 w-3" aria-hidden="true" />

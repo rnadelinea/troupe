@@ -4,7 +4,7 @@
   "description": "Lightweight mobile-first collaborative trip planner with multi-city calendar, Klook pricing, and PHP budget summary.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f766e",
+  "background_color": "#f7f7f4",
+  "theme_color": "#21365f",
   "orientation": "portrait-primary"
 }

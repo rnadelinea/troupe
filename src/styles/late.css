@@ -1,0 +1,108 @@
+/* Running late: how much, then what moves. */
+.late-button.late-button {
+  color: var(--ink);
+  font-weight: 600;
+}
+.late-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.late-steps button {
+  min-height: 48px;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--wash);
+  font-size: 15px;
+  font-weight: 600;
+}
+.late-steps [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.late-hint {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.late-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 0;
+}
+.late-row + .late-row {
+  border-top: 1px solid var(--line);
+}
+.late-art {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+.late-art > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-state="booked"] .late-art {
+  background: var(--selected);
+}
+[data-state="booked"] .late-art svg {
+  width: 19px;
+  height: 19px;
+}
+.late-text {
+  flex: 1;
+  min-width: 0;
+}
+.late-text b {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.late-text small {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+[data-state="move"] .late-text small:not(.stop-warning) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.late-text s {
+  margin-right: 7px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.late-text .stop-warning {
+  color: var(--warning);
+}
+.late-skip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.late-row .icon-button {
+  flex: none;
+  margin-right: -10px;
+  color: var(--muted);
+}
+.late-row .icon-button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.late-row .icon-button[aria-pressed="true"] svg {
+  fill: currentColor;
+}

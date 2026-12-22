@@ -36,7 +36,7 @@ import {
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide, guidePhotoUrl } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
-import { formatMinutes24h } from "@/lib/travel";
+import { formatMinutesToTime } from "@/lib/travel";
 import { formatRelativeTime } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
@@ -175,7 +175,7 @@ export function ItemDetailModal({
     setTitle(item.title);
     setCategory(item.category);
     setDayId(item.dayId);
-    setStartTimeStr(formatMinutes24h(item.startMinutes));
+    setStartTimeStr(formatMinutesToTime(item.startMinutes));
     setDurationMinutes(item.durationMinutes);
     setIsAllDay(Boolean(item.isAllDay));
 
@@ -713,13 +713,10 @@ export function ItemDetailModal({
       open={open}
       onClose={onClose}
       title={item.title}
-      subtitle={`Day ${
-        days.find((d) => d.id === dayId)?.dayNumber ?? 1
-      } · Edit schedule, budget, pin, travel & notes`}
     >
-      <form onSubmit={handleSaveAll} className="space-y-4">
+      <form onSubmit={handleSaveAll} className="space-y-5">
         {/* COVER PHOTO BANNER */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="overflow-hidden rounded-2xl border border-line">
           <CoverPhotoBanner
             tripId={tripId}
             firebaseUid={firebaseUid}
@@ -743,7 +740,7 @@ export function ItemDetailModal({
         </div>
 
         {issues.length > 0 && (
-          <ul className="space-y-1 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
+          <ul className="space-y-1 rounded-2xl border border-warning/25 bg-warning-fill px-3.5 py-2.5 text-xs font-semibold text-warning">
             {issues.map((issue) => (
               <li key={issue}>{issue}</li>
             ))}
@@ -759,7 +756,7 @@ export function ItemDetailModal({
         )}
 
         {/* COMPACT SCHEDULE CARD */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs space-y-2.5">
+        <section className="space-y-2.5">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
             <input
               type="text"
@@ -767,13 +764,13 @@ export function ItemDetailModal({
               aria-label="Place or activity title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 outline-none focus:border-teal-600 focus:bg-white"
+              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold text-ink outline-none focus:border-accent focus:bg-surface"
             />
             <select
               aria-label="Category"
               value={category}
               onChange={(e) => setCategory(e.target.value as PlaceCategory)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-teal-600 focus:bg-white"
+              className="rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
             >
               <option value="activity">Activity</option>
               <option value="food">Restaurant / Food</option>
@@ -789,7 +786,7 @@ export function ItemDetailModal({
               aria-label="Scheduled day"
               value={dayId}
               onChange={(e) => setDayId(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-teal-600 focus:bg-white"
+              className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
             >
               {days.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -799,12 +796,12 @@ export function ItemDetailModal({
               ))}
             </select>
 
-            <label className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <label className="flex items-center justify-center gap-1.5 rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-semibold text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={isAllDay}
                 onChange={(e) => setIsAllDay(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-teal-700"
+                className="h-3.5 w-3.5 rounded accent-accent"
               />
               <span>All-day pin</span>
             </label>
@@ -817,7 +814,7 @@ export function ItemDetailModal({
                 aria-label="Start time"
                 value={startTimeStr}
                 onChange={(e) => setStartTimeStr(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold tabular-nums outline-none focus:border-teal-600 focus:bg-white"
+                className="rounded-xl border border-line bg-wash px-3 py-1.5 text-xs font-semibold tabular-nums outline-none focus:border-accent focus:bg-surface"
               />
               <div className="flex items-center gap-1">
                 <button
@@ -825,11 +822,11 @@ export function ItemDetailModal({
                   onClick={() =>
                     setDurationMinutes((d) => Math.max(15, d - 15))
                   }
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-line bg-wash px-2 py-1.5 text-xs font-bold text-ink hover:bg-selected"
                 >
                   −15m
                 </button>
-                <span className="flex-1 text-center text-xs font-bold text-slate-800 tabular-nums">
+                <span className="flex-1 text-center text-xs font-bold text-ink tabular-nums">
                   {durationMinutes} min
                 </span>
                 <button
@@ -837,7 +834,7 @@ export function ItemDetailModal({
                   onClick={() =>
                     setDurationMinutes((d) => Math.min(720, d + 15))
                   }
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-line bg-wash px-2 py-1.5 text-xs font-bold text-ink hover:bg-selected"
                 >
                   +15m
                 </button>
@@ -849,31 +846,31 @@ export function ItemDetailModal({
         {/* ============================================================ */}
         {/* CARD 1: BUDGET & PRICING (Category-Aware: Klook vs Non-Klook) */}
         {/* ============================================================ */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+        <section className="space-y-3 border-t border-line pt-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Tag
                 className={`h-4 w-4 ${
-                  hasKlookContext ? "text-[#ff5b00]" : "text-teal-700"
+                  hasKlookContext ? "text-accent" : "text-accent"
                 }`}
                 aria-hidden="true"
               />
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                {hasKlookContext ? "Budget & Klook Pricing" : "Budget Estimate"}
+              <h2 className="text-base font-bold text-ink">
+                {hasKlookContext ? "Budget & Klook Pricing" : "Budget"}
               </h2>
             </div>
 
             {item.budget.isOverridden || budgetDirty ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-0.5 text-xs font-bold text-warning">
                 <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
                 Manual
               </span>
             ) : hasKlookContext && item.budget.source === "klook" ? (
-              <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-[#c2410c]">
+              <span className="rounded-md bg-wash px-2.5 py-0.5 text-xs font-bold text-[#c2410c]">
                 Auto · Klook
               </span>
             ) : (
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+              <span className="rounded-md bg-wash px-2.5 py-0.5 text-xs font-bold text-muted">
                 Estimate
               </span>
             )}
@@ -916,25 +913,25 @@ export function ItemDetailModal({
                         onClick={() => handleSelectPackage(pkg)}
                         className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${
                           isSelected
-                            ? "border-[#ea580c] bg-orange-50/40 ring-1 ring-[#ea580c]"
-                            : "border-orange-200/70 bg-white hover:border-orange-300"
+                            ? "border-[#ea580c] bg-wash ring-1 ring-[#ea580c]"
+                            : "border-line bg-surface hover:border-line"
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900">
+                          <p className="text-xs font-bold text-ink">
                             {pkg.name}
                           </p>
                           {pkg.description && (
-                            <p className="mt-0.5 text-[11px] text-slate-500">
+                            <p className="mt-0.5 text-xs text-muted">
                               {pkg.description}
                             </p>
                           )}
                         </div>
                         <div className="shrink-0 text-right tabular-nums">
-                          <p className="text-sm font-extrabold text-[#ea580c]">
+                          <p className="text-sm font-bold text-[#ea580c]">
                             {formatCurrency(pkg.price, pkg.currency)}
                           </p>
-                          <p className="text-[10px] font-semibold text-slate-500">
+                          <p className="text-xs font-semibold text-muted">
                             ≈ {formatPhp(pkgPhp)} / pax
                           </p>
                         </div>
@@ -947,8 +944,8 @@ export function ItemDetailModal({
 
           {/* Fresh Klook Comparison Banner */}
           {freshBudgetOffer && (
-            <div className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs">
-              <p className="font-semibold text-teal-900">
+            <div className="rounded-xl border border-line bg-selected p-3 text-xs">
+              <p className="font-semibold text-accent">
                 Fresh {freshBudgetOffer.sourceLabel} price:{" "}
                 <span className="tabular-nums">
                   {formatCurrency(
@@ -970,7 +967,7 @@ export function ItemDetailModal({
                 <button
                   type="button"
                   onClick={applyFreshBudget}
-                  className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-teal-800"
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
                 >
                   <Check className="h-3 w-3" aria-hidden="true" />
                   Apply Live Price
@@ -978,7 +975,7 @@ export function ItemDetailModal({
                 <button
                   type="button"
                   onClick={() => setFreshBudgetOffer(null)}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600"
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
                 >
                   Keep Mine
                 </button>
@@ -987,10 +984,10 @@ export function ItemDetailModal({
           )}
 
           {/* Price / Currency / Applies-To Inner Panel */}
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-3">
+          <div className="rounded-xl border border-line bg-wash p-3 space-y-3">
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[1fr_5.5rem_1fr]">
               <div>
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <label className="mb-1 block text-xs font-bold text-muted">
                   Price ({currency})
                 </label>
                 <input
@@ -1003,12 +1000,12 @@ export function ItemDetailModal({
                     setSelectedPackageId(null);
                     setBudgetDirty(true);
                   }}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-accent"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <label className="mb-1 block text-xs font-bold text-muted">
                   Currency
                 </label>
                 <select
@@ -1019,7 +1016,7 @@ export function ItemDetailModal({
                     setSelectedPackageId(null);
                     setBudgetDirty(true);
                   }}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm font-semibold outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-line bg-surface px-2 py-2 text-sm font-semibold outline-none focus:border-accent"
                 >
                   {SUPPORTED_CURRENCIES.map((c) => (
                     <option key={c} value={c}>
@@ -1030,7 +1027,7 @@ export function ItemDetailModal({
               </div>
 
               <div className="col-span-2 sm:col-span-1">
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <label className="mb-1 block text-xs font-bold text-muted">
                   Applies To
                 </label>
                 <select
@@ -1040,7 +1037,7 @@ export function ItemDetailModal({
                     setUnit(e.target.value as "per_person" | "group_total");
                     setBudgetDirty(true);
                   }}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-xs font-semibold outline-none focus:border-accent"
                 >
                   <option value="per_person">
                     Per person (× {travelerCount})
@@ -1052,15 +1049,15 @@ export function ItemDetailModal({
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <div className="text-xs tabular-nums">
-                <span className="text-slate-500">Total: </span>
-                <strong className="font-extrabold text-slate-900">
+                <span className="text-muted">Total: </span>
+                <strong className="font-bold text-ink">
                   {formatPhp(phpGroupTotal)}
                 </strong>
-                <span className="ml-1 text-[11px] font-semibold text-teal-700">
+                <span className="ml-1 text-xs font-semibold text-accent">
                   ({formatPhp(phpPerPax)}/pax)
                 </span>
                 {currency !== "PHP" && origGroupTotal > 0 && (
-                  <span className="block text-[10px] text-slate-400">
+                  <span className="block text-xs text-hint">
                     {formatCurrency(origGroupTotal, currency)} group
                   </span>
                 )}
@@ -1070,17 +1067,17 @@ export function ItemDetailModal({
                 <button
                   type="button"
                   onClick={handleSaveManualBudget}
-                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
-                  <span>Save Manual</span>
+                  <span>Save price</span>
                 </button>
                 {hasKlookContext && (
                   <button
                     type="button"
                     onClick={() => void handleFetchFromKlook()}
                     disabled={budgetRefetching}
-                    className="inline-flex items-center gap-1 rounded-xl border border-orange-300 bg-white px-3 py-1.5 text-xs font-bold text-[#c2410c] hover:bg-orange-50 disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-[#c2410c] hover:bg-wash disabled:opacity-60"
                   >
                     {budgetRefetching ? (
                       <Loader2
@@ -1105,7 +1102,7 @@ export function ItemDetailModal({
                 value={klookUrl}
                 onChange={(e) => setKlookUrl(e.target.value)}
                 placeholder="Paste klook.com activity URL for live reference..."
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                className="flex-1 rounded-xl border border-line bg-wash px-3 py-1.5 text-xs outline-none focus:border-line focus:bg-surface"
               />
               {klookUrl && (
                 <a
@@ -1113,7 +1110,7 @@ export function ItemDetailModal({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Open on Klook"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-[#ff5b00] hover:bg-orange-50"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line text-accent hover:bg-wash"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
@@ -1123,7 +1120,7 @@ export function ItemDetailModal({
             <button
               type="button"
               onClick={() => setShowOptionalKlookInput(true)}
-              className="text-[11px] font-semibold text-slate-400 hover:text-[#ea580c]"
+              className="text-xs font-semibold text-hint hover:text-[#ea580c]"
             >
               + Have a Klook voucher for this spot? Attach Klook URL
             </button>
@@ -1133,30 +1130,30 @@ export function ItemDetailModal({
         {/* ============================================================ */}
         {/* CARD 2: LOCATION & PIN                                       */}
         {/* ============================================================ */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+        <section className="space-y-3 border-t border-line pt-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-teal-700" aria-hidden="true" />
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                Location &amp; Pin
+              <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
+              <h2 className="text-base font-bold text-ink">
+                Location
               </h2>
             </div>
 
             {item.location.isOverridden || locationDirty ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-0.5 text-xs font-bold text-warning">
                 <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
                 Manual Pin
               </span>
             ) : (
-              <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold text-teal-800">
+              <span className="rounded-md bg-selected px-2.5 py-0.5 text-xs font-bold text-accent">
                 Auto · {item.location.sourceLabel || "OSM / Places"}
               </span>
             )}
           </div>
 
           {freshLocationOffer && (
-            <div className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs">
-              <p className="font-semibold text-teal-900">
+            <div className="rounded-xl border border-line bg-selected p-3 text-xs">
+              <p className="font-semibold text-accent">
                 Live lookup: {freshLocationOffer.address} (
                 {freshLocationOffer.lat.toFixed(4)},{" "}
                 {freshLocationOffer.lng.toFixed(4)})
@@ -1165,7 +1162,7 @@ export function ItemDetailModal({
                 <button
                   type="button"
                   onClick={applyFreshLocation}
-                  className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-[11px] font-bold text-white"
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent"
                 >
                   <Check className="h-3 w-3" aria-hidden="true" />
                   Apply Location
@@ -1173,7 +1170,7 @@ export function ItemDetailModal({
                 <button
                   type="button"
                   onClick={() => setFreshLocationOffer(null)}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600"
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
                 >
                   Keep Mine
                 </button>
@@ -1182,7 +1179,7 @@ export function ItemDetailModal({
           )}
 
           <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            <label className="mb-1 block text-xs font-bold text-muted">
               Address / Meeting Point
             </label>
             <input
@@ -1193,13 +1190,13 @@ export function ItemDetailModal({
                 setLocationDirty(true);
               }}
               placeholder="Street address, station exit, or meeting spot"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium outline-none focus:border-teal-600 focus:bg-white"
+              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs font-medium outline-none focus:border-accent focus:bg-surface"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <label className="mb-1 block text-xs font-bold text-muted">
                 City
               </label>
               <input
@@ -1209,11 +1206,11 @@ export function ItemDetailModal({
                   setCity(e.target.value);
                   setLocationDirty(true);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-medium outline-none focus:border-accent focus:bg-surface"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <label className="mb-1 block text-xs font-bold text-muted">
                 Lat
               </label>
               <input
@@ -1223,11 +1220,11 @@ export function ItemDetailModal({
                   setLatStr(e.target.value);
                   setLocationDirty(true);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium tabular-nums outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-medium tabular-nums outline-none focus:border-accent focus:bg-surface"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+              <label className="mb-1 block text-xs font-bold text-muted">
                 Lng
               </label>
               <input
@@ -1237,7 +1234,7 @@ export function ItemDetailModal({
                   setLngStr(e.target.value);
                   setLocationDirty(true);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium tabular-nums outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-medium tabular-nums outline-none focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
@@ -1247,7 +1244,7 @@ export function ItemDetailModal({
               href={buildSinglePlaceMapsUrl(title || item.title, effLocForMaps)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
             >
               <span>Open in Google Maps</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -1257,23 +1254,23 @@ export function ItemDetailModal({
               <button
                 type="button"
                 onClick={handleSaveCustomLocation}
-                className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent"
               >
                 <Pencil className="h-3 w-3" aria-hidden="true" />
-                <span>Save Custom Location</span>
+                <span>Save location</span>
               </button>
               <button
                 type="button"
                 onClick={() => void handleRefetchLocation()}
                 disabled={locationRefetching}
-                className="inline-flex items-center gap-1 rounded-xl border border-teal-300 bg-white px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-50 disabled:opacity-60"
+                className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent hover:bg-selected disabled:opacity-60"
               >
                 {locationRefetching ? (
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 ) : (
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 )}
-                <span>Re-fetch Location</span>
+                <span>Look up again</span>
               </button>
             </div>
           </div>
@@ -1283,30 +1280,30 @@ export function ItemDetailModal({
         {/* CARD 3: TRAVEL TIME FROM PREVIOUS                            */}
         {/* ============================================================ */}
         {previousItem && travelSegment && !isAllDay && (
-          <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+          <section className="space-y-3 border-t border-line pt-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-start gap-1.5">
                 <Clock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-violet-700"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                   aria-hidden="true"
                 />
                 <div>
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  <h2 className="text-base font-bold text-ink">
                     Travel Time From Previous
                   </h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-muted">
                     From: {previousItem.title}
                   </p>
                 </div>
               </div>
 
               {travelSegment.travelTime.isOverridden ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                <span className="inline-flex items-center gap-1 rounded-md bg-warning-fill px-2.5 py-0.5 text-xs font-bold text-warning">
                   <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
                   Manual
                 </span>
               ) : (
-                <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[10px] font-bold text-violet-700">
+                <span className="rounded-md bg-wash px-2.5 py-0.5 text-xs font-bold text-accent">
                   Auto · {travelSegment.travelTime.sourceLabel || "Routes"}
                 </span>
               )}
@@ -1324,10 +1321,10 @@ export function ItemDetailModal({
                       setTravelMode(m.id);
                       void handleRefetchTravel(m.id);
                     }}
-                    className={`rounded-full border px-3 py-1 text-xs font-bold transition ${
+                    className={`rounded-md border px-3 py-1 text-xs font-bold transition ${
                       selected
-                        ? "border-violet-600 bg-violet-600 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-line bg-accent text-on-accent"
+                        : "border-line bg-surface text-muted hover:bg-wash"
                     }`}
                   >
                     {m.label}
@@ -1337,8 +1334,8 @@ export function ItemDetailModal({
             </div>
 
             {freshTravelOffer && (
-              <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs">
-                <p className="font-semibold text-violet-900">
+              <div className="rounded-xl border border-line bg-wash p-3 text-xs">
+                <p className="font-semibold text-accent">
                   {freshTravelOffer.sourceLabel}:{" "}
                   {freshTravelOffer.travelTime.minutes} min (
                   {freshTravelOffer.travelTime.distanceKm} km ·{" "}
@@ -1348,7 +1345,7 @@ export function ItemDetailModal({
                   <button
                     type="button"
                     onClick={applyFreshTravel}
-                    className="inline-flex items-center gap-1 rounded-lg bg-violet-700 px-3 py-1.5 text-[11px] font-bold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white"
                   >
                     <Check className="h-3 w-3" aria-hidden="true" />
                     Apply Live Route
@@ -1356,7 +1353,7 @@ export function ItemDetailModal({
                   <button
                     type="button"
                     onClick={() => setFreshTravelOffer(null)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
                   >
                     Keep Mine
                   </button>
@@ -1366,7 +1363,7 @@ export function ItemDetailModal({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <label className="mb-1 block text-xs font-bold text-muted">
                   Duration (Minutes)
                 </label>
                 <input
@@ -1375,12 +1372,12 @@ export function ItemDetailModal({
                   max="1440"
                   value={travelMins}
                   onChange={(e) => setTravelMins(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-violet-600 focus:bg-white"
+                  className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-line focus:bg-surface"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <label className="mb-1 block text-xs font-bold text-muted">
                   Est. Fare ({travelFareCurr} / Pax)
                 </label>
                 <div className="flex gap-1.5">
@@ -1390,7 +1387,7 @@ export function ItemDetailModal({
                     step="any"
                     value={travelFareAmt}
                     onChange={(e) => setTravelFareAmt(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-sm font-bold tabular-nums outline-none focus:border-violet-600 focus:bg-white"
+                    className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-sm font-bold tabular-nums outline-none focus:border-line focus:bg-surface"
                   />
                   <select
                     aria-label="Travel fare currency"
@@ -1398,7 +1395,7 @@ export function ItemDetailModal({
                     onChange={(e) =>
                       setTravelFareCurr(e.target.value as CurrencyCode)
                     }
-                    className="rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-2 text-xs font-semibold outline-none focus:border-violet-600"
+                    className="rounded-xl border border-line bg-wash px-1.5 py-2 text-xs font-semibold outline-none focus:border-line"
                   >
                     {SUPPORTED_CURRENCIES.map((c) => (
                       <option key={c} value={c}>
@@ -1411,9 +1408,9 @@ export function ItemDetailModal({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <span className="text-xs text-slate-500 tabular-nums">
+              <span className="text-xs text-muted tabular-nums">
                 {effTravel?.distanceKm ?? 0} km · Group transit:{" "}
-                <strong className="font-bold text-slate-900">
+                <strong className="font-bold text-ink">
                   {formatPhp(travelGroupPhp)}
                 </strong>
               </span>
@@ -1422,16 +1419,16 @@ export function ItemDetailModal({
                 <button
                   type="button"
                   onClick={handleSaveManualTravel}
-                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-accent"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
-                  <span>Save Manual</span>
+                  <span>Save price</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleRefetchTravel(travelMode)}
                   disabled={travelRefetching}
-                  className="inline-flex items-center gap-1 rounded-xl border border-violet-300 bg-white px-3 py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-50 disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent hover:bg-wash disabled:opacity-60"
                 >
                   {travelRefetching ? (
                     <Loader2
@@ -1451,14 +1448,14 @@ export function ItemDetailModal({
         {/* ============================================================ */}
         {/* CARD 4: ITINERARY NOTES, CHECKLIST & SAVED LINKS / VOUCHERS  */}
         {/* ============================================================ */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+        <section className="space-y-3 border-t border-line pt-5">
           <div className="flex items-center gap-1.5">
             <StickyNote
-              className="h-4 w-4 text-amber-500"
+              className="h-4 w-4 text-warning"
               aria-hidden="true"
             />
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-              Itinerary Notes &amp; Checklist
+            <h2 className="text-base font-bold text-ink">
+              Notes and checklist
             </h2>
           </div>
 
@@ -1468,7 +1465,7 @@ export function ItemDetailModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Booking confirmation, meet-up exit, tips for companions..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
+            className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-xs leading-relaxed text-ink outline-none focus:border-accent focus:bg-surface"
           />
 
           {/* Per-Item Multi-Assignee Checklist */}
@@ -1481,16 +1478,16 @@ export function ItemDetailModal({
           />
 
           {/* Saved Links & Vouchers */}
-          <div className="space-y-2 border-t border-slate-100 pt-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
-              <Link2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+          <div className="space-y-2 border-t border-line pt-3">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
+              <Link2 className="h-3.5 w-3.5 text-hint" aria-hidden="true" />
               <span>Saved Links &amp; Vouchers</span>
             </p>
 
             {savedLinks.map((lnk) => (
               <div
                 key={lnk.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-orange-200/70 bg-orange-50/40 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-line bg-wash px-3 py-2"
               >
                 <a
                   href={lnk.url}
@@ -1510,7 +1507,7 @@ export function ItemDetailModal({
                     setSavedLinks((prev) => prev.filter((l) => l.id !== lnk.id))
                   }
                   aria-label={`Remove link ${lnk.label}`}
-                  className="text-slate-400 hover:text-rose-600"
+                  className="text-hint hover:text-danger"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -1523,7 +1520,7 @@ export function ItemDetailModal({
                 value={newLinkLabel}
                 onChange={(e) => setNewLinkLabel(e.target.value)}
                 placeholder="Label"
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs outline-none focus:border-teal-600 focus:bg-white"
+                className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
               />
               <input
                 type="text"
@@ -1536,19 +1533,19 @@ export function ItemDetailModal({
                   }
                 }}
                 placeholder="https://..."
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs outline-none focus:border-teal-600 focus:bg-white"
+                className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
               />
               <button
                 type="button"
                 onClick={handleAddSavedLink}
-                className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="rounded-xl bg-accent px-3 py-2 text-xs font-bold text-on-accent hover:bg-accent"
               >
                 Add
               </button>
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-line pt-3">
             <ImageAttachmentsPanel
               tripId={tripId}
               firebaseUid={firebaseUid}
@@ -1574,14 +1571,14 @@ export function ItemDetailModal({
         </section>
 
         {/* FOOTER: ATTRIBUTION + REMOVE + SAVE */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3">
-          <p className="text-[11px] text-slate-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <p className="text-xs text-muted">
             Added by{" "}
-            <strong className="font-semibold text-slate-700">
+            <strong className="font-semibold text-ink">
               {getMemberName(item.addedBy)}
             </strong>{" "}
             · Edited by{" "}
-            <strong className="font-semibold text-slate-700">
+            <strong className="font-semibold text-ink">
               {getMemberName(item.updatedBy ?? item.addedBy)}
             </strong>{" "}
             ({formatRelativeTime(item.updatedAt)})
@@ -1594,16 +1591,16 @@ export function ItemDetailModal({
                 onDelete(item);
                 onClose();
               }}
-              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold text-danger hover:bg-danger/10"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Remove</span>
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+              className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-on-accent hover:bg-ink"
             >
-              Save Changes
+              Save
             </button>
           </div>
         </footer>

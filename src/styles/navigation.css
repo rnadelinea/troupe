@@ -1,0 +1,185 @@
+.app {
+  min-height: 100dvh;
+  padding: 0 0 var(--dock) var(--side);
+}
+.navigation {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  height: var(--dock);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px var(--safe);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.navigation button {
+  position: relative;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.navigation svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.75;
+}
+.navigation button[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+/* The chosen tab is inked in. */
+.navigation button[aria-current="page"] svg {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  stroke-width: 2;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 58px;
+}
+.page-title h1 {
+  white-space: nowrap;
+}
+.page-title h1 span {
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.025em;
+  margin-left: 3px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  margin-right: -10px;
+}
+.tools .lucide {
+  width: 20px;
+  height: 20px;
+}
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.filter-bar button {
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.filter-bar button[data-pressed] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.filter-mark {
+  height: 2px;
+  position: absolute;
+  inset: auto 0 0;
+  background: currentColor;
+  border-radius: 2px;
+}
+.filter-bar button:focus-visible {
+  outline-offset: -3px;
+}
+.toast-anchor {
+  position: fixed;
+  inset: auto 10px calc(var(--dock) + 13px) calc(var(--side) + 10px);
+  z-index: 35;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 2px 14px 2px 17px;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px #0918211f;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.2;
+  pointer-events: auto;
+}
+.toast button {
+  min-height: 44px;
+  flex: none;
+  gap: 5px;
+  padding-inline: 3px;
+  font-weight: 700;
+}
+.toast svg {
+  width: 17px;
+  height: 17px;
+}
+.toast button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -2px;
+}
+@media (max-width: 359px) {
+  .page-title h1 {
+    font-size: 20px;
+  }
+  .filter-bar {
+    gap: 18px;
+  }
+  .toast {
+    gap: 6px;
+  }
+}
+@media (min-width: 900px) {
+  .navigation {
+    inset: 0 auto 0 0;
+    height: auto;
+    width: var(--side);
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 0;
+    gap: 5px;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  .navigation button {
+    flex: 0 1 72px;
+    min-height: 45px;
+    width: 100%;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .navigation svg {
+    width: 23px;
+    height: 23px;
+  }
+  .navigation button:hover {
+    color: var(--ink);
+  }
+  .toast-anchor {
+    bottom: 24px;
+  }
+}
+@media (max-height: 510px) and (max-width: 899px) {
+  :root {
+    --dock: calc(45px + var(--safe));
+  }
+  .navigation button > span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

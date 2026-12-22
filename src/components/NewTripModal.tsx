@@ -82,13 +82,13 @@ export function NewTripModal({
         .map((s) => s.trim())
         .filter(Boolean);
       const baseCities = cities.length > 0 ? cities : ["Destination"];
-      const start = new Date(`${startDate}T00:00:00`);
+      const start = new Date(`${startDate}T00:00:00Z`);
       const days: TripDay[] = [];
 
       const safeCount = Math.max(1, Math.min(14, dayCount));
       for (let i = 0; i < safeCount; i++) {
         const d = new Date(start);
-        d.setDate(start.getDate() + i);
+        d.setUTCDate(start.getUTCDate() + i);
         const iso = d.toISOString().slice(0, 10);
         const cityIdx = Math.min(
           baseCities.length - 1,
@@ -212,15 +212,14 @@ export function NewTripModal({
     <ModalSheet
       open={open}
       onClose={onClose}
-      title="Create New Trip"
-      subtitle="Each trip gets its own separate places pool, lists, and PHP budget summary"
+      title="New trip"
     >
       {requireSignIn && !authEmail ? (
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
-          <p className="text-sm font-bold text-slate-900">
+        <div className="space-y-3 rounded-2xl border border-line bg-wash p-4 text-center">
+          <p className="text-sm font-bold text-ink">
             Sign in to create a trip
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Sign in with Google or email &amp; password so your trips are saved
             to your account and synced across devices.
           </p>
@@ -230,7 +229,7 @@ export function NewTripModal({
               onClose();
               onRequestSignIn?.();
             }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white hover:bg-teal-800"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             <span>Sign In</span>
@@ -244,9 +243,9 @@ export function NewTripModal({
           <div>
             <label
               htmlFor={titleId}
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-ink"
             >
-              Trip Name <span className="text-rose-600" aria-hidden="true">*</span>
+              Trip Name <span className="text-danger" aria-hidden="true">*</span>
             </label>
             <input
               id={titleId}
@@ -256,14 +255,14 @@ export function NewTripModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Vietnam Barkada Trip"
-              className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+              className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
             />
           </div>
 
           <div>
             <label
               htmlFor={citiesId}
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-ink"
             >
               Cities or Country (comma-separated for multi-city)
             </label>
@@ -274,7 +273,7 @@ export function NewTripModal({
               value={citiesRaw}
               onChange={(e) => setCitiesRaw(e.target.value)}
               placeholder="Hanoi, Da Nang, Hoi An"
-              className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+              className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
             />
           </div>
 
@@ -282,7 +281,7 @@ export function NewTripModal({
             <div>
               <label
                 htmlFor={startDateId}
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-ink"
               >
                 Start Date
               </label>
@@ -292,13 +291,13 @@ export function NewTripModal({
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+                className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
               />
             </div>
             <div>
               <label
                 htmlFor={dayCountId}
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-ink"
               >
                 Number of Days
               </label>
@@ -310,7 +309,7 @@ export function NewTripModal({
                 max="14"
                 value={dayCount}
                 onChange={(e) => setDayCount(Number(e.target.value) || 3)}
-                className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm tabular-nums outline-none focus:bg-white"
+                className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm tabular-nums outline-none focus:bg-surface"
               />
             </div>
           </div>
@@ -318,9 +317,9 @@ export function NewTripModal({
           <div>
             <label
               htmlFor={ownerNameId}
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-ink"
             >
-              Your Display Name <span className="text-rose-600" aria-hidden="true">*</span>
+              Your Display Name <span className="text-danger" aria-hidden="true">*</span>
             </label>
             <input
               ref={nameInputRef}
@@ -338,38 +337,38 @@ export function NewTripModal({
               }}
               onBlur={() => setNameError(validateName(yourName))}
               placeholder="e.g., Alex Rivera"
-              className="troupe-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:bg-white"
+              className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
             />
             {nameError && (
               <p
                 id={ownerNameErrId}
-                className="mt-1 flex items-center gap-1 text-[11px] font-medium text-rose-700"
+                className="mt-1 flex items-center gap-1 text-xs font-medium text-danger"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{nameError}</span>
               </p>
             )}
             {authEmail && (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-accent">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Account email: {authEmail}</span>
               </p>
             )}
           </div>
 
-          <label className="flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3 cursor-pointer">
+          <label className="flex items-start gap-2.5 rounded-xl border border-line bg-selected p-3 cursor-pointer">
             <input
               type="checkbox"
               checked={autoSuggest}
               onChange={(e) => setAutoSuggest(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded accent-teal-700"
+              className="mt-0.5 h-4 w-4 rounded accent-accent"
             />
             <div className="text-xs">
-              <span className="inline-flex items-center gap-1 font-bold text-teal-900">
-                <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                Auto-populate starter places for these cities
+              <span className="inline-flex items-center gap-1 font-bold text-accent">
+                <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                Add starter places for these cities
               </span>
-              <p className="mt-0.5 text-[11px] text-teal-800/80">
+              <p className="mt-0.5 text-xs text-accent">
                 Seeds this trip&apos;s own Places pool with sights, restaurants &amp;
                 Klook activities tailored to your destinations.
               </p>
@@ -379,7 +378,7 @@ export function NewTripModal({
           <button
             type="submit"
             disabled={creating}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-70"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-on-accent hover:bg-ink disabled:opacity-70"
           >
             {creating ? (
               <>

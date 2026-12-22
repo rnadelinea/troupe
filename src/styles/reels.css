@@ -1,0 +1,511 @@
+/* A native, full-height snap feed with a single playback surface. */
+html:has(.view-reels) {
+  background: #090a0c;
+  overscroll-behavior: none;
+}
+.view-reels {
+  --paper: #090a0c;
+  --ink: #fff;
+  --muted: #c1c4ca;
+  --surface: #090a0c;
+  --wash: #28292d;
+  --line: #28292d;
+  --accent: #fff;
+  --height: calc(100dvh - var(--dock));
+  --film: 100%;
+  background: var(--paper);
+  color: #fff;
+}
+.reels-page,
+.reel-stream {
+  height: calc(100vh - var(--dock));
+  height: var(--height);
+  width: 100%;
+  position: relative;
+}
+.reels-page {
+  isolation: isolate;
+  overflow: hidden;
+  background: #090a0c;
+}
+.reel-stream {
+  scroll-snap-type: y mandatory;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  overflow-anchor: none;
+}
+.reel-stream:focus-visible {
+  outline-offset: -3px;
+}
+.reel-slide {
+  height: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.reel-frame {
+  width: var(--film);
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  background: #141619;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reel-still,
+.reel-frame video,
+.play-surface,
+.reel-frame::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.reel-frame video {
+  object-fit: cover;
+  pointer-events: none;
+}
+.reel-still {
+  object-position: center;
+  z-index: -1;
+}
+.reel-frame::after {
+  content: "";
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, #0508128c, transparent 23%, transparent 53%, #02071624 65%, #020611a6 100%),
+    radial-gradient(ellipse 95px 270px at right 70%, #03050e4d, transparent);
+}
+.reel-filters {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  z-index: 6;
+  width: var(--film);
+  padding: 5px 52px 0 0;
+  pointer-events: none;
+}
+.reel-filters .filter-bar {
+  width: 100%;
+  gap: 22px;
+  padding: 0 17px;
+  pointer-events: auto;
+  mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 20px), transparent);
+}
+.reel-filters button {
+  color: #fffe;
+  text-shadow:
+    0 1px 4px #000b,
+    0 0 12px #0004;
+  font-size: 15px;
+}
+.reel-filters .filter-mark {
+  bottom: 3px;
+  left: 20%;
+  right: 20%;
+  box-shadow: 0 1px 5px #0009;
+}
+.reel-loading {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+  border: 3px solid #fff5;
+  border-top-color: #fff;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation:
+    reel-spin 0.9s linear infinite,
+    reel-wait 0.2s 0.6s forwards;
+}
+@keyframes reel-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes reel-wait {
+  to {
+    opacity: 1;
+  }
+}
+.reel-frame .sound-toggle {
+  position: absolute;
+  top: calc(var(--top) + 5px);
+  right: 7px;
+  z-index: 5;
+  color: #fff;
+}
+.sound-toggle svg {
+  width: 21px;
+  height: 21px;
+  filter: drop-shadow(0 1px 3px #000a);
+}
+.play-surface {
+  z-index: 2;
+  border-radius: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.play-surface:active:not(:disabled) {
+  scale: 1;
+}
+.play-surface:focus-visible {
+  outline-offset: -4px;
+  outline-color: white;
+}
+.play-surface span {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  padding-left: 3px;
+  background: #07101c70;
+  border: 1px solid #fff4;
+  border-radius: 50%;
+  color: white;
+}
+.play-surface svg {
+  width: 29px;
+  height: 29px;
+}
+.reel-caption,
+.reel-actions,
+.reel-progress {
+  position: absolute;
+  z-index: 3;
+}
+.reel-caption {
+  display: block;
+  left: clamp(15px, 4.6vw, 23px);
+  right: 80px;
+  bottom: 26px;
+  padding: 9px 0;
+  text-align: left;
+  color: #fff;
+  text-shadow: 0 1px 4px #02071860;
+}
+.reel-caption span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.003em;
+}
+.reel-caption strong {
+  display: block;
+  font-size: clamp(20px, 5.7vw, 25px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.reel-destinations button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 44px;
+  width: 100%;
+  font-size: 16px;
+  text-shadow: 0 1px 5px #000b;
+  text-align: left;
+  opacity: 0.86;
+}
+.reel-destinations button::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-sizing: border-box;
+}
+.reel-destinations button[aria-pressed="true"] {
+  font-weight: 700;
+  opacity: 1;
+}
+.reel-destinations button[aria-pressed="true"]::before {
+  background: white;
+  box-shadow: inset 0 0 0 2px #12151b;
+}
+.reel-actions {
+  right: 4px;
+  bottom: clamp(40px, 10dvh, 108px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(7px, 1.6dvh, 15px);
+}
+.reel-actions a,
+.reel-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  width: 68px;
+  min-height: 58px;
+  text-decoration: none;
+  color: #fff;
+  line-height: 1.15;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow:
+    0 1px 3px #000d,
+    0 0 10px #02071577;
+  transition: scale 0.2s var(--ease);
+}
+.reel-actions svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.95;
+  filter: drop-shadow(0 1px 4px #000a);
+}
+.reel-actions a:active,
+.reel-actions button:active {
+  scale: 0.91;
+}
+.reel-progress {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25px;
+  display: flex;
+  align-items: flex-end;
+}
+.reel-progress span {
+  display: block;
+  height: 3px;
+  background: #ffffff47;
+  width: 100%;
+}
+.reel-progress i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.reel-progress input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.reel-progress:focus-within span,
+.reel-progress:hover span {
+  height: 5px;
+}
+@media (min-aspect-ratio: 3/4) or (min-width: 640px) {
+  .view-reels {
+    --film: min(100%, calc(var(--height) * 0.5625));
+  }
+  .reel-frame video {
+    object-fit: contain;
+    background: #050506;
+  }
+}
+@media (min-width: 900px) and (min-height: 580px) {
+  .view-reels {
+    --height: 100dvh;
+    --film: min(100%, calc((100dvh - 32px) * 0.5625));
+  }
+  .reel-frame {
+    height: calc(var(--height) - 32px);
+    border-radius: var(--radius);
+    overflow: visible;
+  }
+  .reel-frame::after,
+  .play-surface,
+  .reel-frame video,
+  .reel-still {
+    border-radius: inherit;
+  }
+  .reel-filters {
+    top: 16px;
+  }
+  .reel-actions {
+    right: -84px;
+    bottom: 10px;
+    gap: 20px;
+  }
+  .reel-actions svg {
+    width: 26px;
+    height: 26px;
+  }
+  .reel-actions a:hover,
+  .reel-actions button:hover {
+    scale: 1.065;
+  }
+  .reel-caption {
+    right: 22px;
+  }
+  .reel-progress {
+    left: 12px;
+    right: 12px;
+    bottom: 7px;
+  }
+  .reel-progress span,
+  .reel-progress i {
+    border-radius: 3px;
+  }
+  .reel-frame .sound-toggle:hover {
+    background: #0003;
+  }
+}
+@media (max-height: 579px) {
+  .reel-frame {
+    overflow: visible;
+  }
+  .reel-actions {
+    right: -83px;
+    gap: 4px;
+    bottom: 12px;
+  }
+  .reel-actions a,
+  .reel-actions button {
+    min-height: 50px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .reel-actions svg {
+    width: 23px;
+    height: 23px;
+  }
+  .reel-caption {
+    right: 13px;
+    left: 13px;
+    bottom: 16px;
+  }
+  .reel-caption strong {
+    font-size: 18px;
+  }
+  .reel-caption span {
+    font-size: 12px;
+  }
+}
+@media (max-height: 579px) and (max-aspect-ratio: 3/4) {
+  .reel-frame {
+    overflow: hidden;
+  }
+  .reel-actions {
+    right: 1px;
+    bottom: 48px;
+  }
+  .reel-caption {
+    right: 69px;
+  }
+}
+
+@media (max-height: 579px) and (max-width: 465px) {
+  .view-reels {
+    --film: 100%;
+  }
+  .reel-frame {
+    overflow: hidden;
+  }
+  .reel-actions {
+    right: 1px;
+    bottom: 40px;
+  }
+  .reel-caption {
+    right: 72px;
+  }
+}
+@media (min-width: 900px) and (min-height: 1180px) {
+  .view-reels {
+    --film: min(calc(100% - 180px), calc((100dvh - 32px) * 0.5625));
+  }
+}
+.reel-filters .icon-button {
+  pointer-events: auto;
+  color: #fff;
+}
+.reel-actions .save-button {
+  width: 68px;
+  min-height: 44px;
+  color: #fff;
+}
+.reel-actions .save-button:hover {
+  background: none;
+}
+/* Instagram's player keeps its own frame. The feed's controls sit above and below it, so a swipe there
+   always moves to the next reel. */
+.with-embed .reel-still {
+  opacity: 0.25;
+}
+.with-embed::after {
+  display: none;
+}
+.reel-embed {
+  position: absolute;
+  top: calc(var(--top) + 56px);
+  bottom: 116px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  width: min(100%, 420px);
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+.reel-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.with-embed .reel-caption {
+  right: 200px;
+  bottom: 16px;
+}
+.with-embed .reel-actions {
+  right: 4px;
+  bottom: 24px;
+  flex-direction: row;
+  gap: 0;
+}
+.with-embed .reel-actions > * {
+  width: 60px;
+}
+.reel-offline {
+  position: absolute;
+  inset: 30% 24px auto;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.reel-form {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.search-result .placeholder-photo {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-small);
+  flex: none;
+}
+.chosen-place .placeholder-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-small);
+  flex: none;
+}

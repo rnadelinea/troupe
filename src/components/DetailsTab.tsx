@@ -58,51 +58,51 @@ const LINK_TAG_META: Record<
 > = {
   reel: {
     label: "Reel / Video",
-    style: "bg-pink-50 text-pink-700 border-pink-200/70",
+    style: "bg-wash text-ink border-line",
   },
   food: {
     label: "Food Inspo",
-    style: "bg-rose-50 text-rose-700 border-rose-200/70",
+    style: "bg-wash text-ink border-line",
   },
   guide: {
     label: "Guide / Info",
-    style: "bg-teal-50 text-teal-800 border-teal-200/70",
+    style: "bg-wash text-ink border-line",
   },
   booking: {
     label: "Booking",
-    style: "bg-indigo-50 text-indigo-700 border-indigo-200/70",
+    style: "bg-wash text-ink border-line",
   },
   other: {
     label: "Link",
-    style: "bg-slate-100 text-slate-700 border-slate-200",
+    style: "bg-wash text-ink border-line",
   },
 };
 
 function detectPlatform(url: string): { name: string; pill: string } {
   const lower = url.toLowerCase();
   if (lower.includes("instagram.com") || lower.includes("instagr.am")) {
-    return { name: "Instagram", pill: "bg-fuchsia-50 text-fuchsia-700" };
+    return { name: "Instagram", pill: "bg-wash text-accent" };
   }
   if (lower.includes("tiktok.com")) {
-    return { name: "TikTok", pill: "bg-slate-900 text-white" };
+    return { name: "TikTok", pill: "bg-wash text-muted" };
   }
   if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
-    return { name: "YouTube", pill: "bg-red-50 text-red-700" };
+    return { name: "YouTube", pill: "bg-wash text-muted" };
   }
   if (lower.includes("klook.com")) {
-    return { name: "Klook", pill: "bg-orange-50 text-[#ff5b00]" };
+    return { name: "Klook", pill: "bg-wash text-accent" };
   }
   if (lower.includes("reddit.com")) {
-    return { name: "Reddit", pill: "bg-orange-50 text-orange-700" };
+    return { name: "Reddit", pill: "bg-wash text-accent" };
   }
   if (lower.includes("google.com/maps") || lower.includes("maps.app.goo.gl")) {
-    return { name: "Google Maps", pill: "bg-emerald-50 text-emerald-700" };
+    return { name: "Google Maps", pill: "bg-wash text-accent" };
   }
   try {
     const host = new URL(url).hostname.replace(/^www\./, "");
-    return { name: host, pill: "bg-slate-100 text-slate-600" };
+    return { name: host, pill: "bg-wash text-muted" };
   } catch {
-    return { name: "Web", pill: "bg-slate-100 text-slate-600" };
+    return { name: "Web", pill: "bg-wash text-muted" };
   }
 }
 
@@ -244,37 +244,31 @@ export function DetailsTab({
   );
 
   return (
-    <div className="space-y-4 pb-24 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0 lg:pb-8">
+    <div className="space-y-10 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
       {/* LEFT COLUMN: FLIGHTS + SHARED NOTES & CHECKLIST */}
-      <div className="space-y-4">
+      <div className="space-y-10">
         {/* FLIGHTS CARD */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+        <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-                <Plane className="h-4 w-4" aria-hidden="true" />
-              </span>
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Flight Details ({details.flights.length})
+                <h2 className="text-lg font-bold tracking-tight text-ink">
+                  Flights ({details.flights.length})
                 </h2>
-                <p className="text-[11px] text-slate-500">
-                  Flight numbers, PNRs, terminals &amp; baggage notes
-                </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setFlightModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800"
+              className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Flight</span>
+              <span>Add</span>
             </button>
           </div>
 
           {details.flights.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 py-6 text-center text-xs text-slate-400">
+            <div className="rounded-xl border border-dashed border-line py-6 text-center text-xs text-hint">
               No flights logged yet. Add outbound/return flights so everyone has the PNR &amp; terminal handy.
             </div>
           ) : (
@@ -282,17 +276,17 @@ export function DetailsTab({
               {details.flights.map((flt) => (
                 <article
                   key={flt.id}
-                  className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2"
+                  className="rounded-xl border border-line bg-wash p-3 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-800">
+                      <span className="rounded-md bg-wash px-2 py-0.5 text-xs font-bold text-accent">
                         {flt.label}
                       </span>
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-bold text-ink">
                         {flt.airline}{" "}
                         {flt.flightNumber && (
-                          <span className="text-teal-700">{flt.flightNumber}</span>
+                          <span className="text-accent">{flt.flightNumber}</span>
                         )}
                       </span>
                     </div>
@@ -300,19 +294,19 @@ export function DetailsTab({
                       type="button"
                       onClick={() => onRemoveFlight(flt)}
                       aria-label={`Remove ${flt.airline} ${flt.flightNumber}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-hint hover:bg-danger/10 hover:text-danger"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
                   {/* Route + Times */}
-                  <div className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 border border-slate-200/70 tabular-nums">
+                  <div className="flex items-center justify-between gap-2 tabular-nums">
                     <div>
-                      <p className="text-base font-extrabold text-slate-900">
+                      <p className="text-base font-bold text-ink">
                         {flt.fromCode} → {flt.toCode}
                       </p>
-                      <p className="text-[11px] font-medium text-slate-500">
+                      <p className="text-xs font-medium text-muted">
                         {formatDayShortDate(flt.date)} · {flt.departTime} –{" "}
                         {flt.arriveTime}
                       </p>
@@ -322,26 +316,26 @@ export function DetailsTab({
                       <button
                         type="button"
                         onClick={() => handleCopyRef(flt.id, flt.bookingRef!)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-teal-50 hover:border-teal-300"
+                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-wash px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-selected hover:border-accent"
                         title="Copy booking reference"
                       >
                         <span>PNR: {flt.bookingRef}</span>
                         {copiedRefId === flt.id ? (
-                          <Check className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                          <Check className="h-3 w-3 text-accent" aria-hidden="true" />
                         ) : (
-                          <Copy className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                          <Copy className="h-3 w-3 text-hint" aria-hidden="true" />
                         )}
                       </button>
                     )}
                   </div>
 
                   {flt.terminal && (
-                    <p className="text-[11px] font-semibold text-slate-600">
+                    <p className="text-xs font-semibold text-muted">
                       Terminal: {flt.terminal}
                     </p>
                   )}
                   {flt.notes && (
-                    <p className="text-xs text-slate-600">{flt.notes}</p>
+                    <p className="text-xs text-muted">{flt.notes}</p>
                   )}
 
                   <div className="pt-1">
@@ -363,7 +357,7 @@ export function DetailsTab({
           )}
 
           {/* Hotel & General Booking Screenshots */}
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-line pt-3">
             <ImageAttachmentsPanel
               tripId={trip.id}
               firebaseUid={firebaseUid}
@@ -382,19 +376,13 @@ export function DetailsTab({
         </section>
 
         {/* SHARED TRIP NOTES & CHECKLIST CARD */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-4">
+        <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                <StickyNote className="h-4 w-4" aria-hidden="true" />
-              </span>
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Shared Notes &amp; Checklist
+                <h2 className="text-lg font-bold tracking-tight text-ink">
+                  Notes and checklist
                 </h2>
-                <p className="text-[11px] text-slate-500">
-                  Reminders, luggage plans, visa &amp; eSIM notes
-                </p>
               </div>
             </div>
             {notesDirty && (
@@ -404,9 +392,9 @@ export function DetailsTab({
                   onUpdateGeneralNotes(notesDraft);
                   setNotesDirty(false);
                 }}
-                className="rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800"
+                className="rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
               >
-                Save Notes
+                Save notes
               </button>
             )}
           </div>
@@ -420,18 +408,18 @@ export function DetailsTab({
               setNotesDirty(true);
             }}
             placeholder="Write shared notes for the group (e.g., cash reminders, hotel rules, Wi-Fi info)..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
+            className="w-full rounded-xl border border-line bg-wash p-3 text-xs leading-relaxed text-ink outline-none focus:border-accent focus:bg-surface"
           />
 
           {/* Pre-Trip Checklist (Multi-Assignee) */}
-          <div className="space-y-2 border-t border-slate-100 pt-3">
+          <div className="space-y-2 border-t border-line pt-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-slate-700">
+              <p className="text-xs font-bold text-ink">
                 Pre-Trip Checklist (
                 {details.checklist.filter(isChecklistEntryComplete).length}/
                 {details.checklist.length} done)
               </p>
-              <span className="text-[10px] font-medium text-slate-400">
+              <span className="text-xs font-medium text-hint">
                 Tap a person chip to mark done
               </span>
             </div>
@@ -448,29 +436,23 @@ export function DetailsTab({
       </div>
 
       {/* RIGHT COLUMN: SHARED LINKS & REELS DUMP */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3.5">
+      <section className="space-y-3.5">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-fuchsia-50 text-fuchsia-700">
-            <Film className="h-4 w-4" aria-hidden="true" />
-          </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Shared Links &amp; Reels ({details.links.length})
+            <h2 className="text-lg font-bold tracking-tight text-ink">
+              Links and reels ({details.links.length})
             </h2>
-            <p className="text-[11px] text-slate-500">
-              Dump Instagram Reels, TikToks, YouTube vlogs &amp; guides in one place
-            </p>
           </div>
         </div>
 
         {/* Quick Dump Form */}
         <form
           onSubmit={handleLinkSubmit}
-          className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 space-y-2"
+          className="rounded-lg bg-wash p-3 space-y-2"
         >
           <div className="relative">
             <Link2
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hint"
               aria-hidden="true"
             />
             <input
@@ -479,7 +461,7 @@ export function DetailsTab({
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="Paste Reel, TikTok, YouTube, or blog URL..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-teal-600"
+              className="w-full rounded-xl border border-line bg-surface py-2 pl-9 pr-3 text-xs outline-none focus:border-accent"
             />
           </div>
 
@@ -489,13 +471,13 @@ export function DetailsTab({
               value={linkTitle}
               onChange={(e) => setLinkTitle(e.target.value)}
               placeholder="Short title (optional — auto-fills from link)"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-600"
+              className="rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-accent"
             />
             <select
               aria-label="Link category"
               value={linkTag}
               onChange={(e) => setLinkTag(e.target.value as SharedLinkTag)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-teal-600"
+              className="rounded-xl border border-line bg-surface px-2.5 py-2 text-xs font-semibold text-ink outline-none focus:border-accent"
             >
               <option value="reel">Reel / Video</option>
               <option value="food">Food Inspo</option>
@@ -511,11 +493,11 @@ export function DetailsTab({
               value={linkNote}
               onChange={(e) => setLinkNote(e.target.value)}
               placeholder="Quick note for companions (optional)..."
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-600"
+              className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-accent"
             />
             <button
               type="submit"
-              className="rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800"
+              className="rounded-xl bg-accent px-3.5 py-2 text-xs font-bold text-on-accent hover:bg-ink"
             >
               Share
             </button>
@@ -537,10 +519,10 @@ export function DetailsTab({
               key={f.id}
               type="button"
               onClick={() => setLinkFilter(f.id)}
-              className={`day-strip-item rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              className={`day-strip-item rounded-md px-3 py-1 text-xs font-bold transition ${
                 linkFilter === f.id
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-accent text-on-accent"
+                  : "bg-wash text-muted hover:bg-selected"
               }`}
             >
               {f.label}
@@ -558,17 +540,17 @@ export function DetailsTab({
             return (
               <article
                 key={link.id}
-                className="rounded-xl border border-slate-200/85 bg-white p-3 shadow-2xs space-y-2"
+                className="rounded-xl border border-line bg-surface p-3 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${platform.pill}`}
+                      className={`rounded-md px-2 py-0.5 text-xs font-bold ${platform.pill}`}
                     >
                       {platform.name}
                     </span>
                     <span
-                      className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${tagMeta.style}`}
+                      className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${tagMeta.style}`}
                     >
                       {tagMeta.label}
                     </span>
@@ -577,7 +559,7 @@ export function DetailsTab({
                     type="button"
                     onClick={() => onRemoveLink(link)}
                     aria-label={`Remove link ${link.title}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-hint hover:bg-danger/10 hover:text-danger"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -588,22 +570,22 @@ export function DetailsTab({
                     href={link.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group inline-flex items-start gap-1 text-sm font-bold text-slate-900 hover:text-teal-700"
+                    className="group inline-flex items-start gap-1 text-sm font-bold text-ink hover:text-accent"
                   >
                     <span>{link.title}</span>
                     <ExternalLink
-                      className="mt-1 h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-teal-700"
+                      className="mt-1 h-3.5 w-3.5 shrink-0 text-hint group-hover:text-accent"
                       aria-hidden="true"
                     />
                   </a>
-                  <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                  <p className="mt-0.5 truncate text-xs text-hint">
                     {link.url}
                   </p>
                   {toEmbed(link.url) && (
                     <button
                       type="button"
                       onClick={() => onOpenReels(link.url)}
-                      className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100"
+                      className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-selected px-2.5 py-1.5 text-xs font-bold text-accent hover:bg-selected"
                     >
                       <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
                       Play here
@@ -612,12 +594,12 @@ export function DetailsTab({
                 </div>
 
                 {link.note && (
-                  <p className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">
+                  <p className="rounded-lg bg-wash px-2.5 py-1.5 text-xs text-muted">
                     {link.note}
                   </p>
                 )}
 
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                <div className="flex items-center justify-between text-xs text-hint">
                   <span className="inline-flex items-center gap-1.5">
                     <span
                       style={{ backgroundColor: actor?.color ?? "#64748b" }}
@@ -626,7 +608,7 @@ export function DetailsTab({
                       {actor?.initials ?? "??"}
                     </span>
                     <span>
-                      Shared by <strong className="text-slate-600">{actor?.name ?? "Companion"}</strong>
+                      Shared by <strong className="text-muted">{actor?.name ?? "Companion"}</strong>
                     </span>
                   </span>
                   <span>{formatRelativeTime(link.addedAt)}</span>
@@ -636,7 +618,7 @@ export function DetailsTab({
           })}
 
           {filteredLinks.length === 0 && (
-            <p className="py-8 text-center text-xs text-slate-400">
+            <p className="py-8 text-center text-xs text-hint">
               No links shared in this category yet. Paste an Instagram Reel or TikTok above!
             </p>
           )}
@@ -653,13 +635,13 @@ export function DetailsTab({
         <form onSubmit={handleFlightSubmit} className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Leg
               </label>
               <select
                 value={fltLabel}
                 onChange={(e) => setFltLabel(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               >
                 <option value="Outbound">Outbound</option>
                 <option value="Return">Return</option>
@@ -668,7 +650,7 @@ export function DetailsTab({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Date
               </label>
               <input
@@ -676,14 +658,14 @@ export function DetailsTab({
                 required
                 value={fltDate}
                 onChange={(e) => setFltDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Airline
               </label>
               <input
@@ -692,11 +674,11 @@ export function DetailsTab({
                 value={fltAirline}
                 onChange={(e) => setFltAirline(e.target.value)}
                 placeholder="e.g., Cebu Pacific"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Flight No.
               </label>
               <input
@@ -704,14 +686,14 @@ export function DetailsTab({
                 value={fltNumber}
                 onChange={(e) => setFltNumber(e.target.value)}
                 placeholder="e.g., 5J 5054"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm uppercase outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 From (Airport Code)
               </label>
               <input
@@ -721,11 +703,11 @@ export function DetailsTab({
                 value={fltFrom}
                 onChange={(e) => setFltFrom(e.target.value)}
                 placeholder="MNL"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm uppercase outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 To (Airport Code)
               </label>
               <input
@@ -735,39 +717,39 @@ export function DetailsTab({
                 value={fltTo}
                 onChange={(e) => setFltTo(e.target.value)}
                 placeholder="NRT"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm uppercase outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Departure
               </label>
               <input
                 type="time"
                 value={fltDepart}
                 onChange={(e) => setFltDepart(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm tabular-nums outline-none focus:border-accent focus:bg-surface"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Arrival
               </label>
               <input
                 type="time"
                 value={fltArrive}
                 onChange={(e) => setFltArrive(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm tabular-nums outline-none focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Booking Ref / PNR
               </label>
               <input
@@ -775,11 +757,11 @@ export function DetailsTab({
                 value={fltRef}
                 onChange={(e) => setFltRef(e.target.value)}
                 placeholder="e.g., 8K4M9P"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm uppercase outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Terminal
               </label>
               <input
@@ -787,13 +769,13 @@ export function DetailsTab({
                 value={fltTerminal}
                 onChange={(e) => setFltTerminal(e.target.value)}
                 placeholder="e.g., NAIA T3 → NRT T2"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-ink">
               Notes (baggage, seat numbers, meet-up)
             </label>
             <textarea
@@ -801,13 +783,13 @@ export function DetailsTab({
               value={fltNotes}
               onChange={(e) => setFltNotes(e.target.value)}
               placeholder="20kg check-in, meet at gate 2 hrs before boarding..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-teal-600 focus:bg-white"
+              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="w-full rounded-xl bg-accent py-2.5 text-sm font-semibold text-on-accent hover:bg-ink"
           >
             Save Flight
           </button>

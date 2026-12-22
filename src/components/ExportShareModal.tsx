@@ -308,7 +308,7 @@ export function ExportShareModal({
     <ModalSheet
       open={open}
       onClose={onClose}
-      title="Export Summary & Google Slides"
+      title="Export and share"
       subtitle="Save offline glanceable PNGs/PDF, copy for group chat, or generate a presentation deck"
     >
       <div className="space-y-4">
@@ -316,7 +316,7 @@ export function ExportShareModal({
         <div
           role="tablist"
           aria-label="Export format"
-          className="flex rounded-xl bg-slate-100 p-1"
+          className="flex rounded-xl bg-wash p-1"
         >
           {(
             [
@@ -336,10 +336,10 @@ export function ExportShareModal({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`troupe-tab flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-bold transition ${
+                className={`troupe-tab flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-xs font-bold transition ${
                   active
-                    ? "bg-white text-teal-800 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-accent"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -350,54 +350,54 @@ export function ExportShareModal({
         </div>
 
         {/* Shared Content Toggles */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-wash px-3 py-2 text-xs">
           {tab !== "calendar" && (
-            <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeBudget}
                 onChange={(e) => setIncludeBudget(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-teal-700"
+                className="h-3.5 w-3.5 rounded accent-accent"
               />
               <span>PHP Budget</span>
             </label>
           )}
-          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
             <input
               type="checkbox"
               checked={includeNotes}
               onChange={(e) => setIncludeNotes(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-teal-700"
+              className="h-3.5 w-3.5 rounded accent-accent"
             />
             <span>Notes</span>
           </label>
-          <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
             <input
               type="checkbox"
               checked={includeFlights}
               onChange={(e) => setIncludeFlights(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-teal-700"
+              className="h-3.5 w-3.5 rounded accent-accent"
             />
             <span>Flights</span>
           </label>
           {tab !== "calendar" && (
-            <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeLinks}
                 onChange={(e) => setIncludeLinks(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-teal-700"
+                className="h-3.5 w-3.5 rounded accent-accent"
               />
               <span>Quick Links</span>
             </label>
           )}
           {tab !== "calendar" && (
-            <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeChecklist}
                 onChange={(e) => setIncludeChecklist(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-teal-700"
+                className="h-3.5 w-3.5 rounded accent-accent"
               />
               <span>Checklist</span>
             </label>
@@ -411,10 +411,10 @@ export function ExportShareModal({
               <button
                 type="button"
                 onClick={() => setSelectedCard("full")}
-                className={`day-strip-item rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
                   selectedCard === "full"
-                    ? "border-teal-700 bg-teal-700 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-teal-400"
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line bg-surface text-ink hover:border-accent"
                 }`}
               >
                 Full Trip Glance
@@ -423,10 +423,10 @@ export function ExportShareModal({
                 <button
                   type="button"
                   onClick={() => setSelectedCard("links-checklist")}
-                  className={`day-strip-item rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                  className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
                     selectedCard === "links-checklist"
-                      ? "border-teal-700 bg-teal-700 text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-teal-400"
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-line bg-surface text-ink hover:border-accent"
                   }`}
                 >
                   Links &amp; Checklist
@@ -437,10 +437,10 @@ export function ExportShareModal({
                   key={day.id}
                   type="button"
                   onClick={() => setSelectedCard(day.id)}
-                  className={`day-strip-item rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                  className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
                     selectedCard === day.id
-                      ? "border-teal-700 bg-teal-700 text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-teal-400"
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-line bg-surface text-ink hover:border-accent"
                   }`}
                 >
                   Day {day.dayNumber} · {day.city}
@@ -449,15 +449,15 @@ export function ExportShareModal({
             </div>
 
             {/* Live High-Res Card Preview */}
-            <div className="max-h-[21rem] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-100 p-2">
+            <div className="max-h-[21rem] overflow-y-auto rounded-2xl border border-line bg-wash p-2">
               {previewDataUrl ? (
                 <img
                   src={previewDataUrl}
                   alt="Trip summary PNG card preview"
-                  className="mx-auto w-full max-w-[22rem] rounded-xl shadow-sm"
+                  className="mx-auto w-full max-w-[22rem] rounded-xl"
                 />
               ) : (
-                <div className="py-16 text-center text-xs text-slate-400">
+                <div className="py-16 text-center text-xs text-hint">
                   Rendering crisp 1080px card...
                 </div>
               )}
@@ -467,7 +467,7 @@ export function ExportShareModal({
               <button
                 type="button"
                 onClick={handleDownloadCurrentPng}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -485,13 +485,13 @@ export function ExportShareModal({
               <button
                 type="button"
                 onClick={handleDownloadAllDayPngs}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs font-bold text-ink hover:bg-wash"
               >
-                <ImageIcon className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                <ImageIcon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 <span>All {trip.days.length} Days</span>
               </button>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-muted">
               Tip: Save to your phone&apos;s photo gallery or lock screen so you can glance at times, PNRs &amp; transit offline.
             </p>
           </div>
@@ -500,44 +500,44 @@ export function ExportShareModal({
         {/* TAB 2: PRINTABLE / OFFLINE PDF SUMMARY */}
         {tab === "pdf" && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+            <div className="rounded-2xl border border-line bg-surface p-4 space-y-2.5">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-selected text-accent">
                   <FileText className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-ink">
                     {trip.title} — Offline Travel PDF
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-muted">
                     A4 crisp vector PDF · {formatDayShortDate(trip.startDate)} –{" "}
                     {formatDayShortDate(trip.endDate)}
                   </p>
                 </div>
               </div>
 
-              <ul className="space-y-1.5 pl-1 text-xs text-slate-600">
+              <ul className="space-y-1.5 pl-1 text-xs text-muted">
                 <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
                   <span>
                     Trip header, companions &amp; PHP multi-currency budget summary
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
                   <span>
                     Flight details with PNRs &amp; terminals (
                     {trip.details?.flights?.length ?? 0} logged)
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
                   <span>
                     All {trip.days.length} days with times, addresses, travel connectors &amp; notes
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
                   <span>
                     Checklist ({includeChecklist ? `${allChecklist.length} tasks` : "hidden"}) &amp;
                     Quick Links ({includeLinks ? `${allQuickLinks.length} clickable links` : "hidden"})
@@ -550,7 +550,7 @@ export function ExportShareModal({
               type="button"
               disabled={busy}
               onClick={() => void handleDownloadPdf()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -565,44 +565,44 @@ export function ExportShareModal({
         {/* TAB 3: GOOGLE SLIDES PRESENTATION DECK */}
         {tab === "slides" && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 space-y-2.5">
+            <div className="rounded-2xl border border-warning/25 bg-warning-fill p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-warning-fill text-warning">
                     <Presentation className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-bold text-ink">
                       Google Slides Trip Deck ({estimatedSlides} Slides)
                     </p>
-                    <p className="text-[11px] text-slate-600">
-                      16:9 widescreen · 100% free ($0), zero OAuth setup needed
+                    <p className="text-xs text-muted">
+                      Widescreen, no sign-in needed
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-amber-800 border border-amber-200">
+                <span className="inline-flex items-center gap-1 rounded-md bg-surface px-2.5 py-1 text-xs font-bold text-warning border border-warning/25">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Ready
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5 pt-1 text-[11px] text-slate-700">
-                <div className="rounded-lg bg-white/90 px-2.5 py-1.5 border border-amber-200/60">
+              <div className="grid grid-cols-2 gap-1.5 pt-1 text-xs text-ink">
+                <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
                   <strong>1. Cover Slide</strong> · Route &amp; crew
                 </div>
-                <div className="rounded-lg bg-white/90 px-2.5 py-1.5 border border-amber-200/60">
+                <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
                   <strong>2. Budget (PHP)</strong> · FX &amp; totals
                 </div>
                 {hasLogisticsSlide && (
-                  <div className="rounded-lg bg-white/90 px-2.5 py-1.5 border border-amber-200/60">
+                  <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
                     <strong>3. Flights &amp; Checklist</strong> · PNRs
                   </div>
                 )}
-                <div className="rounded-lg bg-white/90 px-2.5 py-1.5 border border-amber-200/60">
+                <div className="rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
                   <strong>{trip.days.length} Day Slides</strong> · 1 slide/day
                 </div>
                 {hasInspoSlide && (
-                  <div className="col-span-2 rounded-lg bg-white/90 px-2.5 py-1.5 border border-amber-200/60">
+                  <div className="col-span-2 rounded-lg bg-surface px-2.5 py-1.5 border border-warning/25">
                     <strong>Final Slide</strong> · Saved Places &amp; clickable Reels/Links
                   </div>
                 )}
@@ -610,11 +610,11 @@ export function ExportShareModal({
             </div>
 
             {slidesDownloaded && (
-              <div className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs text-teal-900 space-y-1.5">
+              <div className="rounded-xl border border-line bg-selected p-3 text-xs text-accent space-y-1.5">
                 <p className="font-bold">
                   Downloaded {slidesDownloaded}!
                 </p>
-                <ol className="list-decimal space-y-1 pl-4 text-[11px] text-teal-800">
+                <ol className="list-decimal space-y-1 pl-4 text-xs text-accent">
                   <li>
                     Open{" "}
                     <a
@@ -640,7 +640,7 @@ export function ExportShareModal({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleDownloadSlides()}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-3.5 py-3 text-xs font-bold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-3.5 py-3 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
               >
                 {busy ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -653,7 +653,7 @@ export function ExportShareModal({
                 href="https://slides.new"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3 py-3 text-xs font-bold text-ink hover:bg-wash"
               >
                 <span>Open Slides</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -664,7 +664,7 @@ export function ExportShareModal({
         {/* TAB 4: CALENDAR FILE */}
         {tab === "calendar" && (
           <div className="space-y-3">
-            <p className="text-xs leading-relaxed text-slate-600">
+            <p className="text-xs leading-relaxed text-muted">
               Adds every stop to your phone&apos;s calendar in the
               destination&apos;s time zone, with map links. A last train home
               comes with an alert 15 minutes before you need to leave. The file
@@ -676,7 +676,7 @@ export function ExportShareModal({
                 downloadTripCalendar(trip, { includeNotes, includeFlights });
                 onExportDone?.("Saved calendar file");
               }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download calendar (.ics)</span>
@@ -687,13 +687,13 @@ export function ExportShareModal({
         {/* TAB 5: COPY FOR GROUP CHAT */}
         {tab === "chat" && (
           <div className="space-y-3">
-            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-50 p-3.5 font-sans text-xs leading-relaxed text-slate-800">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-line bg-wash p-3.5 font-sans text-xs leading-relaxed text-ink">
               {chatSummaryText}
             </pre>
             <button
               type="button"
               onClick={handleCopyChatSummary}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink"
             >
               {copiedChat ? (
                 <Check className="h-4 w-4" aria-hidden="true" />

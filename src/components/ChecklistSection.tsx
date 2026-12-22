@@ -193,8 +193,8 @@ export function ChecklistSection({
               key={entry.id}
               className={`rounded-xl border p-2.5 space-y-2 transition ${
                 fullyDone
-                  ? "border-teal-200/80 bg-teal-50/35"
-                  : "border-slate-200/80 bg-slate-50/70"
+                  ? "border-line bg-selected"
+                  : "border-line bg-wash"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -205,20 +205,20 @@ export function ChecklistSection({
                 >
                   {fullyDone ? (
                     <CheckSquare
-                      className="mt-0.5 h-4 w-4 shrink-0 text-teal-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                       aria-hidden="true"
                     />
                   ) : (
                     <Square
-                      className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-hint"
                       aria-hidden="true"
                     />
                   )}
                   <span
                     className={
                       fullyDone
-                        ? "line-through text-slate-400"
-                        : "font-semibold text-slate-800"
+                        ? "line-through text-hint"
+                        : "font-semibold text-ink"
                     }
                   >
                     {entry.text}
@@ -228,10 +228,10 @@ export function ChecklistSection({
                 <div className="flex shrink-0 items-center gap-1">
                   {assignees.length > 0 && (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                      className={`rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${
                         fullyDone
-                          ? "bg-teal-100 text-teal-800"
-                          : "bg-white text-slate-600 border border-slate-200"
+                          ? "bg-selected text-accent"
+                          : "bg-surface text-muted border border-line"
                       }`}
                     >
                       {checkedCount}/{assignees.length}
@@ -249,8 +249,8 @@ export function ChecklistSection({
                     title="Assign companions"
                     className={`inline-flex h-6 w-6 items-center justify-center rounded-lg transition ${
                       isEditingAssignees
-                        ? "bg-teal-700 text-white"
-                        : "text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                        ? "bg-accent text-on-accent"
+                        : "text-hint hover:bg-selected hover:text-ink"
                     }`}
                   >
                     <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function ChecklistSection({
                       onChange(items.filter((it) => it.id !== entry.id))
                     }
                     aria-label={`Remove ${entry.text}`}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-hint hover:bg-danger/10 hover:text-danger"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -287,10 +287,10 @@ export function ChecklistSection({
                             ? `${member.name} checked this off — tap to undo`
                             : `Mark done for ${member.name}`
                         }
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold transition ${
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-bold transition ${
                           memberDone
-                            ? "border-teal-600 bg-teal-700 text-white"
-                            : "border-slate-200 bg-white text-slate-600 hover:border-teal-400"
+                            ? "border-accent bg-accent text-on-accent"
+                            : "border-line bg-surface text-muted hover:border-accent"
                         }`}
                       >
                         <span
@@ -299,7 +299,7 @@ export function ChecklistSection({
                               ? "rgba(255,255,255,0.22)"
                               : member.color,
                           }}
-                          className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-extrabold text-white"
+                          className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-bold text-white"
                         >
                           {memberDone ? (
                             <Check className="h-2.5 w-2.5" aria-hidden="true" />
@@ -316,13 +316,13 @@ export function ChecklistSection({
 
               {/* Inline Assignee Editor */}
               {isEditingAssignees && (
-                <div className="ml-6 rounded-xl border border-slate-200 bg-white p-2 space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <div className="ml-6 rounded-xl border border-line bg-surface p-2 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-muted">
                     <span>Assigned companions</span>
                     <button
                       type="button"
                       onClick={() => handleAssignAllToEntry(entry)}
-                      className="text-teal-700 hover:underline"
+                      className="text-accent hover:underline"
                     >
                       Assign Everyone
                     </button>
@@ -335,10 +335,10 @@ export function ChecklistSection({
                           key={m.id}
                           type="button"
                           onClick={() => handleToggleEntryAssignee(entry, m.id)}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold transition ${
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition ${
                             assigned
-                              ? "border-slate-900 bg-slate-900 text-white"
-                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300"
+                              ? "border-accent bg-accent text-on-accent"
+                              : "border-line bg-wash text-muted hover:border-edge"
                           }`}
                         >
                           <span
@@ -360,7 +360,7 @@ export function ChecklistSection({
       </div>
 
       {/* Add New Checklist Item + Quick Assignees Picker */}
-      <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5 space-y-2">
+      <div className="rounded-xl border border-line bg-wash p-2.5 space-y-2">
         <div className="flex gap-1.5">
           <input
             type="text"
@@ -373,12 +373,12 @@ export function ChecklistSection({
               }
             }}
             placeholder={placeholder}
-            className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-600"
+            className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs outline-none focus:border-accent"
           />
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-2 text-xs font-bold text-on-accent hover:bg-accent"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add</span>
@@ -387,7 +387,7 @@ export function ChecklistSection({
 
         {/* Assign To Picker for the new item */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+          <span className="text-xs font-bold text-hint">
             Assign:
           </span>
           <button
@@ -395,10 +395,10 @@ export function ChecklistSection({
             onClick={() =>
               setNewAssigneeIds(isAllSelectedForNew ? [] : [...allMemberIds])
             }
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
+            className={`rounded-md px-2 py-0.5 text-xs font-bold transition ${
               isAllSelectedForNew
-                ? "bg-teal-700 text-white"
-                : "bg-white border border-slate-200 text-slate-600 hover:border-teal-400"
+                ? "bg-accent text-on-accent"
+                : "bg-surface border border-line text-muted hover:border-accent"
             }`}
           >
             Everyone
@@ -410,10 +410,10 @@ export function ChecklistSection({
                 key={m.id}
                 type="button"
                 onClick={() => toggleNewAssignee(m.id)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition ${
                   selected
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-500 hover:border-slate-300"
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line bg-surface text-muted hover:border-edge"
                 }`}
               >
                 <span

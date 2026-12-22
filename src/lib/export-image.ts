@@ -81,16 +81,16 @@ function drawChecklistCard(
   ctx.stroke();
 
   drawRoundedRect(ctx, x, y, w, 60, 22);
-  ctx.fillStyle = "#f0fdfa";
+  ctx.fillStyle = "#eef1f6";
   ctx.fill();
 
-  ctx.fillStyle = "#0f766e";
+  ctx.fillStyle = "#21365f";
   ctx.font = `800 22px ${fontSans}`;
   ctx.fillText(title, x + 24, y + 38);
 
   const countLabel = `${doneCount}/${items.length} DONE`;
   ctx.font = `700 19px ${fontSans}`;
-  ctx.fillStyle = "#115e59";
+  ctx.fillStyle = "#1b2c52";
   ctx.fillText(
     countLabel,
     x + w - 24 - ctx.measureText(countLabel).width,
@@ -104,7 +104,7 @@ function drawChecklistCard(
 
     // Checkbox / completion marker
     if (item.isComplete) {
-      ctx.fillStyle = "#0f766e";
+      ctx.fillStyle = "#21365f";
       drawRoundedRect(ctx, x + 24, ry + 8, 28, 28, 8);
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
@@ -125,9 +125,9 @@ function drawChecklistCard(
     ctx.font = `700 18px ${fontSans}`;
     const badgeW = ctx.measureText(item.statusText).width + 20;
     drawRoundedRect(ctx, x + w - 24 - badgeW, ry + 8, badgeW, 30, 10);
-    ctx.fillStyle = item.isComplete ? "#ccfbf1" : "#f1f5f9";
+    ctx.fillStyle = item.isComplete ? "#dfe6ea" : "#f1f5f9";
     ctx.fill();
-    ctx.fillStyle = item.isComplete ? "#0f766e" : "#475569";
+    ctx.fillStyle = item.isComplete ? "#21365f" : "#475569";
     ctx.fillText(item.statusText, x + w - 24 - badgeW + 10, ry + 29);
 
     // Task text
@@ -211,7 +211,7 @@ function drawQuickLinksCard(
         ? "#ea580c"
         : item.tag === "Reel"
           ? "#a21caf"
-          : "#0f766e";
+          : "#21365f";
     ctx.fillText(tagUpper, x + 34 + 11, ry + 35);
 
     // Link title
@@ -222,7 +222,7 @@ function drawQuickLinksCard(
 
     // Compact URL
     const compact = formatCompactUrl(item.url);
-    ctx.fillStyle = "#0f766e";
+    ctx.fillStyle = "#21365f";
     ctx.font = `600 18px ${fontSans}`;
     const urlLine = wrapText(ctx, compact, w - 76, 1);
     ctx.fillText(urlLine[0] ?? compact, x + 34, ry + 64);
@@ -243,7 +243,7 @@ function drawQuickLinksCard(
 const CAT_COLORS: Record<PlaceCategory, string> = {
   activity: "#ea580c",
   food: "#e11d48",
-  sight: "#0f766e",
+  sight: "#21365f",
   stay: "#4f46e5",
   transit: "#0284c7",
   other: "#64748b",
@@ -373,8 +373,8 @@ export function renderDayGlancePng(
   ctx.fillStyle = "#f4f7f6";
   ctx.fillRect(0, 0, W, totalH);
 
-  // Top Teal Editorial Banner
-  ctx.fillStyle = "#0f766e";
+  // Top Editorial Banner
+  ctx.fillStyle = "#21365f";
   ctx.fillRect(0, 0, W, headerH);
 
   // Subtle decorative circle accent in header
@@ -397,7 +397,7 @@ export function renderDayGlancePng(
   ctx.fillText(`Day ${day.dayNumber} · ${cityTitle}`, PAD, 144);
 
   // Date & Stats Row
-  ctx.fillStyle = "#ccfbf1";
+  ctx.fillStyle = "#dfe6ea";
   ctx.font = `600 26px ${fontSans}`;
   ctx.fillText(
     `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}   ·   ${dm.itemCount} stops   ·   ${formatDuration(dm.totalTravelMinutes)} transit`,
@@ -428,7 +428,7 @@ export function renderDayGlancePng(
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = "#115e59";
+    ctx.fillStyle = "#1b2c52";
     ctx.font = `600 23px ${fontSans}`;
     const noteLines = wrapText(ctx, `Note: ${day.notes}`, CARD_W - 48, 2);
     noteLines.forEach((line, i) => {
@@ -511,7 +511,7 @@ export function renderDayGlancePng(
       if (options.includeBudget && effBudget && effBudget.amount > 0) {
         const phpTxt = `${formatPhp(phpVal)}/pax`;
         ctx.font = `800 26px ${fontSans}`;
-        ctx.fillStyle = item.budget.source === "klook" ? "#ea580c" : "#0f766e";
+        ctx.fillStyle = item.budget.source === "klook" ? "#ea580c" : "#21365f";
         const wPhp = ctx.measureText(phpTxt).width;
         ctx.fillText(phpTxt, W - PAD - 28 - wPhp, y + 44);
 
@@ -676,7 +676,7 @@ export function renderFullTripGlancePng(
   ctx.fillRect(0, 0, W, totalH);
 
   // Header Banner
-  ctx.fillStyle = "#0f766e";
+  ctx.fillStyle = "#21365f";
   ctx.fillRect(0, 0, W, headerH);
 
   ctx.fillStyle = "#99f6e4";
@@ -687,7 +687,7 @@ export function renderFullTripGlancePng(
   ctx.font = `800 54px ${fontSans}`;
   ctx.fillText(trip.title, PAD, 134);
 
-  ctx.fillStyle = "#ccfbf1";
+  ctx.fillStyle = "#dfe6ea";
   ctx.font = `600 25px ${fontSans}`;
   ctx.fillText(
     `${trip.subtitle || `${trip.days.length} Days`}   ·   ${formatDayShortDate(
@@ -763,7 +763,7 @@ export function renderFullTripGlancePng(
 
       if (flt.bookingRef) {
         const refTxt = `PNR: ${flt.bookingRef}`;
-        ctx.fillStyle = "#0f766e";
+        ctx.fillStyle = "#21365f";
         ctx.font = `800 20px ${fontSans}`;
         ctx.fillText(
           refTxt,
@@ -800,7 +800,7 @@ export function renderFullTripGlancePng(
     const cityLabel = day.transferToCity
       ? `${day.city} → ${day.transferToCity}`
       : day.city;
-    ctx.fillStyle = "#0f766e";
+    ctx.fillStyle = "#21365f";
     ctx.font = `800 24px ${fontSans}`;
     ctx.fillText(
       `DAY ${day.dayNumber}  ·  ${cityLabel}  (${formatDayShortDate(day.date)})`,
@@ -854,7 +854,7 @@ export function renderFullTripGlancePng(
         // PHP right
         if (options.includeBudget && php > 0) {
           const pTxt = formatPhp(php);
-          ctx.fillStyle = item.budget.source === "klook" ? "#ea580c" : "#0f766e";
+          ctx.fillStyle = item.budget.source === "klook" ? "#ea580c" : "#21365f";
           ctx.font = `800 22px ${fontSans}`;
           ctx.fillText(pTxt, W - PAD - 26 - ctx.measureText(pTxt).width, ry + 27);
         }
@@ -941,7 +941,7 @@ export function renderLinksAndChecklistPng(
   ctx.fillStyle = "#f4f7f6";
   ctx.fillRect(0, 0, W, totalH);
 
-  ctx.fillStyle = "#0f766e";
+  ctx.fillStyle = "#21365f";
   ctx.fillRect(0, 0, W, headerH);
 
   ctx.fillStyle = "#99f6e4";
@@ -952,7 +952,7 @@ export function renderLinksAndChecklistPng(
   ctx.font = `800 50px ${fontSans}`;
   ctx.fillText(trip.title, PAD, 132);
 
-  ctx.fillStyle = "#ccfbf1";
+  ctx.fillStyle = "#dfe6ea";
   ctx.font = `600 24px ${fontSans}`;
   ctx.fillText(
     `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(

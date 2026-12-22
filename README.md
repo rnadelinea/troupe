@@ -9,9 +9,9 @@
 ## Key Features (Phase 1)
 
 ### Multi-City Calendar & Drag-and-Drop Itinerary
-- **All Days & 1-Day Views:** Toggle between a Google Calendar–style **All Days** multi-column hourly grid (`7 AM – 10 PM` with a sticky left time gutter and side-by-side overlap lanes) and a focused **1-Day** timeline.
+- **Four Plan Views:** **Day** (stops with photos, travel times and ideas nearby), **Schedule** (hourly timeline for one day), **Agenda** (the whole trip as a list) and **All days** (multi-column hourly grid with side-by-side overlap lanes).
 - **Multi-City Day Headers:** Tag each day with its city or transfer route (e.g., `Tokyo`, `Tokyo → Kyoto`, `Kyoto → Osaka`), add day-level notes, and pin all-day items like hotels or rail passes.
-- **Pull-Up Saved Places Tray:** Drag saved places straight onto any day and hour slot, move scheduled events across days/hours, or tap **`+ D#`** for effortless one-handed mobile scheduling.
+- **Ideas & Saved Places Beside the Plan:** Drag a place onto a day or hour, move stops across days, pull a stop's lower bar to change its length, or tap **+** to add it to the open day. Every change can be undone.
 - **Notes on Every Stop:** Attach booking references, tips, or meeting reminders to each itinerary item.
 
 ### Custom Place Lists, English OSM Map & \$0 Google Maps Integration
@@ -38,7 +38,7 @@
 
 ### Japan Winter Guide & On-the-Day Tools
 - **Place Guide:** Checked hours, access, closures, photos and links for winter spots around Kyoto, Nara, Osaka, Takayama, Shiga and Nagoya, shown on matching saved places, suggestions and stops.
-- **Reels Viewer:** Swipe through the group's shared Instagram, TikTok and YouTube links plus the guide's reels, and save or schedule a place from the clip. Clips are embedded, not stored. Some Instagram posts only offer a link to Instagram.
+- **Explore & Reels Tabs:** Browse the guide by city, or swipe through the group's shared Instagram, TikTok and YouTube links plus the guide's reels, and save or schedule a place from the clip. Clips are embedded, not stored. Some Instagram posts only offer a link to Instagram.
 - **Date Warnings:** Stops are flagged when a place is closed, or when they clash with a flight or the last train home.
 - **Running Late:** Push back the rest of a day in one step, keep fixed bookings in place, and undo it.
 - **Winter Starter Trip:** *Start from Japan Winter '27* in the trip switcher creates an editable copy of the route.
@@ -105,13 +105,17 @@ npm run start      # Run production server
 src/
 ├── app/
 │   ├── api/                 # Next.js API routes (FX, Klook, Places, Travel, MapLibre worker)
-│   ├── globals.css          # Theme variables, native <dialog> & responsive table styles
+│   ├── globals.css          # Tailwind theme mapping, native <dialog> & responsive table styles
 │   ├── layout.tsx           # Root layout + PWA manifest metadata
 │   └── page.tsx             # App entry point
 ├── components/
 │   ├── TroupeApp.tsx        # Main workspace shell, state persistence, undo & activity logging
-│   ├── CalendarTab.tsx      # All-Days multi-column grid + 1-Day view + Saved Places Tray
-│   ├── PlacesTab.tsx        # Custom location lists, templates, color picker & KML/Maps export
+│   ├── Shell.tsx            # Navigation, filter bar, headers & account button
+│   ├── PlanTab.tsx          # Plan views, day header and the place library beside it
+│   ├── plan/                # Date grid, day list, schedule, all-days grid & day editor
+│   ├── ExploreTab.tsx       # Guide and place suggestions by city
+│   ├── SavedTab.tsx         # Custom location lists, templates, color picker & KML/Maps export
+│   ├── PlaceSheet.tsx       # Photos, hours, warnings, lists and scheduling for one place
 │   ├── PlacesMapView.tsx    # English OpenStreetMap vector pin map (MapLibre GL + OpenFreeMap)
 │   ├── DetailsTab.tsx       # Flight logs, shared Reels/TikTok/link dump, trip notes & checklist
 │   ├── OverviewTab.tsx      # PHP multi-currency KPIs, Timeline & responsive Table views
@@ -121,12 +125,13 @@ src/
 │   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & Google Slides deck exporter
 │   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
 │   ├── GuideCard.tsx        # Hours, access, alerts and links from the place guide
-│   ├── ReelsViewer.tsx      # Full-screen feed of shared and guide reels
+│   ├── ReelsTab.tsx         # Feed of shared and guide reels
 │   ├── RunningLateSheet.tsx # Push back the rest of a day
 │   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)
 │   ├── TravelSegmentModal.tsx # Travel connector editor, mode switch & live route re-fetch
 │   ├── NewTripModal.tsx     # Multi-city trip creator with starter category lists
 │   └── ModalSheet.tsx       # Accessible native <dialog> bottom-sheet wrapper
+├── styles/                  # Design tokens, fonts and per-screen styles
 ├── data/seed.ts             # Sample Japan Autumn '26 multi-city trip
 ├── lib/                     # Currency (PHP), travel heuristics, Google Maps/KML & templates
 └── types/trip.ts            # TypeScript domain models & OverridableField provenance type

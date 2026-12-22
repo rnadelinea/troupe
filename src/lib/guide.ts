@@ -52,11 +52,13 @@ export function findGuide(place: {
   );
 }
 
-export function guidePhotoUrl(entry: GuideEntry | null): string | null {
-  if (!entry?.photos[0]) return null;
+export function guidePhotoUrls(entry: GuideEntry | null): string[] {
   const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
-  return `${base}/guide/${entry.photos[0]}`;
+  return (entry?.photos ?? []).map((file) => `${base}/guide/${file}`);
 }
+
+export const guidePhotoUrl = (entry: GuideEntry | null): string | null =>
+  guidePhotoUrls(entry)[0] ?? null;
 
 export function inGuideSeason(trip: Pick<Trip, "startDate" | "endDate">): boolean {
   return trip.startDate <= GUIDE_SEASON.end && trip.endDate >= GUIDE_SEASON.start;

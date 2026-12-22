@@ -138,16 +138,8 @@ export function estimateTravelBetween(
   };
 }
 
+/** Always 24-hour, as on tickets and timetables. */
 export function formatMinutesToTime(minutes: number): string {
-  const clamped = ((minutes % 1440) + 1440) % 1440;
-  const h = Math.floor(clamped / 60);
-  const m = clamped % 60;
-  const period = h >= 12 ? "PM" : "AM";
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${m.toString().padStart(2, "0")} ${period}`;
-}
-
-export function formatMinutes24h(minutes: number): string {
   const clamped = ((minutes % 1440) + 1440) % 1440;
   const h = Math.floor(clamped / 60);
   const m = clamped % 60;
