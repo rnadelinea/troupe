@@ -56,9 +56,9 @@ li {
 
 /* Unified, crisp custom dropdown styling for all native <select> elements */
 select:not([multiple]) {
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  appearance: none !important;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
@@ -68,8 +68,8 @@ select:not([multiple]) {
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-select:not([multiple])::picker-icon {
-  display: none !important;
+select:not([multiple]):hover {
+  border-color: #94a3b8;
 }
 
 select:not([multiple]):focus-visible {
@@ -81,6 +81,71 @@ select:not([multiple]):focus-visible {
 select:not([multiple]):disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Modern Customizable Select popup styling (Chrome/Edge 135+): eliminates raw black box */
+@supports (appearance: base-select) {
+  select:not([multiple]),
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  select:not([multiple])::picker-icon {
+    display: none;
+  }
+
+  select:not([multiple])::picker(select) {
+    margin-block: 0.35rem;
+    padding: 0.35rem;
+    border-radius: 0.9rem;
+    border: 1px solid #d5dfdc;
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow:
+      0 14px 30px -10px rgb(15 23 42 / 0.18),
+      0 4px 10px -4px rgb(15 23 42 / 0.08);
+    min-inline-size: max(anchor-size(width), 8.5rem);
+  }
+
+  select:not([multiple]) option {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.7rem;
+    border-radius: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1e293b;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  select:not([multiple]) option:hover,
+  select:not([multiple]) option:focus-visible {
+    background: #f0f4f2;
+    color: #0f172a;
+    outline: none;
+  }
+
+  select:not([multiple]) option:checked {
+    background: #e6f4f1;
+    color: #0f766e;
+    font-weight: 700;
+  }
+
+  select:not([multiple]) option::checkmark {
+    color: #0f766e;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
 }
 
 /* Native modal dialog bottom-sheet & centered modal styling */
