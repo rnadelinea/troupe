@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import {
+  Check,
   Clock,
+  Copy,
   FileText,
   Image as ImageIcon,
   ListTree,
@@ -58,8 +60,58 @@ export function OverviewTab({
   onOpenExport,
 }: OverviewTabProps) {
   const [viewMode, setViewMode] = useState<"timeline" | "table">("timeline");
+  const [copiedChat, setCopiedChat] = useState(false);
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
+
+  function handleCopyForGroupChat() {
+    const lines: string[] = [];
+    lines.push(`✈️ ${trip.title}${trip.subtitle ? ` (${trip.subtitle})` : ""}`);
+    lines.push(
+      `📅 ${trip.startDate} → ${trip.endDate} · ${trip.members.length} travelers`
+    );
+    lines.push(
+      `💰 Est. Budget: ${formatPhp(metrics.phpPerPerson)}/pax (${formatPhp(metrics.phpGroupTotal)} group)`
+    );
+
+    if (trip.details?.flights?.length) {
+      lines.push("");
+      lines.push("🛫 FLIGHTS");
+      for (const f of trip.details.flights) {
+        lines.push(
+          `• ${f.label}: ${f.airline} ${f.flightNumber} (${f.fromCode}→${f.toCode}) ${formatDayShortDate(f.date)} ${f.departTime}-${f.arriveTime}${f.bookingRef ? ` · PNR: ${f.bookingRef}` : ""}`
+        );
+      }
+    }
+
+    for (const day of trip.days) {
+      const dayItems = getSortedDayTimedItems(trip, day.id);
+      const dayAllDay = getDayAllDayItems(trip, day.id);
+      lines.push("");
+      lines.push(
+        `📍 DAY ${day.dayNumber} (${formatDayShortDate(day.date)}) — ${day.city}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
+      );
+      for (const ad of dayAllDay) {
+        lines.push(`  ★ [All Day] ${ad.title}`);
+      }
+      if (dayItems.length === 0 && dayAllDay.length === 0) {
+        lines.push("  (Open day — no stops scheduled yet)");
+      }
+      for (const it of dayItems) {
+        const effB = getEffectiveField(it.budget);
+        const phpVal = getBudgetPhpPerPerson(effB, travelerCount, rates.toPhp);
+        lines.push(
+          `  • ${formatMinutesToTime(it.startMinutes)} ${it.title}${phpVal > 0 ? ` (~${formatPhp(phpVal)}/pax)` : ""}`
+        );
+      }
+    }
+
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(lines.join("\n"));
+    }
+    setCopiedChat(true);
+    setTimeout(() => setCopiedChat(false), 2200);
+  }
 
   const currencyEntries = Object.entries(metrics.byCurrencyPerPerson).filter(
     ([, amt]) => (amt ?? 0) > 0
@@ -151,6 +203,19 @@ export function OverviewTab({
             >
               <FileText className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               <span>Save PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyForGroupChat}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50"
+              title="Copy plain-text summary for Messenger, Viber, or WhatsApp"
+            >
+              {copiedChat ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              )}
+              <span>{copiedChat ? "Copied!" : "Copy for Chat"}</span>
             </button>
             <button
               type="button"

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
+  Camera,
   Car,
   ChevronDown,
   ChevronUp,
@@ -607,19 +608,30 @@ export function CalendarTab({
                                   <span className="truncate">
                                     {formatMinutesToTime(item.startMinutes)}
                                   </span>
-                                  {phpPerPax > 0 && (
-                                    <span
-                                      className={`shrink-0 rounded px-1 py-0.2 font-bold ${
-                                        item.budget.isOverridden
-                                          ? "bg-amber-100 text-amber-800"
-                                          : item.budget.source === "klook"
-                                            ? "bg-orange-50 text-[#ff5b00]"
-                                            : "bg-teal-50 text-teal-800"
-                                      }`}
-                                    >
-                                      {formatPhp(phpPerPax)}
-                                    </span>
-                                  )}
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {item.attachments && item.attachments.length > 0 && (
+                                      <span
+                                        title={`${item.attachments.length} photo/voucher attached`}
+                                        className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1 py-0.2 text-[9px] font-bold text-slate-600"
+                                      >
+                                        <Camera className="h-2.5 w-2.5" aria-hidden="true" />
+                                        {item.attachments.length}
+                                      </span>
+                                    )}
+                                    {phpPerPax > 0 && (
+                                      <span
+                                        className={`shrink-0 rounded px-1 py-0.2 font-bold ${
+                                          item.budget.isOverridden
+                                            ? "bg-amber-100 text-amber-800"
+                                            : item.budget.source === "klook"
+                                              ? "bg-orange-50 text-[#ff5b00]"
+                                              : "bg-teal-50 text-teal-800"
+                                        }`}
+                                      >
+                                        {formatPhp(phpPerPax)}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
 
                                 <p className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-tight text-slate-900">
@@ -959,6 +971,12 @@ export function CalendarTab({
                                       <span>
                                         {formatDuration(item.durationMinutes)}
                                       </span>
+                                      {item.attachments && item.attachments.length > 0 && (
+                                        <span className="inline-flex items-center gap-0.5 rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-700">
+                                          <Camera className="h-2.5 w-2.5" aria-hidden="true" />
+                                          {item.attachments.length}
+                                        </span>
+                                      )}
                                     </div>
 
                                     <p className="mt-1 text-sm font-bold text-slate-900">
