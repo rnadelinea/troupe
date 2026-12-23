@@ -1,0 +1,335 @@
+/* Reels: videos or photos. The switch sits in the same spot over both. */
+.reel-filters {
+  flex-wrap: wrap;
+}
+.reels-switch {
+  margin-right: auto;
+  padding-left: var(--gutter);
+  pointer-events: auto;
+}
+/* In line with the filters under it */
+.reel-filters .reels-switch {
+  padding-left: 17px;
+}
+.reel-filters > .filter-bar {
+  order: 3;
+  /* Clear of the sound button, which only takes the first line */
+  width: calc(100% + 52px);
+  margin-right: -52px;
+}
+.reels-switch .filter-bar {
+  --segment: #fff;
+  width: auto;
+  gap: 0;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: #0b0f16a6;
+  mask-image: none;
+}
+.reels-switch .filter-bar button {
+  min-height: 34px;
+  padding-inline: 13px;
+  border-radius: var(--radius-small);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: none;
+  transition: color 0.16s;
+}
+/* Easier to hit than it looks */
+.reels-switch .filter-bar button::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+.reels-switch .filter-bar button[data-pressed],
+.reels-switch .filter-bar button[data-near] {
+  color: #11151d;
+}
+.reels-switch .filter-bar[data-gliding] button[data-pressed]:not([data-near]) {
+  color: #fff;
+}
+.reels-switch .filter-mark.filter-mark {
+  z-index: -1;
+  inset: 0;
+  height: auto;
+  border-radius: var(--radius-small);
+  background: var(--segment);
+  box-shadow: 0 1px 2px #0814212e;
+}
+
+/* The photos follow light and dark like the rest of the app. Only the videos are always black. */
+.photo-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--dock));
+  min-height: 470px;
+  overflow: hidden;
+}
+/* Nothing to scroll, so a swipe can't nudge the page */
+.view-photos {
+  padding-bottom: var(--dock);
+}
+.photo-top {
+  flex: none;
+  padding-top: calc(var(--top) + 5px);
+}
+.photo-top > .filter-bar {
+  gap: 22px;
+  padding-inline: var(--gutter);
+}
+.photo-page .reels-switch .filter-bar {
+  --segment: var(--surface);
+  width: max-content;
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+}
+.photo-page .reels-switch .filter-bar button {
+  color: var(--muted);
+}
+.photo-page .reels-switch .filter-bar button:is([data-pressed], [data-near]) {
+  color: var(--ink);
+}
+.photo-page .reels-switch .filter-bar[data-gliding] button[data-pressed]:not([data-near]) {
+  color: var(--muted);
+}
+.dark .photo-page .reels-switch .filter-bar {
+  --segment: color-mix(in srgb, var(--ink) 20%, var(--surface));
+}
+
+.photo-table {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px var(--gutter) 34px;
+  container-type: size;
+}
+/* A print on paper in the photo's own color */
+.photo-card {
+  --card: color-mix(in oklab, var(--tint, var(--wash)) 24%, #fff);
+  --card-ink: color-mix(in oklab, var(--tint, var(--ink)) 22%, #10141c);
+  grid-area: 1 / 1;
+  width: min(100cqw, 400px, 100cqh * 0.67);
+  aspect-ratio: 0.67;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--card-ink);
+  box-shadow:
+    0 1px 2px #1020301f,
+    0 12px 26px -14px color-mix(in oklab, var(--tint, #102030) 60%, #10203080);
+  z-index: calc(4 - var(--depth, 0));
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dark .photo-card {
+  --card: color-mix(in oklab, var(--tint, var(--wash)) 34%, #151b26);
+  --card-ink: color-mix(in oklab, var(--tint, #fff) 10%, #fff);
+  box-shadow: 0 12px 26px -14px #000a;
+}
+.photo-card > button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  text-align: left;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: inherit;
+}
+.photo-card > button:active:not(:disabled) {
+  scale: 1;
+}
+[data-held] .photo-card > button {
+  cursor: grabbing;
+}
+.card-photo {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.card-photo img {
+  pointer-events: none;
+}
+.card-caption {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 68px;
+  padding: 8px 84px 4px 8px;
+}
+.card-caption strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(16px, 4.2cqh, 19px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.card-caption span {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: color-mix(in oklab, var(--card-ink) 78%, var(--card));
+}
+/* A postage stamp with the place's own drawing, half on the photo */
+.card-stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 24px;
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+  background: #fffdf8;
+  rotate: 5deg;
+  /* The holes along its edge */
+  mask:
+    radial-gradient(circle at 4px 4px, #0000 1.9px, #000 2.3px) -4px -4px / 8px 8px,
+    linear-gradient(#000 0 0) center / calc(100% - 5px) calc(100% - 5px) no-repeat;
+}
+.card-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-hint {
+  position: absolute;
+  top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 9px;
+  border-radius: var(--radius);
+  background: #fff;
+  color: #1b2230;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.card-hint svg {
+  width: 19px;
+  height: 19px;
+}
+.card-hint.save {
+  left: 22px;
+  background: #243a5e;
+  color: #fff;
+  rotate: -5deg;
+  opacity: var(--save, 0);
+  scale: calc(0.86 + 0.14 * var(--save, 0));
+}
+.card-hint.skip-hint {
+  right: 22px;
+  rotate: 5deg;
+  opacity: var(--skip, 0);
+  scale: calc(0.86 + 0.14 * var(--skip, 0));
+}
+
+/* The cards underneath come up as the top one goes */
+.photo-card:not([data-depth="0"]) {
+  --up: calc(var(--depth) - var(--pull, 0));
+  transform: translateY(calc(var(--up) * 23px)) scale(calc(1 - var(--up) * 0.05));
+  box-shadow: 0 1px 2px #1020301f;
+}
+.photo-card[data-depth="3"] {
+  opacity: 0;
+}
+.photo-card:not([data-depth="0"]) .card-stamp {
+  opacity: 0;
+  scale: 1.3;
+}
+.photo-card[data-leaving] {
+  z-index: 9;
+  pointer-events: none;
+}
+
+.photo-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 400px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 0 var(--gutter) 14px;
+}
+.photo-actions > :is(.primary, .secondary) {
+  flex: 1;
+}
+
+.photo-end {
+  padding-inline: var(--gutter);
+}
+.photo-end > div {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  margin-top: 8px;
+}
+.photo-end .photo-undo {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--accent);
+}
+
+/* Messages show beside the switch, so they never cover the buttons */
+.view-photos .toast-anchor {
+  inset: calc(var(--top) + 7px) var(--gutter) auto auto;
+  max-width: calc(100% - 2 * var(--gutter) - 166px);
+}
+.view-photos .toast {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-page,
+  .photo-table {
+    animation: appear 0.24s ease-out;
+  }
+  .photo-table:not([data-held]) .photo-card {
+    transition:
+      transform 0.36s var(--ease),
+      opacity 0.24s;
+  }
+  .card-hint {
+    transition:
+      opacity 0.2s,
+      scale 0.3s var(--spring);
+  }
+  [data-held] .card-hint {
+    transition: none;
+  }
+  /* Pressed on as its card comes up */
+  .card-stamp {
+    transition:
+      opacity 0.14s 0.1s,
+      scale 0.38s 0.1s var(--spring);
+  }
+}
+@media (min-width: 900px) {
+  .photo-top {
+    padding-top: 16px;
+  }
+  .photo-top > * {
+    width: max-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .photo-actions {
+    padding-bottom: 28px;
+  }
+}
