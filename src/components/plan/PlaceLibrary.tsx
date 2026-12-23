@@ -9,7 +9,8 @@ import { PlacePhoto } from "@/components/PlacePhoto";
 import { FilterBar } from "@/components/Shell";
 import { startPress } from "@/components/plan/drag";
 import { placeResultToSavedPlace } from "@/lib/client-services";
-import { findGuide, guideDateIssue } from "@/lib/guide";
+import { findGuide } from "@/lib/guide";
+import { placeDateIssue } from "@/lib/place-facts";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { placeKey, ranksOf, sayShared, sharedLoves } from "@/lib/place-tiers";
@@ -119,7 +120,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
     for (const place of [...suggestions, ...own]) {
       if (!cities.includes(keyOf(getEffectiveField(place.location)?.city ?? ""))) continue;
       const guide = findGuide(place);
-      if (guideDateIssue(guide, day.date) || stopsFor(place).some(s => s.dayId !== day.id)) continue;
+      if (placeDateIssue(guide, place.name, getEffectiveField(place.location)?.city, day.date) || stopsFor(place).some(s => s.dayId !== day.id)) continue;
       if (ranks[rankKey(place)] === "D") continue;
       (lovedBy(place) ? loved : guide?.dates?.includes(day.date) ? today : others).push(place);
     }
@@ -201,7 +202,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
             ? "In plan"
             : elsewhere
               ? formatDayShortDate(elsewhere.date)
-              : guideDateIssue(guide, day.date)
+              : placeDateIssue(guide, place.name, getEffectiveField(place.location)?.city, day.date)
                 ? guide?.datesLabel ?? "Closed"
                 : "";
           const also = detail ? undefined : lovedBy(place);

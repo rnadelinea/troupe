@@ -68,6 +68,15 @@
 .facts dd {
   font-weight: 600;
 }
+.fact-source {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fact-source a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 /* Quiet enough to miss until you want to book */
 .klook-badge.klook-badge.klook-badge {
   position: absolute;

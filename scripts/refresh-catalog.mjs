@@ -8,6 +8,7 @@
  *   node scripts/refresh-catalog.mjs --live   (fetches Wikipedia Geosearch + OSM Overpass per city)
  */
 
+import { mergeOverlay } from "../mcp/rules.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -345,7 +346,12 @@ function readExistingCityFile(slug) {
 
 async function main() {
   const cities = JSON.parse(fs.readFileSync(CITIES_PATH, "utf8"));
-  const curatedAll = JSON.parse(fs.readFileSync(CURATED_PATH, "utf8"));
+  const overlayPath = path.join(ROOT, "data", "place-overlay.json");
+  // Places added, edited or retired through the guide's MCP server
+  const curatedAll = mergeOverlay(
+    JSON.parse(fs.readFileSync(CURATED_PATH, "utf8")),
+    fs.existsSync(overlayPath) ? JSON.parse(fs.readFileSync(overlayPath, "utf8")) : {}
+  );
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
 

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/photo-colors.mjs && node scripts/media-index.mjs",
-    "prebuild": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/photo-colors.mjs && node scripts/media-index.mjs",
+    "predev": "node scripts/copy-scan.mjs && node scripts/place-facts.mjs && node scripts/thumbnail-assets.mjs && node scripts/photo-colors.mjs && node scripts/media-index.mjs",
+    "prebuild": "node scripts/copy-scan.mjs && node scripts/place-facts.mjs && node scripts/thumbnail-assets.mjs && node scripts/photo-colors.mjs && node scripts/media-index.mjs",
     "dev": "next dev",
     "build": "next build",
     "postbuild": "node scripts/cache-assets.mjs",
