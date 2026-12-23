@@ -1,4 +1,5 @@
 import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
+import { deleteCloudPhoto, getCloudPhoto, putCloudPhoto } from "@/lib/cloud-storage";
 import { getFirestoreDb } from "@/lib/firebase";
 import type { ImageAttachment, Trip } from "@/types/trip";
 
@@ -189,7 +190,9 @@ export async function uploadTripImage(params: {
   const stored = await idbSet(key, compressed.dataUrl);
 
   const db = getFirestoreDb();
-  if (db && params.firebaseUid) {
+  const cloud = Boolean(params.firebaseUid) &&
+    (await putCloudPhoto(params.tripId, id, compressed.dataUrl));
+  if (db && params.firebaseUid && !cloud) {
     try {
       await setDoc(doc(db, "trips", params.tripId, "images", id), {
         id,
@@ -218,6 +221,7 @@ export async function uploadTripImage(params: {
     sizeBytes: compressed.sizeBytes,
     uploadedBy: params.uploadedBy,
     uploadedAt: now,
+    ...(cloud ? { cloud: true as const } : {}),
     // Only when there's nowhere better: photos inside the trip soon fill its storage
     ...(stored ? {} : { localDataUrl: compressed.dataUrl }),
   };
@@ -249,7 +253,8 @@ export async function peekTripImage(tripId: string, imageId: string): Promise<st
 export async function getTripImageDataUrl(
   tripId: string,
   imageId: string,
-  localDataUrl?: string
+  localDataUrl?: string,
+  cloud?: boolean
 ): Promise<string | null> {
   if (localDataUrl) return localDataUrl;
 
@@ -268,6 +273,15 @@ export async function getTripImageDataUrl(
     memoryCache.set(key, shared);
     void idbSet(key, shared);
     return shared;
+  }
+
+  if (cloud) {
+    const stored = await getCloudPhoto(tripId, imageId);
+    if (stored) {
+      memoryCache.set(key, stored);
+      void idbSet(key, stored);
+    }
+    return stored;
   }
 
   const db = getFirestoreDb();
@@ -292,11 +306,13 @@ export async function getTripImageDataUrl(
 
 export async function deleteTripImage(
   tripId: string,
-  imageId: string
+  imageId: string,
+  cloud?: boolean
 ): Promise<void> {
   const key = cacheKey(tripId, imageId);
   memoryCache.delete(key);
   void idbDelete(key);
+  if (cloud) return deleteCloudPhoto(tripId, imageId);
 
   const db = getFirestoreDb();
   if (!db) return;

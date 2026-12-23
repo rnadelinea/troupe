@@ -1,3 +1,4 @@
+import { deleteCloudTrip } from "@/lib/cloud-storage";
 import {
   arrayUnion,
   collection,
@@ -171,6 +172,7 @@ export async function deleteTripFromFirestore(
 ): Promise<void> {
   const db = getFirestoreDb();
   if (!db) return;
+  await deleteCloudTrip(tripId);
   await deleteDoc(doc(db, "trips", tripId));
   if (inviteCode) {
     try {

@@ -76,7 +76,8 @@ export function ImageAttachmentsPanel({
         const url = await getTripImageDataUrl(
           tripId,
           att.id,
-          att.localDataUrl
+          att.localDataUrl,
+          att.cloud
         );
         if (!cancelled && url) {
           setResolvedUrls((prev) =>
@@ -218,7 +219,7 @@ export function ImageAttachmentsPanel({
   }
 
   function handleDelete(att: ImageAttachment) {
-    void deleteTripImage(tripId, att.id);
+    void deleteTripImage(tripId, att.id, att.cloud);
     if (lightboxImg?.id === att.id) {
       setLightboxImg(null);
     }
