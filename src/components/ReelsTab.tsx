@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ClipboardPaste, BookOpenText, ExternalLink, Play, Plus } from "lucide-react";
 import { Clapperboard, Trash2 } from "@/components/icons";
 import { Field } from "@/components/Field";
@@ -33,6 +33,8 @@ interface ReelsTabProps {
   trip: Trip;
   tripCities: string[];
   currentUserId: string;
+  /** Switches to the photo cards */
+  toggle: ReactNode;
   /** Clip to start on, as given by parseReel */
   startId: string | null;
   /** Where the feed was left, so coming back resumes it */
@@ -47,6 +49,7 @@ export function ReelsTab({
   trip,
   tripCities,
   currentUserId,
+  toggle,
   startId,
   onWatch,
   onOpenPlace,
@@ -98,6 +101,7 @@ export function ReelsTab({
     <section className="reels-page winter" aria-label="Reels">
       <h1 className="sr-only">Reels</h1>
       <div className="reel-filters">
+        {toggle}
         {filters.length > 1 ? (
           <FilterBar
             label="Filter reels"

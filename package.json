@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/media-index.mjs",
-    "prebuild": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/media-index.mjs",
+    "predev": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/photo-colors.mjs && node scripts/media-index.mjs",
+    "prebuild": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/photo-colors.mjs && node scripts/media-index.mjs",
     "dev": "next dev",
     "build": "next build",
     "postbuild": "node scripts/cache-assets.mjs",
@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/hooks.mjs --test \"tests/*.test.ts\"",
     "reels:prepare": "node scripts/prepare-reels.mjs && node scripts/media-index.mjs",
+    "photos:colors": "node scripts/photo-colors.mjs",
     "catalog:build": "node scripts/refresh-catalog.mjs",
     "klook:refresh": "node scripts/refresh-klook.mjs",
     "klook:link": "node scripts/link-klook.mjs",

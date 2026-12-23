@@ -21,6 +21,7 @@
 @import "../styles/tiers.css";
 @import "../styles/browse.css";
 @import "../styles/browse-motion.css";
+@import "../styles/photo-cards.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

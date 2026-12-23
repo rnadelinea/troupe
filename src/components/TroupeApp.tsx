@@ -29,6 +29,8 @@ import { FlightSheet } from "@/components/Flights";
 import type { PlanView } from "@/components/plan/ViewMenu";
 import { Clapperboard } from "./icons";
 import { size, TripMedia, TripDownloadRow, useTripMedia } from "./TripMedia";
+import { PhotoCards } from "@/components/PhotoCards";
+import { ReelsSwitch, useReelsView, type ReelsView } from "@/components/ReelsSwitch";
 import { ReelsTab } from "@/components/ReelsTab";
 import { SavedTab } from "@/components/SavedTab";
 import {
@@ -293,6 +295,7 @@ export function TroupeApp() {
     trip: Trip;
   } | null>(null);
   const reelId = useRef<string | null>(null);
+  const [reelsView, setReelsView] = useReelsView();
   const [openedPlace, setOpenedPlace] = useState<SavedPlace | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportInitialTab, setExportInitialTab] = useState<
@@ -857,11 +860,11 @@ export function TroupeApp() {
     if (scene) root.dataset.scene = scene;
     else delete root.dataset.scene;
     const color =
-      activeTab === "reels"
+      activeTab === "reels" && reelsView === "videos"
         ? "#090a0c"
-        : getComputedStyle(root).getPropertyValue("--cover").trim();
+        : getComputedStyle(root).getPropertyValue(activeTab === "reels" ? "--paper" : "--cover").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
-  }, [scene, dark, activeTab]);
+  }, [scene, dark, activeTab, reelsView]);
 
   function changeCurrency(next: CurrencyCode) {
     setHome(next);
@@ -1007,6 +1010,7 @@ export function TroupeApp() {
     reelId.current = (url && parseReel(url)?.id) || null;
     setOpenedPlace(null);
     setSelectedItemId(null);
+    setReelsView("videos");
     showTab("reels");
   }
 
@@ -2546,7 +2550,7 @@ export function TroupeApp() {
   return (
     <TripMedia key={activeTrip.id} id={activeTrip.id} title={activeTrip.title}
       cities={discoveryCities}>
-    <div className={`app view-${activeTab}`}>
+    <div className={`app view-${activeTab === "reels" && reelsView === "photos" ? "photos" : activeTab}`}>
       <a className="skip" href="#content">
         Skip to content
       </a>
@@ -2624,6 +2628,10 @@ export function TroupeApp() {
             key={activeTrip.id}
             trip={activeTrip}
             tripCities={discoveryCities}
+            stops={activeTripCities}
+            view={reelsView}
+            onView={setReelsView}
+            onShowTab={showTab}
             currentUserId={currentUser.id}
             startId={reelId.current}
             onWatch={(id) => { reelId.current = id; }}
@@ -3115,12 +3123,21 @@ function JoinField({ onJoin }: { onJoin: (code: string) => void }) {
   );
 }
 
-function DownloadedReels(props: React.ComponentProps<typeof ReelsTab>) {
+function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React.ComponentProps<typeof ReelsTab>, "toggle"> & {
+  view: ReelsView;
+  onView: (view: ReelsView) => void;
+  /** The trip's own cities, without the day trips around them */
+  stops: string[];
+  onShowTab: (tab: MainTab) => void;
+}) {
   const { reels, reelBytes, manage } = useTripMedia();
+  const props = { ...rest, toggle: <ReelsSwitch view={view} onChange={onView} /> };
+  if (view === "photos") return <PhotoCards {...props} cities={stops} onShowTab={onShowTab} />;
   // With nothing to download, the page is for reels the group shares
   if (reels || reelBytes === 0) return <ReelsTab {...props} />;
   return (
     <section className="reels-page winter grid place-items-center" aria-label="Reels">
+      <div className="reel-filters">{props.toggle}</div>
       <div className="blank reel-blank">
         <Clapperboard aria-hidden="true" />
         <h1>Reels for your trip</h1>
