@@ -123,6 +123,8 @@ export interface ImageAttachment {
   sizeBytes: number;
   uploadedBy: string;
   uploadedAt: string;
+  /** Kept in Cloudflare R2. Without it, the photo is in Firestore. */
+  cloud?: true;
   /** Inline preview / local-only cache (stripped before saving main trip doc to Firestore) */
   localDataUrl?: string;
 }

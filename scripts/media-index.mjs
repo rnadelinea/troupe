@@ -5,8 +5,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const json = name => JSON.parse(readFileSync("data/" + name + ".json", "utf8"));
 const countries = new Map(json("cities").map(city => [city.city, city.country]));
 const files = new Map();
+// Reels uploaded with npm run reels:upload, listed only in builds that can reach them
+const cloud = process.env.NEXT_PUBLIC_STORAGE_URL ? json("cloud-reels") : {};
 function add(path, country, quality = "photos", city) {
-  if (!country || files.has(path) || !existsSync("public/" + path)) return;
+  if (!country || files.has(path)) return;
+  if (cloud[path]) {
+    files.set(path, { path, country, quality, ...cloud[path], cloud: true });
+    return;
+  }
+  if (!existsSync("public/" + path)) return;
   const data = readFileSync("public/" + path);
   const version = createHash("sha256").update(data).digest("hex").slice(0, 16);
   files.set(path, { path, country, ...(city && { city }), quality, bytes: data.length, version });

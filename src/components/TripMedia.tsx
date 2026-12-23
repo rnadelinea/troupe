@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Download } from "lucide-react";
+import { cloudFetch } from "@/lib/cloud-storage";
 import { normalizeDestinationToken, resolveCityMeta } from "@/lib/city-catalog";
 import { ModalSheet } from "./ModalSheet";
 
@@ -14,6 +15,8 @@ interface Asset {
   /** Only downloaded for trips that go there */
   city?: string;
   bytes: number;
+  /** Comes from Cloudflare storage, not this site */
+  cloud?: true;
 }
 interface Pack { quality: Quality; files: Asset[] }
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
@@ -187,8 +190,9 @@ export function TripMedia({ id, title, cities, children }: {
         while (queue.length) {
           signal.throwIfAborted();
           const file = queue.shift()!;
-          const response = await fetch(url(file), { signal, cache: "no-store" });
-          if (response.status !== 200 || response.redirected) throw new Error();
+          const options: RequestInit = { signal, cache: "no-store" };
+          const response = await (file.cloud ? cloudFetch(file.path, options) : fetch(url(file), options));
+          if (!response || response.status !== 200 || response.redirected) throw new Error();
           const blob = await response.blob();
           if (blob.size !== file.bytes || !blob.type.startsWith(file.quality === "photos" ? "image/" : "video/")) {
             throw new Error();

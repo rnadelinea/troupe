@@ -64,7 +64,7 @@ export const PlacePhoto = memo(function PlacePhoto({
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        const lookup = getTripImageDataUrl(tripId, attachment.id);
+        const lookup = getTripImageDataUrl(tripId, attachment.id, undefined, attachment.cloud);
         void lookup
           .then(async (url) => {
             // Shown only once it can be drawn at once, so it fades in whole

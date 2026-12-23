@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "troupe-storage",
+  // The Troupe account, which has its own card and free allowance
+  "account_id": "07db5cb2f8d565b8ac7731df6c7f796c",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "troupe-media" }],
+  "d1_databases": [
+    {
+      "binding": "LEDGER",
+      "database_name": "troupe-storage-ledger",
+      "database_id": "97e8fa86-4c49-437f-9864-da171608462f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "FIREBASE_PROJECT_ID": "troupe-trip-planner",
+    "ALLOWED_ORIGINS": "https://rnadelinea.github.io,http://localhost:3000,http://localhost:3107",
+    // R2 bills past 10 GB and 1 million writes a month instead of stopping, so the Worker stops first
+    "MAX_TOTAL_BYTES": "8000000000",
+    "MAX_USER_BYTES": "500000000",
+    "MAX_WRITES_PER_MONTH": "100000"
+  }
+}
