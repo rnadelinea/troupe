@@ -118,7 +118,7 @@ export function buildEmailInviteMessage(params: {
   const datePart = dateRange ? ` (${dateRange})` : "";
   const roleLabel = params.role === "editor" ? "an editor" : "a viewer";
 
-  const subject = `You're invited to join "${params.tripTitle}" on Troupe`;
+  const subject = `${params.inviterName} invited you to ${params.tripTitle}`;
   const body = `Hi!\n\n${params.inviterName} invited you to join "${params.tripTitle}"${subtitlePart}${datePart} on Troupe as ${roleLabel}.\n\nOpen the link below to view the itinerary and join the trip:\n${params.inviteUrl}`;
 
   return { subject, body };
@@ -132,12 +132,14 @@ export function isEmailJsConfigured(): boolean {
   );
 }
 
+/** The email itself is emails/invite.html, pasted into the EmailJS template */
 export async function sendInviteEmailViaEmailJs(params: {
   toEmail: string;
   inviterName: string;
   inviterEmail: string;
   tripTitle: string;
   tripDates: string;
+  tripPlaces?: string;
   inviteUrl: string;
   inviteCode: string;
   role: Exclude<MemberRole, "owner">;
@@ -169,9 +171,14 @@ export async function sendInviteEmailViaEmailJs(params: {
           from_name: params.inviterName.trim(),
           trip_title: params.tripTitle,
           trip_dates: params.tripDates,
+          trip_places: params.tripPlaces ?? "",
           invite_url: params.inviteUrl,
           invite_code: params.inviteCode,
           role: params.role,
+          role_text:
+            params.role === "editor"
+              ? "You can view and change the plan."
+              : "You can view the plan.",
           subject: params.subject,
           message: params.message,
         },

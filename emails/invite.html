@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{{subject}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f7f7f4;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{#trip_dates}}{{trip_dates}}. {{/trip_dates}}See the plan and join the trip.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f7f7f4" style="background-color:#f7f7f4;">
+<tr>
+<td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<tr>
+<td bgcolor="#243a5e" style="background-color:#243a5e;border-radius:8px 8px 0 0;padding:20px 28px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="padding-right:12px;"><img src="https://rnadelinea.github.io/troupe/troupe-192.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px;"></td>
+<td style="font-size:18px;line-height:24px;font-weight:700;color:#ffffff;">Troupe</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #e3e3dd;border-top:0;border-radius:0 0 8px 8px;padding:32px 28px 28px;">
+<p style="margin:0 0 8px;font-size:16px;line-height:24px;color:#5d6470;">{{from_name}} invited you to</p>
+<h1 style="margin:0;font-size:30px;line-height:36px;font-weight:700;color:#1b2230;word-break:break-word;">{{trip_title}}</h1>
+{{#trip_dates}}<p style="margin:12px 0 0;font-size:18px;line-height:26px;font-weight:600;color:#1b2230;">{{trip_dates}}</p>{{/trip_dates}}
+{{#trip_places}}<p style="margin:4px 0 0;font-size:16px;line-height:24px;color:#5d6470;">{{trip_places}}</p>{{/trip_places}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
+<tr>
+<td align="center" bgcolor="#243a5e" style="background-color:#243a5e;border-radius:8px;">
+<a href="{{invite_url}}" target="_blank" style="display:block;padding:15px 24px;font-size:17px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">Join the trip</a>
+</td>
+</tr>
+</table>
+{{#role_text}}<p style="margin:16px 0 0;font-size:15px;line-height:22px;color:#5d6470;text-align:center;">{{role_text}}</p>{{/role_text}}
+</td>
+</tr>
+<tr>
+<td style="padding:20px 28px 0;font-size:13px;line-height:20px;color:#5d6470;">
+Button not working? <a href="{{invite_url}}" target="_blank" style="color:#243a5e;text-decoration:underline;">Open the invite link</a>. If you don&rsquo;t know {{from_name}}, you can ignore this email.
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>

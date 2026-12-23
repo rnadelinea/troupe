@@ -231,6 +231,7 @@ export function ActivityTab({
         inviterEmail: currentUser?.email || "",
         tripTitle: trip.title,
         tripDates: formatTripDateRange(trip.startDate, trip.endDate),
+        tripPlaces: trip.subtitle,
         inviteUrl: payload.finalInviteUrl,
         inviteCode: payload.code,
         role: inviteRole,
