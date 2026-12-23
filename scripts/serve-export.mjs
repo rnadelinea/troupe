@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { createReadStream, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { homedir } from "node:os";
+import { backupHourly } from "./backup-trips.mjs";
 import { createSync } from "./sync-rooms.mjs";
 import send from "next/dist/compiled/send/index.js";
 
@@ -38,8 +39,13 @@ for (const name of readdirSync(root, { recursive: true })) {
 }
 
 // Shared trips live outside the build, so a new version keeps them
-const sync = createSync(process.env.TROUPE_SYNC_DIR ||
-  resolve(process.env.LOCALAPPDATA || homedir(), "Troupe", "sync-data"));
+const syncDir = process.env.TROUPE_SYNC_DIR ||
+  resolve(process.env.LOCALAPPDATA || homedir(), "Troupe", "sync-data");
+const sync = createSync(syncDir);
+// A test server has its own folder, and its trips aren't worth keeping
+const backupDir = process.env.TROUPE_BACKUP_DIR ||
+  (!process.env.TROUPE_SYNC_DIR && resolve(homedir(), "Documents", "Troupe backups"));
+if (backupDir) backupHourly(syncDir, backupDir);
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => { sync.close(); process.exit(0); });
 
 createServer(async (req, res) => {

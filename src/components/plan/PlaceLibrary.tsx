@@ -207,7 +207,7 @@ export function PlaceLibrary({
                     guideId={place.guideId}
                     attachment={place.attachments?.[0]}
                   />
-                  <KlookBadge names={[place.name]} />
+                  <KlookBadge names={[place.name]} url={place.klookUrl} />
                 </span>
                 <strong><TierMark place={place} />{place.name}</strong>
                 {detail && <span className="meta">{detail}</span>}

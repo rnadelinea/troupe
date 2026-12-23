@@ -21,6 +21,13 @@ test("Klook options belong to places in the catalog", () => {
 });
 
 test("a renamed stop still finds its place's Klook options", () => {
-  assert.equal(klookOptions("Lunch by the fish", "Osaka Aquarium Kaiyukan")[0].label, "Admission ticket");
-  assert.equal(klookOptions("Osaka Castle")?.length, 0);
+  assert.equal(klookOptions(["Lunch by the fish", "Osaka Aquarium Kaiyukan"])[0].label, "Admission ticket");
+  assert.equal(klookOptions(["Osaka Castle"]).length, 0);
+});
+
+test("a place added from Klook keeps its own booking page", () => {
+  const url = "https://www.klook.com/activity/599-kansai-airport-namba-train-ticket-osaka/";
+  assert.deepEqual(klookOptions(["Rapi:t ticket"], url), [{ label: "Booking page", url }]);
+  assert.equal(klookOptions(["Osaka Aquarium Kaiyukan"], url)[0].label, "Admission ticket");
+  assert.equal(klookOptions(["Lunch"], "https://klook.com.example.org/activity/1-x/").length, 0);
 });

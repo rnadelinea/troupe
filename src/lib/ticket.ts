@@ -88,9 +88,24 @@ const DATE = new RegExp(
   ].join("|"),
   "g"
 );
-const TIME = /(?<![\d:.,])(?:([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*([AP])(?:\.?M\b\.?|\b))?|([01]\d|2[0-3])([0-5]\d)\s?H(?:RS?)?\b)(?![\d:])/g;
-const FLIGHT = new RegExp(`(?<![A-Z\\d])(${Object.keys(CARRIERS).join("|")})\\s?-?\\s?0*([1-9]\\d{0,3})(?![\\dA-Z:/.,]\\d|[\\dA-Z:])`, "g");
-const AIRPORT = new RegExp(`(?<![A-Z])(${Object.keys(AIRPORT_CITY).join("|")})(?![A-Z])`, "g");
+/**
+ * Matches `rest` where none of `chars` comes just before it. An iPhone before iOS 16.4 can't read
+ * that kind of pattern, and one written out in full would keep the whole app from opening there,
+ * so those go without the check.
+ */
+const notAfter = (chars: string, rest: string) => {
+  try {
+    return new RegExp(`(?<!${chars})${rest}`, "g");
+  } catch {
+    return new RegExp(rest, "g");
+  }
+};
+const TIME = notAfter(
+  "[\\d:.,]",
+  /(?:([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*([AP])(?:\.?M\b\.?|\b))?|([01]\d|2[0-3])([0-5]\d)\s?H(?:RS?)?\b)(?![\d:])/.source
+);
+const FLIGHT = notAfter("[A-Z\\d]", `(${Object.keys(CARRIERS).join("|")})\\s?-?\\s?0*([1-9]\\d{0,3})(?![\\dA-Z:/.,]\\d|[\\dA-Z:])`);
+const AIRPORT = notAfter("[A-Z]", `(${Object.keys(AIRPORT_CITY).join("|")})(?![A-Z])`);
 const LABELS: Array<[RegExp, "depart" | "arrive" | "other"]> = [
   [/\b(?:BOARD(?:S|ING)?|CHECK-?\s?IN|COUNTER|CLOS(?:E[SD]?|ING)|OPENS?|ISSUED?|BOOKED|BOOKING DATE|PRINTED|DURATION|LAYOVER)\b/g, "other"],
   [/\b(?:DEPARTURE|DEPARTS?|DEPARTING|DEP|ETD|STD|TAKE-?\s?OFF)\b/g, "depart"],

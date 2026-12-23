@@ -5,8 +5,8 @@ import { formatDayShortDate } from "@/lib/trip-helpers";
 import type { ExchangeRatesState } from "@/types/trip";
 
 /** Sits in the corner of a place's picture when it can be booked on Klook. */
-export function KlookBadge({ names }: { names: Array<string | undefined> }) {
-  if (!klookOptions(...names).length) return null;
+export function KlookBadge({ names, url }: { names: Array<string | undefined>; url?: string }) {
+  if (!klookOptions(names, url).length) return null;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={KLOOK_LOGO} alt="On Klook" className="klook-badge" draggable={false} />;
 }
@@ -31,7 +31,9 @@ export function KlookOptions({ options, rates }: { options: KlookOption[]; rates
           </li>
         ))}
       </ul>
-      <p className="klook-checked">Prices from {formatDayShortDate(KLOOK_CHECKED)}</p>
+      {options.some((option) => option.usd) && (
+        <p className="klook-checked">Prices from {formatDayShortDate(KLOOK_CHECKED)}</p>
+      )}
     </>
   );
 }

@@ -40,7 +40,10 @@ let expandedCatalog: Promise<KlookCatalogItem[]> | undefined;
 function loadActivities() {
   return expandedCatalog ??= import("../../data/klook-listings.json").then(({ default: data }) => {
     const listings = data.listings.map((row): KlookCatalogItem => {
-      const transit = /\b(transfer|transfers|rail pass|airport bus|train ticket|shuttle)\b/i.test(row.title);
+      // The address often says it plainly where the title is only a train's name. "Open Tour" is a bus company
+      const said = `${row.title} ${row.slug.replace(/-/g, " ")}`.replace(/\bopen tour\b/gi, "");
+      const transit = /\b(transfers?|rail pass|airport bus|train tickets?|limited express|shuttle)\b/i.test(said) &&
+        !/\b(tours?|day trip|rafting)\b/i.test(said);
       const food = /\b(restaurant|dining|buffet|omakase)\b/i.test(row.title);
       return {
         id: row.slug.split("-")[0],

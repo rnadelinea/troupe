@@ -164,10 +164,8 @@ function PlaceBody({
   ].filter(([, value]) => value);
   const { paths } = useTripMedia();
   const reel = guide?.reels?.[0];
-  const bookable = klookOptions(place.name);
-  // The options already lead to Klook
-  const klookUrl = bookable.length ? undefined : place.klookUrl;
-  const hasLinks = Boolean(reel || guide?.links.length || klookUrl);
+  const bookable = klookOptions([place.name], place.klookUrl);
+  const hasLinks = Boolean(reel || guide?.links.length);
 
   return (
     <div className="winter">
@@ -223,11 +221,6 @@ function PlaceBody({
               <button type="button" className="resource" onClick={() => onWatchReel(reel)}>
                 Watch reel
               </button>
-            )}
-            {klookUrl && (
-              <a href={klookUrl} target="_blank" rel="noreferrer">
-                <KlookMark label="" /> Book on Klook
-              </a>
             )}
             {guide?.links.map((l) => (
               <a key={l.url} href={l.url} target="_blank" rel="noreferrer">

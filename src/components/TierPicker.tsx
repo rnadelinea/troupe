@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Minus } from "lucide-react";
-import { placeKey, ranksOf, ranksOfOthers, tiers, type OthersRank, type TierPlace } from "@/lib/place-tiers";
+import { groupRanks, placeKey, ranksOf, ranksOfOthers, tiers, type OthersRank, type TierPlace } from "@/lib/place-tiers";
 import type { Rank, SavedPlace, Trip } from "@/types/trip";
 import { SaveButton } from "./PlaceCard";
 
@@ -15,6 +15,8 @@ export function useRanks(trip: Trip, userId: string, onRank: (place: string, ran
   const ranks = useMemo(() => ranksOf(trip, userId), [all, userId]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const others = useMemo(() => ranksOfOthers(trip, userId), [all, members, userId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const group = useMemo(() => groupRanks(trip), [all, members]);
 
   function assign(item: TierPlace, rank?: Rank) {
     onRank(placeKey(item), rank);
@@ -22,7 +24,7 @@ export function useRanks(trip: Trip, userId: string, onRank: (place: string, ran
   }
 
   const status = <span role="status" className="sr-only">{notice}</span>;
-  return { ranks, others, assign, status };
+  return { ranks, others, group, assign, status };
 }
 
 export const sayOthers = (others: OthersRank[] = []) =>

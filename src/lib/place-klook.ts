@@ -20,11 +20,14 @@ const OPTIONS = new Map(
 );
 const NONE: KlookOption[] = [];
 
-/** What can be booked for a place, best first. Give every name it may go by. */
-export function klookOptions(...names: Array<string | undefined>): KlookOption[] {
+/**
+ * What can be booked for a place, best first. Give every name it may go by,
+ * and its own Klook link, which stands in when none were matched to it.
+ */
+export function klookOptions(names: Array<string | undefined>, url?: string): KlookOption[] {
   for (const name of names) {
     const options = name && OPTIONS.get(normalizeDestinationToken(name));
     if (options) return options;
   }
-  return NONE;
+  return url && /^https:\/\/(?:[\w-]+\.)*klook\.com\//i.test(url) ? [{ label: "Booking page", url }] : NONE;
 }

@@ -53,6 +53,27 @@ export function ranksOfOthers(trip: Trip, memberId: string): Map<string, OthersR
   return all;
 }
 
+export interface GroupRank {
+  /** The tier nearest to everyone's average */
+  rank: Rank;
+  /** From 0 for D to 4 for S */
+  average: number;
+  given: OthersRank[];
+}
+
+/** Where the group as a whole puts each place, going by those who ranked it. */
+export function groupRanks(trip: Trip): Map<string, GroupRank> {
+  const top = tiers.length - 1;
+  const group = new Map<string, GroupRank>();
+  // Nobody is left out, so this is everyone
+  for (const [place, given] of ranksOfOthers(trip, "")) {
+    const worth = given.map(({ rank }) => top - tiers.findIndex(([id]) => id === rank));
+    const average = worth.reduce((sum, n) => sum + n, 0) / worth.length;
+    group.set(place, { rank: tiers[top - Math.round(average)][0], average, given });
+  }
+  return group;
+}
+
 /** Ranks used to stay on one phone. They join the trip, where companions see them too. */
 export function withRanksFromPhone(trip: Trip, memberId: string): Trip {
   const key = "troupe_tiers_v1:" + JSON.stringify([trip.id, memberId]);

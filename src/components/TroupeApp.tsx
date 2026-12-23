@@ -301,6 +301,7 @@ export function TroupeApp() {
     canUndo?: boolean;
   } | null>(null);
 
+  const storageFullRef = useRef(false);
   const showToast = useCallback((message: string, canUndo = false) => {
     setToast({ message, canUndo });
   }, []);
@@ -308,7 +309,7 @@ export function TroupeApp() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), toast.canUndo ? 4000 : 1800);
+    const t = setTimeout(() => setToast(null), toast.canUndo ? 4000 : Math.max(1800, toast.message.length * 75));
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -518,8 +519,11 @@ export function TroupeApp() {
       try {
         localStorage.setItem(STORAGE_KEY, "[" + trips.map(serializeTrip).join(",") + "]");
         pending = false;
+        storageFullRef.current = false;
       } catch {
-        // Keep the previous complete snapshot if the storage quota is exhausted.
+        // The last complete copy stays. Say so once, or the changes would vanish unnoticed.
+        if (!storageFullRef.current) showToast("Storage full. Changes aren't saving");
+        storageFullRef.current = true;
       }
     };
     const hide = () => { if (document.hidden) flush(); };
@@ -535,7 +539,12 @@ export function TroupeApp() {
       document.removeEventListener("visibilitychange", hide);
       flush();
     };
-  }, [trips, hydrated]);
+  }, [trips, hydrated, showToast]);
+
+  // Asks the browser not to clear trips when space runs low. Firefox would put up a question.
+  useEffect(() => {
+    if (hydrated && !/firefox/i.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => {});
+  }, [hydrated]);
 
   // Firebase Auth (Google / Email / Anonymous guest) + real-time Firestore subscription
   useEffect(() => {

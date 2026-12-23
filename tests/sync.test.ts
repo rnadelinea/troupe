@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { SEED_TRIPS } from "@/data/seed";
 import { apply, changesBetween, Clock, firstStamp, merge, toTrip, undoEdit, type Cells } from "@/lib/sync/cells";
-import { placeKey, ranksOf, ranksOfOthers, withRank } from "@/lib/place-tiers";
+import { groupRanks, placeKey, ranksOf, ranksOfOthers, withRank } from "@/lib/place-tiers";
 import type { Trip } from "@/types/trip";
 import { createSync } from "../scripts/sync-rooms.mjs";
 
@@ -229,4 +229,18 @@ test("two people rank the same places, each their own, and see the other's", () 
   meet(a, b);
   assert.deepEqual(ranksOf(b.trip, me.id), {});
   assert.deepEqual(ranksOf(b.trip, you.id), { [place]: "D" });
+});
+
+test("the group's tier is the average of those who ranked a place", () => {
+  const [me, you, third] = seed.members;
+  const place = placeKey({ city: "Kyoto", name: "Nijo Castle" });
+  const of = (...given: Array<[string, "S" | "A" | "B" | "C" | "D"]>) =>
+    groupRanks(given.reduce((t, [id, rank]) => withRank(t, id, place, rank), { ...seed, tiers: {} } as Trip)).get(place);
+  assert.equal(of(), undefined);
+  assert.equal(of([you.id, "A"])?.rank, "A");
+  assert.equal(of([me.id, "S"], [you.id, "D"])?.rank, "B");
+  assert.equal(of([me.id, "S"], [you.id, "S"], [third.id, "C"])?.rank, "A");
+  assert.deepEqual(of([me.id, "S"], [you.id, "D"])?.given.map((g) => g.rank), ["S", "D"]);
+  // A rank left by someone no longer in the trip doesn't count
+  assert.equal(of(["gone", "D"]), undefined);
 });

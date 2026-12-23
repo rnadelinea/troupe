@@ -85,7 +85,7 @@ export function PlaceCard({
             guideId={place.guideId}
             attachment={place.attachments?.[0]}
           />
-          <KlookBadge names={[place.name]} />
+          <KlookBadge names={[place.name]} url={place.klookUrl} />
         </button>
         {look !== "list" && save}
       </div>

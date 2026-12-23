@@ -465,7 +465,7 @@ export function ItemDetailModal({
 
   const effLocForMaps = getEffectiveField(item.location);
   const guide = findGuide({ guideId: item.guideId, name: item.title });
-  const bookable = klookOptions(item.title, placeName);
+  const bookable = klookOptions([item.title, placeName], klookUrl);
   const chosenDay = days.find((d) => d.id === dayId);
   const dateLabel = chosenDay ? formatDayShortDate(chosenDay.date) : "";
   const durations = LENGTHS.includes(durationMinutes)

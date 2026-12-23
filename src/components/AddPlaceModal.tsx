@@ -309,17 +309,19 @@ export function AddPlaceModal({
 
   function saveFromKlookResult(item: KlookItem, scheduleDayId?: string | null) {
     const now = new Date().toISOString();
+    // Most listings only say the city, whose center stands for "somewhere in it"
+    const spot = item.lat == null || item.lng == null ? resolveCityMeta(item.city) : item;
     const place: SavedPlace = {
       id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: item.title,
       category: item.category,
       defaultDurationMinutes: item.durationMinutes,
       location: {
-        auto: item.lat == null || item.lng == null ? null : {
-          address: item.address,
+        auto: spot?.lat == null || spot.lng == null ? null : {
+          address: item.address || item.city,
           city: item.city,
-          lat: item.lat,
-          lng: item.lng,
+          lat: spot.lat,
+          lng: spot.lng,
         },
         manual: null,
         isOverridden: false,
@@ -342,8 +344,6 @@ export function AddPlaceModal({
         fetchedAt: now,
       },
       klookUrl: item.klookUrl,
-      klookPackageNote: item.note,
-      notes: item.note,
       listIds: selectedListId ? [selectedListId] : [],
       addedBy: currentUserId,
       addedAt: now,

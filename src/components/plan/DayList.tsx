@@ -271,7 +271,10 @@ function Stop({
         onClick={() => onSelect(item)}
       >
         <StopPhoto trip={trip} day={day} item={item} />
-        <KlookBadge names={[item.title, trip.savedPlaces.find((p) => p.id === item.savedPlaceId)?.name]} />
+        <KlookBadge
+          names={[item.title, trip.savedPlaces.find((p) => p.id === item.savedPlaceId)?.name]}
+          url={item.klookUrl}
+        />
       </button>
       <div className="stop-main">
         <button
