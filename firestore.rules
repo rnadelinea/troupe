@@ -89,6 +89,13 @@ service cloud.firestore {
       return request.resource.data.ownerUid == request.auth.uid;
     }
 
+    // Check if the current user owns the trip an invite code leads to.
+    // After a handover the code's own ownerUid still names the previous owner.
+    function isInvitedTripOwner() {
+      return isAuthenticated() &&
+             request.auth.uid == get(/databases/$(database)/documents/trips/$(resource.data.tripId)).data.ownerUid;
+    }
+
     // Ensure ownerUid is not modified on update
     function uidNotModified() {
       return request.resource.data.ownerUid == resource.data.ownerUid;
@@ -383,12 +390,12 @@ service cloud.firestore {
                        uidUnchanged();
 
       // Only the owner may update (e.g., tripTitle), preserving immutable fields
-      allow update: if isDocOwner() &&
+      allow update: if (isDocOwner() || isInvitedTripOwner()) &&
                        isValidInviteCode(request.resource.data, code) &&
                        areImmutableFieldsUnchanged(['tripId', 'ownerUid', 'createdAt']);
 
       // Only the owner may delete the invite code
-      allow delete: if isDocOwner();
+      allow delete: if isDocOwner() || isInvitedTripOwner();
     }
 
     // Default deny-all fallback for all other collections and subcollections

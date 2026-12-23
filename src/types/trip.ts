@@ -261,6 +261,9 @@ export type ActivityActionType =
   | "trip_created"
   | "member_invited"
   | "member_left"
+  | "member_removed"
+  | "member_role_changed"
+  | "invite_reset"
   | "day_city_updated"
   | "list_created"
   | "list_updated"
@@ -291,6 +294,8 @@ export interface ActivityEvent {
   actionType: ActivityActionType;
   dayId?: string;
   entityTitle?: string;
+  /** The member it was done to */
+  memberId?: string;
   summary: string;
   detail?: string;
   createdAt: string;

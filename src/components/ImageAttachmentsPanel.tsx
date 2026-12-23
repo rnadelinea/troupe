@@ -12,6 +12,7 @@ import {
   type InternetPhotoCandidate,
 } from "@/lib/image-store";
 import { Field } from "@/components/Field";
+import { useCanEdit } from "@/lib/can-edit";
 import { ModalSheet } from "@/components/ModalSheet";
 import { IconButton } from "@/components/Shell";
 import type { ImageAttachment } from "@/types/trip";
@@ -47,6 +48,7 @@ export function ImageAttachmentsPanel({
   compact = false,
   maxImages = 12,
 }: ImageAttachmentsPanelProps) {
+  const canEdit = useCanEdit();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
 
@@ -97,7 +99,7 @@ export function ImageAttachmentsPanel({
   }, [attachments, tripId, resolvedUrls]);
 
   async function processFiles(files: File[]) {
-    if (files.length === 0) return;
+    if (files.length === 0 || !canEdit) return;
     setUploading(true);
     setErrorMsg(null);
 
@@ -297,7 +299,7 @@ export function ImageAttachmentsPanel({
       )}
 
       {/* Upload + Fetch from Internet row */}
-      {attachments.length < maxImages && (
+      {canEdit && attachments.length < maxImages && (
         <div className="flex flex-wrap items-center gap-x-5">
           <input
             ref={fileInputRef}
@@ -422,7 +424,9 @@ export function ImageAttachmentsPanel({
           lightboxImg && (
             <>
               <IconButton icon={Download} label="Download" onClick={() => handleDownload(lightboxImg)} />
-              <IconButton icon={Trash2} label="Delete" className="text-danger" onClick={() => handleDelete(lightboxImg)} />
+              {canEdit && (
+                <IconButton icon={Trash2} label="Delete" className="text-danger" onClick={() => handleDelete(lightboxImg)} />
+              )}
             </>
           )
         }
@@ -435,6 +439,7 @@ export function ImageAttachmentsPanel({
                 key={lightboxImg.id}
                 type="text"
                 defaultValue={lightboxImg.label}
+                readOnly={!canEdit}
                 onBlur={(e) => handleRename(lightboxImg, e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key !== "Enter") return;

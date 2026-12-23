@@ -10,6 +10,7 @@ import {
   uploadTripImage,
   type InternetPhotoCandidate,
 } from "@/lib/image-store";
+import { useCanEdit } from "@/lib/can-edit";
 import type { ImageAttachment, PlaceCategory } from "@/types/trip";
 
 interface PhotoPickerProps {
@@ -40,6 +41,7 @@ export function PhotoPicker({
   onChange,
   children,
 }: PhotoPickerProps) {
+  const canEdit = useCanEdit();
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState<InternetPhotoCandidate[] | null>(null);
@@ -82,6 +84,7 @@ export function PhotoPicker({
           aria-label="Change photo"
           title="Change photo"
           aria-expanded={open}
+          disabled={!canEdit}
           onClick={() => setOpen(!open)}
         >
           <PlacePhoto thumbnail="small"

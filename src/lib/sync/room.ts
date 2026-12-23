@@ -78,6 +78,9 @@ interface RoomOptions {
   onTrip: (trip: Trip, before: Trip) => void;
   onStatus: (status: RoomStatus, online: string[]) => void;
   onGone: () => void;
+  /** Whether the owner took this person out between the two */
+  isOut: (before: Trip, next: Trip) => boolean;
+  onOut: () => void;
 }
 
 /** One shared trip on this device: saves it here, and keeps it in step whenever there's a connection. */
@@ -198,6 +201,13 @@ export class Room {
     const before = this.known;
     const trip = toTrip(this.cells, before);
     if (trip === before) return;
+    if (this.options.isOut(before, trip)) {
+      this.close();
+      // Nothing kept, or joining again later would take them out again
+      void dropRoom(this.key);
+      this.options.onOut();
+      return;
+    }
     this.known = trip;
     this.options.onTrip(trip, before);
   }

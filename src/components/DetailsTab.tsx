@@ -8,6 +8,7 @@ import {
   ChecklistSection,
   isChecklistEntryComplete,
 } from "@/components/ChecklistSection";
+import { useCanEdit } from "@/lib/can-edit";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { FlightSheet, FlightTicket } from "@/components/Flights";
 import { IconButton } from "@/components/Shell";
@@ -50,6 +51,7 @@ export function DetailsTab({
   onUpdateGeneralNotes,
   onUpdateChecklist,
 }: DetailsTabProps) {
+  const canEdit = useCanEdit();
   const details = trip.details ?? {
     flights: [],
     links: [],
@@ -141,6 +143,7 @@ export function DetailsTab({
           rows={2}
           aria-label="General trip notes"
           value={notesDraft}
+          readOnly={!canEdit}
           onBlur={() => saveNotes.current()}
           onChange={(e) => {
             setNotesDraft(e.target.value);

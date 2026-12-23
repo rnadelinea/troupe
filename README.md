@@ -58,6 +58,7 @@
 
 ### Companions & Activity Log
 - **Invite Links (with Message) & Email Invitations:** Trip owners and editors can share an invite link (with a fixed invitation message, Copy, and native Share) or send an invite email directly via EmailJS.
+- **Managing the Group:** In Trip → Group, the owner taps a companion to make them an editor or a viewer, hand the trip over, or remove them. Removing someone changes the invite link, and the owner can reset it any time. Everyone else can leave there. When the owner leaves, an editor takes over. Viewers can rank places but not change the trip; the app enforces that, `firestore.rules` doesn't.
 - **Google Sign-In Required:** In builds with Firebase keys, the whole app sits behind Google sign-in, and `firestore.rules` refuses any other account. Your trips follow you across phones and computers. Builds without the keys have no accounts.
 - **Locked Device Profiles:** Account emails come directly from your signed-in account — users can only update their own Display Name on their device (no manual user creation or switching into another companion's profile).
 - **Full Change History:** Track who created lists, saved places, scheduled/moved itinerary items, edited notes, overrode fields, or re-fetched live data — complete with member filtering and **Undo**.

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
+  ChevronRight,
   Copy,
   Link2,
   Loader2,
@@ -23,13 +24,15 @@ import {
   sendInviteEmailViaEmailJs,
 } from "@/lib/invite";
 import { formatRelativeTime } from "@/lib/trip-helpers";
-import type { MemberRole, Trip } from "@/types/trip";
+import { MemberSheet, type MemberActions } from "@/components/MemberSheet";
+import { ModalSheet } from "@/components/ModalSheet";
+import type { MemberRole, Trip, TripMember } from "@/types/trip";
 
 const LOGS = 8;
 
 type InviteTab = "link" | "email";
 
-interface ActivityTabProps {
+interface ActivityTabProps extends MemberActions {
   trip: Trip;
   currentUserId: string;
   isOwner: boolean;
@@ -43,6 +46,11 @@ interface ActivityTabProps {
   canShare: boolean;
   /** Members with this trip open right now */
   online?: string[];
+  /** People sign in, so an invite link can be turned off */
+  accounts: boolean;
+  onResetInvite: () => void;
+  /** Left out when the owner is the only one here */
+  onLeave?: () => void;
 }
 
 export function ActivityTab({
@@ -55,6 +63,12 @@ export function ActivityTab({
   onBeforeCopyInvite,
   canShare,
   online = [],
+  accounts,
+  onChangeRole,
+  onMakeOwner,
+  onRemove,
+  onResetInvite,
+  onLeave,
 }: ActivityTabProps) {
   const idPrefix = useId();
   const emailInputRef = useRef<HTMLInputElement>(null);
@@ -79,6 +93,10 @@ export function ActivityTab({
   );
   const [canWebShare, setCanWebShare] = useState(false);
   const [shownLogs, setShownLogs] = useState(LOGS);
+
+  const [managed, setManaged] = useState<TripMember | null>(null);
+  const [managing, setManaging] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   const emailJsEnabled = isEmailJsConfigured();
 
@@ -241,10 +259,12 @@ export function ActivityTab({
   const emailToId = `${idPrefix}-email-to`;
   const emailToErrId = `${idPrefix}-email-to-error`;
 
-  /** Someone who left is only named in the history */
+  /** Someone no longer here is only named in the history */
   const nameOf = (id: string) =>
     trip.members.find((m) => m.id === id)?.name ??
-    trip.activityLog.find((ev) => ev.actorId === id && ev.actionType === "member_left")?.entityTitle ??
+    trip.activityLog.find((ev) =>
+      ev.actionType === "member_removed" ? ev.memberId === id : ev.actionType === "member_left" && ev.actorId === id
+    )?.entityTitle ??
     "Someone";
 
   return (
@@ -497,19 +517,29 @@ export function ActivityTab({
               aria-hidden="true"
             />
             <div>
-              <p>Only owners and editors can invite</p>
+              <p>You can only view this trip. Owners and editors can change it and invite people</p>
             </div>
           </div>
         )}
 
-        {/* Read-Only Member List */}
+        {/* Members. The owner can tap anyone else */}
         <div className="space-y-1.5">
           {trip.members.map((member) => {
             const isCurrent = member.id === currentUserId;
+            const manage = isOwner && !isCurrent;
+            const Row = manage ? "button" : "div";
             return (
-              <div
+              <Row
                 key={member.id}
-                className="flex items-center justify-between gap-2.5 py-2"
+                {...(manage && {
+                  type: "button" as const,
+                  "aria-haspopup": "dialog" as const,
+                  onClick: () => {
+                    setManaged(member);
+                    setManaging(true);
+                  },
+                })}
+                className="flex w-full items-center justify-between gap-2.5 py-2 text-left"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
@@ -529,13 +559,64 @@ export function ActivityTab({
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 text-sm capitalize text-muted">
+                <span className="flex shrink-0 items-center gap-1 text-sm capitalize text-muted">
                   {member.role}
+                  {manage && <ChevronRight className="h-4 w-4" aria-hidden="true" />}
                 </span>
-              </div>
+              </Row>
             );
           })}
         </div>
+
+        {((isOwner && accounts) || onLeave) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-5">
+            {isOwner && accounts && (
+              <button type="button" className="min-h-11 text-sm font-medium text-accent" onClick={() => setResetting(true)}>
+                Reset invite link
+              </button>
+            )}
+            {onLeave && (
+              <button type="button" className="min-h-11 text-sm font-medium text-danger" onClick={onLeave}>
+                Leave trip
+              </button>
+            )}
+          </div>
+        )}
+
+        <MemberSheet
+          trip={trip}
+          member={managed}
+          open={managing && isOwner}
+          accounts={accounts}
+          onClose={() => setManaging(false)}
+          onChangeRole={onChangeRole}
+          onMakeOwner={onMakeOwner}
+          onRemove={onRemove}
+        />
+        <ModalSheet
+          open={resetting}
+          onClose={() => setResetting(false)}
+          title="Reset the invite link?"
+          footer={
+            <>
+              <button type="button" autoFocus onClick={() => setResetting(false)} className="secondary flex-1">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetInvite();
+                  setResetting(false);
+                }}
+                className="primary flex-1"
+              >
+                Reset
+              </button>
+            </>
+          }
+        >
+          <p>Links you already sent stop working. Everyone in the trip stays in it.</p>
+        </ModalSheet>
 
       </section>
 

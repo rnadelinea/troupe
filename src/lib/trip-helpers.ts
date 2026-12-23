@@ -207,6 +207,7 @@ export function createActivityEvent(params: {
   summary: string;
   dayId?: string;
   entityTitle?: string;
+  memberId?: string;
   detail?: string;
 }): ActivityEvent {
   return {
@@ -216,6 +217,7 @@ export function createActivityEvent(params: {
     actionType: params.actionType,
     dayId: params.dayId,
     entityTitle: params.entityTitle,
+    ...(params.memberId ? { memberId: params.memberId } : {}),
     summary: params.summary,
     detail: params.detail,
     createdAt: new Date().toISOString(),

@@ -45,7 +45,8 @@ function stripForFirestore<T>(value: T): T {
 
 export function subscribeUserTrips(
   uid: string,
-  onUpdate: (trips: FirestoreTripDoc[]) => void,
+  /** `settled` once it's the server's answer, not only what this device remembers */
+  onUpdate: (trips: FirestoreTripDoc[], settled: boolean) => void,
   onError?: (err: Error) => void
 ): Unsubscribe | null {
   const db = getFirestoreDb();
@@ -66,7 +67,7 @@ export function subscribeUserTrips(
       trips.sort((a, b) =>
         (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "")
       );
-      onUpdate(trips);
+      onUpdate(trips, !snapshot.metadata.fromCache);
     },
     (err) => {
       onError?.(err);
@@ -183,22 +184,27 @@ export async function deleteTripFromFirestore(
   }
 }
 
+/** Turns an invite link off. */
+export async function deleteInviteCode(inviteCode: string): Promise<void> {
+  const db = getFirestoreDb();
+  if (db) await deleteDoc(doc(db, "inviteCodes", inviteCode.toUpperCase()));
+}
+
+/** Writes the trip as it is once this account is out of it. */
 export async function leaveTripInFirestore(
-  trip: FirestoreTripDoc,
-  uid: string,
-  nextOwnerUid?: string
+  before: Trip,
+  after: FirestoreTripDoc,
+  uid: string
 ): Promise<void> {
   const db = getFirestoreDb();
   if (!db) return;
-  const remainingUids = (trip.memberUids ?? []).filter((id) => id !== uid);
-  if (remainingUids.length === 0) {
-    await deleteTripFromFirestore(trip.id, trip.inviteCode);
-    return;
+  const patch: Record<string, unknown> = {};
+  for (const key of Object.keys(after) as (keyof Trip)[]) {
+    if (before[key] !== after[key]) patch[key] = stripForFirestore(after[key]);
   }
-
-  await updateDoc(doc(db, "trips", trip.id), {
-    memberUids: remainingUids,
-    ownerUid: nextOwnerUid ?? trip.ownerUid,
+  await updateDoc(doc(db, "trips", after.id), {
+    ...patch,
+    activityLog: stripForFirestore(after.activityLog.slice(0, 500)),
     updatedAt: new Date().toISOString(),
     updatedByUid: uid,
   });

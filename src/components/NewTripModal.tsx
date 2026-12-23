@@ -1,5 +1,6 @@
 "use client";
 
+import { newInviteCode } from "@/lib/members";
 import { addCity, suggestCities } from "@/lib/city-suggest";
 import { useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
@@ -167,10 +168,7 @@ export function NewTripModal({
         startDate: days[0].date,
         endDate: days[days.length - 1].date,
         summaryCurrency: "PHP",
-        inviteCode: `TROUPE-${Math.random()
-          .toString(36)
-          .slice(2, 7)
-          .toUpperCase()}`,
+        inviteCode: newInviteCode(),
         members: [
           {
             id: ownerMemberId,

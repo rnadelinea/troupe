@@ -31,19 +31,26 @@ function glow(before: Trip, next: Trip) {
 }
 
 /** Keeps every shared trip in step with the people on it. */
-export function useSharedTrips({ trips, tripsRef, hydrated, activeTripId, memberId, onTrips, onGone }: {
+export function useSharedTrips({ trips, tripsRef, hydrated, activeTripId, memberId, memberIds, onTrips, onGone, onOut }: {
   trips: Trip[];
   tripsRef: RefObject<Trip[]>;
   hydrated: boolean;
   activeTripId: string;
   memberId: string;
+  /** Who this person is in each shared trip */
+  memberIds: Record<string, string>;
   onTrips: (trips: Trip[]) => void;
   onGone: (trip: Trip) => void;
+  onOut: (trip: Trip) => void;
 }) {
   const rooms = useRef(new Map<string, Room>());
   const [state, setState] = useState<Record<string, { status: RoomStatus; online: string[] }>>({});
   const gone = useRef(onGone);
   gone.current = onGone;
+  const out = useRef(onOut);
+  out.current = onOut;
+  const mine = useRef(memberIds);
+  mine.current = memberIds;
 
   useEffect(() => {
     if (!hydrated) return;
@@ -76,6 +83,16 @@ export function useSharedTrips({ trips, tripsRef, hydrated, activeTripId, member
           const last = now();
           rooms.current.delete(key);
           if (last) gone.current(last);
+        },
+        isOut: (before, next) => {
+          const me = mine.current[before.id];
+          const has = (t: Trip) => t.members.some((m) => m.id === me);
+          return Boolean(me) && has(before) && !has(next);
+        },
+        onOut: () => {
+          const last = now();
+          rooms.current.delete(key);
+          if (last) out.current(last);
         },
       }));
     }

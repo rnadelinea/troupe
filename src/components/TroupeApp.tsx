@@ -64,6 +64,7 @@ import {
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
 import {
+  deleteInviteCode,
   deleteTripFromFirestore,
   leaveTripInFirestore,
   lookupInviteCode,
@@ -77,6 +78,8 @@ import {
   loadSavedUserProfile,
   saveUserProfile,
 } from "@/lib/invite";
+import { CanEdit } from "@/lib/can-edit";
+import { hasAccess, newInviteCode, nextOwner, withoutMember, withOwner, withRole } from "@/lib/members";
 import { movePhotosOut, storeImportedImage } from "@/lib/image-store";
 import { readTripFile } from "@/lib/trip-import";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
@@ -316,8 +319,16 @@ export function TroupeApp() {
   } | null>(null);
 
   const storageFullRef = useRef(false);
+  const viewOnlyRef = useRef(false);
+  const refusedRef = useRef(false);
   const showToast = useCallback((message: string, canUndo = false) => {
-    setToast({ message, canUndo });
+    if (!refusedRef.current) setToast({ message, canUndo });
+  }, []);
+  /** Tells a viewer why nothing changed. Whatever asked goes on to say it worked, so that's held back. */
+  const refuse = useCallback(() => {
+    setToast({ message: "You can only view this trip" });
+    refusedRef.current = true;
+    queueMicrotask(() => { refusedRef.current = false; });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -647,9 +658,18 @@ export function TroupeApp() {
 
         unsubscribeTrips = subscribeUserTrips(
           uid,
-          (cloudTrips) => {
+          (cloudTrips, settled) => {
             if (cancelled || firebaseUidRef.current !== uid) return;
             setSyncStatus("live");
+            // Trips the server had for this account and no longer does
+            const lost = settled
+              ? (tripsRef.current as Array<Partial<FirestoreTripDoc>>).filter(
+                  (t) => t.updatedAt && t.memberUids?.includes(uid) && !cloudTrips.some((c) => c.id === t.id)
+                )
+              : [];
+            if (lost.length) {
+              showToast(`You’re no longer in ${lost.map((t) => t.title).join(", ")}`);
+            }
             if (cloudTrips.length > 0) {
               signedOutSwitchRef.current = false;
               updateTripsState(cloudTrips);
@@ -671,6 +691,8 @@ export function TroupeApp() {
             } else if (switchedAccount || signedOutSwitchRef.current) {
               signedOutSwitchRef.current = false;
               updateTripsState([]);
+            } else if (lost.length) {
+              updateTripsState(tripsRef.current.filter((t) => !lost.some((l) => l.id === t.id)));
             }
           },
           (err) => {
@@ -817,6 +839,17 @@ export function TroupeApp() {
     void fetchRates();
   }, [fetchRates]);
 
+  /** Takes a trip off this device, and opens another if it was the one on screen. */
+  function dropTrip(gone: Trip) {
+    const rest = tripsRef.current.filter((t) => t.id !== gone.id);
+    updateTripsState(rest);
+    setUndoStack((stack) => stack.filter((s) => s.after.id !== gone.id));
+    if (activeTripId === gone.id) {
+      setActiveTripId(rest[0]?.id ?? "");
+      setActiveDayId(rest[0]?.days[0]?.id ?? "");
+    }
+  }
+
   const resolvedTrip = trips.find((t) => t.id === activeTripId) ?? trips[0] ?? null;
   const resolvedDay = resolvedTrip
     ? resolvedTrip.days.find((d) => d.id === activeDayId) ?? resolvedTrip.days[0]
@@ -831,12 +864,15 @@ export function TroupeApp() {
     hydrated: hydrated && allowedIn,
     activeTripId: resolvedTrip?.id ?? "",
     memberId: currentUserId,
+    memberIds,
     onTrips: updateTripsState,
     onGone: (gone) => {
-      const rest = tripsRef.current.filter((t) => t.id !== gone.id);
-      updateTripsState(rest);
-      setActiveTripId((id) => (id === gone.id ? rest[0]?.id ?? "" : id));
+      dropTrip(gone);
       showToast(`${gone.title} was deleted by its owner`);
+    },
+    onOut: (trip) => {
+      dropTrip(trip);
+      showToast(`You’re no longer in ${trip.title}`);
     },
   });
   const [shareable, setShareable] = useState(false);
@@ -847,6 +883,8 @@ export function TroupeApp() {
   const isCurrentTripOwner = resolvedTrip
     ? isUserTripOwner(resolvedTrip, resolvedUser, firebaseUid)
     : false;
+  const viewOnly = resolvedUser?.role === "viewer" && !isCurrentTripOwner;
+  viewOnlyRef.current = viewOnly;
 
   // The trip's country picks the app's ink, and the phone's status bar follows it
   const activeTripCities = useMemo(() => resolvedTrip ? citiesOf(resolvedTrip) : [], [resolvedTrip]);
@@ -927,8 +965,12 @@ export function TroupeApp() {
   }, []);
 
   const mutateActiveTrip = useCallback(
-    (updater: (trip: Trip) => Trip, pushUndo = true): Trip | null => {
+    (updater: (trip: Trip) => Trip, pushUndo = true, viewersToo = false): Trip | null => {
       if (!resolvedTrip) return null;
+      if (viewOnlyRef.current && !viewersToo) {
+        refuse();
+        return null;
+      }
       const current = tripsRef.current.find((t) => t.id === resolvedTrip.id);
       if (!current) return null;
 
@@ -950,10 +992,7 @@ export function TroupeApp() {
             ? crypto.randomUUID().replace(/-/g, "").slice(0, 10)
             : Math.random().toString(36).slice(2, 10);
         const newId = `trip-${suffix}`;
-        const newCode = `TROUPE-${Math.random()
-          .toString(36)
-          .slice(2, 7)
-          .toUpperCase()}`;
+        const newCode = newInviteCode();
         updated = {
           ...updated,
           id: newId,
@@ -986,7 +1025,7 @@ export function TroupeApp() {
       persistTripToCloud(updated, current);
       return updated;
     },
-    [resolvedTrip, persistTripToCloud, updateTripsState]
+    [resolvedTrip, persistTripToCloud, updateTripsState, refuse]
   );
 
   function handleCreateTrip(newTrip: Trip) {
@@ -1078,7 +1117,7 @@ export function TroupeApp() {
   const memberId = resolvedUser?.id;
   useEffect(() => {
     if (!hydrated || !allowedIn || !memberId) return;
-    mutateActiveTrip((t) => withRanksFromPhone(t, memberId), false);
+    mutateActiveTrip((t) => withRanksFromPhone(t, memberId), false, true);
     // Once for each trip as it opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, allowedIn, resolvedTrip?.id, memberId]);
@@ -1177,11 +1216,12 @@ export function TroupeApp() {
       : activeTripCities[0] ?? "Destination";
 
   function handleRank(place: string, rank?: Rank) {
-    mutateActiveTrip((t) => withRank(t, currentUser.id, place, rank), false);
+    mutateActiveTrip((t) => withRank(t, currentUser.id, place, rank), false, true);
   }
 
   function handleUndo() {
     if (undoStack.length === 0) return;
+    if (viewOnly) return refuse();
     const [{ before, after }, ...rest] = undoStack;
     setUndoStack(rest);
     const current = tripsRef.current.find((t) => t.id === after.id);
@@ -2298,7 +2338,8 @@ export function TroupeApp() {
                   : m
               ),
             }),
-            false
+            false,
+            true
           );
         }
       }
@@ -2384,9 +2425,7 @@ export function TroupeApp() {
     }
 
     leaveRoom(targetTrip, targetTrip, true);
-    const remaining = tripsRef.current.filter((t) => t.id !== targetTrip.id);
-    updateTripsState(remaining);
-    setUndoStack((stack) => stack.filter((s) => s.after.id !== targetTrip.id));
+    dropTrip(targetTrip);
     if (firebaseUidRef.current) {
       void deleteTripFromFirestore(targetTrip.id, targetTrip.inviteCode).catch(
         (err) => {
@@ -2394,117 +2433,129 @@ export function TroupeApp() {
         }
       );
     }
-    if (remaining.length > 0) {
-      setActiveTripId(remaining[0].id);
-      setActiveDayId(remaining[0].days[0]?.id ?? "");
-    } else {
-      setActiveTripId("");
-      setActiveDayId("");
-    }
     setConfirmTripAction(null);
     setTripSwitcherOpen(false);
     showToast(`Deleted trip "${targetTrip.title}"`);
   }
 
-  function handleLeaveTripConfirmed(targetTrip: Trip) {
-    const leavingMember =
-      targetTrip.members.find((m) => m.id === memberIdIn(targetTrip.id)) ??
-      targetTrip.members[0];
-    if (!leavingMember) return;
-
-    const remainingMembers = targetTrip.members.filter(
-      (m) => m.id !== leavingMember.id
-    );
-
-    // If this was the sole member, remove the trip cleanly
-    if (remainingMembers.length === 0) {
-      leaveRoom(targetTrip, targetTrip, true);
-      const remainingTrips = tripsRef.current.filter(
-        (t) => t.id !== targetTrip.id
-      );
-      updateTripsState(remainingTrips);
-      if (firebaseUidRef.current) {
-        void deleteTripFromFirestore(
-          targetTrip.id,
-          targetTrip.inviteCode
-        ).catch((err) => {
-          console.error("[Troupe] Failed to delete empty trip from Firestore:", err);
-        });
-      }
-      setActiveTripId(remainingTrips[0]?.id ?? "");
-      setActiveDayId(remainingTrips[0]?.days[0]?.id ?? "");
-      setConfirmTripAction(null);
-      setTripSwitcherOpen(false);
-      showToast(`Left and removed empty trip "${targetTrip.title}"`);
-      return;
-    }
-
-    // Remove trip from the leaving user's workspace (and transfer ownership if owner left)
-    const remainingTrips = tripsRef.current.filter(
-      (t) => t.id !== targetTrip.id
-    );
-    const nextOwner =
-      leavingMember.role === "owner"
-        ? remainingMembers.find((m) => m.role === "editor") ??
-          remainingMembers[0]
-        : null;
-    leaveRoom(
-      targetTrip,
-      {
-        ...targetTrip,
-        members: remainingMembers.map((m) =>
-          m.id === nextOwner?.id ? { ...m, role: "owner" } : m
-        ),
-        activityLog: [
-          createActivityEvent({
-            tripId: targetTrip.id,
-            actorId: leavingMember.id,
-            actionType: "member_left",
-            entityTitle: leavingMember.name,
-            summary: "left the trip",
-          }),
-          ...targetTrip.activityLog,
-        ],
-      },
-      false
-    );
-
-    const uid = firebaseUidRef.current;
-    if (uid) {
-      const cloudDoc = targetTrip as Partial<FirestoreTripDoc>;
-      if (cloudDoc.memberUids) {
-        const nextOwnerUid =
-          cloudDoc.ownerUid === uid
-            ? cloudDoc.memberUids.find((u) => u !== uid)
-            : cloudDoc.ownerUid;
-        void leaveTripInFirestore(
-          cloudDoc as FirestoreTripDoc,
-          uid,
-          nextOwnerUid
-        ).catch((err) => {
-          console.error("[Troupe] Failed to leave trip in Firestore:", err);
-        });
-      }
-    }
-
-    updateTripsState(remainingTrips);
-    setUndoStack((stack) => stack.filter((s) => s.after.id !== targetTrip.id));
-    if (remainingTrips.length > 0) {
-      setActiveTripId(remainingTrips[0].id);
-      setActiveDayId(remainingTrips[0].days[0]?.id ?? "");
-    } else {
-      setActiveTripId("");
-      setActiveDayId("");
-    }
-    setConfirmTripAction(null);
-    setTripSwitcherOpen(false);
-    showToast(
-      nextOwner
-        ? `Left "${targetTrip.title}" (ownership transferred to ${nextOwner.name})`
-        : `Left "${targetTrip.title}"`
-    );
+  /** Who leaves, and who then owns it. With nobody to take over, the trip is deleted. */
+  function leavingFrom(trip: Trip) {
+    const member = resolveMemberForTrip(trip, memberIdIn(trip.id), firebaseUid);
+    const owner = isUserTripOwner(trip, member, firebaseUid);
+    const heir = owner && member ? nextOwner(trip, member.id) : null;
+    return { member, heir, last: owner && !heir };
   }
 
+  function handleLeaveTripConfirmed(targetTrip: Trip) {
+    const { member, heir, last } = leavingFrom(targetTrip);
+    if (last) {
+      handleDeleteTripConfirmed(targetTrip);
+      return;
+    }
+    if (!member) return;
+
+    const event = createActivityEvent({
+      tripId: targetTrip.id,
+      actorId: member.id,
+      actionType: "member_left",
+      entityTitle: member.name,
+      summary: "left the trip",
+      detail: heir ? `${heir.name} is the owner now` : undefined,
+    });
+    const left = withoutMember(heir ? withOwner(targetTrip, heir.id) : targetTrip, member.id);
+    const after: Trip = { ...left, activityLog: [event, ...left.activityLog] };
+    leaveRoom(targetTrip, after, false);
+
+    const uid = firebaseUidRef.current;
+    const memberUids = (after as Partial<FirestoreTripDoc>).memberUids;
+    if (uid && memberUids) {
+      const cloud = { ...after, memberUids: memberUids.filter((id) => id !== uid) } as FirestoreTripDoc;
+      void leaveTripInFirestore(targetTrip, cloud, uid).catch((err) => {
+        console.error("[Troupe] Failed to leave trip in Firestore:", err);
+        showToast(`Couldn’t leave ${targetTrip.title}. Try again`);
+      });
+    }
+
+    dropTrip(targetTrip);
+    setConfirmTripAction(null);
+    setTripSwitcherOpen(false);
+    showToast(heir ? `Left ${targetTrip.title}. ${heir.name} is the owner now` : `Left ${targetTrip.title}`);
+  }
+
+  function handleChangeRole(member: TripMember, role: Exclude<MemberRole, "owner">) {
+    if (!isCurrentTripOwner || member.role === role) return;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "member_role_changed",
+      entityTitle: member.name,
+      memberId: member.id,
+      summary: `made ${member.name} ${role === "viewer" ? "a viewer" : "an editor"}`,
+    });
+    mutateActiveTrip((t) => ({ ...withRole(t, member.id, role), activityLog: [event, ...t.activityLog] }), false);
+    showToast(role === "viewer" ? `${member.name} can only view now` : `${member.name} can edit now`);
+  }
+
+  function handleMakeOwner(member: TripMember) {
+    if (!isCurrentTripOwner || !hasAccess(activeTrip, member)) return;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "member_role_changed",
+      entityTitle: member.name,
+      memberId: member.id,
+      summary: `made ${member.name} the owner`,
+    });
+    mutateActiveTrip((t) => ({ ...withOwner(t, member.id), activityLog: [event, ...t.activityLog] }), false);
+    showToast(`${member.name} is the owner now`);
+  }
+
+  /** The old link stops working once its record is gone */
+  function retireInvite(code: string) {
+    void deleteInviteCode(code).catch((err) => {
+      console.error("[Troupe] Failed to turn off the old invite:", err);
+      showToast("The old invite link may still work. Reset it again");
+    });
+  }
+
+  function handleRemoveMember(member: TripMember) {
+    if (!isCurrentTripOwner || member.id === currentUser.id) return;
+    // Someone who could open the trip also has its link
+    const newLink = isFirebaseConfigured() && hasAccess(activeTrip, member);
+    const oldCode = activeTrip.inviteCode;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "member_removed",
+      entityTitle: member.name,
+      memberId: member.id,
+      summary: `removed ${member.name} from the trip`,
+    });
+    mutateActiveTrip((t) => ({
+      ...withoutMember(t, member.id),
+      ...(newLink ? { inviteCode: newInviteCode() } : {}),
+      activityLog: [event, ...t.activityLog],
+    }), false);
+    showToast(`Removed ${member.name}`);
+    if (newLink) retireInvite(oldCode);
+  }
+
+  function handleResetInvite() {
+    if (!isCurrentTripOwner) return;
+    const known = Boolean((activeTrip as Partial<FirestoreTripDoc>).memberUids);
+    const oldCode = activeTrip.inviteCode;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "invite_reset",
+      summary: "reset the invite link",
+    });
+    mutateActiveTrip((t) => ({ ...t, inviteCode: newInviteCode(), activityLog: [event, ...t.activityLog] }), false);
+    showToast("The old invite link is off");
+    if (known) retireInvite(oldCode);
+  }
+
+  const leaving = confirmTripAction?.kind === "leave" ? leavingFrom(confirmTripAction.trip) : null;
   const openedFlight =
     activeTrip.details?.flights.find((f) => f.id === openedFlightId) ?? null;
   const selectedItem = selectedItemId
@@ -2550,6 +2601,7 @@ export function TroupeApp() {
   return (
     <TripMedia key={activeTrip.id} id={activeTrip.id} title={activeTrip.title}
       cities={discoveryCities}>
+    <CanEdit.Provider value={!viewOnly}>
     <div className={`app view-${activeTab === "reels" && reelsView === "photos" ? "photos" : activeTab}`}>
       <a className="skip" href="#content">
         Skip to content
@@ -2735,6 +2787,16 @@ export function TroupeApp() {
                   onBeforeCopyInvite={handleEnsureInviteSynced}
                   canShare={isFirebaseConfigured() || shareable}
                   online={shared?.online}
+                  accounts={isFirebaseConfigured()}
+                  onChangeRole={handleChangeRole}
+                  onMakeOwner={handleMakeOwner}
+                  onRemove={handleRemoveMember}
+                  onResetInvite={handleResetInvite}
+                  onLeave={
+                    !isCurrentTripOwner || activeTrip.members.length > 1
+                      ? () => setConfirmTripAction({ kind: "leave", trip: activeTrip })
+                      : undefined
+                  }
                 />
               )}
             </div>
@@ -3047,27 +3109,16 @@ export function TroupeApp() {
               </p>
             ) : (
               <div className="space-y-2 text-sm leading-relaxed text-muted">
-                <p>You’ll lose access to this trip when you leave.</p>
-                {confirmTripAction.trip.members.find(
-                  (m) => m.id === memberIdIn(confirmTripAction.trip.id)
-                )?.role === "owner" &&
-                  confirmTripAction.trip.members.length > 1 && (
-                    <p className="rounded-lg bg-warning-fill p-3 font-medium text-warning">
-                      The new owner will be{" "}
-                      <strong>
-                        {(
-                          confirmTripAction.trip.members.find(
-                            (m) =>
-                              m.id !== memberIdIn(confirmTripAction.trip.id) && m.role === "editor"
-                          ) ??
-                          confirmTripAction.trip.members.find(
-                            (m) => m.id !== memberIdIn(confirmTripAction.trip.id)
-                          )
-                        )?.name ?? "another companion"}
-                      </strong>
-                      .
-                    </p>
-                  )}
+                {leaving?.last ? (
+                  <p>Nobody else has joined, so the trip is deleted and can’t be undone.</p>
+                ) : (
+                  <p>You’ll lose access to this trip. What you added to the plan stays.</p>
+                )}
+                {leaving?.heir && (
+                  <p className="rounded-lg bg-warning-fill p-3 font-medium text-warning">
+                    The new owner will be <strong>{leaving.heir.name}</strong>.
+                  </p>
+                )}
               </div>
             )}
 
@@ -3077,6 +3128,7 @@ export function TroupeApp() {
 
       {identityModal}
     </div>
+    </CanEdit.Provider>
     </TripMedia>
   );
 }
@@ -3117,7 +3169,8 @@ function JoinField({ onJoin }: { onJoin: (code: string) => void }) {
   }
   const read = (text: string) => {
     const code = (/[?&]join=([^&\s]+)/.exec(text)?.[1] ?? text).trim().toUpperCase();
-    if (isRoomKey(code)) onJoin(code);
+    // With accounts, codes are shorter, so only a whole link counts
+    if (isRoomKey(code) || /[?&]join=TROUPE-\w{3,}/i.test(text)) onJoin(code);
     else setWrong(Boolean(text.trim()));
   };
   return (
