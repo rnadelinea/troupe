@@ -1,8 +1,32 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
+import { flushSync } from "react-dom";
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The same curve as --ease in base.css */
 export const ease = "cubic-bezier(0.2, 0.75, 0.24, 1)";
+
+/** Pages without a color of their own show the one behind all of them */
+const pageColor = (own: string) =>
+  /^(transparent|rgba\(0, 0, 0, 0\))$/.test(own) ? getComputedStyle(document.documentElement).getPropertyValue("--paper") : own;
+let turns = 0;
+/** Fades the page into what `change` makes of it, by way of its color. Browsers that can't do that change at once. */
+export function turnPage(change: () => void) {
+  if (!document.startViewTransition || calm()) return change();
+  const root = document.documentElement;
+  const mine = ++turns;
+  root.dataset.turning = "";
+  const color = () => getComputedStyle(document.querySelector(".app") ?? root).backgroundColor;
+  root.style.setProperty("--turn-from", pageColor(color()));
+  const turn = document.startViewTransition(() => {
+    flushSync(change);
+    root.style.setProperty("--turn-to", pageColor(color()));
+  });
+  // One cut short by the next tap isn't an error
+  turn.ready.catch(() => {});
+  turn.finished.finally(() => {
+    if (mine === turns) delete root.dataset.turning;
+  });
+}
 
 let held = false;
 /** Runs a change whose rows are moved by something else, such as a drop */

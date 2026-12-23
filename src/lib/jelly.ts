@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { calm } from "@/lib/motion";
 
 /** Where the disc is (in tabs), how far it is stretched, and how fast each is changing */
-interface Drop {
+export interface Drop {
   at: number;
   speed: number;
   stretch: number;
@@ -17,21 +17,27 @@ const SHAPE = { pull: 520, drag: 15 };
 /** How hard a tap pokes a disc that stays where it is */
 const NUDGE = 6;
 
+/** Moves a drop on towards `to` by one frame */
+export function advance(drop: Drop, to: number, seconds: number, travel = TRAVEL) {
+  const dt = seconds / STEPS;
+  for (let i = 0; i < STEPS; i++) {
+    drop.speed += (travel.pull * (to - drop.at) - travel.drag * drop.speed) * dt;
+    drop.at += drop.speed * dt;
+    // The faster it goes the longer it gets, up to a limit
+    const pulled = 0.42 * Math.tanh(Math.abs(drop.speed) * 0.1);
+    drop.wobble += (SHAPE.pull * (pulled - drop.stretch) - SHAPE.drag * drop.wobble) * dt;
+    drop.stretch += drop.wobble * dt;
+  }
+}
+
 /** Every frame of the disc's way to `to`, worked out ahead so that the browser can play it alone */
 function path(from: Drop, to: number): Drop[] {
   const frames = [from];
-  let { at, speed, stretch, wobble } = from;
-  const dt = FRAME / 1000 / STEPS;
+  const drop = { ...from };
   while (frames.length < 90) {
-    for (let i = 0; i < STEPS; i++) {
-      speed += (TRAVEL.pull * (to - at) - TRAVEL.drag * speed) * dt;
-      at += speed * dt;
-      // The faster it goes the longer it gets, up to a limit
-      const pulled = 0.42 * Math.tanh(Math.abs(speed) * 0.1);
-      wobble += (SHAPE.pull * (pulled - stretch) - SHAPE.drag * wobble) * dt;
-      stretch += wobble * dt;
-    }
-    frames.push({ at, speed, stretch, wobble });
+    advance(drop, to, FRAME / 1000);
+    frames.push({ ...drop });
+    const { at, speed, stretch, wobble } = drop;
     const still =
       Math.abs(to - at) < 0.002 &&
       Math.abs(speed) < 0.02 &&

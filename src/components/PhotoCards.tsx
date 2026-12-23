@@ -124,6 +124,7 @@ export function PhotoCards({
   const at = left.findIndex((item) => item.id === front);
   if (at > 0) left.unshift(...left.splice(at, 1));
   const top = left[0] as PlaceSearchResult | undefined;
+  const topId = top?.id;
   const last = lastChoice(history, { saved, skipped });
 
   const tableRef = useRef<HTMLDivElement>(null);
@@ -131,8 +132,8 @@ export function PhotoCards({
   const moving = useRef(new Map<HTMLElement, Moving>());
   const frame = useRef(0);
   const lesson = useRef<Array<ReturnType<typeof setTimeout>>>([]);
-  /** The deck and the card the last render had on top */
-  const before = useRef<{ table: HTMLElement | null; way: Way | null }>({ table: null, way: null });
+  /** Which way the last card on top went */
+  const before = useRef<{ way: Way | null }>({ way: null });
   const cardOf = (id: string) =>
     tableRef.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`) ?? null;
 
@@ -193,6 +194,22 @@ export function PhotoCards({
     frame.current = requestAnimationFrame(next);
   }
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  /** The pile gives under a push */
+  const give = () =>
+    tableRef.current
+      ?.querySelector(".photo-pile")
+      ?.animate([{ translate: "0" }, { translate: "0 3px", offset: 0.35 }, { translate: "0" }], {
+        duration: 280,
+        easing: "ease-out",
+      });
+  /** The deck has been put down on the table: the top card hops */
+  function land() {
+    const card = topId ? cardOf(topId) : null;
+    if (!card || moving.current.has(card) || calm()) return;
+    give();
+    run({ ...movingOf(card), body: { ...still(), vy: -170, spin: 0.35 } });
+  }
 
   const movingOf = (el: HTMLElement): Moving =>
     moving.current.get(el) ?? { el, body: still(), mode: "home", grip: HOME, finger: HOME, to: HOME };
@@ -277,15 +294,13 @@ export function PhotoCards({
     else keepSkipped(skipped.filter((id) => id !== item.id));
   }
 
-  const topId = top?.id;
   useLayoutEffect(() => {
     if (!topId) return;
     const card = cardOf(topId);
     if (!card) return;
     const returned = back.current?.id === topId ? back.current : null;
-    const { table, way } = before.current;
-    const dealt = table !== tableRef.current;
-    before.current = { table: tableRef.current, way: null };
+    const { way } = before.current;
+    before.current = { way: null };
     back.current = null;
     if (returned) {
       moving.current.delete(card);
@@ -298,18 +313,11 @@ export function PhotoCards({
     } else if (returned) {
       const side = SIDE[returned.way];
       run({ ...movingOf(card), body: { ...still(), x: side * farOut(card), y: 60, angle: side * 0.3 } });
-    } else if (dealt) {
-      run({ ...movingOf(card), body: { ...still(), y: -44, angle: -0.06 } });
     } else if (way) {
       // The pile gives as the top card is pulled off, and the next one slides straight again
       const x = new DOMMatrix(getComputedStyle(card).transform).m41;
       run({ ...movingOf(card), body: { ...still(), x, vy: 130, spin: SIDE[way] * 0.35 } });
-      tableRef.current
-        ?.querySelector(".photo-pile")
-        ?.animate([{ translate: "0" }, { translate: "0 3px", offset: 0.35 }, { translate: "0" }], {
-          duration: 280,
-          easing: "ease-out",
-        });
+      give();
     }
     // Someone moving through the cards with a keyboard stays on the one on top
     if (tableRef.current?.querySelector("[data-focused]")) {
@@ -445,7 +453,11 @@ export function PhotoCards({
         </div>
       ) : top || leaving.length ? (
         <>
-          <div ref={tableRef} key={city ?? ""} className="photo-table">
+          <div ref={tableRef} key={city ?? ""} className="photo-table"
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget && e.animationName === "deck-lands") land();
+            }}
+          >
             {left.length > 0 && <i className="photo-pile" style={{ boxShadow: pileUnder(left.length - 1) }} />}
             {cards.map(({ item, way, depth }) => {
               const onTop = !way && depth === 0;
