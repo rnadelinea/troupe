@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { StretchHandle } from "@/components/plan/StretchHandle";
-import { TransitLine, isTransit } from "./TransitLine";
+import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
 import { getItemIssues } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -294,6 +294,14 @@ export function AllDaysGrid({
                       </div>
                     );
                   })}
+                  {transfersOf(dayTimed).map((change) => (
+                    <Transfer
+                      key={change.to.id}
+                      {...change}
+                      top={((change.to.startMinutes - change.wait) / 60 - startHour) * HOUR_HEIGHT_PX}
+                      height={(change.wait / 60) * HOUR_HEIGHT_PX}
+                    />
+                  ))}
                 </div>
               );
             })}

@@ -42,6 +42,8 @@ const ADD_MODES = [
   { id: "custom" as const, label: "Your own" },
 ];
 
+const DURATIONS = [45, 60, 90, 120, 180];
+
 const SEARCH_CATEGORIES: Array<{ id: DiscoverCategoryFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "sights", label: "Sights" },
@@ -60,6 +62,9 @@ interface AddPlaceModalProps {
   days: TripDay[];
   activeDayId: string;
   activeDayLabel: string;
+  /** Opened from a time in the schedule, where only saving it would leave the time empty */
+  atTime?: boolean;
+  savedPlaces: SavedPlace[];
   currentUserId: string;
   rates: ExchangeRatesState;
   placeLists: PlaceList[];
@@ -78,6 +83,8 @@ export function AddPlaceModal({
   days,
   activeDayId,
   activeDayLabel,
+  atTime = false,
+  savedPlaces,
   currentUserId,
   rates,
   placeLists,
@@ -131,12 +138,25 @@ export function AddPlaceModal({
   const [customNotes, setCustomNotes] = useState("");
   const [customNights, setCustomNights] = useState(1);
   const isStay = customCategory === "stay";
+  // "Dinner" again starts out like the last one, until you say otherwise
+  const pickedRef = useRef({ category: false, duration: false });
+  function nameCustom(name: string) {
+    setCustomName(name);
+    const same = savedPlaces.find((p) => p.name.trim().toLowerCase() === name.trim().toLowerCase());
+    if (!same) return;
+    if (!pickedRef.current.category) setCustomCategory(same.category);
+    if (!pickedRef.current.duration && same.category !== "stay") setCustomDuration(same.defaultDurationMinutes);
+  }
 
   const tripCitiesKey = tripCities.join(",");
 
   useEffect(() => {
     if (!open) return;
     setMode(initialMode);
+    pickedRef.current = { category: false, duration: false };
+    setCustomCategory("sight");
+    setCustomDuration(90);
+    setCustomNights(1);
     setSearchCity(activeCity);
     setSearchCategory("all");
     setCustomCity(activeCity);
@@ -425,16 +445,20 @@ export function AddPlaceModal({
       footer={
         mode === "custom" && (
           <>
-            <button
-              type="button"
-              onClick={(e) => handleCustomSubmit(e, null)}
-              className="secondary flex-1"
-            >
-              Save
-            </button>
+            {!atTime && (
+              <button
+                type="button"
+                disabled={!customName.trim()}
+                onClick={(e) => handleCustomSubmit(e, null)}
+                className="secondary flex-1"
+              >
+                {days.length === 1 ? "Save for later" : "Save"}
+              </button>
+            )}
             <ScheduleDayButton
               days={days}
               label={days.length === 1 ? `Add to ${formatDayShortDate(days[0].date)}` : "Add to plan"}
+              fullWidth={atTime}
               disabled={!customName.trim()}
               onSelectDay={(dayId) => handleCustomSubmit(null, dayId)}
             />
@@ -722,12 +746,15 @@ export function AddPlaceModal({
               type="text"
               required
               value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
+              onChange={(e) => nameCustom(e.target.value)}
               className="sheet-field w-full"
             />
           </Field>
 
-          <TypePicker value={customCategory} onChange={setCustomCategory} />
+          <TypePicker value={customCategory} onChange={(next) => {
+            pickedRef.current.category = true;
+            setCustomCategory(next);
+          }} />
           <div className="slip-row">
             <Field label="City">
               <input
@@ -808,9 +835,12 @@ export function AddPlaceModal({
               </span>
               <FilterBar
                 label="Duration"
-                options={[45, 60, 90, 120, 180].map((m) => ({ id: `${m}`, label: formatDuration(m) }))}
+                options={[...new Set([...DURATIONS, customDuration])].sort((a, b) => a - b).map((m) => ({ id: `${m}`, label: formatDuration(m) }))}
                 value={`${customDuration}`}
-                onChange={(m) => setCustomDuration(Number(m))}
+                onChange={(m) => {
+                  pickedRef.current.duration = true;
+                  setCustomDuration(Number(m));
+                }}
               />
             </div>
           )}

@@ -239,7 +239,7 @@ class Layout {
     }
     if (items.length === 0) this.paragraph("Nothing planned yet", 27);
 
-    items.forEach((item) => {
+    items.forEach((item, i) => {
       const budget = getEffectiveField(item.budget);
       const php = options.includeBudget
         ? getBudgetPhpPerPerson(budget, people, rates.toPhp)
@@ -251,7 +251,7 @@ class Layout {
           : "";
       const ride = rideFacts(item, trip.details?.flights.find((f) => f.id === item.flightId));
       if (ride) {
-        this.ride(item, ride, column, price, detail);
+        this.ride(item, ride, column, price, detail, i === 0, i === items.length - 1);
         return;
       }
       const room = this.right - column;
@@ -280,7 +280,7 @@ class Layout {
   }
 
   /** One slim line between two places, as in the app: its mark, how long, the way and the times. */
-  private ride(item: ItineraryItem, ride: RideFacts, column: number, price: string, detail: boolean) {
+  private ride(item: ItineraryItem, ride: RideFacts, column: number, price: string, detail: boolean, first: boolean, last: boolean) {
     const { left, right, measure } = this;
     const size = 23;
     const known = Boolean(ride.from && ride.to);
@@ -308,10 +308,18 @@ class Layout {
         ctx.lineWidth = 2.5;
         ctx.setLineDash([5, 6]);
         ctx.beginPath();
-        ctx.moveTo(left + 34, y);
-        ctx.lineTo(left + 34, y + height);
-        ctx.stroke();
+        // Closed in a ring where the day starts or ends with it
+        const ring = y + 15;
+        ctx.moveTo(left + 34, first ? ring + 8 : last ? y - 12 : y);
+        ctx.lineTo(left + 34, last ? ring - 8 : y + height + (first ? 12 : 0));
+        if (!(first && last)) ctx.stroke();
         ctx.setLineDash([]);
+        if (first || last) {
+          ctx.strokeStyle = MUTED;
+          ctx.beginPath();
+          ctx.arc(left + 34, ring, 6.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         if (logo) {
           const by = 28 / Math.max(logo.naturalWidth || 1, logo.naturalHeight || 1);
           const [w, h] = [(logo.naturalWidth || 1) * by, (logo.naturalHeight || 1) * by];

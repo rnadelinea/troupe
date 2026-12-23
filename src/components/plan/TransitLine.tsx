@@ -1,4 +1,4 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft } from "lucide-react";
 import { TrainFront } from "@/components/icons";
 import { railwayLogo } from "@/lib/brands";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
@@ -7,6 +7,36 @@ import { RideMark } from "./TransitSheet";
 
 export function isTransit(item: ItineraryItem) {
   return item.category === "transit" && !item.flightPart;
+}
+
+/** The longest wait that still reads as changing from one ride to the next */
+const CHANGE_WITHIN = 90;
+
+/** Rides that follow straight on from each other, out of a day's stops in order. */
+export function transfersOf(stops: ItineraryItem[]) {
+  return stops.flatMap((to, i) => {
+    const from = stops[i - 1];
+    if (!from || !isTransit(from) || !isTransit(to)) return [];
+    const wait = to.startMinutes - (from.startMinutes + from.durationMinutes);
+    return wait >= 0 && wait <= CHANGE_WITHIN ? [{ from, to, wait }] : [];
+  });
+}
+
+/** Joins two rides into one journey. A walk is on the way already, so it only gets the line. */
+export function Transfer({ from, to, wait, top, height }: ReturnType<typeof transfersOf>[number] & {
+  top: number;
+  height: number;
+}) {
+  const walks = from.ride?.mode === "walk" || to.ride?.mode === "walk";
+  return (
+    <span className="transfer" style={{ top, height }}>
+      {!walks && (
+        <span role="img" aria-label={wait ? `Transfer, ${formatDuration(wait)}` : "Transfer"}>
+          <ArrowRightLeft aria-hidden="true" />
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** A scheduled ride keeps its own times even when the adjacent stops change. */

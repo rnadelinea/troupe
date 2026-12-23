@@ -214,6 +214,22 @@
   border-left: 2px dashed var(--edge);
   pointer-events: none;
 }
+/* With no stop to run to, the line closes in a small ring, like the last station on a map */
+.day-transit[data-starts]::before { top: calc(50% + 5px); }
+.day-transit[data-ends]::before { bottom: calc(50% + 5px); }
+.day-transit:is([data-starts], [data-ends])::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  left: 21px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* The only thing that day: the ring stands alone */
+.day-transit[data-starts][data-ends]::before { content: none; }
 .transit-line {
   display: flex;
   align-items: center;
@@ -270,6 +286,37 @@
   border-radius: 4px;
   pointer-events: none;
 }
+/* Runs from the foot of one ride to the head of the next, on the same line as both */
+.transfer {
+  position: absolute;
+  z-index: 11;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 0;
+  pointer-events: none;
+}
+.all-days .transfer { left: 15px; }
+.transfer::before {
+  content: "";
+  position: absolute;
+  inset-block: -8px;
+  border-left: 1px dashed var(--accent);
+}
+.transfer > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.all-days .transfer > span { box-shadow: 0 0 0 2px var(--surface); }
+.transfer svg { width: 12px; height: 12px; stroke-width: 2.5; }
+:is(.lanes, .all-days):has([data-resizing], [data-lifting]) .transfer { display: none; }
 .timed-transit .transit-line { gap: 5px; background: var(--paper); border-radius: 6px; padding: 2px 4px; }
 .grid-stop .transit-line { background: var(--surface); }
 .timed-transit .transit-line time { display: none; }

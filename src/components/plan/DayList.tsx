@@ -196,13 +196,15 @@ export function DayList({
         data-sorting={sorting ? "" : undefined}
         style={sorting ? ({ "--grows": `${sorting.grows}px` } as React.CSSProperties) : undefined}
       >
-        {stops.map((item) => (
+        {stops.map((item, i) => (
           <Stop
             key={item.id}
             trip={trip}
             day={day}
             item={item}
             compactTransit={isTransit(item)}
+            first={i === 0}
+            last={i === stops.length - 1}
             lifting={carried === item.id}
             shift={over?.shifts?.get(item.id) ?? 0}
             onSelect={onSelectItem}
@@ -228,6 +230,8 @@ function Stop({
   day,
   item,
   compactTransit,
+  first,
+  last,
   lifting,
   shift,
   onSelect,
@@ -236,6 +240,8 @@ function Stop({
   day: TripDay;
   item: ItineraryItem;
   compactTransit: boolean;
+  first: boolean;
+  last: boolean;
   lifting: boolean;
   /** How far it slides to make room */
   shift: number;
@@ -250,6 +256,9 @@ function Stop({
     <li
       className={compactTransit ? "planned-stop day-transit" : "planned-stop"}
       data-stop={item.id}
+      // A ride with nothing before or after it is where the line starts or stops
+      data-starts={compactTransit && first ? "" : undefined}
+      data-ends={compactTransit && last ? "" : undefined}
       data-when={when}
       aria-current={when === "now" ? "time" : undefined}
       data-lifting={lifting ? "" : undefined}

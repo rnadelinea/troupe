@@ -1193,7 +1193,22 @@ export function TroupeApp() {
         p.id === place.id ||
         p.name.trim().toLowerCase() === place.name.trim().toLowerCase()
     );
-    const placeToUse = existingPlace ?? place;
+    // One you typed in yourself keeps what you typed, though its name was used before
+    const typed = existingPlace && place.id !== existingPlace.id && place.location.source === "manual" ? place : null;
+    const elsewhere = typed?.location.manual && (
+      typed.location.manual.address !== typed.location.manual.city ||
+      typed.location.manual.city !== getEffectiveField(existingPlace!.location)?.city
+    );
+    const placeToUse: SavedPlace = typed
+      ? {
+          ...existingPlace!,
+          category: typed.category,
+          defaultDurationMinutes: typed.defaultDurationMinutes,
+          ...(typed.notes ? { notes: typed.notes } : {}),
+          ...(typed.budget.manual?.amount ? { budget: typed.budget } : {}),
+          ...(elsewhere ? { location: typed.location } : {}),
+        }
+      : existingPlace ?? place;
 
     const saveEvent = createActivityEvent({
       tripId: activeTrip.id,
@@ -2770,6 +2785,8 @@ export function TroupeApp() {
         ]
           .filter(Boolean)
           .join(", ")}
+        atTime={activeTab === "plan" && addPlaceStart !== undefined}
+        savedPlaces={activeTrip.savedPlaces}
         currentUserId={currentUser.id}
         rates={rates}
         placeLists={activeTrip.placeLists ?? []}

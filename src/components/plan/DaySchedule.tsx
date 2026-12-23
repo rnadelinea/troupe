@@ -4,7 +4,7 @@ import { TierMark, useStopTier } from "./PlanTiers";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
-import { TransitLine, isTransit } from "./TransitLine";
+import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
@@ -142,6 +142,14 @@ export function DaySchedule({
               lane={lanes.get(item.id) ?? { lane: 0, totalLanes: 1 }}
               onSelect={() => onSelectItem(item)}
               onResize={(minutes) => onResizeItem(item, minutes)}
+            />
+          ))}
+          {transfersOf(stops).map((change) => (
+            <Transfer
+              key={change.to.id}
+              {...change}
+              top={px(change.to.startMinutes - change.wait - from)}
+              height={px(change.wait)}
             />
           ))}
         </div>

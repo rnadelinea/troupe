@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Trash2 } from "@/components/icons";
 import { AllDaysGrid } from "@/components/plan/AllDaysGrid";
 import { DateGrid } from "@/components/plan/DateGrid";
@@ -130,6 +130,21 @@ export function PlanTab({
     );
     return () => animation?.cancel();
   }, [trip.id, index, view, single]);
+
+  // One added from the form may land further down the schedule than the screen shows
+  const knownRef = useRef<{ tripId: string; dayId: string; ids: Set<string> } | null>(null);
+  useEffect(() => {
+    const was = knownRef.current;
+    knownRef.current = { tripId: trip.id, dayId: activeDay.id, ids: new Set(trip.items.map((i) => i.id)) };
+    if (view !== "schedule" || was?.tripId !== trip.id || was.dayId !== activeDay.id) return;
+    const fresh = trip.items.filter((i) => !was.ids.has(i.id) && i.dayId === activeDay.id && i.addedBy === currentUserId);
+    if (fresh.length !== 1) return;
+    const block = stackRef.current?.querySelector<HTMLElement>(`[data-stop="${CSS.escape(fresh[0].id)}"]`);
+    const at = block?.getBoundingClientRect();
+    if (at && (at.top < 130 || at.bottom > innerHeight - 90)) {
+      block!.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+    }
+  }, [trip.id, trip.items, activeDay.id, view, currentUserId]);
 
   // A place added with a tap drops into the day
   const beforeAddRef = useRef<Set<string> | null>(null);
