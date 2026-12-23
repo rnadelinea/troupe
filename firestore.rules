@@ -4,8 +4,9 @@ rules_version = '2';
 // Assumed Data Model — Troupe Collaborative Trip Planner
 // ===============================================================
 //
-// Authentication: Firebase Anonymous Auth (and any future Firebase Auth providers).
-// All access requires an authenticated session (`request.auth != null`).
+// Authentication: Google accounts only.
+// All access requires a session whose account has a Google identity. Guest and
+// password-only accounts are refused, even if those providers are still switched on.
 //
 // Collection: trips/{tripId}
 // Document ID: tripId (string, 1..128 chars; must match `id` field)
@@ -25,6 +26,7 @@ rules_version = '2';
 //   - placeLists: list<map> (required, 0..100 items)
 //   - savedPlaces: list<map> (required, 0..500 items)
 //   - items: list<map> (required, 0..1000 items)
+//   - tiers: map (optional, 0..5000 entries; each person's rank for each place, keyed by member and place)
 //   - travelSegments: map (required, 0..1000 entries; keyed by `${fromItemId}__${toItemId}`)
 //   - details: map (required; keys strictly ['flights', 'links', 'generalNotes', 'checklist']
 //       plus optional 'bookingScreenshots')
@@ -70,9 +72,11 @@ service cloud.firestore {
     // Helper Functions
     // ===============================================================
 
-    // Check if the user is authenticated
+    // Check if the user is signed in with a Google account. Looks at identities, not
+    // sign_in_provider, which stays "anonymous" for a guest who has since linked Google.
     function isAuthenticated() {
-      return request.auth != null;
+      return request.auth != null &&
+             'google.com' in request.auth.token.firebase.identities;
     }
 
     // Check if the current user is the owner of the existing document
@@ -220,6 +224,7 @@ service cloud.firestore {
         'placeLists',
         'savedPlaces',
         'items',
+        'tiers',
         'travelSegments',
         'details',
         'activityLog',
@@ -264,6 +269,7 @@ service cloud.firestore {
              isValidList(data.placeLists, 0, 100) &&
              isValidList(data.savedPlaces, 0, 500) &&
              isValidList(data.items, 0, 1000) &&
+             (!('tiers' in data) || (data.tiers is map && data.tiers.size() <= 5000)) &&
              data.travelSegments is map &&
              data.travelSegments.size() <= 1000 &&
              isValidTripDetails(data.details) &&

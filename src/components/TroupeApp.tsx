@@ -17,6 +17,7 @@ import { IdentityModal } from "@/components/IdentityModal";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceIcon } from "@/components/PlaceIcon";
+import { SignIn } from "@/components/SignIn";
 import { Welcome } from "@/components/Welcome";
 import { NewTripModal } from "@/components/NewTripModal";
 import { OverviewTab } from "@/components/OverviewTab";
@@ -55,10 +56,9 @@ import {
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { guessCurrency, INITIAL_EXCHANGE_RATES, saveCurrency, savedCurrency } from "@/lib/currency";
 import {
-  ensureAnonymousAuth,
   isFirebaseConfigured,
   signOutUser,
-  subscribeAuthState,
+  subscribeGoogleUser,
   toAuthSummary,
   updateAuthDisplayName,
   type FirebaseAuthSummary,
@@ -256,6 +256,10 @@ export function TroupeApp() {
   );
   const [firebaseUid, setFirebaseUid] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<FirebaseAuthSummary | null>(null);
+  /** Whether Firebase has said yet if someone is signed in */
+  const [authKnown, setAuthKnown] = useState(false);
+  // Builds without Firebase have no accounts
+  const allowedIn = !isFirebaseConfigured() || authUser !== null;
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => (isFirebaseConfigured() ? "connecting" : "local"));
   const [pendingInviteInfo, setPendingInviteInfo] = useState<{
     code: string;
@@ -560,7 +564,7 @@ export function TroupeApp() {
     if (hydrated && !/firefox/i.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => {});
   }, [hydrated]);
 
-  // Firebase Auth (Google / Email / Anonymous guest) + real-time Firestore subscription
+  // Google sign-in + real-time Firestore subscription
   useEffect(() => {
     if (!isFirebaseConfigured()) {
       setSyncStatus("local");
@@ -570,29 +574,23 @@ export function TroupeApp() {
     let cancelled = false;
     let unsubscribeTrips: (() => void) | null = null;
 
-    const resetToSampleTrips = () => {
-      updateTripsState(SEED_TRIPS);
-      setActiveTripId(SEED_TRIPS[0].id);
-      setActiveDayId(SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id);
-      setCurrentUserId("u-you");
-    };
-
     setSyncStatus("connecting");
 
-    const unsubscribeAuth = subscribeAuthState((user) => {
+    const unsubscribeAuth = subscribeGoogleUser((user) => {
       if (cancelled) return;
+      setAuthKnown(true);
 
       if (!user) {
         unsubscribeTrips?.();
         unsubscribeTrips = null;
+        firebaseUidRef.current = null;
+        setFirebaseUid(null);
         setAuthUser(null);
-        void ensureAnonymousAuth().catch((err) => {
-          if (cancelled) return;
-          console.error("[Troupe] Firebase anonymous auth failed:", err);
-          setSyncStatus("error");
-        });
         return;
       }
+
+      // Only a refreshed token
+      if (firebaseUidRef.current === user.uid) return;
 
       const uid = user.uid;
       const summary = toAuthSummary(user);
@@ -605,7 +603,7 @@ export function TroupeApp() {
       setFirebaseUid(uid);
       setAuthUser(summary);
 
-      if (!summary.isAnonymous && summary.email) {
+      if (summary.email) {
         const saved = loadSavedUserProfile();
         saveUserProfile({
           name:
@@ -671,7 +669,7 @@ export function TroupeApp() {
               }
             } else if (switchedAccount || signedOutSwitchRef.current) {
               signedOutSwitchRef.current = false;
-              resetToSampleTrips();
+              updateTripsState([]);
             }
           },
           (err) => {
@@ -746,17 +744,11 @@ export function TroupeApp() {
 
     let cancelled = false;
     setPendingInviteInfo({ code, status: "loading" });
+    // Looked up once they're in
+    if (!allowedIn) return;
 
     async function resolveInvite() {
       try {
-        if (!firebaseUidRef.current) {
-          const user = await ensureAnonymousAuth();
-          if (cancelled) return;
-          if (user) {
-            firebaseUidRef.current = user.uid;
-            setFirebaseUid(user.uid);
-          }
-        }
         const info = await lookupInviteCode(code);
         if (cancelled) return;
         if (info) {
@@ -781,7 +773,7 @@ export function TroupeApp() {
     return () => {
       cancelled = true;
     };
-  }, [joinInviteCode, inviteTry]);
+  }, [joinInviteCode, inviteTry, allowedIn]);
 
   const persistTripToCloud = useCallback(
     (trip: Trip, previous?: Trip) => {
@@ -835,7 +827,7 @@ export function TroupeApp() {
   const { shared, leave: leaveRoom } = useSharedTrips({
     trips,
     tripsRef,
-    hydrated,
+    hydrated: hydrated && allowedIn,
     activeTripId: resolvedTrip?.id ?? "",
     memberId: currentUserId,
     onTrips: updateTripsState,
@@ -1039,10 +1031,7 @@ export function TroupeApp() {
       inviteNotFound={pendingInviteInfo?.status === "not_found"}
       inviteOffline={pendingInviteInfo?.status === "offline"}
       onRetryInvite={() => setInviteTry((n) => n + 1)}
-      prefillEmail={joinInviteEmail}
-      firebaseEnabled={isFirebaseConfigured()}
       authUser={authUser}
-      onAuthSuccess={handleAuthSuccess}
       onSignOut={handleSignOut}
       onJoinViaInvite={(name) => void handleJoinViaInvite(name)}
       dark={dark}
@@ -1055,19 +1044,28 @@ export function TroupeApp() {
 
   const memberId = resolvedUser?.id;
   useEffect(() => {
-    if (!hydrated || !memberId) return;
+    if (!hydrated || !allowedIn || !memberId) return;
     mutateActiveTrip((t) => withRanksFromPhone(t, memberId), false);
     // Once for each trip as it opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, resolvedTrip?.id, memberId]);
+  }, [hydrated, allowedIn, resolvedTrip?.id, memberId]);
 
   // Nothing of anyone's until this phone's own trips are read
-  if (!hydrated) {
+  if (!hydrated || (!allowedIn && !authKnown)) {
     return (
       <div className="opening" role="status">
         <span className="sr-only">Opening Troupe</span>
         <PlaceIcon art={plainArt("in")} />
       </div>
+    );
+  }
+
+  if (!allowedIn) {
+    return (
+      <>
+        <SignIn invited={joinInviteCode !== null} onSignedIn={handleSignedIn} />
+        <Toast toast={toast && { ...toast, canUndo: false }} onUndo={handleUndo} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -1077,17 +1075,7 @@ export function TroupeApp() {
         <Welcome>
           <button
             type="button"
-            onClick={() => {
-              if (
-                isFirebaseConfigured() &&
-                (!authUser || authUser.isAnonymous)
-              ) {
-                showToast("Sign in to create a trip");
-                setIdentityModalOpen(true);
-                return;
-              }
-              setNewTripOpen(true);
-            }}
+            onClick={() => setNewTripOpen(true)}
             className="primary"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -1111,6 +1099,11 @@ export function TroupeApp() {
           >
             Look around a sample trip
           </button>
+          {authUser && (
+            <button type="button" onClick={() => void handleSignOut()} className="min-h-11 text-sm text-muted">
+              Sign out of {authUser.email ?? "Google"}
+            </button>
+          )}
         </Welcome>
 
         {identityModal}
@@ -1119,15 +1112,9 @@ export function TroupeApp() {
           onClose={() => setNewTripOpen(false)}
           onCreateTrip={handleCreateTrip}
           firebaseUid={firebaseUid}
-          authEmail={
-            authUser && !authUser.isAnonymous ? authUser.email : null
-          }
-          requireSignIn={
-            isFirebaseConfigured() && (!authUser || authUser.isAnonymous)
-          }
-          onRequestSignIn={() => setIdentityModalOpen(true)}
+          authEmail={authUser?.email ?? null}
           defaultProfile={
-            authUser && !authUser.isAnonymous && authUser.email
+            authUser?.email
               ? {
                   name:
                     authUser.displayName ||
@@ -1997,7 +1984,7 @@ export function TroupeApp() {
     const codeToJoin = joinInviteCode?.trim().toUpperCase();
     const trimmedName = name.trim();
     const resolvedEmail =
-      (authUser && !authUser.isAnonymous && authUser.email) ||
+      authUser?.email ||
       joinInviteEmail?.trim() ||
       "";
 
@@ -2013,14 +2000,6 @@ export function TroupeApp() {
       if (pendingInviteInfo?.trip) joinSharedTrip(pendingInviteInfo.trip, trimmedName);
       return;
     }
-    if (
-      isFirebaseConfigured() &&
-      (!authUser || authUser.isAnonymous || !authUser.email)
-    ) {
-      showToast("Sign in to join this trip");
-      setIdentityModalOpen(true);
-      return;
-    }
 
     const trimmedEmail = resolvedEmail;
     if (trimmedEmail) {
@@ -2030,26 +2009,12 @@ export function TroupeApp() {
     const assignedRole: Exclude<MemberRole, "owner"> =
       joinInviteRole === "viewer" ? "viewer" : "editor";
     const initials = computeInitials(trimmedName, "TR");
+    // Someone new has no trip open yet, and can't see this one until they've joined
     const color =
-      MEMBER_COLORS[activeTrip.members.length % MEMBER_COLORS.length];
+      MEMBER_COLORS[(resolvedTrip?.members.length ?? 1) % MEMBER_COLORS.length];
 
     if (isFirebaseConfigured()) {
-      let uid = firebaseUidRef.current;
-      if (!uid) {
-        try {
-          const user = await ensureAnonymousAuth();
-          if (user) {
-            uid = user.uid;
-            firebaseUidRef.current = uid;
-            setFirebaseUid(uid);
-          }
-        } catch (err) {
-          console.error("[Troupe] Auth failed while joining trip:", err);
-          showToast("Couldn’t join the trip. Try again");
-          return;
-        }
-      }
-
+      const uid = firebaseUidRef.current;
       if (uid) {
         const newId = `u-${uid.slice(0, 12)}`;
         const newMember: TripMember = {
@@ -2250,9 +2215,9 @@ export function TroupeApp() {
     return activeTrip.inviteCode;
   }
 
-  function handleAuthSuccess(
+  function handleSignedIn(
     summary: FirebaseAuthSummary,
-    upgradedAnonymous: boolean
+    linked: boolean
   ) {
     if (summary.email) {
       const saved = loadSavedUserProfile();
@@ -2266,7 +2231,7 @@ export function TroupeApp() {
       });
     }
 
-    if (upgradedAnonymous && resolvedTrip) {
+    if (linked && resolvedTrip) {
       const docMeta = resolvedTrip as Partial<FirestoreTripDoc>;
       const isUntouchedSample =
         (resolvedTrip.id === "trip-japan-26" ||
@@ -2323,10 +2288,8 @@ export function TroupeApp() {
     }
     pendingCloudSavesRef.current.clear();
     setUndoStack([]);
-    updateTripsState(SEED_TRIPS);
-    setActiveTripId(SEED_TRIPS[0].id);
-    setActiveDayId(SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id);
-    setCurrentUserId("u-you");
+    updateTripsState([]);
+    setMemberIds({});
     await signOutUser();
     showToast("Signed out");
   }
@@ -2339,7 +2302,7 @@ export function TroupeApp() {
     }
 
     const resolvedEmail =
-      (authUser && !authUser.isAnonymous && authUser.email) ||
+      authUser?.email ||
       currentUser.email ||
       "";
 
@@ -2517,7 +2480,6 @@ export function TroupeApp() {
   const accountButton = (
     <AccountButton
       member={currentUser}
-      needsSignIn={isFirebaseConfigured() && (!authUser || authUser.isAnonymous)}
       sync={shared ? (shared.status === "live" ? "live" : shared.status) : syncStatus}
       onClick={() => setIdentityModalOpen(true)}
     />
@@ -2860,13 +2822,9 @@ export function TroupeApp() {
         onClose={() => setNewTripOpen(false)}
         onCreateTrip={handleCreateTrip}
         firebaseUid={firebaseUid}
-        authEmail={authUser && !authUser.isAnonymous ? authUser.email : null}
-        requireSignIn={
-          isFirebaseConfigured() && (!authUser || authUser.isAnonymous)
-        }
-        onRequestSignIn={() => setIdentityModalOpen(true)}
+        authEmail={authUser?.email ?? null}
         defaultProfile={
-          authUser && !authUser.isAnonymous && authUser.email
+          authUser?.email
             ? {
                 name:
                   authUser.displayName ||
@@ -2908,14 +2866,6 @@ export function TroupeApp() {
               type="button"
               onClick={() => {
                 setTripSwitcherOpen(false);
-                if (
-                  isFirebaseConfigured() &&
-                  (!authUser || authUser.isAnonymous)
-                ) {
-                  showToast("Sign in to create a trip");
-                  setIdentityModalOpen(true);
-                  return;
-                }
                 setNewTripOpen(true);
               }}
               className="primary w-full"

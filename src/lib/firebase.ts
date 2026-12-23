@@ -6,17 +6,11 @@ import {
   type FirebaseError,
 } from "firebase/app";
 import {
-  createUserWithEmailAndPassword,
-  EmailAuthProvider,
   getAuth,
   GoogleAuthProvider,
-  linkWithCredential,
   linkWithPopup,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInAnonymously,
+  onIdTokenChanged,
   signInWithCredential,
-  signInWithEmailAndPassword as firebaseSignInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -37,21 +31,19 @@ const firebaseConfig = {
 
 export interface FirebaseAuthSummary {
   uid: string;
-  isAnonymous: boolean;
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
-  providerIds: string[];
 }
 
 export function toAuthSummary(user: User): FirebaseAuthSummary {
+  // An account that began as a guest may have its name and photo only here
+  const google = user.providerData.find((p) => p.providerId === GoogleAuthProvider.PROVIDER_ID);
   return {
     uid: user.uid,
-    isAnonymous: user.isAnonymous,
-    email: user.email,
-    displayName: user.displayName,
-    photoURL: user.photoURL,
-    providerIds: user.providerData.map((p) => p.providerId),
+    email: user.email ?? google?.email ?? null,
+    displayName: user.displayName ?? google?.displayName ?? null,
+    photoURL: user.photoURL ?? google?.photoURL ?? null,
   };
 }
 
@@ -92,20 +84,21 @@ export function getFirebaseAuth(): Auth | null {
   return cachedAuth;
 }
 
-export function subscribeAuthState(
+/** Guest and password sessions from before Google was required don't count as signed in */
+export function hasGoogle(user: Pick<User, "providerData">): boolean {
+  return user.providerData.some((p) => p.providerId === GoogleAuthProvider.PROVIDER_ID);
+}
+
+/**
+ * Calls back with the Google account signed in here, or null. Also hears a guest being
+ * linked to Google, which leaves the account id as it was. Token refreshes repeat the call.
+ */
+export function subscribeGoogleUser(
   onChange: (user: User | null) => void
 ): Unsubscribe | null {
   const auth = getFirebaseAuth();
   if (!auth) return null;
-  return onAuthStateChanged(auth, onChange);
-}
-
-export async function ensureAnonymousAuth(): Promise<User | null> {
-  const auth = getFirebaseAuth();
-  if (!auth) return null;
-  if (auth.currentUser) return auth.currentUser;
-  const cred = await signInAnonymously(auth);
-  return cred.user;
+  return onIdTokenChanged(auth, (user) => onChange(user && hasGoogle(user) ? user : null));
 }
 
 function getAuthErrorCode(err: unknown): string {
@@ -127,17 +120,8 @@ export function formatAuthError(err: unknown): string {
       return "Your browser blocked the sign-in popup. Please allow popups and try again.";
     case "auth/unauthorized-domain":
       return "This domain is not yet authorized in Firebase Authentication settings.";
-    case "auth/user-not-found":
-      return "No account found with this email. Please check the address or create an account.";
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-      return "Incorrect email or password. Please try again.";
-    case "auth/email-already-in-use":
-      return "An account with this email already exists. Try signing in instead.";
-    case "auth/weak-password":
-      return "Password must be at least 6 characters long.";
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
+    case "auth/network-request-failed":
+      return "Can’t reach Google. Check your connection.";
     case "auth/too-many-requests":
       return "Too many attempts. Please wait a moment and try again.";
     case "auth/operation-not-allowed":
@@ -151,7 +135,8 @@ export function formatAuthError(err: unknown): string {
 
 export async function signInWithGoogle(): Promise<{
   user: User;
-  upgradedAnonymous: boolean;
+  /** An older guest or password account became this Google one, trips and all */
+  linked: boolean;
 }> {
   const auth = getFirebaseAuth();
   if (!auth) {
@@ -161,90 +146,37 @@ export async function signInWithGoogle(): Promise<{
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 
-  if (auth.currentUser?.isAnonymous) {
+  const old = auth.currentUser;
+  if (old && !hasGoogle(old)) {
     try {
-      const cred = await linkWithPopup(auth.currentUser, provider);
-      return { user: cred.user, upgradedAnonymous: true };
+      const { user } = await linkWithPopup(old, provider);
+      // The database rules look for Google in the token
+      await user.getIdToken(true);
+      return { user, linked: true };
     } catch (err) {
       const code = getAuthErrorCode(err);
       if (
-        code === "auth/credential-already-in-use" ||
-        code === "auth/email-already-in-use"
+        code !== "auth/credential-already-in-use" &&
+        code !== "auth/email-already-in-use"
       ) {
-        const existingCred = GoogleAuthProvider.credentialFromError(
-          err as FirebaseError
-        );
-        if (existingCred) {
-          const signedIn = await signInWithCredential(auth, existingCred);
-          return { user: signedIn.user, upgradedAnonymous: false };
-        }
-        const signedIn = await signInWithPopup(auth, provider);
-        return { user: signedIn.user, upgradedAnonymous: false };
+        throw err;
       }
-      throw err;
+      // This Google account is already a Troupe account, so open that one
+      const known = GoogleAuthProvider.credentialFromError(err as FirebaseError);
+      const { user } = known
+        ? await signInWithCredential(auth, known)
+        : await signInWithPopup(auth, provider);
+      return { user, linked: false };
     }
   }
 
-  const cred = await signInWithPopup(auth, provider);
-  return { user: cred.user, upgradedAnonymous: false };
-}
-
-export async function signUpWithEmailPassword(
-  name: string,
-  email: string,
-  password: string
-): Promise<{ user: User; upgradedAnonymous: boolean }> {
-  const auth = getFirebaseAuth();
-  if (!auth) {
-    throw new Error("Firebase is not configured.");
-  }
-
-  const trimmedName = name.trim();
-  const trimmedEmail = email.trim();
-
-  if (auth.currentUser?.isAnonymous) {
-    const emailCred = EmailAuthProvider.credential(trimmedEmail, password);
-    const res = await linkWithCredential(auth.currentUser, emailCred);
-    if (trimmedName) {
-      await updateProfile(res.user, { displayName: trimmedName });
-    }
-    return { user: res.user, upgradedAnonymous: true };
-  }
-
-  const res = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
-  if (trimmedName) {
-    await updateProfile(res.user, { displayName: trimmedName });
-  }
-  return { user: res.user, upgradedAnonymous: false };
-}
-
-export async function signInWithEmailPassword(
-  email: string,
-  password: string
-): Promise<User> {
-  const auth = getFirebaseAuth();
-  if (!auth) {
-    throw new Error("Firebase is not configured.");
-  }
-  const res = await firebaseSignInWithEmailAndPassword(
-    auth,
-    email.trim(),
-    password
-  );
-  return res.user;
-}
-
-export async function sendPasswordReset(email: string): Promise<void> {
-  const auth = getFirebaseAuth();
-  if (!auth) {
-    throw new Error("Firebase is not configured.");
-  }
-  await sendPasswordResetEmail(auth, email.trim());
+  const { user } = await signInWithPopup(auth, provider);
+  return { user, linked: false };
 }
 
 export async function updateAuthDisplayName(name: string): Promise<void> {
   const auth = getFirebaseAuth();
-  if (!auth?.currentUser || auth.currentUser.isAnonymous) return;
+  if (!auth?.currentUser) return;
   const trimmed = name.trim();
   if (!trimmed) return;
   await updateProfile(auth.currentUser, { displayName: trimmed });

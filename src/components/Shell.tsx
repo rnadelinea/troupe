@@ -132,16 +132,14 @@ export type SyncStatus = keyof typeof SYNC_LABEL;
 /** Who you are, with a dot for how the trip is being saved. */
 export function AccountButton({
   member,
-  needsSignIn,
   sync,
   onClick,
 }: {
   member: TripMember;
-  needsSignIn: boolean;
   sync: SyncStatus;
   onClick: () => void;
 }) {
-  const label = `${needsSignIn ? "Sign in" : `Profile: ${member.name}`} (${SYNC_LABEL[sync]})`;
+  const label = `Profile: ${member.name} (${SYNC_LABEL[sync]})`;
   return (
     <button
       type="button"

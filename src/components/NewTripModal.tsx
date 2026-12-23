@@ -23,8 +23,6 @@ interface NewTripModalProps {
   onCreateTrip: (trip: Trip) => void;
   firebaseUid?: string | null;
   authEmail?: string | null;
-  requireSignIn?: boolean;
-  onRequestSignIn?: () => void;
   defaultProfile?: SavedUserProfile | null;
 }
 
@@ -34,8 +32,6 @@ export function NewTripModal({
   onCreateTrip,
   firebaseUid = null,
   authEmail = null,
-  requireSignIn = false,
-  onRequestSignIn,
   defaultProfile = null,
 }: NewTripModalProps) {
   const idPrefix = useId();
@@ -81,7 +77,7 @@ export function NewTripModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!startDate || creating || requireSignIn) return;
+    if (!startDate || creating) return;
 
     const nErr = validateName(yourName);
     setNameError(nErr);
@@ -248,18 +244,6 @@ export function NewTripModal({
       onClose={onClose}
       title="New trip"
       done={
-        requireSignIn && !authEmail ? (
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onRequestSignIn?.();
-            }}
-            className="sheet-done"
-          >
-            <span>Sign in</span>
-          </button>
-        ) : (
           <button
             type="submit"
             form={`${idPrefix}-trip`}
@@ -275,12 +259,8 @@ export function NewTripModal({
               <span>Create</span>
             )}
           </button>
-        )
       }
     >
-      {requireSignIn && !authEmail ? (
-        <p className="text-sm text-muted">Sign in to save your trips</p>
-      ) : (
         <form
           id={`${idPrefix}-trip`}
           onSubmit={(e) => void handleSubmit(e)}
@@ -440,7 +420,6 @@ export function NewTripModal({
           </label>
           </div>
         </form>
-      )}
     </ModalSheet>
   );
 }
