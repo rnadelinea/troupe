@@ -10,24 +10,6 @@
   margin-bottom: 14px;
   background: var(--paper);
 }
-.source-tabs {
-  display: flex;
-  align-items: center;
-  position: relative;
-  gap: clamp(20px, 6.3vw, 34px);
-}
-.source-tabs button {
-  min-height: 47px;
-  color: var(--muted);
-  font-size: 16px;
-  white-space: nowrap;
-  font-weight: 500;
-  letter-spacing: -0.018em;
-}
-.source-tabs button[data-active] {
-  color: var(--ink);
-  font-weight: 700;
-}
 .tab-indicator {
   position: absolute;
   left: 0;
@@ -162,12 +144,6 @@
   }
 }
 @media (max-width: 359px) {
-  .source-tabs {
-    gap: 17px;
-  }
-  .source-tabs button {
-    font-size: 15px;
-  }
   .place-grid {
     gap: 18px 10px;
   }
@@ -191,10 +167,6 @@
     z-index: 4;
     padding-top: 13px;
     margin-bottom: 20px;
-  }
-  .source-tabs button {
-    min-height: 57px;
-    font-size: 17px;
   }
   .place-grid {
     gap: 25px 18px;
@@ -224,9 +196,6 @@
     cursor: grab;
   }
   .place-open:hover strong,
-  .source-tabs button:hover {
-    color: var(--accent);
-  }
   .place-add:hover span {
     background: #192331;
     color: #fff;

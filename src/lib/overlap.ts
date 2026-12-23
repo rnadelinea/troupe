@@ -1,14 +1,18 @@
-import type { ItineraryItem } from "@/types/trip";
+interface Block {
+  id: string;
+  startMinutes: number;
+  durationMinutes: number;
+}
 
 /** Stops that overlap share the width. Each group is as wide as its busiest moment. */
 export function computeOverlapLayout(
-  items: ItineraryItem[]
+  items: Block[]
 ): Map<string, { lane: number; totalLanes: number }> {
   const result = new Map<string, { lane: number; totalLanes: number }>();
   if (items.length === 0) return result;
 
   // Group into connected overlap clusters so non-overlapping blocks stay full width
-  let cluster: ItineraryItem[] = [];
+  let cluster: Block[] = [];
   let clusterEnd = -1;
 
   const flushCluster = () => {

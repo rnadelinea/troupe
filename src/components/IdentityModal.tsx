@@ -9,7 +9,10 @@ import {
   Loader2,
   LogOut,
 } from "lucide-react";
+import { FilterBar } from "@/components/Shell";
+import { InstallApp } from "@/components/InstallApp";
 import { ModalSheet } from "@/components/ModalSheet";
+import { IconButton } from "@/components/Shell";
 import {
   formatAuthError,
   sendPasswordReset,
@@ -19,18 +22,19 @@ import {
   toAuthSummary,
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
-import { isValidEmail } from "@/lib/invite";
+import { isValidEmail, loadSavedUserProfile } from "@/lib/invite";
 import type { TripMember } from "@/types/trip";
 
 interface IdentityModalProps {
   open: boolean;
   onClose: () => void;
-  tripTitle: string;
   currentUser: TripMember | null;
   joinBannerCode?: string | null;
   inviteTripTitle?: string | null;
   inviteLookupPending?: boolean;
   inviteNotFound?: boolean;
+  inviteOffline?: boolean;
+  onRetryInvite?: () => void;
   prefillEmail?: string | null;
   firebaseEnabled?: boolean;
   authUser?: FirebaseAuthSummary | null;
@@ -72,12 +76,13 @@ function GoogleIcon() {
 export function IdentityModal({
   open,
   onClose,
-  tripTitle,
   currentUser,
   joinBannerCode,
   inviteTripTitle,
   inviteLookupPending = false,
   inviteNotFound = false,
+  inviteOffline = false,
+  onRetryInvite,
   prefillEmail = null,
   firebaseEnabled = false,
   authUser = null,
@@ -126,6 +131,7 @@ export function IdentityModal({
       setNameDraft(
         (isSignedIn &&
           (authUser?.displayName || authUser?.email?.split("@")[0])) ||
+          loadSavedUserProfile()?.name ||
           ""
       );
       setAuthEmail(prefillEmail?.trim() || "");
@@ -250,7 +256,7 @@ export function IdentityModal({
       await sendPasswordReset(trimmedEmail);
       setAuthFeedback({
         kind: "success",
-        text: `If an account exists for ${trimmedEmail}, a password reset link has been sent. Check your inbox (and spam folder), or switch to Create Account if you haven't signed up yet.`,
+        text: `If an account exists for ${trimmedEmail}, a password reset link has been sent. Check your inbox (and spam folder), or switch to Create account if you haven't signed up yet.`,
       });
     } catch (err) {
       setAuthFeedback({ kind: "error", text: formatAuthError(err) });
@@ -275,7 +281,7 @@ export function IdentityModal({
 
   function handleJoinSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (inviteLookupPending || inviteNotFound || needsSignIn) return;
+    if (inviteLookupPending || inviteNotFound || inviteOffline || needsSignIn) return;
     const nErr = validateName(nameDraft);
     setNameError(nErr);
     if (nErr) {
@@ -298,6 +304,7 @@ export function IdentityModal({
     onClose();
   }
 
+  const formId = `${idPrefix}-identity`;
   const nameId = `${idPrefix}-name`;
   const nameErrId = `${idPrefix}-name-error`;
   const authNameId = `${idPrefix}-auth-name`;
@@ -315,7 +322,7 @@ export function IdentityModal({
           type="button"
           disabled={authBusy !== null}
           onClick={() => void handleGoogleAuth()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-edge bg-surface px-3 py-2.5 text-xs font-bold text-ink transition hover:bg-wash disabled:opacity-60"
+          className="secondary w-full"
         >
           {authBusy === "google" ? (
             <Loader2
@@ -328,72 +335,43 @@ export function IdentityModal({
           <span>Continue with Google</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-hint">
-          <span className="h-px flex-1 bg-wash" />
-          <button
-            type="button"
-            onClick={() => {
-              setShowEmailAuth((prev) => !prev);
-              setAuthFeedback(null);
-            }}
-            className="rounded-md px-1.5 py-0.5 text-muted hover:bg-selected hover:text-ink"
-          >
-            {showEmailAuth
-              ? "Hide email"
-              : "Use email"}
-          </button>
-          <span className="h-px flex-1 bg-wash" />
-        </div>
+        <button
+          type="button"
+          aria-expanded={showEmailAuth}
+          onClick={() => {
+            setShowEmailAuth((prev) => !prev);
+            setAuthFeedback(null);
+          }}
+          className="secondary w-full"
+        >
+          {showEmailAuth ? "Hide email" : "Use email"}
+        </button>
 
         {showEmailAuth && (
           <form
+            id={formId}
             onSubmit={(e) => void handleEmailAuthSubmit(e)}
-            className="space-y-2.5 rounded-xl border border-line bg-surface p-3"
+            className="space-y-4"
           >
-            <div
-              role="tablist"
-              aria-label="Email authentication mode"
-              className="grid grid-cols-2 gap-1 rounded-lg bg-wash p-0.5"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={emailAuthMode === "signin"}
-                onClick={() => {
-                  setEmailAuthMode("signin");
-                  setAuthFeedback(null);
-                }}
-                className={`rounded-md py-1.5 text-xs font-bold transition ${
-                  emailAuthMode === "signin"
-                    ? "bg-surface text-accent"
-                    : "text-muted hover:text-ink"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={emailAuthMode === "signup"}
-                onClick={() => {
-                  setEmailAuthMode("signup");
-                  setAuthFeedback(null);
-                }}
-                className={`rounded-md py-1.5 text-xs font-bold transition ${
-                  emailAuthMode === "signup"
-                    ? "bg-surface text-accent"
-                    : "text-muted hover:text-ink"
-                }`}
-              >
-                Create Account
-              </button>
-            </div>
+            <div className="slip">
+            <FilterBar
+              label="Sign in or create an account"
+              options={[
+                { id: "signin", label: "Sign in" },
+                { id: "signup", label: "Create account" },
+              ]}
+              value={emailAuthMode}
+              onChange={(mode) => {
+                setEmailAuthMode(mode);
+                setAuthFeedback(null);
+              }}
+            />
 
             {emailAuthMode === "signup" && (
-              <div>
+              <div className="cell">
                 <label
                   htmlFor={authNameId}
-                  className="mb-1 block text-xs font-semibold text-ink"
+                  className="cell-label"
                 >
                   Name
                 </label>
@@ -405,15 +383,15 @@ export function IdentityModal({
                   autoComplete="name"
                   value={authName}
                   onChange={(e) => setAuthName(e.target.value)}
-                  className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:bg-surface"
+                  className="sheet-field w-full"
                 />
               </div>
             )}
 
-            <div>
+            <div className="cell">
               <label
                 htmlFor={authEmailId}
-                className="mb-1 block text-xs font-semibold text-ink"
+                className="cell-label"
               >
                 Email
               </label>
@@ -428,30 +406,14 @@ export function IdentityModal({
                 spellCheck={false}
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
-                className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:bg-surface"
+                className="sheet-field w-full"
               />
             </div>
 
-            <div>
-              <div className="mb-1 flex items-center justify-between">
-                <label
-                  htmlFor={authPasswordId}
-                  className="text-xs font-semibold text-ink"
-                >
-                  Password
-                </label>
-                {emailAuthMode === "signin" && (
-                  <button
-                    type="button"
-                    disabled={authBusy !== null}
-                    onClick={() => void handlePasswordReset()}
-                    className="text-xs font-bold text-accent hover:underline disabled:opacity-60"
-                  >
-                    Forgot password?
-                  </button>
-                )}
-              </div>
-              <div className="relative">
+            <div className="cell">
+              <label htmlFor={authPasswordId} className="cell-label">
+                Password
+              </label>
                 <input
                   id={authPasswordId}
                   name="authPassword"
@@ -470,41 +432,26 @@ export function IdentityModal({
                       ? "At least 6 characters"
                       : "Your password"
                   }
-                  className="troupe-input w-full rounded-xl border border-line bg-wash py-2 pl-3 pr-9 text-xs outline-none focus:bg-surface"
+                  className="sheet-field w-full"
                 />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                <IconButton
+                  icon={showPassword ? EyeOff : Eye}
+                  label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 flex items-center px-2.5 text-hint hover:text-ink"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={authBusy !== null}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent py-2 text-xs font-bold text-on-accent hover:bg-accent disabled:opacity-60"
-            >
-              {authBusy === "email" && (
-                <Loader2
-                  className="h-3.5 w-3.5 animate-spin"
-                  aria-hidden="true"
                 />
-              )}
-              <span>
-                {emailAuthMode === "signup"
-                  ? "Create Account"
-                  : "Sign In with Email"}
-              </span>
-            </button>
+            </div>
+            </div>
+            {emailAuthMode === "signin" && (
+              <button
+                type="button"
+                disabled={authBusy !== null}
+                onClick={() => void handlePasswordReset()}
+                className="text-action"
+              >
+                Forgot password?
+              </button>
+            )}
           </form>
         )}
 
@@ -512,7 +459,7 @@ export function IdentityModal({
           <div
             role="status"
             aria-live="polite"
-            className={`rounded-xl border p-2.5 text-xs font-medium ${
+            className={`rounded-lg border p-2.5 text-sm font-medium ${
               authFeedback.kind === "error"
                 ? "border-danger/30 bg-danger/10 text-danger"
                 : "border-line bg-wash text-accent"
@@ -531,23 +478,51 @@ export function IdentityModal({
       onClose={onClose}
       title={
         isInviteMode
-          ? `Join "${inviteTripTitle ?? tripTitle}"`
+          ? inviteTripTitle ? `Join ${inviteTripTitle}` : "Join trip"
           : needsSignIn
             ? "Sign in to Troupe"
             : "Account"
+      }
+      done={
+        isInviteMode && (inviteLookupPending || inviteNotFound || inviteOffline) ? null : needsSignIn ? (
+          showEmailAuth && (
+            <button
+              type="submit"
+              form={formId}
+              disabled={authBusy !== null}
+              className="sheet-done"
+            >
+              {authBusy === "email" && (
+                <Loader2
+                  className="h-3.5 w-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              )}
+              <span>
+                {emailAuthMode === "signup"
+                  ? "Create account"
+                  : "Sign in"}
+              </span>
+            </button>
+          )
+        ) : (
+          <button type="submit" form={formId} className="sheet-done">
+            {isInviteMode ? "Join" : "Save"}
+          </button>
+        )
       }
     >
       <div className="space-y-4">
         {isInviteMode ? (
           <>
             {inviteLookupPending && (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-line bg-selected p-3.5 text-xs text-accent">
+              <div className="flex items-center gap-2.5 rounded-lg border border-line bg-selected p-3.5 text-sm text-accent">
                 <Loader2
                   className="h-4 w-4 shrink-0 animate-spin text-accent"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="font-bold">
+                  <p className="font-medium">
                     Checking the invite…
                   </p>
                 </div>
@@ -555,14 +530,14 @@ export function IdentityModal({
             )}
 
             {!inviteLookupPending && inviteNotFound && (
-              <div className="space-y-3 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-xs text-danger">
+              <div className="space-y-3 rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
                 <div className="flex items-start gap-2.5">
                   <AlertCircle
                     className="mt-0.5 h-4 w-4 shrink-0 text-danger"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-bold">
+                    <p className="font-medium">
                       This invite doesn’t work
                     </p>
                     <p className="mt-1 leading-relaxed text-danger">
@@ -573,24 +548,34 @@ export function IdentityModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full rounded-xl bg-surface py-2 text-xs font-bold text-danger border border-danger/30 hover:bg-danger/10"
+                  className="w-full rounded-lg bg-surface py-2 text-sm font-medium text-danger border border-danger/30 hover:bg-danger/10"
                 >
                   Close
                 </button>
               </div>
             )}
 
-            {!inviteLookupPending && !inviteNotFound && (
+            {inviteOffline && (
+              <div className="space-y-3">
+                <p className="text-muted">Can’t reach Troupe. Check your connection.</p>
+                <button type="button" className="secondary w-full" onClick={onRetryInvite}>
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {!inviteLookupPending && !inviteNotFound && !inviteOffline && (
               <>
                 {needsSignIn ? (
                   renderSignInPanel()
                 ) : (
                   <form
+                    id={formId}
                     onSubmit={handleJoinSubmit}
-                    className="space-y-3"
+                    className="slip"
                   >
                     {authUser?.email && (
-                      <div className="flex items-center gap-2 rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-accent">
+                      <div className="flex items-center gap-2 py-2 text-sm font-medium">
                         <CheckCircle2
                           className="h-3.5 w-3.5 shrink-0 text-accent"
                           aria-hidden="true"
@@ -601,13 +586,12 @@ export function IdentityModal({
                       </div>
                     )}
 
-                    <div>
+                    <div className="cell">
                       <label
                         htmlFor={nameId}
-                        className="mb-1 block text-xs font-semibold text-ink"
+                        className="cell-label"
                       >
-                        Name{" "}
-                        
+                        Name
                       </label>
                       <input
                         ref={nameInputRef}
@@ -624,26 +608,18 @@ export function IdentityModal({
                           if (nameError) setNameError(null);
                         }}
                         onBlur={() => setNameError(validateName(nameDraft))}
-                        className="troupe-input w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none"
+                        className="sheet-field w-full"
                       />
                       {nameError && (
                         <p
                           id={nameErrId}
-                          className="mt-1 flex items-center gap-1 text-xs font-medium text-danger"
+                          className="flex items-center gap-1 text-sm font-medium text-danger"
                         >
                           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{nameError}</span>
                         </p>
                       )}
                     </div>
-
-                    <button
-                      type="submit"
-                      disabled={inviteLookupPending}
-                      className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
-                    >
-                      Join
-                    </button>
                   </form>
                 )}
               </>
@@ -654,18 +630,18 @@ export function IdentityModal({
         ) : (
           <>
             {firebaseEnabled && isSignedIn && (
-              <section className="flex items-center justify-between gap-2.5 rounded-2xl border border-line bg-wash p-3.5">
+              <section className="flex items-center justify-between gap-2.5 border-b border-line py-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2
                       className="h-3.5 w-3.5 shrink-0 text-accent"
                       aria-hidden="true"
                     />
-                    <span className="text-xs font-bold text-accent">
+                    <span className="text-sm font-medium text-accent">
                       {providerLabel}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-xs font-bold text-ink">
+                  <p className="mt-0.5 truncate text-sm font-medium text-ink">
                     {authUser?.email ?? authUser?.displayName}
                   </p>
                 </div>
@@ -673,7 +649,7 @@ export function IdentityModal({
                   type="button"
                   disabled={authBusy !== null}
                   onClick={() => void handleSignOutClick()}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-wash disabled:opacity-60"
+                  className="inline-flex shrink-0 items-center gap-1 px-1 py-2 text-sm font-medium text-accent disabled:opacity-60"
                 >
                   {authBusy === "signout" ? (
                     <Loader2
@@ -689,13 +665,14 @@ export function IdentityModal({
             )}
 
             <form
+              id={formId}
               onSubmit={handleProfileSubmit}
-              className="space-y-3"
+              className="slip"
             >
-              <div>
+              <div className="cell">
                 <label
                   htmlFor={nameId}
-                  className="mb-1 block text-xs font-semibold text-ink"
+                  className="cell-label"
                 >
                   Name{" "}
                   
@@ -715,28 +692,19 @@ export function IdentityModal({
                     if (nameError) setNameError(null);
                   }}
                   onBlur={() => setNameError(validateName(nameDraft))}
-                  className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
+                  className="sheet-field w-full"
                 />
                 {nameError && (
                   <p
                     id={nameErrId}
-                    className="mt-1 flex items-center gap-1 text-xs font-medium text-danger"
+                    className="flex items-center gap-1 text-sm font-medium text-danger"
                   >
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{nameError}</span>
                   </p>
                 )}
               </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
-              >
-                Save
-              </button>
-            </form>
-
-            <div className="winter preference">
+              <div className="winter slip-line">
               <span id={`${idPrefix}-dark`}>Dark mode</span>
               <button
                 type="button"
@@ -749,7 +717,9 @@ export function IdentityModal({
               >
                 <span />
               </button>
-            </div>
+              </div>
+              <InstallApp />
+            </form>
           </>
         )}
       </div>

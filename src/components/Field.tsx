@@ -1,20 +1,25 @@
-/** A label above its input, sized so phones don't zoom in on it. */
+/** One row of a group: its label on the left, its control on the right. */
 export function Field({
   label,
+  aside,
   className = "",
   children,
 }: {
   label: string;
+  /** Something short beside the label, e.g. when a stop ends */
+  aside?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className={`block min-w-0 text-sm font-semibold text-muted ${className}`}>
-      {label}
-      <span className="mt-1 block">{children}</span>
+    <label className={`cell ${className}`}>
+      <span className="cell-label">
+        {label}
+        {aside}
+      </span>
+      {children}
     </label>
   );
 }
 
-export const FIELD =
-  "w-full rounded-lg border border-transparent bg-wash px-3 py-2.5 text-base font-normal text-ink outline-none focus:border-accent";
+export const FIELD = "sheet-field w-full";

@@ -10,7 +10,7 @@ export interface GuideEntry {
   /** Transit and money tips: shown with the reels, never saved as a place */
   tip?: boolean;
   must?: boolean;
-  summary: string;
+  summary?: string;
   cost?: string;
   hours?: string;
   access?: string;
@@ -19,6 +19,8 @@ export interface GuideEntry {
   dates?: string[];
   datesLabel?: string;
   closed?: string[];
+  /** Weekdays it shuts, 0 for Sunday */
+  closedDays?: number[];
   /** Months it shuts every year, 1–12 */
   closedMonths?: number[];
   bullets?: string[];
@@ -34,6 +36,14 @@ export const GUIDE = guideJson as GuideEntry[];
 
 /** Event dates and alerts were checked for these days only. */
 export const GUIDE_SEASON = { start: "2027-01-31", end: "2027-02-10" };
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** "Tuesdays", for places that shut on the same day each week. */
+export const weeklyClosure = (entry: GuideEntry | null): string | undefined =>
+  entry?.closedDays?.length
+    ? entry.closedDays.map((d) => `${WEEKDAYS[d]}s`).join(" and ")
+    : undefined;
 
 const byId = new Map(GUIDE.map((g) => [g.id, g]));
 const byName = new Map(
@@ -58,7 +68,9 @@ export function guidePhotoUrls(entry: GuideEntry | null): string[] {
 }
 
 export const guidePhotoUrl = (entry: GuideEntry | null): string | null =>
-  guidePhotoUrls(entry)[0] ?? null;
+  entry?.photos?.[0]
+    ? `${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")}/guide/${entry.photos[0]}`
+    : null;
 
 export function inGuideSeason(trip: Pick<Trip, "startDate" | "endDate">): boolean {
   return trip.startDate <= GUIDE_SEASON.end && trip.endDate >= GUIDE_SEASON.start;
@@ -72,6 +84,10 @@ export function guideDateIssue(entry: GuideEntry | null, date: string): string {
     entry.closedMonths?.includes(Number(date.slice(5, 7)))
   ) {
     return entry.alert ?? "Closed on this date";
+  }
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  if (entry.closedDays?.includes(weekday)) {
+    return `Usually closed on ${WEEKDAYS[weekday]}s`;
   }
   const checked = date >= GUIDE_SEASON.start && date <= GUIDE_SEASON.end;
   if (checked && entry.dates && !entry.dates.includes(date)) {

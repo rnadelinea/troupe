@@ -1,0 +1,523 @@
+{
+  "collected": "2026-12-23",
+  "places": {
+    "Fushimi Inari Taisha": [
+      {
+        "label": "Guided walking tour",
+        "url": "https://www.klook.com/activity/158589-kyoto-fushimi-inari-taisha-shrine-walking-tour/",
+        "usd": 39.65,
+        "rating": "5.0",
+        "reviews": "88"
+      },
+      {
+        "label": "Day tour with Arashiyama and Kiyomizu-dera",
+        "url": "https://www.klook.com/activity/82323-temples-shurines-day-tour-from-kyoto/",
+        "usd": 62.75,
+        "rating": "4.6",
+        "reviews": "341"
+      }
+    ],
+    "Kinkaku-ji (Golden Pavilion)": [
+      {
+        "label": "Day tour with Kiyomizu-dera and Uji",
+        "url": "https://www.klook.com/activity/122392-kinkakuji-kiyomizudera-uji-river-byodoin-one-day-tour/",
+        "usd": 46.79,
+        "rating": "4.9",
+        "reviews": "2.2K"
+      }
+    ],
+    "Hozugawa River Boat Ride": [
+      {
+        "label": "Boat ride",
+        "url": "https://www.klook.com/activity/74947-kyoto-arashiyama-hozugawa-river-boat-ride/",
+        "usd": 37.09,
+        "rating": "4.7",
+        "reviews": "3.7K"
+      },
+      {
+        "label": "Whitewater rafting",
+        "url": "https://www.klook.com/activity/199791-kyoto-hozugawa-river-whitewater-rafting-experience/",
+        "usd": 60.85,
+        "rating": "4.9",
+        "reviews": "54"
+      },
+      {
+        "label": "Day trip with Sagano train",
+        "url": "https://www.klook.com/activity/168570-hozugawa-river-boat-ride-hozugawa-kudari-torokko-arashiyama-sta-one-day-sightseeing-tour/",
+        "usd": 94.29,
+        "rating": "4.7",
+        "reviews": "59"
+      }
+    ],
+    "Arashiyama Bamboo Grove": [
+      {
+        "label": "Bamboo and monkey park tour",
+        "url": "https://www.klook.com/activity/161152-kyoto-arashiyama-walking-tour-with-monkey-park-visit/",
+        "usd": 21.39,
+        "rating": "5.0",
+        "reviews": "188"
+      },
+      {
+        "label": "Day trip with Nara deer and Fushimi Inari",
+        "url": "https://www.klook.com/activity/145133-arashiyama-nara-park-fushimi-inari-taisha-tour-from-osaka-kyoto/",
+        "usd": 21.95,
+        "rating": "4.7",
+        "reviews": "1.2K"
+      }
+    ],
+    "Kiyomizu-dera": [
+      {
+        "label": "Full-day tour with Arashiyama and Fushimi Inari",
+        "url": "https://www.klook.com/activity/232539-kyoto-arashiyama-fushimi-inari-kiyomizu-dera-full-day-tour/",
+        "usd": 50.55,
+        "rating": "4.9",
+        "reviews": "43"
+      },
+      {
+        "label": "Day tour with Nara Park and Todaiji",
+        "url": "https://www.klook.com/activity/151194-highlights-of-kyoto-and-nara-day-tour/",
+        "usd": 44.99,
+        "rating": "4.8",
+        "reviews": "166"
+      }
+    ],
+    "Miyama Lanterns": [
+      {
+        "label": "Lantern festival day trip",
+        "url": "https://www.klook.com/activity/100838-winter-limited-miyama-snow-lantern-gallery-one-day-tour/",
+        "usd": 86.09,
+        "rating": "4.8",
+        "reviews": "121"
+      }
+    ],
+    "Amanohashidate & Ine": [
+      {
+        "label": "Scenic day trip",
+        "url": "https://www.klook.com/activity/146607-amanohashidate-funaya-ine-bay-beautiful-scenery-tour-osaka-kyoto/",
+        "usd": 50.09,
+        "rating": "4.9",
+        "reviews": "7.9K"
+      },
+      {
+        "label": "Cable car and cruise day trip",
+        "url": "https://www.klook.com/activity/154563-japan-s-three-most-scenic-spots-amanohashidate-ine-funaya-and-ine/",
+        "usd": 50.09,
+        "rating": "4.8",
+        "reviews": "4.3K"
+      }
+    ],
+    "Uji & Byodo-in Matcha": [
+      {
+        "label": "Matcha street and temples tour",
+        "url": "https://www.klook.com/activity/156282-uji-byodo-in-fushimi-inari-taisha-katsuoji-minoh-falls-day-tour/",
+        "usd": 45,
+        "rating": "4.9",
+        "reviews": "246"
+      },
+      {
+        "label": "Day trip with Kinkaku-ji",
+        "url": "https://www.klook.com/activity/122392-kinkakuji-kiyomizudera-uji-river-byodoin-one-day-tour/",
+        "usd": 46.79,
+        "rating": "4.9",
+        "reviews": "2.2K"
+      }
+    ],
+    "Nishiki Market": [
+      {
+        "label": "Market and depachika food tour",
+        "url": "https://www.klook.com/activity/88016-kyoto-nishiki-market-depachika-small-group-guided-food-tour/",
+        "usd": 52.3,
+        "rating": "4.7",
+        "reviews": "16"
+      },
+      {
+        "label": "Guided food tour",
+        "url": "https://www.klook.com/activity/160776-kyoto-nishiki-market-guided-food-tour/",
+        "rating": "4.8",
+        "reviews": "22"
+      }
+    ],
+    "Nijo Castle": [
+      {
+        "label": "Guided walking tour",
+        "url": "https://www.klook.com/activity/148498-kyoto-nijo-castle-history-walking-tour-world-heritage/",
+        "usd": 41.85,
+        "rating": "5.0",
+        "reviews": "76"
+      }
+    ],
+    "Biwako Hakodateyama": [
+      {
+        "label": "Ski resort day tour",
+        "url": "https://www.klook.com/activity/16300-hakodateyama-ski-resort-osaka/",
+        "usd": 60.99,
+        "rating": "4.6",
+        "reviews": "803"
+      }
+    ],
+    "Biwako Valley": [
+      {
+        "label": "Ropeway round trip",
+        "url": "https://www.klook.com/activity/47068-biwako-valley-ropeway-ticket/",
+        "usd": 26.95,
+        "rating": "4.8",
+        "reviews": "206"
+      },
+      {
+        "label": "Ski and snow day tour",
+        "url": "https://www.klook.com/activity/176460-biwako-valley-ski-snow-play-day-tour-from-osaka/",
+        "usd": 46.29,
+        "rating": "4.8",
+        "reviews": "73"
+      }
+    ],
+    "Osaka Castle Park": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/30110-osaka-castle-ticket/",
+        "usd": 3.8,
+        "rating": "4.7",
+        "reviews": "12.3K"
+      },
+      {
+        "label": "Walking tour",
+        "url": "https://www.klook.com/activity/145465-osaka-castle-3-hours-historical-walking-tour/",
+        "usd": 26.85,
+        "rating": "4.6",
+        "reviews": "116"
+      }
+    ],
+    "Kuromon Ichiba Market": [
+      {
+        "label": "Food walking tour",
+        "url": "https://www.klook.com/activity/145513-osaka-kuromon-market-and-sennichimae-shopping-street-food-tour-2-h/",
+        "usd": 44.85,
+        "rating": "4.9",
+        "reviews": "21"
+      }
+    ],
+    "Universal Studios Japan (1-Day Pass)": [
+      {
+        "label": "One-day ticket",
+        "url": "https://www.klook.com/activity/46604-universal-studios-japan-e-ticket-osaka-qr-code-direct-entry/",
+        "usd": 51.9,
+        "rating": "4.8",
+        "reviews": "92.2K"
+      },
+      {
+        "label": "Express Pass",
+        "url": "https://www.klook.com/activity/3407-universal-studios-japan-express-pass-osaka/",
+        "usd": 169.15,
+        "rating": "4.7",
+        "reviews": "54.2K"
+      }
+    ],
+    "teamLab Botanical Garden": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/73632-teamlab-botanical-garden-osaka/",
+        "usd": 12.39,
+        "rating": "4.4",
+        "reviews": "8.1K"
+      }
+    ],
+    "Minoh Park Walk": [
+      {
+        "label": "Half day hiking tour",
+        "url": "https://www.klook.com/activity/93482-minoh-park-ryuanji-katsuoji-half-day-hiking-tour-osaka/",
+        "rating": "4.8",
+        "reviews": "4"
+      },
+      {
+        "label": "Day trip with Minoh Falls",
+        "url": "https://www.klook.com/activity/127257-1-day-osaka-tour-discover-daruma-magic-and-the-beautiful-minoh-fall/",
+        "usd": 140.99,
+        "rating": "5.0",
+        "reviews": "23"
+      }
+    ],
+    "Tsutenkaku Tower": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/76766-osaka-tsutenkaku-admission-ticket/",
+        "usd": 9.5,
+        "rating": "4.4",
+        "reviews": "691"
+      },
+      {
+        "label": "Night food tour",
+        "url": "https://www.klook.com/activity/89990-osaka-city-backstreets-shinsekai-half-day-walking-tour-10-dishes-5-hidden-eateries/",
+        "usd": 76.09,
+        "rating": "4.9",
+        "reviews": "125"
+      }
+    ],
+    "Umeda Sky Building": [
+      {
+        "label": "Observatory ticket",
+        "url": "https://www.klook.com/activity/35861-umeda-sky-building-kuchu-teien-observatory-ticket/",
+        "usd": 11.55,
+        "rating": "4.7",
+        "reviews": "10.6K"
+      }
+    ],
+    "Osaka Aquarium Kaiyukan": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/598-osaka-aquarium-kaiyukan-japan/",
+        "usd": 4.45,
+        "rating": "4.8",
+        "reviews": "14.9K"
+      }
+    ],
+    "Dotonbori": [
+      {
+        "label": "Food and bar crawl",
+        "url": "https://www.klook.com/activity/95196-dotombori-sennichimae-uranamba-join-half-day-food-tour-local-bar-izakaya-crawl-osaka/",
+        "usd": 85.09,
+        "rating": "4.8",
+        "reviews": "303"
+      },
+      {
+        "label": "Sushi-making class",
+        "url": "https://www.klook.com/activity/149386-osaka-sushi-making-class-in-namba-dotonbori/",
+        "usd": 48.79,
+        "rating": "5.0",
+        "reviews": "60"
+      },
+      {
+        "label": "Walking tour with river cruise",
+        "url": "https://www.klook.com/activity/213593-osaka-walking-tour-with-dotonbori-river-cruise/",
+        "usd": 35.49,
+        "rating": "4.9",
+        "reviews": "9"
+      }
+    ],
+    "Ikoma & Hozanji": [
+      {
+        "label": "Ikoma Skybike day trip",
+        "url": "https://www.klook.com/activity/162994-nara-mt-ikoma-sky-pedal-ride-todaiji-wakakusa-tour-from-osaka/",
+        "usd": 49.49,
+        "rating": "4.5",
+        "reviews": "41"
+      }
+    ],
+    "Todai-ji": [
+      {
+        "label": "Half-day walking tour",
+        "url": "https://www.klook.com/activity/93484-kofuku-ji-temple-todaij-i-temple-nara-machi-join-half-day-walking-tour-lunch/",
+        "usd": 100.75,
+        "rating": "4.7",
+        "reviews": "10"
+      },
+      {
+        "label": "Day trip with Uji",
+        "url": "https://www.klook.com/activity/142440-kyoto-nara-uji-world-heritage-scenic-explore-one-day-tour/",
+        "usd": 47.49,
+        "rating": "4.8",
+        "reviews": "1.1K"
+      }
+    ],
+    "Nara Park": [
+      {
+        "label": "Day trip with Uji",
+        "url": "https://www.klook.com/activity/140789-nara-uji-world-heritage-site-tour-with-hot-springs-experience/",
+        "usd": 42.1,
+        "rating": "4.6",
+        "reviews": "181"
+      },
+      {
+        "label": "Day trip with Arashiyama",
+        "url": "https://www.klook.com/activity/231320-arashiyama-nara-park-fushimi-inari-full-day-tour/",
+        "usd": 50.95,
+        "rating": "4.9",
+        "reviews": "284"
+      },
+      {
+        "label": "Kimono photo shoot",
+        "url": "https://www.klook.com/activity/202765-kimono-yukata-rental-photo-shoot-at-nara-park-todai-ji-kim/",
+        "usd": 21.79,
+        "rating": "4.9",
+        "reviews": "19"
+      }
+    ],
+    "Kasuga Taisha": [
+      {
+        "label": "Day trip with Todai-ji",
+        "url": "https://www.klook.com/activity/625-nara-afternoon-tour-kyoto/",
+        "usd": 110.29,
+        "rating": "4.3",
+        "reviews": "83"
+      }
+    ],
+    "Sun World Ba Na Hills & Golden Bridge": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/13283-ba-na-hills-ticket-da-nang/",
+        "usd": 38.29,
+        "rating": "4.6",
+        "reviews": "37.0K"
+      },
+      {
+        "label": "Day tour from Da Nang",
+        "url": "https://www.klook.com/activity/4809-ba-na-hills-day-trip-da-nang/",
+        "usd": 55.69,
+        "rating": "4.6",
+        "reviews": "4.1K"
+      }
+    ],
+    "Marble Mountains (Ngu Hanh Son) & Am Phu Cave": [
+      {
+        "label": "Half-day tour",
+        "url": "https://www.klook.com/activity/114929-classic-da-nang-half-day-tour-marble-mountain-to-son-tra-peninsula/",
+        "usd": 27.69,
+        "rating": "4.9",
+        "reviews": "515"
+      },
+      {
+        "label": "Day trip with Hoi An",
+        "url": "https://www.klook.com/activity/13570-marble-mountain-hoi-an-day-tour-da-nang/",
+        "usd": 25.2,
+        "rating": "4.4",
+        "reviews": "1.9K"
+      }
+    ],
+    "My Khe Beach & Son Tra Peninsula (Lady Buddha)": [
+      {
+        "label": "Half-day tour with lunch",
+        "url": "https://www.klook.com/activity/193757-da-nang-lady-buddha-son-tra-marble-mountains-morning-tour/",
+        "usd": 30.85,
+        "rating": "5.0",
+        "reviews": "253"
+      },
+      {
+        "label": "Full-day tour with Hoi An",
+        "url": "https://www.klook.com/activity/28906-son-tra-peninsula-marble-mountain-hoi-an-tour-da-nang/",
+        "usd": 29.05,
+        "rating": "4.5",
+        "reviews": "802"
+      }
+    ],
+    "Da Nang Han River Night Cruise": [
+      {
+        "label": "Evening river cruise",
+        "url": "https://www.klook.com/activity/28414-han-river-evening-cruise-da-nang/",
+        "usd": 2.99,
+        "rating": "4.7",
+        "reviews": "2.1K"
+      }
+    ],
+    "Museum of Cham Sculpture": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/180169-da-nang-museum-of-cham-sculpture-admission-ticket/",
+        "rating": "4.5",
+        "reviews": "47"
+      }
+    ],
+    "My Son Sanctuary": [
+      {
+        "label": "Day tour from Da Nang",
+        "url": "https://www.klook.com/activity/9371-my-son-sanctuary-tour-da-nang/",
+        "usd": 22.29,
+        "rating": "4.3",
+        "reviews": "593"
+      },
+      {
+        "label": "Day trip with Hoi An",
+        "url": "https://www.klook.com/activity/13563-my-son-sanctuary-hoi-an-join-in-day-tour-da-nang/",
+        "usd": 50.75,
+        "rating": "4.3",
+        "reviews": "188"
+      }
+    ],
+    "Hai Van Pass & Hai Van Gate": [
+      {
+        "label": "Full-day tour",
+        "url": "https://www.klook.com/activity/235033-da-nang-hai-van-pass-suoi-luong-park-full-day-tour-with-banh-beo-cooking/",
+        "usd": 57.8
+      }
+    ],
+    "Da Nang Museum": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/165573-da-nang-museum-ticket/",
+        "usd": 2.19,
+        "rating": "4.4",
+        "reviews": "12"
+      }
+    ],
+    "3D Museum Art in Paradise": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/18895-art-paradise-museum-da-nang/",
+        "rating": "4.7",
+        "reviews": "293"
+      }
+    ],
+    "Than Tai Hot Spring Park": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/16861-nui-than-tai-hot-springs-da-nang/",
+        "usd": 13.65,
+        "rating": "4.6",
+        "reviews": "1.3K"
+      }
+    ],
+    "Mikazuki 365 Water Park": [
+      {
+        "label": "Admission ticket",
+        "url": "https://www.klook.com/activity/69492-mikazuki-water-park-ticket-in-da-nang/",
+        "usd": 16.49,
+        "rating": "4.5",
+        "reviews": "559"
+      },
+      {
+        "label": "Onsen experience",
+        "url": "https://www.klook.com/activity/71444-mikazuki-onsen-experience-in-da-nang/",
+        "rating": "4.4",
+        "reviews": "234"
+      }
+    ],
+    "Hoi An Ancient Town & Lantern Boat Ride": [
+      {
+        "label": "Evening tour with lantern boat",
+        "url": "https://www.klook.com/activity/185976-da-nang-bay-mau-coconut-forest-hoi-an-old-town-half-day-tour/",
+        "usd": 44.99,
+        "rating": "4.9",
+        "reviews": "404"
+      },
+      {
+        "label": "Coconut forest day tour",
+        "url": "https://www.klook.com/activity/193965-da-nang-bay-mau-coconut-forest-hoi-an-ancient-town-day-tour-basket-boat/",
+        "usd": 36.45,
+        "rating": "4.9",
+        "reviews": "49"
+      }
+    ],
+    "Cam Thanh Coconut Basket Boat & Cooking Class": [
+      {
+        "label": "City tour with basket boat",
+        "url": "https://www.klook.com/activity/26963-hoi-an-city-coconut-boat-tour-da-nang/",
+        "usd": 47.9,
+        "rating": "4.7",
+        "reviews": "695"
+      }
+    ],
+    "Imperial City of Hue (The Citadel)": [
+      {
+        "label": "Full-day tour with heritage train",
+        "url": "https://www.klook.com/activity/206311-da-nang-hue-imperial-city-full-day-tour-with-heritage-train/",
+        "rating": "4.9",
+        "reviews": "219"
+      },
+      {
+        "label": "Full-day discovery tour",
+        "url": "https://www.klook.com/activity/147422-hue-imperial-deluxe-tour-da-nang/",
+        "usd": 50.49,
+        "rating": "4.8",
+        "reviews": "204"
+      }
+    ]
+  }
+}

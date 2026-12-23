@@ -1,0 +1,204 @@
+import { isSureRef, layoutText, mergeFlights, readPass, readPrint, type FoundFlight, type Word } from "@/lib/ticket";
+
+// Everything here runs on the phone: the ticket is never uploaded to be read.
+const files = () =>
+  `${window.location.origin}${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")}/scan`;
+
+export class ScanError extends Error {}
+
+const MAX_SIDE = 2600;
+const MAX_PAGES = 6;
+
+async function imageOf(file: File): Promise<HTMLCanvasElement> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    throw new ScanError("Can’t open that file. Use a photo, screenshot or PDF.");
+  }
+  // Pictures sent through a chat arrive small, and small print reads better enlarged
+  const longest = Math.max(bitmap.width, bitmap.height);
+  const scale = longest < 1500 ? Math.min(2, 1900 / longest) : Math.min(1, MAX_SIDE / longest);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas;
+}
+
+async function barcodes(canvas: HTMLCanvasElement): Promise<string[]> {
+  const { prepareZXingModule, readBarcodes } = await import("zxing-wasm/reader");
+  prepareZXingModule({ overrides: { locateFile: (name: string) => `${files()}/${name}` } });
+  const image = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+  const found = await readBarcodes(image, {
+    formats: ["PDF417", "Aztec", "QRCode", "DataMatrix"],
+    tryHarder: true,
+    maxNumberOfSymbols: 8,
+  });
+  return found.map((b) => b.text);
+}
+
+/** Paper is rarely held straight, and the wide barcode only reads within a few degrees. */
+const TILTS = [0, 6, -6, 12, -12, 18, -18, 24, -24];
+
+function tilted(canvas: HTMLCanvasElement, degrees: number): HTMLCanvasElement {
+  const turn = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(turn), Math.abs(Math.sin(turn))];
+  const out = document.createElement("canvas");
+  out.width = Math.round(canvas.width * cos + canvas.height * sin);
+  out.height = Math.round(canvas.height * cos + canvas.width * sin);
+  const ctx = out.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate(turn);
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
+/** The boarding passes in a picture, and the picture turned the way they read. */
+async function passesIn(canvas: HTMLCanvasElement, near: string, tilts: number[]) {
+  for (const degrees of tilts) {
+    const page = degrees === 0 ? canvas : tilted(canvas, degrees);
+    const passes = (await barcodes(page)).flatMap((code) => readPass(code, near));
+    if (passes.length > 0) return { passes, page };
+  }
+  return { passes: [], page: canvas };
+}
+
+/** The words in the pictures, read a second way when the first try isn't `enough`. */
+async function words(
+  canvases: HTMLCanvasElement[],
+  enough: (text: string) => boolean
+): Promise<string[]> {
+  const { createWorker, OEM, PSM } = await import("tesseract.js");
+  const worker = await createWorker("eng", OEM.LSTM_ONLY, {
+    workerPath: `${files()}/worker.min.js`,
+    corePath: files(),
+    langPath: files(),
+    workerBlobURL: false,
+  });
+  try {
+    const readings: string[] = [];
+    // Tickets are scattered bits of text, so that is tried before reading them like a page
+    for (const mode of [PSM.SPARSE_TEXT, PSM.AUTO]) {
+      await worker.setParameters({ tessedit_pageseg_mode: mode });
+      const pages: string[] = [];
+      for (const canvas of canvases) {
+        const { data } = await worker.recognize(canvas, { rotateAuto: true }, { blocks: true });
+        const found = (data.blocks ?? [])
+          .flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
+          .map((w): Word => ({
+            text: w.text,
+            x: w.bbox.x0,
+            y: w.bbox.y0,
+            width: w.bbox.x1 - w.bbox.x0,
+            height: w.bbox.y1 - w.bbox.y0,
+          }));
+        // A phone screenshot has the phone's own clock along the top
+        const isScreen = canvas.height > canvas.width * 1.6;
+        pages.push(layoutText(found.filter((w) => !isScreen || w.y > canvas.height * 0.045)));
+      }
+      const text = pages.join("\n");
+      readings.push(text);
+      if (enough(text)) break;
+    }
+    return readings;
+  } finally {
+    await worker.terminate();
+  }
+}
+
+/** The parts of pdf.js used here. It loads from its own file, which bundlers trip over. */
+interface PdfPage {
+  getTextContent(): Promise<{
+    items: Array<{ str?: string; transform?: number[]; width?: number; height?: number }>;
+  }>;
+  getViewport(o: { scale: number }): { width: number; height: number };
+  render(o: { canvas: HTMLCanvasElement; viewport: unknown }): { promise: Promise<void> };
+}
+interface PdfJs {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument(o: { data: ArrayBuffer }): {
+    promise: Promise<{ numPages: number; getPage(n: number): Promise<PdfPage> }>;
+    destroy(): Promise<void>;
+  };
+}
+
+async function readPdf(file: File): Promise<{ text: string; pages: HTMLCanvasElement[] }> {
+  const pdfjs = (await import(/* webpackIgnore: true */ `${files()}/pdf.min.mjs`)) as PdfJs;
+  pdfjs.GlobalWorkerOptions.workerSrc = `${files()}/pdf.worker.min.mjs`;
+  const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
+  try {
+    const pdf = await task.promise.catch((e: Error) => {
+      throw new ScanError(
+        e.name === "PasswordException"
+          ? "This PDF has a password. Take a screenshot of it instead."
+          : "Can’t open that PDF. Try a screenshot of it."
+      );
+    });
+    let text = "";
+    const pages: HTMLCanvasElement[] = [];
+    for (let n = 1; n <= Math.min(pdf.numPages, MAX_PAGES); n++) {
+      const page = await pdf.getPage(n);
+      const words: Word[] = [];
+      for (const { str, transform, width = 0, height = 0 } of (await page.getTextContent()).items) {
+        if (!str?.trim() || !transform) continue;
+        // PDFs place text by its baseline, counting up from the bottom
+        words.push({ text: str.trim(), x: transform[4], y: -transform[5] - height, width, height });
+      }
+      text += layoutText(words);
+      text += "\n";
+      const size = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: Math.min(3, MAX_SIDE / Math.max(size.width, size.height)) });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      await page.render({ canvas, viewport }).promise;
+      pages.push(canvas);
+    }
+    return { text, pages };
+  } finally {
+    void task.destroy();
+  }
+}
+
+const complete = (f: FoundFlight) => Boolean(f.fromCode && f.date && f.departTime && f.arriveTime);
+
+/** The flights on a boarding pass or ticket, from its barcode first and its text second. */
+export async function scanTicket(file: File, near: string): Promise<FoundFlight[]> {
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const { text, pages } = isPdf ? await readPdf(file) : { text: "", pages: [await imageOf(file)] };
+
+  const passes: FoundFlight[] = [];
+  const straight: HTMLCanvasElement[] = [];
+  for (const picture of pages) {
+    const read = await passesIn(picture, near, isPdf ? [0] : TILTS).catch(() => ({ passes: [], page: picture }));
+    passes.push(...read.passes);
+    straight.push(read.page);
+  }
+  const read = (print: string) => mergeFlights(passes, readPrint(print, near, passes));
+  const isDone = (flights: FoundFlight[]) => flights.length > 0 && flights.every(complete);
+  let found = read(text);
+  if (text.trim().length < 40 && !isDone(found)) {
+    // Reading the picture's words is the slow part, so only when something is missing
+    const isSure = (f: FoundFlight, readings: string[]) =>
+      !f.bookingRef || passes.some((p) => p.bookingRef === f.bookingRef) || isSureRef(f.bookingRef, readings);
+    const readings = await words(straight, (print) => {
+      const flights = read(print);
+      return isDone(flights) && flights.every((f) => isSure(f, [print]));
+    }).catch(() => []);
+    const tries = readings.map(read);
+    found = (tries.find(isDone) ?? tries.find((f) => f.length > 0) ?? found).map((f) =>
+      isSure(f, readings) ? f : { ...f, bookingRef: undefined, isRefUnclear: true }
+    );
+  }
+  if (found.length === 0) {
+    throw new ScanError("No flight found. Try a sharper, closer photo or paste the booking email.");
+  }
+  return found;
+}

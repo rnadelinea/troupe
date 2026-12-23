@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Check, ChevronDown, CheckSquare, Plus, Square, Pencil, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, CheckSquare, Square } from "lucide-react";
+import { Pencil } from "@/components/icons";
+import { calm, ease, useGlide } from "@/lib/motion";
 import type { ItemChecklistEntry, TripMember } from "@/types/trip";
 
 export function isChecklistEntryComplete(entry: ItemChecklistEntry): boolean {
@@ -26,6 +28,8 @@ export function ChecklistSection({
   placeholder = "Add an item",
   onChange,
 }: ChecklistSectionProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  useGlide(listRef);
   const [newText, setNewText] = useState("");
   const [newAssigneeIds, setNewAssigneeIds] = useState<string[]>(() =>
     members.map((m) => m.id)
@@ -55,6 +59,23 @@ export function ChecklistSection({
     allMemberIds.length > 0 &&
     allMemberIds.every((id) => newAssigneeIds.includes(id));
 
+  /** Only the item just tapped pops, not every done one on opening */
+  const [tappedId, setTappedId] = useState<string | null>(null);
+  const allDone = items.length > 1 && items.every(isChecklistEntryComplete);
+  const wasAllDone = useRef(allDone);
+  // The last tick sends a small ripple down the list
+  useEffect(() => {
+    const finished = allDone && !wasAllDone.current && tappedId;
+    wasAllDone.current = allDone;
+    if (!finished || calm()) return;
+    listRef.current?.querySelectorAll("[role='checkbox'] > svg").forEach((tick, i) => {
+      tick.animate(
+        [{ transform: "none" }, { transform: "translateY(-4px) scale(1.18)", offset: 0.4 }, { transform: "none" }],
+        { duration: 380, delay: 260 + Math.min(i, 12) * 45, easing: ease }
+      );
+    });
+  }, [allDone, tappedId]);
+
   function toggleNewAssignee(memberId: string) {
     setNewAssigneeIds((prev) =>
       prev.includes(memberId)
@@ -63,21 +84,25 @@ export function ChecklistSection({
     );
   }
 
-  function handleAdd() {
-    const trimmed = newText.trim();
-    if (!trimmed) return;
+  /** A pasted list becomes one item per line. */
+  function addLines(text: string) {
+    const lines = text
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^\s*(?:[-*•–☐□✓]|\d{1,2}[.)]|\[[ x]?\])\s+/i, "").trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
     const validAssignees = newAssigneeIds.filter((id) =>
       allMemberIds.includes(id)
     );
-    const entry: ItemChecklistEntry = {
+    const entries = lines.map((line): ItemChecklistEntry => ({
       id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      text: trimmed,
+      text: line,
       done: false,
       assigneeIds: validAssignees,
       checkedByIds: [],
       addedBy: currentUserId,
-    };
-    onChange([...items, entry]);
+    }));
+    onChange([...items, ...entries]);
     setNewText("");
   }
 
@@ -192,7 +217,7 @@ export function ChecklistSection({
   return (
     <div className="space-y-2">
       {/* Existing Checklist Items */}
-      <div className="divide-y divide-line">
+      <div ref={listRef}>
         {items.map((entry) => {
           const assignees = (entry.assigneeIds ?? []).filter((id) =>
             allMemberIds.includes(id)
@@ -210,12 +235,17 @@ export function ChecklistSection({
                 <div className="min-w-0 flex-1">
                 <button
                   type="button"
-                  onClick={() => handleToggleMainCheckbox(entry)}
-                  className="flex w-full items-start gap-2 text-left text-xs min-w-0"
+                  role="checkbox"
+                  aria-checked={fullyDone}
+                  onClick={() => {
+                    setTappedId(entry.id);
+                    handleToggleMainCheckbox(entry);
+                  }}
+                  className="flex w-full items-start gap-2 text-left text-sm leading-5 min-w-0"
                 >
                   {fullyDone ? (
                     <CheckSquare
-                      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                      className={`mt-0.5 h-4 w-4 shrink-0 text-accent ${tappedId === entry.id ? "pop" : ""}`}
                       aria-hidden="true"
                     />
                   ) : (
@@ -225,25 +255,22 @@ export function ChecklistSection({
                     />
                   )}
                   <span
-                    className={
-                      fullyDone
-                        ? "line-through text-hint"
-                        : "font-semibold text-ink"
-                    }
+                    className={`check-text ${fullyDone ? "text-hint" : "text-ink"}`}
+                    data-done={fullyDone ? "" : undefined}
                   >
                     {entry.text}
                   </span>
                 </button>
                 {/* One person is done when the item is, so there is nothing to open */}
                 {!isEditingAssignees && assignees.length === 1 && (
-                  <p className="ml-6 mt-0.5 text-xs text-muted">{firstName(assignees[0])}</p>
+                  <p className="ml-6 mt-0.5 text-sm text-muted">{firstName(assignees[0])}</p>
                 )}
                 {!isEditingAssignees && assignees.length > 1 && (
                   <button
                     type="button"
                     aria-expanded={openId === entry.id}
                     onClick={() => setOpenId((id) => (id === entry.id ? null : entry.id))}
-                    className="ml-6 flex min-h-8 items-center gap-1 text-xs text-muted hover:text-ink"
+                    className="ml-6 flex min-h-8 items-center gap-1 text-sm text-muted hover:text-ink"
                   >
                     {whoLine(assignees, checkedSet)}
                     <ChevronDown
@@ -274,23 +301,12 @@ export function ChecklistSection({
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange(items.filter((it) => it.id !== entry.id))
-                    }
-                    aria-label={`Remove ${entry.text}`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-hint hover:bg-danger/10 hover:text-danger"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
                 </div>
               </div>
 
               {/* Per-Assignee Check-Off Chips */}
               {openId === entry.id && !isEditingAssignees && assignees.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1.5 pl-6">
+                <div className="unfold flex flex-wrap items-center gap-1.5 pl-6">
                   {assignees.map((uid) => {
                     const member = members.find((m) => m.id === uid);
                     if (!member) return null;
@@ -305,7 +321,7 @@ export function ChecklistSection({
                             ? `${member.name} checked this off — tap to undo`
                             : `Mark done for ${member.name}`
                         }
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-bold transition ${
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-medium transition ${
                           memberDone
                             ? "border-accent bg-accent text-on-accent"
                             : "border-line bg-surface text-muted hover:border-accent"
@@ -334,7 +350,7 @@ export function ChecklistSection({
 
               {/* Inline Assignee Editor */}
               {isEditingAssignees && (
-                <div className="ml-6 mt-2 space-y-2">
+                <div className="unfold ml-6 mt-2 space-y-2">
                   <input
                     type="text"
                     aria-label="Item"
@@ -352,7 +368,7 @@ export function ChecklistSection({
                     }}
                     className="w-full rounded-lg border border-line bg-wash px-3 py-2 text-sm text-ink outline-none focus:border-accent"
                   />
-                  <div className="flex items-center justify-between text-xs font-bold text-muted">
+                  <div className="flex items-center justify-between text-sm font-medium text-muted">
                     <span>Assigned to</span>
                     <button
                       type="button"
@@ -370,7 +386,7 @@ export function ChecklistSection({
                           key={m.id}
                           type="button"
                           onClick={() => handleToggleEntryAssignee(entry, m.id)}
-                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition ${
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-sm font-medium transition ${
                             assigned
                               ? "border-accent bg-accent text-on-accent"
                               : "border-line bg-wash text-muted hover:border-edge"
@@ -387,6 +403,13 @@ export function ChecklistSection({
                       );
                     })}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => onChange(items.filter((it) => it.id !== entry.id))}
+                    className="min-h-9 text-sm font-medium text-danger"
+                  >
+                    Remove
+                  </button>
                 </div>
               )}
             </div>
@@ -404,20 +427,28 @@ export function ChecklistSection({
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                handleAdd();
+                addLines(newText);
               }
             }}
+            onPaste={(e) => {
+              const text = e.clipboardData.getData("text");
+              if (!/\S\s*\n\s*\S/.test(text)) return;
+              e.preventDefault();
+              addLines(text);
+            }}
             placeholder={placeholder}
-            className="flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
+            aria-label={placeholder}
+            className="min-h-10 min-w-0 flex-1 rounded-lg bg-wash px-3 text-sm"
           />
-          <button
-            type="button"
-            onClick={handleAdd}
-            className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-2 text-xs font-bold text-on-accent hover:bg-accent"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Add</span>
-          </button>
+          {newText.trim() && (
+            <button
+              type="button"
+              onClick={() => addLines(newText)}
+              className="px-2 text-sm font-medium text-accent"
+            >
+              Add
+            </button>
+          )}
         </div>
 
         {/* Assign To Picker for the new item */}
@@ -428,7 +459,7 @@ export function ChecklistSection({
             onClick={() =>
               setNewAssigneeIds(isAllSelectedForNew ? [] : [...allMemberIds])
             }
-            className={`rounded-md px-2 py-0.5 text-xs font-bold transition ${
+            className={`rounded-md px-2 py-0.5 text-sm font-medium transition ${
               isAllSelectedForNew
                 ? "bg-accent text-on-accent"
                 : "bg-surface border border-line text-muted hover:border-accent"
@@ -443,7 +474,7 @@ export function ChecklistSection({
                 key={m.id}
                 type="button"
                 onClick={() => toggleNewAssignee(m.id)}
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-medium transition ${
                   selected
                     ? "border-accent bg-accent text-on-accent"
                     : "border-line bg-surface text-muted hover:border-edge"

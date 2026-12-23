@@ -1,5 +1,6 @@
 import { lastTrainTimes, toMinutes } from "@/lib/day-plan";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
+import { rideDirectionsUrl, rideFacts, rideRoute } from "@/lib/ride";
 import { zonedInstant, zoneForAirport, zoneForCity } from "@/lib/timezones";
 import { getEffectiveField, type Trip, type TripDay } from "@/types/trip";
 
@@ -109,8 +110,19 @@ export function buildTripCalendar(
             `DTSTART:${stamp(day.date, item.startMinutes, zone)}`,
             `DTEND:${stamp(day.date, item.startMinutes + item.durationMinutes, zone)}`,
           ];
+      const ride = rideFacts(item);
+      const known = ride && ride.from && ride.to;
       lines.push(
-        ...event(`${trip.id}-${item.id}`, now, when, {
+        ...event(`${trip.id}-${item.id}`, now, when, ride ? {
+          // The kind of ride comes first, so it stands out from the places around it
+          title: `${ride.label}: ${rideRoute(ride)}`,
+          location: ride.from || loc?.address,
+          details: [
+            [known ? ride.service : "", `${ride.departs}–${ride.arrives}, ${ride.duration}`].filter(Boolean).join("\n"),
+            opts.includeNotes ? item.notes : undefined,
+            known ? rideDirectionsUrl(ride, day.city) : undefined,
+          ],
+        } : {
           title: item.title,
           location: loc?.address,
           details: [

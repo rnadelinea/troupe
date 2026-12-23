@@ -1,6 +1,6 @@
 .app {
   min-height: 100dvh;
-  padding: 0 0 var(--dock) var(--side);
+  padding: 0 0 calc(var(--dock) + 12px) var(--side);
 }
 .navigation {
   position: fixed;
@@ -11,9 +11,47 @@
   align-items: center;
   justify-content: space-around;
   padding: 0 6px var(--safe);
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  isolation: isolate;
+  background: var(--bar);
+  --accent: #fff;
+  --ink: #fff;
+  --muted: #ffffffeb;
 }
+/* A rise in the bar carries a white disc to the chosen tab. lib/jelly.ts moves and squashes it */
+.nav-land {
+  position: absolute;
+  inset: -14px 0 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nav-hill {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
+  transform: translateX(calc(var(--at) * 100%));
+}
+.nav-land .nav-hill svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 136px;
+  height: 17px;
+  margin-left: -68px;
+  fill: var(--bar);
+}
+.nav-hill i {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: #fff;
+}
+.navigation button:disabled { opacity: .42; cursor: default; }
 .navigation button {
   position: relative;
   flex-direction: column;
@@ -30,14 +68,21 @@
   height: 22px;
   stroke-width: 1.75;
 }
+.navigation svg [opacity] {
+  opacity: 0.55;
+}
 .navigation button[aria-current="page"] {
   color: var(--accent);
   font-weight: 700;
 }
-/* The chosen tab is inked in. */
 .navigation button[aria-current="page"] svg {
-  fill: color-mix(in srgb, currentColor 22%, transparent);
-  stroke-width: 2;
+  color: var(--bar);
+  translate: 0 -8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navigation button svg {
+    transition: translate 0.5s var(--spring);
+  }
 }
 .page-title {
   display: flex;
@@ -93,12 +138,52 @@
   background: currentColor;
   border-radius: 2px;
 }
+.filter-bar[data-fits] {
+  touch-action: pan-y;
+}
+/* While a finger slides along, the choice under it reads as chosen */
+.filter-bar[data-gliding] button[data-pressed]:not([data-near]) {
+  color: var(--muted);
+}
+.filter-bar button[data-near] {
+  color: var(--ink);
+}
+.filter-bar[data-gliding] .filter-mark {
+  background: var(--ink);
+  transition:
+    transform 80ms linear,
+    width 0.14s var(--ease);
+}
+.troupe-sheet .filter-bar[data-gliding] .filter-mark {
+  background: var(--segment);
+}
+.filter-bar button:active:not(:disabled) {
+  scale: none;
+}
+.glide {
+  touch-action: none;
+}
+.view-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 4px auto;
+  border-radius: var(--radius-small);
+  background: var(--wash);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.14s var(--ease),
+    opacity 0.12s;
+}
+.view-menu {
+  isolation: isolate;
+}
 .filter-bar button:focus-visible {
   outline-offset: -3px;
 }
 .toast-anchor {
   position: fixed;
-  inset: auto 10px calc(var(--dock) + 13px) calc(var(--side) + 10px);
+  inset: auto 10px calc(var(--dock) + 6px) calc(var(--side) + 10px);
   z-index: 35;
   display: flex;
   justify-content: center;
@@ -107,27 +192,27 @@
 .toast {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 2px 14px 2px 17px;
+  gap: 12px;
+  max-width: 300px;
+  min-height: 34px;
+  padding: 0 14px;
   border-radius: var(--radius);
-  box-shadow: 0 6px 24px #0918211f;
   background: var(--ink);
   color: var(--paper);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.2;
-  pointer-events: auto;
+}
+.toast > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .toast button {
-  min-height: 44px;
   flex: none;
-  gap: 5px;
-  padding-inline: 3px;
+  min-height: 34px;
   font-weight: 700;
-}
-.toast svg {
-  width: 17px;
-  height: 17px;
+  pointer-events: auto;
 }
 .toast button:focus-visible {
   outline-color: currentColor;
@@ -153,8 +238,18 @@
     justify-content: center;
     padding: 10px 0;
     gap: 5px;
-    border-top: 0;
-    border-right: 1px solid var(--line);
+  }
+  .nav-land {
+    display: none;
+  }
+  .navigation button[aria-current="page"] svg {
+    width: 39px;
+    height: 39px;
+    margin: -8px;
+    padding: 8px;
+    border-radius: 50%;
+    background: #fff;
+    translate: none;
   }
   .navigation button {
     flex: 0 1 72px;
@@ -163,7 +258,7 @@
     font-size: 12px;
     gap: 6px;
   }
-  .navigation svg {
+  .navigation button:not([aria-current]) svg {
     width: 23px;
     height: 23px;
   }
@@ -177,6 +272,12 @@
 @media (max-height: 510px) and (max-width: 899px) {
   :root {
     --dock: calc(45px + var(--safe));
+  }
+  .nav-hill i {
+    top: 14px;
+  }
+  .navigation button[aria-current="page"] svg {
+    translate: 0 -2px;
   }
   .navigation button > span {
     position: absolute;

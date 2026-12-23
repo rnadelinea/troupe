@@ -1,6 +1,11 @@
-/* The date grid stays above every view of the plan. */
+/* The dates stay above every view of the plan. On a phone the title scrolls away. */
 html:has(.view-plan) {
   scroll-padding-top: calc(var(--calendar) + 10px);
+  overflow-anchor: none;
+}
+/* A day slides in from the side without widening the page. */
+.day-stack {
+  overflow-x: clip;
 }
 .planning-layout {
   max-width: 1400px;
@@ -10,18 +15,36 @@ html:has(.view-plan) {
   display: contents;
 }
 .calendar-top {
-  padding: var(--top) var(--gutter) 9px;
+  /* Keeps the tucked title's margin inside, so the header itself gets shorter */
+  display: flow-root;
+  padding: var(--top) var(--gutter) 8px;
   position: sticky;
   top: 0;
   z-index: 8;
 }
 .calendar-top .page-title {
-  min-height: 58px;
+  min-height: 48px;
+}
+/* useTuck takes the title's 42px out of the page once it has scrolled away.
+   --peek, from 0 to 1, is how much of it a pull has brought back. */
+@media (max-width: 899px) and (min-height: 531px) {
+  .planning-layout:not(.mode-grid, .mode-map) .calendar-top:not([data-tucked]) {
+    top: -42px;
+  }
+  .calendar-top[data-tucked] .page-title {
+    margin-top: calc((var(--peek, 0) - 1) * 42px);
+    opacity: var(--peek, 0);
+  }
+  .calendar-top[data-tucked]:not([style*="--peek"]) .page-title {
+    pointer-events: none;
+  }
 }
 .date-grid {
+  position: relative;
   display: grid;
+  touch-action: pan-y;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: 18px repeat(var(--rows, 2), 46px);
+  grid-template-rows: 18px repeat(var(--rows, 2), 40px);
   align-items: center;
 }
 .weekday {
@@ -43,31 +66,36 @@ html:has(.view-plan) {
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.date-number,
-.date-disc {
+.date-number {
   grid-area: 1/1;
 }
-.date-disc {
+/* One mark for the whole grid, so it can travel. */
+.date-mark {
+  position: absolute;
+  inset: 0;
   width: 40px;
-  height: 38px;
-  overflow: hidden;
-  z-index: -1;
-}
-.date-disc {
+  height: 36px;
+  margin: auto;
   border-radius: var(--radius);
-  background: var(--cover-ink);
+  background: var(--cover-mark);
 }
 .date-number {
   display: grid;
   place-items: center;
 }
 .date-button[aria-pressed="true"] .date-number {
-  color: var(--cover);
+  color: var(--mark-ink);
   font-weight: 700;
+}
+.date-grid[data-gliding] .date-button[aria-pressed="true"]:not([data-near]) :is(.date-number, .date-dots) {
+  color: inherit;
+}
+.date-button[data-near] :is(.date-number, .date-dots) {
+  color: var(--mark-ink);
 }
 .date-dots {
   position: absolute;
-  bottom: 9px;
+  bottom: 6px;
   display: flex;
   gap: 3px;
 }
@@ -78,7 +106,7 @@ html:has(.view-plan) {
   border-radius: 1px;
 }
 .date-button[aria-pressed="true"] .date-dots {
-  color: var(--cover);
+  color: var(--mark-ink);
 }
 @media (min-width: 600px) and (max-width: 899px) {
   .calendar-top .date-grid {
@@ -123,7 +151,7 @@ html:has(.view-plan) {
   .date-grid {
     grid-template-rows: 25px repeat(var(--rows, 2), 50px);
   }
-  .date-disc {
+  .date-mark {
     width: 42px;
     height: 40px;
   }
@@ -150,17 +178,17 @@ html:has(.view-plan) {
   .date-button {
     font-size: 16px;
   }
-  .date-disc {
+  .date-mark {
     width: 33px;
     height: 33px;
   }
 }
 @media (max-height: 530px) {
   .calendar-top {
-    top: calc(-59px - var(--top));
+    top: calc(-48px - var(--top));
   }
   :root {
-    --calendar: 120px;
+    --calendar: 108px;
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -173,7 +201,6 @@ html:has(.view-plan) {
   }
 }
 .date-grid.long {
-  position: relative;
   max-height: 179px;
   overflow-y: auto;
   overscroll-behavior: contain;

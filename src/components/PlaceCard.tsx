@@ -1,7 +1,9 @@
 "use client";
 
+import { calm, ease } from "@/lib/motion";
 import type { ReactNode } from "react";
-import { Bookmark } from "lucide-react";
+import { Bookmark } from "@/components/icons";
+import { KlookBadge } from "@/components/KlookOptions";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { getEffectiveField, type SavedPlace } from "@/types/trip";
 
@@ -24,19 +26,35 @@ export function SaveButton({
       aria-pressed={saved}
       aria-label={label}
       title={label}
-      onClick={onToggle}
+      onClick={(e) => {
+        // The ribbon unfurls from its top edge as it fills
+        if (!saved && !calm())
+          e.currentTarget.querySelector("svg")?.animate(
+            [
+              { transformOrigin: "50% 15%", transform: "scaleY(0.4)" },
+              { transformOrigin: "50% 15%", transform: "scaleY(1.14)", offset: 0.5 },
+              { transformOrigin: "50% 15%", transform: "none" },
+            ],
+            { duration: 380, easing: ease }
+          );
+        onToggle();
+      }}
     >
       <Bookmark aria-hidden="true" fill={saved ? "currentColor" : "none"} />
     </button>
   );
 }
 
+export type PlaceLook = "normal" | "list" | "icons" | "shop";
+
 interface PlaceCardProps {
   tripId: string;
   place: SavedPlace;
   saved: boolean;
-  /** What to know at a glance, under the name */
-  meta: ReactNode;
+  /** One short line under the name */
+  meta?: ReactNode;
+  /** One of Explore's views */
+  look?: PlaceLook;
   onOpen: () => void;
   onToggleSave: () => void;
 }
@@ -46,14 +64,20 @@ export function PlaceCard({
   place,
   saved,
   meta,
+  look,
   onOpen,
   onToggleSave,
 }: PlaceCardProps) {
+  // The small views stay quiet: a place is saved from its sheet, and only saved ones are marked
+  const save = look !== "icons" && (look !== "list" || saved) && (
+    <SaveButton place={place} saved={saved} onToggle={onToggleSave} onPhoto={look !== "list"} />
+  );
+  const name = (look && place.name.replace(/\s*\(.*?\)/g, "").trim()) || place.name;
   return (
-    <article className="guide-item">
+    <article className={`guide-item ${look === "list" ? "compact" : ""}`}>
       <div className="guide-image">
         <button type="button" className="cover" aria-label={`Open ${place.name}`} onClick={onOpen}>
-          <PlacePhoto
+          <PlacePhoto thumbnail={look === "list" || look === "icons" ? "small" : undefined}
             tripId={tripId}
             name={place.name}
             city={getEffectiveField(place.location)?.city}
@@ -61,15 +85,17 @@ export function PlaceCard({
             guideId={place.guideId}
             attachment={place.attachments?.[0]}
           />
+          <KlookBadge names={[place.name]} />
         </button>
-        <SaveButton place={place} saved={saved} onToggle={onToggleSave} onPhoto />
+        {look !== "list" && save}
       </div>
       <div className="guide-caption">
         <button type="button" aria-haspopup="dialog" onClick={onOpen}>
-          <strong>{place.name}</strong>
-          <span className="meta">{meta}</span>
+          <strong>{name}</strong>
+          {meta && <span className="meta">{meta}</span>}
         </button>
       </div>
+      {look === "list" && save}
     </article>
   );
 }

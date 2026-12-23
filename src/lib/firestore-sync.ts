@@ -2,6 +2,7 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   onSnapshot,
@@ -75,7 +76,8 @@ export function subscribeUserTrips(
 export async function saveTripToFirestore(
   trip: Trip,
   uid: string,
-  existingMeta?: { ownerUid?: string; memberUids?: string[] }
+  existingMeta?: { ownerUid?: string; memberUids?: string[] },
+  previous?: Trip
 ): Promise<{
   ownerUid: string;
   memberUids: string[];
@@ -102,7 +104,7 @@ export async function saveTripToFirestore(
       ? trip.subtitle.slice(0, 240)
       : undefined;
 
-  const payload: FirestoreTripDoc = stripForFirestore({
+  const payload: FirestoreTripDoc = {
     ...trip,
     title: clampedTitle,
     ...(clampedSubtitle !== undefined ? { subtitle: clampedSubtitle } : {}),
@@ -120,12 +122,26 @@ export async function saveTripToFirestore(
     memberUids,
     updatedAt: now,
     updatedByUid: uid,
-  });
+  };
 
-  await setDoc(doc(db, "trips", trip.id), payload);
+  const ref = doc(db, "trips", trip.id);
+  // Only patch a known cloud document. Creation and explicit full sync still use setDoc.
+  const patchable = previous?.id === trip.id && existingDoc.memberUids?.includes(uid) &&
+    existingDoc.updatedAt && !existingMeta;
+  if (patchable && previous) {
+    const patch: Record<string, unknown> = { updatedAt: now, updatedByUid: uid };
+    for (const key of Object.keys(trip) as (keyof Trip)[]) {
+      if (previous[key] === trip[key]) continue;
+      patch[key] = payload[key] === undefined ? deleteField() : stripForFirestore(payload[key]);
+    }
+    if (previous.subtitle !== undefined && trip.subtitle === undefined) patch.subtitle = deleteField();
+    await updateDoc(ref, patch);
+  } else {
+    await setDoc(ref, stripForFirestore(payload));
+  }
 
   // Only the trip owner creates/updates the invite code lookup doc
-  if (trip.inviteCode && ownerUid === uid) {
+  if (trip.inviteCode && ownerUid === uid && (!patchable || previous?.title !== trip.title || previous?.inviteCode !== trip.inviteCode)) {
     try {
       const codeRef = doc(db, "inviteCodes", trip.inviteCode.toUpperCase());
       const existingInvite = await getDoc(codeRef);

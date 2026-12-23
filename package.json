@@ -3,29 +3,40 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/media-index.mjs",
+    "prebuild": "node scripts/copy-scan.mjs && node scripts/thumbnail-assets.mjs && node scripts/media-index.mjs",
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/cache-assets.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/hooks.mjs --test \"tests/*.test.ts\"",
+    "reels:prepare": "node scripts/prepare-reels.mjs && node scripts/media-index.mjs",
     "catalog:build": "node scripts/refresh-catalog.mjs",
+    "klook:refresh": "node scripts/refresh-klook.mjs",
+    "klook:link": "node scripts/link-klook.mjs",
     "catalog:refresh": "node scripts/refresh-catalog.mjs --live"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "firebase": "^13.5.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.511.0",
     "maplibre-gl": "^6.23.1",
     "next": "^15.3.0",
+    "pdfjs-dist": "^6.5.438",
     "pptxgenjs": "^4.0.1",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "tesseract.js": "^7.0.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0"
   }

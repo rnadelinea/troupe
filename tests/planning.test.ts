@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, withDates, withNights, withTimedStays } from "@/lib/bookings";
+import { formatMinutesToTime as clock } from "@/lib/travel";
 import { getItemIssues, lastTrainTimes, planDelay } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
 import { buildReelFeed, parseReel } from "@/lib/reels";
+import { dayRoute, directionsUrl, formatKm, matchByName, rideEnds, spotOf } from "@/lib/day-route";
+import { sharedLoves, withRank } from "@/lib/place-tiers";
+import { resolveCityMeta } from "@/lib/city-catalog";
+import { withFlightStops } from "@/lib/bookings";
+import { rideFacts, rideRoute } from "@/lib/ride";
 import { placeInOrder } from "@/lib/reorder";
+import { computeTripMetrics } from "@/lib/trip-helpers";
 import { wallClock, zonedInstant } from "@/lib/timezones";
 import type { ItineraryItem, Trip } from "@/types/trip";
 
@@ -37,7 +45,7 @@ test("flights block the hours before landing and after departing", () => {
   assert.deepEqual(getItemIssues(t, first, stop("x", "a", 600)), ["Flight lands at 12:35"]);
   assert.deepEqual(getItemIssues(t, first, stop("x", "a", 840)), []);
   assert.deepEqual(getItemIssues(t, last, stop("x", "b", 540)), []);
-  assert.deepEqual(getItemIssues(t, last, stop("x", "b", 800)), ["Flight departs at 14:05"]);
+  assert.deepEqual(getItemIssues(t, last, stop("x", "b", 800)), ["Be at NGO by 11:05"]);
   assert.deepEqual(getItemIssues(t, last, stop("x", "b", 800, { category: "transit" })), []);
 });
 
@@ -125,4 +133,165 @@ test("a stop dropped in order follows the one before and only moves what's in th
   assert.deepEqual(placeInOrder(t, others, 2, 60), { start: 640, pushed: new Map() });
   assert.deepEqual(placeInOrder(t, others, 4, 60), { start: 1065, pushed: new Map() });
   assert.equal(placeInOrder(t, [], 0, 60), null);
+});
+
+test("flights take their airport time, on the right day", () => {
+  const days = [day("z", "2027-01-30"), day("a", "2027-01-31"), day("b", "2027-02-10")];
+  const t = trip({ days });
+  const titles = (i: number, of = t) => flightStops(of, days[i]).map((e) => `${e.title} ${clock(e.startMinutes)}–${clock((e.startMinutes + e.durationMinutes) % 1440)}`);
+  assert.deepEqual(titles(1), [
+    "Check in at MNL 04:35–07:35", "Fly MNL to NGO 07:35–12:35", "Immigration and bags at NGO 12:35–13:35",
+  ]);
+  // Landing back home isn't part of the plan
+  assert.deepEqual(titles(2), ["Check in at NGO 11:05–14:05", "Fly NGO to MNL 14:05–17:55"]);
+  // A 01:00 flight means being at the airport the evening before
+  const early = trip({ days, details: { ...t.details, flights: [flight("2027-01-31", "01:00", "06:00", "MNL", "NGO")] } });
+  assert.deepEqual(titles(0, early), ["Check in at MNL 22:00–01:00"]);
+  assert.equal(nextStart(t, days[1], null), 855);
+});
+
+test("a hotel is a check-in and a check-out that move together", () => {
+  const days = [day("a", "2027-02-01"), day("b", "2027-02-02"), day("c", "2027-02-03", { transferToCity: "Osaka" }), day("d", "2027-02-04")];
+  const hotel = stop("h", "a", 900, { title: "Granbell Hotel (Check-in)", category: "stay", isAllDay: true });
+  const t = withTimedStays(trip({ days, items: [hotel, stop("x", "a", 870), stop("train", "c", 570)] }));
+  const [checkIn, out] = [t.items.find((i) => i.id === "h")!, t.items.find((i) => i.stay === "out")!];
+  assert.deepEqual([checkIn.title, checkIn.startMinutes, checkIn.isAllDay], ["Check in at Granbell Hotel", 930, false]);
+  assert.deepEqual([out.title, out.dayId, out.startMinutes], ["Check out of Granbell Hotel", "c", 510]);
+  assert.equal(nightsOf(t, checkIn), 2);
+  const longer = withNights(t, "h", 3);
+  assert.equal(longer.items.filter((i) => i.stay === "out").length, 1);
+  assert.equal(nightsOf(longer, checkIn), 3);
+  assert.equal(withTimedStays(t), t);
+});
+
+test("flight stops move, stretch and go like any other", () => {
+  const days = [day("z", "2027-01-30"), day("a", "2027-01-31")];
+  const t = trip({ days });
+  const [checkIn, fly, out] = flightStops(t, days[1]);
+  const put = (f: ReturnType<typeof shiftFlight>) =>
+    trip({ days, details: { ...t.details, flights: [f!] } });
+  const times = (of: Trip, i = 1) => flightStops(of, days[i]).map((s) => [s.startMinutes, s.durationMinutes]);
+
+  assert.deepEqual(times(put(shiftFlight(t, checkIn, { move: -30, stretch: -60 })))[0], [245, 120]);
+  assert.deepEqual(times(put(shiftFlight(t, out, { stretch: 30 })))[2], [755, 90]);
+  // Its airport time follows the flight
+  assert.deepEqual(times(put(shiftFlight(t, fly, { move: 60 }))), [[335, 180], [515, 300], [815, 60]]);
+  const earlier = shiftFlight(t, fly, { move: -1440 })!;
+  assert.deepEqual([earlier.date, earlier.departTime, earlier.arriveTime], ["2027-01-30", "07:35", "12:35"]);
+  assert.equal(times(put(withoutAirport(t.details.flights[0], "in"))).length, 2);
+});
+
+test("a trip can get longer, shorter, and start another day", () => {
+  const days = ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04"].map((date, i) => day("d" + i, date));
+  const base = trip({ startDate: "2027-02-01", endDate: "2027-02-04", days });
+  const t = withNights({ ...base, items: [stop("h", "d0", 900, { category: "stay" }), stop("last", "d3", 600)] }, "h", 3);
+
+  const longer = withDates(t, "2027-02-01", 6);
+  assert.equal(longer.endDate, "2027-02-06");
+  assert.deepEqual(longer.days.slice(4).map((d) => [d.date, d.city]), [["2027-02-05", "Kyoto"], ["2027-02-06", "Kyoto"]]);
+  assert.equal(longer.items, t.items);
+
+  // The hotel now checks out on the new last day, and what was planned after it goes
+  const shorter = withDates(t, "2027-02-01", 2);
+  assert.equal(shorter.endDate, "2027-02-02");
+  assert.deepEqual(shorter.items.map((i) => [i.stay ?? i.id, i.dayId]), [["in", "d0"], ["out", "d1"]]);
+  assert.deepEqual(withDates(t, "2027-02-01", 1).items.map((i) => i.stay), ["in"]);
+
+  const later = withDates(t, "2027-02-27", 4);
+  assert.deepEqual(later.days.map((d) => d.date), ["2027-02-27", "2027-02-28", "2027-03-01", "2027-03-02"]);
+  assert.deepEqual(later.days.map((d) => d.id), days.map((d) => d.id));
+});
+
+test("a flight's fare counts toward the trip", () => {
+  const rates = { PHP: 1, JPY: 0.4 } as Parameters<typeof computeTripMetrics>[1];
+  const t = trip({ members: [{ id: "a" }, { id: "b" }] as Trip["members"] });
+  t.details.flights[0] = { ...t.details.flights[0], fare: { amount: 5000, currency: "PHP" } };
+  t.details.flights[1] = { ...t.details.flights[1], fare: { amount: 10000, currency: "JPY" } };
+  const total = computeTripMetrics(t, rates);
+  assert.equal(total.phpPerPerson, 9000);
+  assert.equal(total.phpGroupTotal, 18000);
+  assert.equal(total.byCategoryPhpPerPerson.transit, 9000);
+  assert.deepEqual(total.byCurrencyPerPerson, { PHP: 5000, JPY: 10000 });
+});
+
+const at = (lat: number, lng: number, city = "Kyoto") => ({
+  location: { ...none, auto: { address: "", city, lat, lng } },
+});
+
+test("a day's map numbers the stops it can place, in order", () => {
+  const kyoto = resolveCityMeta("Kyoto")!;
+  const day1 = day("a", "2027-01-31");
+  const t = withFlightStops(trip({
+    days: [day1],
+    items: [
+      stop("late", "a", 1200, at(35.01, 135.77)),
+      stop("first", "a", 900, at(34.967, 135.773)),
+      stop("typed", "a", 1000, at(kyoto.lat, kyoto.lng)),
+      stop("train", "a", 1100, { category: "transit", ride: { mode: "rail", from: "Inari", to: "Kyoto" } }),
+    ],
+  }));
+  const route = dayRoute(t, day1);
+  // The home airport and the flight stay off it, the arrival airport doesn't
+  assert.deepEqual(route.map((s) => [s.item.flightPart ?? s.item.title, s.number]), [
+    ["out", 1], ["first", 2], ["typed", undefined], ["late", 3],
+  ]);
+  assert.equal(route[3].ride?.title, "train");
+  assert.equal(spotOf({ address: "", city: "Kyoto", lat: 0, lng: 0 }), null);
+});
+
+test("short steps are walked, longer ones go by transit", () => {
+  const [a, near, far] = [{ lat: 35, lng: 135.77 }, { lat: 35.005, lng: 135.77 }, { lat: 35.05, lng: 135.77 }];
+  assert.match(directionsUrl(a, near), /travelmode=walking/);
+  assert.match(directionsUrl(a, far), /travelmode=transit/);
+  assert.deepEqual([0.02, 0.56, 0.97, 5.56, 42.4].map(formatKm), ["50 m", "550 m", "1.0 km", "5.6 km", "42 km"]);
+});
+
+test("a ride dropped between two stops knows both ends", () => {
+  const t = withFlightStops(trip({
+    days: [day("a", "2027-01-31")],
+    items: [stop("Fushimi Inari", "a", 900), stop("Check in at Hotel M", "a", 1000, { category: "stay", stay: "in" })],
+  }));
+  assert.deepEqual(rideEnds(t, "a", 960), { from: "Fushimi Inari", to: "Hotel M" });
+  assert.deepEqual(rideEnds(t, "a", 890), { from: "NGO", to: "Fushimi Inari" });
+  assert.deepEqual(rideEnds(t, "a", 1300), { from: "Hotel M", to: undefined });
+});
+
+test("only places two people both love count as shared", () => {
+  const member = (id: string) => ({ id, name: id, avatarColor: "#000" });
+  let t = trip({ members: [member("me"), member("her")] as unknown as Trip["members"] });
+  for (const [who, place, rank] of [
+    ["me", "a", "S"], ["her", "a", "A"], ["me", "b", "S"], ["her", "b", "B"], ["her", "c", "S"],
+  ] as const) t = withRank(t, who, place, rank);
+  assert.deepEqual([...sharedLoves(t, "me").keys()], ["a"]);
+  assert.deepEqual([...sharedLoves(t, "her").keys()], ["a"]);
+});
+
+test("a looked-up place has to match by name", () => {
+  const pick = (name: string, ...found: string[]) => matchByName(name, "Tokyo", found.map((n) => ({ name: n })))?.name;
+  assert.equal(pick("Tokyo Tower", "NTT Docomo Yoyogi Building", "Tokyo Tower Street", "Tokyo Tower"), "Tokyo Tower");
+  assert.equal(pick("Tsutenkaku", "Tsutenkaku-hondori", "Ts\u016btenkaku"), "Ts\u016btenkaku");
+  assert.equal(pick("Ichiran Shibuya", "Cafe Shibuya East", "Ichiran"), "Ichiran");
+  assert.equal(pick("Senso-ji", "Sens\u014d-ji Temple"), "Sens\u014d-ji Temple");
+  assert.equal(pick("Dinner in Tokyo", "Tokyo", "Tokyo Dome"), undefined);
+});
+
+test("a ride leaves the app as a ride", () => {
+  const ride = { mode: "rail" as const, operator: "JR West", line: "Haruka 15", from: "Kyoto", to: "Kansai Airport" };
+  const items = [
+    stop("JR West", "a", 600, { category: "transit", ride, durationMinutes: 75 }),
+    stop("Nozomi Shinkansen (Tokyo \u2192 Kyoto)", "a", 570, { category: "transit", durationMinutes: 135 }),
+    stop("Night bus", "a", 1380, { category: "transit", durationMinutes: 120 }),
+  ];
+  const facts = items.map((i) => rideFacts(i)!);
+  assert.deepEqual(facts.map((f) => [f.label, f.service, rideRoute(f), f.departs, f.arrives]), [
+    ["Train", "JR West Haruka 15", "Kyoto \u2192 Kansai Airport", "10:00", "11:15"],
+    ["Train", "Nozomi Shinkansen", "Tokyo \u2192 Kyoto", "09:30", "11:45"],
+    ["Bus", "Night bus", "Night bus", "23:00", "01:00"],
+  ]);
+  assert.equal(rideFacts(stop("Kinkaku-ji", "a", 600)), null);
+  const ics = buildTripCalendar(trip({ days: [day("a", "2027-02-03")], items }), { includeNotes: true, includeFlights: true })
+    .replace(/\r\n /g, "");
+  assert.match(ics, /SUMMARY:Train: Kyoto \u2192 Kansai Airport\r\nLOCATION:Kyoto\r\nDESCRIPTION:JR West Haruka 15/);
+  assert.match(ics, /maps\/dir\/\?api=1&hl=en&origin=Kyoto%2C\+Japan&destination=Kansai\+Airport%2C\+Japan&travelmode=transit/);
+  assert.match(ics, /SUMMARY:Bus: Night bus/);
 });

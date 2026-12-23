@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, LogIn } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
 import { suggestPlacesForTripClient } from "@/lib/client-services";
 import {
@@ -10,6 +10,10 @@ import {
   type SavedUserProfile,
 } from "@/lib/invite";
 import { PLACE_LIST_TEMPLATES } from "@/lib/list-templates";
+import { TicketReader } from "@/components/TicketReader";
+import { AIRPORT_CITY } from "@/lib/carriers";
+import { MAX_DAYS } from "@/lib/bookings";
+import type { FoundFlight } from "@/lib/ticket";
 import type { SavedPlace, Trip, TripDay } from "@/types/trip";
 
 interface NewTripModalProps {
@@ -37,9 +41,10 @@ export function NewTripModal({
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState("");
-  const [citiesRaw, setCitiesRaw] = useState("Hanoi, Da Nang");
-  const [startDate, setStartDate] = useState("2026-12-28");
-  const [dayCount, setDayCount] = useState(4);
+  const [citiesRaw, setCitiesRaw] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [dayCount, setDayCount] = useState("4");
+  const [found, setFound] = useState<FoundFlight | null>(null);
   const [yourName, setYourName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [autoSuggest, setAutoSuggest] = useState(true);
@@ -53,13 +58,28 @@ export function NewTripModal({
     setNameError(null);
   }, [open, defaultProfile?.name, authEmail]);
 
+  /** Every flight on the ticket helps set the city and dates, but only the first is added. */
+  function fillFromTicket(flights: FoundFlight[]) {
+    setFound(flights[0]);
+    const home = flights[0]?.fromCode;
+    const cities = flights
+      .filter((f) => f.toCode && f.toCode !== home)
+      .map((f) => AIRPORT_CITY[f.toCode!] ?? f.toCode!);
+    if (cities.length > 0) setCitiesRaw([...new Set(cities)].join(", "));
+    const dates = flights.flatMap((f) => (f.date ? [f.date] : [])).sort();
+    if (dates.length === 0) return;
+    setStartDate(dates[0]);
+    const days = (Date.parse(dates[dates.length - 1]) - Date.parse(dates[0])) / 86_400_000 + 1;
+    if (days > 1) setDayCount(String(Math.min(MAX_DAYS, days)));
+  }
+
   function validateName(val: string): string | null {
     return val.trim() ? null : "Please enter your display name.";
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || creating || requireSignIn) return;
+    if (!startDate || creating || requireSignIn) return;
 
     const nErr = validateName(yourName);
     setNameError(nErr);
@@ -82,10 +102,11 @@ export function NewTripModal({
         .map((s) => s.trim())
         .filter(Boolean);
       const baseCities = cities.length > 0 ? cities : ["Destination"];
+      const tripTitle = title.trim() || `${baseCities[0]} trip`;
       const start = new Date(`${startDate}T00:00:00Z`);
       const days: TripDay[] = [];
 
-      const safeCount = Math.max(1, Math.min(14, dayCount));
+      const safeCount = Math.max(1, Math.min(MAX_DAYS, Number(dayCount) || 1));
       for (let i = 0; i < safeCount; i++) {
         const d = new Date(start);
         d.setUTCDate(start.getUTCDate() + i);
@@ -145,7 +166,7 @@ export function NewTripModal({
 
       const newTrip: Trip = {
         id: tripId,
-        title: title.trim(),
+        title: tripTitle,
         subtitle: baseCities.join(" → "),
         startDate: days[0].date,
         endDate: days[days.length - 1].date,
@@ -172,7 +193,20 @@ export function NewTripModal({
         items: [],
         travelSegments: {},
         details: {
-          flights: [],
+          flights: (found ? [found] : []).map((f) => ({
+            id: `flt-${Date.now()}`,
+            label: "Outbound",
+            airline: f.airline ?? "Flight",
+            flightNumber: f.flightNumber ?? "",
+            fromCode: f.fromCode ?? "",
+            toCode: f.toCode ?? "",
+            date: f.date ?? startDate,
+            departTime: f.departTime ?? "",
+            arriveTime: f.arriveTime ?? "",
+            ...(f.bookingRef ? { bookingRef: f.bookingRef } : {}),
+            addedBy: ownerMemberId,
+            addedAt: now,
+          })),
           links: [],
           generalNotes: "",
           checklist: [],
@@ -183,11 +217,7 @@ export function NewTripModal({
             tripId,
             actorId: ownerMemberId,
             actionType: "trip_created",
-            summary: `Created trip ${title.trim()} (${baseCities.join(" → ")})`,
-            detail:
-              suggestedPlaces.length > 0
-                ? `Added ${suggestedPlaces.length} starter place suggestions for ${baseCities.join(", ")}`
-                : undefined,
+            summary: "created the trip",
             createdAt: now,
           },
         ],
@@ -195,6 +225,10 @@ export function NewTripModal({
 
       onCreateTrip(newTrip);
       setTitle("");
+      setCitiesRaw("");
+      setStartDate("");
+      setDayCount("4");
+      setFound(null);
       onClose();
     } finally {
       setCreating(false);
@@ -213,31 +247,62 @@ export function NewTripModal({
       open={open}
       onClose={onClose}
       title="New trip"
-    >
-      {requireSignIn && !authEmail ? (
-        <div className="space-y-3 rounded-2xl border border-line bg-wash p-4 text-center">
-          <p className="text-sm text-muted">Sign in to save your trips</p>
+      done={
+        requireSignIn && !authEmail ? (
           <button
             type="button"
             onClick={() => {
               onClose();
               onRequestSignIn?.();
             }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
+            className="sheet-done"
           >
-            <LogIn className="h-4 w-4" aria-hidden="true" />
             <span>Sign in</span>
           </button>
-        </div>
+        ) : (
+          <button
+            type="submit"
+            form={`${idPrefix}-trip`}
+            disabled={creating}
+            className="sheet-done"
+          >
+            {creating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Finding places…</span>
+              </>
+            ) : (
+              <span>Create</span>
+            )}
+          </button>
+        )
+      }
+    >
+      {requireSignIn && !authEmail ? (
+        <p className="text-sm text-muted">Sign in to save your trips</p>
       ) : (
         <form
+          id={`${idPrefix}-trip`}
           onSubmit={(e) => void handleSubmit(e)}
-          className="space-y-3.5"
+          className="space-y-3"
         >
-          <div>
+          {open && !found && (
+            <TicketReader near={new Date().toISOString().slice(0, 10)} onFound={fillFromTicket} />
+          )}
+          {found && (
+            <p role="status" className="ticket-note text-muted">
+              {`Adding ${found.flightNumber ?? `${found.fromCode ?? "?"} to ${found.toCode ?? "?"}`}. `}
+              {(!found.departTime || !found.arriveTime) && "Add the missing times under Trip. "}
+              <button type="button" className="text-action" onClick={() => setFound(null)}>
+                Don’t add
+              </button>
+            </p>
+          )}
+          <div className="slip">
+          <div className="cell">
             <label
               htmlFor={titleId}
-              className="mb-1 block text-xs font-semibold text-ink"
+              className="cell-label"
             >
               Name
             </label>
@@ -245,17 +310,17 @@ export function NewTripModal({
               id={titleId}
               name="tripTitle"
               type="text"
-              required
+              placeholder={citiesRaw.trim() ? `${citiesRaw.split(",")[0].trim()} trip` : "Optional"}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
+              className="sheet-field w-full"
             />
           </div>
 
-          <div>
+          <div className="cell">
             <label
               htmlFor={citiesId}
-              className="mb-1 block text-xs font-semibold text-ink"
+              className="cell-label"
             >
               Cities
             </label>
@@ -263,18 +328,19 @@ export function NewTripModal({
               id={citiesId}
               name="cities"
               type="text"
+              required
               value={citiesRaw}
               onChange={(e) => setCitiesRaw(e.target.value)}
               placeholder="Hanoi, Da Nang, Hoi An"
-              className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
+              className="sheet-field w-full"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
+          <div className="slip-row">
+            <div className="cell">
               <label
                 htmlFor={startDateId}
-                className="mb-1 block text-xs font-semibold text-ink"
+                className="cell-label"
               >
                 Starts
               </label>
@@ -282,15 +348,16 @@ export function NewTripModal({
                 id={startDateId}
                 name="startDate"
                 type="date"
+                required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
+                className="sheet-field w-full"
               />
             </div>
-            <div>
+            <div className="cell">
               <label
                 htmlFor={dayCountId}
-                className="mb-1 block text-xs font-semibold text-ink"
+                className="cell-label"
               >
                 Days
               </label>
@@ -298,19 +365,21 @@ export function NewTripModal({
                 id={dayCountId}
                 name="dayCount"
                 type="number"
+                inputMode="numeric"
+                required
                 min="1"
-                max="14"
+                max={MAX_DAYS}
                 value={dayCount}
-                onChange={(e) => setDayCount(Number(e.target.value) || 3)}
-                className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm tabular-nums outline-none focus:bg-surface"
+                onChange={(e) => setDayCount(e.target.value)}
+                className="sheet-field w-full tabular-nums"
               />
             </div>
           </div>
 
-          <div>
+          <div className="cell">
             <label
               htmlFor={ownerNameId}
-              className="mb-1 block text-xs font-semibold text-ink"
+              className="cell-label"
             >
               Your name
             </label>
@@ -329,53 +398,36 @@ export function NewTripModal({
                 if (nameError) setNameError(null);
               }}
               onBlur={() => setNameError(validateName(yourName))}
-              className="troupe-input w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:bg-surface"
+              className="sheet-field w-full"
             />
             {nameError && (
               <p
                 id={ownerNameErrId}
-                className="mt-1 flex items-center gap-1 text-xs font-medium text-danger"
+                className="flex items-center gap-1 text-sm font-medium text-danger"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{nameError}</span>
               </p>
             )}
             {authEmail && (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-accent">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-accent">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{authEmail}</span>
               </p>
             )}
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5">
+          <label className="sheet-setting">
+            Suggest places
             <input
               type="checkbox"
+              role="switch"
               checked={autoSuggest}
               onChange={(e) => setAutoSuggest(e.target.checked)}
-              className="h-4 w-4 rounded accent-accent"
+              className="sheet-switch"
             />
-            <div className="text-xs">
-              <span className="text-sm font-semibold">
-                Suggest places
-              </span>
-            </div>
           </label>
-
-          <button
-            type="submit"
-            disabled={creating}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-on-accent hover:bg-ink disabled:opacity-70"
-          >
-            {creating ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Finding places…</span>
-              </>
-            ) : (
-              <span>Create</span>
-            )}
-          </button>
+          </div>
         </form>
       )}
     </ModalSheet>

@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  ExternalLink,
-  Bookmark,
-  Link2,
-  MapPinned,
-  Loader2,
-  MapPin,
-  Plus,
-  Search,
-} from "lucide-react";
+import { startTransition, useEffect, useRef, useState } from "react";
+import { ExternalLink, MapPinned, Loader2 } from "lucide-react";
+import { Bookmark, TrainFront } from "@/components/icons";
 import { KlookMark } from "@/components/KlookMark";
-import { IconButton } from "@/components/Shell";
+import { FilterBar, IconButton } from "@/components/Shell";
+import { formatDayShortDate } from "@/lib/trip-helpers";
+import { formatDuration } from "@/lib/travel";
+import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
+import { TypePicker } from "@/components/TypePicker";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import {
@@ -27,7 +23,7 @@ import {
   formatPhp,
   SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
-import { lookupKlookClient } from "@/lib/klook-client";
+import { lookupKlookClient, type KlookCatalogItem as KlookItem } from "@/lib/klook-client";
 import type {
   CurrencyCode,
   DataSource,
@@ -40,6 +36,12 @@ import type {
 
 type PlaceSearchItem = PlaceSearchResult;
 
+const ADD_MODES = [
+  { id: "places" as const, label: "Places" },
+  { id: "klook" as const, label: "Klook" },
+  { id: "custom" as const, label: "Your own" },
+];
+
 const SEARCH_CATEGORIES: Array<{ id: DiscoverCategoryFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "sights", label: "Sights" },
@@ -49,22 +51,8 @@ const SEARCH_CATEGORIES: Array<{ id: DiscoverCategoryFilter; label: string }> = 
   { id: "shopping", label: "Shopping" },
 ];
 
-interface KlookItem {
-  id: string;
-  title: string;
-  city: string;
-  address: string;
-  lat: number;
-  lng: number;
-  price: number;
-  currency: CurrencyCode;
-  durationMinutes: number;
-  category: PlaceCategory;
-  klookUrl: string;
-  note?: string;
-}
-
 interface AddPlaceModalProps {
+  onAddTransit?: () => void;
   open: boolean;
   onClose: () => void;
   activeCity: string;
@@ -77,10 +65,12 @@ interface AddPlaceModalProps {
   placeLists: PlaceList[];
   defaultListId?: string | null;
   initialMode?: "places" | "klook" | "custom";
-  onSavePlace: (place: SavedPlace, scheduleDayId?: string | null) => void;
+  maxNights: number;
+  onSavePlace: (place: SavedPlace, scheduleDayId?: string | null, nights?: number) => void;
 }
 
 export function AddPlaceModal({
+  onAddTransit,
   open,
   onClose,
   activeCity,
@@ -93,6 +83,7 @@ export function AddPlaceModal({
   placeLists,
   defaultListId = null,
   initialMode = "places",
+  maxNights,
   onSavePlace,
 }: AddPlaceModalProps) {
   const [mode, setMode] = useState<"places" | "klook" | "custom">(initialMode);
@@ -104,12 +95,23 @@ export function AddPlaceModal({
   const [searchCategory, setSearchCategory] = useState<DiscoverCategoryFilter>("all");
   const [placeLoading, setPlaceLoading] = useState(false);
   const [placeResults, setPlaceResults] = useState<PlaceSearchItem[]>([]);
+  // The first screenful opens with the sheet, the rest follow once it has settled
+  const [showAll, setShowAll] = useState(false);
+  const shownPlaces = showAll ? placeResults : placeResults.slice(0, 10);
+  useEffect(() => {
+    if (!open) return setShowAll(false);
+    if (showAll || placeResults.length === 0) return;
+    const timer = window.setTimeout(() => startTransition(() => setShowAll(true)), 450);
+    return () => window.clearTimeout(timer);
+  }, [open, showAll, placeResults.length]);
   const searchSeqRef = useRef(0);
 
   // Klook URL / Search state
   const [klookInput, setKlookInput] = useState("");
   const [klookLoading, setKlookLoading] = useState(false);
   const [klookResults, setKlookResults] = useState<KlookItem[]>([]);
+  const [visibleKlook, setVisibleKlook] = useState(24);
+  const lookupRequest = useRef(0);
   const [klookNotice, setKlookNotice] = useState<string | null>(null);
   const [klookSearchUrl, setKlookSearchUrl] = useState<string | null>(null);
 
@@ -127,6 +129,8 @@ export function AddPlaceModal({
   );
   const [customDuration, setCustomDuration] = useState(90);
   const [customNotes, setCustomNotes] = useState("");
+  const [customNights, setCustomNights] = useState(1);
+  const isStay = customCategory === "stay";
 
   const tripCitiesKey = tripCities.join(",");
 
@@ -197,10 +201,13 @@ export function AddPlaceModal({
   }
 
   async function runKlookLookup(input: string, isExplicitSubmit = true) {
+    const request = ++lookupRequest.current;
+    setVisibleKlook(24);
+    setKlookSearchUrl(null);
     setKlookLoading(true);
     setKlookNotice(null);
     const trimmed = input.trim();
-    const isUrl = /^https?:\/\/.*klook\.com/i.test(trimmed);
+    const isUrl = /^https?:\/\/(?:[\w-]+\.)*klook\.com\//i.test(trimmed);
 
     try {
       const data = await lookupKlookClient(
@@ -209,19 +216,20 @@ export function AddPlaceModal({
           : { query: trimmed, cityHint: activeCity, tripCities }
       );
 
+      if (request !== lookupRequest.current) return;
       if (data.mode === "url" && data.result) {
         setKlookResults([data.result]);
         if (data.message) {
           setKlookNotice(data.message);
         } else if (isExplicitSubmit) {
-          setKlookNotice("Matched Klook activity details & pricing.");
+          setKlookNotice("Found a saved listing. Confirm the price on Klook.");
         }
       } else {
         setKlookResults(data.results ?? []);
         setKlookSearchUrl(data.klookSearchUrl ?? null);
       }
     } finally {
-      setKlookLoading(false);
+      if (request === lookupRequest.current) setKlookLoading(false);
     }
   }
 
@@ -307,7 +315,7 @@ export function AddPlaceModal({
       category: item.category,
       defaultDurationMinutes: item.durationMinutes,
       location: {
-        auto: {
+        auto: item.lat == null || item.lng == null ? null : {
           address: item.address,
           city: item.city,
           lat: item.lat,
@@ -321,10 +329,10 @@ export function AddPlaceModal({
         fetchedAt: now,
       },
       budget: {
-        auto: {
+        auto: item.price == null ? null : {
           amount: item.price,
           currency: item.currency,
-          unit: "per_person",
+          unit: item.group ? "group_total" : "per_person",
         },
         manual: null,
         isOverridden: false,
@@ -358,7 +366,7 @@ export function AddPlaceModal({
       id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: customName.trim(),
       category: customCategory,
-      defaultDurationMinutes: customDuration,
+      defaultDurationMinutes: isStay ? 30 : customDuration,
       location: {
         auto: null,
         manual: {
@@ -392,7 +400,7 @@ export function AddPlaceModal({
       addedAt: now,
     };
 
-    onSavePlace(place, scheduleDayId ?? null);
+    onSavePlace(place, scheduleDayId ?? null, isStay ? customNights : undefined);
     setCustomName("");
     setCustomAddress("");
     setCustomAmount("");
@@ -405,56 +413,49 @@ export function AddPlaceModal({
       open={open}
       onClose={onClose}
       title="Add a place"
-      subtitle={`${activeCity} · ${activeDayLabel}`}
-    >
-      {/* Accessible mode tablist */}
-      <div
-        role="tablist"
-        aria-label="Add place method"
-        className="mb-3 flex rounded-xl bg-wash p-1"
-      >
-        {(
-          [
-            { id: "places", label: "Places", icon: MapPin },
-            { id: "klook", label: "Klook", icon: null },
-            { id: "custom", label: "Custom", icon: Plus },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = mode === tab.id;
-          return (
+      subtitle={`${activeCity}, ${activeDayLabel}`}
+      cover={
+        <FilterBar
+          label="How to add it"
+          options={ADD_MODES}
+          value={mode}
+          onChange={setMode}
+        />
+      }
+      footer={
+        mode === "custom" && (
+          <>
             <button
-              key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setMode(tab.id)}
-              className={`troupe-tab flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
-                active
-                  ? "bg-surface text-accent"
-                  : "text-muted hover:text-ink"
-              }`}
+              onClick={(e) => handleCustomSubmit(e, null)}
+              className="secondary flex-1"
             >
-              {Icon ? (
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <KlookMark label="" />
-              )}
-              <span>{tab.label}</span>
+              Save
             </button>
-          );
-        })}
-      </div>
-
+            <ScheduleDayButton
+              days={days}
+              label={days.length === 1 ? `Add to ${formatDayShortDate(days[0].date)}` : "Add to plan"}
+              disabled={!customName.trim()}
+              onSelectDay={(dayId) => handleCustomSubmit(null, dayId)}
+            />
+          </>
+        )
+      }
+    >
+      {onAddTransit && mode === "places" && (
+        <button type="button" className="ride-shortcut" onClick={onAddTransit}>
+          <TrainFront aria-hidden="true" /> Add transit
+          <span>Train, bus, car & more</span>
+        </button>
+      )}
       {/* Optional Save-to-List picker */}
       {placeLists.length > 0 && (mode === "custom" || selectedListId) && (
-        <div className="mb-3.5 flex items-center justify-between gap-2 px-1 text-xs">
-          <span className="font-semibold text-muted">List</span>
+        <div className="slip mb-3">
+          <Field label="Save to list">
           <select
-            aria-label="Target list for new saved place"
             value={selectedListId}
             onChange={(e) => setSelectedListId(e.target.value)}
-            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink outline-none focus:border-accent"
+            className="sheet-field w-full"
           >
             <option value="">None</option>
             {placeLists.map((list) => (
@@ -463,36 +464,31 @@ export function AddPlaceModal({
               </option>
             ))}
           </select>
+          </Field>
         </div>
       )}
 
       {/* TAB 1: PLACES SEARCH */}
       {mode === "places" && (
         <div className="space-y-3">
+          <div className="slip">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void runPlaceSearch(placeQuery, false, searchCity, searchCategory);
             }}
-            className="flex gap-2"
+            className="slip-search"
           >
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hint"
-                aria-hidden="true"
-              />
               <input
                 type="search"
                 value={placeQuery}
                 onChange={(e) => setPlaceQuery(e.target.value)}
-                placeholder="Search or paste a Maps link"
-                className="w-full rounded-xl border border-line bg-wash py-2.5 pl-9 pr-3 text-sm outline-none focus:border-accent focus:bg-surface"
+                aria-label="Search or paste a Maps link"
+                placeholder="Name or Maps link"
               />
-            </div>
             <button
               type="submit"
               disabled={placeLoading}
-              className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-ink disabled:opacity-60"
             >
               {placeLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -502,13 +498,13 @@ export function AddPlaceModal({
             </button>
           </form>
 
-          <div className="flex items-center gap-2">
+          <div className="slip-row slip-filters">
             {tripCities.length > 1 && (
               <select
                 aria-label="City"
                 value={searchCity}
                 onChange={(e) => setSearchCity(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink outline-none focus:border-accent"
+                className="sheet-select"
               >
                 {[...new Set([...tripCities, searchCity])].map((c) => (
                   <option key={c}>{c}</option>
@@ -519,7 +515,7 @@ export function AddPlaceModal({
               aria-label="Type"
               value={searchCategory}
               onChange={(e) => setSearchCategory(e.target.value as typeof searchCategory)}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink outline-none focus:border-accent"
+              className="sheet-select"
             >
               {SEARCH_CATEGORIES.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -542,47 +538,19 @@ export function AddPlaceModal({
               <MapPinned aria-hidden="true" />
             </a>
           </div>
+          </div>
 
-          <div className="space-y-2">
-            {placeResults.map((item) => {
-              const phpEst = item.estimatedPrice
-                ? convertToPhp(
-                    item.estimatedPrice.amount,
-                    item.estimatedPrice.currency,
-                    rates.toPhp
-                  )
-                : 0;
+          <div className="slip">
+            {shownPlaces.map((item) => {
               return (
                 <div
                   key={item.id}
-                  className="border-t border-line py-3.5"
+                  className="place-row py-1.5"
                 >
                   <div className="flex items-center gap-1">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-ink text-sm">
-                        {item.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted line-clamp-2">
-                        {item.address}
-                      </p>
-                      {item.notes && (
-                        <p className="mt-1 text-xs text-muted line-clamp-2">
-                          {item.notes}
-                        </p>
-                      )}
-                      <div className="mt-1 text-xs">
-                        {item.estimatedPrice && item.estimatedPrice.amount > 0 && (
-                          <span className="tabular-nums text-muted">
-                            {formatCurrency(
-                              item.estimatedPrice.amount,
-                              item.estimatedPrice.currency
-                            )}{" "}
-                            <span className="text-hint">
-                              (≈ {formatPhp(phpEst)})
-                            </span>
-                          </span>
-                        )}
-                      </div>
+                      <p className="truncate text-[15px] font-medium text-ink">{item.name}</p>
+                      <p className="truncate text-[15px] text-muted">{item.city}</p>
                     </div>
                     <IconButton
                       icon={Bookmark}
@@ -600,9 +568,21 @@ export function AddPlaceModal({
               );
             })}
             {!placeLoading && placeResults.length === 0 && (
-              <p className="py-6 text-center text-xs text-muted">
-                Nothing found
-              </p>
+              <div className="py-6 text-center text-sm text-muted">
+                <p>Nothing found</p>
+                {placeQuery.trim() && !/^https?:/.test(placeQuery.trim()) && (
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => {
+                      setCustomName(placeQuery.trim());
+                      setMode("custom");
+                    }}
+                  >
+                    Add “{placeQuery.trim()}” yourself
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -611,30 +591,24 @@ export function AddPlaceModal({
       {/* TAB 2: KLOOK URL / ACTIVITY SEARCH */}
       {mode === "klook" && (
         <div className="space-y-3">
+          <div className="slip">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void runKlookLookup(klookInput, true);
             }}
-            className="flex gap-2"
+            className="slip-search"
           >
-            <div className="relative flex-1">
-              <Link2
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hint"
-                aria-hidden="true"
-              />
               <input
                 type="text"
                 value={klookInput}
                 onChange={(e) => setKlookInput(e.target.value)}
-                placeholder={"Search or paste a Klook link"}
-                className="w-full rounded-xl border border-line bg-wash py-2.5 pl-9 pr-3 text-sm outline-none focus:border-line focus:bg-surface"
+                aria-label="Search or paste a Klook link"
+                placeholder="Kansai, Da Nang, activity or link"
               />
-            </div>
             <button
               type="submit"
               disabled={klookLoading}
-              className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-ink disabled:opacity-60"
             >
               {klookLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -643,20 +617,31 @@ export function AddPlaceModal({
               )}
             </button>
           </form>
+          </div>
 
           {klookNotice && (
-            <p className="rounded-xl bg-warning-fill px-3 py-2 text-xs text-warning border border-warning/25">
+            <p className="rounded-lg bg-warning-fill px-3.5 py-2.5 text-sm text-warning">
               {klookNotice}
             </p>
           )}
 
-          <div className="space-y-2.5">
-            {klookResults.map((item) => {
-              const phpVal = convertToPhp(item.price, item.currency, rates.toPhp);
+          <div className="slip">
+            {klookResults.length > 1 && (
+              <p className="py-2 text-xs text-muted" role="status">
+                Showing {Math.min(visibleKlook, klookResults.length)} of {klookResults.length} activities
+              </p>
+            )}
+            {klookResults.some(item => item.packagePrice != null) && (
+              <p className="pb-2 text-xs text-muted">
+                Sample prices vary by package. Set your budget after checking Klook.
+              </p>
+            )}
+            {klookResults.slice(0, visibleKlook).map((item) => {
+              const price = item.price ?? item.packagePrice;
               return (
                 <div
                   key={item.id}
-                  className="border-t border-line py-3.5"
+                  className="py-1.5"
                 >
                   <div className="flex items-center gap-1">
                     <a
@@ -668,8 +653,19 @@ export function AddPlaceModal({
                     >
                       <span className="block text-sm font-semibold text-ink">{item.title}</span>
                       <span className="mt-0.5 block text-xs text-muted tabular-nums">
-                        {formatCurrency(item.price, item.currency)}
-                        {item.currency !== "PHP" && ` · ${formatPhp(phpVal)}`}
+                        {price == null ? "Check price on Klook" : (
+                          <>
+                            {item.price == null ? "Sample package" : "Est."} {formatCurrency(price, item.currency)}
+                            {item.currency !== "PHP" && ` · ${formatPhp(convertToPhp(price, item.currency, rates.toPhp))}`}
+                          </>
+                        )}
+                        {item.group && " · group estimate"}
+                      </span>
+                      <span className="block text-xs text-muted">
+                        {item.city}
+                        {item.rating && ` · ★ ${item.rating}`}
+                        {item.reviews && ` (${item.reviews} reviews)`}
+                        {item.checked && ` · Saved ${item.checked}`}
                       </span>
                     </a>
                     <IconButton
@@ -688,8 +684,13 @@ export function AddPlaceModal({
               );
             })}
 
+            {visibleKlook < klookResults.length && (
+              <button type="button" className="text-action" onClick={() => setVisibleKlook(n => n + 24)}>
+                Show {Math.min(24, klookResults.length - visibleKlook)} more
+              </button>
+            )}
             {!klookLoading && klookResults.length === 0 && (
-              <p className="rounded-xl border border-dashed border-line bg-wash px-3 py-5 text-center text-xs text-muted">
+              <p className="py-6 text-center text-sm text-muted">
                 Nothing found
               </p>
             )}
@@ -699,7 +700,7 @@ export function AddPlaceModal({
                 href={klookSearchUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-wash px-3 py-2.5 text-xs font-semibold text-accent hover:bg-selected"
+                className="text-action"
               >
                 <KlookMark label="" />
                 <span>See all on Klook</span>
@@ -714,72 +715,42 @@ export function AddPlaceModal({
       {mode === "custom" && (
         <form
           onSubmit={(e) => handleCustomSubmit(e, activeDayId)}
-          className="space-y-3.5"
+          className="slip"
         >
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-ink">
-              Name
-            </label>
+          <Field label="Name">
             <input
               type="text"
               required
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
-              className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
+              className="sheet-field w-full"
             />
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                Category
-              </label>
-              <select
-                value={customCategory}
-                onChange={(e) =>
-                  setCustomCategory(e.target.value as PlaceCategory)
-                }
-                className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
-              >
-                <option value="activity">Activity</option>
-                <option value="food">Food</option>
-                <option value="sight">Sight</option>
-                <option value="stay">Stay</option>
-                <option value="transit">Transit</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                City
-              </label>
+          <TypePicker value={customCategory} onChange={setCustomCategory} />
+          <div className="slip-row">
+            <Field label="City">
               <input
                 type="text"
                 value={customCity}
                 onChange={(e) => setCustomCity(e.target.value)}
                 placeholder={activeCity || "City"}
-                className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
+                className="sheet-field w-full"
               />
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-ink">
-              Address
-            </label>
+          <Field label="Address">
             <input
               type="text"
               value={customAddress}
               onChange={(e) => setCustomAddress(e.target.value)}
-              className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
+              className="sheet-field w-full"
             />
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                Cost
-              </label>
+          <div className="slip-row slip-money">
+            <Field label="Cost">
               <input
                 type="number"
                 min="0"
@@ -787,19 +758,16 @@ export function AddPlaceModal({
                 value={customAmount}
                 onChange={(e) => setCustomAmount(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm tabular-nums outline-none focus:border-accent focus:bg-surface"
+                className="sheet-field w-full tabular-nums"
               />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                Currency
-              </label>
+            </Field>
+            <Field label="Currency">
               <select
                 value={customCurrency}
                 onChange={(e) =>
                   setCustomCurrency(e.target.value as CurrencyCode)
                 }
-                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
+                className="sheet-field w-full"
               >
                 {SUPPORTED_CURRENCIES.map((c) => (
                   <option key={c} value={c}>
@@ -807,73 +775,54 @@ export function AddPlaceModal({
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                For
-              </label>
+            </Field>
+            <Field label="Price is">
               <select
                 value={customUnit}
                 onChange={(e) =>
                   setCustomUnit(e.target.value as "per_person" | "group_total")
                 }
-                className="w-full rounded-xl border border-line bg-wash px-2 py-2.5 text-xs outline-none focus:border-accent focus:bg-surface"
+                className="sheet-field w-full"
               >
-                <option value="per_person">Each</option>
-                <option value="group_total">Group</option>
+                <option value="per_person">Per person</option>
+                <option value="group_total">Whole group</option>
               </select>
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-ink">
-              Minutes
-            </label>
-            <div className="flex gap-1.5">
-              {[45, 60, 90, 120, 180].map((mins) => (
-                <button
-                  key={mins}
-                  type="button"
-                  onClick={() => setCustomDuration(mins)}
-                  className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
-                    customDuration === mins
-                      ? "bg-accent text-on-accent"
-                      : "bg-wash text-muted hover:bg-selected"
-                  }`}
-                >
-                  {mins}m
-                </button>
-              ))}
+          {isStay ? (
+            <Field label="Nights">
+              <select
+                value={customNights}
+                onChange={(e) => setCustomNights(Number(e.target.value))}
+              >
+                {Array.from({ length: Math.max(1, maxNights) }, (_, i) => i + 1).map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </Field>
+          ) : (
+            <div className="cell-stack" role="group" aria-labelledby="custom-length">
+              <span id="custom-length" className="cell-label">
+                Duration
+              </span>
+              <FilterBar
+                label="Duration"
+                options={[45, 60, 90, 120, 180].map((m) => ({ id: `${m}`, label: formatDuration(m) }))}
+                value={`${customDuration}`}
+                onChange={(m) => setCustomDuration(Number(m))}
+              />
             </div>
-          </div>
+          )}
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-ink">
-              Notes
-            </label>
+          <Field label="Notes">
             <textarea
               rows={2}
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
-              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm outline-none focus:border-accent focus:bg-surface"
+              className="sheet-field w-full"
             />
-          </div>
-
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              onClick={(e) => handleCustomSubmit(e, null)}
-              className="flex-1 rounded-xl border border-line bg-wash py-2.5 text-xs font-semibold text-ink hover:bg-selected"
-            >
-              Save
-            </button>
-            <ScheduleDayButton
-              days={days}
-              label="Add to plan"
-              disabled={!customName.trim()}
-              onSelectDay={(dayId) => handleCustomSubmit(null, dayId)}
-            />
-          </div>
+          </Field>
         </form>
       )}
     </ModalSheet>

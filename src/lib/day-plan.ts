@@ -1,3 +1,4 @@
+import { airportStep } from "@/lib/bookings";
 import { findGuide, guideDateIssue } from "@/lib/guide";
 import { wallClock, zoneForCity } from "@/lib/timezones";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -60,8 +61,9 @@ function flightIssue(
       continue;
     }
     const goingHome = day.date === trip.endDate;
-    if (end > departs && (goingHome || lands === null || start < lands)) {
-      return `Flight departs at ${f.departTime}`;
+    const airportBy = Math.max(0, departs + airportStep(trip, f, "in").offset);
+    if (end > airportBy && (goingHome || lands === null || start < lands)) {
+      return `Be at ${f.fromCode} by ${formatMinutesToTime(airportBy)}`;
     }
   }
   return "";
@@ -99,7 +101,7 @@ export function getItemIssues(
 /** Only plain hours such as "9:00–17:00" count. Anything with exceptions is left alone. */
 function closingMinutes(hours?: string): number | null {
   const m = hours?.match(
-    /^(?:Daily )?(\d{1,2}:\d\d)–(\d{1,2}:\d\d)(?: JST)?$/
+    /^(?:Daily )?(\d{1,2}:\d\d)–(\d{1,2}:\d\d)(?: JST)?(?:, last entry \d{1,2}:\d\d)?$/
   );
   if (!m) return null;
   const [open, close] = [toMinutes(m[1]), toMinutes(m[2])];

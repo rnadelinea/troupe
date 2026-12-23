@@ -1,14 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  BookOpenText,
-  Clapperboard,
-  ExternalLink,
-  Play,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ClipboardPaste, BookOpenText, ExternalLink, Play, Plus } from "lucide-react";
+import { Clapperboard, Trash2 } from "@/components/icons";
+import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
 import { ReelPlayer } from "@/components/ReelPlayer";
@@ -17,8 +12,9 @@ import {
   placeResultToSavedPlace,
   type PlaceSearchResult,
 } from "@/lib/client-services";
+import { useLocalMedia } from "./TripMedia";
 import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
-import { buildReelFeed, parseReel, type ReelClip } from "@/lib/reels";
+import { buildReelFeed, linkIn, parseReel, reelTitle, type ReelClip } from "@/lib/reels";
 import { useCatalog } from "@/lib/use-catalog";
 import type { SavedPlace, SharedLink, Trip } from "@/types/trip";
 
@@ -61,6 +57,7 @@ export function ReelsTab({
   const feedRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState("all");
   const [index, setIndex] = useState(0);
+  const [ready, setReady] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const catalog = useCatalog(tripCities);
 
@@ -72,10 +69,15 @@ export function ReelsTab({
   );
   const filters = FILTERS.filter((f) => f.id === "all" || clips.some(f.test));
   const chosen = filters.find((f) => f.id === filter) ?? FILTERS[0];
-  const visible = clips.filter(chosen.test);
+  const visible = useMemo(() => clips.filter(chosen.test), [clips, chosen]);
+  const connection = typeof navigator === "undefined" ? undefined :
+    (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const ahead = ready === visible[index]?.id && !connection?.saveData &&
+    !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
 
   function jump(to: number) {
     const feed = feedRef.current;
+    setReady(null);
     setIndex(to);
     feed?.scrollTo({ top: to * feed.clientHeight, behavior: "instant" });
   }
@@ -96,15 +98,19 @@ export function ReelsTab({
     <section className="reels-page winter" aria-label="Reels">
       <h1 className="sr-only">Reels</h1>
       <div className="reel-filters">
-        <FilterBar
-          label="Filter reels"
-          options={filters}
-          value={chosen.id}
-          onChange={(id) => {
-            setFilter(id);
-            jump(0);
-          }}
-        />
+        {filters.length > 1 ? (
+          <FilterBar
+            label="Filter reels"
+            options={filters}
+            value={chosen.id}
+            onChange={(id) => {
+              setFilter(id);
+              jump(0);
+            }}
+          />
+        ) : (
+          <span />
+        )}
         <IconButton icon={Plus} label="Add a reel" onClick={() => setAdding(true)} />
       </div>
 
@@ -138,6 +144,7 @@ export function ReelsTab({
             const { scrollTop, clientHeight } = e.currentTarget;
             const next = Math.round(scrollTop / clientHeight);
             if (next === index || !visible[next]) return;
+            setReady(null);
             setIndex(next);
             onWatch(visible[next].id);
           }}
@@ -147,7 +154,9 @@ export function ReelsTab({
               key={clip.id}
               clip={clip}
               active={i === index}
-              near={Math.abs(i - index) <= 1}
+              near={Math.abs(i - index) <= 1 || (ahead && i === index + 2)}
+              preloadNext={ahead && i === index + 1}
+              onReady={() => setReady(clip.id)}
               placeFor={(guide) => placeForGuide(trip, catalog, currentUserId, guide)}
               onOpenPlace={onOpenPlace}
               onToggleSave={onToggleSave}
@@ -203,6 +212,8 @@ function Slide({
   clip,
   active,
   near,
+  preloadNext,
+  onReady,
   placeFor,
   onOpenPlace,
   onToggleSave,
@@ -211,6 +222,8 @@ function Slide({
   clip: ReelClip;
   active: boolean;
   near: boolean;
+  preloadNext: boolean;
+  onReady: () => void;
   placeFor: (guide: GuideEntry) => { place: SavedPlace; saved: boolean } | null;
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
@@ -219,9 +232,11 @@ function Slide({
   const [choice, setChoice] = useState(0);
   const [missing, setMissing] = useState(false);
   const guide = clip.guides[choice];
+  const video = useLocalMedia(near ? clip.id : null);
+  const still = useLocalMedia(near ? guidePhotoUrl(guide ?? null) : null);
+  if (!near) return <article className="reel-slide" inert aria-label={clip.title} />;
   const found = guide ? placeFor(guide) : null;
-  const still = clip.coverUrl ?? guidePhotoUrl(guide ?? null) ?? undefined;
-  const plays = Boolean(clip.videoUrl) && !missing;
+  const plays = video && !missing;
 
   return (
     <article className="reel-slide" inert={!active} aria-label={clip.title}>
@@ -232,7 +247,9 @@ function Slide({
         )}
         {near && plays && (
           <ReelPlayer
-            src={clip.videoUrl!}
+            src={video}
+            preloadNext={preloadNext}
+            onReady={onReady}
             poster={still}
             title={clip.title}
             active={active}
@@ -320,10 +337,32 @@ function AddReelSheet({
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
 
+  // The video's own title, unless one was typed
+  useEffect(() => {
+    if (!open || !url.trim()) return;
+    let current = true;
+    void reelTitle(linkIn(url)).then((found) => {
+      if (current && found) setTitle((typed) => typed || found);
+    });
+    return () => {
+      current = false;
+    };
+  }, [open, url]);
+
+  /** The link just copied from the app is usually the one to add */
+  async function paste() {
+    const text = await navigator.clipboard?.readText().catch(() => "");
+    if (text && parseReel(linkIn(text))) {
+      setUrl(linkIn(text));
+      setError("");
+    } else {
+      setError("Copy a video’s link first, or type it above.");
+    }
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const raw = url.trim();
-    const full = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    const full = linkIn(url);
     if (!parseReel(full)) {
       setError("Use the full link to an Instagram, TikTok or YouTube video.");
       return;
@@ -346,18 +385,19 @@ function AddReelSheet({
       open={open}
       onClose={onClose}
       title="Add a reel"
-      footer={
-        <button type="submit" form="add-reel" className="primary flex-1">
+      done={
+        <button type="submit" form="add-reel" className="sheet-done">
           Add
         </button>
       }
     >
-      <form id="add-reel" onSubmit={submit} className="space-y-4" noValidate>
-        <label className="block space-y-1.5 text-sm font-semibold">
-          <span>Link</span>
+      <form id="add-reel" onSubmit={submit} className="space-y-3" noValidate>
+        <div className="slip">
+        <Field label="Link">
           <input
-            type="url"
+            type="text"
             inputMode="url"
+            autoCapitalize="none"
             value={url}
             onChange={(e) => {
               setUrl(e.target.value);
@@ -365,24 +405,30 @@ function AddReelSheet({
             }}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "add-reel-error" : undefined}
-            className="w-full rounded-lg bg-wash px-3 py-2.5 text-base outline-none"
+            className="sheet-field w-full"
           />
-        </label>
-        {error && (
-          <p id="add-reel-error" role="alert" className="text-sm text-danger">
-            {error}
-          </p>
+        </Field>
+        {!url && (
+          <button type="button" className="sheet-row" onClick={() => void paste()}>
+            <ClipboardPaste aria-hidden="true" />
+            Paste copied link
+          </button>
         )}
-        <label className="block space-y-1.5 text-sm font-semibold">
-          <span>Title</span>
+        <Field label="Title">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Optional"
-            className="w-full rounded-lg bg-wash px-3 py-2.5 text-base outline-none"
+            className="sheet-field w-full"
           />
-        </label>
+        </Field>
+        </div>
+        {error && (
+          <p id="add-reel-error" role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
       </form>
     </ModalSheet>
   );

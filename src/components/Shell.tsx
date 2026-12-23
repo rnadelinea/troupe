@@ -1,44 +1,96 @@
 "use client";
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import {
-  Bookmark,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
+import {
+  Ribbon,
   CalendarDays,
   Clapperboard,
   Compass,
   Luggage,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/icons";
+import { CoverFlag } from "@/components/CoverFlag";
+import { useJelly } from "@/lib/jelly";
+import { calm, ease } from "@/lib/motion";
 import type { TripMember } from "@/types/trip";
 
 export type MainTab = "plan" | "explore" | "reels" | "saved" | "trip";
 
-const SECTIONS: Array<[MainTab, string, LucideIcon]> = [
+const SECTIONS: Array<[MainTab, string, Icon]> = [
   ["plan", "Plan", CalendarDays],
   ["explore", "Explore", Compass],
   ["reels", "Reels", Clapperboard],
-  ["saved", "Saved", Bookmark],
+  ["saved", "Saved", Ribbon],
   ["trip", "Trip", Luggage],
 ];
+
+/** Where a tab stands in the bar, for the side its content comes in from */
+export const placeOfTab = (tab: MainTab) => SECTIONS.findIndex(([id]) => id === tab);
 
 export const isMainTab = (value: string): value is MainTab =>
   SECTIONS.some(([id]) => id === value);
 
 export function Navigation({
   tab,
+  tripId,
+  savedCount,
   onChange,
 }: {
   tab: MainTab;
+  tripId: string;
+  savedCount: number;
   onChange: (tab: MainTab) => void;
 }) {
+  const barRef = useRef<HTMLElement>(null);
+  const at = placeOfTab(tab);
+  const nudge = useJelly(barRef, at);
+  const was = useRef({ tripId, savedCount });
+  // A place that gets saved shows where it went
+  useEffect(() => {
+    const last = was.current;
+    was.current = { tripId, savedCount };
+    if (last.tripId !== tripId || savedCount <= last.savedCount || calm()) return;
+    barRef.current?.querySelector("[data-tab='saved'] svg")?.animate(
+      [
+        { transform: "none" },
+        { transform: "translateY(-7px) scale(1.12, 1.06)", offset: 0.35, easing: "ease-in" },
+        { transform: "translateY(0) scale(1.14, 0.84)", offset: 0.65, easing: ease },
+        { transform: "none" },
+      ],
+      { duration: 460, delay: 110, easing: ease }
+    );
+  }, [tripId, savedCount]);
   return (
-    <nav className="navigation winter" aria-label="Trip">
+    <nav ref={barRef} className="navigation winter" aria-label="Trip">
+      <span className="nav-land" aria-hidden="true">
+        <span
+          className="nav-hill"
+          style={{ "--at": at } as CSSProperties}
+        >
+          <svg viewBox="0 0 150 16" preserveAspectRatio="none">
+            <path d="M0 13C38 13 46 0 75 0S112 13 150 13V16H0Z" />
+          </svg>
+          <i />
+        </span>
+      </span>
       {SECTIONS.map(([id, label, Icon]) => (
         <button
           key={id}
           type="button"
+          data-tab={id}
           aria-current={id === tab ? "page" : undefined}
-          onClick={() => onChange(id)}
+          onClick={() => {
+            if (id === tab) nudge();
+            onChange(id);
+          }}
         >
           <Icon aria-hidden="true" />
           <span>{label}</span>
@@ -49,7 +101,7 @@ export function Navigation({
 }
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  icon: LucideIcon;
+  icon: Icon;
   label: string;
 }
 
@@ -71,6 +123,7 @@ const SYNC_LABEL = {
   local: "saved on this device",
   connecting: "connecting",
   live: "synced",
+  offline: "offline, saved on this device",
   error: "sync error, changes saved on this device",
 } as const;
 
@@ -104,6 +157,25 @@ export function AccountButton({
   );
 }
 
+interface Place {
+  left: number;
+  width: number;
+}
+const placeOf = (el: HTMLElement): Place => ({ left: el.offsetLeft, width: el.offsetWidth });
+
+/** Slides the mark from where it was to its choice. */
+function settle(chosen: HTMLElement, from: Place) {
+  const now = placeOf(chosen);
+  chosen.querySelector(".filter-mark")?.animate(
+    [
+      { transform: `translateX(${from.left - now.left}px)`, width: `${from.width}px` },
+      { transform: "none", width: `${now.width}px` },
+    ],
+    { duration: 280, easing: ease }
+  );
+}
+
+/** One of a few. Tap a choice, or slide along the bar to it. */
 export function FilterBar<T extends string>({
   label,
   options,
@@ -118,17 +190,118 @@ export function FilterBar<T extends string>({
   children?: ReactNode;
 }) {
   const barRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  const lastRef = useRef<HTMLElement | null>(null);
+  /** Where the finger left the mark, for it to settle from */
+  const heldRef = useRef<Place | null>(null);
+  useLayoutEffect(() => {
     const bar = barRef.current;
     const chosen = bar?.querySelector<HTMLElement>("[data-pressed]");
     if (!bar || !chosen) return;
+    // Measured only now: the bar may have been in a closed sheet until this tap
+    const from = lastRef.current;
+    const last = heldRef.current ?? (from && placeOf(from));
+    heldRef.current = null;
+    lastRef.current = chosen;
+    const now = placeOf(chosen);
+    // The mark slides over from the last choice. It's already in place on opening
+    const slides = Boolean(last?.width) && last?.left !== now.left && !calm();
     bar.scrollTo({
-      left: chosen.offsetLeft - (bar.clientWidth - chosen.offsetWidth) / 2,
+      left: now.left - (bar.clientWidth - now.width) / 2,
+      behavior: slides ? "smooth" : "auto",
     });
+    if (slides && last) settle(chosen, last);
   }, [value]);
 
+  // A bar that fits can be slid along. A longer one scrolls instead
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    let width = bar.clientWidth;
+    const measure = () => {
+      bar.toggleAttribute("data-fits", bar.scrollWidth <= bar.clientWidth + 1);
+      if (bar.clientWidth === width) return;
+      width = bar.clientWidth;
+      // In a narrower place the chosen one may have ended up out of sight
+      const chosen = bar.querySelector<HTMLElement>("[data-pressed]");
+      if (chosen) bar.scrollLeft = placeOf(chosen).left - (width - chosen.offsetWidth) / 2;
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(bar);
+    for (const child of bar.children) watch.observe(child);
+    return () => watch.disconnect();
+  }, [options.length]);
+
+  function startGlide(e: ReactPointerEvent<HTMLDivElement>) {
+    const bar = barRef.current;
+    const chosen = bar?.querySelector<HTMLElement>("[data-pressed]");
+    const mark = chosen?.querySelector<HTMLElement>(".filter-mark");
+    if (!bar || !chosen || !mark || !e.isPrimary || e.button || !bar.hasAttribute("data-fits"))
+      return;
+    const buttons = [...bar.querySelectorAll<HTMLElement>(":scope > button")];
+    const { pointerId, clientX: startX } = e;
+    const home = placeOf(chosen);
+    const first = buttons[0].offsetLeft;
+    const end = buttons.at(-1)!;
+    let near: HTMLElement | null = null;
+    let held = home;
+
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      if (!near && Math.abs(ev.clientX - startX) < 6) return;
+      if (!near) bar.setPointerCapture(pointerId);
+      const x = ev.clientX - bar.getBoundingClientRect().left - bar.clientLeft + bar.scrollLeft;
+      const gap = (b: HTMLElement) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
+      const next = buttons.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+      if (next !== near) {
+        near?.removeAttribute("data-near");
+        next.setAttribute("data-near", "");
+        near = next;
+      }
+      const width = next.offsetWidth;
+      const left = Math.max(
+        first,
+        Math.min(end.offsetLeft + end.offsetWidth - width, x - width / 2)
+      );
+      held = { left, width };
+      bar.setAttribute("data-gliding", "");
+      mark.style.width = `${width}px`;
+      mark.style.transform = `translateX(${left - home.left}px)`;
+    };
+    const stop = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      if (!near) return;
+      near.removeAttribute("data-near");
+      bar.removeAttribute("data-gliding");
+      mark.removeAttribute("style");
+      const picked = options[buttons.indexOf(near)];
+      if (ev.type === "pointerup" && picked && near !== chosen) {
+        heldRef.current = held;
+        onChange(picked.id);
+      } else if (!calm()) settle(chosen, held);
+      // The release isn't also a tap
+      const swallow = (click: MouseEvent) => {
+        click.stopPropagation();
+        click.preventDefault();
+      };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", swallow, true));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  }
+
   return (
-    <div ref={barRef} className="filter-bar no-scrollbar relative" role="group" aria-label={label}>
+    <div
+      ref={barRef}
+      className="filter-bar no-scrollbar relative"
+      role="group"
+      aria-label={label}
+      onPointerDown={startGlide}
+    >
       {options.map((o) => (
         <button
           key={o.id}
@@ -160,6 +333,7 @@ export function SectionHeader({
     <header className="guide-top cover-band winter">
       <div className="page-title">
         <h1 className="min-w-0 truncate">{title}</h1>
+        <CoverFlag />
         <div className="tools">{tools}</div>
       </div>
       {children}

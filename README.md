@@ -9,7 +9,8 @@
 ## Key Features (Phase 1)
 
 ### Multi-City Calendar & Drag-and-Drop Itinerary
-- **Four Plan Views:** **Day** (stops with photos, travel times and ideas nearby), **Schedule** (hourly timeline for one day), **Agenda** (the whole trip as a list) and **All days** (multi-column hourly grid with side-by-side overlap lanes).
+- **Tier Map:** In Explore, **Map** shows every place where it is, in its tier color, over Kansai's color-coded railway lines (© OpenStreetMap contributors, ODbL; rebuilt with `scripts/build-railways.mjs`).
+- **Four Plan Views:** **Day** (stops with photos, transit you add and ideas nearby), **Schedule** (hourly timeline for one day), **Agenda** (the whole trip as a list) and **All days** (multi-column hourly grid with side-by-side overlap lanes).
 - **Multi-City Day Headers:** Tag each day with its city or transfer route (e.g., `Tokyo`, `Tokyo → Kyoto`, `Kyoto → Osaka`), add day-level notes, and pin all-day items like hotels or rail passes.
 - **Ideas & Saved Places Beside the Plan:** Drag a place onto a day or hour, move stops across days, pull a stop's lower bar to change its length, or tap **+** to add it to the open day. Every change can be undone.
 - **Notes on Every Stop:** Attach booking references, tips, or meeting reminders to each itinerary item.
@@ -25,26 +26,33 @@
 - **Shared Trip Notes & Multi-Assignee Checklists:** Keep group-wide reminders (visa, eSIM, cash, luggage forwarding) and assign pre-trip or per-itinerary checklist items to multiple companions with per-person completion tracking (`2/4` done).
 
 ### Klook Activity Pricing & Multi-Currency PHP (`₱`) Summary
-- **Paste Klook URL or Search Activities:** Pull activity titles, details, and prices from pasted `klook.com` links or search curated Klook activities with direct deep links.
+- Search for `Kansai` or `Da Nang` in Add Place → Klook, or paste an activity URL. Matching IDs use cached estimates. Confirm the date, package, pickup point and price on Klook before booking.
+- `data/klook-listings.json` adds 1,451 indexed Klook activities, deduplicated by the numeric ID at the start of each slug. The source URL is `https://www.klook.com/activity/{slug}/`. Search results load in groups of 24. A destination can be a stop on a tour or its departure point. The regional search includes Mie.
+- The index records sample USD package prices where available. Missing prices and map pins stay blank. Confirm the package and enter your budget manually for these activities. When the page provides no duration, planning defaults to one hour for transit and two hours otherwise.
+- The 13 curated listings in `data/klook.json` use USD package estimates from public activity pages. Dates show when the snapshot was collected. Indexed pages can be older. Durations, map pins and group pricing are planning assumptions. The refresh command below only updates this curated file.
+- To refresh a listing, save the visible English page text in USD as e.g. `./pages/13283.txt` and run `npm run klook:refresh -- ./pages 13283`. Where automated access is permitted, `npm run klook:refresh -- --live 13283` reads public HTML. Omit IDs to process all snapshot entries. Blocked or unmatched listings retain their previous values. Review changes before rebuilding.
+- To add an activity, append a record with its numeric ID as a string, canonical activity URL, location, estimated duration, initial USD price and an exact standalone package heading in `anchor`. The importer reads the next standalone USD price and flags changes over 35% for review.
 - **Multi-Currency → PHP (`₱`) Rollups:** Enter or fetch estimates in 12 currencies (`PHP`, `JPY`, `KRW`, `USD`, `SGD`, `THB`, `TWD`, `HKD`, `EUR`, `GBP`, `AUD`, `VND`) and automatically convert per-person and group totals to **PHP** using live exchange rates.
-- **Overview Timeline & Responsive Table:** Review total stops, computed travel times, multi-currency breakdowns, and category rollups in either a chronological Timeline or a mobile-stacked Table view.
+- **Overview Timeline & Responsive Table:** Review total stops, multi-currency breakdowns, and category rollups in either a chronological Timeline or a mobile-stacked Table view.
 
 ### Offline Summary Exports (PNG Cards, PDF) & Google Slides Deck
 - **At-a-Glance PNG Cards:** Render crisp 1080px phone-friendly PNG summary cards (Full Trip Glance or individual Day cards) to save in your photo gallery for instant offline reference while traveling.
-- **Offline Travel PDF:** Download a clean multi-page A4 `.pdf` itinerary with PHP multi-currency budget rollups, flights/PNRs, travel times, notes, and pre-trip checklists.
+- **Offline Travel PDF:** Download a clean multi-page A4 `.pdf` itinerary with PHP multi-currency budget rollups, flights/PNRs, notes, and pre-trip checklists.
 - **Google Slides Presentation (`.pptx`):** Generate a styled 16:9 presentation deck (Cover, PHP Budget Overview, Flights & Checklist, 1 slide per day, Saved Places & clickable Reels/Links) ready to import directly into Google Slides at **\$0 cost**.
 
 - **Calendar File (`.ics`):** Import every stop into a phone calendar in the destination's time zone, with an alert before the last train home.
 
 ### Japan Winter Guide & On-the-Day Tools
 - **Place Guide:** Checked hours, access, closures, photos and links for winter spots around Kyoto, Nara, Osaka, Takayama, Shiga and Nagoya, shown on matching saved places, suggestions and stops.
-- **Explore & Reels Tabs:** Browse the guide by city, or swipe through the group's shared Instagram, TikTok and YouTube links plus the guide's reels, and save or schedule a place from the clip. A reel plays full screen when its video is hosted at `NEXT_PUBLIC_REELS_URL` (or in `public/reels/`, which git ignores) as `{instagram-code}.mp4`. Otherwise its cover opens the original post.
+- **Tickets:** Flights fill in from a boarding pass photo, screenshot, PDF or pasted email. Reading happens on the device (`src/lib/scan.ts`): the barcode first, then the printed text. The readers are copied into `public/scan/` before `dev` and `build`.
+- **Trip downloads** — In Trip → Details, each traveler can keep icons only, save guide photos, or include 240p or 480p reels. Packs cover the catalog countries for that trip and live in this browser’s Cache Storage. Reopening the app checks the media index. Updating reuses unchanged files. Removing a pack leaves trip records and personal attachments alone. This does not provide offline trip sync.
+- **Admin media updates** — Put authorized source clips in `public/reels/{instagram-code}.mp4` and reference their codes in `data/guide.json`. Run `npm run reels:prepare` with FFmpeg on PATH or set the `FFMPEG` environment variable to its executable. The command prepares both resolutions, skipping up-to-date files. Rebuild and redeploy after changing the guide, photos, or clips. The build regenerates thumbnails and the media index. The ignored reel files and both generated directories must be on the build machine. Shared external posts open at their original links.
 - **Date Warnings:** Stops are flagged when a place is closed, or when they clash with a flight or the last train home.
 - **Running Late:** Push back the rest of a day in one step, keep fixed bookings in place, and undo it.
 - **Winter Starter Trip:** *Start from Japan Winter '27* in the trip switcher creates an editable copy of the route.
 
 ### Smart Manual Override + Re-Fetch
-- **Never Locked to Auto-Fetch:** Manually override **budget**, **location**, or **travel time** whenever auto-fetched data is inaccurate or you have a custom deal/transfer.
+- **Never Locked to Auto-Fetch:** Manually override **budget** or **location** whenever auto-fetched data is inaccurate or you have a custom deal/transfer.
 - **One-Tap Re-Fetch:** Manually edited fields display an `✎ Manual` badge alongside a **Re-fetch from Klook / Web / Internet** button so you can compare fresh live values before choosing **Apply Live** or **Keep Mine**.
 
 ### Companions & Activity Log
@@ -129,7 +137,6 @@ src/
 │   ├── ReelsTab.tsx         # Feed of shared and guide reels
 │   ├── RunningLateSheet.tsx # Push back the rest of a day
 │   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)
-│   ├── TravelSegmentModal.tsx # Travel connector editor, mode switch & live route re-fetch
 │   ├── NewTripModal.tsx     # Multi-city trip creator with starter category lists
 │   └── ModalSheet.tsx       # Accessible native <dialog> bottom-sheet wrapper
 ├── styles/                  # Design tokens, fonts and per-screen styles
@@ -138,6 +145,8 @@ src/
 └── types/trip.ts            # TypeScript domain models & OverridableField provenance type
 data/guide.json              # Winter guide entries, matched to catalog places by id
 public/guide/                # Guide photos
+data/place-photos.json       # Checked Wikimedia Commons photos for catalog places, with credits
+public/places/               # Those photos, named by catalog id
 tests/                       # Unit tests
 ```
 

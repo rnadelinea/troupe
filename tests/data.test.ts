@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GUIDE, findGuide, guideDateIssue } from "@/lib/guide";
-import { resolveCityMeta, type CatalogPlace } from "@/lib/city-catalog";
+import { cityByName, resolveCityMeta, type CatalogPlace } from "@/lib/city-catalog";
 
+const photos = JSON.parse(readFileSync("data/place-photos.json", "utf8")) as Record<
+  string,
+  { name: string; city: string; author?: string; license?: string; page?: string }
+>;
 const curated = JSON.parse(
   readFileSync("data/curated-places.json", "utf8")
 ) as CatalogPlace[];
@@ -23,8 +27,19 @@ test("catalog ids are unique and guide photos exist", () => {
     for (const f of g.photos) assert.ok(existsSync(`public/guide/${f}`), f);
 });
 
-test("guide coordinates are within a day trip of their city", () => {
-  for (const p of curated.filter((p) => findGuide({ guideId: p.id }))) {
+test("catalog photos exist, are credited and belong to a catalog place", () => {
+  for (const [id, photo] of Object.entries(photos)) {
+    const place = curated.find((p) => p.id === id);
+    assert.equal(place?.name, photo.name, id);
+    assert.equal(place?.city, photo.city, id);
+    if (!photo.page) continue;
+    assert.ok(photo.author && photo.license, id);
+    assert.ok(existsSync(`public/places/${id}.webp`), id);
+  }
+});
+
+test("catalog coordinates are within a day trip of their city", () => {
+  for (const p of curated.filter((p) => findGuide({ guideId: p.id }) || photos[p.id])) {
     const c = resolveCityMeta(p.city)!;
     const km = Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 91);
     assert.ok(km < 90, `${p.name}: ${Math.round(km)} km from ${p.city}`);
@@ -41,4 +56,16 @@ test("closures and event dates only warn when they apply", () => {
   const village = findGuide({ name: "Shirakawa-go" });
   assert.match(guideDateIssue(village, "2027-02-05"), /Guide dates/);
   assert.equal(guideDateIssue(village, "2026-11-12"), "");
+});
+
+test("places that shut on a weekday warn on that day only", () => {
+  const garden = findGuide({ guideId: "nara-isuien-garden" });
+  assert.equal(guideDateIssue(garden, "2027-02-02"), "Usually closed on Tuesdays");
+  assert.equal(guideDateIssue(garden, "2027-02-03"), "");
+});
+
+test("typing a city's name finds that city, a place's name doesn't", () => {
+  assert.equal(cityByName("da nang")?.city, "Da Nang");
+  assert.equal(cityByName("Da Nang Museum"), null);
+  assert.equal(cityByName(""), null);
 });

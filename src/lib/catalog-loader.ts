@@ -40,7 +40,11 @@ export function loadCatalogIndex(): Promise<CatalogIndexFile | null> {
   if (!indexPromise) {
     indexPromise = fetch(`${catalogBaseUrl()}/index.json`)
       .then((res) => (res.ok ? (res.json() as Promise<CatalogIndexFile>) : null))
-      .catch(() => null);
+      .catch(() => null)
+      .then(index => {
+        if (!index) indexPromise = null;
+        return index;
+      });
   }
   return indexPromise;
 }
@@ -50,21 +54,14 @@ function fetchCityCatalogFile(slug: string): Promise<CityCatalogFile | null> {
   if (!cityFilePromises.has(slug)) {
     const p = fetch(`${catalogBaseUrl()}/${encodeURIComponent(slug)}.json`)
       .then((res) => (res.ok ? (res.json() as Promise<CityCatalogFile>) : null))
-      .catch(() => null);
+      .catch(() => null)
+      .then(file => {
+        if (!file) cityFilePromises.delete(slug);
+        return file;
+      });
     cityFilePromises.set(slug, p);
   }
   return cityFilePromises.get(slug)!;
-}
-
-export async function loadCityCatalog(cityOrSlug: string): Promise<CatalogPlace[]> {
-  const trimmed = cityOrSlug.trim();
-  if (!trimmed) return [];
-  const meta =
-    CITY_META_LIST.find((m) => m.slug === trimmed) ?? resolveCityMeta(trimmed);
-  const slug = meta?.slug ?? normalizeDestinationToken(trimmed).replace(/\s+/g, "-");
-  if (!slug) return [];
-  const file = await fetchCityCatalogFile(slug);
-  return file?.places ?? [];
 }
 
 /**

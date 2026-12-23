@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 36.1408,
   "lng": 137.2521,
-  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "updatedAt": "2026-12-23T00:16:01.526Z",
   "places": [
     {
       "id": "jp-shirakawago",
@@ -37,6 +37,10 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 240,
       "notes": "Double-decker gondola above the snow line on clear days. Check wind, visibility, and the final return bus to Takayama before heading up.",
+      "estimatedPrice": {
+        "amount": 3800,
+        "currency": "JPY"
+      },
       "source": "curated"
     },
     {
@@ -127,6 +131,114 @@
         "currency": "JPY"
       },
       "notes": "Complete walkable 1-day loop covering Takayama's markets, Edo old town, temples, and retro museums.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-takayama-jinya",
+      "name": "Takayama Jinya",
+      "address": "1-5 Hachiken-machi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.13964,
+      "lng": 137.25764,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "takayama-wada-house",
+      "name": "Wada House",
+      "address": "997 Ogimachi, Shirakawa, Ono District, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.25992,
+      "lng": 136.90763,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-kappa-bridge-kamikochi",
+      "name": "Kappa Bridge (Kamikochi)",
+      "address": "Kamikochi, Azumi, Matsumoto, Nagano, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.24884,
+      "lng": 137.63784,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-sakurayama-hachimangu-shrine",
+      "name": "Sakurayama Hachimangu Shrine",
+      "address": "178 Sakura-machi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.14827,
+      "lng": 137.26056,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-miyagawa-morning-market",
+      "name": "Miyagawa Morning Market",
+      "address": "Shimosannomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.14469,
+      "lng": 137.25785,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-sanmachi-suji",
+      "name": "Sanmachi Suji",
+      "address": "Kamisannomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.14087,
+      "lng": 137.25966,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-hida-kokubunji-temple",
+      "name": "Hida Kokubunji Temple",
+      "address": "1-83 Sowa-machi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1435,
+      "lng": 137.25384,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-nakabashi-bridge",
+      "name": "Nakabashi Bridge",
+      "address": "Hon-machi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.14001,
+      "lng": 137.2592,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 15,
       "source": "curated"
     }
   ]

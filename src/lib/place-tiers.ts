@@ -1,0 +1,89 @@
+import type { Rank, Trip, TripMember } from "@/types/trip";
+
+export const tiers = [
+  ["S", "Must go"],
+  ["A", "Love it"],
+  ["B", "Interested"],
+  ["C", "If nearby"],
+  ["D", "Skip"],
+] as const satisfies ReadonlyArray<readonly [Rank, string]>;
+
+export type Ranks = Record<string, Rank>;
+export interface TierPlace {
+  city: string;
+  name: string;
+  lat: number;
+  lng: number;
+}
+export const placeKey = (item: { city: string; name: string }) => JSON.stringify([item.city, item.name]).normalize().toLowerCase();
+
+const isRank = (value: unknown): value is Rank => tiers.some(([id]) => id === value);
+
+/** One person's ranks, by place */
+export function ranksOf(trip: Trip, memberId: string): Ranks {
+  const mine = memberId + " ";
+  return Object.fromEntries(
+    Object.entries(trip.tiers ?? {})
+      .filter(([key, rank]) => key.startsWith(mine) && isRank(rank))
+      .map(([key, rank]) => [key.slice(mine.length), rank])
+  );
+}
+
+export function withRank(trip: Trip, memberId: string, place: string, rank?: Rank): Trip {
+  const next = { ...trip.tiers };
+  if (rank) next[memberId + " " + place] = rank;
+  else delete next[memberId + " " + place];
+  return { ...trip, tiers: next };
+}
+
+export interface OthersRank {
+  member: TripMember;
+  rank: Rank;
+}
+
+/** What everyone else in the trip ranked, by place */
+export function ranksOfOthers(trip: Trip, memberId: string): Map<string, OthersRank[]> {
+  const all = new Map<string, OthersRank[]>();
+  for (const member of trip.members) {
+    if (member.id === memberId) continue;
+    for (const [place, rank] of Object.entries(ranksOf(trip, member.id))) {
+      all.set(place, [...(all.get(place) ?? []), { member, rank }]);
+    }
+  }
+  return all;
+}
+
+/** Ranks used to stay on one phone. They join the trip, where companions see them too. */
+export function withRanksFromPhone(trip: Trip, memberId: string): Trip {
+  const key = "troupe_tiers_v1:" + JSON.stringify([trip.id, memberId]);
+  const moved = key + ":moved";
+  try {
+    const stored = localStorage.getItem(key);
+    if (!stored || localStorage.getItem(moved)) return trip;
+    localStorage.setItem(moved, "1");
+    const old = Object.entries(JSON.parse(stored) as Record<string, unknown>).filter(
+      ([place, rank]) => isRank(rank) && !trip.tiers?.[memberId + " " + place]
+    );
+    return old.reduce((t, [place, rank]) => withRank(t, memberId, place, rank as Rank), trip);
+  } catch {
+    return trip;
+  }
+}
+
+const loves = (rank: Rank | undefined) => rank === "S" || rank === "A";
+
+/** Places this person and someone they travel with both put in S or A, with who else did. */
+export function sharedLoves(trip: Trip, memberId: string): Map<string, TripMember[]> {
+  const mine = ranksOf(trip, memberId);
+  const shared = new Map<string, TripMember[]>();
+  for (const [place, others] of ranksOfOthers(trip, memberId)) {
+    const also = others.filter((o) => loves(o.rank)).map((o) => o.member);
+    if (loves(mine[place]) && also.length > 0) shared.set(place, also);
+  }
+  return shared;
+}
+
+export function sayShared(trip: Trip, also: TripMember[]): string {
+  if (trip.members.length === 2) return "You both love it";
+  return also.length === 1 ? `You and ${also[0].name} love it` : `${also.length + 1} of you love it`;
+}

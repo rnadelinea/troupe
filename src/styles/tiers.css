@@ -1,0 +1,321 @@
+[data-tier="S"] { --tier: #ff9f9b; }
+[data-tier="A"] { --tier: #ffbf89; }
+[data-tier="B"] { --tier: #f6dc86; }
+[data-tier="C"] { --tier: #99dfbe; }
+[data-tier="D"] { --tier: #abc8fa; }
+
+.plan-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 15px;
+  margin-inline-end: 5px;
+  vertical-align: 1px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tier) 32%, transparent);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+}
+.plan-tier::before {
+  content: "";
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--tier);
+  margin-right: 2px;
+}
+
+.tier-board { padding-top: 16px; }
+.tier-board header, .tier-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tier-board :is(h2, h3) { font-size: 18px; font-weight: 650; letter-spacing: -.025em; }
+.tier-board header span, .tier-board p, .tier-strip > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.tier-board p { margin: 3px 0 14px; }
+.tier-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.tier-row > strong {
+  position: relative;
+  padding-left: 6px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 650;
+}
+.tier-row > strong::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 0;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--tier);
+}
+.tier-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 5px 6px 5px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.tier-strip > span { padding-left: 8px; }
+.tier-tile {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tier-tile[data-lifting] { opacity: .22; }
+.drag-ghost[data-kind="tile"] > .tier-tile {
+  background: transparent;
+  box-shadow: none;
+}
+.drag-ghost .tier-photo { box-shadow: var(--lift-shadow); }
+.drag-ghost .tier-caption { visibility: hidden; }
+.drag-ghost .tier-tile { align-content: start; }
+.drag-ghost[data-kind="tile"]:not([data-landing]) > .tier-tile { scale: 1.1; }
+@starting-style {
+  .drag-ghost[data-kind="tile"]:not([data-landing]) > .tier-tile { scale: 1; }
+}
+.tier-strip .tier-tile { flex: 0 0 62px; }
+.tier-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 25%;
+  overflow: hidden;
+  background: var(--wash);
+  pointer-events: none;
+}
+.tier-frame { position: relative; width: min(100%, 64px); }
+.tier-tile[data-ranked] .tier-frame { width: 42px; }
+.tier-photo :is(.photo, .placeholder-photo) { width: 100%; height: 100%; object-fit: cover; }
+.tier-caption {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tier-pool { padding-top: 14px; border-radius: 12px; }
+.tier-pool > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(70px, 22%), 1fr));
+  gap: 16px 6px;
+  margin-top: 12px;
+}
+.tier-pool .tier-caption {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.tier-pool .tier-tile { align-self: start; }
+.tier-board [data-over] {
+  background: color-mix(in srgb, var(--tier, var(--accent)) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier, var(--accent)) 55%, transparent);
+}
+.tier-picker[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0 7px 7px;
+  width: min(286px, calc(100vw - 20px));
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 5px 28px #0002, 0 1px 5px #0001;
+}
+.tier-picker:focus { outline: none; }
+.tier-details {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tier-details span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tier-details svg { color: var(--muted); flex: none; }
+.tier-actions .save-button { position: static; flex: none; }
+.tier-choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 13px;
+  background: var(--wash);
+}
+.tier-choices button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tier-choices [data-tier]::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tier);
+}
+.tier-choices [aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 5px #0002;
+}
+@media (hover: hover) {
+  .tier-choices button:hover { background: var(--selected); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tier-picker button { transition: transform .16s ease; }
+  .tier-picker button:active { transform: scale(.94); }
+}
+
+/* Fills the screen between the header and the bar, so a swipe moves the map */
+.tier-map { position: relative; padding-top: 12px; }
+.tier-map-box > div { height: 100%; }
+.tier-map-box {
+  height: calc(100dvh - 220px - env(safe-area-inset-bottom));
+  min-height: 320px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--wash);
+}
+/* Below the search field in Saved */
+.saved-tools + .winter .tier-map-box { height: calc(100dvh - 264px - env(safe-area-inset-bottom)); }
+.tier-map-failed {
+  position: absolute;
+  inset: 12px 0 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+.tier-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+/* The frame is the tier's color. Unranked places have a plain one. */
+.tier-pin-photo {
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border: 2px solid var(--surface);
+  border-radius: 30%;
+  background: var(--wash);
+  box-shadow: 0 0 0 1px #08142126, 0 3px 8px #08142133;
+  transition: scale .18s var(--ease);
+}
+.tier-pin-photo :is(.photo, .placeholder-photo) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.tier-pin b, .tier-pin[data-count]::after {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border: 2px solid var(--surface);
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tier-pin b { top: 0; background: var(--tier); color: #1b2230; }
+.tier-pin[data-count]::after {
+  content: attr(data-count);
+  bottom: 0;
+  padding-inline: 3px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.tier-pin[data-tier] .tier-pin-photo {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--tier);
+}
+.tier-pin[data-tier="D"] .tier-pin-photo { width: 32px; height: 32px; }
+.tier-pin[data-tier="D"] .tier-pin-photo > * { filter: grayscale(1); opacity: .6; }
+.maplibregl-marker:is(:hover, :focus-within, [data-selected]) { z-index: 9 !important; }
+.tier-pin[data-selected] .tier-pin-photo { scale: 1.15; }
+
+.maplibregl-map { font: inherit; }
+.maplibregl-ctrl-group:not(:empty) {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 9px #08142129;
+}
+.maplibregl-ctrl-group button { width: 40px; height: 40px; }
+:root.dark .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); color: var(--muted); font-size: 11px; }
+.maplibregl-ctrl-attrib a { color: inherit; }
+:root.dark .maplibregl-ctrl-attrib-button { filter: invert(1); }
+
+/* What companions ranked it, in their own colors. The person's own rank has the other corner */
+.others-rank {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  display: flex;
+  pointer-events: none;
+}
+.others-rank i {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border: 2px solid var(--surface);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--member) 80%, #000);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.others-rank i + i { margin-left: -6px; }
+.tier-others { padding: 7px 9px 2px; color: var(--muted); font-size: 13px; }

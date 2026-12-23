@@ -1,39 +1,33 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import {
-  Bookmark,
-  Check,
-  Download,
-  ExternalLink,
-  LayoutGrid,
-  Map as MapIcon,
-  Navigation,
-  Palette,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, ExternalLink, Palette, Plus } from "lucide-react";
+import { Bookmark, Search, SlidersHorizontal } from "@/components/icons";
+import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard } from "@/components/PlaceCard";
-import { PlacesMapView } from "@/components/PlacesMapView";
+import { TierMap } from "@/components/TierMap";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
-import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import {
   buildKmlForPlaces,
   buildMultiStopMapsUrl,
   downloadKmlFile,
 } from "@/lib/google-maps";
+import { resolveCityMeta } from "@/lib/city-catalog";
+import { useGlide } from "@/lib/motion";
 import { PLACE_LIST_TEMPLATES, type ListTemplate } from "@/lib/list-templates";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
   type ExchangeRatesState,
   type PlaceList,
+  type Rank,
   type SavedPlace,
   type Trip,
 } from "@/types/trip";
+
+/** With fewer places than this, looking is quicker than searching */
+const SEARCH_FROM = 12;
 
 const LIST_COLORS = [
   "#0f766e", // teal
@@ -48,6 +42,7 @@ const LIST_COLORS = [
 
 interface SavedTabProps {
   trip: Trip;
+  currentUserId: string;
   rates: ExchangeRatesState;
   onOpenAddPlace: (
     initialMode?: "places" | "klook" | "custom",
@@ -56,7 +51,7 @@ interface SavedTabProps {
   tools: ReactNode;
   onOpenPlace: (place: SavedPlace) => void;
   onExplore: () => void;
-  onSchedulePlace: (place: SavedPlace, dayId: string) => void;
+  onRank: (place: string, rank?: Rank) => void;
   onRemovePlace: (place: SavedPlace) => void;
   onCreateList: (name: string, description: string, color: string) => void;
   onCreateListsBatch: (
@@ -68,12 +63,13 @@ interface SavedTabProps {
 
 export function SavedTab({
   trip,
+  currentUserId,
   rates,
   onOpenAddPlace,
   tools,
   onOpenPlace,
   onExplore,
-  onSchedulePlace,
+  onRank,
   onRemovePlace,
   onCreateList,
   onCreateListsBatch,
@@ -82,6 +78,7 @@ export function SavedTab({
 }: SavedTabProps) {
   const [selectedListFilter, setSelectedListFilter] = useState<string>("all");
   const [filterText, setFilterText] = useState("");
+  const [choosing, setChoosing] = useState(false);
   const [statusFilter, setStatusFilter] = useState<
     "all" | "unscheduled" | "scheduled"
   >("all");
@@ -104,39 +101,58 @@ export function SavedTab({
     setStatusFilter("all");
   }, [trip.id]);
 
-  const placeLists = trip.placeLists ?? [];
+  const placeLists = useMemo(() => trip.placeLists ?? [], [trip.placeLists]);
   const travelerCount = Math.max(1, trip.members.length);
 
-  const scheduledDaysByPlaceId = new Map<string, string[]>();
-  for (const item of trip.items) {
-    if (!item.savedPlaceId) continue;
-    const day = trip.days.find((d) => d.id === item.dayId);
-    if (!day) continue;
-    const ids = scheduledDaysByPlaceId.get(item.savedPlaceId) ?? [];
-    if (!ids.includes(day.id)) ids.push(day.id);
-    scheduledDaysByPlaceId.set(item.savedPlaceId, ids);
-  }
+  const scheduledDaysByPlaceId = useMemo(() => {
+    const byPlace = new Map<string, string[]>();
+    const valid = new Set(trip.days.map(day => day.id));
+    for (const item of trip.items) {
+      if (!item.savedPlaceId || !valid.has(item.dayId)) continue;
+      const ids = byPlace.get(item.savedPlaceId) ?? [];
+      if (!ids.includes(item.dayId)) ids.push(item.dayId);
+      byPlace.set(item.savedPlaceId, ids);
+    }
+    return byPlace;
+  }, [trip.days, trip.items]);
 
   const activeList = placeLists.find((l) => l.id === selectedListFilter) ?? null;
-
-  const filtered = trip.savedPlaces.filter((place) => {
+  const query = useDeferredValue(filterText.trim().toLowerCase());
+  const searchable = useMemo(() => trip.savedPlaces.map(place => {
+    const loc = getEffectiveField(place.location);
+    const text = [place.name, loc?.city, loc?.address, place.category].join(" ").toLowerCase();
+    return { place, text };
+  }), [trip.savedPlaces]);
+  const filtered = useMemo(() => searchable.filter(({ place, text }) => {
     if (selectedListFilter === "unlisted") {
-      if (place.listIds && place.listIds.length > 0) return false;
-    } else if (selectedListFilter !== "all") {
-      if (!place.listIds?.includes(selectedListFilter)) return false;
-    }
+      if (place.listIds?.length) return false;
+    } else if (selectedListFilter !== "all" && !place.listIds?.includes(selectedListFilter)) return false;
+    const scheduled = scheduledDaysByPlaceId.has(place.id);
+    if (statusFilter === "unscheduled" && scheduled) return false;
+    if (statusFilter === "scheduled" && !scheduled) return false;
+    return text.includes(query);
+  }).map(entry => entry.place), [searchable, selectedListFilter, scheduledDaysByPlaceId, statusFilter, query]);
 
-    const isSched = scheduledDaysByPlaceId.has(place.id);
-    if (statusFilter === "unscheduled" && isSched) return false;
-    if (statusFilter === "scheduled" && !isSched) return false;
+  const pins = useMemo(() => filtered.flatMap((place) => {
+    const loc = getEffectiveField(place.location);
+    if (!loc?.lat || !loc.lng) return [];
+    // Places typed in by hand only know their city, which isn't where they are
+    const center = resolveCityMeta(loc.city);
+    if (center?.lat === loc.lat && center.lng === loc.lng) return [];
+    return [{ place, name: place.name, city: loc.city, lat: loc.lat, lng: loc.lng }];
+  }), [filtered]);
 
-    if (!filterText.trim()) return true;
-    const effLoc = getEffectiveField(place.location);
-    const hay = `${place.name} ${effLoc?.city ?? ""} ${effLoc?.address ?? ""} ${place.category}`.toLowerCase();
-    return hay.includes(filterText.trim().toLowerCase());
-  });
+  const multiStopMapsUrl = useMemo(() => buildMultiStopMapsUrl(filtered), [filtered]);
+  const cards = useMemo(() => viewMode === "cards" && filtered.map(place => {
+    const ids = scheduledDaysByPlaceId.get(place.id);
+    const dates = ids && trip.days.filter(day => ids.includes(day.id)).map(day => formatDayShortDate(day.date));
+    return (
+      <PlaceCard key={place.id} tripId={trip.id} place={place} saved look="shop"
+        meta={dates?.join(", ") || getEffectiveField(place.location)?.city}
+        onOpen={() => onOpenPlace(place)} onToggleSave={() => onRemovePlace(place)} />
+    );
+  }), [filtered, viewMode, trip.days, trip.id, scheduledDaysByPlaceId, onOpenPlace, onRemovePlace]);
 
-  const multiStopMapsUrl = buildMultiStopMapsUrl(filtered);
   function openCreateList() {
     setEditingList(null);
     setListName("");
@@ -152,6 +168,9 @@ export function SavedTab({
     setListColor(list.color);
     setListModalOpen(true);
   }
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+  useGlide(resultsRef, activeList?.id, { fade: true });
 
   const existingListNamesLower = new Set(
     placeLists.map((l) => l.name.trim().toLowerCase())
@@ -220,6 +239,13 @@ export function SavedTab({
               label="Add a place"
               onClick={() => onOpenAddPlace("places", activeList?.id ?? null)}
             />
+            <span className={statusFilter !== "all" ? "is-filtering" : undefined}>
+              <IconButton
+                icon={SlidersHorizontal}
+                label={statusFilter !== "all" ? "View and filters, some on" : "View and filters"}
+                onClick={() => setChoosing(true)}
+              />
+            </span>
             {tools}
           </>
         }
@@ -232,110 +258,45 @@ export function SavedTab({
           ]}
           value={activeList?.id ?? "all"}
           onChange={setSelectedListFilter}
-        >
-          <button type="button" onClick={openCreateList}>
-            New list
-          </button>
-        </FilterBar>
+        />
       </SectionHeader>
 
-      <div className="winter">
-        {trip.savedPlaces.length > 0 && (
-          <div className="saved-tools">
-            <label className="field-search">
-              <Search aria-hidden="true" />
-              <input
-                type="search"
-                value={filterText}
-                placeholder="Find a place or city"
-                aria-label="Filter saved places"
-                onChange={(e) => setFilterText(e.target.value)}
-              />
-            </label>
-            <IconButton
-              icon={viewMode === "map" ? LayoutGrid : MapIcon}
-              label={viewMode === "map" ? "Show as cards" : "Show on a map"}
-              onClick={() => setViewMode(viewMode === "map" ? "cards" : "map")}
+      {trip.savedPlaces.length > SEARCH_FROM && (
+        <div className="winter saved-tools">
+          <label className="field-search">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              value={filterText}
+              placeholder="Search"
+              aria-label="Search saved places"
+              onChange={(e) => setFilterText(e.target.value)}
             />
-          </div>
-        )}
-        {activeList && (
-          <div className="list-line">
-            <i
-              className="list-dot"
-              style={{ backgroundColor: activeList.color }}
-              aria-hidden="true"
-            />
-            <span className="ml-1">{activeList.description || activeList.name}</span>
-            <IconButton
-              icon={Pencil}
-              label={`Edit ${activeList.name}`}
-              className="map-link"
-              onClick={() => openEditList(activeList)}
-            />
-          </div>
-        )}
-        {trip.savedPlaces.length > 0 && (
-          <div className="result-tools">
-            <select
-              aria-label="Show"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            >
-              <option value="all">All places</option>
-              <option value="unscheduled">Not in the plan</option>
-              <option value="scheduled">In the plan</option>
-            </select>
-            <span>
-              {filtered.length} {filtered.length === 1 ? "place" : "places"}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {viewMode === "map" && filtered.length > 0 && (
-        <div className="pt-1">
-          <PlacesMapView
-            places={filtered}
-            placeLists={placeLists}
-            activeListColor={activeList?.color}
-            days={trip.days}
-            scheduledDaysByPlaceId={scheduledDaysByPlaceId}
-            travelerCount={travelerCount}
-            rates={rates}
-            onSchedulePlace={onSchedulePlace}
-          />
+          </label>
         </div>
       )}
 
       <div className="winter">
         {viewMode === "cards" && filtered.length > 0 && (
-          <div className="guide-results layout-grid">
-            {filtered.map((place) => {
-              const city = getEffectiveField(place.location)?.city;
-              const price = getBudgetPhpPerPerson(
-                getEffectiveField(place.budget),
-                travelerCount,
-                rates.toPhp
-              );
-              const dates = trip.days
-                .filter((d) => scheduledDaysByPlaceId.get(place.id)?.includes(d.id))
-                .map((d) => formatDayShortDate(d.date));
-              return (
-                <PlaceCard
-                  key={place.id}
-                  tripId={trip.id}
-                  place={place}
-                  saved
-                  meta={[city, dates.join(", "), price > 0 ? formatPhp(price) : ""]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  onOpen={() => onOpenPlace(place)}
-                  onToggleSave={() => onRemovePlace(place)}
-                />
-              );
-            })}
+          <div ref={resultsRef} className="guide-results layout-grid">
+            {cards}
           </div>
+        )}
+        {viewMode === "map" && pins.length > 0 && (
+          <TierMap
+            key={trip.id}
+            trip={trip}
+            userId={currentUserId}
+            onRank={onRank}
+            results={pins}
+            toPlace={(pin) => pin.place}
+            isSaved={() => true}
+            onOpen={onOpenPlace}
+            onSave={onRemovePlace}
+          />
+        )}
+        {viewMode === "map" && filtered.length > 0 && pins.length === 0 && (
+          <p className="blank">None of these places has a location yet</p>
         )}
 
         {filtered.length === 0 && (
@@ -354,73 +315,128 @@ export function SavedTab({
           </div>
         )}
 
-        {filtered.length > 0 && (
-          <div className="result-more">
-            <div>
-              {multiStopMapsUrl && (
-                <a href={multiStopMapsUrl} target="_blank" rel="noreferrer" className="secondary">
-                  <Navigation aria-hidden="true" />
-                  {filtered.length > 10 ? "Open the first 10 in Google Maps" : "Open in Google Maps"}
-                </a>
-              )}
-              <button type="button" className="secondary" onClick={handleExportKml}>
-                <Download aria-hidden="true" />
+      </div>
+
+      <ModalSheet
+        open={choosing}
+        onClose={() => setChoosing(false)}
+        title="View"
+        cover={
+          <FilterBar
+            label="View"
+            options={[
+              { id: "cards", label: "Cards" },
+              { id: "map", label: "Map" },
+            ]}
+            value={viewMode}
+            onChange={setViewMode}
+          />
+        }
+      >
+        <div className="space-y-3">
+          <div className="slip">
+            <Field label="Show">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+              >
+                <option value="all">All places</option>
+                <option value="unscheduled">Not in the plan</option>
+                <option value="scheduled">In the plan</option>
+              </select>
+            </Field>
+          </div>
+          <div className="slip">
+            {activeList && (
+              <button
+                type="button"
+                className="sheet-row"
+                onClick={() => {
+                  setChoosing(false);
+                  openEditList(activeList);
+                }}
+              >
+                Edit {activeList.name}
+              </button>
+            )}
+            <button
+              type="button"
+              className="sheet-row"
+              onClick={() => {
+                setChoosing(false);
+                openCreateList();
+              }}
+            >
+              New list
+            </button>
+            {multiStopMapsUrl && (
+              <a href={multiStopMapsUrl} target="_blank" rel="noreferrer" className="sheet-row">
+                {filtered.length > 10 ? "Open the first 10 in Google Maps" : "Open in Google Maps"}
+              </a>
+            )}
+            {filtered.length > 0 && (
+              <button
+                type="button"
+                className="sheet-row"
+                onClick={() => {
+                  setChoosing(false);
+                  handleExportKml();
+                }}
+              >
                 Export
               </button>
-            </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </ModalSheet>
 
       {/* CREATE / EDIT LIST MODAL */}
       <ModalSheet
         open={listModalOpen}
         onClose={() => setListModalOpen(false)}
-        title={editingList ? `Edit "${editingList.name}"` : "New list"}
+        title={editingList ? "Edit list" : "New list"}
+        done={
+          <button type="submit" form="saved-list" className="sheet-done">
+            {editingList ? "Save" : "Create"}
+          </button>
+        }
       >
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Quick Category Templates (only when creating a new list) */}
           {!editingList && (
-            <section className="space-y-2.5">
-              <div className="flex flex-wrap gap-1.5">
+            <section className="space-y-1">
+              <ul className="slip slip-pairs">
                 {PLACE_LIST_TEMPLATES.map((tpl) => {
-                  const alreadyExists = existingListNamesLower.has(
-                    tpl.name.toLowerCase()
-                  );
+                  const added = existingListNamesLower.has(tpl.name.toLowerCase());
                   return (
-                    <button
-                      key={tpl.key}
-                      type="button"
-                      disabled={alreadyExists}
-                      onClick={() => handleQuickAddTemplate(tpl)}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
-                        alreadyExists
-                          ? "border-line bg-wash text-hint cursor-not-allowed"
-                          : "border-line bg-surface text-ink hover:border-accent hover:bg-selected"
-                      }`}
-                    >
-                      <span
-                        style={{ backgroundColor: tpl.color }}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          alreadyExists ? "opacity-40" : ""
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{tpl.name}</span>
-                      {alreadyExists ? (
-                        <Check className="h-3 w-3 text-accent" aria-hidden="true" />
-                      ) : (
-                        <Plus className="h-3 w-3 text-hint" aria-hidden="true" />
-                      )}
-                    </button>
+                    <li key={tpl.key}>
+                      <button
+                        type="button"
+                        disabled={added}
+                        onClick={() => handleQuickAddTemplate(tpl)}
+                        className="slip-line w-full text-left disabled:text-muted"
+                      >
+                        <span
+                          style={{ backgroundColor: tpl.color }}
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1 text-sm leading-snug">{tpl.name}</span>
+                        {added ? (
+                          <Check className="h-4 w-4 shrink-0" aria-label="Added" />
+                        ) : (
+                          <Plus className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
               {missingEssentials.length > 1 && (
                 <button
                   type="button"
                   onClick={handleAddMissingEssentials}
-                  className="py-1 text-xs font-bold text-accent hover:underline"
+                  className="text-action"
                 >
                   Add all
                 </button>
@@ -428,44 +444,36 @@ export function SavedTab({
             </section>
           )}
 
-          <form onSubmit={handleListSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                Name
-              </label>
+          <form id="saved-list" onSubmit={handleListSubmit} className="slip">
+            <Field label="Name">
               <input
                 type="text"
                 required
                 value={listName}
                 onChange={(e) => setListName(e.target.value)}
-                className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
+                className="sheet-field w-full"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-ink">
-                Description
-              </label>
+            <Field label="Description">
               <input
                 type="text"
                 value={listDesc}
                 onChange={(e) => setListDesc(e.target.value)}
                 placeholder="Optional"
-                className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-sm outline-none focus:border-accent focus:bg-surface"
+                className="sheet-field w-full"
               />
-            </div>
+            </Field>
 
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="cell-stack">
                 <label
                   htmlFor="troupe-pin-color-picker"
-                  className="text-xs font-semibold text-ink"
+                  className="cell-label"
                 >
-                  Colour
+                  Color
                 </label>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 pb-2 pt-1">
                 {LIST_COLORS.map((hex) => (
                   <button
                     key={hex}
@@ -473,7 +481,7 @@ export function SavedTab({
                     onClick={() => setListColor(hex)}
                     aria-label={`Choose preset color ${hex}`}
                     style={{ backgroundColor: hex }}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-white transition ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-white transition ${
                       listColor.toLowerCase() === hex.toLowerCase()
                         ? "ring-2 ring-offset-2 ring-accent scale-105"
                         : "opacity-85 hover:opacity-100"
@@ -488,7 +496,7 @@ export function SavedTab({
                 {/* Custom Color Picker */}
                 <label
                   htmlFor="troupe-pin-color-picker"
-                  className={`relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition ${
+                  className={`relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition ${
                     !LIST_COLORS.some(
                       (c) => c.toLowerCase() === listColor.toLowerCase()
                     )
@@ -509,30 +517,22 @@ export function SavedTab({
                 </label>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 pt-1">
-              {editingList && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDeleteList(editingList);
-                    setSelectedListFilter("all");
-                    setListModalOpen(false);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Delete</span>
-                </button>
-              )}
+          </form>
+          {editingList && (
+            <div className="slip">
               <button
-                type="submit"
-                className="flex-1 rounded-xl bg-accent py-2.5 text-sm font-semibold text-on-accent hover:bg-ink"
+                type="button"
+                className="sheet-row sheet-remove"
+                onClick={() => {
+                  onDeleteList(editingList);
+                  setSelectedListFilter("all");
+                  setListModalOpen(false);
+                }}
               >
-                {editingList ? "Save" : "Create"}
+                Delete list
               </button>
             </div>
-          </form>
+          )}
         </div>
       </ModalSheet>
 
@@ -541,11 +541,22 @@ export function SavedTab({
         open={kmlGuideOpen}
         onClose={() => setKmlGuideOpen(false)}
         title="Open in My Maps"
+        footer={
+          <a
+            href="https://www.google.com/mymaps"
+            target="_blank"
+            rel="noreferrer"
+            className="primary flex-1"
+          >
+            <span>Google My Maps</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        }
       >
-        <div className="space-y-3.5 text-xs text-ink">
-          <ol className="space-y-2.5 pl-1">
-            <li className="flex items-start gap-2.5">
-              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+        <div className="text-sm text-ink">
+          <ol className="slip">
+            <li className="flex items-baseline gap-3 py-2.5">
+              <span className="font-medium tabular-nums text-accent">
                 1
               </span>
               <span>
@@ -554,23 +565,23 @@ export function SavedTab({
                   href="https://www.google.com/mymaps"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-bold text-accent underline"
+                  className="font-medium text-accent underline"
                 >
                   Google My Maps
                 </a>{" "}
                 and choose <strong>Create a new map</strong>.
               </span>
             </li>
-            <li className="flex items-start gap-2.5">
-              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+            <li className="flex items-baseline gap-3 py-2.5">
+              <span className="font-medium tabular-nums text-accent">
                 2
               </span>
               <span>
                 Choose <strong>Import</strong> and pick the downloaded file.
               </span>
             </li>
-            <li className="flex items-start gap-2.5">
-              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+            <li className="flex items-baseline gap-3 py-2.5">
+              <span className="font-medium tabular-nums text-accent">
                 3
               </span>
               <span>
@@ -580,15 +591,6 @@ export function SavedTab({
             </li>
           </ol>
 
-          <a
-            href="https://www.google.com/mymaps"
-            target="_blank"
-            rel="noreferrer"
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
-          >
-            <span>Google My Maps</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
         </div>
       </ModalSheet>
 

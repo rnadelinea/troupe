@@ -1,7 +1,7 @@
 import type { StaticImageData } from "next/image";
+import { CARRIERS } from "@/lib/carriers";
 import airasia from "@/assets/brands/airasia.svg";
 import cebu from "@/assets/brands/ceb.svg";
-import klook from "@/assets/brands/klook.webp";
 import pal from "@/assets/brands/pal.svg";
 import eizan from "@/assets/rail/eizan.webp";
 import hankyu from "@/assets/rail/hankyu.svg";
@@ -19,7 +19,8 @@ import randen from "@/assets/rail/randen.webp";
 const src = (image: StaticImageData | string) =>
   typeof image === "string" ? image : image.src;
 
-export const KLOOK_LOGO = src(klook);
+const thumbs = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "") + "/thumbs";
+export const KLOOK_LOGO = thumbs + "/brands/klook.webp";
 
 interface Airline {
   id: string;
@@ -39,28 +40,35 @@ export function airlineOf(flightNumber: string, name: string): Airline {
   const code = flightNumber.trim().toUpperCase().match(/^([A-Z\d]{2})\s*-?\s*\d/)?.[1];
   return (
     AIRLINES.find((a) => code && a.codes.includes(code)) ??
-    AIRLINES.find((a) => a.match.test(name)) ?? { id: "plain", name: name.trim() }
+    AIRLINES.find((a) => a.match.test(name)) ?? { id: "plain", name: name.trim() || CARRIERS[code ?? ""] || "" }
   );
 }
 
+export const RAIL_OPERATORS = [
+  "JR West", "JR Central", "Osaka Metro", "Hankyu", "Keihan", "Kintetsu",
+  "Nankai", "Hanshin", "Kyoto Subway", "Kobe Subway", "Randen", "Eizan",
+];
+
 // The first match wins, so the narrower names come first
-const RAILWAYS: Array<[RegExp, StaticImageData | string]> = [
+const RAILWAYS: Array<[RegExp, StaticImageData | string, string?]> = [
   [/nozomi|hikari|kodama|tokaido shinkansen|jr central|wide view hida/i, jrcentral],
   [/osaka metro|midosuji|osaka subway/i, osakametro],
   [/kyoto subway|karasuma line|tozai line/i, kyotosubway],
-  [/kobe subway/i, kobesubway],
+  [/kobe subway/i, kobesubway, "kobesubway"],
   [/hankyu/i, hankyu],
-  [/hanshin/i, hanshin],
+  [/hanshin/i, hanshin, "hanshin"],
   [/keihan/i, keihan],
-  [/kintetsu/i, kintetsu],
-  [/nankai|rapi:?t/i, nankai],
-  [/randen/i, randen],
-  [/eizan/i, eizan],
+  [/kintetsu/i, kintetsu, "kintetsu"],
+  [/nankai|rapi:?t/i, nankai, "nankai"],
+  [/randen/i, randen, "randen"],
+  [/eizan/i, eizan, "eizan"],
   [/jr west|haruka|special rapid|thunderbird|sanyo shinkansen/i, jrwest],
 ];
 
 /** The logo of the railway a ride names, when it is one we know. */
-export function railwayLogo(title: string): string | undefined {
-  const found = RAILWAYS.find(([match]) => match.test(title))?.[1];
-  return found && src(found);
+export function railwayLogo(title: string, small = false): string | undefined {
+  const found = RAILWAYS.find(([match]) => match.test(title));
+  if (!found) return undefined;
+  const [, original, thumbnail] = found;
+  return small && thumbnail ? thumbs + "/rail/" + thumbnail + ".webp" : src(original);
 }

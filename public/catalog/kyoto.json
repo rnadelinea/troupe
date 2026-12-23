@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.0116,
   "lng": 135.7681,
-  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "updatedAt": "2026-12-23T00:16:01.526Z",
   "places": [
     {
       "id": "jp-fushimi",
@@ -179,6 +179,10 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 240,
       "notes": "Ride the futuristic HIEI Train from Demachiyanagi plus cableway and ropeway up to uncrowded mountain temples overlooking Lake Biwa.",
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
       "source": "curated"
     },
     {
@@ -207,6 +211,53 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 150,
       "notes": "Easy add-on just 17 minutes down the same rail line from Fushimi Inari for Byodo-in Temple and famous Uji matcha.",
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-nishiki-market",
+      "name": "Nishiki Market",
+      "address": "Nishidaimonjicho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.00503,
+      "lng": 135.76471,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-nijo-castle",
+      "name": "Nijo Castle",
+      "address": "541 Nijojo-cho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.01396,
+      "lng": 135.74851,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1300,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-kiyomizu-dera",
+      "name": "Kiyomizu-dera",
+      "address": "1-294 Kiyomizu, Higashiyama Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.99442,
+      "lng": 135.78448,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
       "source": "curated"
     }
   ]

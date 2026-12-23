@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.1709,
   "lng": 136.8815,
-  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "updatedAt": "2026-12-23T00:16:01.526Z",
   "places": [
     {
       "id": "jp-nabana-no-sato",
@@ -37,6 +37,10 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 60,
       "notes": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae.",
+      "estimatedPrice": {
+        "amount": 1800,
+        "currency": "JPY"
+      },
       "source": "curated"
     },
     {
@@ -73,6 +77,173 @@
         "currency": "JPY"
       },
       "notes": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-atsuta-shrine",
+      "name": "Atsuta Shrine",
+      "address": "1-1-1 Jingu, Atsuta-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.12552,
+      "lng": 136.90916,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-tokugawa-art-museum",
+      "name": "Tokugawa Art Museum",
+      "address": "1017 Tokugawa-cho, Higashi-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.18369,
+      "lng": 136.9331,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-port-of-nagoya-public-aquarium",
+      "name": "Port of Nagoya Public Aquarium",
+      "address": "1-3 Minatomachi, Minato-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.09097,
+      "lng": 136.87803,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 2030,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-toyota-commemorative-museum-of-industry-and-technology",
+      "name": "Toyota Commemorative Museum of Industry and Technology",
+      "address": "4-1-35 Noritake-shinmachi, Nishi-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.18257,
+      "lng": 136.87648,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-inuyama-castle",
+      "name": "Inuyama Castle",
+      "address": "65-2 Kitakoken, Inuyama, Aichi, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.38833,
+      "lng": 136.93917,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-yabaton-yabacho-main-store",
+      "name": "Yabaton Yabacho Main Store",
+      "address": "3-6-18 Osu, Naka-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.16167,
+      "lng": 136.90623,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-noritake-garden",
+      "name": "Noritake Garden",
+      "address": "3-1-36 Noritake-shinmachi, Nishi-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.17944,
+      "lng": 136.88077,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-tokugawaen-garden",
+      "name": "Tokugawaen Garden",
+      "address": "1001 Tokugawa-cho, Higashi-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.18433,
+      "lng": 136.93294,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-osu-kannon-temple",
+      "name": "Osu Kannon Temple",
+      "address": "2-21-47 Osu, Naka-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1597,
+      "lng": 136.89925,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-scmaglev-and-railway-park",
+      "name": "SCMAGLEV and Railway Park",
+      "address": "3-2-2 Kinjo-futo, Minato-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.04898,
+      "lng": 136.85106,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-yamamotoya-sohonke-main-store",
+      "name": "Yamamotoya Sohonke Main Store",
+      "address": "3-12-19 Sakae, Naka-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.16538,
+      "lng": 136.90816,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
       "source": "curated"
     }
   ]

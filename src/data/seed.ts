@@ -1,6 +1,7 @@
+import { withTimedStays } from "@/lib/bookings";
 import type { Trip } from "@/types/trip";
 
-export const SEED_TRIPS: Trip[] = [
+const SAMPLES: Trip[] = [
   {
     id: "trip-japan-26",
     title: "Japan Autumn '26",
@@ -872,3 +873,5 @@ export const SEED_TRIPS: Trip[] = [
     ],
   },
 ];
+
+export const SEED_TRIPS = SAMPLES.map(withTimedStays);

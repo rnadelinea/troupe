@@ -1,6 +1,6 @@
 import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 import { getFirestoreDb } from "@/lib/firebase";
-import type { ImageAttachment } from "@/types/trip";
+import type { ImageAttachment, Trip } from "@/types/trip";
 
 const IDB_NAME = "troupe_images_v1";
 const IDB_STORE = "images";
@@ -12,9 +12,10 @@ function cacheKey(tripId: string, imageId: string): string {
   return `${tripId}::${imageId}`;
 }
 
+let opened: Promise<IDBDatabase | null> | null = null;
 function openImageDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
-  return new Promise((resolve) => {
+  opened ??= new Promise((resolve) => {
     try {
       const req = indexedDB.open(IDB_NAME, 1);
       req.onupgradeneeded = () => {
@@ -23,12 +24,18 @@ function openImageDb(): Promise<IDBDatabase | null> {
           db.createObjectStore(IDB_STORE);
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        // iOS drops open databases in the background, so the next use opens it again
+        req.result.onclose = () => { opened = null; };
+        resolve(req.result);
+      };
+      req.onerror = () => { opened = null; resolve(null); };
     } catch {
+      opened = null;
       resolve(null);
     }
   });
+  return opened;
 }
 
 async function idbGet(key: string): Promise<string | null> {
@@ -46,17 +53,19 @@ async function idbGet(key: string): Promise<string | null> {
   });
 }
 
-async function idbSet(key: string, dataUrl: string): Promise<void> {
+/** True once it's safely stored */
+async function idbSet(key: string, dataUrl: string): Promise<boolean> {
   const db = await openImageDb();
-  if (!db) return;
-  await new Promise<void>((resolve) => {
+  if (!db) return false;
+  return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_STORE, "readwrite");
       tx.objectStore(IDB_STORE).put(dataUrl, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = tx.onabort = () => resolve(false);
     } catch {
-      resolve();
+      opened = null;
+      resolve(false);
     }
   });
 }
@@ -177,7 +186,7 @@ export async function uploadTripImage(params: {
 
   const key = cacheKey(params.tripId, id);
   memoryCache.set(key, compressed.dataUrl);
-  void idbSet(key, compressed.dataUrl);
+  const stored = await idbSet(key, compressed.dataUrl);
 
   const db = getFirestoreDb();
   if (db && params.firebaseUid) {
@@ -209,8 +218,32 @@ export async function uploadTripImage(params: {
     sizeBytes: compressed.sizeBytes,
     uploadedBy: params.uploadedBy,
     uploadedAt: now,
-    localDataUrl: compressed.dataUrl,
+    // Only when there's nowhere better: photos inside the trip soon fill its storage
+    ...(stored ? {} : { localDataUrl: compressed.dataUrl }),
   };
+}
+
+/** Where a shared trip's photos come from when they aren't on this device yet */
+const sources = new Map<string, (imageId: string) => Promise<string | null>>();
+export const setImageSource = (tripId: string, source: (imageId: string) => Promise<string | null>) =>
+  sources.set(tripId, source);
+
+/** Moves photos that older versions kept inside the trip into their own storage. */
+export async function movePhotosOut(trip: Trip): Promise<Trip> {
+  if (!JSON.stringify(trip).includes('"localDataUrl"')) return trip;
+  const waiting: Array<Promise<boolean>> = [];
+  const without = JSON.parse(JSON.stringify(trip, function (key, value) {
+    if (key !== "localDataUrl" || typeof value !== "string") return value;
+    waiting.push(idbSet(cacheKey(trip.id, (this as ImageAttachment).id), value));
+    return undefined;
+  })) as Trip;
+  return (await Promise.all(waiting)).every(Boolean) ? without : trip;
+}
+
+/** Only if it's on this device */
+export async function peekTripImage(tripId: string, imageId: string): Promise<string | null> {
+  const key = cacheKey(tripId, imageId);
+  return memoryCache.get(key) ?? (await idbGet(key));
 }
 
 export async function getTripImageDataUrl(
@@ -228,6 +261,13 @@ export async function getTripImageDataUrl(
   if (cached) {
     memoryCache.set(key, cached);
     return cached;
+  }
+
+  const shared = await sources.get(tripId)?.(imageId);
+  if (shared) {
+    memoryCache.set(key, shared);
+    void idbSet(key, shared);
+    return shared;
   }
 
   const db = getFirestoreDb();
@@ -266,13 +306,6 @@ export async function deleteTripImage(
   } catch {
     // ignore if already deleted or offline
   }
-}
-
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${Math.round(kb)} KB`;
-  return `${(kb / 1024).toFixed(1)} MB`;
 }
 
 export interface InternetPhotoCandidate {
@@ -401,56 +434,6 @@ export async function searchInternetPhotosClient(
   }
 
   return candidates.slice(0, 6);
-}
-
-const autoCoverCache = new Map<string, string | null>();
-const AUTO_COVER_STORAGE_PREFIX = "troupe_autocover_v1::";
-
-/**
- * Lightweight cached lookup for a place/item's first cover photo from
- * Wikipedia / Wikimedia Commons ($0, no API key). Caches in memory + sessionStorage
- * so scrolling or switching tabs never re-fetches.
- */
-export async function fetchAutoCoverPhotoUrl(
-  query: string,
-  city?: string
-): Promise<string | null> {
-  const key = `${query.trim().toLowerCase()}|${(city ?? "").trim().toLowerCase()}`;
-  if (!query.trim()) return null;
-
-  if (autoCoverCache.has(key)) {
-    return autoCoverCache.get(key) ?? null;
-  }
-
-  if (typeof sessionStorage !== "undefined") {
-    try {
-      const stored = sessionStorage.getItem(AUTO_COVER_STORAGE_PREFIX + key);
-      if (stored !== null) {
-        const val = stored === "__none__" ? null : stored;
-        autoCoverCache.set(key, val);
-        return val;
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  const results = await searchInternetPhotosClient(query, city);
-  const first = results[0]?.thumbUrl ?? null;
-  autoCoverCache.set(key, first);
-
-  if (typeof sessionStorage !== "undefined") {
-    try {
-      sessionStorage.setItem(
-        AUTO_COVER_STORAGE_PREFIX + key,
-        first ?? "__none__"
-      );
-    } catch {
-      // ignore quota errors
-    }
-  }
-
-  return first;
 }
 
 /**

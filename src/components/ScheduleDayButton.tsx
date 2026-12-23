@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CalendarPlus, Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { CalendarPlus } from "@/components/icons";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import type { TripDay } from "@/types/trip";
 
@@ -9,6 +10,8 @@ interface ScheduleDayButtonProps {
   days: TripDay[];
   scheduledDayIds?: string[];
   onSelectDay: (dayId: string) => void;
+  /** Tapping a checked day takes the place off it */
+  onRemoveDay?: (dayId: string) => void;
   label?: string;
   size?: "sm" | "md";
   variant?: "primary" | "subtle";
@@ -22,6 +25,7 @@ export function ScheduleDayButton({
   days,
   scheduledDayIds = [],
   onSelectDay,
+  onRemoveDay,
   label,
   size = "md",
   variant = "primary",
@@ -226,11 +230,8 @@ export function ScheduleDayButton({
             !useNativePopover && !open ? "hidden" : ""
           }`}
         >
-          <div className="rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
-            <div className="px-2.5 pb-1 pt-1 text-xs font-bold text-hint">
-              Add to day
-            </div>
-            <div className="max-h-60 overflow-y-auto space-y-0.5">
+          <div className="day-menu">
+            <div className="max-h-60 overflow-y-auto">
               {days.map((day) => {
                 const isScheduled = scheduledSet.has(day.id);
                 const shortDate = formatDayShortDate(day.date);
@@ -238,34 +239,21 @@ export function ScheduleDayButton({
                   <button
                     key={day.id}
                     type="button"
-                    role="menuitem"
+                    role="menuitemcheckbox"
+                    aria-checked={isScheduled}
                     onClick={(e) => {
                       e.stopPropagation();
                       closeMenu();
-                      onSelectDay(day.id);
+                      if (isScheduled && onRemoveDay) onRemoveDay(day.id);
+                      else onSelectDay(day.id);
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition ${
-                      isScheduled
-                        ? "bg-selected text-accent hover:bg-selected"
-                        : "text-ink hover:bg-wash hover:text-ink"
-                    }`}
+                    className="view-item"
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold whitespace-nowrap">
-                          {shortDate}
-                        </span>
-                      </div>
-                      <p className="truncate text-xs text-muted">
-                        {day.city}
-                      </p>
-                    </div>
+                    {shortDate}
+                    <small>{day.city}</small>
                     {isScheduled && (
-                      <span
-                        title="Already scheduled on this day"
-                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent"
-                      >
-                        <Check className="h-3 w-3" aria-hidden="true" />
+                      <span className="view-check">
+                        <Check aria-hidden="true" />
                       </span>
                     )}
                   </button>

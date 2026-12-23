@@ -42,6 +42,10 @@
     "datesLabel": "Mon, Feb 8",
     "links": [
       {
+        "label": "Official site",
+        "url": "https://shinhotaka-ropeway.jp/en/"
+      },
+      {
         "label": "Official route",
         "url": "https://www.nouhibus.co.jp/route_bus/shinhotaka-line-en/"
       }
@@ -50,7 +54,8 @@
       "shinhotaka_ropeway-1.webp",
       "shinhotaka_ropeway-2.webp",
       "shinhotaka_ropeway-3.webp"
-    ]
+    ],
+    "cost": "¥3,800 return"
   },
   {
     "id": "jp-hozugawa-river",
@@ -571,7 +576,7 @@
     "name": "MIRAI TOWER Starry Lights",
     "city": "Nagoya",
     "summary": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae.",
-    "cost": "Tower entry at venue",
+    "cost": "¥1,800",
     "hours": "17:30/18:00–21:00 JST",
     "dates": [
       "2027-01-31",
@@ -579,6 +584,10 @@
     ],
     "datesLabel": "Jan 31 or Feb 9",
     "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.nagoya-tv-tower.co.jp/event/star-illumination-2026/"
+      },
       {
         "label": "Visit Nagoya",
         "url": "https://www.nagoya-info.jp/en/feature/detail/9/"
@@ -644,8 +653,8 @@
     "name": "Nagoya Castle",
     "city": "Nagoya",
     "summary": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
-    "cost": "Outer free · Honmaru ¥1,000",
-    "hours": "09:00–16:30 JST",
+    "cost": "Outer grounds free in Feb, inner area ¥1,000",
+    "hours": "9:00–16:30, last entry 16:00",
     "alert": "Keep closed for rebuild",
     "links": [
       {
@@ -687,14 +696,22 @@
     "id": "jp-hiei",
     "name": "Mount Hiei & Enryaku-ji",
     "city": "Kyoto",
-    "summary": "Ride the futuristic HIEI Train from Demachiyanagi plus cableway and ropeway up to uncrowded mountain temples overlooking Lake Biwa.",
-    "access": "Demachiyanagi Sta → HIEI Train → Yase-Hieizanguchi → Cableway + Ropeway",
+    "summary": "Mountain temples above Lake Biwa, far quieter than central Kyoto.",
+    "access": "Winter: Keihan Sakamoto-hieizanguchi Sta, then Sakamoto Cable. Mid-March to early January: Demachiyanagi Sta, HIEI Train to Yase-Hieizanguchi, then cable car and ropeway",
     "bullets": [
-      "~20 min from Demachiyanagi to the mountain base",
-      "Futuristic HIEI Train + cableway & ropeway views over Lake Biwa",
-      "Far less crowded than central Kyoto temples"
+      "Snow can close the halls early",
+      "Saito and Yokawa open 9:30 in winter"
     ],
-    "links": [],
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.hieizan.or.jp/"
+      },
+      {
+        "label": "Sakamoto Cable",
+        "url": "https://www.sakamoto-cable.jp/"
+      }
+    ],
     "reels": [
       "DdgZHALTB3Z"
     ],
@@ -702,7 +719,10 @@
     "photos": [
       "ig_hiei-1.webp",
       "ig_hiei-2.webp"
-    ]
+    ],
+    "cost": "¥1,000 for all three temple areas",
+    "hours": "9:00–16:00, last entry 15:45",
+    "alert": "The cable car on the Kyoto side is closed in winter. Go up from Sakamoto."
   },
   {
     "id": "jp-amanohashidate",
@@ -759,13 +779,18 @@
     "city": "Kyoto",
     "summary": "Easy add-on just 17 minutes down the same rail line from Fushimi Inari for Byodo-in Temple and famous Uji matcha.",
     "access": "JR Nara Line — 17 min south of Fushimi Inari to Uji Sta",
-    "alert": "Most temples close 17:00",
+    "alert": "Phoenix Hall interior tickets sell out. Go early",
     "bullets": [
       "Pairs cleanly right after a morning Fushimi Inari hike",
-      "Visit Byodo-in Temple before 17:00 closing time",
+      "Phoenix Hall interior: 9:30–16:10, 35 people at a time",
       "Walk Omotesando street for fresh Uji matcha & tea sweets"
     ],
-    "links": [],
+    "links": [
+      {
+        "label": "Byodo-in",
+        "url": "https://www.byodoin.or.jp/en/"
+      }
+    ],
     "reels": [
       "DbYL2tUPOxh"
     ],
@@ -773,7 +798,9 @@
     "photos": [
       "ig_uji-1.webp",
       "ig_uji-2.webp"
-    ]
+    ],
+    "cost": "Byodo-in ¥700, Phoenix Hall interior +¥300",
+    "hours": "Byodo-in 8:45–17:30, last entry 17:15"
   },
   {
     "id": "jp-blab",
@@ -1083,5 +1110,332 @@
     "photos": [
       "hack_konbini-1.webp"
     ]
+  },
+  {
+    "id": "nara-todai-ji",
+    "name": "Todai-ji",
+    "city": "Nara",
+    "cost": "¥800",
+    "hours": "8:00–17:00 (from 7:30 to 17:30, Apr–Oct)",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.todaiji.or.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "kyoto-nijo-castle",
+    "name": "Nijo Castle",
+    "city": "Kyoto",
+    "cost": "¥800, or ¥1,300 with Ninomaru Palace",
+    "hours": "8:45–17:00, last entry 16:00",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://nijo-jocastle.city.kyoto.lg.jp/?lang=en"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "kyoto-kiyomizu-dera",
+    "name": "Kiyomizu-dera",
+    "city": "Kyoto",
+    "hours": "6:00–18:00",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.kiyomizudera.or.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "jp-osaka-castle",
+    "name": "Osaka Castle Park",
+    "city": "Osaka",
+    "cost": "Park free, castle museum ¥1,200",
+    "hours": "Museum 9:00–18:00, last entry 17:30",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.osakacastle.net/english/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "osaka-tsutenkaku-tower",
+    "name": "Tsutenkaku Tower",
+    "city": "Osaka",
+    "hours": "9:00–21:45, last entry 21:15",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.tsutenkaku.co.jp/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "osaka-umeda-sky-building",
+    "name": "Umeda Sky Building",
+    "city": "Osaka",
+    "cost": "¥2,000",
+    "hours": "9:30–22:30, last entry 22:00",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.kuchu-teien.com/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "osaka-osaka-aquarium-kaiyukan",
+    "name": "Osaka Aquarium Kaiyukan",
+    "city": "Osaka",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.kaiyukan.com/language/eng/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "osaka-sumiyoshi-taisha",
+    "name": "Sumiyoshi Taisha",
+    "city": "Osaka",
+    "cost": "Free",
+    "hours": "6:30–17:00 (from 6:00, Apr–Sep). Outer gates close 16:00",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.sumiyoshitaisha.net/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nara-kasuga-taisha",
+    "name": "Kasuga Taisha",
+    "city": "Nara",
+    "cost": "Grounds free, inner shrine ¥700",
+    "hours": "7:00–17:00, inner shrine 9:00–16:00",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.kasugataisha.or.jp/en/guidance_en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nara-kofuku-ji",
+    "name": "Kofuku-ji",
+    "city": "Nara",
+    "hours": "9:00–17:00, last entry 16:45",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.kohfukuji.com/english/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nara-horyu-ji",
+    "name": "Horyu-ji",
+    "city": "Nara",
+    "cost": "¥2,000, cash only",
+    "hours": "8:00–16:30 (to 17:00, Feb 22–Nov 3)",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.horyuji.or.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nara-yakushi-ji",
+    "name": "Yakushi-ji",
+    "city": "Nara",
+    "cost": "¥1,000",
+    "hours": "9:00–17:00, last entry 16:30",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://yakushiji.or.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nara-toshodai-ji",
+    "name": "Toshodai-ji",
+    "city": "Nara",
+    "cost": "¥1,000",
+    "hours": "8:30–17:00, last entry 16:30",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://toshodaiji.jp/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nara-isuien-garden",
+    "name": "Isuien Garden",
+    "city": "Nara",
+    "cost": "¥1,200",
+    "hours": "9:30–16:30, last entry 16:00",
+    "closedDays": [
+      2
+    ],
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://isuien.or.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-tokugawa-art-museum",
+    "name": "Tokugawa Art Museum",
+    "city": "Nagoya",
+    "cost": "¥2,000",
+    "hours": "10:00–17:00, last entry 16:30",
+    "closedDays": [
+      1
+    ],
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.tokugawa-art-museum.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-tokugawaen-garden",
+    "name": "Tokugawaen Garden",
+    "city": "Nagoya",
+    "cost": "¥300",
+    "hours": "9:30–17:30, last entry 17:00",
+    "closedDays": [
+      1
+    ],
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.tokugawaen.aichi.jp/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-port-of-nagoya-public-aquarium",
+    "name": "Port of Nagoya Public Aquarium",
+    "city": "Nagoya",
+    "cost": "¥2,030",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://nagoyaaqua.jp/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-toyota-commemorative-museum-of-industry-and-technology",
+    "name": "Toyota Commemorative Museum of Industry and Technology",
+    "city": "Nagoya",
+    "cost": "¥1,000",
+    "hours": "9:30–17:00, last entry 16:30",
+    "closedDays": [
+      1
+    ],
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.tcmit.org/english/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-inuyama-castle",
+    "name": "Inuyama Castle",
+    "city": "Nagoya",
+    "cost": "¥1,000",
+    "hours": "9:00–17:00, last entry 16:30",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://inuyama-castle.jp/en"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-scmaglev-and-railway-park",
+    "name": "SCMAGLEV and Railway Park",
+    "city": "Nagoya",
+    "cost": "¥1,200",
+    "hours": "10:00–17:30, last entry 17:00",
+    "closedDays": [
+      2
+    ],
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://museum.jr-central.co.jp/en/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-noritake-garden",
+    "name": "Noritake Garden",
+    "city": "Nagoya",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.noritake.co.jp/eng/mori/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "nagoya-atsuta-shrine",
+    "name": "Atsuta Shrine",
+    "city": "Nagoya",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://www.atsutajingu.or.jp/"
+      }
+    ],
+    "photos": []
+  },
+  {
+    "id": "takayama-takayama-jinya",
+    "name": "Takayama Jinya",
+    "city": "Takayama",
+    "cost": "¥500",
+    "hours": "8:45–16:30 (to 17:00, Apr–Oct), last entry 30 min before",
+    "links": [
+      {
+        "label": "Official site",
+        "url": "https://jinya.gifu.jp/en/"
+      }
+    ],
+    "photos": []
   }
 ]

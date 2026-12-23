@@ -1,11 +1,14 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
+import { calm, ease, withoutGlide } from "@/lib/motion";
 import { formatMinutesToTime } from "@/lib/travel";
 import type { SavedPlace } from "@/types/trip";
 
 export type DragPayload =
   | { kind: "stop"; id: string; minutes: number; allDay?: boolean }
-  | { kind: "place"; place: SavedPlace; minutes: number };
+  | { kind: "place"; place: SavedPlace; minutes: number }
+  /** The Transit button. Its details are filled in once it lands */
+  | { kind: "ride"; minutes: number };
 
 /** What is carried, and where its card is on the screen */
 export interface Carried {
@@ -89,9 +92,14 @@ export function useDropZone(id: string, resolve: Resolver): Placement | null {
 }
 
 export function useDragHost(next: Host) {
+  usePressGuard();
   useEffect(() => {
     host = next;
+    return () => { host = null; };
   });
+}
+
+export function usePressGuard() {
   useEffect(() => {
     // Has to be here before the finger lands, or iOS scrolls anyway
     const hold = (e: TouchEvent) => {
@@ -101,20 +109,88 @@ export function useDragHost(next: Host) {
     return () => {
       window.removeEventListener("touchmove", hold);
       session?.stop();
-      host = null;
       set(IDLE);
     };
   }, []);
 }
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ease = "cubic-bezier(0.2, 0.75, 0.24, 1)";
+export { calm, ease };
 const stopEls = () => [...document.querySelectorAll<HTMLElement>("[data-stop]")];
 
 let session: { lifted: boolean; stop: () => void } | null = null;
 
+/** Rotate the preview around the grip. Its parent stays exactly on the pointer. */
+function carryMotion(card: HTMLElement, at: { x: number; y: number }, gripX: number) {
+  const clamp = (n: number, max: number) => Math.max(-max, Math.min(max, n));
+  // A grab near either end puts the weight on the opposite side.
+  const lever = clamp(1 - 2 * gripX, 1);
+  let angle = 0;
+  let speed = (lever < 0 ? -1 : 1) * (52 + 36 * Math.abs(lever));
+  let x = at.x;
+  let y = at.y;
+  let last = performance.now();
+  let frame = 0;
+
+  function spring(dt: number, target: number, landing = false) {
+    // Small integration steps keep the same damping on slow and high-refresh screens.
+    const steps = Math.ceil(dt * 240);
+    const h = dt / steps;
+    const stiffness = landing ? 650 : 320;
+    const damping = landing ? 28 : 15;
+    for (let i = 0; i < steps; i++) {
+      speed += ((target - angle) * stiffness - speed * damping) * h;
+      angle += speed * h;
+    }
+    return 9 * Math.tanh(angle / 9);
+  }
+
+  function swing(now: number) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    const vx = (at.x - x) / dt;
+    const vy = (at.y - y) / dt;
+    x = at.x;
+    y = at.y;
+    last = now;
+    const target = clamp(vx * 0.009 - vy * (0.009 * lever + (lever < 0 ? -0.004 : 0.004)), 10);
+    const rotation = spring(dt, target);
+    if (!target && Math.abs(angle) < 0.025 && Math.abs(speed) < 0.4) {
+      card.style.rotate = "0deg";
+      frame = 0;
+      return;
+    }
+    card.style.rotate = `${rotation}deg`;
+    frame = requestAnimationFrame(swing);
+  }
+
+  function wake() {
+    if (frame) return;
+    last = performance.now() - 8;
+    frame = requestAnimationFrame(swing);
+  }
+  wake();
+  return {
+    wake,
+    release() {
+      cancelAnimationFrame(frame);
+      if (calm()) return;
+      // Continue the spring with its current angular velocity during the landing.
+      const frames: Keyframe[] = [{ rotate: card.style.rotate || "0deg" }];
+      for (let i = 1; i < 24; i++) frames.push({ rotate: `${spring(0.01, 0, true)}deg` });
+      frames.push({ rotate: "0deg" });
+      card.style.rotate = "0deg";
+      card.animate(frames, 240);
+    },
+  };
+}
+
+/** A tile moves between groups without creating or removing a plan stop. */
+interface TileDrag {
+  kind: "tile";
+  onDrop: (group: string) => void;
+}
+
 /** A mouse lifts after a few pixels. A finger has to hold still first, so the page still scrolls. */
-export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayload) {
+export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayload | TileDrag) {
   if (session || e.button !== 0 || !e.isPrimary) return;
   if ((e.target as Element).closest('[role="slider"]')) return;
 
@@ -125,9 +201,12 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
   const events = new AbortController();
   const { signal } = events;
   let ghost: HTMLElement | null = null;
+  let motion: ReturnType<typeof carryMotion> | undefined;
   let grab = { x: 0, y: 0 };
   let size = { width: 0, height: 0 };
   let frame = 0;
+  let moved = false;
+  let group: HTMLElement | null = null;
 
   const me = { lifted: false, stop: () => end(null) };
   session = me;
@@ -150,10 +229,12 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     ghost.style.setProperty("--grab-x", `${grab.x}px`);
     ghost.style.setProperty("--grab-y", `${grab.y}px`);
     document.body.append(ghost);
+    if (!calm()) motion = carryMotion(card, at, grab.x / Math.max(1, rect.width));
     me.lifted = true;
     document.documentElement.dataset.dragging = payload.kind;
     if (touch) navigator.vibrate?.(10);
-    set({ ...IDLE, payload });
+    if (payload.kind === "tile") source.setAttribute("data-lifting", "");
+    else set({ ...IDLE, payload });
     follow();
     frame = requestAnimationFrame(tick);
   }
@@ -163,6 +244,15 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     ghost.style.transform = `translate3d(${at.x - grab.x}px, ${at.y - grab.y}px, 0)`;
     const inside = at.x >= 0 && at.y >= 0 && at.x < innerWidth && at.y < innerHeight;
     const under = inside ? document.elementFromPoint(at.x, at.y) : null;
+    if (payload.kind === "tile") {
+      const next = under?.closest<HTMLElement>("[data-tile-group]") ?? null;
+      if (group !== next) {
+        group?.removeAttribute("data-over");
+        group = next;
+        group?.setAttribute("data-over", "");
+      }
+      return;
+    }
     const zone = under?.closest<HTMLElement>("[data-drop]")?.dataset.drop ?? null;
     const isStop = payload.kind === "stop";
     const placement = zone
@@ -188,7 +278,11 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
 
   /** Scrolls whatever is under the pointer when it nears an edge. */
   function tick() {
-    frame = requestAnimationFrame(tick);
+    frame = 0;
+    if (moved) {
+      moved = false;
+      follow();
+    }
     if (Math.hypot(at.x - from.x, at.y - from.y) < 12 || state.out) return;
     let box = document.elementFromPoint(at.x, at.y);
     while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) {
@@ -200,7 +294,7 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     const rect = root
       ? { top: 0, left: 0, right: innerWidth, bottom: innerHeight }
       : scroller.getBoundingClientRect();
-    const calendar = document.querySelector(".calendar-top");
+    const calendar = document.querySelector(payload.kind === "tile" ? ".guide-top" : ".calendar-top");
     const covered = calendar && scroller.contains(calendar);
     const top = covered ? calendar.getBoundingClientRect().bottom : rect.top;
     if (covered && at.y < top) return;
@@ -217,16 +311,43 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     if (!x && !y) return;
     const [left, before] = [scroller.scrollLeft, scroller.scrollTop];
     scroller.scrollBy({ left: scroller.scrollWidth > scroller.clientWidth ? x : 0, top: y, behavior: "instant" });
-    if (scroller.scrollLeft !== left || scroller.scrollTop !== before) follow();
+    if (scroller.scrollLeft !== left || scroller.scrollTop !== before) {
+      moved = true;
+      frame = requestAnimationFrame(tick);
+    }
   }
 
   function end(result: "drop" | null) {
     clearTimeout(timer);
     cancelAnimationFrame(frame);
+    motion?.release();
     events.abort();
     if (session === me) session = null;
     if (!me.lifted || !ghost) return;
     delete document.documentElement.dataset.dragging;
+    if (payload.kind === "tile") {
+      source.removeAttribute("data-lifting");
+      group?.removeAttribute("data-over");
+      const destination = group?.dataset.tileGroup;
+      if (!result || !destination || group?.contains(source)) {
+        if (source.isConnected) land(ghost, source);
+        else ghost.remove();
+        return;
+      }
+      flushSync(() => payload.onDrop(destination));
+      const key = source.dataset.tileKey;
+      const tile = key && group?.querySelector<HTMLElement>(`[data-tile-key="${CSS.escape(key)}"]`);
+      if (tile) {
+        const strip = tile.parentElement;
+        if (strip && strip.scrollWidth > strip.clientWidth) {
+          const box = tile.getBoundingClientRect();
+          const view = strip.getBoundingClientRect();
+          strip.scrollLeft += Math.min(0, box.left - view.left) + Math.max(0, box.right - view.right);
+        }
+        land(ghost, tile);
+      } else fade(ghost, group);
+      return;
+    }
     const { placement, out, zone } = state;
     if (result && out && payload.kind === "stop") {
       const { id } = payload;
@@ -260,7 +381,12 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
       if (move.pointerId !== e.pointerId) return;
       at.x = move.clientX;
       at.y = move.clientY;
-      if (me.lifted) return follow();
+      if (me.lifted) {
+        motion?.wake();
+        moved = true;
+        if (!frame) frame = requestAnimationFrame(tick);
+        return;
+      }
       const far = Math.hypot(at.x - from.x, at.y - from.y);
       if (touch ? far > 10 : far > 5) {
         if (touch) end(null);
@@ -273,7 +399,12 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     "pointerup",
     (up) => {
       if (up.pointerId !== e.pointerId) return;
-      if (me.lifted) swallowClick();
+      if (me.lifted) {
+        at.x = up.clientX;
+        at.y = up.clientY;
+        follow();
+        swallowClick();
+      }
       end("drop");
     },
     options
@@ -318,10 +449,12 @@ function settle(change: () => void, carried?: string) {
   const before = new Map(
     stopEls().map((el) => [el.dataset.stop, el.getBoundingClientRect().top])
   );
-  flushSync(() => {
-    set(IDLE);
-    change();
-  });
+  withoutGlide(() =>
+    flushSync(() => {
+      set(IDLE);
+      change();
+    })
+  );
   if (still) return;
   for (const el of stopEls()) {
     if (!el.classList.contains("planned-stop") || el.dataset.stop === carried) continue;
@@ -350,7 +483,21 @@ function land(ghost: HTMLElement, el: HTMLElement) {
   if (calm()) return ghost.remove();
   // Read where the stop ends up, not where its own transition starts
   el.style.transition = "none";
-  const to = el.getBoundingClientRect();
+  let { left, top } = el.getBoundingClientRect();
+  let scale = 1;
+  // The pool and ranked rows use different icon sizes. Align the photos,
+  // independent of caption wrapping, as the spring unwinds.
+  if (ghost.dataset.kind === "tile") {
+    const preview = ghost.querySelector<HTMLElement>(".tier-photo");
+    const photo = el.querySelector(".tier-photo")?.getBoundingClientRect();
+    if (preview?.offsetWidth && photo) {
+      scale = photo.width / preview.offsetWidth;
+      left = photo.left - preview.offsetLeft * scale;
+      top = photo.top - preview.offsetTop * scale;
+      ghost.style.transformOrigin = "top left";
+    }
+  }
+  const transform = `translate3d(${left}px, ${top}px, 0)` + (scale === 1 ? "" : ` scale(${scale})`);
   ghost.toggleAttribute("data-landing", true);
   ghost.removeAttribute("data-out");
   delete ghost.dataset.at;
@@ -359,7 +506,7 @@ function land(ghost: HTMLElement, el: HTMLElement) {
   finish(
     ghost,
     ghost.animate(
-      [{ opacity: 1, offset: 0.75 }, { transform: `translate3d(${to.left}px, ${to.top}px, 0)`, opacity: 0 }],
+      [{ opacity: 1, offset: 0.75 }, { transform, opacity: 0 }],
       timing
     ),
     () => el.style.removeProperty("transition")

@@ -2,26 +2,28 @@
 
 import { useEffect, useState } from "react";
 import {
-  Check,
   ExternalLink,
   Loader2,
   RefreshCw,
-  Trash2,
   X,
-  Minus,
-  Plus,
 } from "lucide-react";
+import { DayStrip } from "@/components/DayStrip";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { KlookMark } from "@/components/KlookMark";
+import { KlookOptions } from "@/components/KlookOptions";
 import { GuideCard } from "@/components/GuideCard";
-import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { More } from "@/components/More";
+import { Field } from "@/components/Field";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { ModalSheet } from "@/components/ModalSheet";
+import { TypePicker } from "@/components/TypePicker";
+import { Offer } from "@/components/Offer";
+import { FilterBar, IconButton } from "@/components/Shell";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import {
-  fetchTravelTimeClient,
   searchPlacesClient,
 } from "@/lib/client-services";
+import { matchByName } from "@/lib/day-route";
 import {
   convertToPhp,
   formatCurrency,
@@ -33,6 +35,7 @@ import {
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
+import { klookOptions } from "@/lib/place-klook";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
@@ -42,14 +45,10 @@ import {
   type ExchangeRatesState,
   type ImageAttachment,
   type ItemChecklistEntry,
-  type ItemVoucherLink,
   type ItineraryItem,
   type KlookPackageOption,
   type LocationValue,
   type PlaceCategory,
-  type TransportMode,
-  type TravelSegment,
-  type TravelTimeValue,
   type TripDay,
   type TripMember,
 } from "@/types/trip";
@@ -59,13 +58,15 @@ interface ItemDetailModalProps {
   tripId: string;
   firebaseUid: string | null;
   item: ItineraryItem | null;
-  previousItem: ItineraryItem | null;
+  /** The saved place it came from, which keeps its name if the stop is renamed */
+  placeName?: string;
   /** Closures, flights and last trains that clash with this stop */
   issues: string[];
   guideInSeason: boolean;
   onWatchReel: (code: string) => void;
-  travelSegment: TravelSegment | null;
   days: TripDay[];
+  /** From check-in to check-out, or 0 without a check-out */
+  nights: number;
   members: TripMember[];
   currentUserId: string;
   rates: ExchangeRatesState;
@@ -74,23 +75,16 @@ interface ItemDetailModalProps {
     updated: ItineraryItem,
     changeSummary: string,
     changeDetail?: string,
-    isRefetch?: boolean
+    isRefetch?: boolean,
+    nights?: number
   ) => void;
-  onSaveSegment: (
-    segment: TravelSegment,
-    summary: string,
-    detail?: string,
-    isRefetch?: boolean
-  ) => void;
+  /** Adds the stop to another day and leaves the original alone */
+  onCopy: (copy: ItineraryItem) => void;
   onDelete: (item: ItineraryItem) => void;
 }
 
-const TRAVEL_MODES: Array<{ id: TransportMode; label: string }> = [
-  { id: "transit", label: "Transit" },
-  { id: "walk", label: "Walk" },
-  { id: "drive", label: "Taxi" },
-  { id: "shinkansen", label: "Shinkansen" },
-  { id: "flight", label: "Flight" },
+const LENGTHS = [
+  15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480, 600, 720, 1080, 1440,
 ];
 
 export function ItemDetailModal({
@@ -98,19 +92,19 @@ export function ItemDetailModal({
   tripId,
   firebaseUid,
   item,
-  previousItem,
+  placeName,
   issues,
   guideInSeason,
   onWatchReel,
-  travelSegment,
   days,
   members,
   currentUserId,
   rates,
   onClose,
   onSave,
-  onSaveSegment,
+  onCopy,
   onDelete,
+  nights: savedNights,
 }: ItemDetailModalProps) {
   // Schedule & core fields
   const [title, setTitle] = useState("");
@@ -119,6 +113,8 @@ export function ItemDetailModal({
   const [startTimeStr, setStartTimeStr] = useState("09:00");
   const [durationMinutes, setDurationMinutes] = useState(90);
   const [isAllDay, setIsAllDay] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const [nights, setNights] = useState(0);
 
   // Card 1: Budget & Klook Pricing
   const [amount, setAmount] = useState("0");
@@ -140,33 +136,21 @@ export function ItemDetailModal({
   // Card 2: Location & Pin
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
-  const [latStr, setLatStr] = useState("35.6762");
-  const [lngStr, setLngStr] = useState("139.6503");
   const [locationDirty, setLocationDirty] = useState(false);
   const [locationRefetching, setLocationRefetching] = useState(false);
   const [freshLocationOffer, setFreshLocationOffer] =
     useState<LocationValue | null>(null);
 
-  // Card 3: Travel Time From Previous
-  const [travelMode, setTravelMode] = useState<TransportMode>("transit");
-  const [travelMins, setTravelMins] = useState("15");
-  const [travelFareAmt, setTravelFareAmt] = useState("0");
-  const [travelFareCurr, setTravelFareCurr] = useState<CurrencyCode>("JPY");
-  const [travelDirty, setTravelDirty] = useState(false);
-  const [travelRefetching, setTravelRefetching] = useState(false);
-  const [freshTravelOffer, setFreshTravelOffer] = useState<{
-    travelTime: TravelTimeValue;
-    estimatedFare?: { amount: number; currency: CurrencyCode };
-    sourceLabel: string;
-  } | null>(null);
-
-  // Card 4: Notes, Checklist & Saved Links/Vouchers
+  // Card 4: Notes, checklist and photo
   const [notes, setNotes] = useState("");
   const [checklist, setChecklist] = useState<ItemChecklistEntry[]>([]);
-  const [savedLinks, setSavedLinks] = useState<ItemVoucherLink[]>([]);
   const [attachments, setAttachments] = useState<ImageAttachment[]>([]);
-  const [newLinkLabel, setNewLinkLabel] = useState("");
-  const [newLinkUrl, setNewLinkUrl] = useState("");
+
+  const itemId = item?.id;
+  useEffect(() => {
+    setCopying(false);
+    setNights(savedNights);
+  }, [itemId, open]);
 
   useEffect(() => {
     if (!item || !open) return;
@@ -200,50 +184,16 @@ export function ItemDetailModal({
 
     setAddress(effLoc?.address ?? "");
     setCity(effLoc?.city ?? cityFallback?.city ?? "");
-    setLatStr(
-      effLoc
-        ? String(Number(effLoc.lat.toFixed(4)))
-        : String(cityFallback?.lat ?? 14.5995)
-    );
-    setLngStr(
-      effLoc
-        ? String(Number(effLoc.lng.toFixed(4)))
-        : String(cityFallback?.lng ?? 120.9842)
-    );
     setLocationDirty(false);
     setFreshLocationOffer(null);
 
-    if (travelSegment) {
-      const tt = getEffectiveField(travelSegment.travelTime);
-      setTravelMode(tt?.mode ?? "transit");
-      setTravelMins(String(tt?.minutes ?? 15));
-      const tf = travelSegment.transitFare
-        ? getEffectiveField(travelSegment.transitFare)
-        : null;
-      setTravelFareAmt(tf ? String(tf.amount) : "0");
-      setTravelFareCurr(tf?.currency ?? cityFallback?.currency ?? "PHP");
-    }
-    setTravelDirty(false);
-    setFreshTravelOffer(null);
-
     setNotes(item.notes ?? "");
     setChecklist(item.checklist ?? []);
-    setSavedLinks(
-      item.savedLinks ??
-        (url
-          ? [{ id: "auto-klook", label: "Book on Klook", url }]
-          : [])
-    );
     setAttachments(item.attachments ?? []);
-    setNewLinkLabel("");
-    setNewLinkUrl("");
-  }, [item, travelSegment, open]);
+  }, [item, open]);
 
   if (!item) return null;
 
-  const startMins = startTimeStr
-    .split(":")
-    .reduce((sum, part) => sum * 60 + (Number(part) || 0), 0);
   const travelerCount = Math.max(1, members.length);
   // Category-aware Klook logic:
   // Only show full Klook pricing UI when item has a Klook URL/packages OR is an activity/transit
@@ -270,11 +220,12 @@ export function ItemDetailModal({
     travelerCount,
     rates.toPhp
   );
+  const [hh, mm] = startTimeStr.split(":").map(Number);
+  const startMinutes =
+    (Number.isFinite(hh) ? hh : 9) * 60 + (Number.isFinite(mm) ? mm : 0);
+
   function buildDraftItem(): ItineraryItem {
     const now = new Date().toISOString();
-    const [hh, mm] = startTimeStr.split(":").map(Number);
-    const startMinutes =
-      (Number.isFinite(hh) ? hh : 9) * 60 + (Number.isFinite(mm) ? mm : 0);
 
     return {
       ...item!,
@@ -286,7 +237,6 @@ export function ItemDetailModal({
       isAllDay,
       notes,
       checklist,
-      savedLinks,
       attachments,
       klookUrl: klookUrl.trim() || undefined,
       updatedBy: currentUserId,
@@ -343,16 +293,16 @@ export function ItemDetailModal({
           ? { url: targetUrl, cityHint: city || activeDayCity, tripCities }
           : { query: title, cityHint: city || activeDayCity, tripCities }
       );
-      const match = data.result ?? data.results?.[0];
-      if (match) {
+      const match = data.fetchStatus === "slug-parse" ? undefined : data.result ?? data.results?.[0];
+      if (match && match.price != null) {
         setFreshBudgetOffer({
           budget: {
             amount: match.price,
             currency: match.currency,
-            unit: "per_person",
+            unit: match.group ? "group_total" : "per_person",
           },
           sourceUrl: match.klookUrl,
-          sourceLabel: "Klook",
+          sourceLabel: match.checked ? `Klook estimate (${match.checked})` : "Klook estimate",
         });
       } else if (item!.budget.auto) {
         setFreshBudgetOffer({
@@ -412,7 +362,7 @@ export function ItemDetailModal({
     setFreshLocationOffer(null);
     try {
       const data = await searchPlacesClient({ q: title, city });
-      const first = data.results?.[0];
+      const first = matchByName(title, city, data.results) ?? data.results[0];
       if (first) {
         setFreshLocationOffer({
           address: first.address,
@@ -433,8 +383,6 @@ export function ItemDetailModal({
     const now = new Date().toISOString();
     setAddress(freshLocationOffer.address);
     setCity(freshLocationOffer.city);
-    setLatStr(String(Number(freshLocationOffer.lat.toFixed(4))));
-    setLngStr(String(Number(freshLocationOffer.lng.toFixed(4))));
     setLocationDirty(false);
 
     const updated: ItineraryItem = {
@@ -457,141 +405,10 @@ export function ItemDetailModal({
     setFreshLocationOffer(null);
   }
 
-  // --- Card 3 Handlers: Travel Time From Previous ---
-  async function handleRefetchTravel(targetMode: TransportMode = travelMode) {
-    if (!previousItem) return;
-    const fromLoc = getEffectiveField(previousItem.location);
-    const toLoc = getEffectiveField(item!.location);
-    if (!fromLoc || !toLoc) return;
+  const maxNights = days.length - 1 - days.findIndex((d) => d.id === dayId);
+  const hasNights = category === "stay" && item.stay !== "out" && !copying && maxNights > 0;
 
-    setTravelRefetching(true);
-    setFreshTravelOffer(null);
-    try {
-      const data = await fetchTravelTimeClient({
-        from: fromLoc,
-        to: toLoc,
-        mode: targetMode,
-      });
-      if (data.travelTime) {
-        setFreshTravelOffer({
-          travelTime: data.travelTime,
-          estimatedFare: data.estimatedFare,
-          sourceLabel: data.sourceLabel ?? "Auto Route",
-        });
-      }
-    } finally {
-      setTravelRefetching(false);
-    }
-  }
-
-  function handleSaveManualTravel() {
-    if (!previousItem || !travelSegment) return;
-    const now = new Date().toISOString();
-    const mins = Math.max(1, Number(travelMins) || 15);
-    const fare = Math.max(0, Number(travelFareAmt) || 0);
-
-    const updatedSeg: TravelSegment = {
-      ...travelSegment,
-      travelTime: {
-        ...travelSegment.travelTime,
-        manual: {
-          minutes: mins,
-          distanceKm: travelSegment.travelTime.auto?.distanceKm ?? 2.5,
-          mode: travelMode,
-          summary: `${mins} min (${travelMode})`,
-        },
-        isOverridden: true,
-        editedBy: currentUserId,
-        editedAt: now,
-      },
-      transitFare:
-        fare > 0
-          ? {
-              auto: travelSegment.transitFare?.auto ?? null,
-              manual: {
-                amount: fare,
-                currency: travelFareCurr,
-                unit: "per_person",
-              },
-              isOverridden: true,
-              source: "manual",
-              editedBy: currentUserId,
-              editedAt: now,
-            }
-          : undefined,
-    };
-
-    onSaveSegment(
-      updatedSeg,
-      `Manually edited travel (${previousItem.title} → ${item!.title})`,
-      `${mins} min via ${travelMode}${fare > 0 ? ` · ${formatCurrency(fare, travelFareCurr)}/pax` : ""}`
-    );
-  }
-
-  function applyFreshTravel() {
-    if (!freshTravelOffer || !previousItem || !travelSegment) return;
-    const now = new Date().toISOString();
-    setTravelMode(freshTravelOffer.travelTime.mode);
-    setTravelMins(String(freshTravelOffer.travelTime.minutes));
-    setTravelDirty(false);
-    if (freshTravelOffer.estimatedFare) {
-      setTravelFareAmt(String(freshTravelOffer.estimatedFare.amount));
-      setTravelFareCurr(freshTravelOffer.estimatedFare.currency);
-    }
-
-    const updatedSeg: TravelSegment = {
-      ...travelSegment,
-      travelTime: {
-        auto: freshTravelOffer.travelTime,
-        manual: null,
-        isOverridden: false,
-        source: "maps",
-        sourceLabel: freshTravelOffer.sourceLabel,
-        fetchedAt: now,
-      },
-      transitFare: freshTravelOffer.estimatedFare
-        ? {
-            auto: {
-              amount: freshTravelOffer.estimatedFare.amount,
-              currency: freshTravelOffer.estimatedFare.currency,
-              unit: "per_person",
-            },
-            manual: null,
-            isOverridden: false,
-            source: "maps",
-            sourceLabel: "Transit Est.",
-            fetchedAt: now,
-          }
-        : undefined,
-    };
-
-    onSaveSegment(
-      updatedSeg,
-      `Re-fetched route (${previousItem.title} → ${item!.title})`,
-      `${freshTravelOffer.travelTime.minutes} min via ${freshTravelOffer.travelTime.mode}`,
-      true
-    );
-    setFreshTravelOffer(null);
-  }
-
-  // --- Card 4 Handlers: Links ---
-  function handleAddSavedLink() {
-    const raw = newLinkUrl.trim();
-    if (!raw) return;
-    const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-    setSavedLinks((prev) => [
-      ...prev,
-      {
-        id: `vl-${Date.now()}`,
-        label: newLinkLabel.trim() || normalized.replace(/^https?:\/\/(www\.)?/, "").split("/")[0],
-        url: normalized,
-      },
-    ]);
-    setNewLinkLabel("");
-    setNewLinkUrl("");
-  }
-
-  // Save overall schedule/notes/checklist/links
+  // Save overall schedule/notes/checklist
   function handleSaveAll(e: React.FormEvent) {
     e.preventDefault();
     const now = new Date().toISOString();
@@ -611,8 +428,6 @@ export function ItemDetailModal({
     }
 
     if (locationDirty) {
-      const parsedLat = Number(latStr);
-      const parsedLng = Number(lngStr);
       const fallbackLoc = getEffectiveField(item!.location);
       const cityMeta = resolveCityMeta(city.trim() || fallbackLoc?.city);
       draft = {
@@ -622,12 +437,8 @@ export function ItemDetailModal({
           manual: {
             address: address.trim() || city.trim(),
             city: city.trim() || fallbackLoc?.city || "Destination",
-            lat: Number.isFinite(parsedLat)
-              ? parsedLat
-              : fallbackLoc?.lat ?? cityMeta?.lat ?? 14.5995,
-            lng: Number.isFinite(parsedLng)
-              ? parsedLng
-              : fallbackLoc?.lng ?? cityMeta?.lng ?? 120.9842,
+            lat: fallbackLoc?.lat ?? cityMeta?.lat ?? 14.5995,
+            lng: fallbackLoc?.lng ?? cityMeta?.lng ?? 120.9842,
           },
           isOverridden: true,
           editedBy: currentUserId,
@@ -636,168 +447,176 @@ export function ItemDetailModal({
       };
     }
 
-    onSave(draft, `Updated ${draft.title}`);
-    if (travelDirty) handleSaveManualTravel();
+    if (copying) {
+      if (dayId === item!.dayId) return;
+      onCopy(draft);
+      onClose();
+      return;
+    }
+    onSave(
+      draft,
+      `Updated ${draft.title}`,
+      undefined,
+      false,
+      hasNights && nights !== savedNights ? nights : undefined
+    );
     onClose();
   }
 
-  const effTravel = travelSegment
-    ? getEffectiveField(travelSegment.travelTime)
-    : null;
-  const travelFareNum = Math.max(0, Number(travelFareAmt) || 0);
-  const travelGroupPhp =
-    convertToPhp(travelFareNum, travelFareCurr, rates.toPhp) * travelerCount;
   const effLocForMaps = getEffectiveField(item.location);
   const guide = findGuide({ guideId: item.guideId, name: item.title });
+  const bookable = klookOptions(item.title, placeName);
+  const chosenDay = days.find((d) => d.id === dayId);
+  const dateLabel = chosenDay ? formatDayShortDate(chosenDay.date) : "";
+  const durations = LENGTHS.includes(durationMinutes)
+    ? LENGTHS
+    : [...LENGTHS, durationMinutes].sort((a, b) => a - b);
+  const sameDayCopy = copying && dayId === item.dayId;
+  const notices = sameDayCopy
+    ? [`Already on ${dateLabel}. Choose another day.`]
+    : dayId === item.dayId
+      ? issues
+      : [];
 
   return (
     <ModalSheet
       open={open}
       onClose={onClose}
-      title={item.title}
-      footer={
-        <>
-          <button
-            type="button"
-            className="icon-button hover:text-danger"
-            aria-label={`Remove ${item.title}`}
-            title="Remove"
-            onClick={() => {
-              onDelete(item);
-              onClose();
-            }}
-          >
-            <Trash2 aria-hidden="true" />
-          </button>
-          <button type="submit" form="edit-stop" className="primary flex-1">
-            Save
-          </button>
-        </>
+      title={copying ? "Copy stop" : "Edit stop"}
+      subtitle={copying ? item.title : undefined}
+      cover={<DayStrip days={days} dayId={dayId} onSelect={setDayId} />}
+      notice={
+        notices.length > 0 &&
+        notices.map((notice) => <p key={notice}>{notice}</p>)
+      }
+      done={
+        <button
+          type="submit"
+          form="edit-stop"
+          disabled={sameDayCopy}
+          className="sheet-done"
+        >
+          {copying ? "Copy" : "Save"}
+        </button>
       }
     >
-      <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-4">
-        {issues.length > 0 && (
-          <ul className="space-y-1 text-sm font-semibold text-warning">
-            {issues.map((issue) => (
-              <li key={issue}>{issue}</li>
-            ))}
-          </ul>
-        )}
-
-        {guide && (
-          <GuideCard
-            guide={guide}
-            inSeason={guideInSeason}
-            onWatchReel={onWatchReel}
-          />
-        )}
-
-        {/* COMPACT SCHEDULE CARD */}
-        <section className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              aria-label="Scheduled day"
-              value={dayId}
-              onChange={(e) => setDayId(e.target.value)}
-              className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
+      <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-3">
+        {!copying && (
+          <div className="slip">
+            <PhotoPicker
+              key={`${item.id}-${open}`}
+              tripId={tripId}
+              firebaseUid={firebaseUid}
+              currentUserId={currentUserId}
+              name={item.title}
+              city={getEffectiveField(item.location)?.city}
+              category={category}
+              guideId={item.guideId}
+              attachments={attachments}
+              onChange={setAttachments}
             >
-              {days.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {formatDayShortDate(d.date)}
-                  {d.transferToCity ? ` → ${d.transferToCity}` : ""}
-                </option>
-              ))}
-            </select>
-
-            <label className="flex items-center justify-center gap-1.5 rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-semibold text-ink cursor-pointer">
               <input
-                type="checkbox"
-                checked={isAllDay}
-                onChange={(e) => setIsAllDay(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-accent"
+                type="text"
+                required
+                aria-label="Name"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
               />
-              <span>All day</span>
-            </label>
+            </PhotoPicker>
+            <TypePicker value={category} onChange={setCategory} />
           </div>
-
-          {!isAllDay && (
-            <>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="text-xs font-semibold text-muted">
-                  Starts
+        )}
+        <div className="slip">
+          <div className="slip-row">
+            <div className="cell">
+              <label htmlFor="stop-start" className="cell-label">
+                Starts
+              </label>
+              {isAllDay ? (
+                <button
+                  type="button"
+                  id="stop-start"
+                  className="cell-value"
+                  title="Set a time"
+                  onClick={() => {
+                    setIsAllDay(false);
+                    if (!startTimeStr) setStartTimeStr("09:00");
+                  }}
+                >
+                  All day
+                </button>
+              ) : (
+                <>
                   <input
+                    id="stop-start"
                     type="time"
                     required
                     value={startTimeStr}
                     onChange={(e) => setStartTimeStr(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink tabular-nums outline-none focus:border-accent focus:bg-surface"
                   />
-                </label>
-                <label className="text-xs font-semibold text-muted">
-                  Ends
-                  <input
-                    type="time"
-                    value={formatMinutesToTime((startMins + durationMinutes) % 1440)}
-                    onChange={(e) => {
-                      if (!e.target.value) return;
-                      const [h, m] = e.target.value.split(":").map(Number);
-                      // An end before the start is the next morning
-                      setDurationMinutes((h * 60 + m - startMins + 1440) % 1440 || 1440);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-semibold text-ink tabular-nums outline-none focus:border-accent focus:bg-surface"
+                  <IconButton
+                    icon={X}
+                    label="Clear time, make it all day"
+                    onClick={() => setIsAllDay(true)}
                   />
-                </label>
-              </div>
-              <div
-                role="group"
-                aria-label="Length"
-                className="flex items-center justify-between gap-2"
+                </>
+              )}
+            </div>
+            {!isAllDay && (
+              <Field
+                label="Duration"
               >
-                <span className="text-xs font-semibold text-muted">Length</span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label="15 minutes shorter"
-                    disabled={durationMinutes <= 15}
-                    onClick={() => setDurationMinutes((d) => Math.max(15, d - 15))}
-                    className="icon-button"
-                  >
-                    <Minus aria-hidden="true" />
-                  </button>
-                  <output className="min-w-16 text-center text-sm font-bold text-ink tabular-nums">
-                    {formatDuration(durationMinutes)}
-                  </output>
-                  <button
-                    type="button"
-                    aria-label="15 minutes longer"
-                    disabled={durationMinutes >= 1440}
-                    onClick={() => setDurationMinutes((d) => Math.min(1440, d + 15))}
-                    className="icon-button"
-                  >
-                    <Plus aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-        </section>
+                <select
+                  value={durationMinutes}
+                  onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                >
+                  {durations.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {formatDuration(minutes)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {hasNights && (
+              <Field label="Nights">
+                <select value={nights} onChange={(e) => setNights(Number(e.target.value))}>
+                  {savedNights === 0 && <option value={0}>Not set</option>}
+                  {Array.from({ length: maxNights }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </div>
+          <Field label="Notes">
+            <textarea
+              rows={1}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Meeting point, what to bring…"
+            />
+          </Field>
+        </div>
 
-        {/* ============================================================ */}
+        {/* A copy only needs its day, time and note */}
+        <div hidden={copying} className="space-y-3">
+        <div className="slip">
         {/* CARD 1: BUDGET & PRICING (Category-Aware: Klook vs Non-Klook) */}
-        {/* ============================================================ */}
-        <div>
         <More
-          label="Cost"
+          label="Budget"
           value={parsedAmount > 0 ? `${formatPhp(phpPerPax)} per person` : undefined}
         >
-          <div className="space-y-3">
+          <div className="space-y-1.5">
           {/* Klook Packages (only when Klook applies & packages exist) */}
           {hasKlookContext &&
             item.klookPackages &&
             item.klookPackages.length > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-accent">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium text-accent">
                     Packages
                   </span>
                   {klookUrl && (
@@ -805,7 +624,7 @@ export function ItemDetailModal({
                       href={klookUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+                      className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
                     >
                       <KlookMark label="Open on Klook" />
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -826,28 +645,28 @@ export function ItemDetailModal({
                         key={pkg.id}
                         type="button"
                         onClick={() => handleSelectPackage(pkg)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition ${
                           isSelected
-                            ? "border-accent bg-wash ring-1 ring-accent"
-                            : "border-line bg-surface hover:border-line"
+                            ? "bg-selected"
+                            : "bg-wash"
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-ink">
+                          <p className="text-sm font-medium text-ink">
                             {pkg.name}
                           </p>
                           {pkg.description && (
-                            <p className="mt-0.5 text-xs text-muted">
+                            <p className="mt-0.5 text-sm text-muted">
                               {pkg.description}
                             </p>
                           )}
                         </div>
                         <div className="shrink-0 text-right tabular-nums">
-                          <p className="text-sm font-bold text-accent">
+                          <p className="text-sm font-medium text-accent">
                             {formatCurrency(pkg.price, pkg.currency)}
                           </p>
-                          <p className="text-xs font-semibold text-muted">
-                            {formatPhp(pkgPhp)} each
+                          <p className="text-sm font-medium text-muted">
+                            {formatPhp(pkgPhp)} per person
                           </p>
                         </div>
                       </button>
@@ -859,8 +678,7 @@ export function ItemDetailModal({
 
           {/* Fresh Klook Comparison Banner */}
           {freshBudgetOffer && (
-            <div className="rounded-xl border border-line bg-selected p-3 text-xs">
-              <p className="font-semibold text-accent">
+            <Offer onUse={applyFreshBudget} onKeep={() => setFreshBudgetOffer(null)}>
                 {freshBudgetOffer.sourceLabel}:{" "}
                 <span className="tabular-nums">
                   {formatCurrency(
@@ -877,94 +695,63 @@ export function ItemDetailModal({
                   )
                 )}
                 )
-              </p>
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={applyFreshBudget}
-                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
-                >
-                  <Check className="h-3 w-3" aria-hidden="true" />
-                  Use this
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFreshBudgetOffer(null)}
-                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
-                >
-                  Keep mine
-                </button>
-              </div>
-            </div>
+            </Offer>
           )}
 
-          {/* Price / Currency / Applies-To Inner Panel */}
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[1fr_5.5rem_1fr]">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-muted">
-                  Price
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={amount}
-                  onChange={(e) => {
-                    setAmount(e.target.value);
-                    setSelectedPackageId(null);
-                    setBudgetDirty(true);
-                  }}
-                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-accent"
-                />
+          <div className="space-y-1.5">
+            <div className="slip">
+              <div className="slip-row slip-money">
+                <Field label="Amount">
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="0"
+                    value={amount}
+                    onChange={(e) => {
+                      setAmount(e.target.value);
+                      setSelectedPackageId(null);
+                      setBudgetDirty(true);
+                    }}
+                    className="tabular-nums"
+                  />
+                </Field>
+                <Field label="Currency">
+                  <select
+                    value={currency}
+                    onChange={(e) => {
+                      setCurrency(e.target.value as CurrencyCode);
+                      setSelectedPackageId(null);
+                      setBudgetDirty(true);
+                    }}
+                  >
+                    {SUPPORTED_CURRENCIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-muted">
-                  Currency
-                </label>
-                <select
-                  aria-label="Budget currency"
-                  value={currency}
-                  onChange={(e) => {
-                    setCurrency(e.target.value as CurrencyCode);
-                    setSelectedPackageId(null);
-                    setBudgetDirty(true);
-                  }}
-                  className="w-full rounded-xl border border-line bg-surface px-2 py-2 text-sm font-semibold outline-none focus:border-accent"
-                >
-                  {SUPPORTED_CURRENCIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1">
-                <label className="mb-1 block text-xs font-bold text-muted">
-                  For
-                </label>
-                <select
-                  aria-label="Applies to"
-                  value={unit}
-                  onChange={(e) => {
-                    setUnit(e.target.value as "per_person" | "group_total");
-                    setBudgetDirty(true);
-                  }}
-                  className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-xs font-semibold outline-none focus:border-accent"
-                >
-                  <option value="per_person">
-                    Per person (× {travelerCount})
-                  </option>
-                  <option value="group_total">Group total</option>
-                </select>
-              </div>
+              <FilterBar
+                label="Price is"
+                options={[
+                  { id: "per_person", label: "Per person" },
+                  { id: "group_total", label: "Whole group" },
+                ]}
+                value={unit}
+                onChange={(scope) => {
+                  setUnit(scope);
+                  setBudgetDirty(true);
+                }}
+              />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <p className="text-xs text-muted tabular-nums">
-                {formatPhp(phpGroupTotal)} for the group
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted tabular-nums">
+                <strong className="text-ink">{formatPhp(phpGroupTotal)}</strong>{" "}
+                for {travelerCount} {travelerCount === 1 ? "traveler" : "travelers"}
               </p>
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -973,7 +760,7 @@ export function ItemDetailModal({
                     type="button"
                     onClick={() => void handleFetchFromKlook()}
                     disabled={budgetRefetching}
-                    className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent hover:bg-wash disabled:opacity-60"
+                    className="text-action"
                   >
                     {budgetRefetching ? (
                       <Loader2
@@ -983,7 +770,7 @@ export function ItemDetailModal({
                     ) : (
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     )}
-                    <span>Update price</span>
+                    <span>Compare estimate</span>
                   </button>
                 )}
               </div>
@@ -998,7 +785,7 @@ export function ItemDetailModal({
                 value={klookUrl}
                 onChange={(e) => setKlookUrl(e.target.value)}
                 placeholder="Klook link"
-                className="flex-1 rounded-xl border border-line bg-wash px-3 py-1.5 text-xs outline-none focus:border-line focus:bg-surface"
+                className="sheet-field flex-1"
               />
               {klookUrl && (
                 <a
@@ -1006,7 +793,7 @@ export function ItemDetailModal({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Open on Klook"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line text-accent hover:bg-wash"
+                  className="icon-button"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
@@ -1016,7 +803,7 @@ export function ItemDetailModal({
             <button
               type="button"
               onClick={() => setShowOptionalKlookInput(true)}
-              className="text-xs font-semibold text-hint hover:text-accent"
+              className="text-action"
             >
               <KlookMark label="" /> Add a Klook link
             </button>
@@ -1024,42 +811,25 @@ export function ItemDetailModal({
         </div>
         </More>
 
+        {bookable.length > 0 && (
+          <More label="Klook" value={bookable[0].label}>
+            <KlookOptions options={bookable} rates={rates} />
+          </More>
+        )}
+
         {/* ============================================================ */}
         {/* CARD 2: LOCATION & PIN                                       */}
         {/* ============================================================ */}
-        <More label="Location" value={address || city}>
-          <div className="space-y-3">
+        <More label="Location" value={city || address}>
+          <div className="space-y-1.5">
           {freshLocationOffer && (
-            <div className="rounded-xl border border-line bg-selected p-3 text-xs">
-              <p className="font-semibold text-accent">
-                {freshLocationOffer.address} (
-                {freshLocationOffer.lat.toFixed(4)},{" "}
-                {freshLocationOffer.lng.toFixed(4)})
-              </p>
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={applyFreshLocation}
-                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent"
-                >
-                  <Check className="h-3 w-3" aria-hidden="true" />
-                  Use this
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFreshLocationOffer(null)}
-                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
-                >
-                  Keep mine
-                </button>
-              </div>
-            </div>
+            <Offer onUse={applyFreshLocation} onKeep={() => setFreshLocationOffer(null)}>
+                {freshLocationOffer.address}
+            </Offer>
           )}
 
-          <div>
-            <label className="mb-1 block text-xs font-bold text-muted">
-              Address
-            </label>
+          <div className="slip">
+          <Field label="Address">
             <input
               type="text"
               value={address}
@@ -1067,53 +837,21 @@ export function ItemDetailModal({
                 setAddress(e.target.value);
                 setLocationDirty(true);
               }}
-              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-xs font-medium outline-none focus:border-accent focus:bg-surface"
+              className="sheet-field w-full"
             />
-          </div>
+          </Field>
 
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-muted">
-                City
-              </label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
-                  setLocationDirty(true);
-                }}
-                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-medium outline-none focus:border-accent focus:bg-surface"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-muted">
-                Lat
-              </label>
-              <input
-                type="text"
-                value={latStr}
-                onChange={(e) => {
-                  setLatStr(e.target.value);
-                  setLocationDirty(true);
-                }}
-                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-medium tabular-nums outline-none focus:border-accent focus:bg-surface"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-muted">
-                Lng
-              </label>
-              <input
-                type="text"
-                value={lngStr}
-                onChange={(e) => {
-                  setLngStr(e.target.value);
-                  setLocationDirty(true);
-                }}
-                className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-xs font-medium tabular-nums outline-none focus:border-accent focus:bg-surface"
-              />
-            </div>
+          <Field label="City">
+            <input
+              type="text"
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setLocationDirty(true);
+              }}
+              className="sheet-field w-full"
+            />
+          </Field>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
@@ -1121,7 +859,7 @@ export function ItemDetailModal({
               href={buildSinglePlaceMapsUrl(title || item.title, effLocForMaps)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
+              className="text-action"
             >
               <span>Google Maps</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -1132,179 +870,29 @@ export function ItemDetailModal({
                 type="button"
                 onClick={() => void handleRefetchLocation()}
                 disabled={locationRefetching}
-                className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent hover:bg-selected disabled:opacity-60"
+                className="text-action"
               >
                 {locationRefetching ? (
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 ) : (
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 )}
-                <span>Look up again</span>
+                <span>Find address</span>
               </button>
             </div>
           </div>
         </div>
         </More>
 
-        {/* ============================================================ */}
-        {/* CARD 3: TRAVEL TIME FROM PREVIOUS                            */}
-        {/* ============================================================ */}
-        {previousItem && travelSegment && !isAllDay && (
-          <More label="Getting there" value={formatDuration(Number(travelMins) || 0)}>
-            <div className="space-y-3">
-            {/* 5 Transport Mode Pills */}
-            <div className="flex flex-wrap gap-1.5">
-              {TRAVEL_MODES.map((m) => {
-                const selected = travelMode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      setTravelMode(m.id);
-                      setTravelDirty(true);
-                      void handleRefetchTravel(m.id);
-                    }}
-                    className={`rounded-md border px-3 py-1 text-xs font-bold transition ${
-                      selected
-                        ? "border-line bg-accent text-on-accent"
-                        : "border-line bg-surface text-muted hover:bg-wash"
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {freshTravelOffer && (
-              <div className="rounded-xl border border-line bg-wash p-3 text-xs">
-                <p className="font-semibold text-accent">
-                  {freshTravelOffer.sourceLabel}:{" "}
-                  {freshTravelOffer.travelTime.minutes} min (
-                  {freshTravelOffer.travelTime.distanceKm} km ·{" "}
-                  {freshTravelOffer.travelTime.mode})
-                </p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={applyFreshTravel}
-                    className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent"
-                  >
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                    Use this
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFreshTravelOffer(null)}
-                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
-                  >
-                    Keep mine
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-muted">
-                  Minutes
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="1440"
-                  value={travelMins}
-                  onChange={(e) => {
-                    setTravelMins(e.target.value);
-                    setTravelDirty(true);
-                  }}
-                  className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-line focus:bg-surface"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-muted">
-                  Fare per person
-                </label>
-                <div className="flex gap-1.5">
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={travelFareAmt}
-                    onChange={(e) => {
-                      setTravelFareAmt(e.target.value);
-                      setTravelDirty(true);
-                    }}
-                    className="w-full rounded-xl border border-line bg-wash px-2.5 py-2 text-sm font-bold tabular-nums outline-none focus:border-line focus:bg-surface"
-                  />
-                  <select
-                    aria-label="Travel fare currency"
-                    value={travelFareCurr}
-                    onChange={(e) => {
-                      setTravelFareCurr(e.target.value as CurrencyCode);
-                      setTravelDirty(true);
-                    }}
-                    className="rounded-xl border border-line bg-wash px-1.5 py-2 text-xs font-semibold outline-none focus:border-line"
-                  >
-                    {SUPPORTED_CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <span className="text-xs text-muted tabular-nums">
-                {effTravel?.distanceKm ?? 0} km · Group{" "}
-                <strong className="font-bold text-ink">
-                  {formatPhp(travelGroupPhp)}
-                </strong>
-              </span>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => void handleRefetchTravel(travelMode)}
-                  disabled={travelRefetching}
-                  className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-accent hover:bg-wash disabled:opacity-60"
-                >
-                  {travelRefetching ? (
-                    <Loader2
-                      className="h-3 w-3 animate-spin"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                  )}
-                  <span>Look up again</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </More>
+        {guide && (
+          <GuideCard
+            guide={guide}
+            inSeason={guideInSeason}
+            onWatchReel={onWatchReel}
+          />
         )}
 
-        {/* ============================================================ */}
-        {/* CARD 4: ITINERARY NOTES, CHECKLIST & SAVED LINKS / VOUCHERS  */}
-        {/* ============================================================ */}
-        <More label="Notes" value={notes}>
-          <div className="space-y-3">
-          <textarea
-            rows={3}
-            aria-label="Itinerary notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-xs leading-relaxed text-ink outline-none focus:border-accent focus:bg-surface"
-          />
-
-          </div>
-        </More>
-
+        {/* CARD 4: CHECKLIST */}
         <More
           label="Checklist"
           value={checklist.length > 0 ? String(checklist.length) : undefined}
@@ -1319,125 +907,31 @@ export function ItemDetailModal({
           />
 
         </More>
+        </div>
+        </div>
 
-        <More
-          label="Links"
-          value={savedLinks.length > 0 ? String(savedLinks.length) : undefined}
-        >
-          <div className="space-y-2">
-            {savedLinks.map((lnk) => (
-              <div
-                key={lnk.id}
-                className="flex min-h-11 items-center justify-between gap-2"
-              >
-                <a
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex flex-1 items-center justify-between gap-2 text-xs font-bold text-accent hover:underline min-w-0"
-                >
-                  <span className="truncate">{lnk.label}</span>
-                  <ExternalLink
-                    className="h-3.5 w-3.5 shrink-0 text-accent"
-                    aria-hidden="true"
-                  />
-                </a>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSavedLinks((prev) => prev.filter((l) => l.id !== lnk.id))
-                  }
-                  aria-label={`Remove link ${lnk.label}`}
-                  className="text-hint hover:text-danger"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            ))}
-
-            <div className="grid grid-cols-[1fr_1.4fr_auto] gap-1.5">
-              <input
-                type="text"
-                value={newLinkLabel}
-                onChange={(e) => setNewLinkLabel(e.target.value)}
-                placeholder="Name"
-                className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
-              />
-              <input
-                type="text"
-                value={newLinkUrl}
-                onChange={(e) => setNewLinkUrl(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddSavedLink();
-                  }
-                }}
-                placeholder="Link"
-                className="rounded-xl border border-line bg-wash px-2.5 py-2 text-xs outline-none focus:border-accent focus:bg-surface"
-              />
-              <button
-                type="button"
-                onClick={handleAddSavedLink}
-                className="rounded-xl bg-accent px-3 py-2 text-xs font-bold text-on-accent hover:bg-accent"
-              >
-                Add
-              </button>
-            </div>
-          </div>
-
-        </More>
-
-        <More
-          label="Photos"
-          value={attachments.length > 0 ? String(attachments.length) : undefined}
-        >
-          <div>
-            <ImageAttachmentsPanel
-              tripId={tripId}
-              firebaseUid={firebaseUid}
-              currentUserId={currentUserId}
-              attachments={attachments}
-              searchQuery={title || item.title}
-              searchCity={city}
-              enableWebSearch
-              onChange={(next, addedLabel) => {
-                setAttachments(next);
-                onSave(
-                  { ...buildDraftItem(), attachments: next },
-                  addedLabel
-                    ? `Uploaded "${addedLabel}" to ${title.trim() || item.title}`
-                    : `Updated voucher images on ${title.trim() || item.title}`
-                );
-              }}
-            />
-          </div>
-        </More>
-
-        <More label="Name and type">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
-            <input
-              type="text"
-              aria-label="Place or activity title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-line bg-wash px-3 py-2 text-sm font-bold text-ink outline-none focus:border-accent focus:bg-surface"
-            />
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as PlaceCategory)}
-              className="rounded-xl border border-line bg-wash px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-accent focus:bg-surface"
+        <div className="slip">
+          {days.length > 1 && (
+            <button
+              type="button"
+              className="sheet-row"
+              onClick={() => setCopying(!copying)}
             >
-              <option value="activity">Activity</option>
-              <option value="food">Food</option>
-              <option value="sight">Sight</option>
-              <option value="stay">Stay</option>
-              <option value="transit">Transit</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-        </More>
+              {copying ? "Edit original instead" : "Copy to another day"}
+            </button>
+          )}
+          {!copying && (
+            <button
+              type="button"
+              className="sheet-row sheet-remove"
+              onClick={() => {
+                onDelete(item);
+                onClose();
+              }}
+            >
+              Remove stop
+            </button>
+          )}
         </div>
       </form>
     </ModalSheet>

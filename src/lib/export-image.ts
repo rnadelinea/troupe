@@ -1,7 +1,10 @@
+import { railwayLogo } from "@/lib/brands";
+import { withFlightStops } from "@/lib/bookings";
 import { formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import { collectTripChecklist, slugify, type ChecklistExportItem } from "@/lib/export-helpers";
 import { timeInAir } from "@/lib/flights";
-import { formatDuration, formatMinutesToTime } from "@/lib/travel";
+import { RIDE_ART, rideFacts, type RideFacts } from "@/lib/ride";
+import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeDayMetrics,
   computeTripMetrics,
@@ -9,11 +12,11 @@ import {
   formatDayWeekday,
   getDayAllDayItems,
   getSortedDayTimedItems,
-  resolveTravelSegment,
 } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
   type ExchangeRatesState,
+  type ItineraryItem,
   type Trip,
   type TripDay,
 } from "@/types/trip";
@@ -31,6 +34,7 @@ export const INK = "#1b2230";
 export const MUTED = "#5d6470";
 export const EDGE = "#d3d4ce";
 const LINE = "#e3e3dd";
+const RIDE_INK = "#243a5e";
 const FAMILY = 'Familjen, -apple-system, "Segoe UI", system-ui, sans-serif';
 
 export interface PlacedText {
@@ -147,13 +151,16 @@ class Layout {
   private readonly measure = document.createElement("canvas").getContext("2d")!;
   readonly left: number;
   readonly right: number;
+  private readonly planned: Trip;
 
   constructor(
     readonly trip: Trip,
     readonly rates: ExchangeRatesState,
     readonly options: ExportOptions,
-    readonly width: number
+    readonly width: number,
+    readonly logos: Map<string, HTMLImageElement> = new Map()
   ) {
+    this.planned = options.includeFlights ? withFlightStops(trip) : trip;
     this.left = Math.round(width * 0.06);
     this.right = width - this.left;
   }
@@ -219,7 +226,10 @@ class Layout {
   day(day: TripDay, detail: boolean) {
     const { trip, rates, options, left } = this;
     const people = Math.max(1, trip.members.length);
-    const timed = getSortedDayTimedItems(trip, day.id);
+    // The flight itself. Check-in and bags are yours to plan, and what runs past midnight was said the day before
+    const timed = getSortedDayTimedItems(this.planned, day.id).filter(
+      (i) => !i.flightPart || (i.flightPart === "fly" && !i.id.endsWith("~on"))
+    );
     const items = [...getDayAllDayItems(trip, day.id), ...timed];
     const column = left + 132;
 
@@ -239,6 +249,11 @@ class Layout {
         detail && price && budget && budget.currency !== "PHP"
           ? formatCurrency(budget.amount, budget.currency)
           : "";
+      const ride = rideFacts(item, trip.details?.flights.find((f) => f.id === item.flightId));
+      if (ride) {
+        this.ride(item, ride, column, price, detail);
+        return;
+      }
       const room = this.right - column;
       const title = wrap(this.measure, item.title, room - (price ? 160 : 0), 29, 600, 2);
       const address = detail ? getEffectiveField(item.location)?.address?.trim() : "";
@@ -247,12 +262,9 @@ class Layout {
         detail && options.includeNotes && item.notes?.trim()
           ? wrap(this.measure, item.notes, room, 24, 400, 4)
           : [];
-      const next = item.isAllDay ? undefined : timed[timed.indexOf(item) + 1];
-      const segment = detail && next ? resolveTravelSegment(trip, item, next) : null;
-      const travel = segment ? getEffectiveField(segment.travelTime) : null;
       const body = title.length * 37 + (under.length + notes.length) * 32;
       this.blocks.push({
-        height: body + (travel ? 78 : detail ? 28 : 18),
+        height: body + (detail ? 28 : 18),
         draw: (pen, y) => {
           pen.text(item.isAllDay ? "All day" : formatMinutesToTime(item.startMinutes), left, y + 28, 27, { color: MUTED });
           let at = y - 9;
@@ -261,15 +273,69 @@ class Layout {
           if (local) pen.text(local, this.right, y + 61, 23, { color: MUTED, align: "right" });
           at += 1;
           for (const line of [...under, ...notes]) pen.text(line, column, (at += 32), 24, { color: MUTED });
-          if (travel) {
-            const text = `${formatDuration(travel.minutes)} ${travel.mode}`;
-            const width = pen.text(text, column, y + body + 40, 22, { color: MUTED });
-            pen.line(column + width + 16, y + body + 33, this.right);
-          }
         },
       });
     });
     this.gap(28);
+  }
+
+  /** One slim line between two places, as in the app: its mark, how long, the way and the times. */
+  private ride(item: ItineraryItem, ride: RideFacts, column: number, price: string, detail: boolean) {
+    const { left, right, measure } = this;
+    const size = 23;
+    const known = Boolean(ride.from && ride.to);
+    const logo = this.logos.get(logoOf(item) ?? "");
+    const times = `${ride.departs}–${ride.arrives}`;
+    const lead = [ride.duration, price].filter(Boolean).join(" · ");
+    const inner = column + 42;
+    measure.font = `400 ${size}px ${FAMILY}`;
+    const timesWidth = measure.measureText(times).width;
+    measure.font = `600 ${size}px ${FAMILY}`;
+    const start = inner + (lead ? measure.measureText(lead).width + 14 : 0);
+    const way = known ? [ride.service, `${ride.from} → ${ride.to}`].filter(Boolean).join(" · ") : ride.service || ride.label;
+    // Paper can't be tapped for the rest, so a long one goes on to a second line
+    const lines = wrap(measure, way, right - timesWidth - 24 - start, size, 400, 2);
+    const notes = detail && this.options.includeNotes && item.notes?.trim()
+      ? wrap(measure, item.notes, right - inner, 22, 400, 2)
+      : [];
+    const height = (lines.length + notes.length) * 30;
+    this.blocks.push({
+      height: height + (detail ? 26 : 16),
+      draw: (pen, y) => {
+        const { ctx } = pen;
+        // The way on, under the times of the stops
+        ctx.strokeStyle = "#b3b7bf";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(left + 34, y);
+        ctx.lineTo(left + 34, y + height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (logo) {
+          const by = 28 / Math.max(logo.naturalWidth || 1, logo.naturalHeight || 1);
+          const [w, h] = [(logo.naturalWidth || 1) * by, (logo.naturalHeight || 1) * by];
+          ctx.drawImage(logo, column + 14 - w / 2, y + 15 - h / 2, w, h);
+        } else {
+          const { soft, solid, turn } = RIDE_ART[ride.mode];
+          ctx.save();
+          ctx.translate(column + 14, y + 15);
+          if (turn) ctx.rotate((turn * Math.PI) / 180);
+          ctx.scale(28 / 24, 28 / 24);
+          ctx.translate(-12, -12);
+          ctx.fillStyle = RIDE_INK;
+          ctx.globalAlpha = 0.38;
+          ctx.fill(new Path2D(soft));
+          ctx.globalAlpha = 1;
+          ctx.fill(new Path2D(solid), "evenodd");
+          ctx.restore();
+        }
+        if (lead) pen.text(lead, inner, y + 23, size, { weight: 600, color: RIDE_INK });
+        lines.forEach((line, n) => pen.text(line, start, y + 23 + n * 30, size, { color: MUTED }));
+        notes.forEach((line, n) => pen.text(line, inner, y + 23 + (lines.length + n) * 30, 22, { color: MUTED }));
+        pen.text(times, right, y + 23, size, { color: MUTED, align: "right" });
+      },
+    });
   }
 
   dayHeading(day: TripDay) {
@@ -381,6 +447,29 @@ async function fontsReady() {
   ).catch(() => {});
 }
 
+const logoOf = (item: ItineraryItem) =>
+  item.flightPart || (item.ride && item.ride.mode !== "rail")
+    ? undefined
+    : railwayLogo(item.ride ? `${item.ride.operator ?? ""} ${item.ride.line ?? ""}` : item.title);
+
+/** The railways' logos, loaded before anything is drawn. A missing one leaves the plain train. */
+async function loadLogos(trip: Trip): Promise<Map<string, HTMLImageElement>> {
+  const urls = new Set(trip.items.filter((i) => i.category === "transit").map(logoOf));
+  const loaded = new Map<string, HTMLImageElement>();
+  await Promise.all(
+    [...urls].map(async (url) => {
+      if (!url) return;
+      const image = new Image();
+      image.src = url;
+      try {
+        await image.decode();
+        loaded.set(url, image);
+      } catch {}
+    })
+  );
+  return loaded;
+}
+
 function tripLines(trip: Trip, rates: ExchangeRatesState, options: ExportOptions): string[] {
   const people = trip.members.length;
   const { phpPerPerson } = computeTripMetrics(trip, rates.toPhp);
@@ -397,7 +486,7 @@ export async function renderTripImage(
   options: ExportOptions
 ): Promise<string> {
   await fontsReady();
-  const layout = new Layout(trip, rates, options, 1080);
+  const layout = new Layout(trip, rates, options, 1080, await loadLogos(trip));
   layout.header(trip.title, tripLines(trip, rates, options));
   layout.flights();
   for (const day of trip.days) {
@@ -416,7 +505,7 @@ export async function renderDayImage(
   options: ExportOptions
 ): Promise<string> {
   await fontsReady();
-  const layout = new Layout(trip, rates, options, 1080);
+  const layout = new Layout(trip, rates, options, 1080, await loadLogos(trip));
   const index = trip.days.findIndex((d) => d.id === day.id);
   const { phpPerPerson } = computeDayMetrics(trip, day.id, rates.toPhp);
   layout.header(
@@ -456,7 +545,7 @@ export async function renderTripPages(
 ): Promise<ExportPage[]> {
   await fontsReady();
   const width = 1700;
-  const layout = new Layout(trip, rates, options, width);
+  const layout = new Layout(trip, rates, options, width, await loadLogos(trip));
   layout.header(trip.title, tripLines(trip, rates, options));
   layout.flights();
   for (const day of trip.days) {

@@ -1,24 +1,29 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { CalendarPlus, Download, Trash2 } from "lucide-react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Trash2 } from "@/components/icons";
 import { AllDaysGrid } from "@/components/plan/AllDaysGrid";
 import { DateGrid } from "@/components/plan/DateGrid";
 import { DayEditorSheet } from "@/components/plan/DayEditorSheet";
-import { DayHero } from "@/components/plan/DayHero";
+import { DayHeader } from "@/components/plan/DayHeader";
+import { DayMap } from "@/components/plan/DayMap";
 import { DayList } from "@/components/plan/DayList";
 import { DaySchedule } from "@/components/plan/DaySchedule";
-import { useCarriedStop, useDragHost, useLeaving } from "@/components/plan/drag";
+import { useDaySwipe } from "@/lib/use-day-swipe";
+import { calm, ease, useCarriedStop, useDragHost, useLeaving } from "@/components/plan/drag";
+import { PlanTiers } from "./plan/PlanTiers";
 import { PlaceLibrary } from "@/components/plan/PlaceLibrary";
+import { CoverFlag } from "@/components/CoverFlag";
+import { useTuck } from "@/components/plan/useTuck";
 import { ViewMenu, type PlanView } from "@/components/plan/ViewMenu";
 import { RunningLateSheet } from "@/components/RunningLateSheet";
-import type { SceneTheme } from "@/lib/theme";
+import { shiftFlight, withFlightStops, withoutAirport } from "@/lib/bookings";
+import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import type {
-  ExchangeRatesState,
+  FlightDetail,
   ItineraryItem,
   SavedPlace,
-  TravelSegment,
   Trip,
   TripDay,
 } from "@/types/trip";
@@ -28,9 +33,7 @@ interface PlanTabProps {
   tripCities: string[];
   activeDay: TripDay;
   view: PlanView;
-  scene: SceneTheme | null;
   currentUserId: string;
-  rates: ExchangeRatesState;
   /** Buttons that every section shows in its header */
   tools: ReactNode;
   onChangeView: (view: PlanView) => void;
@@ -38,12 +41,10 @@ interface PlanTabProps {
   onSelectDay: (dayId: string) => void;
   onAddDay: () => void;
   onUpdateDay: (day: TripDay) => void;
+  /** With where it was dropped, if it was dragged */
+  onAddTransit: (at?: { dayId: string; start?: number }) => void;
+  onFindSpot: (item: ItineraryItem) => Promise<boolean>;
   onSelectItem: (item: ItineraryItem) => void;
-  onSelectSegment: (
-    from: ItineraryItem,
-    to: ItineraryItem,
-    segment: TravelSegment
-  ) => void;
   onAddPlaceToDay: (place: SavedPlace, dayId: string, startMinutes?: number) => void;
   onMoveItem: (
     itemId: string,
@@ -55,9 +56,11 @@ interface PlanTabProps {
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onDelayDay: (startTimes: Map<string, number>, delayMinutes: number) => void;
   onOpenPlace: (place: SavedPlace) => void;
-  onOpenAddPlace: () => void;
-  onOpenFlights: () => void;
-  onExport: () => void;
+  /** With the time tapped, if there was one */
+  onOpenAddPlace: (startMinutes?: number) => void;
+  onOpenFlight: (flightId: string) => void;
+  onChangeFlight: (flight: FlightDetail, message: string, pushed?: Map<string, number>) => void;
+  onRemoveFlight: (flight: FlightDetail) => void;
 }
 
 export function PlanTab({
@@ -65,17 +68,16 @@ export function PlanTab({
   tripCities,
   activeDay,
   view,
-  scene,
   currentUserId,
-  rates,
   tools,
   onChangeView,
   onSwitchTrip,
   onSelectDay,
   onAddDay,
   onUpdateDay,
+  onAddTransit,
+  onFindSpot,
   onSelectItem,
-  onSelectSegment,
   onAddPlaceToDay,
   onMoveItem,
   onRemoveItem,
@@ -83,15 +85,20 @@ export function PlanTab({
   onDelayDay,
   onOpenPlace,
   onOpenAddPlace,
-  onOpenFlights,
-  onExport,
+  onOpenFlight,
+  onChangeFlight,
+  onRemoveFlight,
 }: PlanTabProps) {
   const columnRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
   const [editingDay, setEditingDay] = useState<TripDay | null>(null);
   const [late, setLate] = useState(false);
   const closeEditor = useCallback(() => setEditingDay(null), []);
   const closeLate = useCallback(() => setLate(false), []);
-  const single = view === "day" || view === "schedule";
+  const single = view !== "agenda" && view !== "grid";
+  // All days scrolls inside itself and the map moves, so their page never does
+  useTuck(headerRef, view !== "grid" && view !== "map");
 
   function show(dayId: string, next: PlanView) {
     onSelectDay(dayId);
@@ -100,36 +107,123 @@ export function PlanTab({
     window.scrollTo(0, 0);
   }
 
+
+  // Flights stand among the stops and handle the same, but change the flight
+  const planned = useMemo(() => withFlightStops(trip), [trip]);
+  const flightOf = (item: ItineraryItem) =>
+    trip.details?.flights.find((f) => f.id === item.flightId);
+
+  // A later day comes in from the right, an earlier one from the left
+  const shownRef = useRef({ tripId: trip.id, index: -1, view });
+  const index = trip.days.findIndex((d) => d.id === activeDay.id);
+  useLayoutEffect(() => {
+    const was = shownRef.current;
+    shownRef.current = { tripId: trip.id, index, view };
+    const way = Math.sign(index - was.index);
+    if (was.index < 0 || was.tripId !== trip.id || calm()) return;
+    const switched = was.view !== view;
+    if (!switched && (!single || !way)) return;
+    const animation = stackRef.current?.animate(
+      [{ opacity: 0.65, transform: switched ? "translateY(5px)" : `translateX(${way * 14}px)` },
+       { opacity: 1, transform: "none" }],
+      { duration: 180, easing: ease }
+    );
+    return () => animation?.cancel();
+  }, [trip.id, index, view, single]);
+
+  // A place added with a tap drops into the day
+  const beforeAddRef = useRef<Set<string> | null>(null);
+  useLayoutEffect(() => {
+    const before = beforeAddRef.current;
+    const added = before && trip.items.find((i) => !before.has(i.id));
+    if (!added) return;
+    beforeAddRef.current = null;
+    if (calm()) return;
+    stackRef.current?.querySelector(`[data-stop="${CSS.escape(added.id)}"]`)?.animate(
+      [
+        { opacity: 0, transform: "translateY(-14px) scale(0.94)" },
+        { opacity: 1, transform: "translateY(2px) scale(1.01)", offset: 0.6 },
+        { transform: "none" },
+      ],
+      { duration: 340, easing: "ease-out" }
+    );
+  }, [trip.items]);
+
+  function selectItem(item: ItineraryItem) {
+    if (item.flightId) onOpenFlight(item.flightId);
+    else onSelectItem(item);
+  }
+
+  function moveItem(item: ItineraryItem, start: number, dayId: string, pushed?: Map<string, number>) {
+    if (!item.flightPart) {
+      onMoveItem(item.id, start, dayId, pushed);
+      return;
+    }
+    const dateOf = (id: string) => Date.parse(trip.days.find((d) => d.id === id)?.date ?? "");
+    const days = (dateOf(dayId) - dateOf(item.dayId)) / 86_400_000;
+    const flight = shiftFlight(trip, item, { move: days * 1440 + start - item.startMinutes });
+    if (flight) {
+      onChangeFlight(flight, `Moved ${item.title} to ${formatMinutesToTime(start)}`, pushed);
+    }
+  }
+
+  function resizeItem(item: ItineraryItem, minutes: number) {
+    if (!item.flightPart) {
+      onResizeItem(item, minutes);
+      return;
+    }
+    const flight = shiftFlight(trip, item, { stretch: minutes - item.durationMinutes });
+    if (flight) onChangeFlight(flight, `Changed ${item.title} to ${formatDuration(minutes)}`);
+  }
+
+  function removeItem(item: ItineraryItem) {
+    const flight = flightOf(item);
+    if (!item.flightPart || !flight) onRemoveItem(item);
+    else if (item.flightPart === "fly") onRemoveFlight(flight);
+    else onChangeFlight(withoutAirport(flight, item.flightPart), `Removed ${item.title}`);
+  }
+
   useDragHost({
     onDrop: (payload, { dayId, start, pushed }) => {
       if (payload.kind === "place") {
         onAddPlaceToDay(payload.place, dayId, start);
         return;
       }
-      const item = trip.items.find((i) => i.id === payload.id);
-      if (item) onMoveItem(item.id, start ?? item.startMinutes, dayId, pushed);
+      if (payload.kind === "ride") {
+        onAddTransit({ dayId, start });
+        return;
+      }
+      const item = planned.items.find((i) => i.id === payload.id);
+      if (item) moveItem(item, start ?? item.startMinutes, dayId, pushed);
     },
     onRemove: (id) => {
-      const item = trip.items.find((i) => i.id === id);
-      if (item) onRemoveItem(item);
+      const item = planned.items.find((i) => i.id === id);
+      if (item) removeItem(item);
     },
   });
 
   const dayActions = {
     onEditDay: setEditingDay,
-    onSelectItem,
-    onSelectSegment,
-    onOpenFlights,
+    onSelectItem: selectItem,
     onRunningLate: () => setLate(true),
   };
+  useDaySwipe(stackRef, {
+    enabled: view === "day" || view === "schedule",
+    first: index <= 0,
+    last: index >= trip.days.length - 1,
+    onStep: (way) => {
+      const next = trip.days[index + way];
+      if (next) show(next.id, view);
+    },
+  });
   const first = trip.days[0];
   const last = trip.days[trip.days.length - 1];
 
   return (
-    <>
+    <PlanTiers trip={planned} userId={currentUserId}>
       <div className={`planning-layout mode-${view}`}>
         <section className="plan-column" ref={columnRef} aria-label="Itinerary">
-          <div className="calendar-top cover-band winter">
+          <div className="calendar-top cover-band winter" ref={headerRef}>
             <div className="page-title">
               <h1>
                 <button
@@ -142,56 +236,52 @@ export function PlanTab({
                   <span>{last.date.slice(0, 4)}</span>
                 </button>
               </h1>
+              <CoverFlag />
               <div className="tools">
                 <ViewMenu value={view} onChange={(next) => show(activeDay.id, next)} />
                 {tools}
               </div>
             </div>
             <DateGrid
-              trip={trip}
+              trip={planned}
               activeDayId={single ? activeDay.id : null}
               onSelect={(id) => show(id, single ? view : "day")}
             />
           </div>
 
-          <div className="day-stack">
+          <div className="day-stack" ref={stackRef}>
             {view === "day" && (
               <>
-                <div className="winter">
-                  <DayHero trip={trip} day={activeDay} scene={scene} onAdd={onOpenAddPlace} />
-                </div>
-                <DayList trip={trip} day={activeDay} rates={rates} {...dayActions} />
+                <DayHeader day={activeDay} onEdit={() => setEditingDay(activeDay)} onAdd={() => onOpenAddPlace()} onAddTransit={() => onAddTransit()} />
+                <DayList trip={planned} day={activeDay} {...dayActions} />
               </>
             )}
             {view === "schedule" && (
               <DaySchedule
                 key={activeDay.id}
-                trip={trip}
+                trip={planned}
                 day={activeDay}
-                onSelectItem={onSelectItem}
-                onResizeItem={onResizeItem}
+                onSelectItem={selectItem}
+                onResizeItem={resizeItem}
                 onAdd={onOpenAddPlace}
+              />
+            )}
+            {view === "map" && (
+              <DayMap
+                trip={planned}
+                day={activeDay}
+                onSelectItem={selectItem}
+                onFindSpot={onFindSpot}
+                onAdd={() => onOpenAddPlace()}
               />
             )}
             {view === "agenda" && (
               <>
-                <div className="agenda-heading winter">
-                  <strong>All days</strong>
-                  <button type="button" className="export" onClick={onAddDay}>
-                    <CalendarPlus aria-hidden="true" />
-                    Add day
-                  </button>
-                  <button type="button" className="export ml-3" onClick={onExport}>
-                    <Download aria-hidden="true" />
-                    Export
-                  </button>
-                </div>
                 {trip.days.map((day) => (
                   <DayList
                     key={day.id}
-                    trip={trip}
+                    trip={planned}
                     day={day}
-                    rates={rates}
                     agenda={{
                       onOpen: () => show(day.id, "day"),
                       onAdd: () => {
@@ -202,19 +292,21 @@ export function PlanTab({
                     {...dayActions}
                   />
                 ))}
+                <div className="winter result-more">
+                  <button type="button" className="secondary" onClick={onAddDay}>
+                    Add day
+                  </button>
+                </div>
               </>
             )}
             {view === "grid" && (
               <AllDaysGrid
-                trip={trip}
+                trip={planned}
                 activeDay={activeDay}
-                rates={rates}
                 onSelectDay={onSelectDay}
                 onOpenDay={() => onChangeView("day")}
-                onEditDay={setEditingDay}
-                onSelectItem={onSelectItem}
-                onSelectSegment={onSelectSegment}
-                onResizeItem={onResizeItem}
+                onSelectItem={selectItem}
+                onResizeItem={resizeItem}
               />
             )}
           </div>
@@ -226,12 +318,15 @@ export function PlanTab({
           day={activeDay}
           currentUserId={currentUserId}
           onOpenPlace={onOpenPlace}
-          onAddPlace={onAddPlaceToDay}
-          onOpenStop={(id) => {
-            const item = trip.items.find((i) => i.id === id);
-            if (item) onSelectItem(item);
+          onAddPlace={(place, dayId) => {
+            beforeAddRef.current = new Set(trip.items.map((i) => i.id));
+            onAddPlaceToDay(place, dayId);
           }}
-          onAddOwn={onOpenAddPlace}
+          onRemoveStop={(id) => {
+            const item = trip.items.find((i) => i.id === id);
+            if (item) onRemoveItem(item);
+          }}
+          onAddOwn={() => onOpenAddPlace()}
         />
       </div>
 
@@ -244,7 +339,7 @@ export function PlanTab({
         day={activeDay}
         onApply={onDelayDay}
       />
-    </>
+    </PlanTiers>
   );
 }
 

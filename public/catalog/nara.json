@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6851,
   "lng": 135.8048,
-  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "updatedAt": "2026-12-23T00:16:01.526Z",
   "places": [
     {
       "id": "jp-setsubun-mantoro",
@@ -83,6 +83,160 @@
         "currency": "JPY"
       },
       "notes": "Steep Ghibli-style forest trolley to a limestone cave in Dorogawa Onsen (~2.5 hr from Osaka). Closed in winter — save for spring!",
+      "source": "curated"
+    },
+    {
+      "id": "nara-todai-ji",
+      "name": "Todai-ji",
+      "address": "406-1 Zoshi-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68899,
+      "lng": 135.83987,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 800,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nara-nara-park",
+      "name": "Nara Park",
+      "address": "Nara Park, Zoshi-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68545,
+      "lng": 135.84341,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "nara-kasuga-taisha",
+      "name": "Kasuga Taisha",
+      "address": "160 Kasugano-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68152,
+      "lng": 135.84649,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nara-kofuku-ji",
+      "name": "Kofuku-ji",
+      "address": "48 Noborioji-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68325,
+      "lng": 135.83117,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "nara-horyu-ji",
+      "name": "Horyu-ji",
+      "address": "1-1 Horyuji Sannai, Ikaruga, Ikoma District, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.61398,
+      "lng": 135.73598,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nara-yakushi-ji",
+      "name": "Yakushi-ji",
+      "address": "457 Nishinokyo-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.66873,
+      "lng": 135.78452,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nara-toshodai-ji",
+      "name": "Toshodai-ji",
+      "address": "13-46 Gojo-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.67586,
+      "lng": 135.78539,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nara-heijo-palace-site-suzaku-gate",
+      "name": "Heijo Palace Site (Suzaku Gate)",
+      "address": "Nijo-oji Minami, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68693,
+      "lng": 135.79428,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "source": "curated"
+    },
+    {
+      "id": "nara-isuien-garden",
+      "name": "Isuien Garden",
+      "address": "74 Suimon-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68548,
+      "lng": 135.83774,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nara-nakatanido",
+      "name": "Nakatanido",
+      "address": "29 Hashimoto-cho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.68193,
+      "lng": 135.82886,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 15,
       "source": "curated"
     }
   ]

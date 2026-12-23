@@ -1,38 +1,25 @@
 "use client";
 
-import { Fragment, useRef } from "react";
-import {
-  AlertTriangle,
-  BedDouble,
-  MapPin,
-  Pencil,
-  Pin,
-  Plane,
-  Plus,
-  Timer,
-  TrainFront,
-} from "lucide-react";
-import { PlacePhoto } from "@/components/PlacePhoto";
+import { TierMark } from "./PlanTiers";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, Plus } from "lucide-react";
+import { BedDouble, Pin, Timer, TrainFront } from "@/components/icons";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
-import { TransportIcon } from "@/components/plan/TransportIcon";
+import { KlookBadge } from "@/components/KlookOptions";
+import { StopPhoto } from "@/components/plan/StopPhoto";
+import { TransitLine, isTransit } from "./TransitLine";
 import { IconButton } from "@/components/Shell";
-import { convertToPhp, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { useGlide } from "@/lib/motion";
 import { getItemIssues, lastTrainTimes, minutesIfToday } from "@/lib/day-plan";
-import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { placeInOrder } from "@/lib/reorder";
-import { formatDuration, formatMinutesToTime } from "@/lib/travel";
+import { formatMinutesToTime } from "@/lib/travel";
 import {
-  computeDayMetrics,
   formatDayShortDate,
   getDayAllDayItems,
   getSortedDayTimedItems,
-  resolveTravelSegment,
 } from "@/lib/trip-helpers";
 import {
-  getEffectiveField,
-  type ExchangeRatesState,
   type ItineraryItem,
-  type TravelSegment,
   type Trip,
   type TripDay,
 } from "@/types/trip";
@@ -45,19 +32,22 @@ export const routeOf = (day: TripDay) =>
 export interface DayActions {
   onEditDay: (day: TripDay) => void;
   onSelectItem: (item: ItineraryItem) => void;
-  onSelectSegment: (
-    from: ItineraryItem,
-    to: ItineraryItem,
-    segment: TravelSegment
-  ) => void;
-  onOpenFlights: () => void;
   onRunningLate: () => void;
+}
+
+/** Draws again as time passes, only for today */
+function useMinute(today: boolean) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!today) return;
+    const timer = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(timer);
+  }, [today]);
 }
 
 interface DayListProps extends DayActions {
   trip: Trip;
   day: TripDay;
-  rates: ExchangeRatesState;
   /** Set in the agenda, where each day has its own heading */
   agenda?: { onOpen: () => void; onAdd: () => void };
 }
@@ -65,25 +55,20 @@ interface DayListProps extends DayActions {
 export function DayList({
   trip,
   day,
-  rates,
   agenda,
   onEditDay,
   onSelectItem,
-  onSelectSegment,
-  onOpenFlights,
   onRunningLate,
 }: DayListProps) {
   const listRef = useRef<HTMLOListElement>(null);
+  const allDayRef = useRef<HTMLUListElement>(null);
+  useGlide(listRef, day.id);
+  useGlide(allDayRef, day.id);
   const carried = useCarriedStop();
+  useMinute(minutesIfToday(day) !== null);
   const stops = getSortedDayTimedItems(trip, day.id);
   const allDay = getDayAllDayItems(trip, day.id);
-  const flights = (trip.details?.flights ?? []).filter((f) => f.date === day.date);
-  const totals = computeDayMetrics(trip, day.id, rates.toPhp);
   const name = `${weekday.format(new Date(`${day.date}T12:00:00Z`))}, ${formatDayShortDate(day.date)}`;
-  const sums = [
-    totals.phpPerPerson > 0 ? `${formatPhp(totals.phpPerPerson)} per person` : "",
-    totals.totalTravelMinutes > 0 ? `${formatDuration(totals.totalTravelMinutes)} getting around` : "",
-  ].filter(Boolean);
 
   const zone = `list-${day.id}`;
   const over = useDropZone(zone, ({ payload, top: cardTop, middle }) => {
@@ -159,52 +144,29 @@ export function DayList({
           <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={agenda.onAdd} />
         </div>
       ) : (
-        <div className="day-extras">
-          <button type="button" className="own-note set" onClick={() => onEditDay(day)}>
-            <MapPin aria-hidden="true" />
-            {routeOf(day)}
-          </button>
+        <>
           {minutesIfToday(day) !== null && stops.length > 0 && (
-            <button type="button" className="own-note set" onClick={onRunningLate}>
+            <button type="button" className="own-note" onClick={onRunningLate}>
               <Timer aria-hidden="true" />
               Running late
             </button>
           )}
-          <button
-            type="button"
-            className={`own-note ${day.lastTrain ? "set" : ""}`}
-            onClick={() => onEditDay(day)}
-          >
-            <TrainFront aria-hidden="true" />
-            {day.lastTrain
-              ? `Leave by ${lastTrainTimes(day.lastTrain).leaveLabel} for the ${day.lastTrain.time} last train`
-              : "Add last train"}
-          </button>
-          <button
-            type="button"
-            className={`own-note ${day.notes ? "set full" : ""}`}
-            onClick={() => onEditDay(day)}
-          >
-            <Pencil aria-hidden="true" />
-            {day.notes || "Add a note"}
-          </button>
-        </div>
+          {day.lastTrain && (
+            <button type="button" className="own-note" onClick={() => onEditDay(day)}>
+              <TrainFront aria-hidden="true" />
+              Last train {day.lastTrain.time}, leave by {lastTrainTimes(day.lastTrain).leaveLabel}
+            </button>
+          )}
+          {day.notes && (
+            <button type="button" className="own-note" onClick={() => onEditDay(day)}>
+              {day.notes}
+            </button>
+          )}
+        </>
       )}
-      {agenda && day.notes && <p className="own-note">{day.notes}</p>}
 
-      {(flights.length > 0 || allDay.length > 0) && (
-        <ul className="booking-lines">
-          {flights.map((f) => (
-            <li key={f.id}>
-              <button type="button" onClick={onOpenFlights}>
-                <Plane aria-hidden="true" />
-                <b>
-                  {f.fromCode} to {f.toCode}
-                </b>
-                <small>{[f.departTime, f.flightNumber].filter(Boolean).join(" · ")}</small>
-              </button>
-            </li>
-          ))}
+      {allDay.length > 0 && (
+        <ul ref={allDayRef} className="booking-lines">
           {allDay.map((item) => (
             <li
               key={item.id}
@@ -220,15 +182,12 @@ export function DayList({
                 ) : (
                   <Pin aria-hidden="true" />
                 )}
-                <b>{item.title}</b>
-                <small>All day</small>
+                <b><TierMark item={item} />{item.title}</b>
               </button>
             </li>
           ))}
         </ul>
       )}
-
-      {!agenda && sums.length > 0 && <p className="day-sum">{sums.join(" · ")}</p>}
 
       <ol
         ref={listRef}
@@ -237,32 +196,18 @@ export function DayList({
         data-sorting={sorting ? "" : undefined}
         style={sorting ? ({ "--grows": `${sorting.grows}px` } as React.CSSProperties) : undefined}
       >
-        {stops.map((item, i) => {
-          const next = stops[i + 1];
-          const segment = next ? resolveTravelSegment(trip, item, next) : null;
-          return (
-            <Fragment key={item.id}>
-              <Stop
-                trip={trip}
-                day={day}
-                item={item}
-                rates={rates}
-                lifting={carried === item.id}
-                shift={over?.shifts?.get(item.id) ?? 0}
-                onSelect={onSelectItem}
-              />
-              {next && segment && !agenda && (
-                <TravelLine
-                  from={item}
-                  to={next}
-                  segment={segment}
-                  rates={rates}
-                  onSelect={() => onSelectSegment(item, next, segment)}
-                />
-              )}
-            </Fragment>
-          );
-        })}
+        {stops.map((item) => (
+          <Stop
+            key={item.id}
+            trip={trip}
+            day={day}
+            item={item}
+            compactTransit={isTransit(item)}
+            lifting={carried === item.id}
+            shift={over?.shifts?.get(item.id) ?? 0}
+            onSelect={onSelectItem}
+          />
+        ))}
         {sorting && (
           <li
             className="drop-slot"
@@ -282,7 +227,7 @@ function Stop({
   trip,
   day,
   item,
-  rates,
+  compactTransit,
   lifting,
   shift,
   onSelect,
@@ -290,32 +235,34 @@ function Stop({
   trip: Trip;
   day: TripDay;
   item: ItineraryItem;
-  rates: ExchangeRatesState;
+  compactTransit: boolean;
   lifting: boolean;
   /** How far it slides to make room */
   shift: number;
   onSelect: (item: ItineraryItem) => void;
 }) {
-  const place = trip.savedPlaces.find((p) => p.id === item.savedPlaceId);
-  const location = getEffectiveField(item.location);
-  const price = getBudgetPhpPerPerson(
-    getEffectiveField(item.budget),
-    Math.max(1, trip.members.length),
-    rates.toPhp
-  );
   const issues = getItemIssues(trip, day, item);
   const end = item.startMinutes + item.durationMinutes;
+  const now = minutesIfToday(day);
+  const when = now === null || now < item.startMinutes ? undefined : now < end ? "now" : "past";
 
   return (
     <li
-      className="planned-stop"
+      className={compactTransit ? "planned-stop day-transit" : "planned-stop"}
       data-stop={item.id}
+      data-when={when}
+      aria-current={when === "now" ? "time" : undefined}
       data-lifting={lifting ? "" : undefined}
       style={shift ? { transform: `translateY(${shift}px)` } : undefined}
       onPointerDown={(e) =>
         startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
       }
     >
+      {compactTransit ? (
+        <button type="button" className="transit-action" aria-haspopup="dialog" onClick={() => onSelect(item)}>
+          <TransitLine item={item} warning={issues.join(". ")} />
+        </button>
+      ) : <>
       <button
         type="button"
         className="stop-photo"
@@ -323,14 +270,8 @@ function Stop({
         aria-hidden="true"
         onClick={() => onSelect(item)}
       >
-        <PlacePhoto
-          tripId={trip.id}
-          name={item.title}
-          city={location?.city ?? day.city}
-          category={item.category}
-          guideId={item.guideId}
-          attachment={item.attachments?.[0] ?? place?.attachments?.[0]}
-        />
+        <StopPhoto trip={trip} day={day} item={item} />
+        <KlookBadge names={[item.title, trip.savedPlaces.find((p) => p.id === item.savedPlaceId)?.name]} />
       </button>
       <div className="stop-main">
         <button
@@ -339,12 +280,10 @@ function Stop({
           aria-haspopup="dialog"
           onClick={() => onSelect(item)}
         >
+          <b><TierMark item={item} />{item.title}</b>
           <time dateTime={`${day.date}T${formatMinutesToTime(item.startMinutes)}`}>
             {formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(end)}
-            {price > 0 && <span> · {formatPhp(price)}</span>}
           </time>
-          <b>{item.title}</b>
-          {item.notes && <span className="note">{item.notes}</span>}
         </button>
         {issues.map((issue) => (
           <small key={issue} className="stop-warning">
@@ -353,52 +292,8 @@ function Stop({
           </small>
         ))}
       </div>
-      <a
-        className="icon-button map-link"
-        href={buildSinglePlaceMapsUrl(item.title, location)}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Open ${item.title} in Maps`}
-        title="Open in Maps"
-      >
-        <MapPin aria-hidden="true" />
-      </a>
+      </>}
     </li>
   );
 }
 
-function TravelLine({
-  from,
-  to,
-  segment,
-  rates,
-  onSelect,
-}: {
-  from: ItineraryItem;
-  to: ItineraryItem;
-  segment: TravelSegment;
-  rates: ExchangeRatesState;
-  onSelect: () => void;
-}) {
-  const time = getEffectiveField(segment.travelTime);
-  if (!time) return null;
-  const fare = segment.transitFare ? getEffectiveField(segment.transitFare) : null;
-  const gap = to.startMinutes - (from.startMinutes + from.durationMinutes);
-  const tight = time.minutes > gap;
-  return (
-    <li className="travel-line">
-      <button type="button" aria-haspopup="dialog" className={tight ? "tight" : ""} onClick={onSelect}>
-        <TransportIcon mode={time.mode} />
-        {[
-          formatDuration(time.minutes),
-          fare && fare.amount > 0
-            ? formatPhp(convertToPhp(fare.amount, fare.currency, rates.toPhp))
-            : "",
-          tight ? `only ${formatDuration(Math.max(0, gap))} free` : "",
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </button>
-    </li>
-  );
-}

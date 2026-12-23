@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6937,
   "lng": 135.5023,
-  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "updatedAt": "2026-12-23T00:16:01.526Z",
   "places": [
     {
       "id": "jp-osaka-castle",
@@ -19,7 +19,7 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 105,
       "estimatedPrice": {
-        "amount": 600,
+        "amount": 1200,
         "currency": "JPY"
       },
       "source": "curated"
@@ -179,6 +179,79 @@
         "currency": "JPY"
       },
       "notes": "Forested riverside walk past stone torii, red bridge, temple pavilion, waterfalls, and taiyaki/soft-serve street stalls.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-tsutenkaku-tower",
+      "name": "Tsutenkaku Tower",
+      "address": "1-18-6 Ebisuhigashi, Naniwa-ku, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.65254,
+      "lng": 135.50631,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "osaka-umeda-sky-building",
+      "name": "Umeda Sky Building",
+      "address": "1-1-88 Oyodonaka, Kita-ku, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.7053,
+      "lng": 135.49014,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "osaka-sumiyoshi-taisha",
+      "name": "Sumiyoshi Taisha",
+      "address": "2-9-89 Sumiyoshi, Sumiyoshi-ku, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.61271,
+      "lng": 135.493,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "osaka-osaka-aquarium-kaiyukan",
+      "name": "Osaka Aquarium Kaiyukan",
+      "address": "1-1-10 Kaigandori, Minato-ku, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.65488,
+      "lng": 135.42892,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 150,
+      "source": "curated"
+    },
+    {
+      "id": "osaka-dotonbori",
+      "name": "Dotonbori",
+      "address": "Dotonbori, Chuo-ku, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.66874,
+      "lng": 135.50318,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
       "source": "curated"
     }
   ]

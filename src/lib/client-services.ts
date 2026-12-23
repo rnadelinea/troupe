@@ -1,5 +1,6 @@
 import { loadCatalogForCities } from "@/lib/catalog-loader";
 import {
+  cityByName,
   detectCountryForCities,
   doesPlaceMatchCityToken,
   matchCatalogFromList,
@@ -10,16 +11,12 @@ import {
 } from "@/lib/city-catalog";
 import { findGuide } from "@/lib/guide";
 import { FALLBACK_RATES_TO_PHP, SUPPORTED_CURRENCIES } from "@/lib/currency";
-import { estimateTravelBetween } from "@/lib/travel";
 import type {
   CurrencyCode,
   ExchangeRatesState,
-  LocationValue,
   PlaceCategory,
   PlaceList,
   SavedPlace,
-  TransportMode,
-  TravelTimeValue,
 } from "@/types/trip";
 
 export type PlaceSearchSource =
@@ -106,75 +103,6 @@ export async function fetchExchangeRatesClient(): Promise<ExchangeRatesState> {
       source: "fallback",
     };
   }
-}
-
-// ============================================================================
-// 2. TRAVEL TIME — Direct CORS call to OSRM + Smart Heuristic ($0)
-// ============================================================================
-export async function fetchTravelTimeClient(params: {
-  from: LocationValue;
-  to: LocationValue;
-  mode?: TransportMode;
-}): Promise<{
-  travelTime: TravelTimeValue;
-  estimatedFare?: { amount: number; currency: CurrencyCode };
-  source: "maps";
-  sourceLabel: string;
-  fetchedAt: string;
-}> {
-  const { from, to, mode } = params;
-  const fallback = estimateTravelBetween(from, to, mode);
-  const chosenMode = mode ?? fallback.travelTime.mode;
-
-  if (chosenMode === "drive" || chosenMode === "walk") {
-    try {
-      const profile = chosenMode === "walk" ? "foot" : "driving";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      const url = `https://router.project-osrm.org/route/v1/${profile}/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false`;
-      const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timer);
-
-      if (res.ok) {
-        const json = (await res.json()) as {
-          routes?: Array<{ duration: number; distance: number }>;
-        };
-        const route = json.routes?.[0];
-        if (route && route.duration > 0) {
-          const minutes = Math.max(3, Math.round(route.duration / 60));
-          const distanceKm = Math.max(
-            0.1,
-            Math.round((route.distance / 1000) * 10) / 10
-          );
-          return {
-            travelTime: {
-              minutes,
-              distanceKm,
-              mode: chosenMode,
-              summary: `${distanceKm.toFixed(1)} km ${
-                chosenMode === "walk" ? "walk" : "drive"
-              }`,
-            },
-            estimatedFare: fallback.estimatedFare,
-            source: "maps",
-            sourceLabel: "Live Route (OSRM)",
-            fetchedAt: new Date().toISOString(),
-          };
-        }
-      }
-    } catch {
-      // fall through to smart estimate
-    }
-  }
-
-  return {
-    travelTime: fallback.travelTime,
-    estimatedFare: fallback.estimatedFare,
-    source: "maps",
-    sourceLabel:
-      chosenMode === "transit" ? "Transit Estimate" : "Route Estimate",
-    fetchedAt: new Date().toISOString(),
-  };
 }
 
 // ============================================================================
@@ -826,12 +754,14 @@ export async function searchPlacesClient(params: {
   results: PlaceSearchResult[];
   source: string;
 }> {
-  const q = params.q.trim();
-  const city = params.city.trim();
+  // A city's own name means its places, whichever city is chosen
+  const named = cityByName(params.q);
+  const q = named ? "" : params.q.trim();
+  const city = named ? named.city : params.city.trim();
   const category = params.category ?? "all";
   const contextCities = Array.from(
     new Set(
-      [city, ...(params.tripCities ?? [])]
+      [city, ...(named ? [] : (params.tripCities ?? []))]
         .map((c) => c.trim())
         .filter((c) => Boolean(c) && c.toLowerCase() !== "destination")
     )
@@ -855,13 +785,15 @@ export async function searchPlacesClient(params: {
   if (!q) {
     const cityMatches = filterByCategory(
       matchCatalogFromList(catalogPlaces, contextCities, {
-        limit: 24,
+        limit: 45,
         prioritizeFirstCity: true,
       }).map(catalogPlaceToSearchResult)
     );
 
     if (cityMatches.length > 0 || params.skipLive) {
-      return { results: cityMatches.slice(0, 16), source: "catalog" };
+      // Everything in the city itself, topped up from the rest of the trip
+      const own = cityMatches.filter((place) => place.city === city).length;
+      return { results: cityMatches.slice(0, Math.max(16, own)), source: "catalog" };
     }
 
     if (city) {

@@ -1,0 +1,447 @@
+{
+  "nagoya-atsuta-shrine": {
+    "name": "Atsuta Shrine",
+    "city": "Nagoya",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Atsuta_Shrine_02.JPG"
+  },
+  "nagoya-tokugawa-art-museum": {
+    "name": "Tokugawa Art Museum",
+    "city": "Nagoya",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tokugawa_Art_Museum_New_Building_ac.jpg"
+  },
+  "nagoya-port-of-nagoya-public-aquarium": {
+    "name": "Port of Nagoya Public Aquarium",
+    "city": "Nagoya",
+    "author": "Cesar I. Martins from Jundiai, Brazil",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baleia_-_Whale_Beluga_-_Nagoya_Aquarium_-_Japan_(15838120466).jpg"
+  },
+  "nagoya-toyota-commemorative-museum-of-industry-and-technology": {
+    "name": "Toyota Commemorative Museum of Industry and Technology",
+    "city": "Nagoya",
+    "author": "KKPCW（Kyu3）",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_Entrance_of_Toyota_Commemorative_Museum_of_Industry_and_Technology_-_3.jpg"
+  },
+  "nagoya-inuyama-castle": {
+    "name": "Inuyama Castle",
+    "city": "Nagoya",
+    "author": "Hyppolyte de Saint-Rambert",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Inuyama_Castle_(Inuyama_Aichi)_VLux5_hdsr_11.jpg"
+  },
+  "nagoya-yabaton-yabacho-main-store": {
+    "name": "Yabaton Yabacho Main Store",
+    "city": "Nagoya",
+    "author": "bryan...",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%9F%A2%E5%A0%B4%E3%81%A8%E3%82%93_%E3%82%8F%E3%82%89%E3%81%98%E3%81%A8%E3%82%93%E3%81%8B%E3%81%A4,_(15830121946).jpg"
+  },
+  "jp-osaka-castle": {
+    "name": "Osaka Castle Park",
+    "city": "Osaka",
+    "author": "SOUTHPASIFIC",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2025,Osaka,15_(79).jpg"
+  },
+  "jp-kuromon": {
+    "name": "Kuromon Ichiba Market",
+    "city": "Osaka",
+    "author": "DVMG",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuromon_Market_-_panoramio_(3).jpg"
+  },
+  "osaka-tsutenkaku-tower": {
+    "name": "Tsutenkaku Tower",
+    "city": "Osaka",
+    "author": "Wiki.cullin",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shinsekai_street_view_toward_Ts%C5%ABtenkaku_at_night_in_Osaka,_Japan.jpg"
+  },
+  "osaka-umeda-sky-building": {
+    "name": "Umeda Sky Building",
+    "city": "Osaka",
+    "author": "Los Paseos from Earth",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Building_the_Sky_(48338486027).jpg"
+  },
+  "osaka-sumiyoshi-taisha": {
+    "name": "Sumiyoshi Taisha",
+    "city": "Osaka",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sumiyoshi-taisha,_Sorihashi.jpg"
+  },
+  "osaka-osaka-aquarium-kaiyukan": {
+    "name": "Osaka Aquarium Kaiyukan",
+    "city": "Osaka",
+    "author": "SpiceMan",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Acuario_de_Osaka_-_Edificio.jpg"
+  },
+  "nara-todai-ji": {
+    "name": "Todai-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Daibutsu-den_in_Todaiji_Nara01bs3200.jpg"
+  },
+  "nara-nara-park": {
+    "name": "Nara Park",
+    "city": "Nara",
+    "author": "nobu3withfoxy from Iga,Mie, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_grasslands_(52125747849).jpg"
+  },
+  "nara-kasuga-taisha": {
+    "name": "Kasuga Taisha",
+    "city": "Nara",
+    "author": "唐戈",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dougong_of_Kasuga-taisha.JPG"
+  },
+  "nara-kofuku-ji": {
+    "name": "Kofuku-ji",
+    "city": "Nara",
+    "author": "Cun Cun",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kofukuji_Central_Golden_Hall.jpg"
+  },
+  "nara-horyu-ji": {
+    "name": "Horyu-ji",
+    "city": "Nara",
+    "author": "ONO Masanobu",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Horyu-ji_Kondo_and_Five-story_Pagoda_2022.jpg"
+  },
+  "nara-yakushi-ji": {
+    "name": "Yakushi-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Yakushiji_Nara03s3s4350.jpg"
+  },
+  "nara-toshodai-ji": {
+    "name": "Toshodai-ji",
+    "city": "Nara",
+    "author": "Zairon",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nara_Toshodai-ji_Courtyard_3.jpg"
+  },
+  "nara-heijo-palace-site-suzaku-gate": {
+    "name": "Heijo Palace Site (Suzaku Gate)",
+    "city": "Nara",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Heijokyo_Suzakumon_05.JPG"
+  },
+  "nara-isuien-garden": {
+    "name": "Isuien Garden",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Isuien_Nara15n4592.jpg"
+  },
+  "takayama-takayama-jinya": {
+    "name": "Takayama Jinya",
+    "city": "Takayama",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:090919_Takayama_Jinya_Takayama_Japan02s3.jpg"
+  },
+  "takayama-wada-house": {
+    "name": "Wada House",
+    "city": "Takayama",
+    "author": "小石川人晃",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wada_House_(Shirakawa_Village,_Gifu_Prefecture)_02.jpg"
+  },
+  "takayama-kappa-bridge-kamikochi": {
+    "name": "Kappa Bridge (Kamikochi)",
+    "city": "Takayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:150920_Kappa-bashi_Kamikochi_Japan01n.jpg"
+  },
+  "takayama-sakurayama-hachimangu-shrine": {
+    "name": "Sakurayama Hachimangu Shrine",
+    "city": "Takayama",
+    "author": "そらみみ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chozuya_of_Sakurayama_Hachiman_Shrine.JPG"
+  },
+  "vn-my-khe-son-tra": {
+    "name": "My Khe Beach & Son Tra Peninsula (Lady Buddha)",
+    "city": "Da Nang",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Son-Tra-Peninsula_Da-Nang_Vietnam_Statue-of-the-Bodhisattva-of-Mercy-01.jpg"
+  },
+  "vn-marble-mountains": {
+    "name": "Marble Mountains (Ngu Hanh Son) & Am Phu Cave",
+    "city": "Da Nang",
+    "author": "Dragfyre",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marble_Mountains_View_3.JPG"
+  },
+  "vn-dragon-bridge-night-market": {
+    "name": "Dragon Bridge Fire Show & Son Tra Night Market",
+    "city": "Da Nang",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_R%E1%BB%93ng.jpg"
+  },
+  "vn-bana-hills": {
+    "name": "Sun World Ba Na Hills & Golden Bridge",
+    "city": "Da Nang",
+    "author": "Vivu Vietnam",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Golden_Bridge,_Ba_Na_Hills,_Da_Nang,_Vietnam.jpg"
+  },
+  "vn-han-market": {
+    "name": "Han Market (Da Nang Souvenirs & Ao Dai)",
+    "city": "Da Nang",
+    "author": "Daderot",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Han_Market_-_Da_Nang,_Vietnam_-_DSC02375.JPG"
+  },
+  "da-nang-museum-of-cham-sculpture": {
+    "name": "Museum of Cham Sculpture",
+    "city": "Da Nang",
+    "author": "Dalbera Jean-Pierre",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:La_cour_du_mus%C3%A9e_Cham_de_Da_Nang_-_panoramio.jpg"
+  },
+  "da-nang-da-nang-cathedral-pink-church": {
+    "name": "Da Nang Cathedral (Pink Church)",
+    "city": "Da Nang",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ba_Na_Hills_and_Da_Nang_-_DaNang10239.jpg"
+  },
+  "da-nang-my-son-sanctuary": {
+    "name": "My Son Sanctuary",
+    "city": "Da Nang",
+    "author": "shankar s. from Dubai, united arab emirates",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:A_far_view_of_the_ruins_at_My_Son_(30992152933).jpg"
+  },
+  "da-nang-hai-van-pass-hai-van-gate": {
+    "name": "Hai Van Pass & Hai Van Gate",
+    "city": "Da Nang",
+    "author": "Andre Hospers",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Nang_Lang_Co_Deo_Hai_Van_(28142).jpg"
+  },
+  "kyoto-nishiki-market": {
+    "name": "Nishiki Market",
+    "city": "Kyoto",
+    "author": "Anagoria",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20260428_Nishiki_Markt_05_Kyoto,_Japan_anagoria.jpg"
+  },
+  "kyoto-nijo-castle": {
+    "name": "Nijo Castle",
+    "city": "Kyoto",
+    "author": "Sergiy Galyonkin from Raleigh, USA",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gates_to_Shogun%27s_palace,_Kyoto_(52413397365).jpg"
+  },
+  "kyoto-kiyomizu-dera": {
+    "name": "Kiyomizu-dera",
+    "city": "Kyoto",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera_autumn_night.jpg"
+  },
+  "nara-nakatanido": {
+    "name": "Nakatanido",
+    "city": "Nara",
+    "author": "https://www.flickr.com/people/marufish/",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanjodori_Nakatanido.jpg"
+  },
+  "osaka-dotonbori": {
+    "name": "Dotonbori",
+    "city": "Osaka",
+    "author": "Sakai Yayoi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Dotonbori_yoru.jpg"
+  },
+  "nagoya-noritake-garden": {
+    "name": "Noritake Garden",
+    "city": "Nagoya",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:230429_Noritake_Garden_Nagoya_Japan03s3.jpg"
+  },
+  "nagoya-tokugawaen-garden": {
+    "name": "Tokugawaen Garden",
+    "city": "Nagoya",
+    "author": "Tomio344456",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kosenkyo_in_Tokugawaen,_Tokugawa-cho_Higashi_Ward_Nagoya_2021.jpg"
+  },
+  "nagoya-osu-kannon-temple": {
+    "name": "Osu Kannon Temple",
+    "city": "Nagoya",
+    "author": "gundam2345",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E9%A0%88%E8%A6%B3%E9%9F%B3_-_panoramio_-_gundam2345.jpg"
+  },
+  "takayama-miyagawa-morning-market": {
+    "name": "Miyagawa Morning Market",
+    "city": "Takayama",
+    "author": "bryan... from Taipei, Taiwan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hida-Takayama_Miyagawa_Morning_Market_(15668520238).jpg"
+  },
+  "vn-han-river-cruise": {
+    "name": "Da Nang Han River Night Cruise",
+    "city": "Da Nang",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Nang_-_DaNang1492.jpg"
+  },
+  "da-nang-con-market": {
+    "name": "Con Market",
+    "city": "Da Nang",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Con_Market_1.jpg"
+  },
+  "da-nang-han-river-swing-bridge": {
+    "name": "Han River Swing Bridge",
+    "city": "Da Nang",
+    "author": "Fa2f",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Han_River_Bridge,_Da_Nang_-_not_so_wide_-_dove.jpg"
+  },
+  "vn-mi-quang-ba-mua": {
+    "name": "Mi Quang Ba Mua (Local Da Nang Noodles)",
+    "city": "Da Nang"
+  },
+  "vn-be-man-seafood": {
+    "name": "Hai San Be Man (My Khe Beachfront Seafood)",
+    "city": "Da Nang"
+  },
+  "vn-cong-caphe-danang": {
+    "name": "Cong Caphe (Bach Dang Riverfront Coconut Coffee)",
+    "city": "Da Nang"
+  },
+  "nagoya-scmaglev-and-railway-park": {
+    "name": "SCMAGLEV and Railway Park",
+    "city": "Nagoya",
+    "author": "nimame This photo was taken with Sony DSC-RX100",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:123-1_SCMaglev_and_Railway_Park_20120722.jpg"
+  },
+  "nagoya-yamamotoya-sohonke-main-store": {
+    "name": "Yamamotoya Sohonke Main Store",
+    "city": "Nagoya",
+    "author": "HQA02330",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamamotoya-Souhonke-Sakae-Nagoya-001.jpg"
+  },
+  "takayama-sanmachi-suji": {
+    "name": "Sanmachi Suji",
+    "city": "Takayama",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanmachi_Takayama_201706.jpg"
+  },
+  "takayama-hida-kokubunji-temple": {
+    "name": "Hida Kokubunji Temple",
+    "city": "Takayama",
+    "author": "島倉徳八",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%A3%9B%E9%A8%A8%E5%9B%BD%E5%88%86%E5%AF%BA_%E5%A4%A7%E9%8A%80%E6%9D%8F.01.JPG"
+  },
+  "takayama-nakabashi-bridge": {
+    "name": "Nakabashi Bridge",
+    "city": "Takayama",
+    "author": "lienyuan lee",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E6%A9%8B_Nakabashi_Bridge_-_panoramio_(1).jpg"
+  },
+  "da-nang-museum": {
+    "name": "Da Nang Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-fine-arts-museum": {
+    "name": "Da Nang Fine Arts Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-military-zone-5-museum": {
+    "name": "Military Zone 5 Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-dong-dinh-museum": {
+    "name": "Dong Dinh Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-art-in-paradise": {
+    "name": "3D Museum Art in Paradise",
+    "city": "Da Nang"
+  },
+  "da-nang-ban-co-peak": {
+    "name": "Ban Co Peak",
+    "city": "Da Nang"
+  },
+  "da-nang-non-nuoc-beach": {
+    "name": "Non Nuoc Beach",
+    "city": "Da Nang"
+  },
+  "da-nang-non-nuoc-stone-village": {
+    "name": "Non Nuoc Stone Carving Village",
+    "city": "Da Nang"
+  },
+  "da-nang-nam-o-village": {
+    "name": "Nam O Fish Sauce Village",
+    "city": "Da Nang"
+  },
+  "da-nang-apec-park": {
+    "name": "APEC Park",
+    "city": "Da Nang"
+  },
+  "da-nang-than-tai-hot-springs": {
+    "name": "Than Tai Hot Spring Park",
+    "city": "Da Nang"
+  },
+  "da-nang-mikazuki-water-park": {
+    "name": "Mikazuki 365 Water Park",
+    "city": "Da Nang"
+  },
+  "da-nang-helio-night-market": {
+    "name": "Helio Night Market",
+    "city": "Da Nang"
+  },
+  "da-nang-banh-xeo-ba-duong": {
+    "name": "Banh Xeo Ba Duong",
+    "city": "Da Nang"
+  },
+  "da-nang-bun-cha-ca-109": {
+    "name": "Bun Cha Ca 109",
+    "city": "Da Nang"
+  },
+  "da-nang-mi-quang-1a": {
+    "name": "Mi Quang 1A",
+    "city": "Da Nang"
+  },
+  "da-nang-banh-trang-di-hoa": {
+    "name": "Banh Trang Kep Di Hoa",
+    "city": "Da Nang"
+  },
+  "da-nang-madame-lan": {
+    "name": "Madame Lan",
+    "city": "Da Nang"
+  },
+  "da-nang-la-maison-1888": {
+    "name": "La Maison 1888",
+    "city": "Da Nang"
+  }
+}

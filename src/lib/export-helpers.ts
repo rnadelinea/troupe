@@ -24,9 +24,6 @@ export function slugify(input: string): string {
   );
 }
 
-export const citiesOfTrip = (trip: Trip) =>
-  trip.days.flatMap((d) => (d.transferToCity ? [d.city, d.transferToCity] : [d.city]));
-
 function getOrderedItemsForDay(trip: Trip, dayId: string) {
   return [...getDayAllDayItems(trip, dayId), ...getSortedDayTimedItems(trip, dayId)];
 }

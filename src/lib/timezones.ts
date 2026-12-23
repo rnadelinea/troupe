@@ -28,7 +28,7 @@ const CITY_ZONE: Record<string, string> = {
 const AIRPORT_ZONE: Record<string, string> = Object.fromEntries(
   Object.entries({
     "Asia/Manila": "MNL CRK CEB DVO ILO KLO MPH TAG PPS IAO",
-    "Asia/Tokyo": "NRT HND NGO KIX ITM FUK CTS OKA UKB",
+    "Asia/Tokyo": "NRT HND NGO KIX ITM FUK CTS OKD OKA UKB HIJ SDJ HKD KOJ KMJ NGS KMQ MYJ TAK",
     "Asia/Ho_Chi_Minh": "HAN SGN DAD CXR PQC DLI HUI",
     "Asia/Seoul": "ICN GMP PUS CJU",
     "Asia/Taipei": "TPE TSA KHH",

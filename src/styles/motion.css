@@ -1,3 +1,12 @@
+img[data-loading] {
+  opacity: 0;
+}
+.check-text {
+  text-decoration: line-through transparent;
+}
+.check-text[data-done] {
+  text-decoration-color: currentColor;
+}
 @media (prefers-reduced-motion: no-preference) {
   @keyframes reveal-layer {
     from {
@@ -22,14 +31,63 @@
     animation: mark-stop 0.22s var(--ease);
   }
 
-  /* Switching tabs settles in. Only opacity, so sticky headers stay put. */
+  .calendar-top[data-sliding] .page-title {
+    transition:
+      margin-top 0.28s var(--ease),
+      opacity 0.2s;
+  }
+  .date-number,
+  .date-dots {
+    transition:
+      color 0.16s 0.04s,
+      scale 0.18s var(--ease);
+  }
+
   @keyframes appear {
     from {
       opacity: 0;
     }
   }
-  #content > * {
-    animation: appear 0.2s ease-out;
+  /* Switching tabs: the header stays, and what's under it comes in from the tab's side. */
+  @keyframes come-in {
+    from {
+      opacity: 0;
+      translate: calc(var(--way, 0) * 14px) 0;
+    }
+  }
+  #content {
+    overflow-x: clip;
+  }
+  .cover-band ~ *,
+  .place-library,
+  .trip-body > * {
+    animation: come-in 0.28s var(--ease);
+  }
+  .cover-band :is(h1, .filter-bar),
+  .reels-page {
+    animation: appear 0.24s ease-out;
+  }
+  /* Another country, or light and dark, washes over instead of flicking */
+  .cover-band,
+  .navigation {
+    transition: background-color 0.35s ease-out;
+  }
+  .nav-hill svg {
+    transition: fill 0.35s ease-out;
+  }
+  img.photo {
+    transition: opacity 0.3s ease-out;
+  }
+  img.arrived {
+    animation: appear 0.3s ease-out;
+  }
+  .unfold {
+    animation: settle 0.2s var(--ease);
+  }
+  .check-text {
+    transition:
+      color 0.22s,
+      text-decoration-color 0.22s;
   }
   /* The chosen tab answers the tap once. */
   @keyframes tap-icon {
@@ -86,70 +144,265 @@
     animation-delay: 70ms;
   }
 
-  /* The scene prints itself once: ground, distance, then sky. */
-  @keyframes print {
+  /* A value that changed fades in where it sits. */
+  .swap,
+  .photo-swap img {
+    animation: appear 0.2s ease-out;
+  }
+  .photo-choices {
+    animation: settle 0.18s var(--ease);
+  }
+  .toast {
+    animation: settle 0.22s var(--ease);
+    transition:
+      opacity 0.16s ease-out,
+      transform 0.16s ease-out;
+  }
+  .toast[data-leaving] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  /* The bookmark gives under the finger and springs back. */
+  .save-button svg {
+    transition: scale 0.28s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .save-button.on-photo:active svg {
+    scale: 0.64;
+    transition-duration: 0.08s;
+  }
+  .save-button:active svg {
+    scale: 0.78;
+    transition-duration: 0.08s;
+  }
+  /* A tick is drawn the way a pen would */
+  @keyframes tick {
+    from {
+      stroke-dashoffset: 17;
+    }
+  }
+  .lucide-square-check-big.pop path:last-child {
+    stroke-dasharray: 17;
+    animation: tick 0.3s 0.06s ease-out backwards;
+  }
+  :is(.booking-ref, .sheet-footer) .lucide-check {
+    animation: pop 0.26s var(--ease);
+  }
+
+  /* The budget's bar fills once, then follows each change */
+  @keyframes fill-across {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+  .budget-bar {
+    animation: fill-across 0.5s var(--ease);
+  }
+  .budget-bar i {
+    transition: flex-grow 0.45s var(--ease);
+  }
+  /* A plane crosses from one airport to the other, once */
+  @keyframes fly-over {
+    from {
+      transform: translateX(-4px);
+      opacity: 0;
+    }
+    18%,
+    78% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(calc(100% - 9px));
+      opacity: 0;
+    }
+  }
+  .flight-path i {
+    animation: fly-over 1.5s 0.25s cubic-bezier(0.45, 0.05, 0.35, 1);
+  }
+
+  /* The flag's emblem comes up like a sunrise when the trip opens */
+  @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(var(--from));
+      transform: translateY(34px);
     }
   }
-  [data-live] .rise {
-    animation: print 0.7s var(--ease) backwards;
+  .cover-flag[data-rises] {
+    animation: rise 0.9s var(--ease) backwards;
   }
-  .rise-sky {
-    --from: 30px;
+
+  /* Someone who just arrived */
+  @keyframes here {
+    from {
+      box-shadow: 0 0 0 0 #2f9e6399;
+    }
+    to {
+      box-shadow: 0 0 0 9px #2f9e6300;
+    }
   }
-  .rise-far {
-    --from: 16px;
+  .member-mark[data-online]::after {
+    animation: here 0.9s 0.2s ease-out;
   }
-  .rise-mid {
-    --from: 10px;
+
+  /* An opened place's picture does its one thing, then rests */
+  .performs path {
+    transform-box: view-box;
+    animation: 0.7s calc(0.14s + var(--i) * 0.07s) var(--ease) backwards;
   }
-  .rise-near {
-    --from: 5px;
+  @keyframes art-settle {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.9);
+    }
   }
-  [data-live] .rise-near {
-    animation-duration: 0.4s;
+  .performs [data-move="settle"] {
+    transform-origin: 50% 70%;
+    animation-name: art-settle;
   }
-  [data-live] .rise-mid {
-    animation-delay: 0.07s;
+  @keyframes art-draw {
+    from {
+      opacity: 0;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    10% {
+      opacity: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
   }
-  [data-live] .rise-far {
+  .performs [data-move="draw"] {
+    animation-name: art-draw;
+  }
+  @keyframes art-bloom {
+    from {
+      opacity: 0;
+      transform: scale(0.35) rotate(-50deg);
+    }
+  }
+  .performs [data-move="bloom"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-name: art-bloom;
+    animation-duration: 0.9s;
+  }
+  @keyframes art-flicker {
+    from {
+      opacity: 0;
+      transform: scale(0.6, 0.3);
+    }
+    35% {
+      opacity: 1;
+      transform: scale(0.94, 1.1);
+    }
+    55% {
+      transform: scale(1.05, 0.93);
+    }
+    75% {
+      transform: scale(0.98, 1.04);
+    }
+  }
+  .performs [data-move="flicker"] {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation-name: art-flicker;
+    animation-duration: 1.1s;
+    animation-timing-function: ease-in-out;
+  }
+  @keyframes art-drift {
+    from {
+      transform: translateX(-9px);
+    }
+    55% {
+      transform: translateX(2.5px);
+    }
+  }
+  .performs [data-move="drift"] {
+    animation-name: art-drift;
+    animation-duration: 1.5s;
+    animation-timing-function: ease-in-out;
+  }
+  @keyframes art-steam {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scaleY(0.6);
+    }
+  }
+  .performs [data-move="steam"] {
+    animation-name: art-steam;
+    animation-duration: 1.2s;
+  }
+  @keyframes art-lean {
+    from {
+      transform: rotate(var(--lean));
+    }
+    35% {
+      transform: rotate(calc(var(--lean) * -0.55));
+    }
+    65% {
+      transform: rotate(calc(var(--lean) * 0.25));
+    }
+  }
+  /* These share one pivot and no stagger, so every part of a boat tips together */
+  .performs :is([data-move="rock"], [data-move="swing"], [data-move="sway"]) {
+    --lean: -6deg;
+    transform-origin: 50% 88%;
+    animation-name: art-lean;
+    animation-duration: 1.5s;
+    animation-delay: 0.14s;
+    animation-timing-function: ease-in-out;
+  }
+  .performs [data-move="swing"] {
+    --lean: 9deg;
+    transform-origin: 50% 0;
+  }
+  @keyframes art-slide {
+    from {
+      transform: translateX(-46px);
+    }
+  }
+  .performs [data-move="slide"] {
+    animation-name: art-slide;
+    animation-duration: 0.95s;
     animation-delay: 0.14s;
   }
-  [data-live] .rise-sky {
-    animation-duration: 1s;
-    animation-delay: 0.22s;
+
+  .booking-flight {
+    transition: scale 0.2s var(--ease);
   }
-  .day-hero .depth-sky {
-    transition: transform 0.7s var(--ease);
+  .stop-photo,
+  .stop-label :is(b, time) {
+    transition:
+      opacity 0.4s,
+      color 0.4s,
+      box-shadow 0.3s;
   }
-  /* Weather and water, slow enough to notice only if you look. */
-  @keyframes drift {
-    50% {
-      transform: translate(5px, 7px);
+
+  /* Folded details open to their height, where the browser can. */
+  @supports (interpolate-size: allow-keywords) {
+    .more {
+      interpolate-size: allow-keywords;
+    }
+    .more::details-content {
+      height: 0;
+      overflow-y: clip;
+      opacity: 0;
+      transition:
+        height 0.22s var(--ease),
+        opacity 0.16s ease-out,
+        content-visibility 0.22s allow-discrete;
+    }
+    .more[open]::details-content {
+      height: auto;
+      opacity: 1;
     }
   }
-  @keyframes bob {
-    50% {
-      transform: translateY(-1.6px) rotate(0.8deg);
+  @supports not (interpolate-size: allow-keywords) {
+    .more[open] > .more-body {
+      animation: appear 0.18s ease-out;
     }
-  }
-  .snow circle {
-    animation: drift 9s ease-in-out infinite;
-  }
-  .snow circle:nth-child(3n) {
-    animation-duration: 12s;
-    animation-delay: -4s;
-  }
-  .snow circle:nth-child(3n + 1) {
-    animation-duration: 10.5s;
-    animation-delay: -7s;
-  }
-  .boat {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: bob 5s ease-in-out infinite;
   }
 }
 @media (prefers-reduced-motion: reduce) {

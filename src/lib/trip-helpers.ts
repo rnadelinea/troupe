@@ -8,6 +8,7 @@ import {
   type ActivityActionType,
   type ActivityEvent,
   type CurrencyCode,
+  type FlightDetail,
   type ItineraryItem,
   type PlaceCategory,
   type TravelSegment,
@@ -89,7 +90,6 @@ export function resolveTravelSegment(
 
 export interface DaySummaryMetrics {
   itemCount: number;
-  totalTravelMinutes: number;
   phpPerPerson: number;
   phpGroupTotal: number;
   byCurrencyPerPerson: Partial<Record<CurrencyCode, number>>;
@@ -102,11 +102,9 @@ export function computeDayMetrics(
 ): DaySummaryMetrics {
   const travelerCount = Math.max(1, trip.members.length);
   const dayItems = trip.items.filter((i) => i.dayId === dayId);
-  const timed = getSortedDayTimedItems(trip, dayId);
 
   let phpPerPerson = 0;
   let phpGroupTotal = 0;
-  let totalTravelMinutes = 0;
   const byCurrencyPerPerson: Partial<Record<CurrencyCode, number>> = {};
 
   for (const item of dayItems) {
@@ -123,35 +121,20 @@ export function computeDayMetrics(
     }
   }
 
-  for (let idx = 0; idx < timed.length - 1; idx++) {
-    const seg = resolveTravelSegment(trip, timed[idx], timed[idx + 1]);
-    if (!seg) continue;
-    const tt = getEffectiveField(seg.travelTime);
-    if (tt) totalTravelMinutes += tt.minutes;
-
-    const fare = seg.transitFare ? getEffectiveField(seg.transitFare) : null;
-    if (fare && fare.amount > 0) {
-      phpPerPerson += getBudgetPhpPerPerson(fare, travelerCount, rates);
-      phpGroupTotal += getBudgetPhpGroupTotal(fare, travelerCount, rates);
-      const perPaxOriginal =
-        fare.unit === "group_total" ? fare.amount / travelerCount : fare.amount;
-      byCurrencyPerPerson[fare.currency] =
-        (byCurrencyPerPerson[fare.currency] ?? 0) + perPaxOriginal;
-    }
-  }
-
   return {
     itemCount: dayItems.length,
-    totalTravelMinutes,
     phpPerPerson,
     phpGroupTotal,
     byCurrencyPerPerson,
   };
 }
 
+/** What a flight costs each person, in pesos. */
+export const flightPhp = (f: FlightDetail, rates: Record<CurrencyCode, number>) =>
+  f.fare ? getBudgetPhpPerPerson({ ...f.fare, unit: "per_person" }, 1, rates) : 0;
+
 export interface TripSummaryMetrics {
   totalStops: number;
-  totalTravelMinutes: number;
   phpPerPerson: number;
   phpGroupTotal: number;
   byCurrencyPerPerson: Partial<Record<CurrencyCode, number>>;
@@ -164,7 +147,6 @@ export function computeTripMetrics(
 ): TripSummaryMetrics {
   const travelerCount = Math.max(1, trip.members.length);
   let totalStops = 0;
-  let totalTravelMinutes = 0;
   let phpPerPerson = 0;
   let phpGroupTotal = 0;
   const byCurrencyPerPerson: Partial<Record<CurrencyCode, number>> = {};
@@ -180,7 +162,6 @@ export function computeTripMetrics(
   for (const day of trip.days) {
     const dm = computeDayMetrics(trip, day.id, rates);
     totalStops += dm.itemCount;
-    totalTravelMinutes += dm.totalTravelMinutes;
     phpPerPerson += dm.phpPerPerson;
     phpGroupTotal += dm.phpGroupTotal;
     for (const [curr, amt] of Object.entries(dm.byCurrencyPerPerson)) {
@@ -200,25 +181,18 @@ export function computeTripMetrics(
     }
   }
 
-  // Add transit connector fares to transit bucket
-  for (const day of trip.days) {
-    const timed = getSortedDayTimedItems(trip, day.id);
-    for (let i = 0; i < timed.length - 1; i++) {
-      const seg = resolveTravelSegment(trip, timed[i], timed[i + 1]);
-      const fare = seg?.transitFare ? getEffectiveField(seg.transitFare) : null;
-      if (fare && fare.amount > 0) {
-        byCategoryPhpPerPerson.transit += getBudgetPhpPerPerson(
-          fare,
-          travelerCount,
-          rates
-        );
-      }
-    }
+  for (const f of trip.details?.flights ?? []) {
+    const php = flightPhp(f, rates);
+    if (!f.fare || php === 0) continue;
+    phpPerPerson += php;
+    phpGroupTotal += php * travelerCount;
+    byCategoryPhpPerPerson.transit += php;
+    byCurrencyPerPerson[f.fare.currency] =
+      (byCurrencyPerPerson[f.fare.currency] ?? 0) + f.fare.amount;
   }
 
   return {
     totalStops,
-    totalTravelMinutes,
     phpPerPerson,
     phpGroupTotal,
     byCurrencyPerPerson,

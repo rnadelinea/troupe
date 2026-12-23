@@ -1,0 +1,37 @@
+import photosJson from "../../data/place-photos.json";
+import { normalizeDestinationToken } from "@/lib/city-catalog";
+
+/**
+ * Photos checked by eye for catalog places, from Wikimedia Commons.
+ * The picture is public/places/<catalog id>.webp. An entry with no author was
+ * checked too, but no good photo exists, so none is guessed from the web.
+ */
+interface PlacePhotoCredit {
+  name: string;
+  city: string;
+  author?: string;
+  license?: string;
+  /** The photo's page, with its license and original */
+  page?: string;
+}
+
+const PHOTOS = photosJson as Record<string, PlacePhotoCredit>;
+const key = (name: string) => normalizeDestinationToken(name);
+const byName = new Map(Object.entries(PHOTOS).map(([id, p]) => [key(p.name), { id, ...p }]));
+
+export interface CheckedPhoto {
+  /** Null when the place was checked and has no good photo */
+  url: string | null;
+  author?: string;
+  license?: string;
+  page?: string;
+}
+
+/** Saved places keep only their name, so that is what a photo is found by. */
+export function checkedPhoto(name: string, city?: string): CheckedPhoto | null {
+  const photo = byName.get(key(name));
+  if (!photo || (city && key(city) !== key(photo.city))) return null;
+  const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
+  const { author, license, page } = photo;
+  return { url: page ? `${base}/places/${photo.id}.webp` : null, author, license, page };
+}

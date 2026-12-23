@@ -1,0 +1,916 @@
+/* Sheets follow the iOS form sheet: Cancel, title and Save along the top, then rows in
+   plain groups on the page colour, label left and value right. Groups are told apart by
+   their fill; the only lines are the hairlines between rows. */
+dialog.troupe-sheet {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: clip;
+  max-inline-size: 100vw;
+  max-block-size: 100dvh;
+  inline-size: 100%;
+  margin: auto 0 0 0;
+  color: var(--ink);
+}
+
+dialog.troupe-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.troupe-sheet .popup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-block-size: calc(100dvh - var(--top) - 12px);
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: 14px 14px 0 0;
+  --segment: var(--surface);
+  --sheet-entry: translateY(103%);
+  --pad: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.troupe-sheet,
+  dialog.troupe-sheet::backdrop {
+    transition:
+      display var(--sheet-speed) allow-discrete,
+      overlay var(--sheet-speed) allow-discrete,
+      opacity 0.28s ease;
+  }
+
+  /* It leaves faster than it came */
+  dialog.troupe-sheet:not([open]) {
+    --sheet-speed: 280ms;
+  }
+
+  dialog.troupe-sheet .popup {
+    transition: transform var(--sheet-speed) var(--glide);
+  }
+
+  dialog.troupe-sheet:not([open]) .popup {
+    transform: var(--sheet-entry);
+  }
+
+  dialog.troupe-sheet:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    dialog.troupe-sheet[open] .popup {
+      transform: var(--sheet-entry);
+    }
+
+    dialog.troupe-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 640px) {
+  .troupe-sheet .popup {
+    --sheet-entry: translateY(10px);
+    max-block-size: min(90dvh, 52rem);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 60px -12px var(--shade);
+  }
+
+  dialog.troupe-sheet:not([open]) {
+    opacity: 0;
+  }
+
+  @starting-style {
+    dialog.troupe-sheet[open] {
+      opacity: 0;
+    }
+  }
+
+  dialog.troupe-sheet {
+    margin: auto;
+    overflow: visible;
+    max-inline-size: 33rem;
+    max-block-size: min(90dvh, 52rem);
+  }
+
+  dialog.troupe-sheet[open] {
+    justify-content: center;
+  }
+}
+
+/* Mandatory overscroll containment for native modal dialogs */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  opacity: calc(1 - 0.7 * var(--pulled, 0));
+  background: var(--shade);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* The bar: Cancel, the title, Save */
+.sheet-cover {
+  position: relative;
+  flex: none;
+  padding: 10px var(--pad) 0;
+}
+
+.sheet-cover .pull {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  height: 16px;
+  padding-top: 5px;
+  touch-action: none;
+}
+
+.sheet-cover .pull i {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.cover-bar {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.cover-bar > .icon-button {
+  margin-left: -12px;
+}
+
+.cover-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cover-title {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  touch-action: none;
+}
+
+.cover-title h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cover-title p {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-cancel,
+.sheet-done {
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.sheet-cancel {
+  justify-self: start;
+}
+
+.sheet-done {
+  font-weight: 700;
+}
+
+.sheet-done:disabled {
+  color: var(--hint);
+  opacity: 0.6;
+}
+
+/* Words stay still under the finger. They dim instead of shrinking. */
+:is(.sheet-cancel, .sheet-done, .sheet-row):active:not(:disabled) {
+  scale: 1;
+  opacity: 0.5;
+}
+
+.slip > .more > summary:active {
+  opacity: 0.5;
+}
+
+.sheet-cover .day-strip {
+  padding-block: 2px 6px;
+}
+
+.sheet-cover .day-strip button {
+  width: 44px;
+  height: 44px;
+  gap: 0;
+  font-size: 16px;
+}
+
+.sheet-cover .filter-bar {
+  margin-block: 2px 6px;
+}
+
+/* One of a few: a segmented control */
+.troupe-sheet .filter-bar {
+  display: flex;
+  gap: 0;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+}
+
+.troupe-sheet .filter-bar button {
+  flex: 1 0 auto;
+  min-height: 32px;
+  padding-inline: 8px;
+  border-radius: var(--radius-small);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.troupe-sheet .filter-bar button[data-pressed] {
+  font-weight: 700;
+}
+
+.troupe-sheet .filter-mark {
+  z-index: -1;
+  inset: 0;
+  height: auto;
+  border-radius: var(--radius-small);
+}
+
+.troupe-sheet .filter-mark {
+  background: var(--segment);
+  box-shadow: 0 1px 2px #0814212e;
+}
+
+/* A place opens on its own photo, with the buttons floating over it. */
+.sheet-cover.on-photo {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  padding-top: 12px;
+  pointer-events: none;
+}
+
+.on-photo :is(.pull, .icon-button) {
+  pointer-events: auto;
+}
+
+.on-photo .pull i {
+  background: #ffffffd9;
+  box-shadow: 0 0 3px #08142180;
+}
+
+.on-photo .cover-bar {
+  gap: 8px;
+  margin-right: calc(12px - var(--pad));
+}
+
+.on-photo .cover-title {
+  pointer-events: none;
+}
+
+.on-photo .cover-bar > .icon-button {
+  justify-self: start;
+  margin-left: calc(12px - var(--pad));
+}
+
+.on-photo .icon-button {
+  background: #0b1524b8;
+  color: #fff;
+}
+
+/* The body */
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+  scrollbar-width: thin;
+}
+
+.sheet-body:not(.sheet-flush) {
+  padding: 6px var(--pad) 14px;
+}
+
+.sheet-body:not(.sheet-flush):last-child {
+  padding-bottom: calc(14px + var(--safe));
+}
+
+.sheet-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--pad) calc(10px + var(--safe));
+}
+
+.sheet-footer :is(.primary, .secondary) {
+  min-height: 44px;
+  font-size: 15px;
+  text-align: center;
+}
+
+
+/* A row that does something */
+.sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 42px;
+  color: var(--accent);
+  font-size: 15px;
+  text-align: left;
+}
+
+.sheet-remove {
+  color: var(--danger);
+}
+
+
+.sheet-footer .sheet-danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+/* A group of rows */
+.slip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: 14px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.slip .slip {
+  padding: 0;
+  background: none;
+}
+
+.slip > * + *,
+.slip-row > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  min-width: 0;
+  min-height: 42px;
+}
+
+.sheet-body .cell-label {
+  flex: none;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.cell-label output {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell :is(input, select, textarea),
+.cell > .cell-value {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  caret-color: var(--accent);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+  text-align: right;
+}
+
+.cell :is(input, textarea):focus {
+  color: var(--ink);
+}
+
+.cell select {
+  padding-right: 22px;
+  background-position: right 0 center;
+}
+
+/* These keep to their own width, at the right */
+.cell :is(select, [type="date"], [type="time"]) {
+  flex: 0 1 auto;
+  width: auto;
+  margin-left: auto;
+}
+
+.cell input::-webkit-date-and-time-value {
+  text-align: right;
+}
+
+/* A note takes the whole row and grows with what's in it */
+.cell:has(textarea) {
+  display: block;
+  padding-block: 9px;
+}
+
+.sheet-body .cell:has(textarea) .cell-label {
+  display: block;
+}
+
+.sheet-body .cell textarea {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  max-height: 200px;
+  field-sizing: content;
+  resize: none;
+  text-align: left;
+}
+
+.cell ::placeholder {
+  color: var(--hint);
+}
+
+/* Suggestions still open as you type. Their arrow only takes the text's room. */
+.cell input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+.cell > p {
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+.cell > .icon-button {
+  margin-right: -14px;
+  margin-left: -8px;
+  color: var(--hint);
+}
+
+.cell > .icon-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cell:has(> .icon-button) input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.sheet-body .cell:focus-within .cell-label {
+  color: var(--accent);
+}
+
+.sheet-body .cell:has([aria-invalid="true"]) .cell-label,
+[data-tried] .sheet-body .cell:has(:invalid) .cell-label {
+  color: var(--danger);
+}
+
+/* A stop's photo and name. Tap the photo to swap it. */
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+}
+
+.photo-row input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  outline: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.photo-swap,
+.photo-choices button {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+
+.photo-swap {
+  width: 40px;
+  height: 40px;
+}
+
+.photo-swap :is(img, .placeholder-photo),
+.photo-choices :is(img, .placeholder-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-choices :is(img, .placeholder-photo) {
+  position: absolute;
+  inset: 0;
+}
+
+.photo-choices {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: -14px;
+  padding: 0 14px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.photo-choices button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--wash);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.photo-choices svg {
+  width: 18px;
+  height: 18px;
+}
+
+.photo-choices img + svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: #fff;
+  filter: drop-shadow(0 0 3px #000);
+}
+
+/* Two short values on one line */
+.slip-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+}
+
+.slip-pair > * + * {
+  border-top: 0;
+}
+
+/* An amount and its currency read as one value */
+.slip-money {
+  display: flex;
+  gap: 12px;
+}
+
+.slip-money > * + * {
+  flex: none;
+  border-top: 0;
+}
+
+.slip-money > :first-child {
+  flex: 1;
+}
+
+.slip-money > * + * select {
+  flex: none;
+  width: auto;
+}
+
+.sheet-body .slip-money > * + * .cell-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Small controls inside a sheet are told apart by their fill, never an outline */
+.sheet-body .border {
+  border-width: 0;
+}
+
+.sheet-body .border.bg-surface {
+  background: var(--wash);
+}
+
+/* What the group adds up to, and what else you can do with it */
+.sheet-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  padding-inline: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.sheet-notes > span {
+  margin-left: auto;
+}
+
+.slip-text {
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* A line of the slip: words on the left, what you can do on the right. */
+.sheet-setting,
+.slip-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  font-size: 15px;
+}
+
+.sheet-setting {
+  cursor: pointer;
+}
+
+.cell-stack {
+  padding-block: 9px;
+}
+
+.sheet-body .cell-stack > .cell-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.slip > .filter-bar {
+  margin-block: 8px;
+  border-top: 0;
+}
+
+/* A search line: the words, then the button. */
+.slip-search {
+  display: flex;
+}
+
+.slip-search input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  outline: 0;
+  font-size: 16px;
+}
+
+.slip-search input::placeholder {
+  color: var(--hint);
+}
+
+.slip-search button {
+  flex: none;
+  padding-left: 14px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* City, type, and the way out to Maps */
+.slip-filters {
+  display: flex;
+  gap: 16px;
+}
+
+.sheet-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding-left: 0;
+  background-position: right 0 center;
+  outline-offset: -2px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.slip-filters > * + * {
+  border-top: 0;
+}
+
+.slip-filters > .icon-button {
+  width: 42px;
+  height: 42px;
+  margin-right: -10px;
+}
+
+/* Two to a line */
+.slip-pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.slip-pairs > :nth-child(2) {
+  border-top: 0;
+}
+
+/* Folded details are lines of the slip too. */
+.slip > .more > summary {
+  min-height: 42px;
+  font-weight: 400;
+}
+
+.slip > .more > summary span {
+  flex: 1;
+  font-size: 16px;
+  text-align: right;
+}
+
+.slip > .more > .more-body {
+  padding: 0 0 10px;
+}
+
+.offer {
+  padding: 2px 12px;
+  border-radius: var(--radius);
+  background: var(--selected);
+}
+
+.offer-actions {
+  display: flex;
+  gap: 20px;
+}
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.text-action:disabled {
+  opacity: 0.5;
+}
+
+.text-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+@layer components {
+  /* A field on its own, outside a slip */
+  .sheet-field {
+    min-width: 0;
+    min-height: 40px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    caret-color: var(--accent);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+}
+
+.slip .sheet-field {
+  padding-inline: 0;
+}
+
+@media (forced-colors: active) {
+  .cell:focus-within,
+  .slip-search:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (forced-colors: none) {
+  .sheet-switch {
+    appearance: none;
+    flex: none;
+    width: 47px;
+    height: 28px;
+    padding: 3px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ink) 24%, var(--surface));
+    cursor: pointer;
+    transition: background-color 180ms ease;
+  }
+
+  .sheet-switch::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform 320ms var(--spring);
+  }
+
+  .sheet-switch:checked {
+    background: var(--accent);
+  }
+
+  .sheet-switch:checked::before {
+    transform: translateX(19px);
+  }
+}
+
+@media (min-width: 640px) {
+  .sheet-cover:not(.on-photo) {
+    padding-top: 6px;
+  }
+
+  .sheet-cover .pull {
+    display: none;
+  }
+
+  .cover-title {
+    touch-action: auto;
+  }
+}
+
+:root[data-theme="dark"] .popup,
+.dark .popup {
+  --segment: color-mix(in srgb, var(--ink) 22%, var(--surface));
+}
+
+/* The reels page is black, so its groups need a lighter fill */
+.view-reels .popup {
+  --paper: #111317;
+  --surface: #1d2025;
+  --wash: #2a2e35;
+}
+
+/* Every type with its color */
+.type-picker > summary > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.type-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: 6px;
+}
+.type-options button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 40px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+.type-options button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.troupe-sheet .filter-bar[data-gliding] button:not([data-near]) {
+  color: var(--muted);
+}
+/* Every value and arrow in a sheet ends on the same line */
+.troupe-sheet .cell select:not([multiple]) {
+  padding-inline-end: 24px !important;
+  background-position: right 0 center;
+  background-size: 17px 17px;
+}
+
+.sheet-row > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+}
+.ticket-note {
+  padding: 8px 14px 0;
+  font-size: 13px;
+}

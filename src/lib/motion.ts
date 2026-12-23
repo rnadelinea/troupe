@@ -1,0 +1,107 @@
+import { useLayoutEffect, useRef, type RefObject } from "react";
+
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The same curve as --ease in base.css */
+export const ease = "cubic-bezier(0.2, 0.75, 0.24, 1)";
+
+let held = false;
+/** Runs a change whose rows are moved by something else, such as a drop */
+export function withoutGlide(change: () => void) {
+  held = true;
+  try {
+    change();
+  } finally {
+    held = false;
+  }
+}
+
+interface Spot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const GLIDE = "glide";
+const spotOf = (el: HTMLElement): Spot => ({
+  x: el.offsetLeft,
+  y: el.offsetTop,
+  w: el.offsetWidth,
+  h: el.offsetHeight,
+});
+
+/** Where a row still on its way is right now, so a second change picks it up mid-move */
+function underway(el: HTMLElement) {
+  const running = el.getAnimations().filter((a) => a.id === GLIDE);
+  if (!running.length) return { x: 0, y: 0 };
+  const at = new DOMMatrix(getComputedStyle(el).transform);
+  running.forEach((a) => a.cancel());
+  return { x: at.m41, y: at.m42 };
+}
+
+/** A removed row stays a moment, out of the way, to fade where it was */
+function leave(list: HTMLElement, el: HTMLElement, at: Spot) {
+  el.removeAttribute("data-stop");
+  el.dataset.leaving = "";
+  el.inert = true;
+  el.style.cssText = `position:absolute;margin:0;left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px;pointer-events:none`;
+  list.append(el);
+  el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(0.97)" }], {
+    duration: 160,
+    easing: "ease-out",
+    fill: "forwards",
+  });
+  // A timer, because animations stand still while the page is in the background
+  setTimeout(() => el.remove(), 160);
+}
+
+/**
+ * Rows glide to their new places when one is added, removed or resized.
+ * A new `scope` means other content, such as another day or filter: nothing glides then,
+ * and with `fade` the whole list fades in.
+ */
+export function useGlide(
+  ref: RefObject<HTMLElement | null>,
+  scope: unknown = null,
+  { fade = false }: { fade?: boolean } = {}
+) {
+  const last = useRef<{ list: HTMLElement; scope: unknown; spots: Map<HTMLElement, Spot> } | null>(null);
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list || (!held && document.documentElement.dataset.dragging)) return;
+    const rows = ([...list.children] as HTMLElement[]).filter((el) => el.dataset.leaving === undefined);
+    const spots = new Map(rows.map((el) => [el, spotOf(el)]));
+    const was = last.current;
+    last.current = { list, scope, spots };
+    if (held || !was || was.list !== list || calm() || !list.offsetWidth) return;
+    if (was.scope !== scope) {
+      if (fade) list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+      return;
+    }
+    // Rows measured while hidden, or before the list was turned, have nowhere to glide from
+    if (![...was.spots.values()].some((s) => s.w)) return;
+
+    const gone = [...was.spots].filter(([el]) => !el.isConnected);
+    if (gone.length <= 4) gone.forEach(([el, at]) => leave(list, el, at));
+
+    for (const [el, now] of spots) {
+      const from = was.spots.get(el);
+      if (!from) {
+        el.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], {
+          duration: 240,
+          easing: ease,
+        });
+        continue;
+      }
+      if (from.x === now.x && from.y === now.y) continue;
+      const on = underway(el);
+      const x = from.x - now.x + on.x;
+      const y = from.y - now.y + on.y;
+      if (Math.abs(y) > innerHeight) continue;
+      el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], {
+        id: GLIDE,
+        duration: 300,
+        easing: ease,
+      });
+    }
+  });
+}

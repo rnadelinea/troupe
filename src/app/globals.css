@@ -4,7 +4,6 @@
 @import "../styles/base.css" layer(base);
 @import "../styles/navigation.css" layer(components);
 @import "../styles/calendar.css" layer(components);
-@import "../styles/scene.css" layer(components);
 @import "../styles/day.css" layer(components);
 @import "../styles/schedule.css" layer(components);
 @import "../styles/places.css" layer(components);
@@ -13,9 +12,13 @@
 @import "../styles/late.css" layer(components);
 @import "../styles/reels.css" layer(components);
 @import "../styles/tickets.css" layer(components);
+@import "../styles/editor.css" layer(components);
 @import "../styles/plan.css" layer(components);
 @import "../styles/drag.css" layer(components);
 @import "../styles/motion.css";
+@import "../styles/sheets.css";
+@import "../styles/transit.css";
+@import "../styles/tiers.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -143,7 +146,7 @@ select:not([multiple]):disabled {
   select:not([multiple])::picker(select) {
     margin-block: 0.35rem;
     padding: 0.35rem;
-    border-radius: var(--radius);
+    border-radius: 16px;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
@@ -157,10 +160,10 @@ select:not([multiple]):disabled {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.48rem 0.7rem;
-    border-radius: var(--radius-small);
-    font-size: 0.78rem;
-    font-weight: 600;
+    padding: 0.625rem 0.75rem;
+    border-radius: 11px;
+    font-size: 0.9375rem;
+    font-weight: 400;
     color: var(--ink);
     background: transparent;
     cursor: pointer;
@@ -178,7 +181,7 @@ select:not([multiple]):disabled {
   select:not([multiple]) option:checked {
     background: var(--selected);
     color: var(--ink);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   select:not([multiple]) option::checkmark {
@@ -186,133 +189,6 @@ select:not([multiple]):disabled {
     font-size: 0.75rem;
     font-weight: 800;
   }
-}
-
-/* Native modal dialog bottom-sheet & centered modal styling */
-dialog.troupe-sheet {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-inline-size: 100vw;
-  max-block-size: 100dvh;
-  inline-size: 100%;
-  margin: auto 0 0 0;
-  color: var(--ink);
-}
-
-dialog.troupe-sheet[open] {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.troupe-sheet .popup {
-  display: flex;
-  flex-direction: column;
-  inline-size: 100%;
-  max-block-size: calc(100dvh - var(--top) - 12px);
-  overflow: hidden;
-  background: color-mix(in srgb, var(--surface) 64%, transparent);
-  backdrop-filter: blur(26px) saturate(1.5);
-  --wash: color-mix(in srgb, var(--ink) 6%, transparent);
-  --line: color-mix(in srgb, var(--ink) 11%, transparent);
-  border-radius: 14px 14px 0 0;
-  --pad: clamp(17px, 5vw, 26px);
-}
-
-.pull {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  height: 21px;
-  touch-action: none;
-}
-
-.pull i {
-  width: 37px;
-  height: 4px;
-  border-radius: 3px;
-  background: var(--line);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  dialog.troupe-sheet,
-  dialog.troupe-sheet::backdrop {
-    transition:
-      display 0.22s allow-discrete,
-      overlay 0.22s allow-discrete,
-      opacity 0.22s ease;
-  }
-
-  dialog.troupe-sheet .popup {
-    transition: transform var(--sheet-speed) var(--ease);
-  }
-
-  dialog.troupe-sheet:not([open]) .popup {
-    transform: translateY(103%);
-  }
-
-  dialog.troupe-sheet:not([open])::backdrop {
-    opacity: 0;
-  }
-
-  @starting-style {
-    dialog.troupe-sheet[open] .popup {
-      transform: translateY(103%);
-    }
-
-    dialog.troupe-sheet[open]::backdrop {
-      opacity: 0;
-    }
-  }
-}
-
-@media (min-width: 640px) {
-  .troupe-sheet .popup {
-    border-radius: var(--radius);
-    box-shadow: 0 18px 90px #020b1c35;
-    --pad: 24px;
-  }
-
-  .pull {
-    display: none;
-  }
-
-  dialog.troupe-sheet:not([open]) {
-    opacity: 0;
-  }
-
-  dialog.troupe-sheet:not([open]) .popup {
-    transform: translateY(8px) scale(0.985);
-  }
-
-  dialog.troupe-sheet {
-    margin: auto;
-    max-inline-size: 36rem;
-    max-block-size: min(90dvh, 52rem);
-  }
-
-  dialog.troupe-sheet[open] {
-    justify-content: center;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .troupe-sheet .popup {
-    background: var(--surface);
-  }
-}
-
-/* Mandatory overscroll containment for native modal dialogs */
-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-  background: #0612221f;
-  overflow: hidden;
-  overscroll-behavior: contain;
 }
 
 /* Accessible non-color-only selected tab underline */
@@ -326,118 +202,6 @@ dialog::backdrop {
   inset: auto 0.5rem 0;
   border-block-end: 2.5px solid var(--accent);
   border-radius: 999px;
-}
-
-/* Horizontal day strip scroll snap */
-.day-strip-scroller {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: inline proximity;
-  scrollbar-width: none;
-}
-
-.day-strip-scroller::-webkit-scrollbar {
-  display: none;
-}
-
-.day-strip-item {
-  scroll-snap-align: start;
-  flex: none;
-}
-
-/* Responsive Overview Data Table with Container Query stacking */
-.troupe-table-wrapper {
-  overflow: auto;
-  max-inline-size: 100%;
-  container-type: inline-size;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.troupe-table {
-  inline-size: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: left;
-  font-size: 0.875rem;
-}
-
-.troupe-table thead {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 2;
-  background: var(--wash);
-}
-
-.troupe-table thead th {
-  padding: 0.75rem 0.875rem;
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-.troupe-table tbody th,
-.troupe-table tbody td {
-  padding: 0.75rem 0.875rem;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-
-.troupe-table tbody th {
-  font-weight: 600;
-  background: var(--surface);
-}
-
-@container (width < 580px) {
-  .troupe-table,
-  .troupe-table thead,
-  .troupe-table tbody,
-  .troupe-table tr,
-  .troupe-table th,
-  .troupe-table td {
-    display: block;
-  }
-
-  .troupe-table thead {
-    display: none;
-  }
-
-  .troupe-table tbody tr {
-    padding: 0.75rem 0.875rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .troupe-table tbody tr:last-child {
-    border-bottom: 0;
-  }
-
-  .troupe-table tbody th {
-    padding: 0 0 0.375rem 0;
-    border-bottom: 0;
-    font-size: 0.9375rem;
-  }
-
-  .troupe-table tbody td {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding: 0.25rem 0;
-    border-bottom: 0;
-    text-align: right;
-  }
-
-  .troupe-table tbody td::before {
-    content: attr(data-label);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--muted);
-    text-align: left;
-    flex-shrink: 0;
-  }
 }
 
 /* Post-interaction form validation styling (shows only after blur/submit) */
@@ -460,3 +224,4 @@ dialog::backdrop {
   background: transparent;
   overflow: visible;
 }
+@import "../styles/daymap.css";

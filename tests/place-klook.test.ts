@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+import linked from "../data/place-klook.json";
+import { klookOptions } from "@/lib/place-klook";
+
+test("Klook options belong to places in the catalog", () => {
+  const dir = new URL("../public/catalog/", import.meta.url);
+  const names = new Set(
+    readdirSync(dir).flatMap((file) => {
+      const data = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
+      return (Array.isArray(data) ? data : (data.places ?? [])).map((p: { name: string }) => p.name);
+    })
+  );
+  for (const [name, options] of Object.entries(linked.places)) {
+    assert.ok(names.has(name), name);
+    assert.ok(options.length > 0 && options.length <= 3, name);
+    assert.equal(new Set(options.map((o) => o.url)).size, options.length, name);
+    for (const o of options) assert.match(o.url, /^https:\/\/www\.klook\.com\/activity\/\d+-/);
+  }
+});
+
+test("a renamed stop still finds its place's Klook options", () => {
+  assert.equal(klookOptions("Lunch by the fish", "Osaka Aquarium Kaiyukan")[0].label, "Admission ticket");
+  assert.equal(klookOptions("Osaka Castle")?.length, 0);
+});

@@ -35,8 +35,10 @@ export function StretchHandle({
     const active = pullRef.current;
     if (!active) return;
     if (e.type === "pointermove") {
-      active.minutes = limit(item.durationMinutes + ((e.clientY - active.y) / hourPx) * 60);
-      onPreview(active.minutes);
+      const next = limit(item.durationMinutes + ((e.clientY - active.y) / hourPx) * 60);
+      if (next === active.minutes) return;
+      active.minutes = next;
+      onPreview(next);
       return;
     }
     pullRef.current = null;
@@ -51,8 +53,8 @@ export function StretchHandle({
       className="stretch"
       role="slider"
       tabIndex={0}
-      title="Pull to change the length"
-      aria-label={`Length of ${item.title}`}
+      title="Drag to change the duration"
+      aria-label={`Duration of ${item.title}`}
       aria-valuemin={STEP}
       aria-valuemax={longest}
       aria-valuenow={item.durationMinutes}

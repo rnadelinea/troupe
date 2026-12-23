@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Field, FIELD } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { DEFAULT_WALK_MINUTES } from "@/lib/day-plan";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
 import type { TripDay } from "@/types/trip";
-
-const FIELD =
-  "w-full rounded-lg border border-transparent bg-wash px-3 py-2.5 text-base outline-none focus:border-accent";
 
 interface DayEditorSheetProps {
   day: TripDay | null;
@@ -57,16 +55,15 @@ export function DayEditorSheet({ day, onClose, onSave }: DayEditorSheetProps) {
       open={Boolean(day)}
       onClose={onClose}
       title={day ? `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}` : "Edit day"}
-      footer={
-        <button type="submit" form="day-editor" className="primary flex-1">
+      done={
+        <button type="submit" form="day-editor" className="sheet-done">
           Save
         </button>
       }
     >
-      <form id="day-editor" onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1.5 text-sm font-semibold">
-            <span>City</span>
+      <form id="day-editor" onSubmit={handleSubmit} className="slip">
+        <div className="slip-row">
+          <Field label="City">
             <input
               type="text"
               required
@@ -74,9 +71,8 @@ export function DayEditorSheet({ day, onClose, onSave }: DayEditorSheetProps) {
               onChange={(e) => setCity(e.target.value)}
               className={FIELD}
             />
-          </label>
-          <label className="space-y-1.5 text-sm font-semibold">
-            <span>Travel on to</span>
+          </Field>
+          <Field label="Next city">
             <input
               type="text"
               value={transfer}
@@ -84,10 +80,9 @@ export function DayEditorSheet({ day, onClose, onSave }: DayEditorSheetProps) {
               placeholder="Optional"
               className={FIELD}
             />
-          </label>
+          </Field>
         </div>
-        <label className="block space-y-1.5 text-sm font-semibold">
-          <span>Note</span>
+        <Field label="Notes">
           <textarea
             rows={3}
             value={notes}
@@ -95,39 +90,37 @@ export function DayEditorSheet({ day, onClose, onSave }: DayEditorSheetProps) {
             placeholder="Check-out time, tickets, reminders…"
             className={FIELD}
           />
-        </label>
-        <fieldset className="space-y-1.5">
-          <legend className="mb-1.5 text-sm font-semibold">Last train home</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              type="time"
-              aria-label="Last train departs"
-              value={trainTime}
-              onChange={(e) => setTrainTime(e.target.value)}
-              className={FIELD}
-            />
-            <select
-              aria-label="Time needed to reach the station"
-              value={trainWalk}
-              onChange={(e) => setTrainWalk(Number(e.target.value))}
-              className={FIELD}
-            >
-              {[5, 10, 15, 20, 30, 45, 60, 90].map((m) => (
-                <option key={m} value={m}>
-                  {m} min away
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              aria-label="Station the last train leaves from"
-              value={trainFrom}
-              onChange={(e) => setTrainFrom(e.target.value)}
-              placeholder="Station"
-              className={`col-span-2 ${FIELD}`}
-            />
-          </div>
-        </fieldset>
+        </Field>
+        <Field label="Last train">
+          <input
+            type="time"
+            value={trainTime}
+            onChange={(e) => setTrainTime(e.target.value)}
+            className={FIELD}
+          />
+        </Field>
+        <Field label="Leaves from">
+          <input
+            type="text"
+            value={trainFrom}
+            onChange={(e) => setTrainFrom(e.target.value)}
+            placeholder="Station name"
+            className={FIELD}
+          />
+        </Field>
+        <Field label="Walk to station">
+          <select
+            value={trainWalk}
+            onChange={(e) => setTrainWalk(Number(e.target.value))}
+            className={FIELD}
+          >
+            {[5, 10, 15, 20, 30, 45, 60, 90].map((m) => (
+              <option key={m} value={m}>
+                {m} min
+              </option>
+            ))}
+          </select>
+        </Field>
       </form>
     </ModalSheet>
   );

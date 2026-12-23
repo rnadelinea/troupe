@@ -1,19 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  CalendarDays,
-  Check,
-  Copy,
-  Download,
-  ExternalLink,
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  MessageSquareText,
-  Presentation,
-} from "lucide-react";
+import { Check, Copy, Loader2 } from "lucide-react";
+import { Download } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
+import { FilterBar } from "@/components/Shell";
 import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
 import { downloadTripCalendar } from "@/lib/export-calendar";
 import { collectTripChecklist } from "@/lib/export-helpers";
@@ -26,7 +17,7 @@ import {
   type ExportOptions,
 } from "@/lib/export-image";
 import { downloadTripSummaryPdf } from "@/lib/export-pdf";
-import { downloadGoogleSlidesDeck } from "@/lib/export-slides";
+import { rideFacts, rideRoute, type RideMode } from "@/lib/ride";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   computeTripMetrics,
@@ -41,7 +32,7 @@ import {
   type Trip,
 } from "@/types/trip";
 
-export type ExportTab = "images" | "pdf" | "slides" | "calendar" | "chat";
+export type ExportTab = "images" | "pdf" | "calendar" | "chat";
 
 interface ExportShareModalProps {
   open: boolean;
@@ -51,6 +42,17 @@ interface ExportShareModalProps {
   initialTab?: ExportTab;
   onExportDone?: (message: string) => void;
 }
+
+const FORMATS = [
+  { id: "images" as const, label: "Image" },
+  { id: "pdf" as const, label: "PDF" },
+  { id: "calendar" as const, label: "Calendar" },
+  { id: "chat" as const, label: "Chat" },
+];
+
+const RIDE_EMOJI: Record<RideMode, string> = {
+  rail: "🚆", bus: "🚌", car: "🚗", walk: "🚶", ferry: "⛴️", fly: "✈️",
+};
 
 export function ExportShareModal({
   open,
@@ -69,7 +71,6 @@ export function ExportShareModal({
 
   const [preview, setPreview] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [slidesDownloaded, setSlidesDownloaded] = useState(false);
   const [copiedChat, setCopiedChat] = useState(false);
 
   const allChecklist = collectTripChecklist(trip);
@@ -78,7 +79,6 @@ export function ExportShareModal({
   useEffect(() => {
     if (!open) return;
     setTab(initialTab);
-    setSlidesDownloaded(false);
   }, [open, initialTab]);
 
   // Keep selectedCard valid when switching trips or toggles
@@ -175,24 +175,15 @@ export function ExportShareModal({
     }
   }
 
-  async function handleDownloadSlides() {
-    setBusy(true);
-    try {
-      await downloadGoogleSlidesDeck(trip, rates, exportOpts);
-      setSlidesDownloaded(true);
-      onExportDone?.("Slides saved");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
   const chatSummaryText = (() => {
-    const lines: string[] = [trip.title];
+    const lines: string[] = [`🗺️ ${trip.title}`];
     lines.push(
       [
-        `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
+        trip.startDate === trip.endDate
+          ? formatDayShortDate(trip.startDate)
+          : `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
         includeBudget && metrics.phpPerPerson > 0
           ? `${formatPhp(metrics.phpPerPerson)} per person`
           : "",
@@ -202,10 +193,11 @@ export function ExportShareModal({
     );
 
     if (includeFlights && trip.details?.flights?.length) {
-      lines.push("", "Flights");
+      lines.push("", "✈️ Flights");
       for (const f of trip.details.flights) {
         lines.push(
-          `${formatDayShortDate(f.date)}, ${f.departTime}–${f.arriveTime}: ${f.fromCode} to ${f.toCode}, ${f.flightNumber || f.airline}${f.bookingRef ? ` (${f.bookingRef})` : ""}`
+          `• ${formatDayShortDate(f.date)} · ${f.fromCode} → ${f.toCode}`,
+          `  ${f.departTime}–${f.arriveTime} · ${f.flightNumber || f.airline}`
         );
       }
     }
@@ -217,7 +209,7 @@ export function ExportShareModal({
       ];
       lines.push(
         "",
-        `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)} · ${day.city}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
+        `📍 ${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}${day.city ? ` · ${day.city}` : ""}${day.transferToCity ? ` → ${day.transferToCity}` : ""}`
       );
       if (items.length === 0) lines.push("Nothing planned yet");
       for (const it of items) {
@@ -226,21 +218,27 @@ export function ExportShareModal({
           travelerCount,
           rates.toPhp
         );
-        lines.push(
-          `${it.isAllDay ? "All day" : formatMinutesToTime(it.startMinutes)} ${it.title}${includeBudget && php > 0 ? ` (${formatPhp(php)})` : ""}`
+        const ride = rideFacts(it);
+        if (ride) {
+          const service = ride.from && ride.to ? ride.service : "";
+          lines.push(
+            `${RIDE_EMOJI[ride.mode]} ${ride.departs}–${ride.arrives} — ${rideRoute(ride)}${service ? ` · ${service}` : ""}${includeBudget && php > 0 ? ` · ${formatPhp(php)}` : ""}`
+          );
+        } else lines.push(
+          `• ${it.isAllDay ? "All day" : formatMinutesToTime(it.startMinutes)} — ${it.title}${includeBudget && php > 0 ? ` · ${formatPhp(php)}` : ""}`
         );
-        if (includeNotes && it.notes?.trim()) lines.push(`   ${it.notes.trim()}`);
+        if (includeNotes && it.notes?.trim()) lines.push(`  ↳ ${it.notes.trim().replace(/\s+/g, " ")}`);
       }
     }
 
     if (showChecklist) {
       lines.push(
         "",
-        `Checklist (${allChecklist.filter((c) => c.isComplete).length}/${allChecklist.length})`
+        `📋 Checklist (${allChecklist.filter((c) => c.isComplete).length}/${allChecklist.length})`
       );
       for (const c of allChecklist) {
         lines.push(
-          `${c.isComplete ? "✓" : "–"} ${c.text}${c.assigneeSummary ? ` (${c.assigneeSummary})` : ""}`
+          `${c.isComplete ? "☑" : "☐"} ${c.text}${c.assigneeSummary ? ` (${c.assigneeSummary})` : ""}`
         );
       }
     }
@@ -262,170 +260,47 @@ export function ExportShareModal({
       open={open}
       onClose={onClose}
       title="Export and share"
-    >
-      <div className="space-y-4">
-        {/* Format Tabs */}
-        <div
-          role="tablist"
-          aria-label="Export format"
-          className="flex rounded-xl bg-wash p-1"
-        >
-          {(
-            [
-              { id: "images", label: "Image", icon: ImageIcon },
-              { id: "pdf", label: "PDF", icon: FileText },
-              { id: "slides", label: "Slides", icon: Presentation },
-              { id: "calendar", label: "Calendar", icon: CalendarDays },
-              { id: "chat", label: "Chat", icon: MessageSquareText },
-            ] as const
-          ).map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  if (t.id !== tab) setPreview([]);
-                  setTab(t.id);
-                }}
-                className={`troupe-tab flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-xs font-bold transition ${
-                  active
-                    ? "bg-surface text-accent"
-                    : "text-muted hover:text-ink"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Shared Content Toggles */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          {tab !== "calendar" && (
-            <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeBudget}
-                onChange={(e) => setIncludeBudget(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-accent"
-              />
-              <span>Budget</span>
-            </label>
-          )}
-          <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeNotes}
-              onChange={(e) => setIncludeNotes(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-accent"
-            />
-            <span>Notes</span>
-          </label>
-          <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeFlights}
-              onChange={(e) => setIncludeFlights(e.target.checked)}
-              className="h-3.5 w-3.5 rounded accent-accent"
-            />
-            <span>Flights</span>
-          </label>
-          {tab !== "calendar" && (
-            <label className="inline-flex items-center gap-1.5 font-semibold text-ink cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeChecklist}
-                onChange={(e) => setIncludeChecklist(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-accent"
-              />
-              <span>Checklist</span>
-            </label>
-          )}
-        </div>
-
-        {/* TAB 1: PHONE-FRIENDLY PNG GLANCE CARDS */}
-        {tab === "images" && (
-          <div className="space-y-3">
-            <div className="day-strip-scroller gap-1.5 pb-1">
+      cover={
+        <FilterBar
+          label="Export format"
+          options={FORMATS}
+          value={tab}
+          onChange={(next) => {
+            if (next !== tab) setPreview([]);
+            setTab(next);
+          }}
+        />
+      }
+      footer={
+        <>
+          {tab === "images" && (
+            <>
               <button
                 type="button"
-                onClick={() => setSelectedCard("full")}
-                className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
-                  selectedCard === "full"
-                    ? "border-accent bg-accent text-on-accent"
-                    : "border-line bg-surface text-ink hover:border-accent"
-                }`}
+                disabled={busy}
+                onClick={() => void handleDownloadAllDays()}
+                className="secondary flex-1"
               >
-                Whole trip
+                <span>Save every day</span>
               </button>
-              {showChecklist && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedCard("checklist")}
-                  className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
-                    selectedCard === "checklist"
-                      ? "border-accent bg-accent text-on-accent"
-                      : "border-line bg-surface text-ink hover:border-accent"
-                  }`}
-                >
-                  Checklist
-                </button>
-              )}
-              {trip.days.map((day) => (
-                <button
-                  key={day.id}
-                  type="button"
-                  onClick={() => setSelectedCard(day.id)}
-                  className={`day-strip-item rounded-md border px-3 py-1.5 text-xs font-bold transition ${
-                    selectedCard === day.id
-                      ? "border-accent bg-accent text-on-accent"
-                      : "border-line bg-surface text-ink hover:border-accent"
-                  }`}
-                >
-                  {formatDayShortDate(day.date)}
-                </button>
-              ))}
-            </div>
-
-            <Preview pages={preview} />
-
-            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleDownloadImage}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-xs font-bold text-on-accent hover:bg-ink"
+                className="primary flex-1"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>
                   Save image
                 </span>
               </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleDownloadAllDays()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs font-bold text-ink hover:bg-wash"
-              >
-                <span>Save every day</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: PRINTABLE / OFFLINE PDF SUMMARY */}
-        {tab === "pdf" && (
-          <div className="space-y-3">
-            <Preview pages={preview} />
+            </>
+          )}
+          {tab === "pdf" && (
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleDownloadPdf()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
+              className="primary flex-1"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -434,74 +309,25 @@ export function ExportShareModal({
               )}
               <span>Download PDF</span>
             </button>
-          </div>
-        )}
-
-        {/* TAB 3: GOOGLE SLIDES PRESENTATION DECK */}
-        {tab === "slides" && (
-          <div className="space-y-3.5">
-            {slidesDownloaded && (
-              <p className="text-sm text-muted">
-                In Google Slides, choose <b>File</b>, then <b>Import slides</b>.
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleDownloadSlides()}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-3.5 py-3 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
-              >
-                {busy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span>Download slides</span>
-              </button>
-              <a
-                href="https://slides.new"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface px-3 py-3 text-xs font-bold text-ink hover:bg-wash"
-              >
-                <span>Google Slides</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        )}
-        {/* TAB 4: CALENDAR FILE */}
-        {tab === "calendar" && (
-          <div className="space-y-3">
-            <p className="text-xs leading-relaxed text-muted">
-              Export again if the plan changes.
-            </p>
+          )}
+          {tab === "calendar" && (
             <button
               type="button"
               onClick={() => {
                 downloadTripCalendar(trip, { includeNotes, includeFlights });
                 onExportDone?.("Saved calendar file");
               }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink"
+              className="primary flex-1"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download calendar</span>
             </button>
-          </div>
-        )}
-
-        {/* TAB 5: COPY FOR GROUP CHAT */}
-        {tab === "chat" && (
-          <div className="space-y-3">
-            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-line bg-wash p-3.5 font-sans text-xs leading-relaxed text-ink">
-              {chatSummaryText}
-            </pre>
+          )}
+          {tab === "chat" && (
             <button
               type="button"
               onClick={handleCopyChatSummary}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-bold text-on-accent hover:bg-ink"
+              className="primary flex-1"
             >
               {copiedChat ? (
                 <Check className="h-4 w-4" aria-hidden="true" />
@@ -511,9 +337,106 @@ export function ExportShareModal({
               <span>
                 {copiedChat
                   ? "Copied"
-                  : "Copy"}
+                  : "Copy message"}
               </span>
             </button>
+          )}
+        </>
+      }
+    >
+      <div className="space-y-1.5">
+        {/* Shared Content Toggles */}
+        <div className="slip slip-pairs">
+          {tab !== "calendar" && (
+            <label className="sheet-setting">
+              Budget
+              <input
+                type="checkbox"
+                role="switch"
+                checked={includeBudget}
+                onChange={(e) => setIncludeBudget(e.target.checked)}
+                className="sheet-switch"
+              />
+            </label>
+          )}
+          <label className="sheet-setting">
+            Notes
+            <input
+              type="checkbox"
+              role="switch"
+              checked={includeNotes}
+              onChange={(e) => setIncludeNotes(e.target.checked)}
+              className="sheet-switch"
+            />
+          </label>
+          <label className="sheet-setting">
+            Flights
+            <input
+              type="checkbox"
+              role="switch"
+              checked={includeFlights}
+              onChange={(e) => setIncludeFlights(e.target.checked)}
+              className="sheet-switch"
+            />
+          </label>
+          {tab !== "calendar" && (
+            <label className="sheet-setting">
+              Checklist
+              <input
+                type="checkbox"
+                role="switch"
+                checked={includeChecklist}
+                onChange={(e) => setIncludeChecklist(e.target.checked)}
+                className="sheet-switch"
+              />
+            </label>
+          )}
+        </div>
+
+        {/* PHONE-FRIENDLY PNG GLANCE CARDS */}
+        {tab === "images" && (
+          <div className="space-y-2">
+            <FilterBar
+              label="What to save"
+              options={[
+                { id: "full", label: "Whole trip" },
+                ...(showChecklist ? [{ id: "checklist", label: "Checklist" }] : []),
+                ...trip.days.map((day) => ({
+                  id: day.id,
+                  label: formatDayShortDate(day.date),
+                })),
+              ]}
+              value={selectedCard}
+              onChange={setSelectedCard}
+            />
+
+            <Preview pages={preview} />
+
+          </div>
+        )}
+
+        {/* PRINTABLE / OFFLINE PDF SUMMARY */}
+        {tab === "pdf" && (
+          <div className="space-y-2">
+            <Preview pages={preview} />
+          </div>
+        )}
+
+        {/* CALENDAR FILE */}
+        {tab === "calendar" && (
+          <div className="space-y-2">
+            <p className="text-sm text-muted">
+              Export again if the plan changes.
+            </p>
+          </div>
+        )}
+
+        {/* COPY FOR GROUP CHAT */}
+        {tab === "chat" && (
+          <div className="space-y-2">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-wash p-3 font-sans text-sm leading-relaxed text-ink">
+              {chatSummaryText}
+            </pre>
           </div>
         )}
       </div>
@@ -523,14 +446,14 @@ export function ExportShareModal({
 
 function Preview({ pages }: { pages: string[] }) {
   return (
-    <div className="h-[46dvh] space-y-3 overflow-y-auto rounded-lg border border-line bg-wash p-3">
+    <div className="h-[46dvh] space-y-3 overflow-y-auto rounded-lg bg-wash p-2">
       {pages.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={i}
           src={src}
           alt={pages.length > 1 ? `Preview, page ${i + 1}` : "Preview"}
-          className="mx-auto w-full max-w-[24rem] rounded-md shadow-sm"
+          className="mx-auto w-full max-w-[24rem]"
         />
       ))}
     </div>
