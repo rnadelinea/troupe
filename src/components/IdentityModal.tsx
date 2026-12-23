@@ -10,6 +10,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { FilterBar } from "@/components/Shell";
+import { CurrencySelect } from "@/components/CurrencySelect";
 import { InstallApp } from "@/components/InstallApp";
 import { ModalSheet } from "@/components/ModalSheet";
 import { IconButton } from "@/components/Shell";
@@ -23,7 +24,7 @@ import {
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
 import { isValidEmail, loadSavedUserProfile } from "@/lib/invite";
-import type { TripMember } from "@/types/trip";
+import type { CurrencyCode, TripMember } from "@/types/trip";
 
 interface IdentityModalProps {
   open: boolean;
@@ -44,6 +45,8 @@ interface IdentityModalProps {
   onUpdateCurrentUser: (name: string) => void;
   dark: boolean;
   onChangeTheme: (dark: boolean) => void;
+  currency: CurrencyCode;
+  onChangeCurrency: (currency: CurrencyCode) => void;
 }
 
 function GoogleIcon() {
@@ -92,6 +95,8 @@ export function IdentityModal({
   onUpdateCurrentUser,
   dark,
   onChangeTheme,
+  currency,
+  onChangeCurrency,
 }: IdentityModalProps) {
   const idPrefix = useId();
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -153,7 +158,7 @@ export function IdentityModal({
   ]);
 
   function validateName(val: string): string | null {
-    return val.trim() ? null : "Please enter your display name.";
+    return val.trim() ? null : "Enter your name";
   }
 
   async function handleGoogleAuth() {
@@ -703,6 +708,10 @@ export function IdentityModal({
                     <span>{nameError}</span>
                   </p>
                 )}
+              </div>
+              <div className="cell">
+                <label htmlFor={`${idPrefix}-currency`} className="cell-label">Currency</label>
+                <CurrencySelect id={`${idPrefix}-currency`} className="sheet-field" value={currency} onChange={onChangeCurrency} />
               </div>
               <div className="winter slip-line">
               <span id={`${idPrefix}-dark`}>Dark mode</span>

@@ -317,6 +317,8 @@ export interface Trip {
 }
 
 export interface ExchangeRatesState {
+  /** What this person's totals are shown in */
+  home: CurrencyCode;
   base: "PHP";
   /** Value of 1 unit of foreign currency in PHP (e.g. 1 JPY = 0.375 PHP) */
   toPhp: Record<CurrencyCode, number>;

@@ -38,6 +38,8 @@ for (const name of readdirSync(root, { recursive: true })) {
   compressed.add(path);
 }
 
+const missing = readFileSync(resolve(root, "404.html"));
+
 // Shared trips live outside the build, so a new version keeps them
 const syncDir = process.env.TROUPE_SYNC_DIR ||
   resolve(process.env.LOCALAPPDATA || homedir(), "Troupe", "sync-data");
@@ -75,7 +77,9 @@ createServer(async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
       res.removeHeader("ETag");
       res.removeHeader("Content-Encoding");
-      res.writeHead(error.statusCode ?? 500, error.headers ?? {}).end();
+      const page = error.statusCode === 404 && req.headers.accept?.includes("text/html");
+      if (page) res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.writeHead(error.statusCode ?? 500, error.headers ?? {}).end(page ? missing : undefined);
     })
     .pipe(res);
 }).listen(Number(process.env.PORT || 18166), "127.0.0.1");

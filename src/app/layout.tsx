@@ -5,10 +5,13 @@ import "./globals.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") || "";
 
+const DESCRIPTION = "Plan each day, save places and see the budget, together on everyone’s phone.";
+
 export const metadata: Metadata = {
-  title: "Troupe — Collaborative Trip Planner",
+  title: "Troupe: plan trips together",
   description:
-    "Mobile-first collaborative trip planner with multi-city calendar, Klook activity pricing, live travel times, and PHP budget summary.",
+    DESCRIPTION,
+  openGraph: { title: "Troupe: plan trips together", description: DESCRIPTION, siteName: "Troupe", type: "website" },
   manifest: `${basePath}/manifest.webmanifest`,
   applicationName: "Troupe",
   appleWebApp: { capable: true, title: "Troupe", statusBarStyle: "default" },

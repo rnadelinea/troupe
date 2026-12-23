@@ -14,6 +14,7 @@ import { normalizeDestinationToken } from "@/lib/city-catalog";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { placeKey, ranksOf, sayShared, sharedLoves } from "@/lib/place-tiers";
 import { useGlide } from "@/lib/motion";
+import { useLivePlaces } from "@/lib/live-places";
 import { useCatalog } from "@/lib/use-catalog";
 import { getEffectiveField, type SavedPlace, type Trip, type TripDay } from "@/types/trip";
 
@@ -55,7 +56,15 @@ export function PlaceLibrary({
 }: PlaceLibraryProps) {
   const [chosen, setSource] = useState<Source>("ideas");
   const [query, setQuery] = useState("");
-  const catalog = useCatalog(tripCities);
+  const guidePlaces = useCatalog(tripCities);
+  // A city the guide doesn't cover gets its best-known places from the web
+  const uncovered = guidePlaces !== null && keyOf(day.city) !== "destination" &&
+    !guidePlaces.some((p) => keyOf(p.city) === keyOf(day.city));
+  const live = useLivePlaces(uncovered ? day.city : null);
+  const catalog = useMemo(
+    () => (guidePlaces === null || live === null ? null : live.length ? [...guidePlaces, ...live] : guidePlaces),
+    [guidePlaces, live]
+  );
   const gridRef = useRef<HTMLDivElement>(null);
 
   const suggestions = useMemo(() => {
@@ -238,7 +247,7 @@ export function PlaceLibrary({
       {shown.length === 0 && (
         <div className="empty-library">
           {source !== "saved" && catalog === null ? (
-            <p role="status">Loading places…</p>
+            <p role="status">{uncovered ? `Finding places in ${day.city}…` : "Loading places…"}</p>
           ) : source === "saved" ? (
             <>
               <Bookmark aria-hidden="true" />

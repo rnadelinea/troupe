@@ -222,7 +222,7 @@ export function SavedTab({
       lists: activeList ? [activeList] : placeLists,
       places: filtered,
       travelerCount,
-      ratesToPhp: rates.toPhp,
+      rates,
     });
     downloadKmlFile(label, kml);
     setKmlGuideOpen(true);

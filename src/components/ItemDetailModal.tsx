@@ -27,7 +27,7 @@ import { matchByName } from "@/lib/day-route";
 import {
   convertToPhp,
   formatCurrency,
-  formatPhp,
+  formatHome,
   getBudgetPhpGroupTotal,
   getBudgetPhpPerPerson,
   SUPPORTED_CURRENCIES,
@@ -167,7 +167,7 @@ export function ItemDetailModal({
     );
     const effBudget = getEffectiveField(item.budget);
     setAmount(effBudget ? String(effBudget.amount) : "0");
-    setCurrency(effBudget?.currency ?? cityFallback?.currency ?? "PHP");
+    setCurrency(effBudget?.currency ?? cityFallback?.currency ?? rates.home);
     setUnit(effBudget?.unit ?? "per_person");
     const url = item.klookUrl ?? item.budget.sourceUrl ?? "";
     setKlookUrl(url);
@@ -344,12 +344,13 @@ export function ItemDetailModal({
       `${formatCurrency(
         freshBudgetOffer.budget.amount,
         freshBudgetOffer.budget.currency
-      )} (≈ ${formatPhp(
+      )} (≈ ${formatHome(
         convertToPhp(
           freshBudgetOffer.budget.amount,
           freshBudgetOffer.budget.currency,
           rates.toPhp
-        )
+        ),
+        rates
       )}/pax)`,
       true
     );
@@ -607,7 +608,7 @@ export function ItemDetailModal({
         {/* CARD 1: BUDGET & PRICING (Category-Aware: Klook vs Non-Klook) */}
         <More
           label="Budget"
-          value={parsedAmount > 0 ? `${formatPhp(phpPerPax)} per person` : undefined}
+          value={parsedAmount > 0 ? `${formatHome(phpPerPax, rates)} per person` : undefined}
         >
           <div className="space-y-1.5">
           {/* Klook Packages (only when Klook applies & packages exist) */}
@@ -666,7 +667,7 @@ export function ItemDetailModal({
                             {formatCurrency(pkg.price, pkg.currency)}
                           </p>
                           <p className="text-sm font-medium text-muted">
-                            {formatPhp(pkgPhp)} per person
+                            {formatHome(pkgPhp, rates)} per person
                           </p>
                         </div>
                       </button>
@@ -687,12 +688,13 @@ export function ItemDetailModal({
                   )}
                 </span>{" "}
                 (≈{" "}
-                {formatPhp(
+                {formatHome(
                   convertToPhp(
                     freshBudgetOffer.budget.amount,
                     freshBudgetOffer.budget.currency,
                     rates.toPhp
-                  )
+                  ),
+                  rates
                 )}
                 )
             </Offer>
@@ -750,7 +752,7 @@ export function ItemDetailModal({
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted tabular-nums">
-                <strong className="text-ink">{formatPhp(phpGroupTotal)}</strong>{" "}
+                <strong className="text-ink">{formatHome(phpGroupTotal, rates)}</strong>{" "}
                 for {travelerCount} {travelerCount === 1 ? "traveler" : "travelers"}
               </p>
 

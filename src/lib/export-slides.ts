@@ -1,4 +1,4 @@
-import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { collectTripChecklist, slugify } from "@/lib/export-helpers";
 import { EDGE, INK, MUTED, PAPER, type ExportOptions } from "@/lib/export-image";
 import { getBasePath } from "@/lib/firebase";
@@ -100,7 +100,7 @@ export async function downloadGoogleSlidesDeck(
   const facts = [
     `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
     trip.subtitle,
-    options.includeBudget && tripTotal > 0 ? `${formatPhp(tripTotal)} per person` : "",
+    options.includeBudget && tripTotal > 0 ? `${formatHome(tripTotal, rates)} per person` : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -126,7 +126,7 @@ export async function downloadGoogleSlidesDeck(
     const { phpPerPerson } = computeDayMetrics(trip, day.id, rates.toPhp);
     const title = `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}`;
     const city = day.transferToCity ? `${day.city} → ${day.transferToCity}` : day.city;
-    const total = options.includeBudget && phpPerPerson > 0 ? formatPhp(phpPerPerson) : "";
+    const total = options.includeBudget && phpPerPerson > 0 ? formatHome(phpPerPerson, rates) : "";
     if (items.length === 0) {
       page(title, city).addText("Nothing planned yet", { x: LEFT, y: 1.8, w: WIDE, h: 0.5, margin: 0, fontFace: FONT, fontSize: 17, color: muted });
     }
@@ -148,7 +148,7 @@ export async function downloadGoogleSlidesDeck(
                 ...under.map((text, i) => ({ text: text!, options: { fontSize: 14, color: muted, breakLine: i < under.length - 1 } })),
               ],
             },
-            { text: options.includeBudget && php > 0 ? formatPhp(php) : "", options: { align: "right", bold: true } },
+            { text: options.includeBudget && php > 0 ? formatHome(php, rates) : "", options: { align: "right", bold: true } },
           ];
         }),
         [1.3, 8.83, 1.6]

@@ -20,7 +20,7 @@ import {
 import {
   convertToPhp,
   formatCurrency,
-  formatPhp,
+  formatHome,
   SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
 import { lookupKlookClient, type KlookCatalogItem as KlookItem } from "@/lib/klook-client";
@@ -129,7 +129,7 @@ export function AddPlaceModal({
   const [customAddress, setCustomAddress] = useState("");
   const [customAmount, setCustomAmount] = useState("");
   const [customCurrency, setCustomCurrency] = useState<CurrencyCode>(
-    () => resolveCityMeta(activeCity)?.currency ?? "PHP"
+    () => resolveCityMeta(activeCity)?.currency ?? rates.home
   );
   const [customUnit, setCustomUnit] = useState<"per_person" | "group_total">(
     "per_person"
@@ -160,7 +160,7 @@ export function AddPlaceModal({
     setSearchCity(activeCity);
     setSearchCategory("all");
     setCustomCity(activeCity);
-    setCustomCurrency(resolveCityMeta(activeCity)?.currency ?? "PHP");
+    setCustomCurrency(resolveCityMeta(activeCity)?.currency ?? rates.home);
     setSelectedListId(defaultListId ?? "");
     setPlaceQuery("");
     setKlookInput("");
@@ -309,7 +309,7 @@ export function AddPlaceModal({
               currency: item.estimatedPrice.currency,
               unit: "per_person",
             }
-          : { amount: 0, currency: "PHP", unit: "per_person" },
+          : { amount: 0, currency: rates.home, unit: "per_person" },
         manual: null,
         isOverridden: false,
         source: item.klookUrl ? "klook" : "estimate",
@@ -680,7 +680,7 @@ export function AddPlaceModal({
                         {price == null ? "Check price on Klook" : (
                           <>
                             {item.price == null ? "Sample package" : "Est."} {formatCurrency(price, item.currency)}
-                            {item.currency !== "PHP" && ` · ${formatPhp(convertToPhp(price, item.currency, rates.toPhp))}`}
+                            {item.currency !== rates.home && ` · ${formatHome(convertToPhp(price, item.currency, rates.toPhp), rates)}`}
                           </>
                         )}
                         {item.group && " · group estimate"}

@@ -6,6 +6,8 @@ import { ExploreTiers } from "./ExploreTiers";
 import { TierMap } from "./TierMap";
 import { Search, SlidersHorizontal } from "@/components/icons";
 import { Field, FIELD } from "@/components/Field";
+import { PhotoOffer } from "@/components/TripMedia";
+import { livePlaces } from "@/lib/live-places";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
@@ -19,7 +21,7 @@ import {
 import { findGuide } from "@/lib/guide";
 import { useGlide } from "@/lib/motion";
 import { useCatalog } from "@/lib/use-catalog";
-import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import {
   getEffectiveField,
   type ExchangeRatesState,
@@ -159,12 +161,12 @@ export function ExploreTab({
 
   useGlide(resultsRef, `${look} ${active} ${kind}`, { fade: true });
 
-  async function findMore() {
+  async function findMore(first = false) {
     if (!targetCity || targetCity.toLowerCase() === "destination") return;
     setSearching(true);
     setMessage(null);
     try {
-      const found = await discoverLivePlacesForCity({
+      const found = first ? await livePlaces(targetCity) : await discoverLivePlacesForCity({
         city: targetCity,
         category: kind,
         excludeNames: new Set([
@@ -189,7 +191,7 @@ export function ExploreTab({
   useEffect(() => {
     if (!empty || hideSaved || searchedRef.current.has(targetCity)) return;
     searchedRef.current.add(targetCity);
-    void findMore();
+    void findMore(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empty, targetCity]);
 
@@ -244,6 +246,7 @@ export function ExploreTab({
       </SectionHeader>
 
       <div className="winter">
+        {active !== "map" && results.length > 0 && <PhotoOffer />}
         {catalog === null ? (
           <p className="blank" role="status">
             Loading places…
@@ -287,7 +290,7 @@ export function ExploreTab({
                 );
                 const price =
                   cost > 0
-                    ? formatPhp(cost)
+                    ? formatHome(cost, rates)
                     : /^free\b/i.test(findGuide(item)?.cost ?? "")
                       ? "Free"
                       : "";

@@ -12,7 +12,7 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
-import { formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
 import { placeHours } from "@/lib/place-hours";
@@ -152,8 +152,9 @@ function PlaceBody({
   const story = guide?.summary ?? place.notes;
   const price =
     budget && budget.amount > 0
-      ? `${formatCurrency(budget.amount, budget.currency)} (${formatPhp(
-          getBudgetPhpPerPerson(budget, Math.max(1, trip.members.length), rates.toPhp)
+      ? `${formatCurrency(budget.amount, budget.currency)} (${formatHome(
+          getBudgetPhpPerPerson(budget, Math.max(1, trip.members.length), rates.toPhp),
+          rates
         )} per person)`
       : undefined;
   const facts = [

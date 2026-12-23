@@ -37,6 +37,7 @@ export const FALLBACK_RATES_TO_PHP: Record<CurrencyCode, number> = {
 };
 
 export const INITIAL_EXCHANGE_RATES: ExchangeRatesState = {
+  home: "PHP",
   base: "PHP",
   toPhp: { ...FALLBACK_RATES_TO_PHP },
   updatedAt: new Date().toISOString(),
@@ -84,6 +85,46 @@ export function formatCurrency(amount: number, currency: CurrencyCode): string {
   })}`;
 }
 
-export function formatPhp(amount: number): string {
-  return `₱${Math.round(amount).toLocaleString("en-PH")}`;
+/** Totals are added up in pesos and shown in the currency this person chose */
+export function formatHome(php: number, { home, toPhp }: Pick<ExchangeRatesState, "home" | "toPhp">): string {
+  return formatCurrency(php / convertToPhp(1, home, toPhp), home);
+}
+
+const HOME_KEY = "troupe_currency_v1";
+export function savedCurrency(): CurrencyCode | null {
+  try {
+    const code = localStorage.getItem(HOME_KEY) as CurrencyCode | null;
+    return code && code in CURRENCY_META ? code : null;
+  } catch {
+    return null;
+  }
+}
+export function saveCurrency(code: CurrencyCode) {
+  try {
+    localStorage.setItem(HOME_KEY, code);
+  } catch {
+    // The choice lasts until the app closes
+  }
+}
+
+const ZONE_CURRENCY: Array<[RegExp, CurrencyCode]> = [
+  [/^Asia\/Manila$/, "PHP"],
+  [/^(Asia\/Tokyo|Japan)$/, "JPY"],
+  [/^(Asia\/Seoul|ROK)$/, "KRW"],
+  [/^(Asia\/Singapore|Singapore)$/, "SGD"],
+  [/^Asia\/Bangkok$/, "THB"],
+  [/^(Asia\/Taipei|ROC)$/, "TWD"],
+  [/^(Asia\/Hong_Kong|Hongkong)$/, "HKD"],
+  [/^Asia\/(Ho_Chi_Minh|Saigon)$/, "VND"],
+  [/^Australia\//, "AUD"],
+  [/^(Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)|GB)$/, "GBP"],
+  [
+    /^Europe\/(Amsterdam|Andorra|Athens|Berlin|Bratislava|Brussels|Busingen|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Monaco|Paris|Podgorica|Riga|Rome|San_Marino|Sofia|Tallinn|Vatican|Vienna|Vilnius|Zagreb)$/,
+    "EUR",
+  ],
+];
+
+/** Where the phone is set to says more than its language: many are left in US English */
+export function guessCurrency(timeZone: string): CurrencyCode {
+  return ZONE_CURRENCY.find(([zone]) => zone.test(timeZone))?.[1] ?? "USD";
 }

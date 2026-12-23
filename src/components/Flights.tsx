@@ -14,7 +14,7 @@ import { timeInAir } from "@/lib/flights";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
 import { airportStep } from "@/lib/bookings";
 import { formatDuration } from "@/lib/travel";
-import { SUPPORTED_CURRENCIES } from "@/lib/currency";
+import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import type { CurrencyCode, FlightDetail, ImageAttachment, Trip } from "@/types/trip";
 
 const LEGS = ["Outbound", "Return", "Connecting", "Domestic"];
@@ -198,7 +198,7 @@ export function FlightSheet({
       setPass((p) => (p && !p.text && p.flightId === flightId ? p : null));
       setDraft(flight ?? blank(trip.startDate));
       setFare(flight?.fare ? String(flight.fare.amount) : "");
-      setCurrency(flight?.fare?.currency ?? "PHP");
+      setCurrency(flight?.fare?.currency ?? savedCurrency() ?? "PHP");
       setScan(null);
     }
     // Refill only when another flight opens, not when its photos change

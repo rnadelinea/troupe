@@ -1,7 +1,7 @@
-import { formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import {
   getEffectiveField,
-  type CurrencyCode,
+  type ExchangeRatesState,
   type LocationValue,
   type PlaceList,
   type SavedPlace,
@@ -76,21 +76,21 @@ export function buildKmlForPlaces(params: {
   lists: PlaceList[];
   places: SavedPlace[];
   travelerCount: number;
-  ratesToPhp: Record<CurrencyCode, number>;
+  rates: ExchangeRatesState;
 }): string {
-  const { documentName, lists, places, travelerCount, ratesToPhp } = params;
+  const { documentName, lists, places, travelerCount, rates } = params;
 
   const renderPlacemark = (place: SavedPlace) => {
     const loc = getEffectiveField(place.location);
     if (!loc) return "";
     const budget = getEffectiveField(place.budget);
-    const phpVal = getBudgetPhpPerPerson(budget, travelerCount, ratesToPhp);
+    const phpVal = getBudgetPhpPerPerson(budget, travelerCount, rates.toPhp);
 
     const descLines: string[] = [];
     if (loc.address) descLines.push(`Address: ${loc.address}`);
     if (budget && budget.amount > 0) {
       descLines.push(
-        `Est. Budget: ${formatCurrency(budget.amount, budget.currency)} (≈ ${formatPhp(phpVal)}/pax)`
+        `Est. Budget: ${formatCurrency(budget.amount, budget.currency)} (≈ ${formatHome(phpVal, rates)}/pax)`
       );
     }
     if (place.notes) descLines.push(`Notes: ${place.notes}`);

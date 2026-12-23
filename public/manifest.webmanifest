@@ -1,7 +1,7 @@
 {
-  "name": "Troupe — Collaborative Trip Planner",
+  "name": "Troupe",
   "short_name": "Troupe",
-  "description": "Lightweight mobile-first collaborative trip planner with multi-city calendar, Klook pricing, and PHP budget summary.",
+  "description": "Plan each day, save places and see the budget, together on everyone’s phone.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

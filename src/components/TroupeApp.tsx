@@ -17,6 +17,7 @@ import { IdentityModal } from "@/components/IdentityModal";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceIcon } from "@/components/PlaceIcon";
+import { Welcome } from "@/components/Welcome";
 import { NewTripModal } from "@/components/NewTripModal";
 import { OverviewTab } from "@/components/OverviewTab";
 import { PlaceSheet } from "@/components/PlaceSheet";
@@ -48,7 +49,7 @@ import {
   searchPlacesClient,
 } from "@/lib/client-services";
 import { resolveCityMeta } from "@/lib/city-catalog";
-import { INITIAL_EXCHANGE_RATES } from "@/lib/currency";
+import { guessCurrency, INITIAL_EXCHANGE_RATES, saveCurrency, savedCurrency } from "@/lib/currency";
 import {
   ensureAnonymousAuth,
   isFirebaseConfigured,
@@ -86,8 +87,8 @@ import {
 import { undoEdit } from "@/lib/sync/cells";
 import { canShare, isRoomKey, lookUpRoom, newRoomKey } from "@/lib/sync/room";
 import { useSharedTrips } from "@/lib/sync/useSharedTrips";
-import { buildWinterTrip, WINTER_TITLE } from "@/lib/winter-trip";
 import {
+  type CurrencyCode,
   type ExchangeRatesState,
   type FlightDetail,
   type ImageAttachment,
@@ -234,7 +235,10 @@ export function TroupeApp() {
   const [undoStack, setUndoStack] = useState<Array<{ before: Trip; after: Trip }>>([]);
 
   // Live multi-currency FX rates -> PHP
-  const [rates, setRates] = useState<ExchangeRatesState>(INITIAL_EXCHANGE_RATES);
+  const [liveRates, setRates] = useState<Omit<ExchangeRatesState, "home">>(INITIAL_EXCHANGE_RATES);
+  /** The currency this person's totals are shown in */
+  const [home, setHome] = useState<CurrencyCode>("PHP");
+  const rates = useMemo<ExchangeRatesState>(() => ({ ...liveRates, home }), [liveRates, home]);
   const [refreshingRates, setRefreshingRates] = useState(false);
 
   // Firebase Firestore live real-time sync state
@@ -345,6 +349,9 @@ export function TroupeApp() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
+      // Trips made before there was a choice were all in pesos
+      setHome(savedCurrency() ?? (saved ? "PHP" : guessCurrency(Intl.DateTimeFormat().resolvedOptions().timeZone)));
+      if (!saved) updateTripsState([]);
       if (saved) {
         const parsed = JSON.parse(saved) as Trip[];
         if (Array.isArray(parsed)) {
@@ -856,6 +863,11 @@ export function TroupeApp() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [scene, dark, activeTab]);
 
+  function changeCurrency(next: CurrencyCode) {
+    setHome(next);
+    saveCurrency(next);
+  }
+
   function changeTheme(next: boolean) {
     document.documentElement.classList.toggle("dark", next);
     setDark(next);
@@ -991,30 +1003,6 @@ export function TroupeApp() {
     showToast(`Created trip ${tripToCreate.title}`);
   }
 
-  async function handleCreateWinterTrip() {
-    if (isFirebaseConfigured() && (!authUser || authUser.isAnonymous)) {
-      showToast("Sign in to create a trip");
-      setIdentityModalOpen(true);
-      return;
-    }
-    const uid = firebaseUidRef.current;
-    const profile = loadSavedUserProfile();
-    const name =
-      authUser?.displayName || profile?.name || resolvedUser?.name || "Traveler";
-    handleCreateTrip(
-      await buildWinterTrip({
-        id: uid ? `u-${uid.slice(0, 12)}` : `u-${Date.now()}`,
-        ...(uid ? { uid } : {}),
-        name,
-        initials: computeInitials(name, "TR"),
-        color: MEMBER_COLORS[0],
-        role: "owner",
-        email: authUser?.email ?? profile?.email ?? "",
-        joinedAt: new Date().toISOString(),
-      })
-    );
-  }
-
   function openReels(url?: string) {
     reelId.current = (url && parseReel(url)?.id) || null;
     setOpenedPlace(null);
@@ -1051,6 +1039,8 @@ export function TroupeApp() {
       onJoinViaInvite={(name) => void handleJoinViaInvite(name)}
       dark={dark}
       onChangeTheme={changeTheme}
+      currency={home}
+      onChangeCurrency={changeCurrency}
       onUpdateCurrentUser={handleUpdateCurrentUser}
     />
   );
@@ -1063,13 +1053,20 @@ export function TroupeApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, resolvedTrip?.id, memberId]);
 
-  // Empty workspace state when user has deleted or left all trips
+  // Nothing of anyone's until this phone's own trips are read
+  if (!hydrated) {
+    return (
+      <div className="opening" role="status">
+        <span className="sr-only">Opening Troupe</span>
+        <PlaceIcon art={plainArt("in")} />
+      </div>
+    );
+  }
+
   if (!resolvedTrip || !resolvedDay || !resolvedUser) {
     return (
-      <div className="no-trips winter">
-        <PlaceIcon art={plainArt("in")} />
-        <h1>Where to next?</h1>
-        <div className="grid w-full gap-2.5">
+      <>
+        <Welcome>
           <button
             type="button"
             onClick={() => {
@@ -1088,6 +1085,10 @@ export function TroupeApp() {
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New trip</span>
           </button>
+          <JoinField onJoin={(code) => {
+            setJoinInviteCode(code);
+            setIdentityModalOpen(true);
+          }} />
           <button
             type="button"
             onClick={() => {
@@ -1097,24 +1098,12 @@ export function TroupeApp() {
                 SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
               );
               setCurrentUserId("u-you");
-              showToast("Added the sample trip");
             }}
-            className="secondary"
+            className="min-h-11 text-accent"
           >
-            Try a sample trip
+            Look around a sample trip
           </button>
-          <JoinField onJoin={(code) => {
-            setJoinInviteCode(code);
-            setIdentityModalOpen(true);
-          }} />
-          <button
-            type="button"
-            onClick={() => void handleCreateWinterTrip()}
-            className="secondary"
-          >
-            {WINTER_TITLE}
-          </button>
-        </div>
+        </Welcome>
 
         {identityModal}
         <NewTripModal
@@ -1142,7 +1131,8 @@ export function TroupeApp() {
               : loadSavedUserProfile()
           }
         />
-      </div>
+        <Toast toast={toast && { ...toast, canUndo: false }} onUndo={handleUndo} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -2555,7 +2545,7 @@ export function TroupeApp() {
 
   return (
     <TripMedia key={activeTrip.id} id={activeTrip.id} title={activeTrip.title}
-      cities={discoveryCities} blocked={identityModalOpen || tripSwitcherOpen}>
+      cities={discoveryCities}>
     <div className={`app view-${activeTab}`}>
       <a className="skip" href="#content">
         Skip to content
@@ -2721,6 +2711,7 @@ export function TroupeApp() {
                   rates={rates}
                   refreshingRates={refreshingRates}
                   onRefreshRates={() => void fetchRates()}
+                  onChangeCurrency={changeCurrency}
                   onSelectItem={openStop}
                   onOpenFlight={setOpenedFlightId}
                 />
@@ -2872,7 +2863,7 @@ export function TroupeApp() {
                   "",
                 email: authUser.email,
               }
-            : currentUser
+            : currentUser && !SEED_TRIPS.some((t) => t.id === activeTrip.id)
               ? { name: currentUser.name, email: currentUser.email }
               : loadSavedUserProfile()
         }
@@ -2925,18 +2916,6 @@ export function TroupeApp() {
               setJoinInviteCode(code);
               setIdentityModalOpen(true);
             }} />
-            {!trips.some((t) => t.title === WINTER_TITLE) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setTripSwitcherOpen(false);
-                  void handleCreateWinterTrip();
-                }}
-                className="secondary w-full"
-              >
-                <span>Add {WINTER_TITLE}</span>
-              </button>
-            )}
           </div>
         }
       >

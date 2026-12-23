@@ -5,7 +5,7 @@ import { Check, Copy, Loader2 } from "lucide-react";
 import { Download } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
 import { FilterBar } from "@/components/Shell";
-import { formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { downloadTripCalendar } from "@/lib/export-calendar";
 import { collectTripChecklist } from "@/lib/export-helpers";
 import {
@@ -185,7 +185,7 @@ export function ExportShareModal({
           ? formatDayShortDate(trip.startDate)
           : `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
         includeBudget && metrics.phpPerPerson > 0
-          ? `${formatPhp(metrics.phpPerPerson)} per person`
+          ? `${formatHome(metrics.phpPerPerson, rates)} per person`
           : "",
       ]
         .filter(Boolean)
@@ -222,10 +222,10 @@ export function ExportShareModal({
         if (ride) {
           const service = ride.from && ride.to ? ride.service : "";
           lines.push(
-            `${RIDE_EMOJI[ride.mode]} ${ride.departs}–${ride.arrives} — ${rideRoute(ride)}${service ? ` · ${service}` : ""}${includeBudget && php > 0 ? ` · ${formatPhp(php)}` : ""}`
+            `${RIDE_EMOJI[ride.mode]} ${ride.departs}–${ride.arrives} — ${rideRoute(ride)}${service ? ` · ${service}` : ""}${includeBudget && php > 0 ? ` · ${formatHome(php, rates)}` : ""}`
           );
         } else lines.push(
-          `• ${it.isAllDay ? "All day" : formatMinutesToTime(it.startMinutes)} — ${it.title}${includeBudget && php > 0 ? ` · ${formatPhp(php)}` : ""}`
+          `• ${it.isAllDay ? "All day" : formatMinutesToTime(it.startMinutes)} — ${it.title}${includeBudget && php > 0 ? ` · ${formatHome(php, rates)}` : ""}`
         );
         if (includeNotes && it.notes?.trim()) lines.push(`  ↳ ${it.notes.trim().replace(/\s+/g, " ")}`);
       }

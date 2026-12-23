@@ -1,5 +1,5 @@
 import { KLOOK_LOGO } from "@/lib/brands";
-import { convertToPhp, formatPhp } from "@/lib/currency";
+import { convertToPhp, formatHome } from "@/lib/currency";
 import { KLOOK_CHECKED, klookOptions, type KlookOption } from "@/lib/place-klook";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import type { ExchangeRatesState } from "@/types/trip";
@@ -26,7 +26,7 @@ export function KlookOptions({ options, rates }: { options: KlookOption[]; rates
                   </small>
                 )}
               </span>
-              <b>{option.usd ? `From ${formatPhp(convertToPhp(option.usd, "USD", rates.toPhp))}` : "See price"}</b>
+              <b>{option.usd ? `From ${formatHome(convertToPhp(option.usd, "USD", rates.toPhp), rates)}` : "See price"}</b>
             </a>
           </li>
         ))}

@@ -447,6 +447,21 @@ const ART: Entry[] = [
   [/ramen|noodle/i, "gold", bowl("red", ["cream", O(24, 26, 15, 6)], ["brown", "M27 22L36 5M33 23L43 8", 2.6]), undefined, "flat"],
   [/sushi/i, "navy", sushi, undefined, "flat"],
   [/night market|market/i, "plum", awning("red", "cream")],
+  [/eiffel/i, "pink", [["navy", "M23.2 4h1.6l1 9q1 10.5 4.2 18l5.5 12h-7.7q-.3-6.5-3.8-6.5T20.2 43h-7.7L18 31q3.2-7.5 4.2-18z"], ["pink", B(20, 21, 8, 1.5) + B(16, 31, 16, 1.7)]]],
+  [/cathedral|basilica|\bchurch|notre.dame|duomo|\babbey|chapel|igreja|iglesia|[eé]glise|sagrada|of christ|our lady/i, "navy", [["gold", B(23.3, 3, 1.4, 8) + B(21.3, 5.2, 5.4, 1.4)], ["cream", "M24 10L34 23v19H14V23z" + B(6, 26, 36, 16)], ["red", "M24 9l11.5 14.5h-4L24 14l-7.5 9.5h-4z"], ["rose", O(24, 24.5, 3.6)], ["gold", star(6, 3, 1.2, 24, 24.5)], ["brown", "M20 42v-6.5a4 4 0 0 1 8 0V42z"], ["navy", many((x) => `M${x} 37v-4a1.7 1.7 0 0 1 3.4 0v4z`, 8.3, 36.3)]]],
+  [/mosque|masjid|hagia sophia/i, "teal", [["cream", B(6, 14, 4, 28) + B(38, 14, 4, 28) + B(12, 30, 24, 12)], ["gold", "M24 9q1 4.5 6 8 5 3.8 5 8 0 3-2 5H15q-2-2-2-5 0-4.2 5-8 5-3.5 6-8zM8 5l3 9H5zM40 5l3 9h-6z"], ["teal", "M20.5 42v-5.5q0-3 3.5-5 3.5 2 3.5 5V42z"]]],
+  [/bridge|\bponte?\b|puente/i, "sky", [["red", B(12, 9, 3.2, 29) + B(32.8, 9, 3.2, 29) + B(2, 29, 44, 3)], ["red", "M2 27Q9.5 23 13.6 11 24 38 34.4 11 38.5 23 46 27", 1.5], ["blue", wave(38), 2]]],
+  [/arc de |triumphal|\barch\b|\bgate\b/i, "blue", [["cream", B(9, 12, 30, 30)], ["cream2", B(9, 18.5, 30, 1.5)], ["sand", B(7, 8, 34, 4.5)], ["blue", "M17.5 42V29a6.5 6.5 0 0 1 13 0v13z"]]],
+  [/castle|\bfort(ress)?\b|citadel|alc[aá]zar|castelo|ch[aâ]teau/i, "leaf", [["red", "M24.5 3l8 3-8 3z"], ["brown", B(23.4, 3, 1.3, 12)], ["cream", "M16 14h4v3h2.5v-3h3v3H28v-3h4v28H16z"], ["cream2", "M6 22h3.5v3H12v-3h4v20H6zM32 22h4v3h2.5v-3H42v20H32z"], ["brown", "M20.5 42v-6a3.5 3.5 0 0 1 7 0v6z"], ["navy", B(23, 21, 2, 5) + B(10, 30, 2, 4) + B(36, 30, 2, 4)]]],
+  [/museum|mus[eé]e|museo|museu\b|galler(y|ia)|louvre|pantheon|parthenon|acropolis/i, "orange", [["cream", "M24 8l19 10.5H5z" + B(6, 19.5, 36, 3) + many((x) => B(x, 23.5, 4.5, 13), 8.5, 17.3, 26.2, 35)], ["sand", B(6, 37, 36, 2.5) + B(4, 39.5, 40, 3)], ["orange", O(24, 14.5, 2)]]],
+  [/palace|palais|pal[aá]cio|palazzo|opera|parliament|capitol/i, "plum", [["cream", B(6, 25, 36, 17)], ["cream2", B(6, 25, 36, 1.8)], ["gold", "M15 24.5a9 10 0 0 1 18 0z" + B(23.3, 7, 1.4, 8) + O(24, 7, 1.7)], ["plum", many((x) => `M${x} 38v-6a1.8 1.8 0 0 1 3.6 0v6z`, 9, 15, 29.4, 35.4) + "M21 42v-8a3 3 0 0 1 6 0v8z"]]],
+  [/\btower\b|\btorre\b/i, "gold", [["red", B(23.2, 3, 1.6, 9) + "M21.8 12h4.4l1 8h-6.4zM20.5 25h7l4.5 17.5h-4.5L24 32l-3.5 10.5H16z"], ["cream", "M16 19.5h16l-2 5.5H18z"], ["navy", B(18, 21.3, 12, 1.7)]]],
+  [/shrine|\bjinja|taisha/i, "green", [["red", torii(24, 9, 1)], ["navy", ridge(24, 9, 1), 1.8]]],
+  [/temple|pagoda/i, "gold", pagoda(24, 42, 3, 17, 11, "red", "cream")],
+  [/beach|\bplaya|\bpraia|\bplage\b/i, "orange", [["gold", O(24, 24, 17)], ["navy", TREE, 3.6], ["navy", FRONDS]], undefined, "flat"],
+  [/square|\bplaza|pra[cç]a|piazza|place de |fountain/i, "teal", [["sky", "M24 24V9M24 11q-7-5-9 9M24 11q7-5 9 9", 2.2], ["cream", "M12 23h24q-1.5 6-9 6.5V36h-6v-6.5q-7.5-.5-9-6.5z" + B(7, 35, 34, 6.5)], ["cream2", B(5, 34, 38, 2.5)]]],
+  [/viewpoint|\bhill\b|\bmount(ain)?\b|\bmt\b|lookout|miradouro|mirador|volcano/i, "sky", [["gold", O(35, 12, 5)], ["green", "M2 41L19 12l11 17 4-5 12 17z"], ["cream", "M19 12l6.5 10-3.5-1.5-2.5 3-3-3-3.5 1.5z"]]],
+  [/\bpark\b|champ.de.mars|\bparc\b|garden|jard[ií]n|\bparque|giardin|botanic/i, "sand", [["brown", B(16.6, 28, 2.8, 14) + B(31.7, 31, 2.6, 11)], ["green", O(18, 18.5, 11.5)], ["leaf", O(33, 26, 8)], ["green2", B(5, 40.5, 38, 2.5)]]],
 ];
 
 /** For places without an emblem of their own: hotels, a friend's cafe, the way to the airport */

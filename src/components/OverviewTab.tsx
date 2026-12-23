@@ -2,9 +2,10 @@
 
 import { RefreshCw } from "lucide-react";
 import { useCount } from "@/lib/use-count";
+import { CurrencySelect } from "@/components/CurrencySelect";
 import { IconButton } from "@/components/Shell";
 import { TypeDot } from "@/components/TypePicker";
-import { convertToPhp, formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { convertToPhp, CURRENCY_META, formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import {
   CATEGORY_STYLE,
   computeTripMetrics,
@@ -28,8 +29,19 @@ interface OverviewTabProps {
   rates: ExchangeRatesState;
   refreshingRates: boolean;
   onRefreshRates: () => void;
+  onChangeCurrency: (currency: CurrencyCode) => void;
   onSelectItem: (item: ItineraryItem) => void;
   onOpenFlight: (flightId: string) => void;
+}
+
+/** "$1 = ₱58.20", or "₱100 = $1.72" when one alone would come to next to nothing */
+function rateLine(code: CurrencyCode, { home, toPhp }: ExchangeRatesState) {
+  const one = convertToPhp(1, code, toPhp) / convertToPhp(1, home, toPhp);
+  const many = one >= 0.1 ? 1 : one >= 0.001 ? 100 : 10_000;
+  const { symbol } = CURRENCY_META[home];
+  const digits = one * many >= 1000 ? 0 : 2;
+  const rate = (one * many).toLocaleString("en-PH", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${formatCurrency(many, code)} = ${symbol}${rate}`;
 }
 
 /** What the trip costs each person: the total, by type, then day by day. */
@@ -38,13 +50,14 @@ export function OverviewTab({
   rates,
   refreshingRates,
   onRefreshRates,
+  onChangeCurrency,
   onSelectItem,
   onOpenFlight,
 }: OverviewTabProps) {
   const travelerCount = Math.max(1, trip.members.length);
   const metrics = computeTripMetrics(trip, rates.toPhp);
   const used = (Object.entries(metrics.byCurrencyPerPerson) as Array<[CurrencyCode, number]>)
-    .filter(([code, amount]) => code !== "PHP" && amount > 0)
+    .filter(([code, amount]) => code !== rates.home && amount > 0)
     .map(([code]) => code);
   const types = (
     Object.entries(metrics.byCategoryPhpPerPerson) as Array<[PlaceCategory, number]>
@@ -82,12 +95,12 @@ export function OverviewTab({
     <div className="winter space-y-5 pb-6 text-[15px] tabular-nums">
       <div className="flex items-baseline justify-between gap-4">
         <p>
-          <b className="text-[28px] tracking-tight">{formatPhp(useCount(metrics.phpPerPerson))}</b>{" "}
+          <b className="text-[28px] tracking-tight">{formatHome(useCount(metrics.phpPerPerson), rates)}</b>{" "}
           <span className="text-muted">per person</span>
         </p>
         {travelerCount > 1 && (
           <p className="text-muted">
-            {formatPhp(metrics.phpGroupTotal)} for {travelerCount}
+            {formatHome(metrics.phpGroupTotal, rates)} for {travelerCount}
           </p>
         )}
       </div>
@@ -108,19 +121,20 @@ export function OverviewTab({
             <div key={type} className="flex items-center gap-2.5">
               <TypeDot type={type} />
               <dt>{CATEGORY_STYLE[type].label}</dt>
-              <dd className="ml-auto text-muted">{formatPhp(amount)}</dd>
+              <dd className="ml-auto text-muted">{formatHome(amount, rates)}</dd>
             </div>
           ))}
         </dl>
       )}
 
-      {used.length > 0 && (
-        <div className="rates">
+      <div className="rates">
+        <CurrencySelect aria-label="Show prices in" value={rates.home} onChange={onChangeCurrency} />
+        {used.length > 0 && (<>
           <span>
             {used
               .map(
                 (code) =>
-                  `${formatCurrency(1, code)} = ₱${convertToPhp(1, code, rates.toPhp).toFixed(2)}`
+                  rateLine(code, rates)
               )
               .join(", ")}
           </span>
@@ -130,8 +144,8 @@ export function OverviewTab({
             className={refreshingRates ? "animate-spin" : ""}
             onClick={onRefreshRates}
           />
-        </div>
-      )}
+        </>)}
+      </div>
 
       <div className="budget-days">
         {days.map(({ date, total, costs }) => (
@@ -140,7 +154,7 @@ export function OverviewTab({
               <h3 id={`budget-${date}`}>
                 {formatDayWeekday(date)}, {formatDayShortDate(date)}
               </h3>
-              <b>{formatPhp(total)}</b>
+              <b>{formatHome(total, rates)}</b>
             </div>
             <ul>
               {costs.map(({ id, title, php, open }) => (
@@ -152,7 +166,7 @@ export function OverviewTab({
                     className="flex min-h-10 w-full items-center justify-between gap-4 text-left"
                   >
                     <span className="min-w-0 truncate">{title}</span>
-                    <span className="shrink-0 text-muted">{formatPhp(php)}</span>
+                    <span className="shrink-0 text-muted">{formatHome(php, rates)}</span>
                   </button>
                 </li>
               ))}

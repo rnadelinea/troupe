@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronRight, Download } from "lucide-react";
+import { Check, ChevronRight, Download, X } from "lucide-react";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { ModalSheet } from "./ModalSheet";
 
@@ -31,6 +31,9 @@ const Media = createContext({
   /** The smallest download with reels, 0 when these cities have none, null until known */
   reelBytes: null as number | null,
   manage: () => {},
+  /** The size of the photos, while they are still worth offering */
+  photoBytes: 0,
+  decline: () => {},
 });
 const DownloadStatus = createContext("Not downloaded");
 export const useTripMedia = () => useContext(Media);
@@ -70,8 +73,26 @@ export function TripDownloadRow() {
   );
 }
 
-export function TripMedia({ id, title, cities, blocked, children }: {
-  id: string; title: string; cities: string[]; blocked: boolean; children: ReactNode;
+/** One line above the places. It never comes back once it has been turned down. */
+export function PhotoOffer() {
+  const { photoBytes, manage, decline } = useTripMedia();
+  if (!photoBytes) return null;
+  return (
+    <div className="photo-offer">
+      <button type="button" aria-haspopup="dialog" onClick={manage}>
+        <Download size={18} aria-hidden="true" />
+        Get photos of these places
+        <span>{size(photoBytes)}</span>
+      </button>
+      <button type="button" className="icon-button" aria-label="Hide" onClick={decline}>
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function TripMedia({ id, title, cities, children }: {
+  id: string; title: string; cities: string[]; children: ReactNode;
 }) {
   const cache = "troupe-pack-v1:" + base + ":" + id;
   const [index, setIndex] = useState<Asset[]>([]);
@@ -142,20 +163,17 @@ export function TripMedia({ id, title, cities, blocked, children }: {
   const reels = Boolean(pack?.files.some(file => file.quality !== "photos"));
   const clips = options.find(o => o.quality !== "photos");
   const reelBytes = !index.length ? null : clips ? total(clips.files.filter(f => !stored.has(url(f)))) : 0;
-  const media = useMemo(() => ({ paths, cache, reels, reelBytes, manage: () => setOpen(true) }), [paths, cache, reels, reelBytes]);
-
-  useEffect(() => {
-    if (!blocked && offer && options.length && !document.querySelector("dialog[open]")) {
-      setOpen(true);
-      setOffer(false);
-    }
-  }, [blocked, offer, options]);
-
   function dismiss() {
     try { localStorage.setItem(cache, "seen"); } catch {}
     setOffer(false);
     setOpen(false);
   }
+  const photoBytes = offer ? total(options.find(o => o.quality === "photos")?.files ?? []) : 0;
+  const media = useMemo(
+    () => ({ paths, cache, reels, reelBytes, manage: () => setOpen(true), photoBytes, decline: dismiss }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [paths, cache, reels, reelBytes, photoBytes]
+  );
 
   async function download(next: Pack) {
     if (controller.current) return;
@@ -265,7 +283,7 @@ export function TripMedia({ id, title, cities, blocked, children }: {
             {!index.length && <button type="button" onClick={() => { setError(""); setReload(n => n + 1); }}>Retry</button>}
           </p> : !selected ? <p className="text-muted">{index.length ? "No local media for these destinations yet." : "Loading…"}</p>
             : <p className="text-sm text-muted">{pack ? "On this device · " + label(pack.quality) :
-              "Skip to use place icons without reels. You can download later in Trip → Details."}</p>}
+              "Saved on this phone, so they work without internet."}</p>}
           {(pack || partial) && !running && <button type="button" className="min-h-11 text-danger" onClick={() => void remove()}>
             Remove downloads from this device
           </button>}

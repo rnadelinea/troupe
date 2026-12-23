@@ -1,5 +1,6 @@
 "use client";
 
+import { addCity, suggestCities } from "@/lib/city-suggest";
 import { useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -42,6 +43,7 @@ export function NewTripModal({
 
   const [title, setTitle] = useState("");
   const [citiesRaw, setCitiesRaw] = useState("");
+  const suggestions = suggestCities(citiesRaw);
   const [startDate, setStartDate] = useState("");
   const [dayCount, setDayCount] = useState("4");
   const [found, setFound] = useState<FoundFlight | null>(null);
@@ -74,7 +76,7 @@ export function NewTripModal({
   }
 
   function validateName(val: string): string | null {
-    return val.trim() ? null : "Please enter your display name.";
+    return val.trim() ? null : "Enter your name";
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -93,9 +95,7 @@ export function NewTripModal({
     setCreating(true);
 
     try {
-      if (resolvedEmail) {
-        saveUserProfile({ name: trimmedName, email: resolvedEmail });
-      }
+      saveUserProfile({ name: trimmedName, email: resolvedEmail });
 
       const cities = citiesRaw
         .split(",")
@@ -331,9 +331,20 @@ export function NewTripModal({
               required
               value={citiesRaw}
               onChange={(e) => setCitiesRaw(e.target.value)}
-              placeholder="Hanoi, Da Nang, Hoi An"
+              onBlur={() => setCitiesRaw((raw) => raw.replace(/[,\s]+$/, ""))}
+              placeholder="Anywhere"
+              autoComplete="off"
               className="sheet-field w-full"
             />
+            {suggestions.length > 0 && (
+              <div className="city-picks no-scrollbar" role="group" aria-label="Suggested cities">
+                {suggestions.map((city) => (
+                  <button key={city} type="button" onClick={() => setCitiesRaw(addCity(citiesRaw, city))}>
+                    {city}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="slip-row">

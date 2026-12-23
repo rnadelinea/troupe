@@ -59,7 +59,7 @@ export interface PlaceSearchResult {
 // ============================================================================
 // 1. LIVE EXCHANGE RATES (PHP) — Direct CORS call to open.er-api.com ($0)
 // ============================================================================
-export async function fetchExchangeRatesClient(): Promise<ExchangeRatesState> {
+export async function fetchExchangeRatesClient(): Promise<Omit<ExchangeRatesState, "home">> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -563,15 +563,17 @@ function buildOverpassQueryForCategory(
     clauses = `
   nwr(around:${r},${lat},${lng})["tourism"~"^(attraction|viewpoint|monument)$"]["name"];`;
   } else {
-    clauses = `
-  nwr(around:${r},${lat},${lng})["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park)$"]["name"];
+    // The sights come out apart, or a big city's cafes would use up the whole answer
+    return `[out:json][timeout:10];(
+  nwr(around:${r},${lat},${lng})["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park|zoo|aquarium)$"]["wikidata"]["name"];
+  nwr(around:${r},${lat},${lng})["amenity"="marketplace"]["wikidata"]["name"];
+);out tags center 400;(
   nwr(around:${r},${lat},${lng})["amenity"="restaurant"]["name:en"];
   nwr(around:${r},${lat},${lng})["amenity"="cafe"]["name:en"];
-  nwr(around:${r},${lat},${lng})["amenity"="marketplace"]["name"];
-  nwr(around:${r},${lat},${lng})["shop"~"^(mall|department_store)$"]["name"];`;
+);out tags center 40;`;
   }
 
-  return `[out:json][timeout:7];(${clauses});out center 50;`;
+  return `[out:json][timeout:7];(${clauses});out tags center 100;`;
 }
 
 interface OverpassElement {
@@ -597,7 +599,7 @@ async function fetchOverpassLiveClient(
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
+      const timer = setTimeout(() => controller.abort(), 10000);
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -651,7 +653,8 @@ async function fetchOverpassLiveClient(
         duration = 120;
       }
 
-      let score = 0;
+      // The better known a place, the more languages the map has its name in
+      let score = Math.min(60, Object.keys(tags).filter((k) => k.startsWith("name:")).length * 2);
       if (tags["name:en"]) score += 5;
       if (tags.wikipedia || tags.wikidata) score += 6;
       if (tags.int_name) score += 3;

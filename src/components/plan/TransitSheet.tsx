@@ -7,7 +7,7 @@ import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { railwayLogo, RAIL_OPERATORS } from "@/lib/brands";
 import { resolveCityMeta } from "@/lib/city-catalog";
-import { SUPPORTED_CURRENCIES } from "@/lib/currency";
+import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { getEffectiveField, type CurrencyCode, type ItineraryItem, type TransitRide, type Trip } from "@/types/trip";
@@ -86,7 +86,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
   const [depart, setDepart] = useState(formatMinutesToTime(draft.start));
   const [arrive, setArrive] = useState(formatMinutesToTime(Math.min(1440, draft.start + (item?.durationMinutes ?? 30))));
   const [fare, setFare] = useState(budget ? String(budget.amount) : "");
-  const [currency, setCurrency] = useState<CurrencyCode>(budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? "JPY");
+  const [currency, setCurrency] = useState<CurrencyCode>(budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? savedCurrency() ?? "PHP");
   const [notes, setNotes] = useState(item?.notes ?? "");
   const start = minutes(depart);
   const end = arrive === "00:00" && start > 0 ? 1440 : minutes(arrive);

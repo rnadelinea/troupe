@@ -1,6 +1,6 @@
 import { railwayLogo } from "@/lib/brands";
 import { withFlightStops } from "@/lib/bookings";
-import { formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { collectTripChecklist, slugify, type ChecklistExportItem } from "@/lib/export-helpers";
 import { timeInAir } from "@/lib/flights";
 import { RIDE_ART, rideFacts, type RideFacts } from "@/lib/ride";
@@ -244,7 +244,7 @@ class Layout {
       const php = options.includeBudget
         ? getBudgetPhpPerPerson(budget, people, rates.toPhp)
         : 0;
-      const price = php > 0 ? formatPhp(php) : "";
+      const price = php > 0 ? formatHome(php, rates) : "";
       const local =
         detail && price && budget && budget.currency !== "PHP"
           ? formatCurrency(budget.amount, budget.currency)
@@ -351,7 +351,7 @@ class Layout {
     this.heading(
       `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}`,
       cityLine(day),
-      this.options.includeBudget && phpPerPerson > 0 ? formatPhp(phpPerPerson) : ""
+      this.options.includeBudget && phpPerPerson > 0 ? formatHome(phpPerPerson, this.rates) : ""
     );
   }
 
@@ -484,7 +484,7 @@ function tripLines(trip: Trip, rates: ExchangeRatesState, options: ExportOptions
   return [
     [dates(trip), people > 1 ? `${people} people` : ""].filter(Boolean).join(" · "),
     trip.subtitle ?? "",
-    options.includeBudget && phpPerPerson > 0 ? `${formatPhp(phpPerPerson)} per person` : "",
+    options.includeBudget && phpPerPerson > 0 ? `${formatHome(phpPerPerson, rates)} per person` : "",
   ].filter(Boolean);
 }
 
@@ -521,7 +521,7 @@ export async function renderDayImage(
     [
       `${formatDayShortDate(day.date)} · Day ${index + 1} of ${trip.days.length}`,
       cityLine(day),
-      options.includeBudget && phpPerPerson > 0 ? `${formatPhp(phpPerPerson)} per person` : "",
+      options.includeBudget && phpPerPerson > 0 ? `${formatHome(phpPerPerson, rates)} per person` : "",
     ].filter(Boolean)
   );
   layout.day(day, true);
