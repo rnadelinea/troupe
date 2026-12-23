@@ -199,7 +199,8 @@ export function TripMedia({ id, title, cities, children }: {
           setProgress(done / bytes);
         }
       }
-      workers = [worker(), worker(), worker()];
+      // A pack is mostly small photos, so waiting on each one is slower than sending it
+      workers = Array.from({ length: 10 }, worker);
       await Promise.all(workers);
       signal.throwIfAborted();
       // Switch only after every file is available. A failed upgrade leaves the old pack usable.

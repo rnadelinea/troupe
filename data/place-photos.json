@@ -2211,6 +2211,13 @@
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Monk_Beopjeong_Jinyeong-gak.jpg"
   },
+  "seoul-hwagyesa-temple": {
+    "name": "Hwagyesa Temple",
+    "city": "Seoul",
+    "author": "Unknown author",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hwa_Gye_Sa_3.jpg"
+  },
   "seoul-seoul-sky": {
     "name": "Seoul Sky",
     "city": "Seoul",
@@ -2252,6 +2259,13 @@
     "author": "Karl Baron",
     "license": "CC BY-SA 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Dongdaemun_gate.jpg"
+  },
+  "seoul-gwanghwamun-square": {
+    "name": "Gwanghwamun Square",
+    "city": "Seoul",
+    "author": "Seoul Tourism Organization",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Nightview_of_the_Gwanghwamun_Square_2024.jpg"
   },
   "seoul-national-museum-of-korea": {
     "name": "National Museum of Korea",
@@ -2344,6 +2358,13 @@
     "license": "CC BY-SA 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Inwangsan-01.jpg"
   },
+  "seoul-naksan-park": {
+    "name": "Naksan Park",
+    "city": "Seoul",
+    "author": "쿠키몬스터",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20260416_%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90_1.jpg"
+  },
   "seoul-seoul-city-wall": {
     "name": "Seoul City Wall",
     "city": "Seoul",
@@ -2365,6 +2386,13 @@
     "license": "CC BY-SA 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Seoul-Olympic.Park-04.jpg"
   },
+  "seoul-yeouido-hangang-park": {
+    "name": "Yeouido Hangang Park",
+    "city": "Seoul",
+    "author": "Striker9498",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20250927_%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90.jpg"
+  },
   "seoul-haneul-park": {
     "name": "Haneul Park",
     "city": "Seoul",
@@ -2379,12 +2407,26 @@
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Seokchon_Lake_Park_-_Oct_10_2005.jpg"
   },
+  "seoul-namsangol-hanok-village": {
+    "name": "Namsangol Hanok Village",
+    "city": "Seoul",
+    "author": "Mobius6",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Namsangol_Hanok_Village_20240409_048.jpg"
+  },
   "seoul-eunpyeong-hanok-village": {
     "name": "Eunpyeong Hanok Village",
     "city": "Seoul",
     "author": "Mobius6",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Eunpyeong_Hanok_Village_20200920_006.jpg"
+  },
+  "seoul-ikseon-dong": {
+    "name": "Ikseon-dong",
+    "city": "Seoul",
+    "author": "S h y numis",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_3.jpg"
   },
   "seoul-insadong": {
     "name": "Insadong",
@@ -2505,6 +2547,20 @@
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Seoul_Arts_Center_20.JPG"
   },
+  "seoul-culture-station-seoul-284": {
+    "name": "Culture Station Seoul 284",
+    "city": "Seoul",
+    "author": "Korearoadtour",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B5%AC%EC%84%9C%EC%9A%B8%EC%97%AD%EC%82%AC-Culture-Station-Seoul-284.jpg"
+  },
+  "seoul-oil-tank-culture-park": {
+    "name": "Oil Tank Culture Park",
+    "city": "Seoul",
+    "author": "베르니사주",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%AC%B8%ED%99%94%EB%B9%84%EC%B6%95%EA%B8%B0%EC%A7%80_T6.jpg"
+  },
   "seoul-namhansanseong": {
     "name": "Namhansanseong",
     "city": "Seoul",
@@ -2526,6 +2582,13 @@
     "license": "CC BY 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Third_Tunnel_of_Aggression.jpg"
   },
+  "incheon-heyri-art-village": {
+    "name": "Heyri Art Village",
+    "city": "Incheon",
+    "author": "Flickr user Seongbin Im",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Art-Service_Studio,_Heyri.jpg"
+  },
   "incheon-incheon-chinatown": {
     "name": "Incheon Chinatown",
     "city": "Incheon",
@@ -2533,12 +2596,33 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Chinatown,_incheon_20230430_002.jpg"
   },
+  "incheon-songwol-dong-fairy-tale-village": {
+    "name": "Songwol-dong Fairy Tale Village",
+    "city": "Incheon",
+    "author": "Helenakfronczak",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Songwol-dong_Fairy_Tale_Village.jpg"
+  },
+  "incheon-wolmido": {
+    "name": "Wolmido",
+    "city": "Incheon",
+    "author": "JNicol",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wolmido_Fall_2.jpg"
+  },
   "incheon-songdo-central-park": {
     "name": "Songdo Central Park",
     "city": "Incheon",
     "author": "Ken Eckert",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Songdo_Convensia_and_Central_Park_View.jpg"
+  },
+  "incheon-jayu-park": {
+    "name": "Jayu Park",
+    "city": "Incheon",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jayu_Park_20230430_024.jpg"
   },
   "incheon-jeondeungsa-temple": {
     "name": "Jeondeungsa Temple",
@@ -2553,6 +2637,20 @@
     "author": "ChongDae",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Ganghwa_Bugeun-ri_dolmen.jpg"
+  },
+  "incheon-incheon-landing-operation-memorial-hall": {
+    "name": "Incheon Landing Operation Memorial Hall",
+    "city": "Incheon",
+    "author": "Bryan Dorrough",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Incheon_(10).jpg"
+  },
+  "incheon-sorae-ecology-park": {
+    "name": "Sorae Ecology Park",
+    "city": "Incheon",
+    "author": "Narubaru7",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%86%8C%EB%9E%98%EC%8A%B5%EC%A7%80%EC%83%9D%ED%83%9C%EA%B3%B5%EC%9B%90_%EA%B0%88%EB%8C%80%EB%B0%AD.jpg"
   },
   "suwon-hwaseong-fortress": {
     "name": "Hwaseong Fortress",
@@ -2574,6 +2672,13 @@
     "author": "by Nagyman",
     "license": "CC BY-SA 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Korea-Yongin-Everland-04.jpg"
+  },
+  "suwon-caribbean-bay": {
+    "name": "Caribbean Bay",
+    "city": "Suwon",
+    "author": "박은영",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%BA%90%EB%A6%AC%EB%B9%84%EC%95%88_%EB%B2%A0%EC%9D%B4_%ED%8F%AC%ED%8A%B8%EB%A6%AC%EC%8A%A4_2.jpg"
   },
   "suwon-korean-folk-village": {
     "name": "Korean Folk Village",
@@ -2602,6 +2707,13 @@
     "author": "Seungh",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4_%EB%B0%A9%ED%99%94%EC%88%98%EB%A5%98%EC%A0%95.jpg"
+  },
+  "suwon-yungneung-and-geolleung-royal-tombs": {
+    "name": "Yungneung and Geolleung Royal Tombs",
+    "city": "Suwon",
+    "author": "Mathew Schwartz",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Family_Feud_Grave_Site_(180816301).jpeg"
   },
   "suwon-gwanggyo-lake-park": {
     "name": "Gwanggyo Lake Park",
@@ -2638,6 +2750,13 @@
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:The_Garden_of_Morning_Calm.JPG"
   },
+  "chuncheon-legoland-korea": {
+    "name": "LEGOLAND Korea",
+    "city": "Chuncheon",
+    "author": "YellowTurtle9",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20231226_%EB%A0%88%EA%B3%A0%EB%9E%9C%EB%93%9C%EC%BD%94%EB%A6%AC%EC%95%84_%EC%A0%95%EB%AC%B8_%EC%A0%84%EA%B2%BD.jpg"
+  },
   "chuncheon-soyang-dam": {
     "name": "Soyang Dam",
     "city": "Chuncheon",
@@ -2652,6 +2771,13 @@
     "license": "KOGL Type 1",
     "page": "https://commons.wikimedia.org/wiki/File:Cheongpyeongsa_Temple_Tourist_Park_09.jpg"
   },
+  "chuncheon-chuncheon-national-museum": {
+    "name": "Chuncheon National Museum",
+    "city": "Chuncheon",
+    "author": "Sadopaul",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B5%AD%EB%A6%BD%EC%B6%98%EC%B2%9C%EB%B0%95%EB%AC%BC%EA%B4%80_%EC%A0%95%EB%A9%B4.jpg"
+  },
   "busan-haedong-yonggungsa-temple": {
     "name": "Haedong Yonggungsa Temple",
     "city": "Busan",
@@ -2665,6 +2791,13 @@
     "author": "by Paul_Canning",
     "license": "CC BY 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Korea-Busan-Beomeosa-01.jpg"
+  },
+  "busan-samgwangsa-temple": {
+    "name": "Samgwangsa Temple",
+    "city": "Busan",
+    "author": "Brit in Seoul",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Samgwangsa_temple,_Busan.jpg"
   },
   "busan-haeundae-beach": {
     "name": "Haeundae Beach",
@@ -2687,12 +2820,26 @@
     "license": "Public domain",
     "page": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge1.jpg"
   },
+  "busan-dadaepo-beach": {
+    "name": "Dadaepo Beach",
+    "city": "Busan",
+    "author": "Y.c.jang",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EB%B6%80%EC%82%B0_%EB%8B%A4%EB%8C%80%ED%8F%AC_%ED%95%B4%EB%B3%80_Dadaepo_beach.Busan.South_korea_3.jpg"
+  },
   "busan-songdo-beach": {
     "name": "Songdo Beach",
     "city": "Busan",
     "author": "Michiel1972",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Busan_-_Songdo_beach.jpg"
+  },
+  "busan-busan-tower": {
+    "name": "Busan Tower",
+    "city": "Busan",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_Tower_and_Yongdusan_Park_20200522_003.jpg"
   },
   "busan-yongdusan-park": {
     "name": "Yongdusan Park",
@@ -2736,6 +2883,20 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_20200522_005.jpg"
   },
+  "busan-lotte-world-adventure-busan": {
+    "name": "Lotte World Adventure Busan",
+    "city": "Busan",
+    "author": "이중 환상",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%B6%80%EC%82%B0_%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C_%EB%B6%84%EC%88%98.jpg"
+  },
+  "busan-huinnyeoul-culture-village": {
+    "name": "Huinnyeoul Culture Village",
+    "city": "Busan",
+    "author": "Choi2451",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Huinnyeoul_culture_village,_Busan_on_October_25th,_2019.jpg"
+  },
   "busan-un-memorial-cemetery": {
     "name": "UN Memorial Cemetery",
     "city": "Busan",
@@ -2749,6 +2910,13 @@
     "author": "hyolee2",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Busan_museum.JPG"
+  },
+  "busan-museum-of-contemporary-art-busan": {
+    "name": "Museum of Contemporary Art Busan",
+    "city": "Busan",
+    "author": "Jiihyun0313",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Contemporary_Art_Busan_at_Busan_Biennale_2018.jpg"
   },
   "busan-national-maritime-museum": {
     "name": "National Maritime Museum",
@@ -2770,6 +2938,13 @@
     "author": "Christophe95",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Geumjeong_Fortress_North_Gate.jpg"
+  },
+  "busan-busan-citizens-park": {
+    "name": "Busan Citizens Park",
+    "city": "Busan",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ardea_cinerea_-_Grey_heron_-_in_a_pond_of_Busan_Citizens_Park_with_blue_sky_in_Busan_city_South_Korea.jpg"
   },
   "busan-provisional-capital-memorial-hall": {
     "name": "Provisional Capital Memorial Hall",
@@ -2806,6 +2981,13 @@
     "license": "CC BY 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:11%EA%B2%BD_83%ED%83%80%EC%9B%8C.jpg"
   },
+  "daegu-e-world": {
+    "name": "E-World",
+    "city": "Daegu",
+    "author": "Choi2451",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:E_WORLD_in_Daegu_on_April_5th_2013.jpg"
+  },
   "daegu-donghwasa-temple": {
     "name": "Donghwasa Temple",
     "city": "Daegu",
@@ -2820,12 +3002,33 @@
     "license": "CC BY 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Korea-Daegu-Palgongsan-01.jpg"
   },
+  "daegu-apsan-park": {
+    "name": "Apsan Park",
+    "city": "Daegu",
+    "author": "Daegu City Official",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%95%9E%EC%82%B0%EA%B3%B5%EC%9B%90.jpg"
+  },
+  "daegu-suseongmot-lake": {
+    "name": "Suseongmot Lake",
+    "city": "Daegu",
+    "author": "Thorfinn Stainforth",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Suseonglakeducks.JPG"
+  },
   "daegu-daegu-national-museum": {
     "name": "Daegu National Museum",
     "city": "Daegu",
     "author": "Trainholic",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Daegu_National_Museum.jpg"
+  },
+  "daegu-daegu-art-museum": {
+    "name": "Daegu Art Museum",
+    "city": "Daegu",
+    "author": "Purity0126",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dam_1.jpg"
   },
   "daegu-dalseong-park": {
     "name": "Dalseong Park",
@@ -3037,12 +3240,47 @@
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_20160616_083106.jpg"
   },
+  "jeju-hyeopjae-beach": {
+    "name": "Hyeopjae Beach",
+    "city": "Jeju",
+    "author": "Lcarrion88",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyeopjae.jpg"
+  },
   "jeju-hamdeok-beach": {
     "name": "Hamdeok Beach",
     "city": "Jeju",
     "author": "Thddbwnd",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Jeju_Hamdeok_Beach.jpg"
+  },
+  "jeju-jungmun-saekdal-beach": {
+    "name": "Jungmun Saekdal Beach",
+    "city": "Jeju",
+    "author": "Giuseppe Milo from Dublin, Ireland",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jungmun_Saekdal_Beach,_South_Korea.jpg"
+  },
+  "jeju-iho-tewoo-beach": {
+    "name": "Iho Tewoo Beach",
+    "city": "Jeju",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Iho_Tewoo_Beach_04.jpg"
+  },
+  "jeju-woljeongri-beach": {
+    "name": "Woljeongri Beach",
+    "city": "Jeju",
+    "author": "Republic of Korea from Seoul, Republic of Korea",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141127_50_(15709033290).jpg"
+  },
+  "jeju-hallim-park": {
+    "name": "Hallim Park",
+    "city": "Jeju",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hallim_Park_41.jpg"
   },
   "jeju-bijarim-forest": {
     "name": "Bijarim Forest",
@@ -3051,12 +3289,40 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EB%B9%84%EC%9E%90%EB%A6%BC_Jeju_Bijarim-cropped.jpg"
   },
+  "jeju-saryeoni-forest-path": {
+    "name": "Saryeoni Forest Path",
+    "city": "Jeju",
+    "author": "기나ㅏㄴ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%82%AC%EB%A0%A4%EB%8B%88%EC%88%B2%EA%B8%B8_%EC%99%B8%EB%B6%80_%EB%AA%A8%EC%8A%B5.jpg"
+  },
+  "jeju-yongduam-rock": {
+    "name": "Yongduam Rock",
+    "city": "Jeju",
+    "author": "Korea.net / Korean Culture and Information Service",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KOCIS_Jeju_Island_(5982738771).jpg"
+  },
   "jeju-sanbangsan-mountain": {
     "name": "Sanbangsan Mountain",
     "city": "Jeju",
     "author": "Korea.net / Korean Culture and Information Service",
     "license": "CC BY-SA 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg"
+  },
+  "jeju-yongmeori-coast": {
+    "name": "Yongmeori Coast",
+    "city": "Jeju",
+    "author": "Marcella Astrid",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%9A%A9%EB%A8%B8%EB%A6%AC%ED%95%B4%EC%95%88_(Jeju_Yongmeori_Coast).jpg"
+  },
+  "jeju-saebyeol-oreum": {
+    "name": "Saebyeol Oreum",
+    "city": "Jeju",
+    "author": "HiHoHo",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%83%88%EB%B3%84%EC%98%A4%EB%A6%84.jpg"
   },
   "jeju-sangumburi-crater": {
     "name": "Sangumburi Crater",
@@ -3078,6 +3344,13 @@
     "author": "Rémi Cormier",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Marado_Island_View.jpg"
+  },
+  "jeju-aqua-planet-jeju": {
+    "name": "Aqua Planet Jeju",
+    "city": "Jeju",
+    "author": "Camodr25",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG"
   },
   "jeju-jeju-stone-park": {
     "name": "Jeju Stone Park",
@@ -3128,6 +3401,13 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Jeju_Ecoland_Logo.jpg"
   },
+  "jeju-osulloc-tea-museum": {
+    "name": "Osulloc Tea Museum",
+    "city": "Jeju",
+    "author": "Christian Bolz",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Museum.jpg"
+  },
   "jeonju-jeonju-hanok-village": {
     "name": "Jeonju Hanok Village",
     "city": "Jeonju",
@@ -3162,6 +3442,20 @@
     "author": "No machine-readable author provided. IGEL assumed (based on copyright claims).",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Jeonju_Pungnam-mun.jpg"
+  },
+  "jeonju-jaman-mural-village": {
+    "name": "Jaman Mural Village",
+    "city": "Jeonju",
+    "author": "DAYEON LEE",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%90%EB%A7%8C_%EB%B2%BD%ED%99%94%EB%A7%88%EC%9D%842.jpg"
+  },
+  "jeonju-deokjin-park": {
+    "name": "Deokjin Park",
+    "city": "Jeonju",
+    "author": "올리브 가지",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Deokjin_park.jpg"
   },
   "jeonju-jeonju-national-museum": {
     "name": "Jeonju National Museum",
@@ -3219,6 +3513,13 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Beach_1.jpg"
   },
+  "gangneung-gyeongpo-lake": {
+    "name": "Gyeongpo Lake",
+    "city": "Gangneung",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Lake_20220502_001.jpg"
+  },
   "gangneung-ojukheon-house": {
     "name": "Ojukheon House",
     "city": "Gangneung",
@@ -3246,6 +3547,13 @@
     "author": "Scroozle",
     "license": "CC BY-SA 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Lake_Cherry_Blossoms.JPG"
+  },
+  "gangneung-woljeongsa-temple": {
+    "name": "Woljeongsa Temple",
+    "city": "Gangneung",
+    "author": "(c)한국불교문화사업단, culturalcorpsofkoreanbuddhism",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9B%94%EC%A0%95%EC%82%AC1.jpg"
   },
   "gangneung-odaesan-national-park": {
     "name": "Odaesan National Park",
@@ -3289,6 +3597,27 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Sokcho,_Sokcho_Beach.jpg"
   },
+  "sokcho-yeongnangho-lake": {
+    "name": "Yeongnangho Lake",
+    "city": "Sokcho",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EB%9E%91%ED%98%B8_04.jpg"
+  },
+  "sokcho-abai-village": {
+    "name": "Abai Village",
+    "city": "Sokcho",
+    "author": "adam bee",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Abai_village_-_5433869814.jpg"
+  },
+  "sokcho-naksan-beach": {
+    "name": "Naksan Beach",
+    "city": "Sokcho",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Naksan_Beach_03.jpg"
+  },
   "sokcho-hwajinpo-beach": {
     "name": "Hwajinpo Beach",
     "city": "Sokcho",
@@ -3303,6 +3632,13 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:%EC%84%A4%EC%95%85%EC%82%B0_%EC%9A%B8%EC%82%B0%EB%B0%94%EC%9C%84.jpg"
   },
+  "sokcho-biryong-falls": {
+    "name": "Biryong Falls",
+    "city": "Sokcho",
+    "author": "Irma2403",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryong_Falls_2.jpg"
+  },
   "sokcho-baekdamsa-temple": {
     "name": "Baekdamsa Temple",
     "city": "Sokcho",
@@ -3316,6 +3652,13 @@
     "author": "Toobigtokale",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Yeosu_Maritime_Cable_Car_View.jpg"
+  },
+  "yeosu-odongdo-island": {
+    "name": "Odongdo Island",
+    "city": "Yeosu",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeosu_Odongdo_20180929_002.jpg"
   },
   "yeosu-hyangiram-hermitage": {
     "name": "Hyangiram Hermitage",
@@ -3421,5 +3764,82 @@
     "author": "ko:Excretion",
     "license": "CC BY-SA 2.0 kr",
     "page": "https://commons.wikimedia.org/wiki/File:Muryangsujeon2.jpg"
+  },
+  "andong-sosu-seowon": {
+    "name": "Sosu Seowon",
+    "city": "Andong",
+    "author": "Kyle",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sosu_Seowon_(3).jpg"
+  },
+  "seoul-starfield-hanam": {
+    "name": "Starfield Hanam",
+    "city": "Seoul",
+    "author": "Live Studio",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Starfield,_Hannam.jpg"
+  },
+  "gangneung-phoenix-pyeongchang": {
+    "name": "Phoenix Pyeongchang",
+    "city": "Gangneung",
+    "author": "Trainholic",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_Olympics_Phoenix_Pyeongchang_slopestyle_Area.jpg"
+  },
+  "seoul-gwangjang-market": {
+    "name": "Gwangjang Market",
+    "city": "Seoul",
+    "author": "Bgag",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwangjang_Market,_Seoul_01.jpg"
+  },
+  "seoul-ssamzigil": {
+    "name": "Ssamzigil",
+    "city": "Seoul",
+    "author": "Gaël Chardon from Paris, France",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul-Insadong-Ssamzie_Market-01.jpg"
+  },
+  "busan-jagalchi-market": {
+    "name": "Jagalchi Market",
+    "city": "Busan",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jagalchi_Market_20200523_019.jpg"
+  },
+  "jeju-seogwipo-maeil-olle-market": {
+    "name": "Seogwipo Maeil Olle Market",
+    "city": "Jeju",
+    "author": "Seefooddiet",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seogwipo_Maeil_Olle_Market_03.jpg"
+  },
+  "gangneung-gangneung-jungang-market": {
+    "name": "Gangneung Jungang Market",
+    "city": "Gangneung",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gangneung_Jungang_Market_01.jpg"
+  },
+  "kr-gyeongbokgung": {
+    "name": "Gyeongbokgung Palace & Bukchon Hanok Village",
+    "city": "Seoul",
+    "author": "서울관광 아카이브",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg"
+  },
+  "kr-myeongdong": {
+    "name": "Myeongdong Night Market & Olive Young Flagship",
+    "city": "Seoul",
+    "author": "서울연구데이터서비스",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%AA%85%EB%8F%998%EA%B8%B8_%EA%B1%B0%EB%A6%AC_(2020.03).jpg"
+  },
+  "kr-gamcheon": {
+    "name": "Gamcheon Culture Village",
+    "city": "Busan",
+    "author": "Ken Eckert",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gamcheon_Colored_Houses,_Busan,_Korea.jpg"
   }
 }
