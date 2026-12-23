@@ -11,12 +11,11 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { Undo2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Bookmark } from "@/components/icons";
 import { pictureNear } from "@/components/PlaceCard";
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import { FilterBar, IconButton } from "@/components/Shell";
 import { placeResultToSavedPlace, type PlaceSearchResult } from "@/lib/client-services";
 import { rememberPicture } from "@/lib/flight";
 import { calm, ease } from "@/lib/motion";
@@ -38,11 +37,24 @@ import type { SavedPlace, Trip } from "@/types/trip";
 
 type Way = Choice["way"];
 const SIDE = { save: 1, skip: -1 } as const;
-/** Cards on the table: the one on top, two peeking out, and one more so its photo is ready */
+/** Cards drawn with a photo: the one on top, the one under it, and two more so their photos are ready */
 const SHOWN = 4;
+/** How far each card's edge in the pile sticks out sideways. Nobody stacks a deck perfectly */
+const PILE = [0.5, -0.5, 1, 0, -1, 0.5, -0.5, 1, 0];
+/** The edges of the cards underneath. The pile gets thinner towards the end */
+function pileUnder(cards: number) {
+  const edges = PILE.slice(0, Math.ceil(cards / 3)).flatMap((x, i) => [
+    `${x}px ${i * 3 + 2}px 0 var(--stock)`,
+    `${x}px ${i * 3 + 3}px 0 var(--edge)`,
+  ]);
+  const thick = edges.length * 1.5;
+  return [...edges, `0 ${thick + 5}px 12px -3px var(--under)`].join(", ");
+}
 const LEAVE_MS = 340;
 /** The same curve as --spring in base.css */
 const spring = "cubic-bezier(0.34, 1.45, 0.5, 1)";
+/** Set once someone has swiped, so the first card stops showing how */
+const KNOWN_KEY = "troupe_photo_swipe_v1";
 /** The city last looked at in each trip, for coming back from another tab */
 const lastCity = new Map<string, string | null>();
 
@@ -102,6 +114,34 @@ export function PhotoCards({
     savedAs(item, saved) ??
     placeResultToSavedPlace(item, { memberId: currentUserId, placeLists: trip.placeLists ?? [] });
 
+  // The first time, the top card leans each way to show what a swipe does
+  const ready = Boolean(top);
+  useEffect(() => {
+    if (!ready || localStorage.getItem(KNOWN_KEY)) return;
+    const timer = setTimeout(() => {
+      const card = tableRef.current?.querySelector<HTMLElement>('[data-depth="0"]');
+      if (!card || document.querySelector("dialog[open]")) return;
+      const timing = { duration: 2600, easing: "ease-in-out" };
+      const width = card.offsetWidth;
+      const rest = { transform: "none" };
+      if (!calm())
+        card.animate(
+          [rest, { transform: turned(64, 0, width), offset: 0.2 }, { transform: turned(64, 0, width), offset: 0.36 },
+            { transform: turned(-64, 0, width), offset: 0.64 }, { transform: turned(-64, 0, width), offset: 0.8 }, rest],
+          timing
+        );
+      const show = (hint: string, from: number) =>
+        card.querySelector(hint)?.animate(
+          [{ opacity: 0 }, { opacity: 0, offset: from }, { opacity: 1, scale: 1, offset: from + 0.12 },
+            { opacity: 1, scale: 1, offset: from + 0.28 }, { opacity: 0, offset: from + 0.38 }, { opacity: 0 }],
+          timing
+        );
+      show(".save", 0.06);
+      show(".skip-hint", 0.5);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [ready]);
+
   function pickCity(next: string | null) {
     lastCity.set(trip.id, next);
     setPicked(next);
@@ -116,6 +156,11 @@ export function PhotoCards({
   /** Sends the top card off to its side. `speed` is how fast the finger was going. */
   function choose(way: Way, speed = 0) {
     if (!top) return;
+    try {
+      localStorage.setItem(KNOWN_KEY, "1");
+    } catch {
+      // It shows how again next time
+    }
     const card = cardOf(top.id);
     if (card) {
       const from = getComputedStyle(card).transform;
@@ -226,7 +271,7 @@ export function PhotoCards({
         swiping = true;
         // One caught on its way back is picked up from where it is
         held = new DOMMatrix(getComputedStyle(card).transform).m41 - dx;
-        card.getAnimations().forEach((a) => a.cancel());
+        card.getAnimations({ subtree: true }).forEach((a) => a.cancel());
         card.setPointerCapture(pointerId);
         table.dataset.held = "";
       }
@@ -237,14 +282,12 @@ export function PhotoCards({
       const reach = (from: number) => Math.min(1, Math.max(0, (from - 14) / 70)).toFixed(3);
       card.style.setProperty("--save", reach(x));
       card.style.setProperty("--skip", reach(-x));
-      table.style.setProperty("--pull", Math.min(1, Math.abs(x) / (width * 0.6)).toFixed(3));
     };
     const stop = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", drop);
       window.removeEventListener("pointercancel", drop);
       delete table.dataset.held;
-      table.style.removeProperty("--pull");
     };
     const drop = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return;
@@ -299,12 +342,12 @@ export function PhotoCards({
       <div className="photo-top">
         {toggle}
         {stops.length > 1 && (
-          <FilterBar
-            label="Destinations"
-            options={[{ id: "", label: "All" }, ...stops.map((name) => ({ id: name, label: name }))]}
-            value={city ?? ""}
-            onChange={(id) => pickCity(id || null)}
-          />
+          <select aria-label="City" value={city ?? ""} onChange={(e) => pickCity(e.target.value || null)}>
+            <option value="">All cities</option>
+            {stops.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
         )}
       </div>
 
@@ -315,6 +358,7 @@ export function PhotoCards({
       ) : top || leaving.length ? (
         <>
           <div ref={tableRef} key={city ?? ""} className="photo-table">
+            {left.length > 0 && <i className="photo-pile" style={{ boxShadow: pileUnder(left.length - 1) }} />}
             {cards.map(({ item, way, depth }) => {
               const onTop = !way && depth === 0;
               return (
@@ -348,7 +392,9 @@ export function PhotoCards({
                       <span>{item.city}</span>
                     </span>
                     <span className="card-stamp">
-                      <PlaceIcon art={stampFor(item)} />
+                      <span>
+                        <PlaceIcon art={stampFor(item)} />
+                      </span>
                     </span>
                   </button>
                   <span className="card-hint save" aria-hidden="true">
@@ -361,14 +407,11 @@ export function PhotoCards({
               );
             })}
           </div>
-          <div className="photo-actions">
-            <button type="button" className="secondary" disabled={!top} onClick={() => choose("skip")}>
-              <X aria-hidden="true" /> Skip
-            </button>
-            <IconButton icon={Undo2} label="Undo" disabled={!last} onClick={undo} />
-            <button type="button" className="primary" disabled={!top} onClick={() => choose("save")}>
-              <Bookmark aria-hidden="true" /> Save
-            </button>
+          {/* For a keyboard or a screen reader. They show only while one of them has the focus */}
+          <div className="photo-keys">
+            <button type="button" disabled={!top} onClick={() => choose("skip")}>Skip</button>
+            <button type="button" disabled={!last} onClick={undo}>Undo</button>
+            <button type="button" disabled={!top} onClick={() => choose("save")}>Save</button>
           </div>
         </>
       ) : (
@@ -384,7 +427,6 @@ export function PhotoCards({
             keepSkipped(skipped.filter((id) => !here.has(id)));
           }}
           onAll={() => pickCity(null)}
-          onUndo={last ? undo : undefined}
           onShowTab={onShowTab}
         />
       )}
@@ -402,7 +444,6 @@ function TheEnd({
   more,
   onAgain,
   onAll,
-  onUndo,
   onShowTab,
 }: {
   /** The one city shown, or null for all of them */
@@ -414,7 +455,6 @@ function TheEnd({
   more: boolean;
   onAgain: () => void;
   onAll: () => void;
-  onUndo?: () => void;
   onShowTab: PhotoCardsProps["onShowTab"];
 }) {
   if (!any) {
@@ -449,11 +489,6 @@ function TheEnd({
         {!(more && skipped > 0) && (
           <button type="button" className={more || skipped ? "secondary" : "primary"} onClick={() => onShowTab("saved")}>
             Go to Saved
-          </button>
-        )}
-        {onUndo && (
-          <button type="button" className="photo-undo" onClick={onUndo}>
-            Undo the last one
           </button>
         )}
       </div>

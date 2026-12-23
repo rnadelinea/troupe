@@ -37,6 +37,14 @@ function toHex([L, a, b]) {
 
 const HUES = 18;
 const SIDE = 48;
+/** Yellow turns to mud when the card darkens it, so gold leans towards amber */
+function warm([L, a, b]) {
+  const hue = (Math.atan2(b, a) * 180) / Math.PI;
+  if (hue < 66 || hue > 106) return [L, a, b];
+  const turn = ((66 + (hue - 66) * 0.15) * Math.PI) / 180;
+  const chroma = Math.hypot(a, b);
+  return [L, chroma * Math.cos(turn), chroma * Math.sin(turn)];
+}
 /** Most photos have some blue sky. The place under it says more. */
 const isSky = (row, L, a, b) => row < SIDE * 0.6 && L > 0.45 && b < -0.02 && Math.abs(a) < -b;
 /** The hue that makes the picture: the one with the most colorful area, not the largest gray one */
@@ -58,7 +66,7 @@ async function colorOf(file) {
   const strength = (i) => sum(i).reduce((n, bin, k) => n + bin[3] * (k === 1 ? 1 : 0.5), 0);
   const best = bins.map((_, i) => i).reduce((a, b) => (strength(b) > strength(a) ? b : a));
   const total = sum(best).reduce((all, bin) => all.map((v, k) => v + bin[k]), [0, 0, 0, 0]);
-  return total[3] < 1e-6 ? "#8d8f92" : toHex(total.slice(0, 3).map((v) => v / total[3]));
+  return total[3] < 1e-6 ? "#8d8f92" : toHex(warm(total.slice(0, 3).map((v) => v / total[3])));
 }
 
 const colors = {};
