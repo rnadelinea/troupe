@@ -5,7 +5,7 @@
   "currency": "PHP",
   "lat": 11.1803,
   "lng": 119.3895,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T09:16:29.632Z",
   "places": [
     {
       "id": "ph-elnido-tour-a",
@@ -41,6 +41,20 @@
         "currency": "PHP"
       },
       "source": "curated"
+    },
+    {
+      "id": "wk-el-nido-el-nido-airport",
+      "name": "El Nido Airport",
+      "address": "El Nido Airport, El Nido, Philippines",
+      "city": "El Nido",
+      "country": "Philippines",
+      "lat": 11.20194,
+      "lng": 119.41694,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "El Nido Airport (IATA: ENI), also known as Lio Airport, is an airport serving the general area of El Nido, located in the province of Palawan in the Philippines.",
+      "source": "wikipedia"
     }
   ]
 }

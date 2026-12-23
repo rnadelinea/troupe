@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.1709,
   "lng": 136.8815,
-  "updatedAt": "2026-12-22T15:16:23.691Z",
+  "updatedAt": "2026-12-23T09:16:29.632Z",
   "places": [
     {
       "id": "jp-nabana-no-sato",
@@ -74,6 +74,104 @@
       },
       "notes": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
       "source": "curated"
+    },
+    {
+      "id": "wk-nagoya-nagoya-station",
+      "name": "Nagoya Station",
+      "address": "Nagoya Station, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.17077,
+      "lng": 136.8816,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Nagoya Station (名古屋駅, Nagoya-eki) is a terminal railway station in Nakamura-ku, Nagoya, Japan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-nagoya-meitetsu-nagoya-station",
+      "name": "Meitetsu Nagoya Station",
+      "address": "Meitetsu Nagoya Station, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1695,
+      "lng": 136.8838,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Meitetsu Nagoya Station (名鉄名古屋駅, Meitetsu Nagoya-eki) is the terminal station of the Nagoya Railroad (Meitetsu) system in Nagoya, Japan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-nagoya-linimo",
+      "name": "Linimo",
+      "address": "Linimo, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1711,
+      "lng": 136.882,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Linimo (リニモ, Rinimo), formally the Aichi Rapid Transit Tobu Kyuryo Line (愛知高速交通東部丘陵線, Aichi Kōsoku Kōtsū Tōbu Kyūryō-sen), is a magnetic levitation train line in Aichi Prefectur…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-nagoya-fushimi-station-nagoya",
+      "name": "Fushimi Station (Nagoya)",
+      "address": "Fushimi Station (Nagoya), Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1692,
+      "lng": 136.898,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Fushimi Station (伏見駅, Fushimi-eki) is an underground metro station located in Naka-ku, Nagoya, Aichi Prefecture, Japan operated by the Nagoya Municipal Subway.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-nagoya-marunouchi-station-nagoya",
+      "name": "Marunouchi Station (Nagoya)",
+      "address": "Marunouchi Station (Nagoya), Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1733,
+      "lng": 136.897,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Marunouchi Station (丸の内駅, Marunouchi-eki) is an underground metro station located in Naka-ku, Nagoya, Aichi Prefecture, Japan operated by the Nagoya Municipal Subway.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-nagoya-taiko-dori-station",
+      "name": "Taiko-dori Station",
+      "address": "Taiko-dori Station, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1676,
+      "lng": 136.8731,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Taiko-dori Station (太閤通駅, Taikō-dōri-eki; lit.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-nagoya-kokusai-center-station",
+      "name": "Kokusai Center Station",
+      "address": "Kokusai Center Station, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1721,
+      "lng": 136.8894,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Kokusai Center Station (国際センター駅, Kokusai Sentaa-eki) is a train station in Nakamura-ku, Nagoya, Aichi Prefecture, Japan.",
+      "source": "wikipedia"
     }
   ]
 }

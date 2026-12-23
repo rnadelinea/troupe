@@ -5,6 +5,77 @@
   "currency": "PHP",
   "lat": 10.3157,
   "lng": 123.8854,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "places": [
+    {
+      "id": "wk-cebu-cebu-institute-of-medicine",
+      "name": "Cebu Institute of Medicine",
+      "address": "Cebu Institute of Medicine, Cebu, Philippines",
+      "city": "Cebu",
+      "country": "Philippines",
+      "lat": 10.30767,
+      "lng": 123.89674,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Cebu Institute of Medicine (CIM) is a private medical school located in Cebu City, Philippines.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-cebu-saint-theresa-s-college-of-cebu",
+      "name": "Saint Theresa's College of Cebu",
+      "address": "Saint Theresa's College of Cebu, Cebu, Philippines",
+      "city": "Cebu",
+      "country": "Philippines",
+      "lat": 10.31171,
+      "lng": 123.8962,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "St.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-cebu-cebu-city-philippines-temple",
+      "name": "Cebu City Philippines Temple",
+      "address": "Cebu City Philippines Temple, Cebu, Philippines",
+      "city": "Cebu",
+      "country": "Philippines",
+      "lat": 10.3276,
+      "lng": 123.8982,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Cebu City Philippines Temple is the 133rd operating temple of the Church of Jesus Christ of Latter-day Saints (LDS Church) and the second constructed in the Philippines, fol…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-cebu-cebu-taoist-temple",
+      "name": "Cebu Taoist Temple",
+      "address": "Cebu Taoist Temple, Cebu, Philippines",
+      "city": "Cebu",
+      "country": "Philippines",
+      "lat": 10.3338,
+      "lng": 123.8877,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Cebu Taoist Temple (simplified Chinese: 宿雾定光宝殿; traditional Chinese: 宿霧定光寶殿; pinyin: Sùwù Dìngguāng Bǎodiàn; Pe̍h-ōe-jī: Siok-bū Tēng-kng Pó-tiān) is a Taoist temple located in…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-cebu-velez-college",
+      "name": "Velez College",
+      "address": "Velez College, Cebu, Philippines",
+      "city": "Cebu",
+      "country": "Philippines",
+      "lat": 10.30802,
+      "lng": 123.8973,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Velez College is a private educational institution in Cebu City, Cebu, widely known for offering allied health degrees.",
+      "source": "wikipedia"
+    }
+  ]
 }

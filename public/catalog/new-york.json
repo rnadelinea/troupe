@@ -5,6 +5,77 @@
   "currency": "USD",
   "lat": 40.7128,
   "lng": -74.006,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "places": [
+    {
+      "id": "wk-new-york-manhattan",
+      "name": "Manhattan",
+      "address": "Manhattan, New York, United States",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.7127,
+      "lng": -74.0059,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Manhattan is the most densely populated and geographically smallest of the five boroughs of New York City.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-new-york-new-york-city-hall",
+      "name": "New York City Hall",
+      "address": "New York City Hall, New York, United States",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.7127,
+      "lng": -74.0059,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "New York City Hall is the seat of New York City government, located at the center of City Hall Park in the Civic Center area of Lower Manhattan, between Broadway, Park Row, and…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-new-york-park-row-station",
+      "name": "Park Row station",
+      "address": "Park Row station, New York, United States",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.71222,
+      "lng": -74.00444,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Park Row station was a major elevated railway terminal constructed on the Manhattan side of the Brooklyn Bridge, across from New York City Hall and the IRT's elevated City H…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-new-york-beach-pneumatic-transit",
+      "name": "Beach Pneumatic Transit",
+      "address": "Beach Pneumatic Transit, New York, United States",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.71332,
+      "lng": -74.00701,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Beach Pneumatic Transit was an early technology demonstrator for underground public transit in New York City.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-new-york-tweed-courthouse",
+      "name": "Tweed Courthouse",
+      "address": "Tweed Courthouse, New York, United States",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.71333,
+      "lng": -74.00556,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Tweed Courthouse (also known as the Old New York County Courthouse) is a historic courthouse building at 52 Chambers Street in the Civic Center of Manhattan in New York City…",
+      "source": "wikipedia"
+    }
+  ]
 }
