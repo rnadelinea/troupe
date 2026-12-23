@@ -7,7 +7,22 @@ const IDB_NAME = "troupe_images_v1";
 const IDB_STORE = "images";
 const MAX_STORED_DATAURL_CHARS = 420_000;
 
+/** The photos seen last. The rest are read from this device again, so a long trip doesn't fill a
+ * phone's memory. */
+const KEPT_IN_MEMORY = 60;
 const memoryCache = new Map<string, string>();
+function remember(key: string, dataUrl: string) {
+  memoryCache.delete(key);
+  memoryCache.set(key, dataUrl);
+  if (memoryCache.size > KEPT_IN_MEMORY) memoryCache.delete(memoryCache.keys().next().value!);
+}
+
+/** Photos being fetched, so several cards showing one share the request */
+const fetching = new Map<string, Promise<string | null>>();
+/** Photos that weren't there, and when to look again. Each look costs a request. */
+const missing = new Map<string, number>();
+const LOOK_AGAIN_MS = 20_000;
+const GONE_MS = 10 * 60_000;
 
 function cacheKey(tripId: string, imageId: string): string {
   return `${tripId}::${imageId}`;
@@ -186,7 +201,7 @@ export async function uploadTripImage(params: {
       "Photo").slice(0, 120);
 
   const key = cacheKey(params.tripId, id);
-  memoryCache.set(key, compressed.dataUrl);
+  remember(key, compressed.dataUrl);
   const stored = await idbSet(key, compressed.dataUrl);
 
   const db = getFirestoreDb();
@@ -235,7 +250,8 @@ export async function storeImportedImage(
   dataUrl: string
 ): Promise<void> {
   const key = cacheKey(tripId, attachment.id);
-  memoryCache.set(key, dataUrl);
+  remember(key, dataUrl);
+  missing.delete(key);
   const stored = await idbSet(key, dataUrl);
   const db = getFirestoreDb();
   if (firebaseUid && (await putCloudPhoto(tripId, attachment.id, dataUrl))) {
@@ -284,48 +300,58 @@ export async function getTripImageDataUrl(
 
   const key = cacheKey(tripId, imageId);
   const mem = memoryCache.get(key);
-  if (mem) return mem;
+  if (mem) {
+    remember(key, mem);
+    return mem;
+  }
 
+  let lookup = fetching.get(key);
+  if (!lookup) {
+    lookup = findImage(tripId, imageId, key, cloud).finally(() => fetching.delete(key));
+    fetching.set(key, lookup);
+  }
+  return lookup;
+}
+
+async function findImage(tripId: string, imageId: string, key: string, cloud?: boolean): Promise<string | null> {
   const cached = await idbGet(key);
   if (cached) {
-    memoryCache.set(key, cached);
+    remember(key, cached);
     return cached;
   }
+  if ((missing.get(key) ?? 0) > Date.now()) return null;
 
+  const found = await fetchImage(tripId, imageId, cloud);
+  if (found.dataUrl) {
+    missing.delete(key);
+    remember(key, found.dataUrl);
+    void idbSet(key, found.dataUrl);
+  } else {
+    missing.set(key, Date.now() + (found.gone ? GONE_MS : LOOK_AGAIN_MS));
+  }
+  return found.dataUrl;
+}
+
+async function fetchImage(
+  tripId: string,
+  imageId: string,
+  cloud?: boolean
+): Promise<{ dataUrl: string | null; gone: boolean }> {
   const shared = await sources.get(tripId)?.(imageId);
-  if (shared) {
-    memoryCache.set(key, shared);
-    void idbSet(key, shared);
-    return shared;
-  }
-
-  if (cloud) {
-    const stored = await getCloudPhoto(tripId, imageId);
-    if (stored) {
-      memoryCache.set(key, stored);
-      void idbSet(key, stored);
-    }
-    return stored;
-  }
+  if (shared) return { dataUrl: shared, gone: false };
+  if (cloud) return getCloudPhoto(tripId, imageId);
 
   const db = getFirestoreDb();
-  if (!db) return null;
-
-  try {
-    const snap = await getDoc(doc(db, "trips", tripId, "images", imageId));
-    if (snap.exists()) {
+  if (db) {
+    try {
+      const snap = await getDoc(doc(db, "trips", tripId, "images", imageId));
       const dataUrl = snap.data()?.dataUrl;
-      if (typeof dataUrl === "string") {
-        memoryCache.set(key, dataUrl);
-        void idbSet(key, dataUrl);
-        return dataUrl;
-      }
+      if (typeof dataUrl === "string") return { dataUrl, gone: false };
+    } catch {
+      // ignore read error when offline
     }
-  } catch {
-    // ignore read error when offline
   }
-
-  return null;
+  return { dataUrl: null, gone: false };
 }
 
 export async function deleteTripImage(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { BedDouble, Plane } from "@/components/icons";
 import { calm, useDropZone } from "@/components/plan/drag";
 import type { Trip } from "@/types/trip";
@@ -31,7 +31,7 @@ interface DateGridProps {
   onSelect: (dayId: string) => void;
 }
 
-export function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
+export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const rows = Math.ceil(trip.days.length / 7);
   const long = rows > MAX_ROWS;
@@ -76,6 +76,8 @@ export function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
     const buttons = [...grid.querySelectorAll<HTMLElement>("button")];
     let near: HTMLElement | null = null;
     let held = { x: 0, y: 0 };
+    // Measured once as the slide begins. Nothing scrolls until it ends
+    let centers: Array<{ x: number; y: number }> = [];
 
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return;
@@ -83,14 +85,17 @@ export function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
         const [dx, dy] = [Math.abs(ev.clientX - startX), Math.abs(ev.clientY - startY)];
         if (dx < 8 || dx < dy) return;
         grid.setPointerCapture(pointerId);
+        centers = buttons.map((button) => {
+          const r = button.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        });
         grid.setAttribute("data-gliding", "");
       }
       let best = Infinity;
       let next = buttons[active];
       let middle = { x: 0, y: 0 };
-      buttons.forEach((button) => {
-        const r = button.getBoundingClientRect();
-        const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      buttons.forEach((button, i) => {
+        const c = centers[i];
         const gap = Math.hypot(c.x - ev.clientX, c.y - ev.clientY);
         if (gap >= best) return;
         [best, next, middle] = [gap, button, c];
@@ -100,12 +105,12 @@ export function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
         next.setAttribute("data-near", "");
         near = next;
       }
-      const home = buttons[active].getBoundingClientRect();
+      const home = centers[active];
       // Leans toward the finger but keeps to the dates
       const lean = Math.max(-14, Math.min(14, ev.clientX - middle.x));
       held = {
-        x: middle.x + lean - (home.left + home.width / 2),
-        y: middle.y - (home.top + home.height / 2),
+        x: middle.x + lean - home.x,
+        y: middle.y - home.y,
       };
       mark.style.transform = `translate(${held.x}px, ${held.y}px)`;
     };
@@ -201,7 +206,7 @@ export function DateGrid({ trip, activeDayId, onSelect }: DateGridProps) {
       })}
     </div>
   );
-}
+});
 
 /** Runs the mark in from (x, y), stretching along the week as it goes. */
 function travel(mark: HTMLElement, x: number, y: number) {

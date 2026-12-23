@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ExternalLink, Palette, Plus } from "lucide-react";
 import { Bookmark, Search, SlidersHorizontal } from "@/components/icons";
 import { Field } from "@/components/Field";
@@ -61,7 +61,7 @@ interface SavedTabProps {
   onDeleteList: (list: PlaceList) => void;
 }
 
-export function SavedTab({
+export const SavedTab = memo(function SavedTab({
   trip,
   currentUserId,
   rates,
@@ -149,7 +149,7 @@ export function SavedTab({
     return (
       <PlaceCard key={place.id} tripId={trip.id} place={place} saved look="shop"
         meta={dates?.join(", ") || getEffectiveField(place.location)?.city}
-        onOpen={() => onOpenPlace(place)} onToggleSave={() => onRemovePlace(place)} />
+        onOpen={onOpenPlace} onToggleSave={onRemovePlace} />
     );
   }), [filtered, viewMode, trip.days, trip.id, scheduledDaysByPlaceId, onOpenPlace, onRemovePlace]);
 
@@ -596,4 +596,4 @@ export function SavedTab({
 
     </section>
   );
-}
+});

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Trash2 } from "@/components/icons";
 import { AllDaysGrid } from "@/components/plan/AllDaysGrid";
 import { DateGrid } from "@/components/plan/DateGrid";
 import { DayEditorSheet } from "@/components/plan/DayEditorSheet";
-import { DayHeader } from "@/components/plan/DayHeader";
+import { DayHeader, TransitButton } from "@/components/plan/DayHeader";
 import { DayMap } from "@/components/plan/DayMap";
 import { DayList } from "@/components/plan/DayList";
 import { DaySchedule } from "@/components/plan/DaySchedule";
@@ -17,6 +17,7 @@ import { CoverFlag } from "@/components/CoverFlag";
 import { useTuck } from "@/components/plan/useTuck";
 import { ViewMenu, type PlanView } from "@/components/plan/ViewMenu";
 import { RunningLateSheet } from "@/components/RunningLateSheet";
+import { steady } from "@/lib/steady";
 import { shiftFlight, withFlightStops, withoutAirport } from "@/lib/bookings";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -63,7 +64,7 @@ interface PlanTabProps {
   onRemoveFlight: (flight: FlightDetail) => void;
 }
 
-export function PlanTab({
+export const PlanTab = memo(function PlanTab({
   trip,
   tripCities,
   activeDay,
@@ -218,10 +219,35 @@ export function PlanTab({
     },
   });
 
+  // The views below only draw again when the trip or the day changes, not when a sheet opens
+  const act = steady(useRef(null), {
+    add: () => onOpenAddPlace(),
+    addPlace: (place: SavedPlace, dayId: string) => {
+      beforeAddRef.current = new Set(trip.items.map((i) => i.id));
+      onAddPlaceToDay(place, dayId);
+    },
+    addTransit: () => onAddTransit(),
+    openDay: () => onChangeView("day"),
+    pickDay: (id: string) => show(id, single ? view : "day"),
+    removeStop: (id: string) => {
+      const item = trip.items.find((i) => i.id === id);
+      if (item) onRemoveItem(item);
+    },
+    resizeItem,
+    runningLate: () => setLate(true),
+    selectItem,
+  });
+  const agenda = steady(useRef(null), {
+    onOpen: (dayId: string) => show(dayId, "day"),
+    onAdd: (dayId: string) => {
+      onSelectDay(dayId);
+      onOpenAddPlace();
+    },
+  });
   const dayActions = {
     onEditDay: setEditingDay,
-    onSelectItem: selectItem,
-    onRunningLate: () => setLate(true),
+    onSelectItem: act.selectItem,
+    onRunningLate: act.runningLate,
   };
   useDaySwipe(stackRef, {
     enabled: view === "day" || view === "schedule",
@@ -255,13 +281,14 @@ export function PlanTab({
               <CoverFlag />
               <div className="tools">
                 <ViewMenu value={view} onChange={(next) => show(activeDay.id, next)} />
+                {view !== "day" && <TransitButton onAdd={act.addTransit} />}
                 {tools}
               </div>
             </div>
             <DateGrid
               trip={planned}
               activeDayId={single ? activeDay.id : null}
-              onSelect={(id) => show(id, single ? view : "day")}
+              onSelect={act.pickDay}
             />
           </div>
 
@@ -277,8 +304,8 @@ export function PlanTab({
                 key={activeDay.id}
                 trip={planned}
                 day={activeDay}
-                onSelectItem={selectItem}
-                onResizeItem={resizeItem}
+                onSelectItem={act.selectItem}
+                onResizeItem={act.resizeItem}
                 onAdd={onOpenAddPlace}
               />
             )}
@@ -286,9 +313,9 @@ export function PlanTab({
               <DayMap
                 trip={planned}
                 day={activeDay}
-                onSelectItem={selectItem}
+                onSelectItem={act.selectItem}
                 onFindSpot={onFindSpot}
-                onAdd={() => onOpenAddPlace()}
+                onAdd={act.add}
               />
             )}
             {view === "agenda" && (
@@ -298,13 +325,7 @@ export function PlanTab({
                     key={day.id}
                     trip={planned}
                     day={day}
-                    agenda={{
-                      onOpen: () => show(day.id, "day"),
-                      onAdd: () => {
-                        onSelectDay(day.id);
-                        onOpenAddPlace();
-                      },
-                    }}
+                    agenda={agenda}
                     {...dayActions}
                   />
                 ))}
@@ -320,9 +341,9 @@ export function PlanTab({
                 trip={planned}
                 activeDay={activeDay}
                 onSelectDay={onSelectDay}
-                onOpenDay={() => onChangeView("day")}
-                onSelectItem={selectItem}
-                onResizeItem={resizeItem}
+                onOpenDay={act.openDay}
+                onSelectItem={act.selectItem}
+                onResizeItem={act.resizeItem}
               />
             )}
           </div>
@@ -335,15 +356,9 @@ export function PlanTab({
           shelf={view === "schedule"}
           currentUserId={currentUserId}
           onOpenPlace={onOpenPlace}
-          onAddPlace={(place, dayId) => {
-            beforeAddRef.current = new Set(trip.items.map((i) => i.id));
-            onAddPlaceToDay(place, dayId);
-          }}
-          onRemoveStop={(id) => {
-            const item = trip.items.find((i) => i.id === id);
-            if (item) onRemoveItem(item);
-          }}
-          onAddOwn={() => onOpenAddPlace()}
+          onAddPlace={act.addPlace}
+          onRemoveStop={act.removeStop}
+          onAddOwn={act.add}
         />
       </div>
 
@@ -358,7 +373,7 @@ export function PlanTab({
       />
     </PlanTiers>
   );
-}
+});
 
 /** Shown while a stop is carried. Anywhere outside the itinerary removes it too. */
 function RemoveBar() {

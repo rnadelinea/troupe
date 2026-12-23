@@ -1,7 +1,7 @@
 "use client";
 
 import { TierMark } from "./PlanTiers";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Plus } from "lucide-react";
 import { BedDouble, Pin, Timer, TrainFront } from "@/components/icons";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
@@ -35,24 +35,28 @@ export interface DayActions {
   onRunningLate: () => void;
 }
 
-/** Draws again as time passes, only for today */
-function useMinute(today: boolean) {
-  const [, tick] = useState(0);
+/** Minutes into the day there, or null when it isn't today. Draws again when that changes.
+    Working it out is slow, so the agenda's other days don't keep asking. */
+function useNow(day: TripDay, always: boolean) {
+  const now = minutesIfToday(day);
+  const [, tick] = useState(now);
+  const watch = always || now !== null;
   useEffect(() => {
-    if (!today) return;
-    const timer = setInterval(() => tick((n) => n + 1), 30_000);
+    if (!watch) return;
+    const timer = setInterval(() => tick(minutesIfToday(day)), 30_000);
     return () => clearInterval(timer);
-  }, [today]);
+  }, [day, watch]);
+  return now;
 }
 
 interface DayListProps extends DayActions {
   trip: Trip;
   day: TripDay;
   /** Set in the agenda, where each day has its own heading */
-  agenda?: { onOpen: () => void; onAdd: () => void };
+  agenda?: { onOpen: (dayId: string) => void; onAdd: (dayId: string) => void };
 }
 
-export function DayList({
+export const DayList = memo(function DayList({
   trip,
   day,
   agenda,
@@ -65,8 +69,8 @@ export function DayList({
   useGlide(listRef, day.id);
   useGlide(allDayRef, day.id);
   const carried = useCarriedStop();
-  useMinute(minutesIfToday(day) !== null);
-  const stops = getSortedDayTimedItems(trip, day.id);
+  const now = useNow(day, !agenda);
+  const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
   const allDay = getDayAllDayItems(trip, day.id);
   const name = `${weekday.format(new Date(`${day.date}T12:00:00Z`))}, ${formatDayShortDate(day.date)}`;
 
@@ -134,18 +138,18 @@ export function DayList({
       {agenda ? (
         <div className="day-title">
           <h2>
-            <button type="button" onClick={agenda.onOpen}>
+            <button type="button" onClick={() => agenda.onOpen(day.id)}>
               <span>
                 {name}
                 <small>{routeOf(day)}</small>
               </span>
             </button>
           </h2>
-          <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={agenda.onAdd} />
+          <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={() => agenda.onAdd(day.id)} />
         </div>
       ) : (
         <>
-          {minutesIfToday(day) !== null && stops.length > 0 && (
+          {now !== null && stops.length > 0 && (
             <button type="button" className="own-note" onClick={onRunningLate}>
               <Timer aria-hidden="true" />
               Running late
@@ -206,6 +210,7 @@ export function DayList({
             first={i === 0}
             last={i === stops.length - 1}
             lifting={carried === item.id}
+            when={whenIs(item, now)}
             shift={over?.shifts?.get(item.id) ?? 0}
             onSelect={onSelectItem}
           />
@@ -223,9 +228,14 @@ export function DayList({
       {stops.length === 0 && !agenda && <p className="empty-plan">Nothing planned yet</p>}
     </section>
   );
-}
+});
 
-function Stop({
+const whenIs = (item: ItineraryItem, now: number | null) =>
+  now === null || now < item.startMinutes ? undefined
+    : now < item.startMinutes + item.durationMinutes ? "now" : "past";
+
+/** On its own, so carrying a card only redraws the stops that make way for it. */
+const Stop = memo(function Stop({
   trip,
   day,
   item,
@@ -233,6 +243,7 @@ function Stop({
   first,
   last,
   lifting,
+  when,
   shift,
   onSelect,
 }: {
@@ -243,14 +254,13 @@ function Stop({
   first: boolean;
   last: boolean;
   lifting: boolean;
+  when?: "now" | "past";
   /** How far it slides to make room */
   shift: number;
   onSelect: (item: ItineraryItem) => void;
 }) {
   const issues = getItemIssues(trip, day, item);
   const end = item.startMinutes + item.durationMinutes;
-  const now = minutesIfToday(day);
-  const when = now === null || now < item.startMinutes ? undefined : now < end ? "now" : "past";
 
   return (
     <li
@@ -307,5 +317,4 @@ function Stop({
       </>}
     </li>
   );
-}
-
+});

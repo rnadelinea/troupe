@@ -146,8 +146,9 @@ export function PhotoCards({
     el.style.transform = `translate(${body.x.toFixed(2)}px, ${body.y.toFixed(2)}px) rotate(${body.angle.toFixed(4)}rad)`;
     if (mode === "gone") return;
     const reach = (from: number) => Math.min(1, Math.max(0, (from - 14) / 60)).toFixed(3);
-    el.style.setProperty("--save", reach(body.x));
-    el.style.setProperty("--skip", reach(-body.x));
+    // Setting these restyles the whole card, so not while they stay the same
+    for (const [name, value] of [["--save", reach(body.x)], ["--skip", reach(-body.x)]])
+      if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
     const pressed = Math.abs(body.x) < el.offsetWidth * FAR ? undefined : body.x > 0 ? "save" : "skip";
     if (pressed !== el.dataset.pressed) {
       if (!pressed) delete el.dataset.pressed;

@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+
+const ROOT = "https://host.test/troupe/";
+const source = readFileSync("public/sw.js", "utf8");
+type Site = Map<string, string>;
+type Stores = Map<string, Map<string, Response>>;
+const at = (path: string) => new URL(path, ROOT).href;
+const versionOf = (page: string) => createHash("sha256").update(page).digest("hex").slice(0, 16);
+
+/** The worker of one version, on a phone that keeps `stores` between versions */
+function worker(stores: Stores, site: Site, shell: { version: string; files: string[]; later: string[] }) {
+  const asked: string[] = [];
+  const on: Record<string, (event: unknown) => void> = {};
+  const store = (name: string) => {
+    const kept = stores.get(name) ?? new Map<string, Response>();
+    stores.set(name, kept);
+    return {
+      put: async (url: string, response: Response) => void kept.set(url, response.clone()),
+      match: async (url: string) => kept.get(url)?.clone(),
+      keys: async () => [...kept.keys()].map((url) => ({ url })),
+      delete: async (key: { url: string }) => kept.delete(key.url),
+    };
+  };
+  const caches = {
+    open: async (name: string) => store(name),
+    keys: async () => [...stores.keys()],
+    delete: async (name: string) => stores.delete(name),
+    match: async (url: string, options?: { cacheName: string }) => {
+      const names = options ? [options.cacheName] : [...stores.keys()];
+      return names.map((name) => stores.get(name)?.get(url)).find(Boolean)?.clone();
+    },
+  };
+  const fetched = async (to: string | { url: string }) => {
+    const url = typeof to === "string" ? to : to.url;
+    asked.push(url);
+    const body = site.get(url);
+    return new Response(body ?? "missing", { status: body === undefined ? 404 : 200 });
+  };
+  const self = {
+    registration: { scope: ROOT },
+    troupeAssets: {},
+    troupeShell: shell,
+    addEventListener: (type: string, run: (event: unknown) => void) => { on[type] = run; },
+    skipWaiting: async () => {},
+    clients: { claim: async () => {} },
+  };
+  runInNewContext(source, { self, caches, fetch: fetched, crypto, Response, URL, Uint8Array });
+  const wait = async (type: string) => {
+    let work: Promise<unknown> | undefined;
+    on[type]({ waitUntil: (p: Promise<unknown>) => { work = p; } });
+    await work;
+  };
+  const get = async (path: string, mode = "cors") => {
+    let answer: Promise<Response> | undefined;
+    on.fetch({
+      request: { url: at(path), method: "GET", mode, headers: new Headers() },
+      respondWith: (p: Promise<Response>) => { answer = p; },
+      waitUntil: () => {},
+    });
+    return (await answer!).text();
+  };
+  return { asked, install: () => wait("install"), activate: () => wait("activate"), get };
+}
+
+const chunk = (name: string) => `_next/static/chunks/${name}.js`;
+function version(page: string, files: string[], later: string[]) {
+  const site: Site = new Map([[ROOT, page], ...[...files, ...later].map((f): [string, string] => [at(f), f])]);
+  return { site, shell: { version: versionOf(page), files, later } };
+}
+const one = version("page one", [chunk("app-1"), chunk("same")], [chunk("map"), chunk("pdf")]);
+const two = version("page two", [chunk("app-2"), chunk("same")], [chunk("map"), chunk("pdf")]);
+
+async function phoneOnOne() {
+  const stores: Stores = new Map();
+  const first = worker(stores, one.site, one.shell);
+  await first.install();
+  await first.activate();
+  await first.get(chunk("map"));
+  return stores;
+}
+
+test("an update fetches only what changed and keeps large parts that were used", async () => {
+  const stores = await phoneOnOne();
+  const next = worker(stores, two.site, two.shell);
+  await next.install();
+  await next.activate();
+  assert.deepEqual(next.asked, [at(chunk("app-2")), ROOT]);
+  two.site.delete(at(chunk("map")));
+  assert.equal(await next.get(chunk("map")), chunk("map"));
+  two.site.set(at(chunk("map")), chunk("map"));
+  assert.equal(await next.get("", "navigate"), "page two");
+  // An app still open on the last version finds its files
+  assert.equal(await next.get(chunk("app-1")), chunk("app-1"));
+});
+
+test("a missing file or a late page fails the update and leaves the version there whole", async () => {
+  for (const site of [
+    new Map([...two.site].filter(([url]) => !url.includes("app-2"))),
+    new Map(two.site).set(ROOT, "page one"),
+  ]) {
+    const stores = await phoneOnOne();
+    await assert.rejects(worker(stores, site, two.shell).install());
+    const still = worker(stores, new Map(), one.shell);
+    assert.equal(await still.get("", "navigate"), "page one");
+    assert.equal(await still.get(chunk("app-1")), chunk("app-1"));
+    // It succeeds once the host has caught up, and clears up after itself
+    const again = worker(stores, two.site, two.shell);
+    await again.install();
+    await again.activate();
+    assert.equal(await again.get("", "navigate"), "page two");
+  }
+});

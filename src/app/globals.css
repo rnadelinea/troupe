@@ -218,6 +218,13 @@ select:not([multiple]):disabled {
   box-shadow: 0 0 0 2px var(--selected);
 }
 
+/* iPhones zoom the page into any field with text smaller than this */
+@media (pointer: coarse) {
+  :is(input, textarea, select).text-sm {
+    font-size: 16px;
+  }
+}
+
 /* Native top-layer popover reset for inline Day Picker menus */
 [popover].troupe-day-popover {
   margin: 0;

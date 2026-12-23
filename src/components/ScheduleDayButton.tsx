@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { CalendarPlus } from "@/components/icons";
+import { fadePopover } from "@/lib/motion";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import type { TripDay } from "@/types/trip";
 
@@ -213,6 +214,7 @@ export function ScheduleDayButton({
       {days.length > 1 && (
         <div
           ref={popoverRef}
+          onBeforeToggle={(e) => e.newState === "closed" && fadePopover(e.currentTarget)}
           id={menuId}
           role="menu"
           aria-label="Choose a day to add this place"
@@ -225,6 +227,7 @@ export function ScheduleDayButton({
             left: `${coords.left}px`,
             width: "224px",
             zIndex: 9999,
+            transformOrigin: coords.placement === "top" ? "100% 100%" : "100% 0",
           }}
           className={`troupe-day-popover ${
             !useNativePopover && !open ? "hidden" : ""

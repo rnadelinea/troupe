@@ -41,5 +41,13 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    },
+    "pptxgenjs": {
+      "image-size": "~2.0.3"
+    }
   }
 }

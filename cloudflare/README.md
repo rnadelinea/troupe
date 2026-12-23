@@ -16,7 +16,7 @@ R2 doesn't stop at its free allowance; it bills. So the Worker stops first (`wra
 | Free each month | What holds it |
 | --- | --- |
 | 10 GB stored | Uploads stop at 8 GB, and at 500 MB per person |
-| 1 million writes | Uploads stop at 100,000 a month |
+| 1 million writes | Uploads stop at 100,000 a month, and at 500 a day per person |
 | 10 million reads | The free Workers plan stops at 100,000 requests a day, one read each at most |
 
 This holds while the account is on the **Workers Free** plan, and nothing else in the account uses much R2.
@@ -24,7 +24,8 @@ Files put in the bucket another way, such as the dashboard or `wrangler r2 objec
 As a second line of defense, add a budget alert under Billing in the dashboard.
 
 Trip photos are checked against `firestore.rules`: the Worker asks Firestore for the trip as the person
-asking, so only members get in. Each photo loaded or saved costs one Firestore read; phones then keep a copy.
+asking, so only members get in. Saving a photo costs one Firestore read. Looking at them costs about one a minute per trip, since the Worker
+remembers the answer that long, and phones then keep a copy. Only the trip's owner can delete all its photos.
 
 ## Setting it up
 
@@ -43,6 +44,8 @@ run them all in this folder.
    the repository that publishes the site (`rnadelinea/troupe`), then rebuild it.
 
 If npm or wrangler stops on `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run `export NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem` first.
+
+To update it, run steps 5 and 6 again.
 
 A site at a new address has to be added to `ALLOWED_ORIGINS`.
 

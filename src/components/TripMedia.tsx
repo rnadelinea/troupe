@@ -118,7 +118,7 @@ export function TripMedia({ id, title, cities, children }: {
           setPack({ ...saved, files });
           setChoice(saved.quality);
         }
-        const res = await fetch(base + "/media-index.json", { cache: "no-cache" });
+        const res = await fetch(base + "/media-index.json", { cache: "no-cache", priority: "low" });
         if (!res.ok) throw new Error();
         const data: Asset[] = await res.json();
         if (!alive) return;

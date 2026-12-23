@@ -1,7 +1,7 @@
 "use client";
 
 import { TierMark } from "./PlanTiers";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { Bookmark, Heart, Search } from "@/components/icons";
 import { KlookBadge } from "@/components/KlookOptions";
@@ -43,7 +43,7 @@ interface PlaceLibraryProps {
   onAddOwn: () => void;
 }
 
-export function PlaceLibrary({
+export const PlaceLibrary = memo(function PlaceLibrary({
   trip,
   tripCities,
   day,
@@ -55,7 +55,9 @@ export function PlaceLibrary({
   onAddOwn,
 }: PlaceLibraryProps) {
   const [chosen, setSource] = useState<Source>("ideas");
-  const [query, setQuery] = useState("");
+  const [typed, setTyped] = useState("");
+  // The field keeps up with the typing, and the places follow
+  const query = useDeferredValue(typed);
   const guidePlaces = useCatalog(tripCities);
   // A city the guide doesn't cover gets its best-known places from the web
   const uncovered = guidePlaces !== null && keyOf(day.city) !== "destination" &&
@@ -67,15 +69,15 @@ export function PlaceLibrary({
   );
   const gridRef = useRef<HTMLDivElement>(null);
 
+  // Made apart from what's saved, so saving one place leaves every other tile as it was
+  const drafts = useMemo(() => (catalog ?? []).map(c => placeResultToSavedPlace(c, {
+    memberId: currentUserId,
+    placeLists: trip.placeLists ?? [],
+  })), [catalog, currentUserId, trip.placeLists]);
   const suggestions = useMemo(() => {
     const saved = new Map(trip.savedPlaces.map(p => [keyOf(p.name), p]));
-    return (catalog ?? []).map(c =>
-      saved.get(keyOf(c.name)) ?? placeResultToSavedPlace(c, {
-        memberId: currentUserId,
-        placeLists: trip.placeLists ?? [],
-      })
-    );
-  }, [catalog, currentUserId, trip.savedPlaces, trip.placeLists]);
+    return drafts.map(draft => saved.get(keyOf(draft.name)) ?? draft);
+  }, [drafts, trip.savedPlaces]);
 
   // Index both saved IDs and free-form titles, preserving itinerary order.
   const stopsFor = useMemo(() => {
@@ -99,8 +101,11 @@ export function PlaceLibrary({
     };
   }, [trip.items]);
 
-  const shared = useMemo(() => sharedLoves(trip, currentUserId), [trip, currentUserId]);
-  const ranks = useMemo(() => ranksOf(trip, currentUserId), [trip, currentUserId]);
+  // Only a change of ranks sorts the places again, not every edit of the trip
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const shared = useMemo(() => sharedLoves(trip, currentUserId), [trip.tiers, trip.members, currentUserId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ranks = useMemo(() => ranksOf(trip, currentUserId), [trip.tiers, currentUserId]);
   const lovedBy = useCallback((place: SavedPlace) => shared.get(rankKey(place)), [shared]);
 
   const ideas = useMemo(() => {
@@ -127,13 +132,15 @@ export function PlaceLibrary({
     const known = new Set(suggestions.map((p) => p.id));
     const all = [...suggestions, ...trip.savedPlaces.filter((p) => !known.has(p.id) && p.category !== "transit")];
     const last = (p: SavedPlace) => (lovedBy(p) ? 0 : ranks[rankKey(p)] === "D" ? 2 : 1);
+    const groups = new Map<string, SavedPlace[]>();
+    for (const place of all) {
+      const key = keyOf(getEffectiveField(place.location)?.city ?? "");
+      const group = groups.get(key);
+      if (group) group.push(place);
+      else groups.set(key, [place]);
+    }
     return new Map(
-      tripCities.map((city) => [
-        city,
-        all
-          .filter((p) => keyOf(getEffectiveField(p.location)?.city ?? "") === keyOf(city))
-          .sort((a, b) => last(a) - last(b)),
-      ])
+      tripCities.map((city) => [city, [...(groups.get(keyOf(city)) ?? [])].sort((a, b) => last(a) - last(b))])
     );
   }, [suggestions, trip.savedPlaces, tripCities, lovedBy, ranks]);
   // One city alone would only repeat All
@@ -159,6 +166,8 @@ export function PlaceLibrary({
     ? pool.filter(p => keyOf(`${p.name} ${getEffectiveField(p.location)?.city ?? ""}`).includes(needle))
     : pool;
 
+  const date = formatDayShortDate(day.date);
+
   return (
     <section className="place-library winter" aria-label="Places to add">
       <div className="source-bar">
@@ -170,10 +179,10 @@ export function PlaceLibrary({
           <Search aria-hidden="true" />
           <input
             type="search"
-            value={query}
+            value={typed}
             placeholder="Search"
             aria-label="Filter places"
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setTyped(e.target.value)}
           />
         </label>
       )}
@@ -188,7 +197,6 @@ export function PlaceLibrary({
           const here = stops.find((s) => s.dayId === day.id);
           const elsewhere = trip.days.find((d) => d.id === stops[0]?.dayId);
           const guide = findGuide({ guideId: place.guideId, name: place.name });
-          const city = getEffectiveField(place.location)?.city;
           const detail = here
             ? "In plan"
             : elsewhere
@@ -198,48 +206,19 @@ export function PlaceLibrary({
                 : "";
           const also = detail ? undefined : lovedBy(place);
           return (
-            <article
+            <Tile
               key={place.name}
-              className="place-tile"
-              onPointerDown={(e) =>
-                startPress(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
-              }
-            >
-              <button
-                type="button"
-                className="place-open"
-                aria-haspopup="dialog"
-                onClick={() => onOpenPlace(place)}
-              >
-                <span className="place-image">
-                  <PlacePhoto thumbnail="card"
-                    tripId={trip.id}
-                    name={place.name}
-                    city={city}
-                    category={place.category}
-                    guideId={place.guideId}
-                    attachment={place.attachments?.[0]}
-                  />
-                  <KlookBadge names={[place.name]} url={place.klookUrl} />
-                </span>
-                <strong><TierMark place={place} />{place.name}</strong>
-                {detail && <span className="meta">{detail}</span>}
-                {also && <span className="meta loved"><Heart aria-hidden="true" />{sayShared(trip, also)}</span>}
-              </button>
-              <button
-                type="button"
-                className="icon-button place-add"
-                aria-pressed={Boolean(here)}
-                aria-label={
-                  here
-                    ? `Remove ${place.name} from ${formatDayShortDate(day.date)}`
-                    : `Add ${place.name} on ${formatDayShortDate(day.date)}`
-                }
-                onClick={() => (here ? onRemoveStop(here.id) : onAddPlace(place, day.id))}
-              >
-                <span>{here ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</span>
-              </button>
-            </article>
+              place={place}
+              tripId={trip.id}
+              dayId={day.id}
+              date={date}
+              here={here?.id}
+              detail={detail}
+              loved={also && sayShared(trip, also)}
+              onOpen={onOpenPlace}
+              onAdd={onAddPlace}
+              onRemove={onRemoveStop}
+            />
           );
         })}
       </div>
@@ -269,4 +248,55 @@ export function PlaceLibrary({
       )}
     </section>
   );
-}
+});
+
+/** On its own, so adding or typing only draws the tiles that change. */
+const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, loved, onOpen, onAdd, onRemove }: {
+  place: SavedPlace;
+  tripId: string;
+  dayId: string;
+  /** The day it would be added to */
+  date: string;
+  /** Its stop on that day */
+  here?: string;
+  detail: string;
+  loved?: string;
+  onOpen: (place: SavedPlace) => void;
+  onAdd: (place: SavedPlace, dayId: string) => void;
+  onRemove: (itemId: string) => void;
+}) {
+  return (
+    <article
+      className="place-tile"
+      onPointerDown={(e) =>
+        startPress(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
+      }
+    >
+      <button type="button" className="place-open" aria-haspopup="dialog" onClick={() => onOpen(place)}>
+        <span className="place-image">
+          <PlacePhoto thumbnail="card"
+            tripId={tripId}
+            name={place.name}
+            city={getEffectiveField(place.location)?.city}
+            category={place.category}
+            guideId={place.guideId}
+            attachment={place.attachments?.[0]}
+          />
+          <KlookBadge names={[place.name]} url={place.klookUrl} />
+        </span>
+        <strong><TierMark place={place} />{place.name}</strong>
+        {detail && <span className="meta">{detail}</span>}
+        {loved && <span className="meta loved"><Heart aria-hidden="true" />{loved}</span>}
+      </button>
+      <button
+        type="button"
+        className="icon-button place-add"
+        aria-pressed={Boolean(here)}
+        aria-label={here ? `Remove ${place.name} from ${date}` : `Add ${place.name} on ${date}`}
+        onClick={() => (here ? onRemove(here) : onAdd(place, dayId))}
+      >
+        <span>{here ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</span>
+      </button>
+    </article>
+  );
+});

@@ -1,6 +1,10 @@
 img[data-loading] {
   opacity: 0;
 }
+/* The play mark stays in the page, so it can fade out as well as in */
+button.play-surface:not([data-paused]) > span {
+  opacity: 0;
+}
 .check-text {
   text-decoration: line-through transparent;
 }
@@ -111,15 +115,26 @@ img[data-loading] {
   .view-check {
     animation: pop 0.26s var(--ease);
   }
-  .view-menu {
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity 0.14s ease-out,
-      scale 0.18s var(--ease);
+  /* Menus grow out of what opened them. How they leave is fadePopover in lib/motion.ts */
+  @keyframes open-menu {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
   }
-  .view-menu:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
-    scale: 0.94;
+  .view-menu {
+    transform-origin: 100% 0;
+  }
+  :is(.view-menu, .tier-picker, .troupe-day-popover):popover-open {
+    animation: open-menu 0.18s var(--ease);
+  }
+  button.play-surface > span {
+    transition:
+      opacity 0.16s ease-out,
+      scale 0.2s var(--ease);
+  }
+  button.play-surface:not([data-paused]) > span {
+    scale: 0.92;
   }
   /* Form sections and warnings arrive in reading order. */
   @keyframes settle {

@@ -1,7 +1,8 @@
 "use client";
 
 import { growInto } from "@/lib/flight";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { calm } from "@/lib/motion";
+import { useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { IconButton } from "@/components/Shell";
 
@@ -31,30 +32,45 @@ const FLICK = 0.45;
 /** Drags that start on these are theirs, not the sheet's */
 const OWN_DRAG = 'input, textarea, select, [role="slider"], .filter-bar, .maplibregl-map';
 
-export function ModalSheet({
-  open,
-  onClose,
-  title,
-  subtitle,
-  actions,
-  notice,
-  done,
-  footer,
-  cover,
-  photoCover = false,
-  children,
-}: ModalSheetProps) {
-  // Keep the content through the native exit transition, then release its DOM and effects.
+/** On a wide screen it's a centred dialog, not a bottom sheet */
+const wide = () => matchMedia("(min-width: 640px)").matches;
+const LEAVE_MS = 240;
+
+/** What had the focus before each sheet opened, nearest first */
+const openedFrom = new WeakMap<Element, Element[]>();
+function rememberFocus(dialog: HTMLDialogElement) {
+  const el = document.activeElement;
+  // Opened out of another sheet, which may be gone by the time this one closes
+  const under = el?.closest("dialog") ?? document.querySelector("dialog[data-closing]");
+  const before = (under && under !== dialog && openedFrom.get(under)) || [];
+  openedFrom.set(dialog, el && el !== document.body ? [el, ...before] : before);
+}
+/** The browser gives the focus back itself, unless what had it went away with another sheet */
+function returnFocus(dialog: HTMLDialogElement) {
+  if (document.activeElement !== document.body || document.querySelector("dialog[open]")) return;
+  const to = openedFrom.get(dialog)?.find((el) => el.isConnected && !el.closest("dialog:not([open])"));
+  (to as HTMLElement | undefined)?.focus({ preventScroll: true });
+}
+
+/** Closes the sheet around an element as Cancel would, for sheets whose parent removes them on close */
+export function dismissSheet(inside: Element) {
+  inside.closest("dialog")?.dispatchEvent(new Event("cancel", { cancelable: true }));
+}
+
+export function ModalSheet(props: ModalSheetProps) {
+  const { open, onClose } = props;
   const [exiting, setExiting] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setExiting(true);
-      return;
-    }
-    if (!exiting) return;
-    const timer = window.setTimeout(() => setExiting(false), 310);
-    return () => window.clearTimeout(timer);
-  }, [open, exiting]);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  /** Set while the sheet is on its way out */
+  const leavingRef = useRef<{ motion: Animation; timer: number } | null>(null);
+  // A sheet on its way out keeps the words it had, though what it was about may already be gone
+  const shownRef = useRef(props);
+  if (open && !leavingRef.current) shownRef.current = props;
+  const { title, subtitle, actions, notice, done, footer, cover, photoCover = false, children } =
+    open || exiting ? shownRef.current : props;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const toldRef = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -62,18 +78,94 @@ export function ModalSheet({
   const bodyRef = useRef<HTMLDivElement>(null);
   const pullRef = useRef<{ from: number; by: number; at: number; speed: number } | null>(null);
 
+  const tellParent = useCallback(() => {
+    if (toldRef.current) return;
+    toldRef.current = true;
+    onCloseRef.current();
+  }, []);
+
+  /** Puts everything the exit changed back */
+  const settle = useCallback(() => {
+    const dialog = dialogRef.current;
+    const panel = panelRef.current;
+    clearTimeout(leavingRef.current?.timer);
+    leavingRef.current?.motion.cancel();
+    leavingRef.current = null;
+    if (dialog) {
+      delete dialog.dataset.closing;
+      dialog.style.removeProperty("--leave");
+      dialog.style.removeProperty("--pulled");
+    }
+    if (panel) {
+      panel.inert = false;
+      panel.style.transition = "";
+      panel.style.transform = "";
+    }
+  }, []);
+
+  /**
+   * Plays the exit while the dialog is still open, and closes it after. Safari can't keep a closed
+   * dialog on top of the page (it has no `overlay`), so there a CSS exit is never seen.
+   * `speed` is the finger's, in px per ms, and the sheet carries on from it.
+   */
+  const leave = useCallback((speed = 0) => {
+    const dialog = dialogRef.current;
+    const panel = panelRef.current;
+    if (!dialog?.open || leavingRef.current) return;
+    if (!panel || calm()) return dialog.close();
+    const { transform, opacity } = getComputedStyle(panel);
+    const centred = wide();
+    const end = centred ? 10 : panel.offsetHeight + 12;
+    const rest = Math.max(1, end - new DOMMatrix(transform).m42);
+    const ms = centred ? 180 : speed > 0 ? Math.min(LEAVE_MS, Math.max(140, (1.3 * rest) / speed)) : LEAVE_MS;
+    const slope = Math.min(1, (0.3 * speed * ms) / rest);
+    // Nothing on it can be tapped or typed in any more, and the keyboard goes with it
+    panel.inert = true;
+    dialog.dataset.closing = "";
+    dialog.style.setProperty("--leave", `${ms}ms`);
+    const motion = panel.animate(
+      [
+        { transform, opacity },
+        { transform: `translateY(${end}px)`, opacity: centred ? 0 : opacity },
+      ],
+      { duration: ms, easing: `cubic-bezier(0.3, ${slope}, 0.7, 1)`, fill: "forwards" }
+    );
+    // A timer, because animations stand still while the page is in the background
+    leavingRef.current = { motion, timer: window.setTimeout(() => dialog.close(), ms) };
+  }, []);
+  useEffect(() => () => clearTimeout(leavingRef.current?.timer), []);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (open && !dialog.open) {
+    if (open) {
+      setExiting(true);
+      toldRef.current = false;
+      const panel = panelRef.current;
+      if (leavingRef.current) {
+        const { transform, opacity } = panel ? getComputedStyle(panel) : { transform: "none", opacity: "1" };
+        settle();
+        redraw();
+        // Opened again on its way out: it turns around where it is
+        if (dialog.open)
+          panel?.animate([{ transform, opacity }, { transform: "none", opacity: 1 }], {
+            duration: 300,
+            easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+          });
+      }
+      if (dialog.open) return;
       delete dialog.dataset.tried;
+      rememberFocus(dialog);
       dialog.showModal();
       const picture = photoCover && dialog.querySelector<HTMLElement>(".photo-track");
       if (picture) growInto(dialog, picture);
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
+    } else if (dialog.open) {
+      leave();
+      // The parent closed it, so it needn't wait to hear so
+      tellParent();
+    } else setExiting(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
@@ -84,7 +176,18 @@ export function ModalSheet({
       // The event comes late. By then the sheet may be open again, and should stay open
       if (dialog.open) return;
       dialog.returnValue = "";
-      onClose();
+      settle();
+      returnFocus(dialog);
+      // The content's DOM and effects go once the sheet is out of sight
+      setExiting(false);
+      tellParent();
+    };
+
+    // Escape, or a tap outside. A file picker inside the sheet sends one too, which isn't ours
+    const handleCancel = (e: Event) => {
+      if (e.target !== dialog || !e.cancelable) return;
+      e.preventDefault();
+      leave();
     };
 
     // Fields turn red once saving was tried, not before anything is filled in
@@ -93,12 +196,14 @@ export function ModalSheet({
     };
 
     dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
     dialog.addEventListener("invalid", handleInvalid, true);
     return () => {
       dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
       dialog.removeEventListener("invalid", handleInvalid, true);
     };
-  }, [onClose]);
+  }, [leave, settle, tellParent]);
 
   // Fallback light-dismiss for browsers without native closedby="any" (e.g. Safari)
   const isOutsideCard = (e: React.PointerEvent<HTMLDialogElement>) => {
@@ -121,15 +226,15 @@ export function ModalSheet({
   const handlePointerUp = (e: React.PointerEvent<HTMLDialogElement>) => {
     if ("closedBy" in HTMLDialogElement.prototype) return;
     if (pressedOutsideRef.current && isOutsideCard(e)) {
-      dialogRef.current?.close();
+      leave();
     }
     pressedOutsideRef.current = false;
   };
 
   const grab = useCallback((y: number) => {
     const panel = panelRef.current;
-    // Only a bottom sheet pulls down. On a wide screen it's a centred dialog
-    if (!panel || matchMedia("(min-width: 640px)").matches) return false;
+    // Only a bottom sheet pulls down
+    if (!panel || leavingRef.current || wide()) return false;
     pullRef.current = { from: y, by: 0, at: performance.now(), speed: 0 };
     panel.style.transition = "none";
     return true;
@@ -138,7 +243,7 @@ export function ModalSheet({
   const drag = useCallback((y: number) => {
     const panel = panelRef.current;
     const pull = pullRef.current;
-    if (!panel || !pull) return;
+    if (!panel || !pull || leavingRef.current) return;
     const by = Math.max(0, y - pull.from);
     const now = performance.now();
     const speed = (by - pull.by) / Math.max(1, now - pull.at);
@@ -153,14 +258,16 @@ export function ModalSheet({
     const pull = pullRef.current;
     pullRef.current = null;
     if (!panel || !pull) return;
-    panel.style.transition = "";
-    panel.style.transform = "";
-    dialogRef.current?.style.removeProperty("--pulled");
     // A finger that stopped before letting go isn't flicking
     const speed = performance.now() - pull.at > 80 ? 0 : pull.speed;
     const leaves = speed > FLICK ? pull.by > 12 : pull.by > DISMISS_PX && speed > -FLICK;
-    if (!cancelled && leaves) dialogRef.current?.close();
-  }, []);
+    if (!cancelled && leaves) return leave(Math.max(0, speed));
+    // A sheet already closed by something else goes on leaving from where it is
+    if (leavingRef.current) return;
+    panel.style.transition = "";
+    panel.style.transform = "";
+    dialogRef.current?.style.removeProperty("--pulled");
+  }, [leave]);
 
   function pull(e: React.PointerEvent) {
     if (e.type === "pointerdown") {
@@ -244,7 +351,7 @@ export function ModalSheet({
               <button
                 type="button"
                 className="sheet-cancel"
-                onClick={() => dialogRef.current?.close()}
+                onClick={() => leave()}
               >
                 Cancel
               </button>
@@ -252,7 +359,7 @@ export function ModalSheet({
               <IconButton
                 icon={X}
                 label="Close"
-                onClick={() => dialogRef.current?.close()}
+                onClick={() => leave()}
               />
             )}
             <div className="cover-title" {...pullable}>

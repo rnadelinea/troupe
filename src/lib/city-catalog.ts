@@ -101,11 +101,25 @@ export function cityByName(typed: string): CityMeta | null {
   );
 }
 
-export function resolveCityMeta(rawHint?: string | null): CityMeta | null {
-  if (!rawHint) return null;
-  const norm = normalizeDestinationToken(rawHint);
-  if (!norm) return null;
+/** Keeps what was worked out for each name. Explore asks about every place, for every city of the trip. */
+function remember<T>(work: (norm: string) => T): (norm: string) => T {
+  const known = new Map<string, T>();
+  return (norm) => {
+    let answer = known.get(norm);
+    if (answer === undefined) {
+      if (known.size > 2000) known.clear();
+      known.set(norm, (answer = work(norm)));
+    }
+    return answer;
+  };
+}
 
+export function resolveCityMeta(rawHint?: string | null): CityMeta | null {
+  const norm = rawHint && normalizeDestinationToken(rawHint);
+  return norm ? cityOf(norm) : null;
+}
+
+const cityOf = remember((norm): CityMeta | null => {
   // Direct slug, city name, or alias match (whole-phrase boundary so "bus" never matches "busan")
   for (const meta of CITY_META_LIST) {
     const cityNorm = normalizeDestinationToken(meta.city);
@@ -132,11 +146,14 @@ export function resolveCityMeta(rawHint?: string | null): CityMeta | null {
   }
 
   return null;
-}
+});
 
 export function isCountryOnlyToken(rawToken: string): string | null {
   const token = normalizeDestinationToken(rawToken);
-  if (!token) return null;
+  return token ? countryOf(token) : null;
+}
+
+const countryOf = remember((token): string | null => {
   const hasSpecificCityAlias = CITY_META_LIST.some(
     (m) =>
       hasWholePhrase(token, normalizeDestinationToken(m.city)) ||
@@ -154,7 +171,7 @@ export function isCountryOnlyToken(rawToken: string): string | null {
     }
   }
   return null;
-}
+});
 
 export function detectCountryForCities(cities: string[]): string | null {
   for (const raw of cities) {

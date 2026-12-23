@@ -31,32 +31,39 @@ dialog.troupe-sheet[open] {
   --segment: var(--surface);
   --sheet-entry: translateY(103%);
   --pad: 16px;
+  /* Only the backdrop reads this. Without it, each step of a pull restyles the whole sheet */
+  --pulled: 0;
 }
 
+/* On its way out it takes no more taps */
+dialog.troupe-sheet[data-closing] {
+  pointer-events: none;
+}
+
+/* The exit itself is in ModalSheet.tsx, played before the dialog closes */
 @media (prefers-reduced-motion: no-preference) {
   dialog.troupe-sheet,
   dialog.troupe-sheet::backdrop {
-    transition:
-      display var(--sheet-speed) allow-discrete,
-      overlay var(--sheet-speed) allow-discrete,
-      opacity 0.28s ease;
+    transition: opacity 0.28s ease;
   }
 
-  /* It leaves faster than it came */
-  dialog.troupe-sheet:not([open]) {
-    --sheet-speed: 280ms;
+  /* While it's pulled the backdrop keeps up with the finger */
+  dialog.troupe-sheet[style*="--pulled"]::backdrop {
+    transition: none;
   }
 
   dialog.troupe-sheet .popup {
     transition: transform var(--sheet-speed) var(--glide);
   }
 
-  dialog.troupe-sheet:not([open]) .popup {
-    transform: var(--sheet-entry);
+  @keyframes shade-out {
+    to {
+      opacity: 0;
+    }
   }
 
-  dialog.troupe-sheet:not([open])::backdrop {
-    opacity: 0;
+  dialog.troupe-sheet[data-closing]::backdrop {
+    animation: shade-out var(--leave, 240ms) ease-out forwards;
   }
 
   @starting-style {
@@ -76,10 +83,6 @@ dialog.troupe-sheet[open] {
     max-block-size: min(90dvh, 52rem);
     border-radius: var(--radius);
     box-shadow: 0 18px 60px -12px var(--shade);
-  }
-
-  dialog.troupe-sheet:not([open]) {
-    opacity: 0;
   }
 
   @starting-style {

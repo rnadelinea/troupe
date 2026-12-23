@@ -51,6 +51,9 @@ if (backupDir) backupHourly(syncDir, backupDir);
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => { sync.close(); process.exit(0); });
 
 createServer(async (req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   if (await sync.handle(req, res)) return;
   if (!["GET", "HEAD"].includes(req.method)) return res.writeHead(405).end();
   let path = req.url.split("?")[0];

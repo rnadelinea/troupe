@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   Plus,
 } from "lucide-react";
@@ -39,7 +39,7 @@ interface DetailsTabProps {
   onUpdateChecklist: (items: ItemChecklistEntry[]) => void;
 }
 
-export function DetailsTab({
+export const DetailsTab = memo(function DetailsTab({
   trip,
   firebaseUid,
   currentUserId,
@@ -186,4 +186,4 @@ export function DetailsTab({
       />
     </div>
   );
-}
+});

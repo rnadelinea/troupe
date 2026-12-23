@@ -35,7 +35,7 @@ rules_version = '2';
 //       - generalNotes: string (0..20000 chars)
 //       - checklist: list<map> (0..300 items)
 //       - bookingScreenshots: list<map> (optional, 0..100 items)
-//   - activityLog: list<map> (required, 0..500 items)
+//   - activityLog: list<map> (required, 0..510 items; the app keeps 500)
 //   - updatedAt: string (required, ISO 8601 timestamp string, 19..40 chars)
 //   - updatedByUid: string (required, 1..128 chars; must equal request.auth.uid)
 //
@@ -280,7 +280,8 @@ service cloud.firestore {
              data.travelSegments is map &&
              data.travelSegments.size() <= 1000 &&
              isValidTripDetails(data.details) &&
-             isValidList(data.activityLog, 0, 500) &&
+             // The app keeps 500. Joining adds one before the next edit trims it again.
+             isValidList(data.activityLog, 0, 510) &&
              isValidIsoTimestamp(data.updatedAt) &&
              isValidString(data.updatedByUid, 1, 128) &&
              data.updatedByUid == request.auth.uid;
@@ -326,6 +327,12 @@ service cloud.firestore {
              );
     }
 
+    // Whoever joins adds only themselves, last in the list, and never as the owner
+    function isOwnMemberEntry(member) {
+      return member.get('uid', request.auth.uid) == request.auth.uid &&
+             member.get('role', 'editor') != 'owner';
+    }
+
     // Case B: Signed-in companion self-joining via invite code
     // Restricts mutation strictly to appending self to memberUids, members, activityLog, and audit metadata
     function isSelfJoinTripUpdate() {
@@ -341,6 +348,10 @@ service cloud.firestore {
              request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1 &&
              request.resource.data.members.size() >= resource.data.members.size() &&
              request.resource.data.members.size() <= resource.data.members.size() + 1 &&
+             request.resource.data.members.hasAll(resource.data.members) &&
+             (request.resource.data.members.size() == resource.data.members.size() ||
+              isOwnMemberEntry(request.resource.data.members[request.resource.data.members.size() - 1])) &&
+             request.resource.data.activityLog.hasAll(resource.data.activityLog) &&
              request.resource.data.activityLog.size() >= resource.data.activityLog.size() &&
              request.resource.data.activityLog.size() <= resource.data.activityLog.size() + 1;
     }
@@ -384,10 +395,11 @@ service cloud.firestore {
       // Prevent enumeration of all invite codes
       allow list: if false;
 
-      // Signed-in user can create an invite code owned by themselves
+      // Only a trip's owner can create a code for it. The app saves the trip first.
       allow create: if isAuthenticated() &&
                        isValidInviteCode(request.resource.data, code) &&
-                       uidUnchanged();
+                       uidUnchanged() &&
+                       request.auth.uid == get(/databases/$(database)/documents/trips/$(request.resource.data.tripId)).data.ownerUid;
 
       // Only the owner may update (e.g., tripTitle), preserving immutable fields
       allow update: if (isDocOwner() || isInvitedTripOwner()) &&

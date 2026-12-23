@@ -66,6 +66,37 @@ function underway(el: HTMLElement) {
   return { x: at.m41, y: at.m42 };
 }
 
+/**
+ * Call as a popover starts to close. The browser takes the real one away at once, and Safari can't
+ * hold it back, so a copy fades in its place. The copy ignores taps, and what's under it is live.
+ */
+export function fadePopover(menu: HTMLElement) {
+  if (calm() || !menu.parentElement || !menu.matches(":popover-open")) return;
+  const copy = menu.cloneNode(true) as HTMLElement;
+  // First, so it goes whatever happens next
+  setTimeout(() => copy.remove(), 140);
+  copy.removeAttribute("id");
+  copy.setAttribute("aria-hidden", "true");
+  copy.inert = true;
+  copy.dataset.leaving = "";
+  copy.popover = "manual";
+  copy.style.animation = "none";
+  copy.style.pointerEvents = "none";
+  menu.parentElement.append(copy);
+  try {
+    copy.showPopover();
+  } catch {
+    // Without the fade the menu just goes
+    return copy.remove();
+  }
+  // A copied list starts at its top
+  const lists = copy.querySelectorAll("*");
+  menu.querySelectorAll("*").forEach((el, i) => {
+    if (el.scrollTop) lists[i].scrollTop = el.scrollTop;
+  });
+  copy.animate([{ opacity: 1 }, { opacity: 0, scale: 0.97 }], { duration: 140, easing: "ease-out", fill: "forwards" });
+}
+
 /** A removed row stays a moment, out of the way, to fade where it was */
 function leave(list: HTMLElement, el: HTMLElement, at: Spot) {
   el.removeAttribute("data-stop");

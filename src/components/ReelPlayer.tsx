@@ -39,6 +39,18 @@ export function ReelPlayer({
 
   useEffect(() => {
     const video = videoRef.current;
+    if (!video) return;
+    if (!video.getAttribute("src")) video.src = src;
+    return () => {
+      // iOS holds on to a removed video's decoder until its source is taken away
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
     if (!video || !active) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setPaused(still);
@@ -141,13 +153,12 @@ export function ReelPlayer({
             type="button"
             className="play-surface"
             aria-label={paused ? "Play" : "Pause"}
+            data-paused={paused ? "" : undefined}
             onClick={toggle}
           >
-            {paused && (
-              <span>
-                <Play fill="currentColor" aria-hidden="true" />
-              </span>
-            )}
+            <span>
+              <Play fill="currentColor" aria-hidden="true" />
+            </span>
           </button>
           <IconButton
             icon={muted ? VolumeX : Volume2}

@@ -261,9 +261,9 @@ export function growInto(dialog: HTMLDialogElement, cover: HTMLElement) {
   for (const type of ["pointerdown", "touchstart", "wheel", "scroll"])
     dialog.addEventListener(type, touched, { capture: true, passive: true });
   const closing = new MutationObserver(() => {
-    if (!dialog.open && !landed) finish(90);
+    if ((!dialog.open || dialog.dataset.closing !== undefined) && !landed) finish(90);
   });
-  closing.observe(dialog, { attributeFilter: ["open"] });
+  closing.observe(dialog, { attributeFilter: ["open", "data-closing"] });
 
   const began = performance.now();
   const showing = () => {

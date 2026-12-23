@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { flyToSaved, rememberPicture } from "@/lib/flight";
 import { calm, ease } from "@/lib/motion";
 import type { MouseEvent, ReactNode } from "react";
@@ -62,11 +63,11 @@ interface PlaceCardProps {
   meta?: ReactNode;
   /** One of Explore's views */
   look?: PlaceLook;
-  onOpen: () => void;
-  onToggleSave: () => void;
+  onOpen: (place: SavedPlace) => void;
+  onToggleSave: (place: SavedPlace) => void;
 }
 
-export function PlaceCard({
+export const PlaceCard = memo(function PlaceCard({
   tripId,
   place,
   saved,
@@ -77,12 +78,12 @@ export function PlaceCard({
 }: PlaceCardProps) {
   // The small views stay quiet: a place is saved from its sheet, and only saved ones are marked
   const save = look !== "icons" && (look !== "list" || saved) && (
-    <SaveButton place={place} saved={saved} onToggle={onToggleSave} onPhoto={look !== "list"} />
+    <SaveButton place={place} saved={saved} onToggle={() => onToggleSave(place)} onPhoto={look !== "list"} />
   );
   const open = (e: MouseEvent<HTMLElement>) => {
     const picture = pictureNear(e.currentTarget);
     if (picture) rememberPicture(picture);
-    onOpen();
+    onOpen(place);
   };
   const name = (look && place.name.replace(/\s*\(.*?\)/g, "").trim()) || place.name;
   return (
@@ -110,4 +111,4 @@ export function PlaceCard({
       {look === "list" && save}
     </article>
   );
-}
+});

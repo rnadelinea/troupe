@@ -175,6 +175,8 @@ test("the server passes changes on, remembers them, and refuses nonsense", async
     assert.equal((await send(live.url, { cells: [["title", ["x", "bad"]]] })).status, 400);
     assert.equal((await send(live.url, { cells: [] }, "text/plain")).status, 415);
     assert.equal((await fetch(`${live.url}/..%2f..%2fetc`, { method: "POST" })).status, 404);
+    // An address that can’t be read is refused without stopping the server
+    assert.equal((await fetch(live.url.replace("/api/sync", "//"))).status, 400);
 
     const photo = "data:image/webp;base64,AAAA";
     const put = (data: string) => fetch(`${live.url}/${key}/photos/img-1`, { method: "PUT", body: JSON.stringify({ data }) });

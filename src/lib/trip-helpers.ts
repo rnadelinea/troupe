@@ -235,14 +235,18 @@ export function formatRelativeTime(iso: string): string {
   return `${days}d ago`;
 }
 
+// Made once: each new one is slow to make, and lists ask for a date per row
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const shortWeekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
+
 export function formatDayShortDate(isoDate: string): string {
-  const d = new Date(`${isoDate}T00:00:00`);
+  const d = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return shortDate.format(d);
 }
 
 export function formatDayWeekday(isoDate: string): string {
-  const d = new Date(`${isoDate}T00:00:00`);
+  const d = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-US", { weekday: "short" });
+  return shortWeekday.format(d);
 }

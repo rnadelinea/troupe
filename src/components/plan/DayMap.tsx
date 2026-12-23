@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Plus } from "lucide-react";
 import type { LngLatBoundsLike, Map as LiveMap, Marker } from "maplibre-gl";
@@ -39,7 +39,7 @@ function boundsOf(spots: Spot[], day: TripDay): LngLatBoundsLike {
 
 /** The day's stops where they are, joined in order. There are no real routes here:
     the dots show the order, and each step opens directions in Google Maps. */
-export function DayMap({ trip, day, onSelectItem, onFindSpot, onAdd }: {
+export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot, onAdd }: {
   trip: Trip;
   day: TripDay;
   onSelectItem: (item: ItineraryItem) => void;
@@ -136,14 +136,16 @@ export function DayMap({ trip, day, onSelectItem, onFindSpot, onAdd }: {
     const draw = () => {
       const at = next.map(({ spot }) => map.project([spot.lng, spot.lat]));
       const taken: Array<{ x: number; y: number }> = [];
+      // Read before any pin moves, or each one would lay the page out again
+      const middle = map.getContainer().clientWidth / 2;
       next.forEach((pin, i) => {
         const { x, y } = at[i];
         // Toward the middle, so it doesn't slip off the edge
-        const way = x > map.getContainer().clientWidth / 2 ? -1 : 1;
+        const way = x > middle ? -1 : 1;
         let by = 0;
         while (taken.some((p) => Math.hypot(p.x - x - by, p.y - y) < ROOM - 0.5)) by += way * ROOM;
         taken.push({ x: x + by, y });
-        pin.marker.setOffset([by, 0]);
+        if (pin.marker.getOffset().x !== by) pin.marker.setOffset([by, 0]);
       });
       legs.forEach((leg, i) => {
         const [a, b] = [at[i], at[i + 1]];
@@ -299,7 +301,7 @@ export function DayMap({ trip, day, onSelectItem, onFindSpot, onAdd }: {
       </ol>
     </section>
   );
-}
+});
 
 /** From one stop to the next: how far, or the ride that's planned. Opens directions. */
 function Leg({ from, to, km, ride }: { from: RouteStop; to: RouteStop; km: number | null; ride?: ItineraryItem }) {

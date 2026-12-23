@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -38,7 +39,7 @@ export const placeOfTab = (tab: MainTab) => SECTIONS.findIndex(([id]) => id === 
 export const isMainTab = (value: string): value is MainTab =>
   SECTIONS.some(([id]) => id === value);
 
-export function Navigation({
+export const Navigation = memo(function Navigation({
   tab,
   tripId,
   savedCount,
@@ -98,7 +99,7 @@ export function Navigation({
       ))}
     </nav>
   );
-}
+});
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: Icon;
@@ -238,27 +239,34 @@ export function FilterBar<T extends string>({
     const buttons = [...bar.querySelectorAll<HTMLElement>(":scope > button")];
     const { pointerId, clientX: startX } = e;
     const home = placeOf(chosen);
-    const first = buttons[0].offsetLeft;
-    const end = buttons.at(-1)!;
     let near: HTMLElement | null = null;
     let held = home;
+    // Measured once as the slide begins. A bar that fits doesn't scroll
+    let spots: Place[] = [];
+    let edge = 0;
 
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return;
       if (!near && Math.abs(ev.clientX - startX) < 6) return;
-      if (!near) bar.setPointerCapture(pointerId);
-      const x = ev.clientX - bar.getBoundingClientRect().left - bar.clientLeft + bar.scrollLeft;
-      const gap = (b: HTMLElement) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
-      const next = buttons.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+      if (!near) {
+        bar.setPointerCapture(pointerId);
+        spots = buttons.map(placeOf);
+        edge = bar.getBoundingClientRect().left + bar.clientLeft - bar.scrollLeft;
+      }
+      const x = ev.clientX - edge;
+      const gap = (s: Place) => Math.abs(s.left + s.width / 2 - x);
+      const spot = spots.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+      const next = buttons[spots.indexOf(spot)];
       if (next !== near) {
         near?.removeAttribute("data-near");
         next.setAttribute("data-near", "");
         near = next;
       }
-      const width = next.offsetWidth;
+      const { width } = spot;
+      const end = spots.at(-1)!;
       const left = Math.max(
-        first,
-        Math.min(end.offsetLeft + end.offsetWidth - width, x - width / 2)
+        spots[0].left,
+        Math.min(end.left + end.width - width, x - width / 2)
       );
       held = { left, width };
       bar.setAttribute("data-gliding", "");
