@@ -117,6 +117,13 @@
     animation: shelf-close 0.52s calc(var(--turn, 0) * 40ms) var(--ease) backwards;
   }
 
+  /* On a phone these are past the edge, so nobody would see them move */
+  @media (max-width: 640px) {
+    .shelf-track[data-seen] > .shelf-card:nth-child(n + 5) > * {
+      animation: none;
+    }
+  }
+
   /* The card gives, and its picture comes a little closer */
   .shelf-card .cover:active:not(:disabled) {
     scale: 0.955;

@@ -515,43 +515,16 @@ i.photo-card {
   }
 }
 
-/* Between tabs the old page fades, its color eases into the next one's, and the new page comes up on it.
-   The bar stays put. The colors come from turnPage in lib/motion.ts. */
-[data-turning] .navigation {
-  view-transition-name: tab-bar;
+/* Between tabs a sheet of the old page's color comes over it, and the new page comes up from under that.
+   The bar stays put, above even the photos. lib/motion.ts puts the sheet there. */
+.page-veil {
+  position: fixed;
+  z-index: 24;
+  inset: 0;
+  background: var(--paper);
+  pointer-events: none;
+  will-change: opacity;
 }
-::view-transition {
-  background: var(--turn-to);
-  animation: turn-color 0.4s ease-in-out;
-}
-@keyframes turn-color {
-  from {
-    background: var(--turn-from);
-  }
-}
-@keyframes turn-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes turn-in {
-  from {
-    opacity: 0;
-  }
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-}
-::view-transition-old(root) {
-  animation: turn-out 0.2s ease-in-out both;
-}
-::view-transition-new(root) {
-  animation: turn-in 0.34s 0.14s ease-out both;
-}
-::view-transition-old(tab-bar) {
-  display: none;
-}
-::view-transition-new(tab-bar) {
-  animation: none;
+.navigation[data-turning] {
+  z-index: 25;
 }

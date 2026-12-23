@@ -244,6 +244,13 @@ export function TroupeApp() {
     SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
   );
   const [activeTab, setActiveTab] = useState<MainTab>("plan");
+  /** The tab just tapped. The bar goes there at once, and the page follows */
+  const [tapped, setTapped] = useState<MainTab | null>(null);
+  /** The side the page comes in from. On the page itself, since the whole app would have to follow a change on the root */
+  const [turned, setTurned] = useState({ tab: activeTab, way: 0 });
+  if (turned.tab !== activeTab) {
+    setTurned({ tab: activeTab, way: Math.sign(placeOfTab(activeTab) - placeOfTab(turned.tab)) });
+  }
   const [visited, setVisited] = useState<Set<MainTab>>(new Set(["plan"]));
   const scrollRef = useRef<Partial<Record<MainTab, number>>>({});
   const [planView, setPlanView] = useState<PlanView>("day");
@@ -365,23 +372,28 @@ export function TroupeApp() {
       url.hash = tab === "plan" ? "" : tab;
       window.history.pushState({}, "", url);
     }
-    if (turns) turnPage(() => setActiveTab(tab));
-    else setActiveTab(tab);
+    // Where the address is by then, in case Back came in between
+    const change = () => {
+      setActiveTab(tabFromUrl());
+      setTapped(null);
+    };
+    if (!turns) return change();
+    setTapped(tab);
+    turnPage(change);
   }, []);
 
   useEffect(() => {
-    const follow = () => setActiveTab(tabFromUrl());
+    const follow = () => {
+      setActiveTab(tabFromUrl());
+      setTapped(null);
+    };
     follow();
     setDark(document.documentElement.classList.contains("dark"));
     window.addEventListener("popstate", follow);
     return () => window.removeEventListener("popstate", follow);
   }, []);
 
-  const cameFromRef = useRef(activeTab);
   useLayoutEffect(() => {
-    const way = Math.sign(placeOfTab(activeTab) - placeOfTab(cameFromRef.current));
-    cameFromRef.current = activeTab;
-    document.documentElement.style.setProperty("--way", String(way));
     setVisited((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)));
     window.scrollTo({ top: scrollRef.current[activeTab] ?? 0, behavior: "instant" });
   }, [activeTab]);
@@ -2698,13 +2710,13 @@ export function TroupeApp() {
         Skip to content
       </a>
       <Navigation
-        tab={activeTab}
+        tab={tapped ?? activeTab}
         tripId={activeTrip.id}
         savedCount={activeTrip.savedPlaces.length}
         onChange={showTab}
       />
       <CoverCountry.Provider value={scene}>
-      <main id="content" tabIndex={-1}>
+      <main id="content" tabIndex={-1} style={{ "--way": turned.way } as React.CSSProperties}>
         {activeTab === "plan" && (
           <PlanTab
             key={activeTrip.id}

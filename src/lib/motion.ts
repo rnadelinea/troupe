@@ -5,31 +5,53 @@ export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 /** The same curve as --ease in base.css */
 export const ease = "cubic-bezier(0.2, 0.75, 0.24, 1)";
 
-/** Pages without a color of their own show the one behind all of them */
-const pageColor = (own: string) =>
-  /^(transparent|rgba\(0, 0, 0, 0\))$/.test(own) ? getComputedStyle(document.documentElement).getPropertyValue("--paper") : own;
-let turns = 0;
-/** Fades the page into what `change` makes of it, by way of its color. Browsers that can't do that change at once. */
+/** How long the old page takes to go, and the new one to come up */
+const LEAVE = 140;
+const ARRIVE = 340;
+let finishTurn: (() => void) | null = null;
+/**
+ * Fades the page into what `change` makes of it, by way of the old page's color. One plain sheet of
+ * that color covers the page while it changes, and only the sheet's opacity moves. A view transition
+ * looks the same, but it pictures the whole page twice and works out every style again.
+ */
 export function turnPage(change: () => void) {
-  if (!document.startViewTransition || calm()) return change();
-  const root = document.documentElement;
-  const mine = ++turns;
-  root.dataset.turning = "";
-  const color = () => getComputedStyle(document.querySelector(".app") ?? root).backgroundColor;
-  root.style.setProperty("--turn-from", pageColor(color()));
-  const turn = document.startViewTransition(() => {
+  finishTurn?.();
+  if (calm()) return change();
+  const own = getComputedStyle(document.querySelector(".app") ?? document.body).backgroundColor;
+  const bar = document.querySelector<HTMLElement>(".navigation");
+  const veil = document.createElement("div");
+  veil.className = "page-veil";
+  // Pages without a color of their own show the one behind all of them
+  if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(own)) veil.style.background = own;
+  bar?.setAttribute("data-turning", "");
+  document.body.append(veil);
+  const cover = veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LEAVE, easing: "ease-in-out" });
+
+  // Timers, because animations stand still while the page is in the background
+  let changed = false;
+  const swap = () => {
+    if (changed) return;
+    changed = true;
     flushSync(change);
-    root.style.setProperty("--turn-to", pageColor(color()));
-  });
-  // Nothing can be tapped while it fades, so a finger coming down ends it and lands on the page itself
-  const skip = () => turn.skipTransition();
-  document.addEventListener("pointerdown", skip, { capture: true, once: true });
-  // One cut short by the next tap isn't an error
-  turn.ready.catch(() => {});
-  turn.finished.finally(() => {
-    document.removeEventListener("pointerdown", skip, true);
-    if (mine === turns) delete root.dataset.turning;
-  });
+  };
+  let timer = setTimeout(() => {
+    swap();
+    // Two at once on one element can't run off the main thread
+    cover.cancel();
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ARRIVE, easing: "ease-out", fill: "forwards" });
+    timer = setTimeout(finish, ARRIVE);
+  }, LEAVE);
+  // A finger coming down ends it, and lands on the new page
+  function finish() {
+    clearTimeout(timer);
+    document.removeEventListener("pointerdown", finish, true);
+    if (finishTurn === finish) finishTurn = null;
+    swap();
+    veil.remove();
+    bar?.removeAttribute("data-turning");
+  }
+  finishTurn = finish;
+  document.addEventListener("pointerdown", finish, true);
 }
 
 let held = false;
