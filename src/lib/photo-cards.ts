@@ -140,7 +140,7 @@ export function stampFor(item: PlaceSearchResult): PlaceArt {
 export const tintOf = (item: PlaceSearchResult) => COLORS[photoOf(item) ?? ""] ?? stampFor(item).sky;
 
 /** How far a card goes before letting go counts, in its own widths */
-const FAR = 0.3;
+export const FAR = 0.3;
 /** Pixels a millisecond that count as a flick */
 const FAST = 0.45;
 /** Where a card let go of at `dx` with this speed ends up. Right saves, left skips. */

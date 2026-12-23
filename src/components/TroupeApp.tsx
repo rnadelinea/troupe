@@ -30,8 +30,10 @@ import type { PlanView } from "@/components/plan/ViewMenu";
 import { Clapperboard } from "./icons";
 import { size, TripMedia, TripDownloadRow, useTripMedia } from "./TripMedia";
 import { PhotoCards } from "@/components/PhotoCards";
-import { ReelsSwitch, useReelsView, type ReelsView } from "@/components/ReelsSwitch";
+import { ReelsSides } from "@/components/ReelsSides";
+import { ReelsSwitchSpace, useReelsView, type ReelsView } from "@/components/ReelsSwitch";
 import { ReelsTab } from "@/components/ReelsTab";
+import { turnPage } from "@/lib/motion";
 import { SavedTab } from "@/components/SavedTab";
 import {
   AccountButton,
@@ -323,12 +325,14 @@ export function TroupeApp() {
   // Each section has its own address, so Back and reload keep your place
   const showTab = useCallback((tab: MainTab) => {
     scrollRef.current[tabFromUrl()] = window.scrollY;
-    if (tab !== tabFromUrl()) {
+    const turns = tab !== tabFromUrl();
+    if (turns) {
       const url = new URL(window.location.href);
       url.hash = tab === "plan" ? "" : tab;
       window.history.pushState({}, "", url);
     }
-    setActiveTab(tab);
+    if (turns) turnPage(() => setActiveTab(tab));
+    else setActiveTab(tab);
   }, []);
 
   useEffect(() => {
@@ -862,7 +866,7 @@ export function TroupeApp() {
     const color =
       activeTab === "reels" && reelsView === "videos"
         ? "#090a0c"
-        : getComputedStyle(root).getPropertyValue(activeTab === "reels" ? "--paper" : "--cover").trim();
+        : getComputedStyle(root).getPropertyValue(activeTab === "reels" ? "--bar" : "--cover").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [scene, dark, activeTab, reelsView]);
 
@@ -3131,11 +3135,11 @@ function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React
   onShowTab: (tab: MainTab) => void;
 }) {
   const { reels, reelBytes, manage } = useTripMedia();
-  const props = { ...rest, toggle: <ReelsSwitch view={view} onChange={onView} /> };
-  if (view === "photos") return <PhotoCards {...props} cities={stops} onShowTab={onShowTab} />;
+  const props = { ...rest, toggle: <ReelsSwitchSpace /> };
+  const photos = () => <PhotoCards {...props} cities={stops} onShowTab={onShowTab} />;
   // With nothing to download, the page is for reels the group shares
-  if (reels || reelBytes === 0) return <ReelsTab {...props} />;
-  return (
+  if (reels || reelBytes === 0) return <ReelsSides view={view} onView={onView} photos={photos} videos={() => <ReelsTab {...props} />} />;
+  const download = () => (
     <section className="reels-page winter grid place-items-center" aria-label="Reels">
       <div className="reel-filters">{props.toggle}</div>
       <div className="blank reel-blank">
@@ -3148,4 +3152,5 @@ function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React
       </div>
     </section>
   );
+  return <ReelsSides view={view} onView={onView} photos={photos} videos={download} />;
 }
