@@ -77,7 +77,8 @@ import {
   loadSavedUserProfile,
   saveUserProfile,
 } from "@/lib/invite";
-import { movePhotosOut } from "@/lib/image-store";
+import { movePhotosOut, storeImportedImage } from "@/lib/image-store";
+import { readTripFile } from "@/lib/trip-import";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { kmBetween, matchByName, rideEnds, spotOf, stopName } from "@/lib/day-route";
 import { inGuideSeason } from "@/lib/guide";
@@ -1002,6 +1003,38 @@ export function TroupeApp() {
     showToast(`Created trip ${tripToCreate.title}`);
   }
 
+  async function handleImportTrip(file: File) {
+    const uid = firebaseUidRef.current;
+    let imported: ReturnType<typeof readTripFile>;
+    try {
+      imported = readTripFile(await file.text(), { uid, email: authUser?.email ?? null });
+    } catch {
+      showToast("That file isn’t a Troupe trip");
+      return;
+    }
+    const { trip, memberId, photos } = imported;
+    showToast(`Importing ${trip.title}…`);
+    try {
+      // The database only takes photos for a trip it already has
+      if (uid) await saveTripToFirestore(trip, uid);
+    } catch (err) {
+      console.error("[Troupe] Failed to import trip:", err);
+      showToast("Couldn’t import the trip. Check your connection and try again");
+      return;
+    }
+    let lost = 0;
+    for (const { attachment, dataUrl } of photos) {
+      await storeImportedImage(trip.id, uid, attachment, dataUrl).catch(() => { lost += 1; });
+    }
+    updateTripsState([trip, ...tripsRef.current.filter((t) => t.id !== trip.id)]);
+    setActiveTripId(trip.id);
+    setActiveDayId(trip.days[0].id);
+    setCurrentUserId(memberId);
+    showTab("plan");
+    persistTripToCloud(trip);
+    showToast(lost ? `Imported ${trip.title}, but ${lost} photo${lost > 1 ? "s" : ""} didn’t upload` : `Imported ${trip.title}`);
+  }
+
   function openReels(url?: string) {
     reelId.current = (url && parseReel(url)?.id) || null;
     setOpenedPlace(null);
@@ -1085,6 +1118,7 @@ export function TroupeApp() {
             setJoinInviteCode(code);
             setIdentityModalOpen(true);
           }} />
+          <ImportTripButton onFile={(file) => void handleImportTrip(file)} />
           <button
             type="button"
             onClick={() => {
@@ -2878,6 +2912,10 @@ export function TroupeApp() {
               setJoinInviteCode(code);
               setIdentityModalOpen(true);
             }} />
+            <ImportTripButton onFile={(file) => {
+              setTripSwitcherOpen(false);
+              void handleImportTrip(file);
+            }} />
           </div>
         }
       >
@@ -3040,6 +3078,29 @@ export function TroupeApp() {
       {identityModal}
     </div>
     </TripMedia>
+  );
+}
+
+function ImportTripButton({ onFile }: { onFile: (file: File) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button type="button" className="min-h-11 text-accent" onClick={() => input.current?.click()}>
+        Import a trip file
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          // So the same file can be picked again
+          e.target.value = "";
+          if (file) onFile(file);
+        }}
+      />
+    </>
   );
 }
 

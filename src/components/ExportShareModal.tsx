@@ -16,6 +16,8 @@ import {
   renderTripPages,
   type ExportOptions,
 } from "@/lib/export-image";
+import { getTripImageDataUrl } from "@/lib/image-store";
+import { writeTripFile } from "@/lib/trip-import";
 import { downloadTripSummaryPdf } from "@/lib/export-pdf";
 import { rideFacts, rideRoute, type RideMode } from "@/lib/ride";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -32,7 +34,7 @@ import {
   type Trip,
 } from "@/types/trip";
 
-export type ExportTab = "images" | "pdf" | "calendar" | "chat";
+export type ExportTab = "images" | "pdf" | "calendar" | "chat" | "file";
 
 interface ExportShareModalProps {
   open: boolean;
@@ -48,6 +50,7 @@ const FORMATS = [
   { id: "pdf" as const, label: "PDF" },
   { id: "calendar" as const, label: "Calendar" },
   { id: "chat" as const, label: "Chat" },
+  { id: "file" as const, label: "Trip file" },
 ];
 
 const RIDE_EMOJI: Record<RideMode, string> = {
@@ -170,6 +173,24 @@ export function ExportShareModal({
     try {
       const filename = await downloadTripSummaryPdf(trip, rates, exportOpts);
       onExportDone?.(`Downloaded ${filename}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveTripFile() {
+    setBusy(true);
+    try {
+      const { text, missing } = await writeTripFile(trip, (photo) =>
+        getTripImageDataUrl(trip.id, photo.id, photo.localDataUrl, photo.cloud)
+      );
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${trip.title.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "trip"}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      onExportDone?.(missing ? `Saved without ${missing} photo${missing > 1 ? "s" : ""}` : "Saved trip file");
     } finally {
       setBusy(false);
     }
@@ -323,6 +344,21 @@ export function ExportShareModal({
               <span>Download calendar</span>
             </button>
           )}
+          {tab === "file" && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleSaveTripFile()}
+              className="primary flex-1"
+            >
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>Save trip file</span>
+            </button>
+          )}
           {tab === "chat" && (
             <button
               type="button"
@@ -346,52 +382,54 @@ export function ExportShareModal({
     >
       <div className="space-y-1.5">
         {/* Shared Content Toggles */}
-        <div className="slip slip-pairs">
-          {tab !== "calendar" && (
+        {tab !== "file" && (
+          <div className="slip slip-pairs">
+            {tab !== "calendar" && (
+              <label className="sheet-setting">
+                Budget
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={includeBudget}
+                  onChange={(e) => setIncludeBudget(e.target.checked)}
+                  className="sheet-switch"
+                />
+              </label>
+            )}
             <label className="sheet-setting">
-              Budget
+              Notes
               <input
                 type="checkbox"
                 role="switch"
-                checked={includeBudget}
-                onChange={(e) => setIncludeBudget(e.target.checked)}
+                checked={includeNotes}
+                onChange={(e) => setIncludeNotes(e.target.checked)}
                 className="sheet-switch"
               />
             </label>
-          )}
-          <label className="sheet-setting">
-            Notes
-            <input
-              type="checkbox"
-              role="switch"
-              checked={includeNotes}
-              onChange={(e) => setIncludeNotes(e.target.checked)}
-              className="sheet-switch"
-            />
-          </label>
-          <label className="sheet-setting">
-            Flights
-            <input
-              type="checkbox"
-              role="switch"
-              checked={includeFlights}
-              onChange={(e) => setIncludeFlights(e.target.checked)}
-              className="sheet-switch"
-            />
-          </label>
-          {tab !== "calendar" && (
             <label className="sheet-setting">
-              Checklist
+              Flights
               <input
                 type="checkbox"
                 role="switch"
-                checked={includeChecklist}
-                onChange={(e) => setIncludeChecklist(e.target.checked)}
+                checked={includeFlights}
+                onChange={(e) => setIncludeFlights(e.target.checked)}
                 className="sheet-switch"
               />
             </label>
-          )}
-        </div>
+            {tab !== "calendar" && (
+              <label className="sheet-setting">
+                Checklist
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={includeChecklist}
+                  onChange={(e) => setIncludeChecklist(e.target.checked)}
+                  className="sheet-switch"
+                />
+              </label>
+            )}
+          </div>
+        )}
 
         {/* PHONE-FRIENDLY PNG GLANCE CARDS */}
         {tab === "images" && (
@@ -429,6 +467,12 @@ export function ExportShareModal({
               Export again if the plan changes.
             </p>
           </div>
+        )}
+
+        {tab === "file" && (
+          <p className="text-sm text-muted">
+            The whole trip with its photos, to import on another account. Anyone with the file can read it.
+          </p>
         )}
 
         {/* COPY FOR GROUP CHAT */}

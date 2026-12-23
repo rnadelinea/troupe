@@ -227,6 +227,30 @@ export async function uploadTripImage(params: {
   };
 }
 
+/** Stores a photo that arrived inside a trip file, under the id it already has. */
+export async function storeImportedImage(
+  tripId: string,
+  firebaseUid: string | null,
+  attachment: ImageAttachment,
+  dataUrl: string
+): Promise<void> {
+  const key = cacheKey(tripId, attachment.id);
+  memoryCache.set(key, dataUrl);
+  const stored = await idbSet(key, dataUrl);
+  const db = getFirestoreDb();
+  if (firebaseUid && (await putCloudPhoto(tripId, attachment.id, dataUrl))) {
+    attachment.cloud = true;
+  } else if (db && firebaseUid) {
+    const { id, label, mimeType, width, height, sizeBytes, uploadedBy, uploadedAt } = attachment;
+    await setDoc(doc(db, "trips", tripId, "images", id), {
+      id, tripId, label, dataUrl, mimeType, width, height, sizeBytes,
+      uploadedBy, uploadedByUid: firebaseUid, uploadedAt,
+    });
+  } else if (!stored) {
+    attachment.localDataUrl = dataUrl;
+  }
+}
+
 /** Where a shared trip's photos come from when they aren't on this device yet */
 const sources = new Map<string, (imageId: string) => Promise<string | null>>();
 export const setImageSource = (tripId: string, source: (imageId: string) => Promise<string | null>) =>
