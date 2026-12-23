@@ -119,18 +119,23 @@
   padding: calc(var(--top) + 5px) 12px 0 0;
 }
 .photo-top select {
+  color-scheme: dark;
   field-sizing: content;
   max-width: 48%;
   min-height: 44px;
   padding-left: 10px;
   border: 0;
   border-radius: var(--radius-small);
-  background-color: transparent;
+  background-color: rgb(15 23 42 / 70%);
   color: #fff;
   font-size: 15px;
   font-weight: 600;
   text-align: right;
   text-align-last: right;
+}
+.photo-top select option {
+  background-color: Canvas;
+  color: CanvasText;
 }
 
 /* The deck takes all the room there is. The margin under it is for the pile's edges */
