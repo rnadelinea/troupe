@@ -17,11 +17,13 @@ import { pictureNear } from "@/components/PlaceCard";
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { placeResultToSavedPlace, type PlaceSearchResult } from "@/lib/client-services";
+import { fly, hold, launch, settle, still, turn, type Body, type Point } from "@/lib/card-physics";
 import { rememberPicture } from "@/lib/flight";
-import { calm, ease } from "@/lib/motion";
+import { calm } from "@/lib/motion";
 import {
   cardsLeft,
   citiesIn,
+  FAR,
   lastChoice,
   photoDeck,
   readSkipped,
@@ -50,17 +52,36 @@ function pileUnder(cards: number) {
   const thick = edges.length * 1.5;
   return [...edges, `0 ${thick + 5}px 12px -3px var(--under)`].join(", ");
 }
-const LEAVE_MS = 340;
-/** The same curve as --spring in base.css */
-const spring = "cubic-bezier(0.34, 1.45, 0.5, 1)";
+const LEAVE_MS = 420;
+const FADE_MS = 120;
 /** Set once someone has swiped, so the first card stops showing how */
 const KNOWN_KEY = "troupe_photo_swipe_v1";
 /** The city last looked at in each trip, for coming back from another tab */
 const lastCity = new Map<string, string | null>();
 
 const plainName = (name: string) => name.replace(/\s*\(.*?\)/g, "").trim() || name;
-const turned = (x: number, y: number, width: number) =>
-  `translate(${x}px, ${y}px) rotate(${calm() ? 0 : (x / width) * 9}deg)`;
+
+/** A card that isn't lying still on the deck */
+interface Moving {
+  el: HTMLElement;
+  body: Body;
+  mode: "held" | "home" | "gone";
+  /** Where it is held, from the middle of the card, and where the finger is, from the middle of the deck */
+  grip: Point;
+  finger: Point;
+  /** Where it settles */
+  to: Pick<Body, "x" | "y" | "angle">;
+}
+const HOME = { x: 0, y: 0, angle: 0 };
+/** How far out of sight is */
+const farOut = (card: HTMLElement) => innerWidth / 2 + card.offsetWidth * 0.75;
+
+function lieFlat(card: HTMLElement) {
+  card.style.transform = "";
+  card.style.removeProperty("--save");
+  card.style.removeProperty("--skip");
+  delete card.dataset.pressed;
+}
 
 interface PhotoCardsProps {
   trip: Trip;
@@ -107,6 +128,11 @@ export function PhotoCards({
 
   const tableRef = useRef<HTMLDivElement>(null);
   const back = useRef<{ id: string; way: Way } | null>(null);
+  const moving = useRef(new Map<HTMLElement, Moving>());
+  const frame = useRef(0);
+  const lesson = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  /** The deck and the card the last render had on top */
+  const before = useRef<{ table: HTMLElement | null; way: Way | null }>({ table: null, way: null });
   const cardOf = (id: string) =>
     tableRef.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`) ?? null;
 
@@ -114,32 +140,80 @@ export function PhotoCards({
     savedAs(item, saved) ??
     placeResultToSavedPlace(item, { memberId: currentUserId, placeLists: trip.placeLists ?? [] });
 
-  // The first time, the top card leans each way to show what a swipe does
+  /** Draws a card where it is, and how close it is to being saved or skipped */
+  function draw({ el, body, mode }: Moving) {
+    el.style.transform = `translate(${body.x.toFixed(2)}px, ${body.y.toFixed(2)}px) rotate(${body.angle.toFixed(4)}rad)`;
+    if (mode === "gone") return;
+    const reach = (from: number) => Math.min(1, Math.max(0, (from - 14) / 60)).toFixed(3);
+    el.style.setProperty("--save", reach(body.x));
+    el.style.setProperty("--skip", reach(-body.x));
+    const pressed = Math.abs(body.x) < el.offsetWidth * FAR ? undefined : body.x > 0 ? "save" : "skip";
+    if (pressed !== el.dataset.pressed) {
+      if (!pressed) delete el.dataset.pressed;
+      else {
+        el.dataset.pressed = pressed;
+        if (mode === "held") navigator.vibrate?.(8);
+      }
+    }
+    // The card below is dragged along a little, as paper is
+    const under = tableRef.current?.querySelector<HTMLElement>('[data-depth="1"]');
+    if (under && el.dataset.depth === "0" && !calm())
+      under.style.transform = `translate(${Math.max(-9, Math.min(9, body.x * 0.05)).toFixed(2)}px)`;
+  }
+
+  /** Moves whatever is moving until all of it has come to rest */
+  function run(card: Moving) {
+    moving.current.set(card.el, card);
+    if (frame.current) return;
+    let was = performance.now();
+    const next = (now: number) => {
+      const dt = Math.min(0.032, Math.max(0.001, (now - was) / 1000));
+      was = now;
+      let busy = false;
+      for (const m of moving.current.values()) {
+        if (!m.el.isConnected) {
+          moving.current.delete(m.el);
+          continue;
+        }
+        let rests = false;
+        if (m.mode === "held") {
+          if (calm()) m.body.x = m.finger.x - m.grip.x;
+          else hold(m.body, m.grip, m.finger, dt, { w: m.el.offsetWidth, h: m.el.offsetHeight });
+        } else if (m.mode === "gone") fly(m.body, dt);
+        else rests = settle(m.body, dt, m.to);
+        draw(m);
+        if (!rests) busy = true;
+        else if (m.to === HOME) {
+          moving.current.delete(m.el);
+          lieFlat(m.el);
+        }
+      }
+      frame.current = busy ? requestAnimationFrame(next) : 0;
+    };
+    frame.current = requestAnimationFrame(next);
+  }
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const movingOf = (el: HTMLElement): Moving =>
+    moving.current.get(el) ?? { el, body: still(), mode: "home", grip: HOME, finger: HOME, to: HOME };
+
+  // Until someone has swiped, the top card leans each way to show what that does
   const ready = Boolean(top);
   useEffect(() => {
     if (!ready || localStorage.getItem(KNOWN_KEY)) return;
-    const timer = setTimeout(() => {
-      const card = tableRef.current?.querySelector<HTMLElement>('[data-depth="0"]');
-      if (!card || document.querySelector("dialog[open]")) return;
-      const timing = { duration: 2600, easing: "ease-in-out" };
-      const width = card.offsetWidth;
-      const rest = { transform: "none" };
-      if (!calm())
-        card.animate(
-          [rest, { transform: turned(64, 0, width), offset: 0.2 }, { transform: turned(64, 0, width), offset: 0.36 },
-            { transform: turned(-64, 0, width), offset: 0.64 }, { transform: turned(-64, 0, width), offset: 0.8 }, rest],
-          timing
-        );
-      const show = (hint: string, from: number) =>
-        card.querySelector(hint)?.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: from }, { opacity: 1, scale: 1, offset: from + 0.12 },
-            { opacity: 1, scale: 1, offset: from + 0.28 }, { opacity: 0, offset: from + 0.38 }, { opacity: 0 }],
-          timing
-        );
-      show(".save", 0.06);
-      show(".skip-hint", 0.5);
-    }, 700);
-    return () => clearTimeout(timer);
+    const lean = (x: number) => () => {
+      const el = tableRef.current?.querySelector<HTMLElement>('[data-depth="0"]');
+      if (!el || document.querySelector("dialog[open]")) return;
+      if (calm()) {
+        el.style.setProperty("--save", x > 0 ? "1" : "0");
+        el.style.setProperty("--skip", x < 0 ? "1" : "0");
+        return;
+      }
+      run({ ...movingOf(el), mode: "home", to: x ? { x, y: 0, angle: x / 1800 } : HOME });
+    };
+    lesson.current = [lean(76), lean(-76), lean(0)].map((show, i) => setTimeout(show, 900 + i * 1000));
+    return () => lesson.current.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
   function pickCity(next: string | null) {
@@ -161,28 +235,27 @@ export function PhotoCards({
     } catch {
       // It shows how again next time
     }
+    lesson.current.forEach(clearTimeout);
     const card = cardOf(top.id);
     if (card) {
-      const from = getComputedStyle(card).transform;
-      const width = card.offsetWidth;
-      const far = SIDE[way] * (innerWidth / 2 + width * 0.75);
-      const thrown = Math.abs(speed) > 0.3;
       card.style.setProperty(`--${way}`, "1");
-      card.animate(
-        calm()
-          ? [{ opacity: 1 }, { opacity: 0 }]
-          : [{ transform: from }, { transform: `${turned(far, thrown ? 10 : 24, width)}` }],
-        {
-          duration: calm() ? 120 : thrown ? Math.max(200, Math.min(LEAVE_MS, Math.abs(far / speed))) : LEAVE_MS,
-          easing: thrown ? "ease-out" : "cubic-bezier(0.4, 0, 0.7, 0.6)",
-          fill: "forwards",
-        }
-      );
+      card.style.setProperty(way === "save" ? "--skip" : "--save", "0");
+      card.dataset.pressed = way;
+      if (calm()) {
+        moving.current.delete(card);
+        card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: "forwards" });
+      } else {
+        const m = movingOf(card);
+        if (speed) m.body.vx = speed * 1000;
+        launch(m.body, SIDE[way], farOut(card), 0.36);
+        run({ ...m, mode: "gone" });
+      }
       if (card.contains(document.activeElement)) card.dataset.focused = "";
     }
     const choice: Choice = { item: top, way };
     setLeaving((all) => [...all, choice]);
-    setTimeout(() => setLeaving((all) => all.filter((c) => c !== choice)), calm() ? 120 : LEAVE_MS);
+    setTimeout(() => setLeaving((all) => all.filter((c) => c !== choice)), calm() ? FADE_MS : LEAVE_MS);
+    before.current.way = way;
     setHistory((all) => [...all, choice]);
     const next = left[1] ? `Next, ${left[1].name}.` : "";
     // The app itself says that a place was saved
@@ -210,16 +283,33 @@ export function PhotoCards({
     const card = cardOf(topId);
     if (!card) return;
     const returned = back.current?.id === topId ? back.current : null;
+    const { table, way } = before.current;
+    const dealt = table !== tableRef.current;
+    before.current = { table: tableRef.current, way: null };
+    back.current = null;
     if (returned) {
-      back.current = null;
+      moving.current.delete(card);
       card.getAnimations().forEach((a) => a.cancel());
-      card.style.removeProperty("--save");
-      card.style.removeProperty("--skip");
-      const x = SIDE[returned.way] * (innerWidth / 2 + card.offsetWidth * 0.75);
-      card.animate(
-        calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: turned(x, 16, card.offsetWidth) }, { transform: "none" }],
-        { duration: calm() ? 120 : 420, easing: ease }
-      );
+      lieFlat(card);
+    }
+    if (calm()) {
+      card.style.transform = "";
+      if (returned) card.animate([{ opacity: 0 }, { opacity: 1 }], FADE_MS);
+    } else if (returned) {
+      const side = SIDE[returned.way];
+      run({ ...movingOf(card), body: { ...still(), x: side * farOut(card), y: 60, angle: side * 0.3 } });
+    } else if (dealt) {
+      run({ ...movingOf(card), body: { ...still(), y: -44, angle: -0.06 } });
+    } else if (way) {
+      // The pile gives as the top card is pulled off, and the next one slides straight again
+      const x = new DOMMatrix(getComputedStyle(card).transform).m41;
+      run({ ...movingOf(card), body: { ...still(), x, vy: 130, spin: SIDE[way] * 0.35 } });
+      tableRef.current
+        ?.querySelector(".photo-pile")
+        ?.animate([{ translate: "0" }, { translate: "0 3px", offset: 0.35 }, { translate: "0" }], {
+          duration: 280,
+          easing: "ease-out",
+        });
     }
     // Someone moving through the cards with a keyboard stays on the one on top
     if (tableRef.current?.querySelector("[data-focused]")) {
@@ -254,34 +344,37 @@ export function PhotoCards({
     if (!table) return;
     const { pointerId, clientX: startX, clientY: startY } = e;
     const width = card.offsetWidth;
-    let held = 0;
-    let swiping = false;
+    let held: Moving | null = null;
+    /** Where on the screen the middle of the deck is */
+    let middle: Point = HOME;
+    let startAt = 0;
     let x = 0;
-    let y = 0;
     let trail: Array<{ x: number; at: number }> = [];
 
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return;
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      if (!swiping) {
+      if (!held) {
         if (Math.hypot(dx, dy) < 8) return;
         // Up and down scrolls the page
         if (Math.abs(dy) > Math.abs(dx)) return stop();
-        swiping = true;
-        // One caught on its way back is picked up from where it is
-        held = new DOMMatrix(getComputedStyle(card).transform).m41 - dx;
-        card.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+        lesson.current.forEach(clearTimeout);
         card.setPointerCapture(pointerId);
         table.dataset.held = "";
+        const box = table.getBoundingClientRect();
+        middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        // One caught on its way back is picked up from where it is
+        const m = movingOf(card);
+        const { body } = m;
+        const from = { x: ev.clientX - middle.x - body.x, y: ev.clientY - middle.y - body.y };
+        held = { ...m, mode: "held", grip: turn(from, -body.angle) };
+        startAt = body.x - dx;
       }
-      x = held + dx;
-      y = dy * 0.25;
+      held.finger = { x: ev.clientX - middle.x, y: ev.clientY - middle.y };
+      x = startAt + dx;
       trail = [...trail.filter((t) => ev.timeStamp - t.at < 90), { x, at: ev.timeStamp }];
-      card.style.transform = turned(x, y, width);
-      const reach = (from: number) => Math.min(1, Math.max(0, (from - 14) / 70)).toFixed(3);
-      card.style.setProperty("--save", reach(x));
-      card.style.setProperty("--skip", reach(-x));
+      if (moving.current.get(card) !== held) run(held);
     };
     const stop = () => {
       window.removeEventListener("pointermove", move);
@@ -292,7 +385,7 @@ export function PhotoCards({
     const drop = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return;
       stop();
-      if (!swiping) return;
+      if (!held) return;
       // The release isn't also a tap
       const swallow = (click: Event) => {
         click.stopPropagation();
@@ -304,18 +397,13 @@ export function PhotoCards({
       const first = trail.find((t) => ev.timeStamp - t.at < 90);
       const speed = first && ev.timeStamp > first.at ? (x - first.x) / (ev.timeStamp - first.at) : 0;
       const way = ev.type === "pointerup" && card.isConnected ? wayOf(x, speed, width) : null;
-      if (way) {
-        latest.current(way, speed);
-        card.style.transform = "";
-        return;
+      held.mode = "home";
+      held.to = HOME;
+      if (way) latest.current(way, speed);
+      else if (calm()) {
+        moving.current.delete(card);
+        lieFlat(card);
       }
-      card.style.transform = "";
-      card.style.removeProperty("--save");
-      card.style.removeProperty("--skip");
-      card.animate([{ transform: turned(x, y, width) }, { transform: "none" }], {
-        duration: calm() ? 0 : 420,
-        easing: spring,
-      });
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", drop);
@@ -396,6 +484,7 @@ export function PhotoCards({
                         <PlaceIcon art={stampFor(item)} />
                       </span>
                     </span>
+                    <Postmark />
                   </button>
                   <span className="card-hint save" aria-hidden="true">
                     <Bookmark fill="currentColor" /> Save
@@ -432,6 +521,20 @@ export function PhotoCards({
       )}
       <p className="sr-only" role="status">{said}</p>
     </section>
+  );
+}
+
+/** The mark that cancels a stamp, pressed on when a card is saved */
+function Postmark() {
+  return (
+    <svg className="card-postmark" viewBox="0 0 104 56" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <circle cx="28" cy="28" r="25" />
+      <circle cx="28" cy="28" r="17" strokeWidth="1.5" />
+      <path d="M28 35.5c-10-6.5-8.5-14-3.8-14 2.3 0 3.8 2.2 3.8 3.6 0-1.4 1.5-3.6 3.8-3.6 4.7 0 6.2 7.5-3.8 14z" fill="currentColor" stroke="none" />
+      {[13, 23, 33, 43].map((y) => (
+        <path key={y} d={`M57 ${y}q5.5-5 11 0t11 0 11 0 11 0`} strokeLinecap="round" />
+      ))}
+    </svg>
   );
 }
 

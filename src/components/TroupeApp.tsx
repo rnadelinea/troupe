@@ -862,7 +862,7 @@ export function TroupeApp() {
     const color =
       activeTab === "reels" && reelsView === "videos"
         ? "#090a0c"
-        : getComputedStyle(root).getPropertyValue(activeTab === "reels" ? "--paper" : "--cover").trim();
+        : getComputedStyle(root).getPropertyValue(activeTab === "reels" ? "--bar" : "--cover").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [scene, dark, activeTab, reelsView]);
 

@@ -58,18 +58,29 @@
   box-shadow: 0 1px 2px #0814212e;
 }
 
-/* The photos follow light and dark like the rest of the app. Only the videos are always black. */
+/* The deck lies on a table in the bar's own color, so the two are one surface.
+   The page runs on under the bar, and a card in the air passes over it. */
+.view-photos {
+  padding-bottom: 0;
+  background: var(--bar);
+}
 .photo-page {
+  --ink: #fff;
+  --muted: #ffffffe6;
+  --hint: var(--muted);
   position: relative;
+  z-index: 21;
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--dock));
-  min-height: 470px;
-  overflow: hidden;
-}
-/* Nothing to scroll, so a swipe can't nudge the page */
-.view-photos {
+  height: 100dvh;
+  min-height: calc(470px + var(--dock));
   padding-bottom: var(--dock);
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
+}
+.photo-page > * {
+  pointer-events: auto;
 }
 .photo-top {
   flex: none;
@@ -82,20 +93,7 @@
   padding-left: 12px;
 }
 .photo-page .reels-switch .filter-bar {
-  --segment: var(--surface);
-  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
-}
-.photo-page .reels-switch .filter-bar button {
-  color: var(--muted);
-}
-.photo-page .reels-switch .filter-bar button:is([data-pressed], [data-near]) {
-  color: var(--ink);
-}
-.photo-page .reels-switch .filter-bar[data-gliding] button[data-pressed]:not([data-near]) {
-  color: var(--muted);
-}
-.dark .photo-page .reels-switch .filter-bar {
-  --segment: color-mix(in srgb, var(--ink) 20%, var(--surface));
+  background: #00000038;
 }
 .photo-top select {
   field-sizing: content;
@@ -105,7 +103,7 @@
   border: 0;
   border-radius: var(--radius-small);
   background-color: transparent;
-  color: var(--ink);
+  color: #fff;
   font-size: 15px;
   font-weight: 600;
   text-align: right;
@@ -116,7 +114,7 @@
 .photo-table {
   --stock: #fffdf8;
   --edge: #c9c2b3;
-  --under: #10203059;
+  --under: #00000059;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -128,7 +126,7 @@
 .dark .photo-table {
   --stock: #efeae0;
   --edge: #a39b8a;
-  --under: #000000b3;
+  --under: #00000080;
 }
 /* A printed card: the photo, and its name on the card stock below */
 .photo-card,
@@ -157,7 +155,7 @@
   }
 }
 i.photo-card {
-  background: var(--wash);
+  background: #ffffff1f;
   box-shadow: none;
 }
 .photo-card > button {
@@ -262,6 +260,26 @@ i.photo-card {
   width: 22px;
   height: 22px;
 }
+/* The mark goes on crooked, over the stamp's corner */
+.card-postmark {
+  position: absolute;
+  right: 46px;
+  bottom: 30px;
+  width: 104px;
+  height: 56px;
+  color: #1b2230;
+  rotate: -9deg;
+  opacity: 0;
+  scale: 1.7;
+}
+[data-pressed="save"] .card-postmark {
+  opacity: 0.85;
+  scale: 1;
+}
+.photo-card[data-pressed="save"] .card-hint.save,
+.photo-card[data-pressed="skip"] .card-hint.skip-hint {
+  scale: 1.14;
+}
 .card-hint.save {
   left: 22px;
   background: #243a5e;
@@ -286,7 +304,7 @@ i.photo-card {
 .photo-card[data-leaving] {
   box-shadow:
     0 0 0 0.5px var(--edge),
-    0 14px 28px -8px #10203073;
+    0 18px 30px -8px #0000008c;
 }
 .photo-card[data-leaving] {
   z-index: 9;
@@ -319,6 +337,15 @@ i.photo-card {
 .photo-end {
   padding-inline: var(--gutter);
 }
+.photo-end .primary {
+  background: #fff;
+  color: #1b2230;
+}
+.photo-end .secondary {
+  border: 0;
+  background: #ffffff24;
+  color: #fff;
+}
 .photo-end > div {
   display: flex;
   flex-direction: column;
@@ -341,12 +368,21 @@ i.photo-card {
     transition: box-shadow 0.2s;
   }
   .card-hint {
-    transition:
-      opacity 0.2s,
-      scale 0.3s var(--spring);
+    transition: scale 0.26s var(--spring);
   }
-  [data-held] .card-hint {
-    transition: none;
+  .card-postmark {
+    transition:
+      opacity 0.07s,
+      scale 0.16s cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  /* The stamp gives under it */
+  [data-pressed="save"] .card-stamp {
+    animation: stamp-give 0.24s 0.12s ease-out;
+  }
+  @keyframes stamp-give {
+    30% {
+      scale: 0.93;
+    }
   }
 }
 @media (min-width: 900px) {
