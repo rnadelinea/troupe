@@ -235,7 +235,7 @@ export async function resolveAndJoinTripByInviteCode(params: {
   inviteCode: string;
   uid: string;
   newMember?: TripMember;
-  joinEvent?: Omit<ActivityEvent, "tripId">;
+  joinEvent: Omit<ActivityEvent, "tripId">;
 }): Promise<{ tripId: string; tripTitle: string; alreadyMember: boolean } | null> {
   const db = getFirestoreDb();
   if (!db) return null;
@@ -266,13 +266,8 @@ export async function resolveAndJoinTripByInviteCode(params: {
     updatePayload.members = arrayUnion(stripForFirestore(params.newMember));
   }
 
-  if (params.joinEvent) {
-    const resolvedJoinEvent: ActivityEvent = {
-      ...params.joinEvent,
-      tripId,
-    };
-    updatePayload.activityLog = arrayUnion(stripForFirestore(resolvedJoinEvent));
-  }
+  const joinEvent: ActivityEvent = { ...params.joinEvent, tripId, code: params.inviteCode.trim().toUpperCase() };
+  updatePayload.activityLog = arrayUnion(stripForFirestore(joinEvent));
 
   // Self-join: append uid to memberUids & optionally append member + activity entry
   await updateDoc(doc(db, "trips", tripId), updatePayload);

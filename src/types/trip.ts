@@ -296,6 +296,8 @@ export interface ActivityEvent {
   entityTitle?: string;
   /** The member it was done to */
   memberId?: string;
+  /** The invite code someone joined with. firestore.rules checks it against the trip's current one. */
+  code?: string;
   summary: string;
   detail?: string;
   createdAt: string;

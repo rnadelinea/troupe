@@ -333,6 +333,12 @@ service cloud.firestore {
              member.get('role', 'editor') != 'owner';
     }
 
+    // Joining shows the trip's current invite code, in the activity entry it adds. Without this, someone
+    // who was removed could come back, since they still know the trip's id.
+    function showsInviteCode(log) {
+      return log[log.size() - 1].get('code', '').upper() == resource.data.inviteCode.upper();
+    }
+
     // Case B: Signed-in companion self-joining via invite code
     // Restricts mutation strictly to appending self to memberUids, members, activityLog, and audit metadata
     function isSelfJoinTripUpdate() {
@@ -352,8 +358,8 @@ service cloud.firestore {
              (request.resource.data.members.size() == resource.data.members.size() ||
               isOwnMemberEntry(request.resource.data.members[request.resource.data.members.size() - 1])) &&
              request.resource.data.activityLog.hasAll(resource.data.activityLog) &&
-             request.resource.data.activityLog.size() >= resource.data.activityLog.size() &&
-             request.resource.data.activityLog.size() <= resource.data.activityLog.size() + 1;
+             request.resource.data.activityLog.size() == resource.data.activityLog.size() + 1 &&
+             showsInviteCode(request.resource.data.activityLog);
     }
 
     // ===============================================================
