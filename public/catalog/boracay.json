@@ -5,6 +5,63 @@
   "currency": "PHP",
   "lat": 11.9674,
   "lng": 121.9248,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-23T09:30:13.452Z",
+  "places": [
+    {
+      "id": "wk-boracay-boracay",
+      "name": "Boracay",
+      "address": "Boracay, Boracay, Philippines",
+      "city": "Boracay",
+      "country": "Philippines",
+      "lat": 11.96889,
+      "lng": 121.92389,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Boracay ([bɔˈrakaɪ]; sometimes shortened by non-natives as Bora) is a resort island in the Western Visayas region of the Philippines, located 0.8 kilometers (0.50 mi) off the no…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-boracay-godofredo-p-ramos-airport",
+      "name": "Godofredo P. Ramos Airport",
+      "address": "Godofredo P. Ramos Airport, Boracay, Philippines",
+      "city": "Boracay",
+      "country": "Philippines",
+      "lat": 11.92472,
+      "lng": 121.955,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Godofredo P. Ramos Airport (IATA: MPH, ICAO: RPVE), also known as Caticlan Airport and Boracay Airport, is an international airport serving the general area of the municipality…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-boracay-boracay-convention-center",
+      "name": "Boracay Convention Center",
+      "address": "Boracay Convention Center, Boracay, Philippines",
+      "city": "Boracay",
+      "country": "Philippines",
+      "lat": 11.98879,
+      "lng": 121.91049,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Boracay Convention Center (BCC), also known as Boracay Ecovillage Resort and Convention Center, is the biggest convention center in Aklan, Philippines.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-boracay-boracay-newcoast",
+      "name": "Boracay Newcoast",
+      "address": "Boracay Newcoast, Boracay, Philippines",
+      "city": "Boracay",
+      "country": "Philippines",
+      "lat": 11.98517,
+      "lng": 121.92283,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Boracay Newcoast is a township located in Barangay Yapak at the northeastern tip of Boracay island of Malay, Aklan, Philippines.",
+      "source": "wikipedia"
+    }
+  ]
 }

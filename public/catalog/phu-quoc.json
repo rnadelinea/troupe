@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 10.2899,
   "lng": 103.984,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T09:30:13.452Z",
   "places": [
     {
       "id": "vn-pq-hon-thom",
@@ -80,6 +80,87 @@
       },
       "notes": "Grilled sea urchin, coconut ice cream & Phu Quoc pepper snacks.",
       "source": "curated"
+    },
+    {
+      "id": "wk-phu-quoc-phu-quoc",
+      "name": "Phú Quốc",
+      "address": "Phú Quốc, Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.23333,
+      "lng": 103.95,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Phú Quốc (Vietnamese: [fu˧˥ kuək̚˧˦]) is a special zone in An Giang province, Vietnam.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-phu-quoc-duong-dong-airport",
+      "name": "Duong Dong Airport",
+      "address": "Duong Dong Airport, Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.22583,
+      "lng": 103.96083,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Phu Quoc Airport (IATA: PQC, ICAO: VVPQ) (Vietnamese: Sân bay Phú Quốc), also known as Duong Dong Airport (Vietnamese: Sân bay Dương Đông), was an airport located in Dương Đông…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-phu-quoc-phu-quoc-national-park",
+      "name": "Phú Quốc National Park",
+      "address": "Phú Quốc National Park, Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.325,
+      "lng": 103.95,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Phú Quốc National Park (Vietnamese: Vườn quốc gia Phú Quốc) is a national park on Phú Quốc Island, in the An Giang Province of Vietnam's Mekong Delta Region.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "ov-phu-quoc-n2590497234",
+      "name": "Pepper Farm",
+      "address": "Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.30655,
+      "lng": 103.98279,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-phu-quoc-n3561455931",
+      "name": "Quan an Cam Tu",
+      "address": "Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.32796,
+      "lng": 103.97211,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-phu-quoc-n3482735049",
+      "name": "Phu Quoc Ridgeback Terrain Raceway",
+      "address": "Phu Quoc, Vietnam",
+      "city": "Phu Quoc",
+      "country": "Vietnam",
+      "lat": 10.25175,
+      "lng": 103.97852,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
     }
   ]
 }

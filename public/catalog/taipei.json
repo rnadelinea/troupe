@@ -5,7 +5,7 @@
   "currency": "TWD",
   "lat": 25.033,
   "lng": 121.5654,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T09:30:13.452Z",
   "places": [
     {
       "id": "tw-taipei-101",
@@ -76,6 +76,90 @@
         "currency": "TWD"
       },
       "source": "curated"
+    },
+    {
+      "id": "wk-taipei-taipei-world-trade-center",
+      "name": "Taipei World Trade Center",
+      "address": "Taipei World Trade Center, Taipei, Taiwan",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.03389,
+      "lng": 121.56222,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Taipei World Trade Center (TWTC; Chinese: 臺北世界貿易中心; pinyin: Táiběi Shìjiè Màoyì Zhōngxīn) was inaugurated in January 1986 by Taiwan's foremost trade promotion organization,…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-taipei-grand-hyatt-taipei",
+      "name": "Grand Hyatt Taipei",
+      "address": "Grand Hyatt Taipei, Taipei, Taiwan",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.03547,
+      "lng": 121.56253,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Grand Hyatt Taipei (Chinese: 台北君悅酒店; pinyin: Táiběi Jūnyuè Jiǔdiàn) is a 5-star luxury hotel in Taipei, Taiwan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-taipei-xiangshan-metro-station",
+      "name": "Xiangshan metro station",
+      "address": "Xiangshan metro station, Taipei, Taiwan",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0327,
+      "lng": 121.5689,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Taipei Metro Xiangshan station is a metro station on the Red Line located in Xinyi, Taipei, Taiwan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-taipei-macau-economic-and-cultural-office-taiwan",
+      "name": "Macau Economic and Cultural Office (Taiwan)",
+      "address": "Macau Economic and Cultural Office (Taiwan), Taipei, Taiwan",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.03361,
+      "lng": 121.56472,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Macau Economic and Cultural Office (traditional Chinese: 澳門經濟文化辦事處; simplified Chinese: 澳门经济文化办事处; pinyin: Àomén Jīngjì Wénhuà Bànshì Chù; Portuguese: Delegação Económica e…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-taipei-european-economic-and-trade-office-in-taiwan",
+      "name": "European Economic and Trade Office in Taiwan",
+      "address": "European Economic and Trade Office in Taiwan, Taipei, Taiwan",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.03444,
+      "lng": 121.56119,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The European Economic and Trade Office in Taiwan (EETO; Chinese: 歐洲經貿辦事處; pinyin: Ōuzhōu Jīngmào Bànshì Chù) is the representative office of European Union (EU) in Taiwan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-taipei-german-institute-taipei",
+      "name": "German Institute, Taipei",
+      "address": "German Institute, Taipei, Taipei, Taiwan",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.03361,
+      "lng": 121.56444,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The German Institute Taipei (German: Deutsches Institut Taipei; Chinese: 德國在台協會) is the overseas representative office of Germany in Taiwan, which promotes the non-diplomatic Ge…",
+      "source": "wikipedia"
     }
   ]
 }

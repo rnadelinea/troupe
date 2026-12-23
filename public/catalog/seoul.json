@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 37.5665,
   "lng": 126.978,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T09:30:13.452Z",
   "places": [
     {
       "id": "kr-gyeongbokgung",
@@ -76,6 +76,118 @@
         "currency": "KRW"
       },
       "source": "curated"
+    },
+    {
+      "id": "wk-seoul-deoksugung",
+      "name": "Deoksugung",
+      "address": "Deoksugung, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5661,
+      "lng": 126.975,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Deoksugung (Korean: 덕수궁; Hanja: 德壽宮), also called Deoksu Palace or Deoksugung Palace, is a former royal palace in Seoul, South Korea.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-city-hall-station-seoul",
+      "name": "City Hall station (Seoul)",
+      "address": "City Hall station (Seoul), Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.56472,
+      "lng": 126.97694,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "City Hall station is a station on Seoul Subway lines 1 and 2.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-hwangudan",
+      "name": "Hwangudan",
+      "address": "Hwangudan, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.56505,
+      "lng": 126.97985,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Hwangudan (Korean: 환구단; Hanja: 圜丘壇) was a shrine complex that still partially stands in Jung District, Seoul, South Korea.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-euljiro-1-il-ga-station",
+      "name": "Euljiro 1(il)-ga station",
+      "address": "Euljiro 1(il)-ga station, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.56611,
+      "lng": 126.9825,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Euljiro 1(il)-ga (Korean: 을지로입구역) is a station on the Line 2 of the Seoul Metropolitan Subway.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-korea-deposit-insurance-corporation",
+      "name": "Korea Deposit Insurance Corporation",
+      "address": "Korea Deposit Insurance Corporation, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.56851,
+      "lng": 126.98074,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Korea Deposit Insurance Corporation (KDIC) is a South Korean deposit insurance corporation, established in 1996 to protect depositors and maintain the stability of the finan…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-monument-for-the-40th-anniversary-of-king-gojong-s-enthronement",
+      "name": "Monument for the 40th Anniversary of King Gojong's Enthronement",
+      "address": "Monument for the 40th Anniversary of King Gojong's Enthronement, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.57056,
+      "lng": 126.9775,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Monument for the 40th Anniversary of King/Emperor Gojong's Enthronement (Korean: 고종 어극 40년 칭경기념비; Hanja: 高宗御極四十年稱慶紀念碑), also called Bigak (비각; 碑閣), is a pavilion near Gwanghwamu…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-art-center-nabi",
+      "name": "Art Center Nabi",
+      "address": "Art Center Nabi, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5699,
+      "lng": 126.9811,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "The Art Center Nabi (Korean: 아트센터나비) is an art museum in Sagan-dong, Jongno District, Seoul, South Korea.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-seoul-chohong-museum-of-finance",
+      "name": "Chohong Museum of Finance",
+      "address": "Chohong Museum of Finance, Seoul, South Korea",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5686,
+      "lng": 126.9764,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "The Chohong Museum of Finance is a numismatics museum in Seoul, South Korea.",
+      "source": "wikipedia"
     }
   ]
 }

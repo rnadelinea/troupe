@@ -5,6 +5,91 @@
   "currency": "PHP",
   "lat": 14.5995,
   "lng": 120.9842,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-23T09:30:13.452Z",
+  "places": [
+    {
+      "id": "wk-manila-black-nazarene",
+      "name": "Black Nazarene",
+      "address": "Black Nazarene, Manila, Philippines",
+      "city": "Manila",
+      "country": "Philippines",
+      "lat": 14.59889,
+      "lng": 120.98361,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Black Nazarene (Spanish: El Nazareno Negro; Filipino: Poóng Itim na Nazareno), officially and liturgically known as Nuestro Padre Jesús Nazareno (lit. 'Our Father Jesus the…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-manila-plaza-miranda",
+      "name": "Plaza Miranda",
+      "address": "Plaza Miranda, Manila, Philippines",
+      "city": "Manila",
+      "country": "Philippines",
+      "lat": 14.59806,
+      "lng": 120.98361,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Plaza Miranda is a public square bounded by Quezon Boulevard, Hidalgo Street and Evangelista Street in Quiapo, Manila.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-manila-carriedo-station",
+      "name": "Carriedo station",
+      "address": "Carriedo station, Manila, Philippines",
+      "city": "Manila",
+      "country": "Philippines",
+      "lat": 14.599,
+      "lng": 120.98136,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Carriedo station is an elevated Light Rail Transit (LRT) station located on the LRT Line 1 (LRT-1) system along the district boundary of Santa Cruz and Quiapo in Manila.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-manila-sm-quiapo",
+      "name": "SM Quiapo",
+      "address": "SM Quiapo, Manila, Philippines",
+      "city": "Manila",
+      "country": "Philippines",
+      "lat": 14.59864,
+      "lng": 120.98183,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "notes": "SM Quiapo (also known as SM Clearance Outlet and SM Carriedo) is the oldest active SM department store, opened in November 1972.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-manila-st-francis-square-bratislava",
+      "name": "St. Francis Square (Bratislava)",
+      "address": "St. Francis Square (Bratislava), Manila, Philippines",
+      "city": "Manila",
+      "country": "Philippines",
+      "lat": 14.5981,
+      "lng": 120.983,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "St.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-manila-philippine-college-of-criminology",
+      "name": "Philippine College of Criminology",
+      "address": "Philippine College of Criminology, Manila, Philippines",
+      "city": "Manila",
+      "country": "Philippines",
+      "lat": 14.60194,
+      "lng": 120.98323,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Philippine College of Criminology (PCCR) is a private secondary and higher education institution located in Quiapo, Manila, Philippines.",
+      "source": "wikipedia"
+    }
+  ]
 }

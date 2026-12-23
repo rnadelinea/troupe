@@ -5,7 +5,7 @@
   "currency": "SGD",
   "lat": 1.3521,
   "lng": 103.8198,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T09:30:13.452Z",
   "places": [
     {
       "id": "sg-gardens",
@@ -76,6 +76,118 @@
         "currency": "SGD"
       },
       "source": "curated"
+    },
+    {
+      "id": "wk-singapore-kong-meng-san-phor-kark-see-monastery",
+      "name": "Kong Meng San Phor Kark See Monastery",
+      "address": "Kong Meng San Phor Kark See Monastery, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.3614,
+      "lng": 103.836,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Kong Meng San Phor Kark See Monastery (KMSPKS), more popularly known as Bright Hill Temple, (simplified Chinese: 光明山普觉禅寺; traditional Chinese: 光明山普覺禪寺; pinyin: Guāngmíng Shā…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-macritchie-reservoir",
+      "name": "MacRitchie Reservoir",
+      "address": "MacRitchie Reservoir, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.34361,
+      "lng": 103.83111,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "MacRitchie Reservoir is Singapore's oldest reservoir and was the first water supply system implemented in Singapore.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-marymount-mrt-station",
+      "name": "Marymount MRT station",
+      "address": "Marymount MRT station, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.34917,
+      "lng": 103.83944,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Marymount MRT station is an underground Mass Rapid Transit (MRT) station on the Circle Line (CCL) in Bishan, Singapore.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-bukit-brown-mrt-station",
+      "name": "Bukit Brown MRT station",
+      "address": "Bukit Brown MRT station, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.33361,
+      "lng": 103.83,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Bukit Brown MRT station is a future underground Mass Rapid Transit (MRT) station on the Circle Line (CCL), located in Novena planning area, Singapore.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-ai-tong-school",
+      "name": "Ai Tong School",
+      "address": "Ai Tong School, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.36056,
+      "lng": 103.83278,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Ai Tong School (simplified Chinese: 爱同学校; traditional Chinese: 愛同學校; pinyin: Àitóng xuéxiào) is a primary school located in Bishan, Singapore.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-lower-peirce-reservoir",
+      "name": "Lower Peirce Reservoir",
+      "address": "Lower Peirce Reservoir, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.36944,
+      "lng": 103.82333,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Lower Peirce Reservoir (Chinese: 贝雅士蓄水池下段 Malay: Takungan Air Lower Peirce) is one of the oldest reservoirs in Singapore.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-syonan-shrine",
+      "name": "Syonan Shrine",
+      "address": "Syonan Shrine, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.34822,
+      "lng": 103.81381,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Syonan Jinja (昭南神社, Shōnan Jinja; lit.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-singapore-sin-ming",
+      "name": "Sin Ming",
+      "address": "Sin Ming, Singapore, Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.35652,
+      "lng": 103.83679,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Sin Ming (Chinese: 新民) is a housing estate located in the subzone of Upper Thomson in the town of Bishan, Singapore.",
+      "source": "wikipedia"
     }
   ]
 }

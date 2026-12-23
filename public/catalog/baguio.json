@@ -5,6 +5,91 @@
   "currency": "PHP",
   "lat": 16.4023,
   "lng": 120.596,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-23T09:30:13.452Z",
+  "places": [
+    {
+      "id": "wk-baguio-camp-john-hay",
+      "name": "Camp John Hay",
+      "address": "Camp John Hay, Baguio, Philippines",
+      "city": "Baguio",
+      "country": "Philippines",
+      "lat": 16.39891,
+      "lng": 120.60946,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Camp John Hay is a mixed-used development which serves as a tourist destination and forest watershed reservation in Baguio, Philippines which was formerly a military base of the…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-baguio-session-road",
+      "name": "Session Road",
+      "address": "Session Road, Baguio, Philippines",
+      "city": "Baguio",
+      "country": "Philippines",
+      "lat": 16.41239,
+      "lng": 120.59766,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Session Road is a six-lane 1.7-kilometer (1.1 mi) major road in Baguio, Philippines.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-baguio-burnham-park-baguio",
+      "name": "Burnham Park (Baguio)",
+      "address": "Burnham Park (Baguio), Baguio, Philippines",
+      "city": "Baguio",
+      "country": "Philippines",
+      "lat": 16.41056,
+      "lng": 120.59472,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Burnham Park, officially known as the Burnham Park Reservation, is a historic urban park located in downtown Baguio, Philippines.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-baguio-sm-city-baguio",
+      "name": "SM City Baguio",
+      "address": "SM City Baguio, Baguio, Philippines",
+      "city": "Baguio",
+      "country": "Philippines",
+      "lat": 16.40882,
+      "lng": 120.59918,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "notes": "SM City Baguio is the 22nd largest shopping mall in the Philippines.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-baguio-baguio-cathedral",
+      "name": "Baguio Cathedral",
+      "address": "Baguio Cathedral, Baguio, Philippines",
+      "city": "Baguio",
+      "country": "Philippines",
+      "lat": 16.41274,
+      "lng": 120.59843,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Baguio Cathedral and Diocesan Shrine of Our Lady of the Atonement is a Roman Catholic cathedral and the see of the Diocese of Baguio in the Philippines.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-baguio-diocese-of-baguio",
+      "name": "Diocese of Baguio",
+      "address": "Diocese of Baguio, Baguio, Philippines",
+      "city": "Baguio",
+      "country": "Philippines",
+      "lat": 16.4128,
+      "lng": 120.598,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Diocese of Baguio (Latin: Dioecesis Baghiopolitana) is a Latin Church of the Catholic Church in the Philippines comprising the city of Baguio and the province of Benguet on…",
+      "source": "wikipedia"
+    }
+  ]
 }

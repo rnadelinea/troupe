@@ -5,6 +5,63 @@
   "currency": "EUR",
   "lat": 48.8566,
   "lng": 2.3522,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
-  "places": []
+  "updatedAt": "2026-12-23T09:30:13.452Z",
+  "places": [
+    {
+      "id": "wk-paris-paris",
+      "name": "Paris",
+      "address": "Paris, Paris, France",
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.8567,
+      "lng": 2.3522,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Paris is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4 km2 (40.7 sq mi), as of January 2026, and a metropolitan p…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-paris-second-french-empire",
+      "name": "Second French Empire",
+      "address": "Second French Empire, Paris, France",
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.85639,
+      "lng": 2.35222,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Second French Empire, officially the French Empire, was the government of France from 1852 to 1870.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-paris-hotel-de-ville-station",
+      "name": "Hôtel de Ville station",
+      "address": "Hôtel de Ville station, Paris, France",
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.85749,
+      "lng": 2.35153,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Hôtel de Ville (French pronunciation: [otɛl də vil] , literally \"City Hall\") is a rapid transit station on lines 1 and 11 of the Paris Metro.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-paris-international-federation-of-film-archives",
+      "name": "International Federation of Film Archives",
+      "address": "International Federation of Film Archives, Paris, France",
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.85661,
+      "lng": 2.35222,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "The International Federation of Film Archives (French: Fédération internationale des archives du film, FIAF) is a film preservation organization founded in Paris in 1938 by the…",
+      "source": "wikipedia"
+    }
+  ]
 }

@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 35.1796,
   "lng": 129.0756,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T09:30:13.452Z",
   "places": [
     {
       "id": "kr-haeundae-capsule",
@@ -41,6 +41,90 @@
         "currency": "KRW"
       },
       "source": "curated"
+    },
+    {
+      "id": "wk-busan-busan",
+      "name": "Busan",
+      "address": "Busan, Busan, South Korea",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.18,
+      "lng": 129.075,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Busan (Korean: 부산; pronounced [pusʰan]; alternatively romanized as Pusan), officially Busan Metropolitan City, is the second most populous city in South Korea, after Seoul; it h…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-busan-busan-asiad-main-stadium",
+      "name": "Busan Asiad Main Stadium",
+      "address": "Busan Asiad Main Stadium, Busan, South Korea",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.19,
+      "lng": 129.05822,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "Busan Asiad Main Stadium (Korean: 부산아시아드주경기장) is a multi-purpose stadium in Busan, South Korea.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-busan-sajik-baseball-stadium",
+      "name": "Sajik Baseball Stadium",
+      "address": "Sajik Baseball Stadium, Busan, South Korea",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.19403,
+      "lng": 129.06161,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "The Sajik Baseball Stadium (Korean: 사직야구장) is a baseball stadium in Sajik-dong, Dongnae-gu, Busan, South Korea.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-busan-sajik-arena",
+      "name": "Sajik Arena",
+      "address": "Sajik Arena, Busan, South Korea",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.19232,
+      "lng": 129.06053,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "The Sajik Arena is an indoor sporting arena located in Busan, South Korea.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-busan-battle-of-korea-strait",
+      "name": "Battle of Korea Strait",
+      "address": "Battle of Korea Strait, Busan, South Korea",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.17944,
+      "lng": 129.07556,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Battle of Korea Strait (Korean: 대한해협 해전; Hanja: 大韓海峽海戰; RR: daehanhaehyeop haejeon; MR: taehanhaehyŏp haejŏn) was a single ship action fought on the first day of the Korean…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-busan-bujeon-station-korail",
+      "name": "Bujeon station (Korail)",
+      "address": "Bujeon station (Korail), Busan, South Korea",
+      "city": "Busan",
+      "country": "South Korea",
+      "lat": 35.16423,
+      "lng": 129.06048,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Bujeon station (Korean: 부전역) is a train station in Seomyeon, Busan, South Korea.",
+      "source": "wikipedia"
     }
   ]
 }
