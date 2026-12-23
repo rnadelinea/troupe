@@ -40,7 +40,14 @@ export function parseReel(
       ? { id: `ig-${code}`, videoUrl: `${REELS_URL}/${code}.mp4` }
       : null;
   }
+  if (host === "vm.tiktok.com" || host === "vt.tiktok.com") {
+    // What TikTok's Share button copies
+    const code = url.pathname.match(/^\/(\w{6,15})\/?$/)?.[1];
+    return code ? { id: `tt-${code}` } : null;
+  }
   if (host === "tiktok.com") {
+    const short = url.pathname.match(/^\/t\/(\w{6,15})\/?$/)?.[1];
+    if (short) return { id: `tt-${short}` };
     const id = url.pathname.match(/\/video\/(\d{10,25})/)?.[1];
     return id ? { id: `tt-${id}` } : null;
   }
@@ -55,6 +62,26 @@ export function parseReel(
       : null;
   }
   return null;
+}
+
+/** The link inside whatever an app's Share button copied, words and all. */
+export function linkIn(text: string): string {
+  const found = text.match(/https?:\/\/[^\s<>"]+/i)?.[0] ?? text.trim();
+  const link = found.replace(/[).,!]+$/, "");
+  return !link || /^https?:\/\//i.test(link) ? link : `https://${link}`;
+}
+
+/** A YouTube video's own title. The other apps don't give theirs out. */
+export async function reelTitle(url: string): Promise<string> {
+  if (!parseReel(url)?.id.startsWith("yt-")) return "";
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    return res.ok ? String((await res.json()).title ?? "") : "";
+  } catch {
+    return "";
+  }
 }
 
 const GUIDE_COUNTRY = "Japan";

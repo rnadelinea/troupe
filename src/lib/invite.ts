@@ -124,21 +124,6 @@ export function buildEmailInviteMessage(params: {
   return { subject, body };
 }
 
-export function ensureInviteUrlInMessage(
-  message: string,
-  inviteUrl: string
-): string {
-  const trimmed = message.trim();
-  const joinUrlRegex = /https?:\/\/[^\s]*\?[^\s]*\bjoin=[^\s]+/i;
-  if (joinUrlRegex.test(trimmed)) {
-    return trimmed.replace(joinUrlRegex, inviteUrl);
-  }
-  if (trimmed.includes(inviteUrl)) {
-    return trimmed;
-  }
-  return trimmed ? `${trimmed}\n\n${inviteUrl}` : inviteUrl;
-}
-
 export function isEmailJsConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID &&

@@ -29,17 +29,22 @@
   color-scheme: light;
   --cover: #243a5e;
   --cover-ink: #fff;
+  --cover-mark: var(--cover-ink);
+  --mark-ink: var(--cover);
+  /* How strong the quieter text on the header is. Every pair here meets WCAG AA. */
+  --soft: 80%;
+  --bar: var(--cover);
   --paper: #f7f7f4;
   --surface: #fff;
   --ink: #1b2230;
   --muted: #5d6470;
-  --hint: #6d7480;
+  --hint: #636a76;
   --line: #e3e3dd;
   --edge: #d3d4ce;
   --wash: #eeeeea;
-  --selected: color-mix(in srgb, var(--cover) 16%, var(--surface));
-  /* The trip's ink marks what you can act on. Vermilion is kept for now, and for removing. */
-  --accent: var(--cover);
+  --selected: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  /* What you can act on is navy. The country only colours the header and the tab bar. */
+  --accent: #243a5e;
   --stamp: #cf3f2a;
   --danger: #b93522;
   --warning: #8a4612;
@@ -52,9 +57,13 @@
   --safe: env(safe-area-inset-bottom, 0px);
   --dock: calc(62px + var(--safe));
   --side: 0px;
-  --calendar: calc(86px + var(--weeks, 2) * 46px + var(--top));
+  --calendar: calc(74px + var(--weeks, 2) * 40px + var(--top));
   --ease: cubic-bezier(0.2, 0.75, 0.24, 1);
-  --sheet-speed: 300ms;
+  /* Goes a touch too far and comes back, for things let go of */
+  --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  /* Leaves fast and arrives slowly, for whole sheets */
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --sheet-speed: 420ms;
   --family: Familjen, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font: 400 16px/1.5 var(--family);
   -webkit-font-smoothing: antialiased;
@@ -63,54 +72,79 @@
   background: var(--paper);
   color: var(--ink);
   scroll-padding-block: 78px calc(10px + var(--dock));
+  /* Swiping back up stops at the top instead of dragging the header down. */
+  overscroll-behavior-y: none;
 }
+/* The header takes the ground its flag's emblem sits on. The tab bar takes the flag's strong colour. */
 :root[data-scene="japan"] {
-  --cover: #21365f;
-}
-:root[data-scene="vietnam"] {
-  --cover: #1c5a4b;
+  --bar: #bc002d;
 }
 :root[data-scene="korea"] {
-  --cover: #6a3350;
+  --bar: #0047a0;
+}
+:root[data-scene="thailand"] {
+  --bar: #2d2a4a;
+}
+:root:is([data-scene="japan"], [data-scene="korea"], [data-scene="thailand"]) {
+  --cover: #fff;
+  --cover-ink: #16233b;
+  --cover-mark: var(--bar);
+  --mark-ink: #fff;
+}
+:root[data-scene="vietnam"] {
+  --cover: #c41a14;
+  --soft: 94%;
+}
+:root[data-scene="taiwan"] {
+  --cover: #000095;
+  --bar: #c4122a;
+}
+:root[data-scene="singapore"] {
+  --cover: #bd1b2b;
+  --soft: 94%;
+}
+:root[data-scene="hongkong"] {
+  --cover: #bd1024;
+  --soft: 94%;
+}
+:root[data-scene="philippines"] {
+  --cover: #0038a8;
+  --bar: #c4102a;
+}
+:root.dark:is([data-scene="japan"], [data-scene="korea"], [data-scene="thailand"]) {
+  --cover: #1a2230;
+  --cover-ink: #fff;
+}
+:root.dark:not([data-scene]) {
+  --cover: #22354e;
 }
 :root.dark {
   color-scheme: dark;
-  --cover: #243349;
-  --paper: #14161a;
-  --surface: #1d2025;
-  --ink: #f4f4f1;
-  --muted: #b3b7be;
-  --hint: #a2a7af;
-  --line: #2d3138;
-  --edge: #3a3f48;
-  --wash: #272b31;
-  --selected: color-mix(in srgb, var(--accent) 24%, var(--surface));
-  --accent: #b3c6ee;
+  --paper: #10151e;
+  --surface: #1a2230;
+  --ink: #f1f5fc;
+  --muted: #b5c1d3;
+  --hint: #98a9c1;
+  --line: #303d50;
+  --edge: #455772;
+  --wash: #253144;
+  --shade: #030810a6;
+  --selected: color-mix(in srgb, var(--accent) 19%, var(--surface));
+  --accent: #a7caff;
   --stamp: #ee6a54;
   --danger: #ff917b;
   --warning: #ffc88e;
   --warning-fill: #422e1e;
 }
-:root.dark[data-scene="japan"] {
-  --cover: #1b2c52;
-}
-:root.dark[data-scene="vietnam"] {
-  --cover: #173e35;
-  --accent: #a5d6c5;
-}
-:root.dark[data-scene="korea"] {
-  --cover: #452338;
-  --accent: #e9b9d0;
-}
 /* Everything on the cover is printed in one pale ink. */
 .cover-band {
   --paper: var(--cover);
   --ink: var(--cover-ink);
-  --muted: #ffffffc4;
-  --hint: #ffffffa8;
+  --muted: color-mix(in srgb, var(--cover-ink) var(--soft), var(--cover));
+  --hint: var(--muted);
   --accent: var(--cover-ink);
   --line: transparent;
-  --wash: #ffffff1f;
+  --wash: color-mix(in srgb, var(--cover-ink) 10%, var(--cover));
   background: var(--cover);
   color: var(--cover-ink);
 }
@@ -181,12 +215,14 @@
     user-select: none;
     -webkit-user-select: none;
     transition:
-      scale 0.18s var(--ease),
-      background-color 0.14s,
-      color 0.14s;
+      scale 0.34s var(--spring),
+      background-color 0.16s,
+      color 0.16s,
+      opacity 0.16s;
   }
   button:active:not(:disabled) {
     scale: 0.965;
+    transition-duration: 0.08s;
   }
   button:disabled,
   button[data-disabled] {
@@ -299,7 +335,7 @@ main:focus {
   padding: 0 15px;
   transition:
     background-color 0.18s,
-    scale 0.18s var(--ease);
+    scale 0.34s var(--spring);
 }
 .primary {
   background: var(--accent);

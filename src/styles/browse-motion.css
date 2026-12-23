@@ -1,0 +1,201 @@
+/* How browsing moves. Everything rests in place without any of this */
+@media (prefers-reduced-motion: no-preference) {
+  /* The big row: the picture lags behind its card, and the cards beside it stand back */
+  @supports (animation-timeline: view(inline)) {
+    .hero-card {
+      view-timeline: --hero inline;
+    }
+    /* Wider than its card, so its edge never shows */
+    .hero-card .hero-picture {
+      inset: 0 -8%;
+      animation: hero-drift linear both;
+    }
+    @keyframes hero-drift {
+      from {
+        transform: translateX(-6%);
+      }
+      to {
+        transform: translateX(6%);
+      }
+    }
+    @media (max-width: 899px) {
+      /* Not on the card itself: that would move the point it snaps to */
+      .hero-card > .cover {
+        animation: hero-stand linear both;
+      }
+      @keyframes hero-stand {
+        from {
+          transform: translateX(-3.5%) scale(0.93);
+        }
+        50% {
+          transform: none;
+        }
+        to {
+          transform: translateX(3.5%) scale(0.93);
+        }
+      }
+      /* The bookmark keeps to its corner */
+      .hero-card > .save-button {
+        animation: hero-corner linear both;
+      }
+      @keyframes hero-corner {
+        from {
+          transform: translate(-22px, 10px);
+        }
+        50% {
+          transform: none;
+        }
+        to {
+          transform: translate(0, 10px);
+        }
+      }
+    }
+    /* In a rule of its own, or the build folds it into the shorthand, where browsers reject it */
+    .hero-card > :is(.cover, .save-button),
+    .hero-card > .cover > .hero-picture {
+      animation-timeline: --hero;
+    }
+  }
+  .hero-card > .cover:active:not(:disabled) {
+    scale: 0.975;
+  }
+
+  /* A kind of place gives like a cushion, and its drawing answers */
+  .kind-tile:active:not(:disabled) {
+    scale: 1;
+  }
+  .kind-tile .place-icon {
+    transform-origin: 50% 100%;
+    transition: scale 0.42s var(--spring);
+  }
+  .kind-tile:active .place-icon {
+    scale: 1.05 0.88;
+    transition-duration: 0.09s;
+  }
+  @keyframes tile-wiggle {
+    22% {
+      transform: rotate(-8deg);
+    }
+    48% {
+      transform: rotate(5.5deg);
+    }
+    74% {
+      transform: rotate(-2.5deg);
+    }
+  }
+  .kind-tile[aria-pressed="true"] .place-icon path {
+    transform-box: view-box;
+    transform-origin: 50% 85%;
+    animation: tile-wiggle 0.52s 0.04s ease-in-out;
+  }
+
+  /* A row's cards stand a little apart until it's seen, then close up from the right */
+  .shelf-track {
+    --apart: 10px;
+  }
+  .shelf-card:nth-child(2) {
+    --apart: 19px;
+    --turn: 1;
+  }
+  .shelf-card:nth-child(3) {
+    --apart: 28px;
+    --turn: 2;
+  }
+  .shelf-card:nth-child(n + 4) {
+    --apart: 37px;
+    --turn: 3;
+  }
+  .shelf-track:not([data-seen]) > .shelf-card > * {
+    translate: var(--apart) 0;
+  }
+  @keyframes shelf-close {
+    from {
+      translate: var(--apart) 0;
+    }
+  }
+  .shelf-track[data-seen] > .shelf-card > * {
+    animation: shelf-close 0.52s calc(var(--turn, 0) * 40ms) var(--ease) backwards;
+  }
+
+  /* The card gives, and its picture comes a little closer */
+  .shelf-card .cover:active:not(:disabled) {
+    scale: 0.955;
+  }
+  .shelf-picture {
+    transition: scale 0.4s var(--ease);
+  }
+  .shelf-card .cover:active .shelf-picture {
+    scale: 1.06;
+    transition-duration: 0.14s;
+  }
+
+  /* A drawing that comes into view stirs once, part by part. It starts and ends at rest */
+  .drawing-in:not(.performs, .performs *) [data-move]:not([data-move="draw"]) {
+    transform-box: view-box;
+    transform-origin: 50% 80%;
+    animation: stir-lift 0.42s calc(min(var(--i, 0), 6) * 0.03s) ease-in-out;
+  }
+  @keyframes stir-lift {
+    40% {
+      transform: translateY(-1.6px) scale(1.03);
+    }
+    75% {
+      transform: translateY(0.4px) scale(0.995);
+    }
+  }
+  .drawing-in:not(.performs, .performs *) :is([data-move="rock"], [data-move="swing"], [data-move="sway"]) {
+    animation-name: stir-lean;
+    animation-delay: 0s;
+    animation-duration: 0.55s;
+  }
+  .drawing-in:not(.performs, .performs *) [data-move="swing"] {
+    transform-origin: 50% 0;
+  }
+  @keyframes stir-lean {
+    30% {
+      transform: rotate(-3deg);
+    }
+    68% {
+      transform: rotate(1.6deg);
+    }
+  }
+  .drawing-in:not(.performs, .performs *) :is([data-move="drift"], [data-move="slide"]) {
+    animation-name: stir-drift;
+    animation-duration: 0.55s;
+  }
+  @keyframes stir-drift {
+    40% {
+      transform: translateX(-2px);
+    }
+    75% {
+      transform: translateX(0.6px);
+    }
+  }
+
+  /* The outline waits a moment, so a quick load never flashes it, then breathes from left to right */
+  @keyframes outline-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .outline {
+    animation: outline-in 0.3s 0.15s ease-out backwards;
+  }
+  @keyframes outline-breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  .outline i {
+    animation: outline-breathe 1.5s ease-in-out infinite;
+  }
+  .outline i:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .outline i:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .outline i:nth-child(n + 4) {
+    animation-delay: 0.36s;
+  }
+}

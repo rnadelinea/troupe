@@ -1,27 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  BedDouble,
-  Landmark,
-  MapPin,
-  Ticket,
-  TrainFront,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
+import { memo, useEffect, useRef, useState } from "react";
+import { PlaceIcon } from "@/components/PlaceIcon";
 import { railwayLogo } from "@/lib/brands";
 import { findGuide, guidePhotoUrl } from "@/lib/guide";
-import { fetchAutoCoverPhotoUrl, getTripImageDataUrl } from "@/lib/image-store";
+import { usePhoto } from "./TripMedia";
+import { getTripImageDataUrl } from "@/lib/image-store";
+import { placeArt, plainArt } from "@/lib/place-art";
+import { checkedPhoto } from "@/lib/place-photos";
 import type { ImageAttachment, PlaceCategory } from "@/types/trip";
 
-export const CATEGORY_ICON: Record<PlaceCategory, LucideIcon> = {
-  activity: Ticket,
-  food: Utensils,
-  sight: Landmark,
-  stay: BedDouble,
-  transit: TrainFront,
-  other: MapPin,
+const decoded = (url: string) => {
+  const image = new Image();
+  image.src = url;
+  return image.decode().catch(() => {});
+};
+/** A photo fades in when it has loaded. One that's already here shows at once. */
+const hideUntilLoaded = (img: HTMLImageElement | null) => {
+  if (img && !img.complete) img.dataset.loading = "";
+};
+const showLoaded = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  delete e.currentTarget.dataset.loading;
 };
 
 interface PlacePhotoProps {
@@ -30,39 +29,46 @@ interface PlacePhotoProps {
   city?: string;
   category: PlaceCategory;
   guideId?: string;
-  /** The group's own photo comes first, then the guide's, then one from the web */
+  /** Personal photos take priority over the downloaded guide. */
   attachment?: ImageAttachment;
+  thumbnail?: "small" | "card";
 }
 
-export function PlacePhoto({
+export const PlacePhoto = memo(function PlacePhoto({
   tripId,
   name,
   city,
   category,
   guideId,
   attachment,
+  thumbnail,
 }: PlacePhotoProps) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const guideUrl = guidePhotoUrl(findGuide({ guideId, name }));
+  const ref = useRef<HTMLElement | null>(null);
+  const checked = checkedPhoto(name, city);
+  const original = guidePhotoUrl(findGuide({ guideId, name })) ?? checked?.url ?? null;
+  const guideUrl = thumbnail && original
+    ? original.replace(/\/(guide|places)\/([^/]+\.webp)$/, `/thumbs/${thumbnail}/$1/$2`)
+    : original;
   const [found, setFound] = useState<string | null>(null);
-  const needsLookup = Boolean(attachment) || !guideUrl;
+  const photo = usePhoto(attachment ? null : guideUrl);
+  /** The guide photo that has been drawn, or that turned out not to load */
+  const [shown, setShown] = useState<string>();
+  const [broken, setBroken] = useState<string>();
 
   useEffect(() => {
     setFound(attachment?.localDataUrl ?? null);
-    if (!needsLookup || attachment?.localDataUrl || !ref.current) return;
+    if (!attachment || attachment.localDataUrl || !ref.current) return;
     // Only look a photo up once its card is about to be seen
     let cancelled = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        const lookup = attachment
-          ? getTripImageDataUrl(tripId, attachment.id)
-          : category === "transit"
-            ? Promise.resolve(null)
-            : fetchAutoCoverPhotoUrl(name, city);
+        const lookup = getTripImageDataUrl(tripId, attachment.id);
         void lookup
-          .then((url) => {
+          .then(async (url) => {
+            // Shown only once it can be drawn at once, so it fades in whole
+            if (url) await decoded(url);
             if (!cancelled) setFound(url);
           })
           .catch(() => {});
@@ -74,26 +80,60 @@ export function PlacePhoto({
       cancelled = true;
       observer.disconnect();
     };
-  }, [tripId, name, city, category, attachment, needsLookup]);
+  }, [tripId, name, city, category, attachment]);
 
-  const src = found ?? guideUrl;
-  const Icon = CATEGORY_ICON[category];
-  if (src) {
+  if (found) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" loading="lazy" decoding="async" />;
+    return (
+      <img
+        ref={image => {
+          ref.current = image;
+          hideUntilLoaded(image);
+        }}
+        src={found}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className={attachment?.localDataUrl ? "photo" : "photo arrived"}
+        onLoad={showLoaded}
+        onError={showLoaded}
+      />
+    );
   }
-  const railway = category === "transit" ? railwayLogo(name) : undefined;
+  const railway = category === "transit" ? railwayLogo(name, thumbnail === "small") : undefined;
   if (railway) {
     return (
-      <span ref={ref} className="placeholder-photo with-logo">
+      <span ref={node => { ref.current = node; }} className="placeholder-photo with-logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={railway} alt="" />
       </span>
     );
   }
+  // Until its photo has loaded, a well-known place has its own drawing, and any other the one for its type
+  const art = (category === "stay" ? null : placeArt(name)) ?? plainArt(category);
   return (
-    <span ref={ref} className="placeholder-photo">
-      <Icon aria-hidden="true" />
+    <span ref={node => { ref.current = node; }} className="placeholder-photo">
+      {(!photo || shown !== photo) && <PlaceIcon art={art} />}
+      {photo && broken !== photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={photo}
+          src={photo}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="photo over-drawing"
+          style={checked?.focus ? { objectPosition: checked.focus } : undefined}
+          ref={hideUntilLoaded}
+          onLoad={(e) => {
+            const image = e.currentTarget;
+            showLoaded(e);
+            // The drawing goes once the photo has faded in over it
+            setTimeout(() => image.isConnected && setShown(photo), 400);
+          }}
+          onError={() => setBroken(photo)}
+        />
+      )}
     </span>
   );
-}
+});

@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 36.1408,
   "lng": 137.2521,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-23T12:23:55.348Z",
   "places": [
     {
       "id": "jp-shirakawago",
@@ -37,6 +37,11 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 240,
       "notes": "Double-decker gondola above the snow line on clear days. Check wind, visibility, and the final return bus to Takayama before heading up.",
+      "estimatedPrice": {
+        "amount": 3800,
+        "currency": "JPY"
+      },
+      "theme": "view",
       "source": "curated"
     },
     {
@@ -109,6 +114,7 @@
         "currency": "JPY"
       },
       "notes": "Guided 2-hour snowshoe walk from Shirakabadaira. Private option adds camp-stove bread and coffee. Do instead of a plain ropeway ride.",
+      "theme": "nature",
       "source": "curated"
     },
     {
@@ -130,144 +136,112 @@
       "source": "curated"
     },
     {
-      "id": "wk-takayama-takayama-gifu",
-      "name": "Takayama, Gifu",
-      "address": "Takayama, Gifu, Takayama, Japan",
+      "id": "takayama-takayama-jinya",
+      "name": "Takayama Jinya",
+      "address": "1-5 Hachiken-machi, Takayama, Gifu, Japan",
       "city": "Takayama",
       "country": "Japan",
-      "lat": 36.14603,
-      "lng": 137.25217,
+      "lat": 36.13964,
+      "lng": 137.25764,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Takayama (高山市, Takayama-shi; Japanese pronunciation: [takaꜜjama, takajama(ꜜɕi)]) is a city located in Gifu Prefecture, Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "source": "curated"
     },
     {
-      "id": "wk-takayama-hida-minzoku-mura-folk-village",
-      "name": "Hida Minzoku Mura Folk Village",
-      "address": "Hida Minzoku Mura Folk Village, Takayama, Japan",
+      "id": "takayama-wada-house",
+      "name": "Wada House",
+      "address": "997 Ogimachi, Shirakawa, Ono District, Gifu, Japan",
       "city": "Takayama",
       "country": "Japan",
-      "lat": 36.13225,
-      "lng": 137.23444,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "Hida Folk Village, Hida no Sato (飛騨民俗村, 飛騨の里, Hida Minzoku Mura, Hida no Sato) is an open-air museum of close to 30 old farmhouses illustrating the traditional architectural sty…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-takayama-battle-of-ankokuji",
-      "name": "Battle of Ankokuji",
-      "address": "Battle of Ankokuji, Takayama, Japan",
-      "city": "Takayama",
-      "country": "Japan",
-      "lat": 36.22148,
-      "lng": 137.23167,
+      "lat": 36.25992,
+      "lng": 136.90763,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Battle of Ankokuji (安国寺の戦い) was a battle on 2 November 1542 during the Sengoku period (16th century) of Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 45,
+      "source": "curated"
     },
     {
-      "id": "wk-takayama-hikaru-museum",
-      "name": "Hikaru Museum",
-      "address": "Hikaru Museum, Takayama, Japan",
+      "id": "takayama-kappa-bridge-kamikochi",
+      "name": "Kappa Bridge (Kamikochi)",
+      "address": "Kamikochi, Azumi, Matsumoto, Nagano, Japan",
       "city": "Takayama",
       "country": "Japan",
-      "lat": 36.15597,
-      "lng": 137.23428,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "Hikaru Museum (光記念館, Hikaru Kinenkan) is a museum in Takayama, Gifu Prefecture, Japan, comprising exhibition rooms for fine arts, archaeological research, and history, including…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-takayama-matsukura-castle-hida-province",
-      "name": "Matsukura Castle (Hida Province)",
-      "address": "Matsukura Castle (Hida Province), Takayama, Japan",
-      "city": "Takayama",
-      "country": "Japan",
-      "lat": 36.1261,
-      "lng": 137.2341,
+      "lat": 36.24884,
+      "lng": 137.63784,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Matsukura Castle (松倉城, Matsukura-jō) was a castle in Takayama, Gifu Prefecture, Japan (formerly Hida Province).",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 60,
+      "source": "curated"
     },
     {
-      "id": "wk-takayama-takayama-castle",
-      "name": "Takayama Castle",
-      "address": "Takayama Castle, Takayama, Japan",
+      "id": "takayama-sakurayama-hachimangu-shrine",
+      "name": "Sakurayama Hachimangu Shrine",
+      "address": "178 Sakura-machi, Takayama, Gifu, Japan",
       "city": "Takayama",
       "country": "Japan",
-      "lat": 36.13819,
-      "lng": 137.26358,
+      "lat": 36.14827,
+      "lng": 137.26056,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Takayama Castle (高山城, Takayama-jō) was a Japanese castle located in the city of Takayama, Gifu Prefecture, Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 30,
+      "source": "curated"
     },
     {
-      "id": "wk-takayama-hida-gokoku-shrine",
-      "name": "Hida Gokoku Shrine",
-      "address": "Hida Gokoku Shrine, Takayama, Japan",
+      "id": "takayama-miyagawa-morning-market",
+      "name": "Miyagawa Morning Market",
+      "address": "Shimosannomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.14469,
+      "lng": 137.25785,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-sanmachi-suji",
+      "name": "Sanmachi Suji",
+      "address": "Kamisannomachi, Takayama, Gifu, Japan",
       "city": "Takayama",
       "country": "Japan",
       "lat": 36.14087,
-      "lng": 137.26318,
+      "lng": 137.25966,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hida Gokoku Shrine (飛騨護國神社, Hida Gokoku Jinja) is a Shinto shrine located in Takayama, Gifu Prefecture, Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 90,
+      "source": "curated"
     },
     {
-      "id": "wk-takayama-minashi-shrine",
-      "name": "Minashi Shrine",
-      "address": "Minashi Shrine, Takayama, Japan",
+      "id": "takayama-hida-kokubunji-temple",
+      "name": "Hida Kokubunji Temple",
+      "address": "1-83 Sowa-machi, Takayama, Gifu, Japan",
       "city": "Takayama",
       "country": "Japan",
-      "lat": 36.08531,
-      "lng": 137.25186,
+      "lat": 36.1435,
+      "lng": 137.25384,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hida-Ichinomiya Minashi Shrine (飛騨一宮水無神社, Hida Ichinomiya Minashi Jinja), commonly: Minashi Shrine (水無神社, Minashi Jinja) is a Shinto shrine located in the Ichinomiya neighborhoo…",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 30,
+      "source": "curated"
     },
     {
-      "id": "wk-takayama-hida-ichinomiya-station",
-      "name": "Hida-Ichinomiya Station",
-      "address": "Hida-Ichinomiya Station, Takayama, Japan",
+      "id": "takayama-nakabashi-bridge",
+      "name": "Nakabashi Bridge",
+      "address": "Hon-machi, Takayama, Gifu, Japan",
       "city": "Takayama",
       "country": "Japan",
-      "lat": 36.0883,
-      "lng": 137.2483,
+      "lat": 36.14001,
+      "lng": 137.2592,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hida-Ichinomiya Station (飛騨一ノ宮駅, Hida-Ichinomiya-eki) is a railway station on the Takayama Main Line in the city of Takayama, Gifu Prefecture, Japan, operated by Central Japan R…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-takayama-takayama-station",
-      "name": "Takayama Station",
-      "address": "Takayama Station, Takayama, Japan",
-      "city": "Takayama",
-      "country": "Japan",
-      "lat": 36.1406,
-      "lng": 137.2519,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Takayama Station (高山駅, Takayama-eki) is a railway station on the Takayama Main Line in the city of Takayama, Gifu Prefecture, Japan, operated by Central Japan Railway Company (J…",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 15,
+      "source": "curated"
     }
   ]
 }

@@ -1,0 +1,152 @@
+/* The day on a map: it fills what the dates leave, with the stops in a row below. */
+.mode-map .day-stack { padding: 0; }
+.day-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The 12px the page leaves above the tabs, where the chosen one stands out */
+  height: calc(100dvh - var(--calendar) - var(--dock) - 12px);
+  min-height: 330px;
+}
+.day-map-frame { position: relative; flex: 1; min-height: 0; background: var(--wash); }
+.day-map-box, .day-map-box > div { height: 100%; }
+.day-map-frame .tier-map-failed { inset: 0; }
+.route-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.route-line path { fill: none; stroke-linecap: round; }
+.route-line path:first-child { stroke: var(--surface); stroke-width: 7; opacity: .85; }
+.route-line path:last-child { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1 7; }
+.day-pin .tier-pin-photo { width: 38px; height: 38px; border-radius: 50%; }
+.day-pin b { background: var(--accent); color: var(--paper); font-variant-numeric: tabular-nums; }
+.whole-day {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 9px #08142129;
+  font-size: 14px;
+  font-weight: 600;
+}
+.route-strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 18px;
+  padding: 10px 18px 8px;
+  background: var(--paper);
+}
+.route-strip li { display: flex; flex: none; align-items: center; }
+.route-card { display: flex; scroll-snap-align: start; }
+.route-open {
+  display: flex;
+  width: 192px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  text-align: left;
+}
+.route-photo { position: relative; flex: none; }
+.route-photo > :is(.photo, .placeholder-photo, .ride-mark) {
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.route-photo b {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border: 2px solid var(--paper);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 11px;
+  line-height: 1;
+}
+.route-text { min-width: 0; }
+.route-text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.route-text time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.route-card[data-selected] strong { color: var(--accent); font-weight: 700; }
+/* Not on the map yet */
+.route-find {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  min-width: 58px;
+  margin-right: 14px;
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.route-find svg { width: 16px; height: 16px; }
+.route-leg {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 56px;
+  min-height: 56px;
+  margin-inline: 2px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+a.route-leg { color: var(--accent); }
+.route-leg > svg { width: 19px; height: 19px; }
+.route-leg .ride-mark { width: 22px; height: 22px; }
+.route-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding-inline: 8px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.route-strip li:only-child .route-add { padding-left: 0; }
+.place-open .meta.loved { display: flex; align-items: center; gap: 4px; font-size: 14px; letter-spacing: -.01em; overflow: hidden; color: var(--accent); white-space: nowrap; }
+.place-open .meta.loved svg { flex: none; width: 13px; height: 13px; color: var(--stamp); }
+@media (max-width: 899px) {
+  .mode-map .place-library { display: none; }
+}
+@media (min-width: 900px) {
+  /* The map gets the room the ideas have elsewhere */
+  .planning-layout.mode-map { grid-template-columns: minmax(0, 1fr) 250px; }
+  .mode-map .place-grid { grid-template-columns: minmax(0, 1fr); }
+  .mode-map .date-grid { max-width: 440px; }
+  .mode-map .day-map-frame { border-radius: 16px; overflow: hidden; }
+  .mode-map .day-map { height: calc(100dvh - var(--calendar) - 40px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pin-in { from { opacity: 0; transform: translateY(-12px) scale(.6); } 70% { transform: translateY(1px) scale(1.05); } }
+  @keyframes leg-in { from { opacity: 0; } }
+  /* The day unfolds in order: a stop, the way on, the next stop */
+  .day-pin { animation: pin-in .3s var(--ease) calc(var(--i) * 80ms) backwards; }
+  .route-line g { animation: leg-in .26s ease-out calc(var(--i) * 80ms + 130ms) backwards; }
+  .whole-day { animation: appear .16s ease-out; }
+}

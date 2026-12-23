@@ -20,6 +20,8 @@ const OUT_DIR = path.join(ROOT, "public", "catalog");
 
 const IS_LIVE = process.argv.includes("--live");
 const MAX_PER_CITY = 45;
+/** A city with this many hand-checked places is never topped up from the web. */
+const CHECKED_CITY = 15;
 const CATEGORY_CAPS = {
   sights: 12,
   restaurants: 12,
@@ -367,8 +369,9 @@ async function main() {
       (p) => p.source && p.source !== "curated"
     );
 
-    let discovered = existingDiscovered;
-    if (IS_LIVE) {
+    const isChecked = curated.length >= CHECKED_CITY;
+    let discovered = isChecked ? [] : existingDiscovered;
+    if (IS_LIVE && !isChecked) {
       const freshWiki = [];
       const freshOverpass = [];
       let liveSucceeded = false;

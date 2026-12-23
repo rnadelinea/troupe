@@ -4,8 +4,8 @@
   },
   "auth": {
     "providers": {
-      "anonymous": true,
-      "emailPassword": true,
+      "anonymous": false,
+      "emailPassword": false,
       "googleSignIn": {
         "oAuthBrandDisplayName": "Troupe",
         "supportEmail": "rnadelinea09@gmail.com",

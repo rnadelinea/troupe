@@ -1,0 +1,3845 @@
+{
+  "nagoya-atsuta-shrine": {
+    "name": "Atsuta Shrine",
+    "city": "Nagoya",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Atsuta_Shrine_02.JPG"
+  },
+  "nagoya-tokugawa-art-museum": {
+    "name": "Tokugawa Art Museum",
+    "city": "Nagoya",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tokugawa_Art_Museum_New_Building_ac.jpg"
+  },
+  "nagoya-port-of-nagoya-public-aquarium": {
+    "name": "Port of Nagoya Public Aquarium",
+    "city": "Nagoya",
+    "author": "Cesar I. Martins from Jundiai, Brazil",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baleia_-_Whale_Beluga_-_Nagoya_Aquarium_-_Japan_(15838120466).jpg"
+  },
+  "nagoya-toyota-commemorative-museum-of-industry-and-technology": {
+    "name": "Toyota Commemorative Museum of Industry and Technology",
+    "city": "Nagoya",
+    "author": "KKPCW（Kyu3）",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_Entrance_of_Toyota_Commemorative_Museum_of_Industry_and_Technology_-_3.jpg"
+  },
+  "nagoya-inuyama-castle": {
+    "name": "Inuyama Castle",
+    "city": "Nagoya",
+    "author": "Hyppolyte de Saint-Rambert",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Inuyama_Castle_(Inuyama_Aichi)_VLux5_hdsr_11.jpg"
+  },
+  "nagoya-yabaton-yabacho-main-store": {
+    "name": "Yabaton Yabacho Main Store",
+    "city": "Nagoya",
+    "author": "bryan...",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%9F%A2%E5%A0%B4%E3%81%A8%E3%82%93_%E3%82%8F%E3%82%89%E3%81%98%E3%81%A8%E3%82%93%E3%81%8B%E3%81%A4,_(15830121946).jpg"
+  },
+  "jp-osaka-castle": {
+    "name": "Osaka Castle Park",
+    "city": "Osaka",
+    "author": "SOUTHPASIFIC",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2025,Osaka,15_(79).jpg"
+  },
+  "jp-kuromon": {
+    "name": "Kuromon Ichiba Market",
+    "city": "Osaka",
+    "author": "DVMG",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuromon_Market_-_panoramio_(3).jpg"
+  },
+  "osaka-tsutenkaku-tower": {
+    "name": "Tsutenkaku Tower",
+    "city": "Osaka",
+    "author": "Wiki.cullin",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shinsekai_street_view_toward_Ts%C5%ABtenkaku_at_night_in_Osaka,_Japan.jpg"
+  },
+  "osaka-umeda-sky-building": {
+    "name": "Umeda Sky Building",
+    "city": "Osaka",
+    "author": "Los Paseos from Earth",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Building_the_Sky_(48338486027).jpg"
+  },
+  "osaka-sumiyoshi-taisha": {
+    "name": "Sumiyoshi Taisha",
+    "city": "Osaka",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sumiyoshi-taisha,_Sorihashi.jpg"
+  },
+  "osaka-osaka-aquarium-kaiyukan": {
+    "name": "Osaka Aquarium Kaiyukan",
+    "city": "Osaka",
+    "author": "SpiceMan",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Acuario_de_Osaka_-_Edificio.jpg"
+  },
+  "nara-todai-ji": {
+    "name": "Todai-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Daibutsu-den_in_Todaiji_Nara01bs3200.jpg"
+  },
+  "nara-nara-park": {
+    "name": "Nara Park",
+    "city": "Nara",
+    "author": "nobu3withfoxy from Iga,Mie, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_grasslands_(52125747849).jpg"
+  },
+  "nara-kasuga-taisha": {
+    "name": "Kasuga Taisha",
+    "city": "Nara",
+    "author": "唐戈",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dougong_of_Kasuga-taisha.JPG"
+  },
+  "nara-kofuku-ji": {
+    "name": "Kofuku-ji",
+    "city": "Nara",
+    "author": "Cun Cun",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kofukuji_Central_Golden_Hall.jpg"
+  },
+  "nara-horyu-ji": {
+    "name": "Horyu-ji",
+    "city": "Nara",
+    "author": "ONO Masanobu",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Horyu-ji_Kondo_and_Five-story_Pagoda_2022.jpg"
+  },
+  "nara-yakushi-ji": {
+    "name": "Yakushi-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Yakushiji_Nara03s3s4350.jpg"
+  },
+  "nara-toshodai-ji": {
+    "name": "Toshodai-ji",
+    "city": "Nara",
+    "author": "Zairon",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nara_Toshodai-ji_Courtyard_3.jpg"
+  },
+  "nara-heijo-palace-site-suzaku-gate": {
+    "name": "Heijo Palace Site (Suzaku Gate)",
+    "city": "Nara",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Heijokyo_Suzakumon_05.JPG"
+  },
+  "nara-isuien-garden": {
+    "name": "Isuien Garden",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Isuien_Nara15n4592.jpg"
+  },
+  "takayama-takayama-jinya": {
+    "name": "Takayama Jinya",
+    "city": "Takayama",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:090919_Takayama_Jinya_Takayama_Japan02s3.jpg"
+  },
+  "takayama-wada-house": {
+    "name": "Wada House",
+    "city": "Takayama",
+    "author": "小石川人晃",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wada_House_(Shirakawa_Village,_Gifu_Prefecture)_02.jpg"
+  },
+  "takayama-kappa-bridge-kamikochi": {
+    "name": "Kappa Bridge (Kamikochi)",
+    "city": "Takayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:150920_Kappa-bashi_Kamikochi_Japan01n.jpg"
+  },
+  "takayama-sakurayama-hachimangu-shrine": {
+    "name": "Sakurayama Hachimangu Shrine",
+    "city": "Takayama",
+    "author": "そらみみ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chozuya_of_Sakurayama_Hachiman_Shrine.JPG"
+  },
+  "vn-my-khe-son-tra": {
+    "name": "My Khe Beach & Son Tra Peninsula (Lady Buddha)",
+    "city": "Da Nang",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Son-Tra-Peninsula_Da-Nang_Vietnam_Statue-of-the-Bodhisattva-of-Mercy-01.jpg"
+  },
+  "vn-marble-mountains": {
+    "name": "Marble Mountains (Ngu Hanh Son) & Am Phu Cave",
+    "city": "Da Nang",
+    "author": "Dragfyre",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marble_Mountains_View_3.JPG"
+  },
+  "vn-dragon-bridge-night-market": {
+    "name": "Dragon Bridge Fire Show & Son Tra Night Market",
+    "city": "Da Nang",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_R%E1%BB%93ng.jpg"
+  },
+  "vn-bana-hills": {
+    "name": "Sun World Ba Na Hills & Golden Bridge",
+    "city": "Da Nang",
+    "author": "Vivu Vietnam",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Golden_Bridge,_Ba_Na_Hills,_Da_Nang,_Vietnam.jpg"
+  },
+  "vn-han-market": {
+    "name": "Han Market (Da Nang Souvenirs & Ao Dai)",
+    "city": "Da Nang",
+    "author": "Daderot",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Han_Market_-_Da_Nang,_Vietnam_-_DSC02375.JPG"
+  },
+  "da-nang-museum-of-cham-sculpture": {
+    "name": "Museum of Cham Sculpture",
+    "city": "Da Nang",
+    "author": "Dalbera Jean-Pierre",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:La_cour_du_mus%C3%A9e_Cham_de_Da_Nang_-_panoramio.jpg"
+  },
+  "da-nang-da-nang-cathedral-pink-church": {
+    "name": "Da Nang Cathedral (Pink Church)",
+    "city": "Da Nang",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ba_Na_Hills_and_Da_Nang_-_DaNang10239.jpg"
+  },
+  "da-nang-my-son-sanctuary": {
+    "name": "My Son Sanctuary",
+    "city": "Da Nang",
+    "author": "shankar s. from Dubai, united arab emirates",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:A_far_view_of_the_ruins_at_My_Son_(30992152933).jpg"
+  },
+  "da-nang-hai-van-pass-hai-van-gate": {
+    "name": "Hai Van Pass & Hai Van Gate",
+    "city": "Da Nang",
+    "author": "Andre Hospers",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Nang_Lang_Co_Deo_Hai_Van_(28142).jpg"
+  },
+  "kyoto-nishiki-market": {
+    "name": "Nishiki Market",
+    "city": "Kyoto",
+    "author": "Anagoria",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20260428_Nishiki_Markt_05_Kyoto,_Japan_anagoria.jpg"
+  },
+  "kyoto-nijo-castle": {
+    "name": "Nijo Castle",
+    "city": "Kyoto",
+    "author": "Sergiy Galyonkin from Raleigh, USA",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gates_to_Shogun%27s_palace,_Kyoto_(52413397365).jpg"
+  },
+  "kyoto-kiyomizu-dera": {
+    "name": "Kiyomizu-dera",
+    "city": "Kyoto",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera_autumn_night.jpg"
+  },
+  "nara-nakatanido": {
+    "name": "Nakatanido",
+    "city": "Nara",
+    "author": "https://www.flickr.com/people/marufish/",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanjodori_Nakatanido.jpg"
+  },
+  "osaka-dotonbori": {
+    "name": "Dotonbori",
+    "city": "Osaka",
+    "author": "Sakai Yayoi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Dotonbori_yoru.jpg"
+  },
+  "nagoya-noritake-garden": {
+    "name": "Noritake Garden",
+    "city": "Nagoya",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:230429_Noritake_Garden_Nagoya_Japan03s3.jpg"
+  },
+  "nagoya-tokugawaen-garden": {
+    "name": "Tokugawaen Garden",
+    "city": "Nagoya",
+    "author": "Tomio344456",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kosenkyo_in_Tokugawaen,_Tokugawa-cho_Higashi_Ward_Nagoya_2021.jpg"
+  },
+  "nagoya-osu-kannon-temple": {
+    "name": "Osu Kannon Temple",
+    "city": "Nagoya",
+    "author": "gundam2345",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E9%A0%88%E8%A6%B3%E9%9F%B3_-_panoramio_-_gundam2345.jpg"
+  },
+  "takayama-miyagawa-morning-market": {
+    "name": "Miyagawa Morning Market",
+    "city": "Takayama",
+    "author": "bryan... from Taipei, Taiwan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hida-Takayama_Miyagawa_Morning_Market_(15668520238).jpg"
+  },
+  "vn-han-river-cruise": {
+    "name": "Da Nang Han River Night Cruise",
+    "city": "Da Nang",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Nang_-_DaNang1492.jpg"
+  },
+  "da-nang-con-market": {
+    "name": "Con Market",
+    "city": "Da Nang",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Con_Market_1.jpg"
+  },
+  "da-nang-han-river-swing-bridge": {
+    "name": "Han River Swing Bridge",
+    "city": "Da Nang",
+    "author": "Fa2f",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Han_River_Bridge,_Da_Nang_-_not_so_wide_-_dove.jpg"
+  },
+  "vn-mi-quang-ba-mua": {
+    "name": "Mi Quang Ba Mua (Local Da Nang Noodles)",
+    "city": "Da Nang"
+  },
+  "vn-be-man-seafood": {
+    "name": "Hai San Be Man (My Khe Beachfront Seafood)",
+    "city": "Da Nang"
+  },
+  "vn-cong-caphe-danang": {
+    "name": "Cong Caphe (Bach Dang Riverfront Coconut Coffee)",
+    "city": "Da Nang"
+  },
+  "nagoya-scmaglev-and-railway-park": {
+    "name": "SCMAGLEV and Railway Park",
+    "city": "Nagoya",
+    "author": "nimame This photo was taken with Sony DSC-RX100",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:123-1_SCMaglev_and_Railway_Park_20120722.jpg"
+  },
+  "nagoya-yamamotoya-sohonke-main-store": {
+    "name": "Yamamotoya Sohonke Main Store",
+    "city": "Nagoya",
+    "author": "HQA02330",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamamotoya-Souhonke-Sakae-Nagoya-001.jpg"
+  },
+  "takayama-sanmachi-suji": {
+    "name": "Sanmachi Suji",
+    "city": "Takayama",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanmachi_Takayama_201706.jpg"
+  },
+  "takayama-hida-kokubunji-temple": {
+    "name": "Hida Kokubunji Temple",
+    "city": "Takayama",
+    "author": "島倉徳八",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%A3%9B%E9%A8%A8%E5%9B%BD%E5%88%86%E5%AF%BA_%E5%A4%A7%E9%8A%80%E6%9D%8F.01.JPG"
+  },
+  "takayama-nakabashi-bridge": {
+    "name": "Nakabashi Bridge",
+    "city": "Takayama",
+    "author": "lienyuan lee",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E6%A9%8B_Nakabashi_Bridge_-_panoramio_(1).jpg"
+  },
+  "da-nang-museum": {
+    "name": "Da Nang Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-fine-arts-museum": {
+    "name": "Da Nang Fine Arts Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-military-zone-5-museum": {
+    "name": "Military Zone 5 Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-dong-dinh-museum": {
+    "name": "Dong Dinh Museum",
+    "city": "Da Nang"
+  },
+  "da-nang-art-in-paradise": {
+    "name": "3D Museum Art in Paradise",
+    "city": "Da Nang"
+  },
+  "da-nang-ban-co-peak": {
+    "name": "Ban Co Peak",
+    "city": "Da Nang"
+  },
+  "da-nang-non-nuoc-beach": {
+    "name": "Non Nuoc Beach",
+    "city": "Da Nang"
+  },
+  "da-nang-non-nuoc-stone-village": {
+    "name": "Non Nuoc Stone Carving Village",
+    "city": "Da Nang"
+  },
+  "da-nang-nam-o-village": {
+    "name": "Nam O Fish Sauce Village",
+    "city": "Da Nang"
+  },
+  "da-nang-apec-park": {
+    "name": "APEC Park",
+    "city": "Da Nang"
+  },
+  "da-nang-than-tai-hot-springs": {
+    "name": "Than Tai Hot Spring Park",
+    "city": "Da Nang"
+  },
+  "da-nang-mikazuki-water-park": {
+    "name": "Mikazuki 365 Water Park",
+    "city": "Da Nang"
+  },
+  "da-nang-helio-night-market": {
+    "name": "Helio Night Market",
+    "city": "Da Nang"
+  },
+  "da-nang-banh-xeo-ba-duong": {
+    "name": "Banh Xeo Ba Duong",
+    "city": "Da Nang"
+  },
+  "da-nang-bun-cha-ca-109": {
+    "name": "Bun Cha Ca 109",
+    "city": "Da Nang"
+  },
+  "da-nang-mi-quang-1a": {
+    "name": "Mi Quang 1A",
+    "city": "Da Nang"
+  },
+  "da-nang-banh-trang-di-hoa": {
+    "name": "Banh Trang Kep Di Hoa",
+    "city": "Da Nang"
+  },
+  "da-nang-madame-lan": {
+    "name": "Madame Lan",
+    "city": "Da Nang"
+  },
+  "da-nang-la-maison-1888": {
+    "name": "La Maison 1888",
+    "city": "Da Nang"
+  },
+  "nara-shin-yakushi-ji": {
+    "name": "Shin-Yakushi-ji",
+    "city": "Nara",
+    "author": "Dddeco at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shin-Yakushiji_2002.JPG"
+  },
+  "nara-naramachi": {
+    "name": "Naramachi",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Naramachii01n3200.jpg"
+  },
+  "nara-nigatsu-do": {
+    "name": "Nigatsu-do",
+    "city": "Nara",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nigatsu-d%C5%8D_at_Todaiji_1.jpg"
+  },
+  "nara-yoshikien-garden": {
+    "name": "Yoshikien Garden",
+    "city": "Nara",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yoshiki-en.jpg"
+  },
+  "nara-nara-national-museum": {
+    "name": "Nara National Museum",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:140927_Nara_National_Museum_Nara_Japan03bs5.jpg"
+  },
+  "nara-hokki-ji": {
+    "name": "Hokki-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Hokiji02ds1920.jpg"
+  },
+  "nara-horin-ji": {
+    "name": "Horin-ji",
+    "city": "Nara",
+    "author": "OhMyDeer",
+    "license": "CC BY-SA 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Horinji_Ikaruga_Nara.jpg",
+    "focus": "50% 25%"
+  },
+  "nara-muro-ji": {
+    "name": "Muro-ji",
+    "city": "Nara",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Murouji,_hondou-3.jpg"
+  },
+  "nara-omiwa-shrine": {
+    "name": "Omiwa Shrine",
+    "city": "Nara",
+    "author": "KishujiRapid",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Omiwa_Shrine_Worship_Hall.jpg"
+  },
+  "nara-tanzan-shrine": {
+    "name": "Tanzan Shrine",
+    "city": "Nara",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tanzan-jinja,_keidai.jpg"
+  },
+  "nara-asuka-dera": {
+    "name": "Asuka-dera",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Asuka-dera_Asuka_Nara_pref03n4050.jpg"
+  },
+  "nara-ishibutai-tomb": {
+    "name": "Ishibutai Tomb",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Ishibutai-kofun_Asuka_Nara_pref05n4592.jpg"
+  },
+  "nara-kashihara-shrine": {
+    "name": "Kashihara Shrine",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:251206_Kashihara_Shrine_Kashihara_Nara_pref_Japan05s3.jpg"
+  },
+  "nara-mount-yoshino": {
+    "name": "Mount Yoshino",
+    "city": "Nara",
+    "author": "Tawashi2006",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Cherry_blossoms_at_Yoshinoyama_02.jpg"
+  },
+  "nara-yoshimizu-shrine": {
+    "name": "Yoshimizu Shrine",
+    "city": "Nara",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yoshimizu-jinja_haiden.jpg"
+  },
+  "nara-koriyama-castle": {
+    "name": "Koriyama Castle",
+    "city": "Nara",
+    "author": "Fg2",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Koriyama-Castle-M6697.jpg"
+  },
+  "nara-akishino-dera": {
+    "name": "Akishino-dera",
+    "city": "Nara",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Akishinodera1.jpg"
+  },
+  "nara-hannya-ji": {
+    "name": "Hannya-ji",
+    "city": "Nara",
+    "author": "Hamachidori",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cosmos_Garden_at_Hannyaji03.jpg",
+    "focus": "70% 30%"
+  },
+  "nara-imaicho": {
+    "name": "Imaicho",
+    "city": "Nara",
+    "author": "ignis",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Imaich%C5%8D_Kashihara_JPN_002.jpg"
+  },
+  "nara-joruri-ji": {
+    "name": "Joruri-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Joruriji_Kizugawa_Kyoto_pref_Japan02s3.jpg"
+  },
+  "nara-chugu-ji": {
+    "name": "Chugu-ji",
+    "city": "Nara",
+    "author": "Wiiii",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chuguji_Hondo_2008.jpg"
+  },
+  "nara-nara-prefectural-museum-of-art": {
+    "name": "Nara Prefectural Museum of Art",
+    "city": "Nara",
+    "author": "Degueulasse",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nara_Prefectural_Museum_of_Art_201409.jpg"
+  },
+  "nara-takamatsuzuka-tomb": {
+    "name": "Takamatsuzuka Tomb",
+    "city": "Nara",
+    "author": "8-hachiro",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Takamatsuzuka_2014.JPG"
+  },
+  "kobe-kitano-ijinkan": {
+    "name": "Kitano Ijinkan",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kitano_Street_Kobe01s5s4110.jpg"
+  },
+  "kobe-weathercock-house": {
+    "name": "Weathercock House",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_kitano_thomas_house07_2816.jpg"
+  },
+  "kobe-nankinmachi-chinatown": {
+    "name": "Nankinmachi Chinatown",
+    "city": "Kobe",
+    "author": "Tomomarusan",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe-Nankinmachi.JPG"
+  },
+  "kobe-kobe-port-tower": {
+    "name": "Kobe Port Tower",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_port_tower12s3200.jpg",
+    "focus": "50% 30%"
+  },
+  "kobe-meriken-park": {
+    "name": "Meriken Park",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_Meriken_Park01bs3200.jpg"
+  },
+  "kobe-nunobiki-falls": {
+    "name": "Nunobiki Falls",
+    "city": "Kobe",
+    "author": "Laitr Keiows",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Odaki,_from_the_Nunobiki_Falls.jpg"
+  },
+  "kobe-nunobiki-herb-gardens": {
+    "name": "Nunobiki Herb Gardens",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_Nunobiki_Herb_Garden09bs3200.jpg"
+  },
+  "kobe-ikuta-shrine": {
+    "name": "Ikuta Shrine",
+    "city": "Kobe",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ikuta-jinja,_haiden-1.jpg"
+  },
+  "kobe-kobe-city-museum": {
+    "name": "Kobe City Museum",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_city_museum02s3200.jpg"
+  },
+  "kobe-kobe-maritime-museum": {
+    "name": "Kobe Maritime Museum",
+    "city": "Kobe",
+    "author": "Tomomarusan",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobekaiyohakubutsukan2.JPG"
+  },
+  "kobe-kobe-suma-sea-world": {
+    "name": "Kobe Suma Sea World",
+    "city": "Kobe",
+    "author": "Haiskawa",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%A5%9E%E6%88%B8%E9%A0%88%E7%A3%A8%E3%82%B7%E3%83%BC%E3%83%AF%E3%83%BC%E3%83%AB%E3%83%89_%E3%82%B7%E3%83%A3%E3%83%81%E3%81%AE%E3%83%A2%E3%83%8B%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88.jpg"
+  },
+  "kobe-kobe-oji-zoo": {
+    "name": "Kobe Oji Zoo",
+    "city": "Kobe",
+    "author": "Corpse Reviver",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_oji_zoo_2009_April_01.jpg"
+  },
+  "kobe-sorakuen-garden": {
+    "name": "Sorakuen Garden",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Sorakuen09n3200.jpg"
+  },
+  "kobe-takenaka-carpentry-tools-museum": {
+    "name": "Takenaka Carpentry Tools Museum",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:160312_Takenaka_Carpentry_Tools_Museum_Kobe_Japan03s3.jpg"
+  },
+  "kobe-hyogo-prefectural-museum-of-art": {
+    "name": "Hyogo Prefectural Museum of Art",
+    "city": "Kobe",
+    "author": "Tak1701d",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyogo_prefectural_museum_of_art15_2000.JPG"
+  },
+  "kobe-great-hanshin-awaji-earthquake-memorial": {
+    "name": "Great Hanshin-Awaji Earthquake Memorial",
+    "city": "Kobe",
+    "author": "KishujiRapid",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Disaster_Reduction_and_Human_Renovation_Institution.jpg"
+  },
+  "kobe-nagata-shrine": {
+    "name": "Nagata Shrine",
+    "city": "Kobe",
+    "author": "日:Jnn",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Nagatajinjya0906.JPG"
+  },
+  "kobe-minatogawa-shrine": {
+    "name": "Minatogawa Shrine",
+    "city": "Kobe",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Minatogawajinja-shomen.jpg"
+  },
+  "kobe-kobe-mosque": {
+    "name": "Kobe Mosque",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_mosque01_2816.jpg",
+    "focus": "50% 30%"
+  },
+  "kobe-takarazuka-grand-theater": {
+    "name": "Takarazuka Grand Theater",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Takarazuka_grand_theater03s3200.jpg"
+  },
+  "kobe-osamu-tezuka-manga-museum": {
+    "name": "Osamu Tezuka Manga Museum",
+    "city": "Kobe",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Osamu_Tezuka_Manga_Museum_ac_(2).jpg",
+    "focus": "50% 40%"
+  },
+  "kobe-nakayama-dera": {
+    "name": "Nakayama-dera",
+    "city": "Kobe",
+    "author": "user:Hiroyuki0904",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Nakayamadera_Pagoda.JPG",
+    "focus": "50% 35%"
+  },
+  "kobe-taisan-ji": {
+    "name": "Taisan-ji",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Taisanji14s3200.jpg"
+  },
+  "kobe-rokko-alpine-botanical-garden": {
+    "name": "Rokko Alpine Botanical Garden",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Rokko_alpine_botanical_garden02.jpg"
+  },
+  "himeji-himeji-castle": {
+    "name": "Himeji Castle",
+    "city": "Himeji",
+    "author": "_steffen",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji_Castle,_Hy%C5%8Dgo_Prefecture;_August_2018_(04).jpg"
+  },
+  "himeji-koko-en-garden": {
+    "name": "Koko-en Garden",
+    "city": "Himeji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji_Koukoen32n4592.jpg"
+  },
+  "himeji-engyo-ji-mount-shosha": {
+    "name": "Engyo-ji (Mount Shosha)",
+    "city": "Himeji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Engyoji05s4592.jpg"
+  },
+  "himeji-hyogo-prefectural-museum-of-history": {
+    "name": "Hyogo Prefectural Museum of History",
+    "city": "Himeji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyogo_Prefectural_Museum_of_History01s3872.jpg"
+  },
+  "himeji-himeji-central-park": {
+    "name": "Himeji Central Park",
+    "city": "Himeji",
+    "author": "Rsa",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji-central-park-entrance.JPG"
+  },
+  "himeji-himeji-city-aquarium": {
+    "name": "Himeji City Aquarium",
+    "city": "Himeji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji_City_Aquarium_Himeji_Hyogo_pref_Japan01n.jpg"
+  },
+  "himeji-himeji-city-zoo": {
+    "name": "Himeji City Zoo",
+    "city": "Himeji",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji_city_zoo.jpg"
+  },
+  "himeji-himeji-city-museum-of-literature": {
+    "name": "Himeji City Museum of Literature",
+    "city": "Himeji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji_City_Museum_of_Literature04s3872.jpg"
+  },
+  "kinosaki-kinosaki-onsen": {
+    "name": "Kinosaki Onsen",
+    "city": "Kinosaki",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kinosaki_onsen02_1920.jpg"
+  },
+  "kinosaki-genbudo-cave": {
+    "name": "Genbudo Cave",
+    "city": "Kinosaki",
+    "author": "Hashi photo",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Genbudo_Park_in_Toyooka_Hyogo.JPG"
+  },
+  "kinosaki-takeda-castle-ruins": {
+    "name": "Takeda Castle Ruins",
+    "city": "Kinosaki",
+    "author": "Baku13",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20130507_takeda_castle_10.jpg"
+  },
+  "awaji-awaji-yumebutai": {
+    "name": "Awaji Yumebutai",
+    "city": "Awaji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Awaji_yumebutai19s3.jpg"
+  },
+  "awaji-naruto-whirlpools": {
+    "name": "Naruto Whirlpools",
+    "city": "Awaji",
+    "author": "Hellbuny",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Naruto_Whirlpools_taken_4-21-2008.jpg"
+  },
+  "awaji-awaji-farm-park-england-hill": {
+    "name": "Awaji Farm Park England Hill",
+    "city": "Awaji",
+    "author": "Akas1950",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020-09-10.%E6%B7%A1%E8%B7%AF%E3%83%95%E3%82%A1%E3%83%BC%E3%83%A0%E3%83%91%E3%83%BC%E3%82%AF%E3%82%A4%E3%83%B3%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%81%AE%E4%B8%98.jpg"
+  },
+  "awaji-awaji-hanasajiki": {
+    "name": "Awaji Hanasajiki",
+    "city": "Awaji",
+    "author": "アトさん",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyogo_Prefectural_Awaji_Hanasajiki_Park-Antirrhinum_majus.jpg"
+  },
+  "awaji-akashi-kaikyo-national-government-park": {
+    "name": "Akashi Kaikyo National Government Park",
+    "city": "Awaji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:AKNGP07s3872.jpg"
+  },
+  "wakayama-wakayama-castle": {
+    "name": "Wakayama Castle",
+    "city": "Wakayama",
+    "author": "Wak89",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wakayama_Castle_2011_Kuruwa.jpg"
+  },
+  "wakayama-kishu-toshogu-shrine": {
+    "name": "Kishu Toshogu Shrine",
+    "city": "Wakayama",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kisyu_Toshogu_tomon.jpg"
+  },
+  "wakayama-wakayama-marina-city": {
+    "name": "Wakayama Marina City",
+    "city": "Wakayama",
+    "author": "Yanajin33",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Porto_Europe_-_Entrance2.jpg"
+  },
+  "wakayama-kongobu-ji": {
+    "name": "Kongobu-ji",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kongobuji_Koyasan01n4272.jpg"
+  },
+  "wakayama-okunoin-cemetery": {
+    "name": "Okunoin Cemetery",
+    "city": "Wakayama",
+    "author": "Dokudami",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gobyoubasi.jpg"
+  },
+  "wakayama-shirahama-beach": {
+    "name": "Shirahama Beach",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:131221_Shirarahama_Beach_Shirahama_Wakayama_pref_Japan09bs.jpg"
+  },
+  "wakayama-sandanbeki-cliffs": {
+    "name": "Sandanbeki Cliffs",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:131221_Sandanbeki_Shirahama_Wakayama_pref_Japan07bs12.jpg"
+  },
+  "wakayama-senjojiki-rock-plateau": {
+    "name": "Senjojiki Rock Plateau",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:131221_Senjojiki_Shirahama_Wakayama_pref_Japan03s3.jpg"
+  },
+  "wakayama-engetsu-island": {
+    "name": "Engetsu Island",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:131222_Engetsu_Island_Shirahama_Wakayama_pref_Japan01bs.jpg"
+  },
+  "wakayama-nachi-falls": {
+    "name": "Nachi Falls",
+    "city": "Wakayama",
+    "author": "Alpsdake",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nachi_Falls_2025-10-13.jpg",
+    "focus": "50% 40%"
+  },
+  "wakayama-kumano-nachi-taisha": {
+    "name": "Kumano Nachi Taisha",
+    "city": "Wakayama",
+    "author": "Kansai explorer",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kumano-Nachi-shrine002.JPG"
+  },
+  "wakayama-seiganto-ji": {
+    "name": "Seiganto-ji",
+    "city": "Wakayama",
+    "author": "Alpsdake",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Three-storied_Pagoda_of_Seiganto-ji_and_Nachi_Falls.jpg"
+  },
+  "wakayama-kumano-hongu-taisha": {
+    "name": "Kumano Hongu Taisha",
+    "city": "Wakayama",
+    "author": "Tim Notari from Tanabe-Shi Wakayama-Ken, Japan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Inside_the_Kumano_Hongu_Taisha.jpg"
+  },
+  "wakayama-yunomine-onsen": {
+    "name": "Yunomine Onsen",
+    "city": "Wakayama",
+    "author": "Nekosuki",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kumano_Kodo_pilgrimage_route_Yunomine_Onsen_World_heritage_%E7%86%8A%E9%87%8E%E5%8F%A4%E9%81%93_%E6%B9%AF%E3%81%AE%E5%B3%B0%E6%B8%A9%E6%B3%8956.JPG"
+  },
+  "wakayama-kawayu-onsen": {
+    "name": "Kawayu Onsen",
+    "city": "Wakayama",
+    "author": "Nekosuki",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kawayu_onsen1.JPG"
+  },
+  "shiga-hikone-castle": {
+    "name": "Hikone Castle",
+    "city": "Shiga",
+    "author": "Martin Falbisoner",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hikone_Castle_November_2016_-01.jpg",
+    "focus": "50% 45%"
+  },
+  "shiga-genkyuen-garden": {
+    "name": "Genkyuen Garden",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Genkyuen09s3200.jpg"
+  },
+  "shiga-miho-museum": {
+    "name": "Miho Museum",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:241119_MIHO_MUSEUM_Koga_Shiga_pref_Japan08s3.jpg"
+  },
+  "shiga-himure-hachiman-shrine": {
+    "name": "Himure Hachiman Shrine",
+    "city": "Shiga",
+    "author": "先従隗始",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Himure_Hachiman-g%C5%AB_Shrine_20220227_03.jpg"
+  },
+  "shiga-nagahama-castle": {
+    "name": "Nagahama Castle",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:180922_Nagahama_Castle_Nagahama_Shiga_pref_Japan01.JPG"
+  },
+  "shiga-kurokabe-square": {
+    "name": "Kurokabe Square",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:211021_Kurokabe_Square_Nagahama_Shiga_prefecture_Japan01s3.jpg"
+  },
+  "shiga-ishiyama-dera": {
+    "name": "Ishiyama-dera",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Ishiyamadera45n4272.jpg"
+  },
+  "shiga-omi-shrine": {
+    "name": "Omi Shrine",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Omi-jingu02n4592.jpg"
+  },
+  "shiga-hiyoshi-taisha": {
+    "name": "Hiyoshi Taisha",
+    "city": "Shiga",
+    "author": "baggio4ever",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hiyoshi_Taisha_shrine_%E6%97%A5%E5%90%89%E5%A4%A7%E7%A4%BE9_-_panoramio.jpg"
+  },
+  "shiga-azuchi-castle-ruins": {
+    "name": "Azuchi Castle Ruins",
+    "city": "Shiga",
+    "author": "Akonnchiroll",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Azuchi_Castle_Tower.jpg"
+  },
+  "shiga-shigaraki-ceramic-cultural-park": {
+    "name": "Shigaraki Ceramic Cultural Park",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Shigaraki_Ceramic_Cultural_Park15s3872.jpg"
+  },
+  "shiga-taga-taisha": {
+    "name": "Taga Taisha",
+    "city": "Shiga",
+    "author": "Original uploader was Yanajin33 (Edited by 663h)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taga-taisha_Haiden-b.jpg"
+  },
+  "nara-isonokami-shrine": {
+    "name": "Isonokami Shrine",
+    "city": "Nara",
+    "author": "Zeter114514",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Isonokami_Jingu_Haiden1.jpg"
+  },
+  "nara-kinpusen-ji": {
+    "name": "Kinpusen-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kinpusenji_Yoshino_Nara02n4272.jpg"
+  },
+  "nara-saidai-ji": {
+    "name": "Saidai-ji",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Saidai-ji_Nara_Japan08bs3.jpg"
+  },
+  "nara-taima-dera": {
+    "name": "Taima-dera",
+    "city": "Nara",
+    "author": "8-hachiro",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taimadera_Mandarahall_201905b.jpg"
+  },
+  "nara-tanize-suspension-bridge": {
+    "name": "Tanize Suspension Bridge",
+    "city": "Nara",
+    "author": "Tamago Moffle",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Suspension_bridge_of_Tanize_2010.07.28_-_Merged-1.jpg"
+  },
+  "kobe-akashi-kaikyo-bridge": {
+    "name": "Akashi Kaikyo Bridge",
+    "city": "Kobe",
+    "author": "Tysto",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Akashi_Bridge.JPG"
+  },
+  "kobe-suma-dera": {
+    "name": "Suma-dera",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Sumadera02s2040.jpg"
+  },
+  "kobe-hanshin-koshien-stadium": {
+    "name": "Hanshin Koshien Stadium",
+    "city": "Kobe",
+    "author": "百楽兎",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Summer_Koshien_2009_Final.jpg"
+  },
+  "kobe-nishinomiya-shrine": {
+    "name": "Nishinomiya Shrine",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Nishinomiya-jinja01s4592.jpg"
+  },
+  "kobe-akashi-castle": {
+    "name": "Akashi Castle",
+    "city": "Kobe",
+    "author": "KishujiRapid",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Akashi_Castle_20200623.jpg"
+  },
+  "kobe-kobe-fashion-museum": {
+    "name": "Kobe Fashion Museum",
+    "city": "Kobe",
+    "author": "Unknown author",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_fashion_museum03bs3200.jpg"
+  },
+  "himeji-ako-castle": {
+    "name": "Ako Castle",
+    "city": "Himeji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:141115_Ako_Castle_Ako_Hyogo_pref_Japan01bs3.jpg"
+  },
+  "kinosaki-onsen-ji": {
+    "name": "Onsen-ji",
+    "city": "Kinosaki",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:161030_Onsenji_Toyooka_Hyogo_pref_Japan01n.jpg"
+  },
+  "kinosaki-izushi-castle": {
+    "name": "Izushi Castle",
+    "city": "Kinosaki",
+    "author": "投稿者が撮影",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Izushi_Castle_025.jpg"
+  },
+  "kinosaki-kinosaki-marine-world": {
+    "name": "Kinosaki Marine World",
+    "city": "Kinosaki",
+    "author": "Hashi photo",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kinosaki_Marine_World001.jpg"
+  },
+  "awaji-izanagi-shrine": {
+    "name": "Izanagi Shrine",
+    "city": "Awaji",
+    "author": "ChiefHira",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Izanagi-jingu_Haiden.JPG"
+  },
+  "awaji-sumoto-castle": {
+    "name": "Sumoto Castle",
+    "city": "Awaji",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Sumoto_Castle_Awaji_Island_Japan03n.jpg"
+  },
+  "awaji-onokoro-island-shrine": {
+    "name": "Onokoro Island Shrine",
+    "city": "Awaji",
+    "author": "Pinqui",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Onokorojima_Jinjya_1.jpg"
+  },
+  "wakayama-negoro-ji": {
+    "name": "Negoro-ji",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Negoroji01s3200.jpg"
+  },
+  "wakayama-kokawa-dera": {
+    "name": "Kokawa-dera",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kokawadera09s3872.jpg"
+  },
+  "wakayama-koyasan-reihokan-museum": {
+    "name": "Koyasan Reihokan Museum",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Autumn_Koyasan_Reihokan02n3200.jpg"
+  },
+  "wakayama-kumano-hayatama-taisha": {
+    "name": "Kumano Hayatama Taisha",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kumanohayatama-taisha10s4s4440.jpg"
+  },
+  "wakayama-hashigui-iwa-rocks": {
+    "name": "Hashigui-iwa Rocks",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:180429_Hashiguiiwa_Kushimoto_Wakayama_pref_Japan02bs.jpg"
+  },
+  "wakayama-dorokyo-gorge": {
+    "name": "Dorokyo Gorge",
+    "city": "Wakayama",
+    "author": "玄史生",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Doro_Valley_Feb2010_2686.jpg"
+  },
+  "wakayama-shiomisaki-lighthouse": {
+    "name": "Shiomisaki Lighthouse",
+    "city": "Wakayama",
+    "author": "BUNBUN",
+    "license": "CC BY-SA 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Shionomisaki-lighthouse_Jul2006.jpg"
+  },
+  "shiga-hachiman-bori-canal": {
+    "name": "Hachiman-bori Canal",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Hachimanbori07s3200.jpg"
+  },
+  "shiga-chikubu-island": {
+    "name": "Chikubu Island",
+    "city": "Shiga",
+    "author": "HAL-Guandu",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chikubushima-2016-07-21.jpg"
+  },
+  "shiga-lake-biwa-museum": {
+    "name": "Lake Biwa Museum",
+    "city": "Shiga",
+    "author": "Kekero",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%BB%8B%E8%B3%80%E7%9C%8C%E7%AB%8B%E7%90%B5%E7%90%B6%E6%B9%96%E5%8D%9A%E7%89%A9%E9%A4%A8%E5%A4%96%E8%A6%B3.jpg"
+  },
+  "shiga-ukimido-mangetsu-ji": {
+    "name": "Ukimido (Mangetsu-ji)",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Mangetsuji_Otsu_Shiga02n4500.jpg"
+  },
+  "shiga-eigen-ji": {
+    "name": "Eigen-ji",
+    "city": "Shiga",
+    "author": "Unknown author",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Eigen-ji_(Rinzai_temple).jpg"
+  },
+  "shiga-kongorin-ji": {
+    "name": "Kongorin-ji",
+    "city": "Shiga",
+    "author": "VanishingDuck at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kongourinji_hondou_01.jpg"
+  },
+  "shiga-saimyo-ji": {
+    "name": "Saimyo-ji",
+    "city": "Shiga",
+    "author": "z tanuki",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Saimyouji_temple_,_%E8%A5%BF%E6%98%8E%E5%AF%BA_%E6%9C%AC%E5%A0%82_-_panoramio.jpg"
+  },
+  "shiga-koka-ninja-village": {
+    "name": "Koka Ninja Village",
+    "city": "Shiga",
+    "author": "z tanuki",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Koga-no-sato_Ninja_village_,_%E7%94%B2%E8%B3%80%E3%81%AE%E9%87%8C_%E5%BF%8D%E8%A1%93%E6%9D%91_-_panoramio_(8).jpg"
+  },
+  "shiga-sagawa-art-museum": {
+    "name": "Sagawa Art Museum",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Sagawa_art_museum01s3200.jpg"
+  },
+  "nara-dorogawa-onsen": {
+    "name": "Dorogawa Onsen",
+    "city": "Nara",
+    "author": "伊勢雷堂2",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%B4%9E%E5%B7%9D%E6%B8%A9%E6%B3%89_%E5%B1%B1%E4%B8%8A%E5%B7%9D.jpg"
+  },
+  "nara-kitora-tomb": {
+    "name": "Kitora Tomb",
+    "city": "Nara",
+    "author": "8-hachiro",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kitora_201611a.jpg"
+  },
+  "kinosaki-kannabe-highlands": {
+    "name": "Kannabe Highlands",
+    "city": "Kinosaki",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:130914_Kannabe_highlands_Toyooka_Hyogo_pref_Japan01s3.jpg"
+  },
+  "shiga-yogo-lake": {
+    "name": "Yogo Lake",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Lake_Yogo01s3200.jpg"
+  },
+  "shiga-mount-ibuki": {
+    "name": "Mount Ibuki",
+    "city": "Shiga",
+    "author": "kazu2011",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mount_Ibuki_and_N700_Series_Shinkansen.jpg"
+  },
+  "shiga-shiga-museum-of-art": {
+    "name": "Shiga Museum of Art",
+    "city": "Shiga",
+    "author": "Rui.ishiguro",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shiga_Museum_of_Art_exterior.jpg"
+  },
+  "kyoto-ginkaku-ji-silver-pavilion": {
+    "name": "Ginkaku-ji (Silver Pavilion)",
+    "city": "Kyoto",
+    "author": "掬茶",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Silver_Pavilion_(Ginkaku)_20260921.jpg"
+  },
+  "kyoto-nanzen-ji": {
+    "name": "Nanzen-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:251213_Nanzen-ji_Kyoto_Japan01s3.jpg"
+  },
+  "kyoto-tofuku-ji": {
+    "name": "Tofuku-ji",
+    "city": "Kyoto",
+    "author": "PlusMinus",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:TofukujiSanmon.jpg"
+  },
+  "kyoto-to-ji": {
+    "name": "To-ji",
+    "city": "Kyoto",
+    "author": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Toji_2015.JPG"
+  },
+  "kyoto-ryoan-ji": {
+    "name": "Ryoan-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:250201_Ryoan-ji_Kyoto_Japan06s3.jpg"
+  },
+  "kyoto-tenryu-ji": {
+    "name": "Tenryu-ji",
+    "city": "Kyoto",
+    "author": "osakaosaka",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tenryuji_Kyoto.jpg"
+  },
+  "kyoto-daitoku-ji": {
+    "name": "Daitoku-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:251230_Daitoku-ji_Kyoto_Japan01s3.jpg"
+  },
+  "kyoto-kodai-ji": {
+    "name": "Kodai-ji",
+    "city": "Kyoto",
+    "author": "No machine-readable author provided. Fg2 assumed (based on copyright claims).",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Kodaiji_Teahouse_Dimage_0159.jpg"
+  },
+  "kyoto-yasaka-shrine": {
+    "name": "Yasaka Shrine",
+    "city": "Kyoto",
+    "author": "Zairon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto_Yasaka-jinja_B%C3%BChne_%26_Nebentor_2.jpg"
+  },
+  "kyoto-heian-shrine": {
+    "name": "Heian Shrine",
+    "city": "Kyoto",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Heian-jingu,_keidai-1.jpg"
+  },
+  "kyoto-kyoto-imperial-palace": {
+    "name": "Kyoto Imperial Palace",
+    "city": "Kyoto",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto-gosho_Kenreimon_(open).JPG"
+  },
+  "kyoto-philosophers-path": {
+    "name": "Philosopher's Path",
+    "city": "Kyoto",
+    "author": "David Monniaux",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Japan_Kyoto_philosophers_walk_DSC00297.jpg"
+  },
+  "kyoto-sanjusangen-do": {
+    "name": "Sanjusangen-do",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanjusangendo_temple01s1408.jpg"
+  },
+  "kyoto-eikan-do": {
+    "name": "Eikan-do",
+    "city": "Kyoto",
+    "author": "Martin Falbisoner",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Eikan-do_Zenrin-ji,_November_2016_-03.jpg"
+  },
+  "kyoto-gion": {
+    "name": "Gion",
+    "city": "Kyoto",
+    "author": "Andreas Tack",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Gion.jpg"
+  },
+  "kyoto-ninna-ji": {
+    "name": "Ninna-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Ninnaji_Kyoto07n4500.jpg"
+  },
+  "kyoto-kitano-tenmangu-shrine": {
+    "name": "Kitano Tenmangu Shrine",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kitano-tenmangu_Kyoto_Japan41s3s4592.jpg"
+  },
+  "kyoto-shimogamo-shrine": {
+    "name": "Shimogamo Shrine",
+    "city": "Kyoto",
+    "author": "Mochi at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shimogamo_01.jpg"
+  },
+  "kyoto-kamigamo-shrine": {
+    "name": "Kamigamo Shrine",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kamo-wakeikazuchi-jinja24n3200.jpg"
+  },
+  "kyoto-kifune-shrine": {
+    "name": "Kifune Shrine",
+    "city": "Kyoto",
+    "author": "Chi King",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E8%B2%B4%E8%88%B9%E7%A5%9E%E7%A4%BE_Kibune_Jinja_(KYOTO-JAPAN)_(4951368080).jpg"
+  },
+  "kyoto-kurama-dera": {
+    "name": "Kurama-dera",
+    "city": "Kyoto",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kurama-dera_sanmon.jpg"
+  },
+  "kyoto-sanzen-in": {
+    "name": "Sanzen-in",
+    "city": "Kyoto",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanzen%27in_01.JPG"
+  },
+  "kyoto-daigo-ji": {
+    "name": "Daigo-ji",
+    "city": "Kyoto",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:DaigojiPagoda3242.jpg",
+    "focus": "50% 40%"
+  },
+  "kyoto-chion-in": {
+    "name": "Chion-in",
+    "city": "Kyoto",
+    "author": "BriYYZ from Toronto, Canada",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chion-in_(7151259687).jpg"
+  },
+  "kyoto-yasaka-pagoda": {
+    "name": "Yasaka Pagoda",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Hokanji_Kyoto01n4272.jpg",
+    "focus": "50% 25%"
+  },
+  "kyoto-ninenzaka-and-sannenzaka": {
+    "name": "Ninenzaka and Sannenzaka",
+    "city": "Kyoto",
+    "author": "Aporon999",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanneizaka-kyoto.JPG"
+  },
+  "kyoto-togetsukyo-bridge": {
+    "name": "Togetsukyo Bridge",
+    "city": "Kyoto",
+    "author": "Blue Lotus from Arashiyama, Kyoto",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Togetsukyo_in_Kyoto_Arashiyama.jpg"
+  },
+  "kyoto-iwatayama-monkey-park": {
+    "name": "Iwatayama Monkey Park",
+    "city": "Kyoto",
+    "author": "Andrea Schaffer from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Iwatayama_Monkey_Park_(3810532079).jpg"
+  },
+  "kyoto-otagi-nenbutsu-ji": {
+    "name": "Otagi Nenbutsu-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Otagi_nenbutsuji09s3200.jpg"
+  },
+  "kyoto-adashino-nenbutsu-ji": {
+    "name": "Adashino Nenbutsu-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Adashino_nenbutsuji01s3200.jpg"
+  },
+  "kyoto-gio-ji": {
+    "name": "Gio-ji",
+    "city": "Kyoto",
+    "author": "じゃんもどき on Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Giouji.JPG"
+  },
+  "kyoto-katsura-imperial-villa": {
+    "name": "Katsura Imperial Villa",
+    "city": "Kyoto",
+    "author": "John Chang",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Katsura_Imperial_Villa_in_Spring.jpg"
+  },
+  "kyoto-saiho-ji-moss-temple": {
+    "name": "Saiho-ji (Moss Temple)",
+    "city": "Kyoto",
+    "author": "Ivanoff~commonswiki",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Saihouji-kokedera01.jpg"
+  },
+  "kyoto-kyoto-railway-museum": {
+    "name": "Kyoto Railway Museum",
+    "city": "Kyoto",
+    "author": "Celuici",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:C_62_2_steam_locomotive,_Kyoto_Railway_Museum,_May_2017.jpg"
+  },
+  "kyoto-kyoto-international-manga-museum": {
+    "name": "Kyoto International Manga Museum",
+    "city": "Kyoto",
+    "author": "ja:利用者:珈琲ルンバ",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%AC%E9%83%BD%E5%9B%BD%E9%9A%9B%E3%83%9E%E3%83%B3%E3%82%AC%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0.jpg"
+  },
+  "kyoto-kyoto-national-museum": {
+    "name": "Kyoto National Museum",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:260214_Kyoto_National_Museum_Kyoto_Japan04bs4.jpg"
+  },
+  "kyoto-nintendo-museum": {
+    "name": "Nintendo Museum",
+    "city": "Kyoto",
+    "author": "Nagomijirap",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nintendo_Museum_Entrance.jpg"
+  },
+  "kyoto-uzumasa-kyoto-village": {
+    "name": "Uzumasa Kyoto Village",
+    "city": "Kyoto",
+    "author": "Maksym Grinenko",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Toei_Kyoto_Studio_Park_from_above.jpg"
+  },
+  "kyoto-kyoto-tower": {
+    "name": "Kyoto Tower",
+    "city": "Kyoto",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto_Tower_2023-12_ac_(1).jpg",
+    "focus": "50% 20%"
+  },
+  "kyoto-maruyama-park": {
+    "name": "Maruyama Park",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:251213_Maruyama_Park_Kyoto_Japan08s3.jpg"
+  },
+  "kyoto-kennin-ji": {
+    "name": "Kennin-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kenninji01s1920.jpg"
+  },
+  "kyoto-shoren-in": {
+    "name": "Shoren-in",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:251218_Shoren-in_Kyoto_Japan04s3.jpg"
+  },
+  "kyoto-murin-an": {
+    "name": "Murin-an",
+    "city": "Kyoto",
+    "author": "Oilstreet",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Murinan01r.jpg"
+  },
+  "kyoto-gekkeikan-okura-sake-museum": {
+    "name": "Gekkeikan Okura Sake Museum",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Gekkeikan_Okura_Sake_Museum01nt3200.jpg"
+  },
+  "kyoto-fushimi-castle": {
+    "name": "Fushimi Castle",
+    "city": "Kyoto",
+    "author": "Thomas vanierschot",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:FushimiCastle.JPG"
+  },
+  "kyoto-ujigami-shrine": {
+    "name": "Ujigami Shrine",
+    "city": "Kyoto",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ujigami-jinja,_honden.jpg"
+  },
+  "kyoto-mimuroto-ji": {
+    "name": "Mimuroto-ji",
+    "city": "Kyoto",
+    "author": "日:Jnn",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Mimurotoji5544.JPG"
+  },
+  "kyoto-the-tale-of-genji-museum": {
+    "name": "The Tale of Genji Museum",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Genji_museum09s3s4380.jpg"
+  },
+  "kyoto-jingo-ji": {
+    "name": "Jingo-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Jingoji_Kyoto_Kyoto15s3s4500.jpg"
+  },
+  "kyoto-kozan-ji": {
+    "name": "Kozan-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kozanji_Kyoto_Kyoto11s5s4592.jpg"
+  },
+  "kyoto-ine-boathouses": {
+    "name": "Ine Boathouses",
+    "city": "Kyoto",
+    "author": "Naokijp",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Funaya_in_Ine_Town,_Yosa_District,_Kyoto_Prefecture_002.jpg"
+  },
+  "kyoto-funaoka-onsen": {
+    "name": "Funaoka Onsen",
+    "city": "Kyoto",
+    "author": "Thirteen-fri",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Funaoka_Onsen_20180410_01.jpg"
+  },
+  "kyoto-rurikoin": {
+    "name": "Rurikoin",
+    "city": "Kyoto",
+    "author": "Naokijp",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Komyoji_Rurikoin,_Reflection_of_Fresh_Green_Maple_Leaves_02.jpg"
+  },
+  "kyoto-enko-ji": {
+    "name": "Enko-ji",
+    "city": "Kyoto",
+    "author": "Oilstreet",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Enk%C5%8D-ji_in_Kyoto_Japan04-r.jpg"
+  },
+  "kyoto-shisen-do": {
+    "name": "Shisen-do",
+    "city": "Kyoto",
+    "author": "Fg2",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Shisendo_DSC0480.jpg"
+  },
+  "kyoto-shugakuin-imperial-villa": {
+    "name": "Shugakuin Imperial Villa",
+    "city": "Kyoto",
+    "author": "Daderot",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shugaku-in_Imperial_Villa_-_Upper_Garden_pond.JPG"
+  },
+  "kyoto-manpuku-ji": {
+    "name": "Manpuku-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:260117_Manpuku-ji_Uji_Kyoto_pref_Japan01s3.jpg"
+  },
+  "kyoto-honen-in": {
+    "name": "Honen-in",
+    "city": "Kyoto",
+    "author": "Eric Salard",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:TEMPLE_HONEN-IN_KYOTO_(16241836640).jpg"
+  },
+  "kyoto-myoshin-ji": {
+    "name": "Myoshin-ji",
+    "city": "Kyoto",
+    "author": "Tomomarusan",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Myoshinji-temple.jpg"
+  },
+  "kyoto-rokkaku-do": {
+    "name": "Rokkaku-do",
+    "city": "Kyoto",
+    "author": "663highland on Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rokkakudo.jpg"
+  },
+  "kyoto-nishi-hongan-ji": {
+    "name": "Nishi Hongan-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:170216_Nishi_Honganji_Kyoto_Japan03s4.jpg"
+  },
+  "kyoto-higashi-hongan-ji": {
+    "name": "Higashi Hongan-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:170216_Higashi_Honganji_Kyoto_Japan03bs5.jpg"
+  },
+  "osaka-shinsekai": {
+    "name": "Shinsekai",
+    "city": "Osaka",
+    "author": "Dick Thomas Johnson from Tokyo, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shinsekai_(49251920793).jpg",
+    "focus": "50% 35%"
+  },
+  "osaka-shitenno-ji": {
+    "name": "Shitenno-ji",
+    "city": "Osaka",
+    "author": "名古屋太郎",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shitennoji_%26_Abeno_Harukas.jpg"
+  },
+  "osaka-abeno-harukas": {
+    "name": "Abeno Harukas",
+    "city": "Osaka",
+    "author": "Oilstreet",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Abeno_Harukas_Osaka_Japan01-r.jpg",
+    "focus": "50% 25%"
+  },
+  "osaka-osaka-tenmangu-shrine": {
+    "name": "Osaka Tenmangu Shrine",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Tenmangu01n3390.jpg"
+  },
+  "osaka-hozen-ji-and-hozenji-yokocho": {
+    "name": "Hozen-ji and Hozenji Yokocho",
+    "city": "Osaka",
+    "author": "＋－ from jawp",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%B3%95%E5%96%84%E5%AF%BA_%E6%B0%B4%E6%8E%9B%E4%B8%8D%E5%8B%95.jpg"
+  },
+  "osaka-amerikamura": {
+    "name": "Amerikamura",
+    "city": "Osaka",
+    "author": "No machine-readable author provided. Davey 88 assumed (based on copyright claims",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Americamura.JPG"
+  },
+  "osaka-den-den-town": {
+    "name": "Den Den Town",
+    "city": "Osaka",
+    "author": "Oilstreet",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Nipponbashi_Osaka_Japan01-r.jpg"
+  },
+  "osaka-national-museum-of-art-osaka": {
+    "name": "National Museum of Art, Osaka",
+    "city": "Osaka",
+    "author": "Sakai Yayoi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_National_Museum_of_Art,_Osaka_2026.jpg",
+    "focus": "50% 30%"
+  },
+  "osaka-museum-of-oriental-ceramics": {
+    "name": "Museum of Oriental Ceramics",
+    "city": "Osaka",
+    "author": "掬茶",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Museum_of_Oriental_Ceramics,_Osaka_20250831.jpg"
+  },
+  "osaka-osaka-museum-of-history": {
+    "name": "Osaka Museum of History",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:140923_Osaka_Museum_of_History_Osaka_Japan02s3.jpg"
+  },
+  "osaka-open-air-museum-of-old-japanese-farm-houses": {
+    "name": "Open-Air Museum of Old Japanese Farm Houses",
+    "city": "Osaka",
+    "author": "hashi photo",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_Japanese_Farm_House_Museum_Miyazaki.JPG"
+  },
+  "osaka-katsuo-ji": {
+    "name": "Katsuo-ji",
+    "city": "Osaka",
+    "author": "Jnn",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Katsuo-ji2336.jpg"
+  },
+  "osaka-tempozan-ferris-wheel": {
+    "name": "Tempozan Ferris Wheel",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Tempozan_giant_wheel02s2048.jpg",
+    "focus": "50% 30%"
+  },
+  "osaka-tennoji-park": {
+    "name": "Tennoji Park",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Tennoji_park01s3200.jpg"
+  },
+  "osaka-osaka-science-museum": {
+    "name": "Osaka Science Museum",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_science_museum01s3200.jpg"
+  },
+  "osaka-daisen-kofun": {
+    "name": "Daisen Kofun",
+    "city": "Osaka",
+    "author": "Sakai Yayoi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Daisenryo_Kofun_from_Sakai_City_Hall.jpg"
+  },
+  "osaka-kishiwada-castle": {
+    "name": "Kishiwada Castle",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kishiwada_Castle_Kishiwada_Osaka_pref_Japan04s3.jpg"
+  },
+  "osaka-namba-parks": {
+    "name": "Namba Parks",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:150328_Namba_Parks_Osaka_Japan01bs3.jpg",
+    "focus": "50% 60%"
+  },
+  "osaka-grand-front-osaka": {
+    "name": "Grand Front Osaka",
+    "city": "Osaka",
+    "author": "Mc681",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_Front_Osaka_in_201409.JPG"
+  },
+  "osaka-utsubo-park": {
+    "name": "Utsubo Park",
+    "city": "Osaka",
+    "author": "inoue-hiro",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:UtsuboPark-RoseGarden02.jpg"
+  },
+  "osaka-national-bunraku-theatre": {
+    "name": "National Bunraku Theatre",
+    "city": "Osaka",
+    "author": "Mc681",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Bunraku_Theatre_in_201408.JPG"
+  },
+  "osaka-namba-grand-kagetsu": {
+    "name": "Namba Grand Kagetsu",
+    "city": "Osaka",
+    "author": "Lombroso",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Namba_Grand_Kagetsu_(2014.02.16)_2.jpg"
+  },
+  "osaka-kyocera-dome-osaka": {
+    "name": "Kyocera Dome Osaka",
+    "city": "Osaka",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyocera_Dome_Osaka1.jpg"
+  },
+  "osaka-nagai-botanical-garden": {
+    "name": "Nagai Botanical Garden",
+    "city": "Osaka",
+    "author": "Naokijp",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nagai_Botanical_Garden,_Nemophila_flowers_001.jpg"
+  },
+  "osaka-ikukunitama-shrine": {
+    "name": "Ikukunitama Shrine",
+    "city": "Osaka",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ikukunitama-jinja_haiden-2.JPG"
+  },
+  "osaka-imamiya-ebisu-shrine": {
+    "name": "Imamiya Ebisu Shrine",
+    "city": "Osaka",
+    "author": "Yanajin33",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Imamiya-Ebisu-jinja_Torii.jpg"
+  },
+  "osaka-isshin-ji": {
+    "name": "Isshin-ji",
+    "city": "Osaka",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Isshinji-hondo1.jpg"
+  },
+  "osaka-osaka-museum-of-natural-history": {
+    "name": "Osaka Museum of Natural History",
+    "city": "Osaka",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Museum_of_Natural_History1.jpg"
+  },
+  "kyoto-yasui-konpiragu-shrine": {
+    "name": "Yasui Konpiragu Shrine",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Yasui_Kompira-gu_Kyoto_Japan_Ema.jpg"
+  },
+  "kyoto-jojakko-ji": {
+    "name": "Jojakko-ji",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Jojakkoji01s3200.jpg",
+    "focus": "50% 25%"
+  },
+  "kyoto-kyoto-city-kyocera-museum-of-art": {
+    "name": "Kyoto City Kyocera Museum of Art",
+    "city": "Kyoto",
+    "author": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto_Municipal_Museum_of_Art_1933_%E2%85%B1.jpg"
+  },
+  "kyoto-bishamon-do": {
+    "name": "Bishamon-do",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:240316_Bishamondo_Yamashina_Kyoto_Japan01s3.jpg"
+  },
+  "osaka-nakanoshima-museum-of-art": {
+    "name": "Nakanoshima Museum of Art",
+    "city": "Osaka",
+    "author": "Прикли",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nakanoshima_Museum_of_Art_Osaka.jpg"
+  },
+  "osaka-hep-five": {
+    "name": "HEP Five",
+    "city": "Osaka",
+    "author": "Mc681",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:HEP-FIVE_in_201409_001.JPG"
+  },
+  "kyoto-toji-in": {
+    "name": "Toji-in",
+    "city": "Kyoto",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:251231_Toji-in_Kyoto_Japan24s3.jpg"
+  },
+  "kyoto-iwashimizu-hachimangu": {
+    "name": "Iwashimizu Hachimangu",
+    "city": "Kyoto",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Iwashimizu_Hachimangu4.jpg"
+  },
+  "kyoto-kyoto-aquarium": {
+    "name": "Kyoto Aquarium",
+    "city": "Kyoto",
+    "author": "Hyppolyte de Saint-Rambert",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto_Aquarium_hdsr_2019_06_01_9999_984.jpg"
+  },
+  "kyoto-kyoto-botanical-gardens": {
+    "name": "Kyoto Botanical Gardens",
+    "city": "Kyoto",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Round_fountain_surrounded_by_trees_under_a_stormy_sky_in_Kyoto_Botanical_Garden_Japan.jpg"
+  },
+  "kyoto-sento-imperial-palace": {
+    "name": "Sento Imperial Palace",
+    "city": "Kyoto",
+    "author": "Daderot",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sento_Imperial_Palace_-_Seika-tei_with_beach.jpg"
+  },
+  "osaka-national-museum-of-ethnology": {
+    "name": "National Museum of Ethnology",
+    "city": "Osaka",
+    "author": "先従隗始",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Ethnology_20201109_22.jpg"
+  },
+  "kyoto-honke-owariya": {
+    "name": "Honke Owariya",
+    "city": "Kyoto",
+    "author": "Jonashtand",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:202506_Honke_Owariya,_Kyoto_01.jpg"
+  },
+  "kyoto-izuju-sushi": {
+    "name": "Izuju Sushi",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sabazushi_Izuju.jpg"
+  },
+  "kyoto-saryo-hosen": {
+    "name": "Saryo Hosen",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Warabimochi_at_Housen_in_Kyoto.jpg"
+  },
+  "kobe-uroko-house": {
+    "name": "Uroko House",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Uroko_house01s3200.jpg"
+  },
+  "kobe-motomachi-shopping-street": {
+    "name": "Motomachi Shopping Street",
+    "city": "Kobe",
+    "author": "Taisyo",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%A5%9E%E6%88%B8%E5%85%83%E7%94%BA%E5%95%86%E5%BA%97%E8%A1%9701.jpg"
+  },
+  "kinosaki-kinosaki-ropeway": {
+    "name": "Kinosaki Ropeway",
+    "city": "Kinosaki",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kinosaki_ropeway01n2610.jpg"
+  },
+  "wakayama-shirara-yu": {
+    "name": "Shirara Yu",
+    "city": "Wakayama",
+    "author": "NY066",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shirayu_Shirahama_Hotspring.JPG"
+  },
+  "wakayama-kishi-station-tama-the-cat": {
+    "name": "Kishi Station (Tama the Cat)",
+    "city": "Wakayama",
+    "author": "hirorin0505",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:%E8%B2%B4%E5%BF%97%E9%A7%85%E6%96%B0%E9%A7%85%E8%88%8E.jpg"
+  },
+  "osaka-wanaka-takoyaki": {
+    "name": "Wanaka Takoyaki",
+    "city": "Osaka",
+    "author": "Miyuki Meinaka",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Takoyaki_cooked_by_Wanaka_Dotonbori_Shop.jpg"
+  },
+  "osaka-jiyuken-curry": {
+    "name": "Jiyuken Curry",
+    "city": "Osaka",
+    "author": "akakumo from Nanba, Osaka",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jiyuken_curry_rice_by_akakumo_in_Osaka.jpg"
+  },
+  "seoul-changdeokgung-palace": {
+    "name": "Changdeokgung Palace",
+    "city": "Seoul",
+    "author": "문화재청",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%B0%BD%EB%8D%95%EA%B6%81_%EC%A0%84%EA%B2%BD_(2012).jpg"
+  },
+  "seoul-changgyeonggung-palace": {
+    "name": "Changgyeonggung Palace",
+    "city": "Seoul",
+    "author": "d'n'c (a flickr user)",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Changgyeonggung-Myeongjeongjeon-01.jpg"
+  },
+  "seoul-deoksugung-palace": {
+    "name": "Deoksugung Palace",
+    "city": "Seoul",
+    "author": "문화재청",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8D%95%EC%88%98%EA%B6%81_%EC%A0%84%EA%B2%BD_(2013).jpg"
+  },
+  "seoul-gyeonghuigung-palace": {
+    "name": "Gyeonghuigung Palace",
+    "city": "Seoul",
+    "author": "Jtm71 at the Korean Wikipedia",
+    "license": "CC BY 2.0 kr",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeonghuigung-01.jpg"
+  },
+  "seoul-jongmyo-shrine": {
+    "name": "Jongmyo Shrine",
+    "city": "Seoul",
+    "author": "João Trindade",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jongmyo-Jeongjeon.jpg"
+  },
+  "seoul-jogyesa-temple": {
+    "name": "Jogyesa Temple",
+    "city": "Seoul",
+    "author": "Francisco Anzola",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jogyesa_Temple_(1509839597).jpg"
+  },
+  "seoul-bongeunsa-temple": {
+    "name": "Bongeunsa Temple",
+    "city": "Seoul",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bongeunsa_Seoul_8.jpg"
+  },
+  "seoul-gilsangsa-temple": {
+    "name": "Gilsangsa Temple",
+    "city": "Seoul",
+    "author": "Sim1992",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Monk_Beopjeong_Jinyeong-gak.jpg"
+  },
+  "seoul-hwagyesa-temple": {
+    "name": "Hwagyesa Temple",
+    "city": "Seoul",
+    "author": "Unknown author",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hwa_Gye_Sa_3.jpg"
+  },
+  "seoul-seoul-sky": {
+    "name": "Seoul Sky",
+    "city": "Seoul",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lotte_World_morning_view_8.jpg"
+  },
+  "seoul-lotte-world": {
+    "name": "Lotte World",
+    "city": "Seoul",
+    "author": "SJ Yang",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lotte_World.jpg"
+  },
+  "seoul-dongdaemun-design-plaza": {
+    "name": "Dongdaemun Design Plaza",
+    "city": "Seoul",
+    "author": "Eugene Lim",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dongdaemun_Design_Plaza_at_night,_Seoul,_Korea.jpg"
+  },
+  "seoul-cheonggyecheon-stream": {
+    "name": "Cheonggyecheon Stream",
+    "city": "Seoul",
+    "author": "kallerna This photo was taken with Fujifilm X-T30",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheonggyecheon_evening_2.jpg"
+  },
+  "seoul-sungnyemun-gate": {
+    "name": "Sungnyemun Gate",
+    "city": "Seoul",
+    "author": "DoulosCore",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sungnyemun_Gate,_front,_2013.jpg"
+  },
+  "seoul-heunginjimun-gate": {
+    "name": "Heunginjimun Gate",
+    "city": "Seoul",
+    "author": "Karl Baron",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Dongdaemun_gate.jpg"
+  },
+  "seoul-gwanghwamun-square": {
+    "name": "Gwanghwamun Square",
+    "city": "Seoul",
+    "author": "Seoul Tourism Organization",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Nightview_of_the_Gwanghwamun_Square_2024.jpg"
+  },
+  "seoul-national-museum-of-korea": {
+    "name": "National Museum of Korea",
+    "city": "Seoul",
+    "author": "Jinah78",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_national_museum_of_korea.jpg"
+  },
+  "seoul-national-folk-museum-of-korea": {
+    "name": "National Folk Museum of Korea",
+    "city": "Seoul",
+    "author": "Dr. Thomas Liptak",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul,_Jongno_District,_National_Folk_Museum_of_Korea.jpg"
+  },
+  "seoul-national-palace-museum-of-korea": {
+    "name": "National Palace Museum of Korea",
+    "city": "Seoul",
+    "author": "Mobius6",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Palace_Museum_of_Korea_20240409_004.jpg"
+  },
+  "seoul-war-memorial-of-korea": {
+    "name": "War Memorial of Korea",
+    "city": "Seoul",
+    "author": "d. FUKA",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-War_Memorial_of_Korea-01.jpg"
+  },
+  "seoul-leeum-museum-of-art": {
+    "name": "Leeum Museum of Art",
+    "city": "Seoul",
+    "author": "takato marui",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Leeum,_Samsung_Museum_of_Art.jpg"
+  },
+  "seoul-mmca-seoul-art-museum": {
+    "name": "MMCA Seoul Art Museum",
+    "city": "Seoul",
+    "author": "jens kuu",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MMCA_Seoul_2016.jpg"
+  },
+  "seoul-seoul-museum-of-art": {
+    "name": "Seoul Museum of Art",
+    "city": "Seoul",
+    "author": "Seoul Institute",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Museum_of_Art_(2014).jpg"
+  },
+  "seoul-seoul-museum-of-history": {
+    "name": "Seoul Museum of History",
+    "city": "Seoul",
+    "author": "Jjw",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Museum_of_History.JPG"
+  },
+  "seoul-seodaemun-prison-history-hall": {
+    "name": "Seodaemun Prison History Hall",
+    "city": "Seoul",
+    "author": "Noh Mun Duek",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Overview_of_the_Old_Seodaemun_Prison_(%EA%B5%AC%EC%84%9C%EB%8C%80%EB%AC%B8%ED%98%95%EB%AC%B4%EC%86%8C).jpg"
+  },
+  "seoul-national-museum-of-korean-contemporary-history": {
+    "name": "National Museum of Korean Contemporary History",
+    "city": "Seoul",
+    "author": "National Museum of Korean Contemporary History",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Korean_Contemporary_History.jpg"
+  },
+  "seoul-independence-gate": {
+    "name": "Independence Gate",
+    "city": "Seoul",
+    "author": "The original uploader was Ugha at Korean Wikipedia.",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dokripmun.jpg"
+  },
+  "seoul-bukhansan-national-park": {
+    "name": "Bukhansan National Park",
+    "city": "Seoul",
+    "author": "Jkp008",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Insoo_peak.jpg"
+  },
+  "seoul-inwangsan-mountain": {
+    "name": "Inwangsan Mountain",
+    "city": "Seoul",
+    "author": "Gaël Chardon",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Inwangsan-01.jpg"
+  },
+  "seoul-naksan-park": {
+    "name": "Naksan Park",
+    "city": "Seoul",
+    "author": "쿠키몬스터",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20260416_%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90_1.jpg"
+  },
+  "seoul-seoul-city-wall": {
+    "name": "Seoul City Wall",
+    "city": "Seoul",
+    "author": "Mark Froelich",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwanghuimun_Gate,_with_Fortress_Wall,_Seoul,_Korea.jpg"
+  },
+  "seoul-seoul-forest": {
+    "name": "Seoul Forest",
+    "city": "Seoul",
+    "author": "Enigma7seven",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoulforest_path01.jpg"
+  },
+  "seoul-olympic-park": {
+    "name": "Olympic Park",
+    "city": "Seoul",
+    "author": "by nagyman (a flickr user)",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul-Olympic.Park-04.jpg"
+  },
+  "seoul-yeouido-hangang-park": {
+    "name": "Yeouido Hangang Park",
+    "city": "Seoul",
+    "author": "Striker9498",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20250927_%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90.jpg"
+  },
+  "seoul-haneul-park": {
+    "name": "Haneul Park",
+    "city": "Seoul",
+    "author": "Vanessaliam",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:World-Cup-Park.jpg"
+  },
+  "seoul-seokchon-lake": {
+    "name": "Seokchon Lake",
+    "city": "Seoul",
+    "author": "Nesnad",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seokchon_Lake_Park_-_Oct_10_2005.jpg"
+  },
+  "seoul-namsangol-hanok-village": {
+    "name": "Namsangol Hanok Village",
+    "city": "Seoul",
+    "author": "Mobius6",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Namsangol_Hanok_Village_20240409_048.jpg"
+  },
+  "seoul-eunpyeong-hanok-village": {
+    "name": "Eunpyeong Hanok Village",
+    "city": "Seoul",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Eunpyeong_Hanok_Village_20200920_006.jpg"
+  },
+  "seoul-ikseon-dong": {
+    "name": "Ikseon-dong",
+    "city": "Seoul",
+    "author": "S h y numis",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_3.jpg"
+  },
+  "seoul-insadong": {
+    "name": "Insadong",
+    "city": "Seoul",
+    "author": "Vanbasten 23",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Insa-dong.jpg"
+  },
+  "seoul-hongdae-street": {
+    "name": "Hongdae Street",
+    "city": "Seoul",
+    "author": "Minseong Kim",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Eoulmadangro_z.jpg"
+  },
+  "seoul-itaewon": {
+    "name": "Itaewon",
+    "city": "Seoul",
+    "author": "Live Studio Kim Hakri",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Itaewon-dong.jpg"
+  },
+  "seoul-samcheong-dong": {
+    "name": "Samcheong-dong",
+    "city": "Seoul",
+    "author": "travel oriented",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Samcheong-dong.jpg"
+  },
+  "seoul-ihwa-mural-village": {
+    "name": "Ihwa Mural Village",
+    "city": "Seoul",
+    "author": "Stephen Kelly",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ihwa_Mural_Village,_Ihwa-dong.jpg"
+  },
+  "seoul-garosu-gil": {
+    "name": "Garosu-gil",
+    "city": "Seoul",
+    "author": "sellyourseoul",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Garosu-gil.jpg"
+  },
+  "seoul-seoullo-7017": {
+    "name": "Seoullo 7017",
+    "city": "Seoul",
+    "author": "분당선M",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoullo_7017_02.jpg"
+  },
+  "seoul-gyeongui-line-forest-park": {
+    "name": "Gyeongui Line Forest Park",
+    "city": "Seoul",
+    "author": "Christian Bolz (크리스티안 볼츠)",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeonguiseon_Forest_Trail_Park_and_Ttaeng-ttaeng_Street_in_Seoul_(near_Hongdae,_1).jpg"
+  },
+  "seoul-63-building": {
+    "name": "63 Building",
+    "city": "Seoul",
+    "author": "Pavel Kanzelsberger",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Building63.jpg"
+  },
+  "seoul-seoul-grand-park": {
+    "name": "Seoul Grand Park",
+    "city": "Seoul",
+    "author": "iloveconor.com",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Grand_Park.jpg"
+  },
+  "seoul-seoul-land": {
+    "name": "Seoul Land",
+    "city": "Seoul",
+    "author": "Bart0278",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Land.jpg"
+  },
+  "seoul-myeongdong-cathedral": {
+    "name": "Myeongdong Cathedral",
+    "city": "Seoul",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Myeongdong_Cathedral_6.jpg"
+  },
+  "seoul-seonjeongneung-royal-tombs": {
+    "name": "Seonjeongneung Royal Tombs",
+    "city": "Seoul",
+    "author": "Steve46814",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Royal_Tombs_0403-07_King_Jungjong.JPG"
+  },
+  "seoul-starfield-library": {
+    "name": "Starfield Library",
+    "city": "Seoul",
+    "author": "Dr. Thomas Liptak",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul,_Gangnam_District,_COEX_Mall,_Starfield_Library.jpg"
+  },
+  "seoul-unhyeongung": {
+    "name": "Unhyeongung",
+    "city": "Seoul",
+    "author": "Daderot.",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Iro-dang,_Unhyeongung_-_Seoul,_Korea.JPG"
+  },
+  "seoul-national-gugak-center": {
+    "name": "National Gugak Center",
+    "city": "Seoul",
+    "author": "Michael Comella",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Gugak_Center_in_Seocho-gu,_Seoul,_South_Korea.jpg"
+  },
+  "seoul-seoul-arts-center": {
+    "name": "Seoul Arts Center",
+    "city": "Seoul",
+    "author": "User:Piotrus",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Arts_Center_20.JPG"
+  },
+  "seoul-culture-station-seoul-284": {
+    "name": "Culture Station Seoul 284",
+    "city": "Seoul",
+    "author": "Korearoadtour",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B5%AC%EC%84%9C%EC%9A%B8%EC%97%AD%EC%82%AC-Culture-Station-Seoul-284.jpg"
+  },
+  "seoul-oil-tank-culture-park": {
+    "name": "Oil Tank Culture Park",
+    "city": "Seoul",
+    "author": "베르니사주",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%AC%B8%ED%99%94%EB%B9%84%EC%B6%95%EA%B8%B0%EC%A7%80_T6.jpg"
+  },
+  "seoul-namhansanseong": {
+    "name": "Namhansanseong",
+    "city": "Seoul",
+    "author": "Khitai (a flickr user)",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Khitai5.jpg"
+  },
+  "incheon-imjingak-park": {
+    "name": "Imjingak Park",
+    "city": "Incheon",
+    "author": "Rbtjd0201(talk / Contributions) at the Korean Wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Imjingak_001.jpg"
+  },
+  "incheon-the-third-tunnel": {
+    "name": "The Third Tunnel",
+    "city": "Incheon",
+    "author": "Josh Berglund",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Third_Tunnel_of_Aggression.jpg"
+  },
+  "incheon-heyri-art-village": {
+    "name": "Heyri Art Village",
+    "city": "Incheon",
+    "author": "Flickr user Seongbin Im",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Art-Service_Studio,_Heyri.jpg"
+  },
+  "incheon-incheon-chinatown": {
+    "name": "Incheon Chinatown",
+    "city": "Incheon",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chinatown,_incheon_20230430_002.jpg"
+  },
+  "incheon-songwol-dong-fairy-tale-village": {
+    "name": "Songwol-dong Fairy Tale Village",
+    "city": "Incheon",
+    "author": "Helenakfronczak",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Songwol-dong_Fairy_Tale_Village.jpg"
+  },
+  "incheon-wolmido": {
+    "name": "Wolmido",
+    "city": "Incheon",
+    "author": "JNicol",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wolmido_Fall_2.jpg"
+  },
+  "incheon-songdo-central-park": {
+    "name": "Songdo Central Park",
+    "city": "Incheon",
+    "author": "Ken Eckert",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Songdo_Convensia_and_Central_Park_View.jpg"
+  },
+  "incheon-jayu-park": {
+    "name": "Jayu Park",
+    "city": "Incheon",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jayu_Park_20230430_024.jpg"
+  },
+  "incheon-jeondeungsa-temple": {
+    "name": "Jeondeungsa Temple",
+    "city": "Incheon",
+    "author": "Dalgial",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeondeungsa_02.JPG"
+  },
+  "incheon-ganghwa-dolmen": {
+    "name": "Ganghwa Dolmen",
+    "city": "Incheon",
+    "author": "ChongDae",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ganghwa_Bugeun-ri_dolmen.jpg"
+  },
+  "incheon-incheon-landing-operation-memorial-hall": {
+    "name": "Incheon Landing Operation Memorial Hall",
+    "city": "Incheon",
+    "author": "Bryan Dorrough",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Incheon_(10).jpg"
+  },
+  "incheon-sorae-ecology-park": {
+    "name": "Sorae Ecology Park",
+    "city": "Incheon",
+    "author": "Narubaru7",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%86%8C%EB%9E%98%EC%8A%B5%EC%A7%80%EC%83%9D%ED%83%9C%EA%B3%B5%EC%9B%90_%EA%B0%88%EB%8C%80%EB%B0%AD.jpg"
+  },
+  "suwon-hwaseong-fortress": {
+    "name": "Hwaseong Fortress",
+    "city": "Suwon",
+    "author": "Lance Vanlewen",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress,_Suwon,_Gyeonggi-do,_Republic_of_Korea_(2).jpg"
+  },
+  "suwon-hwaseong-haenggung-palace": {
+    "name": "Hwaseong Haenggung Palace",
+    "city": "Suwon",
+    "author": "잉여빵",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%99%94%EC%84%B1%ED%96%89%EA%B6%81_%ED%8C%94%EB%8B%AC%EC%82%B0%EC%97%90%EC%84%9C.jpg"
+  },
+  "suwon-everland": {
+    "name": "Everland",
+    "city": "Suwon",
+    "author": "by Nagyman",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Yongin-Everland-04.jpg"
+  },
+  "suwon-caribbean-bay": {
+    "name": "Caribbean Bay",
+    "city": "Suwon",
+    "author": "박은영",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%BA%90%EB%A6%AC%EB%B9%84%EC%95%88_%EB%B2%A0%EC%9D%B4_%ED%8F%AC%ED%8A%B8%EB%A6%AC%EC%8A%A4_2.jpg"
+  },
+  "suwon-korean-folk-village": {
+    "name": "Korean Folk Village",
+    "city": "Suwon",
+    "author": "Isaac Crumm at English Wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Farmer_dance.jpg"
+  },
+  "suwon-ho-am-art-museum": {
+    "name": "Ho-Am Art Museum",
+    "city": "Suwon",
+    "author": "Jocelyndurrey This photo was taken with LG G3",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hoammuseum.jpg"
+  },
+  "suwon-nam-june-paik-art-center": {
+    "name": "Nam June Paik Art Center",
+    "city": "Suwon",
+    "author": "HanKooKin",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:DankookU-Paiknamjun.JPG"
+  },
+  "suwon-banghwasuryujeong-pavilion": {
+    "name": "Banghwasuryujeong Pavilion",
+    "city": "Suwon",
+    "author": "Seungh",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4_%EB%B0%A9%ED%99%94%EC%88%98%EB%A5%98%EC%A0%95.jpg"
+  },
+  "suwon-yungneung-and-geolleung-royal-tombs": {
+    "name": "Yungneung and Geolleung Royal Tombs",
+    "city": "Suwon",
+    "author": "Mathew Schwartz",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Family_Feud_Grave_Site_(180816301).jpeg"
+  },
+  "suwon-gwanggyo-lake-park": {
+    "name": "Gwanggyo Lake Park",
+    "city": "Suwon",
+    "author": "Jocelyndurrey This photo was taken with LG G3",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EA%B5%90%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_(3).jpg"
+  },
+  "suwon-yongjusa-temple": {
+    "name": "Yongjusa Temple",
+    "city": "Suwon",
+    "author": "No machine-readable author provided. Hyolee2 assumed (based on copyright claims)",
+    "license": "CC BY-SA 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Temple_Yongju.jpg"
+  },
+  "suwon-suwon-hwaseong-museum": {
+    "name": "Suwon Hwaseong Museum",
+    "city": "Suwon",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Suwon_Hwaseong_Museum_20240929_001.jpg"
+  },
+  "chuncheon-nami-island": {
+    "name": "Nami Island",
+    "city": "Chuncheon",
+    "author": "Namc87",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Namiseom_1.jpg"
+  },
+  "chuncheon-garden-of-the-morning-calm": {
+    "name": "Garden of the Morning Calm",
+    "city": "Chuncheon",
+    "author": "날개 at Korean Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Garden_of_Morning_Calm.JPG"
+  },
+  "chuncheon-legoland-korea": {
+    "name": "LEGOLAND Korea",
+    "city": "Chuncheon",
+    "author": "YellowTurtle9",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20231226_%EB%A0%88%EA%B3%A0%EB%9E%9C%EB%93%9C%EC%BD%94%EB%A6%AC%EC%95%84_%EC%A0%95%EB%AC%B8_%EC%A0%84%EA%B2%BD.jpg"
+  },
+  "chuncheon-soyang-dam": {
+    "name": "Soyang Dam",
+    "city": "Chuncheon",
+    "author": "User:Jjw",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SoyangDam.JPG"
+  },
+  "chuncheon-cheongpyeongsa-temple": {
+    "name": "Cheongpyeongsa Temple",
+    "city": "Chuncheon",
+    "author": "Tour Go: Tourism Knowledge Information System",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheongpyeongsa_Temple_Tourist_Park_09.jpg"
+  },
+  "chuncheon-chuncheon-national-museum": {
+    "name": "Chuncheon National Museum",
+    "city": "Chuncheon",
+    "author": "Sadopaul",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B5%AD%EB%A6%BD%EC%B6%98%EC%B2%9C%EB%B0%95%EB%AC%BC%EA%B4%80_%EC%A0%95%EB%A9%B4.jpg"
+  },
+  "busan-haedong-yonggungsa-temple": {
+    "name": "Haedong Yonggungsa Temple",
+    "city": "Busan",
+    "author": "Londenp",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haedong_Yonggungsa_Temple_view_on_sea.JPG"
+  },
+  "busan-beomeosa-temple": {
+    "name": "Beomeosa Temple",
+    "city": "Busan",
+    "author": "by Paul_Canning",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Busan-Beomeosa-01.jpg"
+  },
+  "busan-samgwangsa-temple": {
+    "name": "Samgwangsa Temple",
+    "city": "Busan",
+    "author": "Brit in Seoul",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Samgwangsa_temple,_Busan.jpg"
+  },
+  "busan-haeundae-beach": {
+    "name": "Haeundae Beach",
+    "city": "Busan",
+    "author": "StephNurnberg",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_Busan.jpg"
+  },
+  "busan-gwangalli-beach": {
+    "name": "Gwangalli Beach",
+    "city": "Busan",
+    "author": "Chelsea Hicks",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwangalli_Beach.jpg"
+  },
+  "busan-gwangan-bridge": {
+    "name": "Gwangan Bridge",
+    "city": "Busan",
+    "author": "Glabb",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge1.jpg"
+  },
+  "busan-dadaepo-beach": {
+    "name": "Dadaepo Beach",
+    "city": "Busan",
+    "author": "Y.c.jang",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EB%B6%80%EC%82%B0_%EB%8B%A4%EB%8C%80%ED%8F%AC_%ED%95%B4%EB%B3%80_Dadaepo_beach.Busan.South_korea_3.jpg"
+  },
+  "busan-songdo-beach": {
+    "name": "Songdo Beach",
+    "city": "Busan",
+    "author": "Michiel1972",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_-_Songdo_beach.jpg"
+  },
+  "busan-busan-tower": {
+    "name": "Busan Tower",
+    "city": "Busan",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_Tower_and_Yongdusan_Park_20200522_003.jpg"
+  },
+  "busan-yongdusan-park": {
+    "name": "Yongdusan Park",
+    "city": "Busan",
+    "author": "cezzie901",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yongdusan_Park_on_Cloudy_Day.png"
+  },
+  "busan-taejongdae": {
+    "name": "Taejongdae",
+    "city": "Busan",
+    "author": "*intacto",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Busan-Taejongdae-03.jpg"
+  },
+  "busan-oryukdo-skywalk": {
+    "name": "Oryukdo Skywalk",
+    "city": "Busan",
+    "author": "Garam",
+    "license": "Attribution",
+    "page": "https://commons.wikimedia.org/wiki/File:Oryuk-do.jpg"
+  },
+  "busan-igidae-coastal-walk": {
+    "name": "Igidae Coastal Walk",
+    "city": "Busan",
+    "author": "Garam",
+    "license": "Attribution",
+    "page": "https://commons.wikimedia.org/wiki/File:Yigidae_park.jpg"
+  },
+  "busan-dongbaekseom-island": {
+    "name": "Dongbaekseom Island",
+    "city": "Busan",
+    "author": "Michiel1972",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dongbaek_island_Busan.jpg"
+  },
+  "busan-busan-x-the-sky": {
+    "name": "Busan X the Sky",
+    "city": "Busan",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_20200522_005.jpg"
+  },
+  "busan-lotte-world-adventure-busan": {
+    "name": "Lotte World Adventure Busan",
+    "city": "Busan",
+    "author": "이중 환상",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%B6%80%EC%82%B0_%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C_%EB%B6%84%EC%88%98.jpg"
+  },
+  "busan-huinnyeoul-culture-village": {
+    "name": "Huinnyeoul Culture Village",
+    "city": "Busan",
+    "author": "Choi2451",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Huinnyeoul_culture_village,_Busan_on_October_25th,_2019.jpg"
+  },
+  "busan-un-memorial-cemetery": {
+    "name": "UN Memorial Cemetery",
+    "city": "Busan",
+    "author": "Leon Petrosyan",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:UN_Memorial_Cemetery.JPG"
+  },
+  "busan-busan-museum": {
+    "name": "Busan Museum",
+    "city": "Busan",
+    "author": "hyolee2",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_museum.JPG"
+  },
+  "busan-museum-of-contemporary-art-busan": {
+    "name": "Museum of Contemporary Art Busan",
+    "city": "Busan",
+    "author": "Jiihyun0313",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Contemporary_Art_Busan_at_Busan_Biennale_2018.jpg"
+  },
+  "busan-national-maritime-museum": {
+    "name": "National Maritime Museum",
+    "city": "Busan",
+    "author": "이강철",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea_National_Maritime_Museum_Maritime_Library.jpg"
+  },
+  "busan-busan-cinema-center": {
+    "name": "Busan Cinema Center",
+    "city": "Busan",
+    "author": "399scout",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_Cinema_Center.jpg"
+  },
+  "busan-geumjeongsanseong-fortress": {
+    "name": "Geumjeongsanseong Fortress",
+    "city": "Busan",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Geumjeong_Fortress_North_Gate.jpg"
+  },
+  "busan-busan-citizens-park": {
+    "name": "Busan Citizens Park",
+    "city": "Busan",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ardea_cinerea_-_Grey_heron_-_in_a_pond_of_Busan_Citizens_Park_with_blue_sky_in_Busan_city_South_Korea.jpg"
+  },
+  "busan-provisional-capital-memorial-hall": {
+    "name": "Provisional Capital Memorial Hall",
+    "city": "Busan",
+    "author": "hyolee2",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Memorial_hall_of_provisional_capital06.JPG"
+  },
+  "busan-40-step-stairway": {
+    "name": "40-step Stairway",
+    "city": "Busan",
+    "author": "Original uploader was Filmlove at ko.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:40_stairs.jpg"
+  },
+  "busan-tongdosa-temple": {
+    "name": "Tongdosa Temple",
+    "city": "Busan",
+    "author": "Steve46814 (talk)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Tongdosa-01.jpg"
+  },
+  "busan-sajik-baseball-stadium": {
+    "name": "Sajik Baseball Stadium",
+    "city": "Busan",
+    "author": "Cheolstar",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_Sajik_Stadium_20080706.JPG"
+  },
+  "daegu-83-tower": {
+    "name": "83 Tower",
+    "city": "Daegu",
+    "author": "대구광역시",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:11%EA%B2%BD_83%ED%83%80%EC%9B%8C.jpg"
+  },
+  "daegu-e-world": {
+    "name": "E-World",
+    "city": "Daegu",
+    "author": "Choi2451",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:E_WORLD_in_Daegu_on_April_5th_2013.jpg"
+  },
+  "daegu-donghwasa-temple": {
+    "name": "Donghwasa Temple",
+    "city": "Daegu",
+    "author": "by martinroell",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Daegu-Donghwasa-01.jpg"
+  },
+  "daegu-palgongsan-mountain": {
+    "name": "Palgongsan Mountain",
+    "city": "Daegu",
+    "author": "mumutia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Daegu-Palgongsan-01.jpg"
+  },
+  "daegu-apsan-park": {
+    "name": "Apsan Park",
+    "city": "Daegu",
+    "author": "Daegu City Official",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%95%9E%EC%82%B0%EA%B3%B5%EC%9B%90.jpg"
+  },
+  "daegu-suseongmot-lake": {
+    "name": "Suseongmot Lake",
+    "city": "Daegu",
+    "author": "Thorfinn Stainforth",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Suseonglakeducks.JPG"
+  },
+  "daegu-daegu-national-museum": {
+    "name": "Daegu National Museum",
+    "city": "Daegu",
+    "author": "Trainholic",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Daegu_National_Museum.jpg"
+  },
+  "daegu-daegu-art-museum": {
+    "name": "Daegu Art Museum",
+    "city": "Daegu",
+    "author": "Purity0126",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dam_1.jpg"
+  },
+  "daegu-dalseong-park": {
+    "name": "Dalseong Park",
+    "city": "Daegu",
+    "author": "대구광역시",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:6%EA%B2%BD_%EB%8B%AC%EC%84%B1%ED%86%A0%EC%84%B1.jpg"
+  },
+  "daegu-haeinsa-temple": {
+    "name": "Haeinsa Temple",
+    "city": "Daegu",
+    "author": "Bernard Gagnon",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haeinsa_Temple_01.jpg"
+  },
+  "daegu-dodong-seowon": {
+    "name": "Dodong Seowon",
+    "city": "Daegu",
+    "author": "Dittwjfsdgkvkdjg",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dodong1.jpg"
+  },
+  "gyeongju-bulguksa-temple": {
+    "name": "Bulguksa Temple",
+    "city": "Gyeongju",
+    "author": "Bernard Gagnon",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Geungnakjeon,_Bulguksa_01.jpg"
+  },
+  "gyeongju-seokguram-grotto": {
+    "name": "Seokguram Grotto",
+    "city": "Gyeongju",
+    "author": "by eimoberg",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Seokguram-13.jpg"
+  },
+  "gyeongju-cheomseongdae-observatory": {
+    "name": "Cheomseongdae Observatory",
+    "city": "Gyeongju",
+    "author": "by Junho Jung at Flickr from South Korea",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Cheomseongdae-04.jpg"
+  },
+  "gyeongju-daereungwon-tomb-complex": {
+    "name": "Daereungwon Tomb Complex",
+    "city": "Gyeongju",
+    "author": "손묵광",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%EB%A6%89%EC%9B%90.jpg"
+  },
+  "gyeongju-donggung-palace-and-wolji-pond": {
+    "name": "Donggung Palace and Wolji Pond",
+    "city": "Gyeongju",
+    "author": "Korea Heritage Service",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8F%99%EA%B6%81%EA%B3%BC_%EC%9B%94%EC%A7%80.jpg"
+  },
+  "gyeongju-gyeongju-national-museum": {
+    "name": "Gyeongju National Museum",
+    "city": "Gyeongju",
+    "author": "by martinroell",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju.National.Museum-04.jpg"
+  },
+  "gyeongju-woljeonggyo-bridge": {
+    "name": "Woljeonggyo Bridge",
+    "city": "Gyeongju",
+    "author": "bryan...",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%9C%88%E7%B2%BE%E6%A9%8B,_%E6%85%B6%E5%B7%9E,_%E5%BE%90%E7%BE%85%E4%BC%90,_%E9%9F%93%E5%9C%8B,_%E5%8D%97%E9%9F%93,_%E5%A4%A7%E9%9F%93%E6%B0%91%E5%9C%8B,_Woljeonggyo_Bridge,_Gyeongju,_South_Korea,_Republic_of_Korea,_ROK,_Daehan_Minguk,_%EC%9B%94%EC%A0%95%EA%B5%90,_%EA%B2%BD%EC%A3%BC%EC%8B%9C,_%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_(45024173294).jpg"
+  },
+  "gyeongju-gyochon-traditional-village": {
+    "name": "Gyochon Traditional Village",
+    "city": "Gyeongju",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:House_of_the_Gyeongju_Choe_Clan.jpg"
+  },
+  "gyeongju-yangdong-folk-village": {
+    "name": "Yangdong Folk Village",
+    "city": "Gyeongju",
+    "author": "멍한오리",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%96%91%EB%8F%99%EB%A7%88%EC%9D%84_1.jpg"
+  },
+  "gyeongju-gyeongju-namsan": {
+    "name": "Gyeongju Namsan",
+    "city": "Gyeongju",
+    "author": "by rshe002",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Namsan-Chilbulam-01.jpg"
+  },
+  "gyeongju-bunhwangsa-temple": {
+    "name": "Bunhwangsa Temple",
+    "city": "Gyeongju",
+    "author": "by Junho Jung at Flickr from South Korea",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Bunhwangsa-Three_story_pagoda-02.jpg"
+  },
+  "gyeongju-hwangnyongsa-temple-site": {
+    "name": "Hwangnyongsa Temple Site",
+    "city": "Gyeongju",
+    "author": "by Junho Jung at Flickr from South Korea",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Hwangnyongsa-Dangganjiju-01.jpg"
+  },
+  "gyeongju-tomb-of-king-munmu": {
+    "name": "Tomb of King Munmu",
+    "city": "Gyeongju",
+    "author": "vatar/편성재",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Underwater_Tomb_of_King_Munmu.jpeg"
+  },
+  "gyeongju-gameunsa-temple-site": {
+    "name": "Gameunsa Temple Site",
+    "city": "Gyeongju",
+    "author": "by Junho Jung at Flickr from South Korea",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Gameunsa_temple_site_remains-02.jpg"
+  },
+  "gyeongju-gyeongju-world": {
+    "name": "Gyeongju World",
+    "city": "Gyeongju",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongju_World.jpg"
+  },
+  "gyeongju-bomun-lake": {
+    "name": "Bomun Lake",
+    "city": "Gyeongju",
+    "author": "myllissa from Seoul, S. Korea",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Gyeongju-Korea-01.jpg"
+  },
+  "gyeongju-oksan-seowon": {
+    "name": "Oksan Seowon",
+    "city": "Gyeongju",
+    "author": "Unknown authorUnknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B2%BD%EC%A3%BC_%EC%98%A5%EC%82%B0%EC%84%9C%EC%9B%90_%EB%AC%B4%EB%B3%80%EB%A3%A8.jpg"
+  },
+  "gyeongju-girimsa-temple": {
+    "name": "Girimsa Temple",
+    "city": "Gyeongju",
+    "author": "nzj© at w:Picasa",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Daejeokgwangjeon_at_Girimsa-Gyeongju-Korea-03.jpg"
+  },
+  "gyeongju-tomb-of-general-kim-yu-sin": {
+    "name": "Tomb of General Kim Yu-sin",
+    "city": "Gyeongju",
+    "author": "Alain Seguin from Ottawa, Canada",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Tomb_of_General_Kim_Yusin-02A.jpg"
+  },
+  "gyeongju-gyerim-forest": {
+    "name": "Gyerim Forest",
+    "city": "Gyeongju",
+    "author": "Alain Seguin from Ottawa, Canada",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Gyerim_Forest-Shrine-01.jpg"
+  },
+  "jeju-seongsan-ilchulbong": {
+    "name": "Seongsan Ilchulbong",
+    "city": "Jeju",
+    "author": "Korea.net / Korean Culture and Information Service",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg"
+  },
+  "jeju-hallasan-national-park": {
+    "name": "Hallasan National Park",
+    "city": "Jeju",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Hallasan_2.jpg"
+  },
+  "jeju-manjanggul-cave": {
+    "name": "Manjanggul Cave",
+    "city": "Jeju",
+    "author": "Gary Cycles",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Manjanggul_Lava_tube.jpg"
+  },
+  "jeju-cheonjiyeon-waterfall": {
+    "name": "Cheonjiyeon Waterfall",
+    "city": "Jeju",
+    "author": "Yhnn0065 This photo was taken with Sony ILCE-6000",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheonjiyeon_Waterfall_20160616_092608.jpg"
+  },
+  "jeju-jeongbang-waterfall": {
+    "name": "Jeongbang Waterfall",
+    "city": "Jeju",
+    "author": "Badara25.ba This photo was taken with iPhone 6S Plus",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeongbang_Falls.jpg"
+  },
+  "jeju-cheonjeyeon-waterfall": {
+    "name": "Cheonjeyeon Waterfall",
+    "city": "Jeju",
+    "author": "Kevin Miller from South Bend, IN",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheonjeyeon.jpg"
+  },
+  "jeju-jusangjeolli-cliffs": {
+    "name": "Jusangjeolli Cliffs",
+    "city": "Jeju",
+    "author": "Yhnn0065 This photo was taken with Sony ILCE-6000",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_20160616_083106.jpg"
+  },
+  "jeju-hyeopjae-beach": {
+    "name": "Hyeopjae Beach",
+    "city": "Jeju",
+    "author": "Lcarrion88",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyeopjae.jpg"
+  },
+  "jeju-hamdeok-beach": {
+    "name": "Hamdeok Beach",
+    "city": "Jeju",
+    "author": "Thddbwnd",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Hamdeok_Beach.jpg"
+  },
+  "jeju-jungmun-saekdal-beach": {
+    "name": "Jungmun Saekdal Beach",
+    "city": "Jeju",
+    "author": "Giuseppe Milo from Dublin, Ireland",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jungmun_Saekdal_Beach,_South_Korea.jpg"
+  },
+  "jeju-iho-tewoo-beach": {
+    "name": "Iho Tewoo Beach",
+    "city": "Jeju",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Iho_Tewoo_Beach_04.jpg"
+  },
+  "jeju-woljeongri-beach": {
+    "name": "Woljeongri Beach",
+    "city": "Jeju",
+    "author": "Republic of Korea from Seoul, Republic of Korea",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141127_50_(15709033290).jpg"
+  },
+  "jeju-hallim-park": {
+    "name": "Hallim Park",
+    "city": "Jeju",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hallim_Park_41.jpg"
+  },
+  "jeju-bijarim-forest": {
+    "name": "Bijarim Forest",
+    "city": "Jeju",
+    "author": "TKostolany",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EB%B9%84%EC%9E%90%EB%A6%BC_Jeju_Bijarim-cropped.jpg"
+  },
+  "jeju-saryeoni-forest-path": {
+    "name": "Saryeoni Forest Path",
+    "city": "Jeju",
+    "author": "기나ㅏㄴ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%82%AC%EB%A0%A4%EB%8B%88%EC%88%B2%EA%B8%B8_%EC%99%B8%EB%B6%80_%EB%AA%A8%EC%8A%B5.jpg"
+  },
+  "jeju-yongduam-rock": {
+    "name": "Yongduam Rock",
+    "city": "Jeju",
+    "author": "Korea.net / Korean Culture and Information Service",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KOCIS_Jeju_Island_(5982738771).jpg"
+  },
+  "jeju-sanbangsan-mountain": {
+    "name": "Sanbangsan Mountain",
+    "city": "Jeju",
+    "author": "Korea.net / Korean Culture and Information Service",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg"
+  },
+  "jeju-yongmeori-coast": {
+    "name": "Yongmeori Coast",
+    "city": "Jeju",
+    "author": "Marcella Astrid",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%9A%A9%EB%A8%B8%EB%A6%AC%ED%95%B4%EC%95%88_(Jeju_Yongmeori_Coast).jpg"
+  },
+  "jeju-saebyeol-oreum": {
+    "name": "Saebyeol Oreum",
+    "city": "Jeju",
+    "author": "HiHoHo",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%83%88%EB%B3%84%EC%98%A4%EB%A6%84.jpg"
+  },
+  "jeju-sangumburi-crater": {
+    "name": "Sangumburi Crater",
+    "city": "Jeju",
+    "author": "Integral",
+    "license": "CC BY-SA 2.0 kr",
+    "page": "https://commons.wikimedia.org/wiki/File:San-Gumburi_Volcano_01.jpg"
+  },
+  "jeju-geomunoreum": {
+    "name": "Geomunoreum",
+    "city": "Jeju",
+    "author": "Liszt uhm",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B1%B0%EB%AC%B8%EC%98%A4%EB%A6%84.jpg"
+  },
+  "jeju-marado-island": {
+    "name": "Marado Island",
+    "city": "Jeju",
+    "author": "Rémi Cormier",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marado_Island_View.jpg"
+  },
+  "jeju-aqua-planet-jeju": {
+    "name": "Aqua Planet Jeju",
+    "city": "Jeju",
+    "author": "Camodr25",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG"
+  },
+  "jeju-jeju-stone-park": {
+    "name": "Jeju Stone Park",
+    "city": "Jeju",
+    "author": "Bernard Gagnon",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Stone_Museum_01.jpg"
+  },
+  "jeju-seongeup-folk-village": {
+    "name": "Seongeup Folk Village",
+    "city": "Jeju",
+    "author": "Trainholic",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seongeup_Historic_Village.jpg"
+  },
+  "jeju-haenyeo-museum": {
+    "name": "Haenyeo Museum",
+    "city": "Jeju",
+    "author": "Vanbasten 23",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haenyeo_Museum.jpg"
+  },
+  "jeju-jeju-national-museum": {
+    "name": "Jeju National Museum",
+    "city": "Jeju",
+    "author": "Republic of Korea from Seoul, Republic of Korea",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141129_10_(15926202611).jpg"
+  },
+  "jeju-jeju-mok-government-office": {
+    "name": "Jeju-mok Government Office",
+    "city": "Jeju",
+    "author": "Thddbwnd",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwandeokjeong_Pavilion_and_Jeju_Mok_Office_2.JPG"
+  },
+  "jeju-yakcheonsa-temple": {
+    "name": "Yakcheonsa Temple",
+    "city": "Jeju",
+    "author": "(c)한국불교문화사업단, culturalcorpsofkoreanbuddhism",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%95%BD%EC%B2%9C%EC%82%AC1.jpeg"
+  },
+  "jeju-ecoland-theme-park": {
+    "name": "Ecoland Theme Park",
+    "city": "Jeju",
+    "author": "Christian Bolz",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Ecoland_Logo.jpg"
+  },
+  "jeju-osulloc-tea-museum": {
+    "name": "Osulloc Tea Museum",
+    "city": "Jeju",
+    "author": "Christian Bolz",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:O%27Sulloc_Tea_Museum.jpg"
+  },
+  "jeonju-jeonju-hanok-village": {
+    "name": "Jeonju Hanok Village",
+    "city": "Jeonju",
+    "author": "Minseong Kim",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Eunhaeng-ro.jpg"
+  },
+  "jeonju-gyeonggijeon-hall": {
+    "name": "Gyeonggijeon Hall",
+    "city": "Jeonju",
+    "author": "Motoko C. K.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%84%EC%A3%BC_%EA%B2%BD%EA%B8%B0%EC%A0%84_%ED%99%8D%EC%82%B4%EB%AC%B8_1.jpg"
+  },
+  "jeonju-jeondong-cathedral": {
+    "name": "Jeondong Cathedral",
+    "city": "Jeonju",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeondong_Catholic_Cathedral_20230408_005.jpg"
+  },
+  "jeonju-omokdae": {
+    "name": "Omokdae",
+    "city": "Jeonju",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Omokdae_20230408_009.jpg"
+  },
+  "jeonju-pungnammun-gate": {
+    "name": "Pungnammun Gate",
+    "city": "Jeonju",
+    "author": "No machine-readable author provided. IGEL assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeonju_Pungnam-mun.jpg"
+  },
+  "jeonju-jaman-mural-village": {
+    "name": "Jaman Mural Village",
+    "city": "Jeonju",
+    "author": "DAYEON LEE",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%90%EB%A7%8C_%EB%B2%BD%ED%99%94%EB%A7%88%EC%9D%842.jpg"
+  },
+  "jeonju-deokjin-park": {
+    "name": "Deokjin Park",
+    "city": "Jeonju",
+    "author": "올리브 가지",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Deokjin_park.jpg"
+  },
+  "jeonju-jeonju-national-museum": {
+    "name": "Jeonju National Museum",
+    "city": "Jeonju",
+    "author": "Trainholic",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeonju_National_Museum.jpg"
+  },
+  "jeonju-jeonju-hyanggyo": {
+    "name": "Jeonju Hyanggyo",
+    "city": "Jeonju",
+    "author": "nachof",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Daeseongjeon_of_Jeonju_Hyanggyo.jpg"
+  },
+  "jeonju-maisan": {
+    "name": "Maisan",
+    "city": "Jeonju",
+    "author": "Joachim Dirauf",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maisan.jpg"
+  },
+  "jeonju-geumsansa-temple": {
+    "name": "Geumsansa Temple",
+    "city": "Jeonju",
+    "author": "Steve46814",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gimje-Geumsansa_Temple_Grounds_4160%261%262-07.jpg"
+  },
+  "jeonju-naejangsan-national-park": {
+    "name": "Naejangsan National Park",
+    "city": "Jeonju",
+    "author": "Café Bene",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Najaengsan.JPG"
+  },
+  "jeonju-gwanghalluwon-garden": {
+    "name": "Gwanghalluwon Garden",
+    "city": "Jeonju",
+    "author": "Asfreeas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Nawon-Kwanghanlu2.jpg"
+  },
+  "jeonju-mireuksa-temple-site": {
+    "name": "Mireuksa Temple Site",
+    "city": "Jeonju",
+    "author": "Jjw",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mireuksaji_Stone_Pagoda_20190505.png"
+  },
+  "gangneung-gyeongpo-beach": {
+    "name": "Gyeongpo Beach",
+    "city": "Gangneung",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Beach_1.jpg"
+  },
+  "gangneung-gyeongpo-lake": {
+    "name": "Gyeongpo Lake",
+    "city": "Gangneung",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Lake_20220502_001.jpg"
+  },
+  "gangneung-ojukheon-house": {
+    "name": "Ojukheon House",
+    "city": "Gangneung",
+    "author": "User:Altostratus",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ojukheon_munseungsa.jpg"
+  },
+  "gangneung-seongyojang-house": {
+    "name": "Seongyojang House",
+    "city": "Gangneung",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seongyojang_20220501_060.jpg"
+  },
+  "gangneung-anmok-beach-coffee-street": {
+    "name": "Anmok Beach Coffee Street",
+    "city": "Gangneung",
+    "author": "가온파파",
+    "license": "CC BY 2.0 kr",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%95%88%EB%AA%A9%ED%95%B4%EB%B3%80,_AM_%EB%A3%A8%ED%94%84%ED%83%91%EC%97%90%EC%84%9C_%EB%B3%B8_%ED%92%8D%EA%B2%BD.jpg"
+  },
+  "gangneung-gyeongpodae-pavilion": {
+    "name": "Gyeongpodae Pavilion",
+    "city": "Gangneung",
+    "author": "Scroozle",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Lake_Cherry_Blossoms.JPG"
+  },
+  "gangneung-woljeongsa-temple": {
+    "name": "Woljeongsa Temple",
+    "city": "Gangneung",
+    "author": "(c)한국불교문화사업단, culturalcorpsofkoreanbuddhism",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9B%94%EC%A0%95%EC%82%AC1.jpg"
+  },
+  "gangneung-odaesan-national-park": {
+    "name": "Odaesan National Park",
+    "city": "Gangneung",
+    "author": "Lcarrion88",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Odaesan.jpg"
+  },
+  "gangneung-yongpyong-resort": {
+    "name": "Yongpyong Resort",
+    "city": "Gangneung",
+    "author": "ATR1992",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Winter_2014_Candidate_City-_PyeongChang_Dragon_Valley_ski_resort.jpg"
+  },
+  "gangneung-alpensia-resort": {
+    "name": "Alpensia Resort",
+    "city": "Gangneung",
+    "author": "Albert Lee1",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Alpensia.jpg"
+  },
+  "sokcho-seoraksan-national-park": {
+    "name": "Seoraksan National Park",
+    "city": "Sokcho",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoraksan_National_Park_panorama_3.jpg"
+  },
+  "sokcho-naksansa-temple": {
+    "name": "Naksansa Temple",
+    "city": "Sokcho",
+    "author": "Encyclopedia of Korean Culture",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%96%91%EC%96%91_%EB%82%99%EC%82%B0%EC%82%AC_%EC%A0%84%EA%B2%BD.jpg"
+  },
+  "sokcho-sokcho-beach": {
+    "name": "Sokcho Beach",
+    "city": "Sokcho",
+    "author": "Dr. Thomas Liptak",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sokcho,_Sokcho_Beach.jpg"
+  },
+  "sokcho-yeongnangho-lake": {
+    "name": "Yeongnangho Lake",
+    "city": "Sokcho",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EB%9E%91%ED%98%B8_04.jpg"
+  },
+  "sokcho-abai-village": {
+    "name": "Abai Village",
+    "city": "Sokcho",
+    "author": "adam bee",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Abai_village_-_5433869814.jpg"
+  },
+  "sokcho-naksan-beach": {
+    "name": "Naksan Beach",
+    "city": "Sokcho",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Naksan_Beach_03.jpg"
+  },
+  "sokcho-hwajinpo-beach": {
+    "name": "Hwajinpo Beach",
+    "city": "Sokcho",
+    "author": "칼빈500",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%99%94%EC%A7%84%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5.jpg"
+  },
+  "sokcho-ulsanbawi-rock": {
+    "name": "Ulsanbawi Rock",
+    "city": "Sokcho",
+    "author": "Korea Heritage Service",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%84%A4%EC%95%85%EC%82%B0_%EC%9A%B8%EC%82%B0%EB%B0%94%EC%9C%84.jpg"
+  },
+  "sokcho-biryong-falls": {
+    "name": "Biryong Falls",
+    "city": "Sokcho",
+    "author": "Irma2403",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryong_Falls_2.jpg"
+  },
+  "sokcho-baekdamsa-temple": {
+    "name": "Baekdamsa Temple",
+    "city": "Sokcho",
+    "author": "Jjw",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Manhae_Museum.jpg"
+  },
+  "yeosu-yeosu-maritime-cable-car": {
+    "name": "Yeosu Maritime Cable Car",
+    "city": "Yeosu",
+    "author": "Toobigtokale",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeosu_Maritime_Cable_Car_View.jpg"
+  },
+  "yeosu-odongdo-island": {
+    "name": "Odongdo Island",
+    "city": "Yeosu",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeosu_Odongdo_20180929_002.jpg"
+  },
+  "yeosu-hyangiram-hermitage": {
+    "name": "Hyangiram Hermitage",
+    "city": "Yeosu",
+    "author": "Tour Go: Tourism Knowledge Information System",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyangiram_hermitage_03.jpg"
+  },
+  "yeosu-jinnamgwan-hall": {
+    "name": "Jinnamgwan Hall",
+    "city": "Yeosu",
+    "author": "Unknown authorUnknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%97%AC%EC%88%98%EC%A7%84%EB%82%A8%EA%B4%80.jpg"
+  },
+  "yeosu-suncheon-bay-wetland": {
+    "name": "Suncheon Bay Wetland",
+    "city": "Yeosu",
+    "author": "Bandoche",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_Reed_fields_in_Suncheon_bay.jpg"
+  },
+  "yeosu-suncheon-bay-national-garden": {
+    "name": "Suncheon Bay National Garden",
+    "city": "Yeosu",
+    "author": "Donghwan Seong",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_International_Garden_Exposition_Suncheon_Bay_Korea_2013.jpg"
+  },
+  "yeosu-naganeupseong-folk-village": {
+    "name": "Naganeupseong Folk Village",
+    "city": "Yeosu",
+    "author": "Republic of Korea",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Naganeupseong.jpg"
+  },
+  "yeosu-seonamsa-temple": {
+    "name": "Seonamsa Temple",
+    "city": "Yeosu",
+    "author": "Steve46814",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seonamsa_Eungjindang_11-06859.JPG"
+  },
+  "yeosu-songgwangsa-temple": {
+    "name": "Songgwangsa Temple",
+    "city": "Yeosu",
+    "author": "by The Chosun Bimbo",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Songgwangsa-01.jpg"
+  },
+  "yeosu-hwaeomsa-temple": {
+    "name": "Hwaeomsa Temple",
+    "city": "Yeosu",
+    "author": "by eimoberg",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Mountain-Jirisan-Hwaeomsa-01.jpg"
+  },
+  "yeosu-dolsan-bridge": {
+    "name": "Dolsan Bridge",
+    "city": "Yeosu",
+    "author": "pcamp",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dolsan_Bridge2.jpg"
+  },
+  "andong-hahoe-folk-village": {
+    "name": "Hahoe Folk Village",
+    "city": "Andong",
+    "author": "Bernard Gagnon",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_03.jpg"
+  },
+  "andong-dosan-seowon": {
+    "name": "Dosan Seowon",
+    "city": "Andong",
+    "author": "Uriah923 at English Wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Dosanseowon1.jpg"
+  },
+  "andong-byeongsan-seowon": {
+    "name": "Byeongsan Seowon",
+    "city": "Andong",
+    "author": "limhyungkyu",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%B3%91%EC%82%B0%EC%84%9C%EC%9B%90-1.jpg"
+  },
+  "andong-woryeonggyo-bridge": {
+    "name": "Woryeonggyo Bridge",
+    "city": "Andong",
+    "author": "hyolee2",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Woryeong_Bridge_Andong.JPG"
+  },
+  "andong-bongjeongsa-temple": {
+    "name": "Bongjeongsa Temple",
+    "city": "Andong",
+    "author": "Steve46814",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Andong-Bongjeongsa_3040-06_Geungnakjeon.JPG"
+  },
+  "andong-buseoksa-temple": {
+    "name": "Buseoksa Temple",
+    "city": "Andong",
+    "author": "ko:Excretion",
+    "license": "CC BY-SA 2.0 kr",
+    "page": "https://commons.wikimedia.org/wiki/File:Muryangsujeon2.jpg"
+  },
+  "andong-sosu-seowon": {
+    "name": "Sosu Seowon",
+    "city": "Andong",
+    "author": "Kyle",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sosu_Seowon_(3).jpg"
+  },
+  "seoul-starfield-hanam": {
+    "name": "Starfield Hanam",
+    "city": "Seoul",
+    "author": "Live Studio",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Starfield,_Hannam.jpg"
+  },
+  "gangneung-phoenix-pyeongchang": {
+    "name": "Phoenix Pyeongchang",
+    "city": "Gangneung",
+    "author": "Trainholic",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_Olympics_Phoenix_Pyeongchang_slopestyle_Area.jpg"
+  },
+  "seoul-gwangjang-market": {
+    "name": "Gwangjang Market",
+    "city": "Seoul",
+    "author": "Bgag",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwangjang_Market,_Seoul_01.jpg"
+  },
+  "seoul-ssamzigil": {
+    "name": "Ssamzigil",
+    "city": "Seoul",
+    "author": "Gaël Chardon from Paris, France",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul-Insadong-Ssamzie_Market-01.jpg"
+  },
+  "busan-jagalchi-market": {
+    "name": "Jagalchi Market",
+    "city": "Busan",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jagalchi_Market_20200523_019.jpg"
+  },
+  "jeju-seogwipo-maeil-olle-market": {
+    "name": "Seogwipo Maeil Olle Market",
+    "city": "Jeju",
+    "author": "Seefooddiet",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seogwipo_Maeil_Olle_Market_03.jpg"
+  },
+  "gangneung-gangneung-jungang-market": {
+    "name": "Gangneung Jungang Market",
+    "city": "Gangneung",
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gangneung_Jungang_Market_01.jpg"
+  },
+  "kr-gyeongbokgung": {
+    "name": "Gyeongbokgung Palace & Bukchon Hanok Village",
+    "city": "Seoul",
+    "author": "서울관광 아카이브",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg"
+  },
+  "kr-myeongdong": {
+    "name": "Myeongdong Night Market & Olive Young Flagship",
+    "city": "Seoul",
+    "author": "서울연구데이터서비스",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%AA%85%EB%8F%998%EA%B8%B8_%EA%B1%B0%EB%A6%AC_(2020.03).jpg"
+  },
+  "kr-gamcheon": {
+    "name": "Gamcheon Culture Village",
+    "city": "Busan",
+    "author": "Ken Eckert",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gamcheon_Colored_Houses,_Busan,_Korea.jpg"
+  }
+}

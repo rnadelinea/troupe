@@ -1,17 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CalendarCheck, CalendarPlus, Check, Info, MapPin } from "lucide-react";
+import { Check, Info } from "lucide-react";
+import { CalendarCheck, CalendarPlus, MapPin } from "@/components/icons";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { KlookMark } from "@/components/KlookMark";
+import { KlookOptions } from "@/components/KlookOptions";
+import { canLoad, usePhoto, useTripMedia } from "./TripMedia";
 import { More } from "@/components/More";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
-import { formatCurrency, formatPhp, getBudgetPhpPerPerson } from "@/lib/currency";
+import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
-import { findGuide, guidePhotoUrls, inGuideSeason } from "@/lib/guide";
+import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
+import { placeHours } from "@/lib/place-hours";
+import { klookOptions } from "@/lib/place-klook";
+import { checkedPhoto } from "@/lib/place-photos";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
@@ -35,6 +41,7 @@ interface PlaceSheetProps {
   onClose: () => void;
   onToggleSave: (place: SavedPlace) => void;
   onAddToDay: (place: SavedPlace, dayId: string) => void;
+  onRemoveStop: (itemId: string) => void;
   onOpenStop: (itemId: string) => void;
   onToggleList: (placeId: string, listId: string) => void;
   onUpdateAttachments: (
@@ -46,7 +53,7 @@ interface PlaceSheetProps {
 }
 
 export function PlaceSheet(props: PlaceSheetProps) {
-  const { trip, saved, day, onClose, onToggleSave, onAddToDay, onOpenStop } = props;
+  const { trip, saved, day, onClose, onToggleSave, onAddToDay, onRemoveStop, onOpenStop } = props;
   // Keeps the last place on screen while the sheet slides away
   const [shown, setShown] = useState(props.place);
   if (props.place && props.place !== shown) setShown(props.place);
@@ -61,8 +68,8 @@ export function PlaceSheet(props: PlaceSheetProps) {
     <ModalSheet
       open={Boolean(props.place)}
       onClose={onClose}
-      title={location?.city || "Place"}
-      flush
+      title={place.name}
+      photoCover
       actions={
         <SaveButton place={place} saved={saved} onToggle={() => onToggleSave(place)} />
       }
@@ -75,7 +82,7 @@ export function PlaceSheet(props: PlaceSheetProps) {
             className="secondary"
           >
             <MapPin aria-hidden="true" />
-            Maps
+            Google Maps
           </a>
           {!day ? (
             <ScheduleDayButton
@@ -83,6 +90,10 @@ export function PlaceSheet(props: PlaceSheetProps) {
               scheduledDayIds={stops.map((s) => s.dayId)}
               fullWidth
               onSelectDay={(dayId) => onAddToDay(place, dayId)}
+              onRemoveDay={(dayId) => {
+                const stop = stops.find((s) => s.dayId === dayId);
+                if (stop) onRemoveStop(stop.id);
+              }}
             />
           ) : stopHere ? (
             <button
@@ -131,30 +142,38 @@ function PlaceBody({
   const guide = findGuide({ guideId: place.guideId, name: place.name });
   const inSeason = inGuideSeason(trip);
   const location = getEffectiveField(place.location);
+  // Some addresses are only the name again
+  const where = location?.address && !location.address.toLowerCase().startsWith(place.name.toLowerCase())
+    ? location.address
+    : location?.city;
   const budget = getEffectiveField(place.budget);
   const alert = inSeason || guide?.closedMonths ? guide?.alert : undefined;
   const lists = trip.placeLists ?? [];
   const story = guide?.summary ?? place.notes;
   const price =
     budget && budget.amount > 0
-      ? `${formatCurrency(budget.amount, budget.currency)} (${formatPhp(
-          getBudgetPhpPerPerson(budget, Math.max(1, trip.members.length), rates.toPhp)
+      ? `${formatCurrency(budget.amount, budget.currency)} (${formatHome(
+          getBudgetPhpPerPerson(budget, Math.max(1, trip.members.length), rates.toPhp),
+          rates
         )} per person)`
       : undefined;
   const facts = [
     ["When", inSeason ? guide?.datesLabel : undefined],
     ["Price", guide?.cost ?? price],
-    ["Hours", guide?.hours],
+    ["Hours", guide?.hours ?? placeHours(place.name, location?.city)],
+    ["Closed", weeklyClosure(guide)],
   ].filter(([, value]) => value);
+  const { paths } = useTripMedia();
   const reel = guide?.reels?.[0];
-  const hasLinks = Boolean(reel || guide?.links.length || place.klookUrl);
+  const bookable = klookOptions([place.name], place.klookUrl);
+  const hasLinks = Boolean(reel || guide?.links.length);
 
   return (
     <div className="winter">
       <Gallery trip={trip} place={place} />
       <div className="description">
         <h2>{place.name}</h2>
-        {location?.address && <p className="tagline">{location.address}</p>}
+        {where && <p className="tagline">{where}</p>}
         {story && <p className="story">{story}</p>}
         {alert && (
           <p className="alert-note">
@@ -163,7 +182,7 @@ function PlaceBody({
           </p>
         )}
         {facts.length > 0 && (
-          <dl className="facts">
+          <dl className="facts slip">
             {facts.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -171,6 +190,16 @@ function PlaceBody({
               </div>
             ))}
           </dl>
+        )}
+        {bookable.length > 0 && (
+          <section className="klook-book">
+            <h3>
+              <KlookMark label="" /> On Klook
+            </h3>
+            <div className="slip">
+              <KlookOptions options={bookable} rates={rates} />
+            </div>
+          </section>
         )}
         {(guide?.access || guide?.bullets) && (
           <More label="Tips">
@@ -186,15 +215,13 @@ function PlaceBody({
         )}
         {hasLinks && (
           <nav className="resources" aria-label="Related links">
-            {reel && (
+            {reel && !paths.has("ig-" + reel) && (
+              <a href={`https://www.instagram.com/reel/${reel}/`} target="_blank" rel="noreferrer">Original reel ↗</a>
+            )}
+            {reel && paths.has("ig-" + reel) && (
               <button type="button" className="resource" onClick={() => onWatchReel(reel)}>
                 Watch reel
               </button>
-            )}
-            {place.klookUrl && (
-              <a href={place.klookUrl} target="_blank" rel="noreferrer">
-                <KlookMark label="" /> Book on Klook
-              </a>
             )}
             {guide?.links.map((l) => (
               <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
@@ -246,13 +273,23 @@ function PlaceBody({
   );
 }
 
+function DownloadedPhoto({ path }: { path: string }) {
+  const src = usePhoto(path);
+  return src ? <img src={src} alt="" decoding="async" /> : <span />;
+}
+
 function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const guidePhotos = guidePhotoUrls(findGuide({ guideId: place.guideId, name: place.name }));
+  const { paths } = useTripMedia();
+  const guidePhotos = guidePhotoUrls(findGuide({ guideId: place.guideId, name: place.name })).filter(path => paths.has(path) || canLoad());
   const own = place.attachments?.[0];
+  const credit =
+    own || guidePhotos.length > 0
+      ? null
+      : checkedPhoto(place.name, getEffectiveField(place.location)?.city);
   const lead = (
-    <span key="lead">
+    <span key="lead" className="performs">
       <PlacePhoto
         tripId={trip.id}
         name={place.name}
@@ -266,8 +303,7 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
   const frames = [
     ...(own || guidePhotos.length === 0 ? [lead] : []),
     ...guidePhotos.map((url) => (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img key={url} src={url} alt="" decoding="async" />
+      <DownloadedPhoto key={url} path={url} />
     )),
   ];
 
@@ -286,6 +322,11 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
       >
         {frames}
       </div>
+      {credit?.page && credit.url && (paths.has(credit.url) || canLoad()) && (
+        <a className="photo-credit" href={credit.page} target="_blank" rel="noreferrer">
+          {credit.author}, {credit.license}
+        </a>
+      )}
       {frames.length > 1 && (
         <div className="pips" role="group" aria-label="Choose a photo">
           {frames.map((frame, i) => (

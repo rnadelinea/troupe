@@ -55,6 +55,10 @@ export function estimateTravelBetween(
     const speedKmh = routeKm > 60 ? 78 : routeKm > 15 ? 36 : 22;
     minutes = Math.max(6, Math.round((routeKm / speedKmh) * 60) + 4);
     summary = `${routeKm.toFixed(1)} km taxi / drive`;
+  } else if (mode === "bus") {
+    const speedKmh = routeKm > 60 ? 65 : routeKm > 15 ? 30 : 16;
+    minutes = Math.round((routeKm / speedKmh) * 60) + 7;
+    summary = `${routeKm.toFixed(1)} km bus`;
   } else if (mode === "shinkansen") {
     minutes = Math.max(25, Math.round((routeKm / 210) * 60) + 15);
     summary = `Shinkansen (${Math.round(routeKm)} km)`;

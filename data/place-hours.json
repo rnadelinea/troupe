@@ -1,0 +1,67 @@
+{
+  "da-nang-museum": {
+    "name": "Da Nang Museum",
+    "city": "Da Nang",
+    "hours": "8:00–17:00"
+  },
+  "da-nang-fine-arts-museum": {
+    "name": "Da Nang Fine Arts Museum",
+    "city": "Da Nang",
+    "hours": "8:00–17:00"
+  },
+  "da-nang-military-zone-5-museum": {
+    "name": "Military Zone 5 Museum",
+    "city": "Da Nang",
+    "hours": "8:00–16:30"
+  },
+  "da-nang-dong-dinh-museum": {
+    "name": "Dong Dinh Museum",
+    "city": "Da Nang",
+    "hours": "7:00–17:00"
+  },
+  "da-nang-than-tai-hot-springs": {
+    "name": "Than Tai Hot Spring Park",
+    "city": "Da Nang",
+    "hours": "8:30–17:30"
+  },
+  "da-nang-mikazuki-water-park": {
+    "name": "Mikazuki 365 Water Park",
+    "city": "Da Nang",
+    "hours": "9:00–19:00"
+  },
+  "da-nang-banh-xeo-ba-duong": {
+    "name": "Banh Xeo Ba Duong",
+    "city": "Da Nang",
+    "hours": "9:30–21:30"
+  },
+  "da-nang-banh-trang-di-hoa": {
+    "name": "Banh Trang Kep Di Hoa",
+    "city": "Da Nang",
+    "hours": "14:00–21:30"
+  },
+  "da-nang-la-maison-1888": {
+    "name": "La Maison 1888",
+    "city": "Da Nang",
+    "hours": "18:30–21:30"
+  },
+  "vn-bana-hills": {
+    "name": "Sun World Ba Na Hills & Golden Bridge",
+    "city": "Da Nang",
+    "hours": "8:00–22:00"
+  },
+  "vn-marble-mountains": {
+    "name": "Marble Mountains (Ngu Hanh Son) & Am Phu Cave",
+    "city": "Da Nang",
+    "hours": "7:00–17:00"
+  },
+  "da-nang-museum-of-cham-sculpture": {
+    "name": "Museum of Cham Sculpture",
+    "city": "Da Nang",
+    "hours": "7:30–17:00"
+  },
+  "da-nang-my-son-sanctuary": {
+    "name": "My Son Sanctuary",
+    "city": "Da Nang",
+    "hours": "6:00–18:00"
+  }
+}

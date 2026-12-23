@@ -18,12 +18,16 @@ export function ReelPlayer({
   poster,
   title,
   active,
+  preloadNext,
+  onReady,
   onMissing,
 }: {
   src: string;
   poster?: string;
   title: string;
   active: boolean;
+  preloadNext: boolean;
+  onReady: () => void;
   onMissing: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -78,7 +82,7 @@ export function ReelPlayer({
       document.removeEventListener("visibilitychange", cover);
       sheets.disconnect();
       video.pause();
-      video.currentTime = 0;
+      // Keep the playhead when a swipe reverses.
     };
   }, [active]);
 
@@ -123,9 +127,9 @@ export function ReelPlayer({
         loop
         muted
         playsInline
-        preload={active ? "auto" : "metadata"}
+        preload={active ? "auto" : preloadNext ? "metadata" : "none"}
         aria-label={title}
-        onPlaying={() => setWaiting(false)}
+        onPlaying={() => { setWaiting(false); onReady(); }}
         onWaiting={() => setWaiting(true)}
         onTimeUpdate={showProgress}
         onError={onMissing}

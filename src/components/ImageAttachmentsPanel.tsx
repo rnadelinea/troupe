@@ -1,16 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Download,
-  Globe,
-  ImagePlus,
-  Loader2,
-  Search,
-  Trash2,
-  X,
-  ZoomIn,
-} from "lucide-react";
+import { Globe, Loader2, ZoomIn } from "lucide-react";
+import { Download, ImagePlus, Search, Trash2 } from "@/components/icons";
 import {
   deleteTripImage,
   getTripImageDataUrl,
@@ -19,6 +11,9 @@ import {
   uploadTripImage,
   type InternetPhotoCandidate,
 } from "@/lib/image-store";
+import { Field } from "@/components/Field";
+import { ModalSheet } from "@/components/ModalSheet";
+import { IconButton } from "@/components/Shell";
 import type { ImageAttachment } from "@/types/trip";
 
 interface ImageAttachmentsPanelProps {
@@ -27,6 +22,8 @@ interface ImageAttachmentsPanelProps {
   currentUserId: string;
   attachments: ImageAttachment[];
   onChange: (next: ImageAttachment[], addedLabel?: string) => void;
+  /** The pictures just saved, at full size */
+  onAdded?: (files: File[]) => void;
   uploadButtonLabel?: string;
   /** Enables 1-tap "Fetch from Internet" photo search pre-filled with this query */
   searchQuery?: string;
@@ -42,6 +39,7 @@ export function ImageAttachmentsPanel({
   currentUserId,
   attachments,
   onChange,
+  onAdded,
   uploadButtonLabel = "Upload",
   searchQuery,
   searchCity,
@@ -50,7 +48,7 @@ export function ImageAttachmentsPanel({
   maxImages = 12,
 }: ImageAttachmentsPanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+
 
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -97,17 +95,6 @@ export function ImageAttachmentsPanel({
     };
   }, [attachments, tripId, resolvedUrls]);
 
-  // Sync native HTML <dialog> lightbox
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (lightboxImg) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [lightboxImg]);
-
   async function processFiles(files: File[]) {
     if (files.length === 0) return;
     setUploading(true);
@@ -117,6 +104,7 @@ export function ImageAttachmentsPanel({
       const remaining = Math.max(0, maxImages - attachments.length);
       const toUpload = files.slice(0, remaining);
       const newlyUploaded: ImageAttachment[] = [];
+      const saved: File[] = [];
 
       for (const file of toUpload) {
         if (!file.type.startsWith("image/")) continue;
@@ -127,6 +115,7 @@ export function ImageAttachmentsPanel({
           uploadedBy: currentUserId,
         });
         newlyUploaded.push(att);
+        saved.push(file);
         if (att.localDataUrl) {
           setResolvedUrls((prev) => ({ ...prev, [att.id]: att.localDataUrl! }));
         }
@@ -139,6 +128,7 @@ export function ImageAttachmentsPanel({
             ? newlyUploaded[0].label
             : `${newlyUploaded.length} images`
         );
+        onAdded?.(saved);
       }
     } catch {
       setErrorMsg("Use a JPG, PNG or WebP image");
@@ -268,7 +258,7 @@ export function ImageAttachmentsPanel({
             return (
               <div
                 key={att.id}
-                className={`group relative overflow-hidden rounded-xl border border-line bg-wash ${
+                className={`group relative overflow-hidden rounded-lg border border-line bg-wash ${
                   compact ? "h-16 w-20" : "aspect-[4/3]"
                 }`}
               >
@@ -307,7 +297,7 @@ export function ImageAttachmentsPanel({
 
       {/* Upload + Fetch from Internet row */}
       {attachments.length < maxImages && (
-        <div className={`flex items-center gap-1.5 ${compact ? "flex-wrap" : ""}`}>
+        <div className="flex flex-wrap items-center gap-x-5">
           <input
             ref={fileInputRef}
             type="file"
@@ -320,28 +310,18 @@ export function ImageAttachmentsPanel({
             <button
               type="button"
               onClick={handleToggleWebSearch}
-              aria-label={webSearchOpen ? "Close photo search" : "Find a photo online"}
-              title={webSearchOpen ? "Close" : "Find online"}
-              className={`inline-flex items-center gap-1.5 rounded-xl border font-semibold transition ${
-                webSearchOpen
-                  ? "border-accent bg-accent text-on-accent"
-                  : compact
-                    ? "border-line bg-surface px-2.5 py-1.5 text-xs text-accent hover:border-accent hover:bg-selected"
-                    : "border-line bg-surface px-3 py-2 text-xs text-accent hover:border-accent hover:bg-selected"
-              } ${compact ? "px-2.5 py-1.5 text-xs" : "px-3 py-2 text-xs"}`}
+              aria-expanded={webSearchOpen}
+              className="text-action"
             >
-              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <Globe aria-hidden="true" />
+              <span>{webSearchOpen ? "Close search" : "Find online"}</span>
             </button>
           )}
           <button
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className={`inline-flex items-center gap-1.5 rounded-xl border font-semibold transition disabled:opacity-60 ${
-              compact
-                ? "border-line bg-surface px-2.5 py-1.5 text-xs text-ink hover:border-accent hover:bg-selected hover:text-accent"
-                : "border-line bg-selected px-3 py-2 text-xs text-accent hover:bg-selected"
-            }`}
+            className="text-action"
           >
             {uploading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -368,13 +348,13 @@ export function ImageAttachmentsPanel({
                 }
               }}
               placeholder="Search photos"
-              className="flex-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
+              className="sheet-field flex-1"
             />
             <button
               type="button"
               disabled={webSearching}
               onClick={() => void runWebPhotoSearch(webQuery)}
-              className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink disabled:opacity-60"
+              className="primary disabled:opacity-60"
             >
               {webSearching ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -386,7 +366,7 @@ export function ImageAttachmentsPanel({
           </div>
 
           {webSearching ? (
-            <div className="flex items-center justify-center gap-2 py-5 text-xs text-accent">
+            <div className="flex items-center justify-center gap-2 py-5 text-sm text-accent">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               <span>Searching…</span>
             </div>
@@ -400,7 +380,7 @@ export function ImageAttachmentsPanel({
                     type="button"
                     disabled={Boolean(importingId)}
                     onClick={() => void handlePickInternetPhoto(cand)}
-                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-surface text-left hover:border-accent disabled:opacity-60"
+                    className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-surface text-left hover:border-accent disabled:opacity-60"
                     title={`Tap to save: ${cand.title} (${cand.source})`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -430,81 +410,58 @@ export function ImageAttachmentsPanel({
       )}
 
       {errorMsg && (
-        <p className="text-xs font-medium text-danger">{errorMsg}</p>
+        <p className="text-sm font-medium text-danger">{errorMsg}</p>
       )}
 
-      {/* Native HTML <dialog> Full-Screen Lightbox */}
-      <dialog
-        ref={dialogRef}
+      <ModalSheet
+        open={Boolean(lightboxImg)}
         onClose={() => setLightboxImg(null)}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) setLightboxImg(null);
-        }}
-        className="m-auto w-[min(94vw,42rem)] max-h-[90dvh] rounded-3xl border border-line bg-surface p-0 shadow-2xl backdrop:bg-slate-950/75"
+        title="Image preview"
+        actions={
+          lightboxImg && (
+            <>
+              <IconButton icon={Download} label="Download" onClick={() => handleDownload(lightboxImg)} />
+              <IconButton icon={Trash2} label="Delete" className="text-danger" onClick={() => handleDelete(lightboxImg)} />
+            </>
+          )
+        }
       >
         {lightboxImg && (
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <input
-                  key={lightboxImg.id}
-                  type="text"
-                  aria-label="Name"
-                  defaultValue={lightboxImg.label}
-                  onBlur={(e) => handleRename(lightboxImg, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key !== "Enter") return;
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                  }}
-                  className="w-full rounded-lg border border-transparent bg-transparent py-1 text-sm font-bold text-ink outline-none hover:bg-wash focus:border-accent focus:px-2"
-                />
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleDownload(lightboxImg)}
-                  aria-label="Download"
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-line bg-wash px-2.5 text-xs font-semibold text-ink hover:bg-selected"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(lightboxImg)}
-                  aria-label="Delete"
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-danger/30 bg-danger/10 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLightboxImg(null)}
-                  aria-label="Close image preview"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted hover:bg-wash"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+          <div className="space-y-4">
+            <div className="slip">
+            <Field label="Name">
+              <input
+                key={lightboxImg.id}
+                type="text"
+                defaultValue={lightboxImg.label}
+                onBlur={(e) => handleRename(lightboxImg, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }}
+                className="sheet-field w-full"
+              />
+            </Field>
             </div>
-            <div className="flex max-h-[75dvh] items-center justify-center overflow-auto bg-slate-950/5 p-3">
+            <div className="flex items-center justify-center rounded-lg bg-wash p-3">
               {resolvedUrls[lightboxImg.id] ?? lightboxImg.localDataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={resolvedUrls[lightboxImg.id] ?? lightboxImg.localDataUrl}
                   alt={lightboxImg.label}
-                  className="max-h-[70dvh] w-auto rounded-xl object-contain"
+                  className="max-h-[70dvh] w-auto rounded-lg object-contain"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 py-16 text-muted">
                   <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-                  <span className="text-xs">Loading…</span>
+                  <span className="text-sm">Loading…</span>
                 </div>
               )}
             </div>
           </div>
         )}
-      </dialog>
+      </ModalSheet>
     </div>
   );
 }

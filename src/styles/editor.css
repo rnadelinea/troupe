@@ -1,0 +1,39 @@
+.day-strip {
+  display: flex;
+  gap: 4px;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.day-strip button {
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 46px;
+  height: 56px;
+  border-radius: var(--radius);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.day-strip button:focus-visible {
+  outline-offset: -2px;
+}
+.day-strip small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.day-strip [aria-pressed="true"],
+.day-strip [aria-pressed="true"] small {
+  background: var(--accent);
+  color: var(--paper);
+}
+.form-alert {
+  flex: none;
+  padding: 10px var(--pad);
+  background: var(--warning-fill);
+  color: var(--warning);
+  font-size: 14px;
+}

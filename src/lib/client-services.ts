@@ -1,5 +1,6 @@
 import { loadCatalogForCities } from "@/lib/catalog-loader";
 import {
+  cityByName,
   detectCountryForCities,
   doesPlaceMatchCityToken,
   matchCatalogFromList,
@@ -10,16 +11,12 @@ import {
 } from "@/lib/city-catalog";
 import { findGuide } from "@/lib/guide";
 import { FALLBACK_RATES_TO_PHP, SUPPORTED_CURRENCIES } from "@/lib/currency";
-import { estimateTravelBetween } from "@/lib/travel";
 import type {
   CurrencyCode,
   ExchangeRatesState,
-  LocationValue,
   PlaceCategory,
   PlaceList,
   SavedPlace,
-  TransportMode,
-  TravelTimeValue,
 } from "@/types/trip";
 
 export type PlaceSearchSource =
@@ -56,13 +53,14 @@ export interface PlaceSearchResult {
   klookUrl?: string;
   notes?: string;
   guideId?: string;
+  theme?: string;
   source: PlaceSearchSource;
 }
 
 // ============================================================================
 // 1. LIVE EXCHANGE RATES (PHP) — Direct CORS call to open.er-api.com ($0)
 // ============================================================================
-export async function fetchExchangeRatesClient(): Promise<ExchangeRatesState> {
+export async function fetchExchangeRatesClient(): Promise<Omit<ExchangeRatesState, "home">> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -106,75 +104,6 @@ export async function fetchExchangeRatesClient(): Promise<ExchangeRatesState> {
       source: "fallback",
     };
   }
-}
-
-// ============================================================================
-// 2. TRAVEL TIME — Direct CORS call to OSRM + Smart Heuristic ($0)
-// ============================================================================
-export async function fetchTravelTimeClient(params: {
-  from: LocationValue;
-  to: LocationValue;
-  mode?: TransportMode;
-}): Promise<{
-  travelTime: TravelTimeValue;
-  estimatedFare?: { amount: number; currency: CurrencyCode };
-  source: "maps";
-  sourceLabel: string;
-  fetchedAt: string;
-}> {
-  const { from, to, mode } = params;
-  const fallback = estimateTravelBetween(from, to, mode);
-  const chosenMode = mode ?? fallback.travelTime.mode;
-
-  if (chosenMode === "drive" || chosenMode === "walk") {
-    try {
-      const profile = chosenMode === "walk" ? "foot" : "driving";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      const url = `https://router.project-osrm.org/route/v1/${profile}/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false`;
-      const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timer);
-
-      if (res.ok) {
-        const json = (await res.json()) as {
-          routes?: Array<{ duration: number; distance: number }>;
-        };
-        const route = json.routes?.[0];
-        if (route && route.duration > 0) {
-          const minutes = Math.max(3, Math.round(route.duration / 60));
-          const distanceKm = Math.max(
-            0.1,
-            Math.round((route.distance / 1000) * 10) / 10
-          );
-          return {
-            travelTime: {
-              minutes,
-              distanceKm,
-              mode: chosenMode,
-              summary: `${distanceKm.toFixed(1)} km ${
-                chosenMode === "walk" ? "walk" : "drive"
-              }`,
-            },
-            estimatedFare: fallback.estimatedFare,
-            source: "maps",
-            sourceLabel: "Live Route (OSRM)",
-            fetchedAt: new Date().toISOString(),
-          };
-        }
-      }
-    } catch {
-      // fall through to smart estimate
-    }
-  }
-
-  return {
-    travelTime: fallback.travelTime,
-    estimatedFare: fallback.estimatedFare,
-    source: "maps",
-    sourceLabel:
-      chosenMode === "transit" ? "Transit Estimate" : "Route Estimate",
-    fetchedAt: new Date().toISOString(),
-  };
 }
 
 // ============================================================================
@@ -300,6 +229,7 @@ export function catalogPlaceToSearchResult(c: CatalogPlace): PlaceSearchResult {
     estimatedPrice: c.estimatedPrice,
     klookUrl: c.klookUrl,
     notes: c.notes,
+    theme: c.theme,
     guideId: findGuide({ guideId: c.id })?.id,
     source: "catalog",
   };
@@ -635,15 +565,17 @@ function buildOverpassQueryForCategory(
     clauses = `
   nwr(around:${r},${lat},${lng})["tourism"~"^(attraction|viewpoint|monument)$"]["name"];`;
   } else {
-    clauses = `
-  nwr(around:${r},${lat},${lng})["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park)$"]["name"];
+    // The sights come out apart, or a big city's cafes would use up the whole answer
+    return `[out:json][timeout:10];(
+  nwr(around:${r},${lat},${lng})["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park|zoo|aquarium)$"]["wikidata"]["name"];
+  nwr(around:${r},${lat},${lng})["amenity"="marketplace"]["wikidata"]["name"];
+);out tags center 400;(
   nwr(around:${r},${lat},${lng})["amenity"="restaurant"]["name:en"];
   nwr(around:${r},${lat},${lng})["amenity"="cafe"]["name:en"];
-  nwr(around:${r},${lat},${lng})["amenity"="marketplace"]["name"];
-  nwr(around:${r},${lat},${lng})["shop"~"^(mall|department_store)$"]["name"];`;
+);out tags center 40;`;
   }
 
-  return `[out:json][timeout:7];(${clauses});out center 50;`;
+  return `[out:json][timeout:7];(${clauses});out tags center 100;`;
 }
 
 interface OverpassElement {
@@ -669,7 +601,7 @@ async function fetchOverpassLiveClient(
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
+      const timer = setTimeout(() => controller.abort(), 10000);
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -723,7 +655,8 @@ async function fetchOverpassLiveClient(
         duration = 120;
       }
 
-      let score = 0;
+      // The better known a place, the more languages the map has its name in
+      let score = Math.min(60, Object.keys(tags).filter((k) => k.startsWith("name:")).length * 2);
       if (tags["name:en"]) score += 5;
       if (tags.wikipedia || tags.wikidata) score += 6;
       if (tags.int_name) score += 3;
@@ -826,12 +759,14 @@ export async function searchPlacesClient(params: {
   results: PlaceSearchResult[];
   source: string;
 }> {
-  const q = params.q.trim();
-  const city = params.city.trim();
+  // A city's own name means its places, whichever city is chosen
+  const named = cityByName(params.q);
+  const q = named ? "" : params.q.trim();
+  const city = named ? named.city : params.city.trim();
   const category = params.category ?? "all";
   const contextCities = Array.from(
     new Set(
-      [city, ...(params.tripCities ?? [])]
+      [city, ...(named ? [] : (params.tripCities ?? []))]
         .map((c) => c.trim())
         .filter((c) => Boolean(c) && c.toLowerCase() !== "destination")
     )
@@ -855,13 +790,15 @@ export async function searchPlacesClient(params: {
   if (!q) {
     const cityMatches = filterByCategory(
       matchCatalogFromList(catalogPlaces, contextCities, {
-        limit: 24,
+        limit: 45,
         prioritizeFirstCity: true,
       }).map(catalogPlaceToSearchResult)
     );
 
     if (cityMatches.length > 0 || params.skipLive) {
-      return { results: cityMatches.slice(0, 16), source: "catalog" };
+      // Everything in the city itself, topped up from the rest of the trip
+      const own = cityMatches.filter((place) => place.city === city).length;
+      return { results: cityMatches.slice(0, Math.max(16, own)), source: "catalog" };
     }
 
     if (city) {

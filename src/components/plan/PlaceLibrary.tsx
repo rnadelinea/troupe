@@ -1,33 +1,45 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Bookmark, Check, Dices, Plus, Search } from "lucide-react";
+import { TierMark } from "./PlanTiers";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Check, Plus } from "lucide-react";
+import { Bookmark, Heart, Search } from "@/components/icons";
+import { KlookBadge } from "@/components/KlookOptions";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import { endDrag, startDrag } from "@/components/plan/drag";
+import { FilterBar } from "@/components/Shell";
+import { startPress } from "@/components/plan/drag";
 import { placeResultToSavedPlace } from "@/lib/client-services";
 import { findGuide, guideDateIssue } from "@/lib/guide";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 import { formatDayShortDate } from "@/lib/trip-helpers";
+import { placeKey, ranksOf, sayShared, sharedLoves } from "@/lib/place-tiers";
+import { useGlide } from "@/lib/motion";
+import { useLivePlaces } from "@/lib/live-places";
 import { useCatalog } from "@/lib/use-catalog";
 import { getEffectiveField, type SavedPlace, type Trip, type TripDay } from "@/types/trip";
 
-type Source = "ideas" | "saved" | "all";
-const SOURCES: Array<[Source, string]> = [
-  ["ideas", "Ideas"],
-  ["saved", "Saved"],
-  ["all", "All"],
+type Source = "ideas" | "saved" | "all" | `city:${string}`;
+const SOURCES: Array<{ id: Source; label: string }> = [
+  { id: "ideas", label: "Ideas" },
+  { id: "saved", label: "Saved" },
+  { id: "all", label: "All" },
 ];
 const IDEAS = 6;
+const keyOf = normalizeDestinationToken;
+const rankKey = (place: SavedPlace) =>
+  placeKey({ city: getEffectiveField(place.location)?.city ?? "", name: place.name });
 
 interface PlaceLibraryProps {
   trip: Trip;
   tripCities: string[];
   day: TripDay;
+  /** A low row over the schedule on a phone, without a search */
+  shelf?: boolean;
   currentUserId: string;
   onOpenPlace: (place: SavedPlace) => void;
   /** Saves the place too, if it isn't yet */
   onAddPlace: (place: SavedPlace, dayId: string) => void;
-  onOpenStop: (itemId: string) => void;
+  onRemoveStop: (itemId: string) => void;
   onAddOwn: () => void;
 }
 
@@ -35,81 +47,122 @@ export function PlaceLibrary({
   trip,
   tripCities,
   day,
+  shelf = false,
   currentUserId,
   onOpenPlace,
   onAddPlace,
-  onOpenStop,
+  onRemoveStop,
   onAddOwn,
 }: PlaceLibraryProps) {
-  const [source, setSource] = useState<Source>("ideas");
+  const [chosen, setSource] = useState<Source>("ideas");
   const [query, setQuery] = useState("");
-  const drawnRef = useRef<Set<string>>(new Set());
-  const catalog = useCatalog(tripCities);
+  const guidePlaces = useCatalog(tripCities);
+  // A city the guide doesn't cover gets its best-known places from the web
+  const uncovered = guidePlaces !== null && keyOf(day.city) !== "destination" &&
+    !guidePlaces.some((p) => keyOf(p.city) === keyOf(day.city));
+  const live = useLivePlaces(uncovered ? day.city : null);
+  const catalog = useMemo(
+    () => (guidePlaces === null || live === null ? null : live.length ? [...guidePlaces, ...live] : guidePlaces),
+    [guidePlaces, live]
+  );
+  const gridRef = useRef<HTMLDivElement>(null);
 
-  const keyOf = (name: string) => normalizeDestinationToken(name);
-  const saved = new Map(trip.savedPlaces.map((p) => [keyOf(p.name), p]));
-  const suggestions = (catalog ?? []).map(
-    (c) =>
-      saved.get(keyOf(c.name)) ??
-      placeResultToSavedPlace(c, {
+  const suggestions = useMemo(() => {
+    const saved = new Map(trip.savedPlaces.map(p => [keyOf(p.name), p]));
+    return (catalog ?? []).map(c =>
+      saved.get(keyOf(c.name)) ?? placeResultToSavedPlace(c, {
         memberId: currentUserId,
         placeLists: trip.placeLists ?? [],
       })
-  );
-  const stopsFor = (place: SavedPlace) =>
-    trip.items.filter(
-      (i) => i.savedPlaceId === place.id || keyOf(i.title) === keyOf(place.name)
     );
-  const dateIssue = (place: SavedPlace) =>
-    guideDateIssue(findGuide({ guideId: place.guideId, name: place.name }), day.date);
+  }, [catalog, currentUserId, trip.savedPlaces, trip.placeLists]);
 
-  // Places in today's cities that suit the date and aren't in the plan yet
-  const cities = [day.city, day.transferToCity ?? ""].map(keyOf);
-  const ideas = suggestions.filter(
-    (p) =>
-      cities.includes(keyOf(getEffectiveField(p.location)?.city ?? "")) &&
-      !dateIssue(p) &&
-      stopsFor(p).every((s) => s.dayId === day.id)
-  );
-  const onlyToday = (p: SavedPlace) =>
-    findGuide({ guideId: p.guideId, name: p.name })?.dates?.includes(day.date) ? 0 : 1;
-  ideas.sort((a, b) => onlyToday(a) - onlyToday(b));
+  // Index both saved IDs and free-form titles, preserving itinerary order.
+  const stopsFor = useMemo(() => {
+    const byId = new Map<string, typeof trip.items>();
+    const byName = new Map<string, typeof trip.items>();
+    const order = new Map(trip.items.map((item, i) => [item, i]));
+    function add(index: typeof byId, key: string, item: Trip["items"][number]) {
+      const list = index.get(key);
+      if (list) list.push(item);
+      else index.set(key, [item]);
+    }
+    for (const item of trip.items) {
+      if (item.savedPlaceId) add(byId, item.savedPlaceId, item);
+      add(byName, keyOf(item.title), item);
+    }
+    return (place: SavedPlace) => {
+      const linked = byId.get(place.id);
+      const named = byName.get(keyOf(place.name));
+      if (!linked || !named) return linked ?? named ?? [];
+      return [...new Set([...linked, ...named])].sort((a, b) => order.get(a)! - order.get(b)!);
+    };
+  }, [trip.items]);
 
-  const needle = keyOf(query);
-  const pool = source === "saved" ? trip.savedPlaces : source === "all" ? suggestions : ideas;
-  const matches =
-    source === "all" && needle
-      ? pool.filter((p) =>
-          keyOf(`${p.name} ${getEffectiveField(p.location)?.city ?? ""}`).includes(needle)
-        )
-      : pool;
-  const shown = source === "ideas" ? matches.slice(0, IDEAS) : matches;
+  const shared = useMemo(() => sharedLoves(trip, currentUserId), [trip, currentUserId]);
+  const ranks = useMemo(() => ranksOf(trip, currentUserId), [trip, currentUserId]);
+  const lovedBy = useCallback((place: SavedPlace) => shared.get(rankKey(place)), [shared]);
 
-  function surprise() {
-    const unseen = ideas.filter((p) => !drawnRef.current.has(p.name));
-    if (unseen.length === 0) drawnRef.current.clear();
-    const options = unseen.length > 0 ? unseen : ideas;
-    const pick = options[Math.floor(Math.random() * options.length)];
-    drawnRef.current.add(pick.name);
-    onOpenPlace(pick);
-  }
+  const ideas = useMemo(() => {
+    const cities = [day.city, day.transferToCity ?? ""].map(keyOf);
+    const loved: SavedPlace[] = [];
+    const today: SavedPlace[] = [];
+    const others: SavedPlace[] = [];
+    // Places you added yourselves count too, once you both love them
+    const known = new Set(suggestions.map((p) => p.id));
+    const own = trip.savedPlaces.filter((p) => !known.has(p.id) && lovedBy(p));
+    for (const place of [...suggestions, ...own]) {
+      if (!cities.includes(keyOf(getEffectiveField(place.location)?.city ?? ""))) continue;
+      const guide = findGuide(place);
+      if (guideDateIssue(guide, day.date) || stopsFor(place).some(s => s.dayId !== day.id)) continue;
+      if (ranks[rankKey(place)] === "D") continue;
+      (lovedBy(place) ? loved : guide?.dates?.includes(day.date) ? today : others).push(place);
+    }
+    // Everything you both love stays, however much there is
+    return [...loved, ...[...today, ...others].slice(0, Math.max(2, IDEAS - loved.length))];
+  }, [suggestions, trip.savedPlaces, lovedBy, ranks, day.city, day.transferToCity, day.date, day.id, stopsFor]);
+
+  // Every place in each city: what's in the guide, and what you saved there yourselves
+  const byCity = useMemo(() => {
+    const known = new Set(suggestions.map((p) => p.id));
+    const all = [...suggestions, ...trip.savedPlaces.filter((p) => !known.has(p.id) && p.category !== "transit")];
+    const last = (p: SavedPlace) => (lovedBy(p) ? 0 : ranks[rankKey(p)] === "D" ? 2 : 1);
+    return new Map(
+      tripCities.map((city) => [
+        city,
+        all
+          .filter((p) => keyOf(getEffectiveField(p.location)?.city ?? "") === keyOf(city))
+          .sort((a, b) => last(a) - last(b)),
+      ])
+    );
+  }, [suggestions, trip.savedPlaces, tripCities, lovedBy, ranks]);
+  // One city alone would only repeat All
+  const cityTabs = tripCities.length < 2 ? [] : tripCities.filter((c) => catalog === null || byCity.get(c)?.length);
+  const tabs = [...SOURCES, ...cityTabs.map((c) => ({ id: `city:${c}` as const, label: c }))];
+  const source = tabs.some((t) => t.id === chosen) ? chosen : "ideas";
+  const shownCity = source.startsWith("city:") ? source.slice(5) : null;
+  useGlide(gridRef, `${source} ${day.id}`, { fade: true });
+
+  // A row that snaps holds on to the tile it was at, so a better first one would come in out of sight
+  const atStart = useRef(true);
+  const rowOf = useRef("");
+  useLayoutEffect(() => {
+    const row = `${source} ${day.id}`;
+    if (gridRef.current && (atStart.current || rowOf.current !== row)) gridRef.current.scrollLeft = 0;
+    rowOf.current = row;
+  }, [source, day.id, ideas]);
+
+  // The low row has no search, so what was typed in another view can't filter it unseen
+  const needle = query && shelf && matchMedia("(max-width: 899px)").matches ? "" : keyOf(query);
+  const pool = shownCity ? byCity.get(shownCity) ?? [] : source === "saved" ? trip.savedPlaces : source === "all" ? suggestions : ideas;
+  const shown = source === "all" && needle
+    ? pool.filter(p => keyOf(`${p.name} ${getEffectiveField(p.location)?.city ?? ""}`).includes(needle))
+    : pool;
 
   return (
     <section className="place-library winter" aria-label="Places to add">
       <div className="source-bar">
-        <div className="source-tabs" role="group" aria-label="Place list">
-          {SOURCES.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === source}
-              data-active={id === source ? "" : undefined}
-              onClick={() => setSource(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <FilterBar label="Places to show" options={tabs} value={source} onChange={setSource} />
       </div>
 
       {source === "all" && (
@@ -118,14 +171,18 @@ export function PlaceLibrary({
           <input
             type="search"
             value={query}
-            placeholder="Find a place or city"
+            placeholder="Search"
             aria-label="Filter places"
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       )}
 
-      <div className="place-grid">
+      <div
+        ref={gridRef}
+        className="place-grid no-scrollbar"
+        onScroll={(e) => { atStart.current = e.currentTarget.scrollLeft < 8; }}
+      >
         {shown.map((place) => {
           const stops = stopsFor(place);
           const here = stops.find((s) => s.dayId === day.id);
@@ -136,18 +193,17 @@ export function PlaceLibrary({
             ? "In plan"
             : elsewhere
               ? formatDayShortDate(elsewhere.date)
-              : dateIssue(place)
+              : guideDateIssue(guide, day.date)
                 ? guide?.datesLabel ?? "Closed"
                 : "";
+          const also = detail ? undefined : lovedBy(place);
           return (
             <article
               key={place.name}
               className="place-tile"
-              draggable
-              onDragStart={(e) =>
-                startDrag(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
+              onPointerDown={(e) =>
+                startPress(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
               }
-              onDragEnd={endDrag}
             >
               <button
                 type="button"
@@ -156,7 +212,7 @@ export function PlaceLibrary({
                 onClick={() => onOpenPlace(place)}
               >
                 <span className="place-image">
-                  <PlacePhoto
+                  <PlacePhoto thumbnail="card"
                     tripId={trip.id}
                     name={place.name}
                     city={city}
@@ -164,9 +220,11 @@ export function PlaceLibrary({
                     guideId={place.guideId}
                     attachment={place.attachments?.[0]}
                   />
+                  <KlookBadge names={[place.name]} url={place.klookUrl} />
                 </span>
-                <strong>{place.name}</strong>
-                <span className="meta">{[city, detail].filter(Boolean).join(" · ")}</span>
+                <strong><TierMark place={place} />{place.name}</strong>
+                {detail && <span className="meta">{detail}</span>}
+                {also && <span className="meta loved"><Heart aria-hidden="true" />{sayShared(trip, also)}</span>}
               </button>
               <button
                 type="button"
@@ -174,10 +232,10 @@ export function PlaceLibrary({
                 aria-pressed={Boolean(here)}
                 aria-label={
                   here
-                    ? `Edit ${place.name}`
+                    ? `Remove ${place.name} from ${formatDayShortDate(day.date)}`
                     : `Add ${place.name} on ${formatDayShortDate(day.date)}`
                 }
-                onClick={() => (here ? onOpenStop(here.id) : onAddPlace(place, day.id))}
+                onClick={() => (here ? onRemoveStop(here.id) : onAddPlace(place, day.id))}
               >
                 <span>{here ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</span>
               </button>
@@ -186,21 +244,10 @@ export function PlaceLibrary({
         })}
       </div>
 
-      {source === "ideas" && shown.length > 0 && (
-        <div className="more-ideas">
-          <button type="button" className="secondary" onClick={() => setSource("all")}>
-            Browse all places
-          </button>
-          <button type="button" className="secondary dice" aria-label="Surprise me" title="Surprise me" aria-haspopup="dialog" onClick={surprise}>
-            <Dices aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
       {shown.length === 0 && (
         <div className="empty-library">
           {source !== "saved" && catalog === null ? (
-            <p role="status">Loading places…</p>
+            <p role="status">{uncovered ? `Finding places in ${day.city}…` : "Loading places…"}</p>
           ) : source === "saved" ? (
             <>
               <Bookmark aria-hidden="true" />
@@ -211,7 +258,7 @@ export function PlaceLibrary({
             </>
           ) : (
             <>
-              <p>{needle ? "No matches" : `No ideas for ${day.city} on this date`}</p>
+              <p>{needle ? "No matches" : shownCity ? `No places in ${shownCity} yet` : `No ideas for ${day.city} on this date`}</p>
               <button type="button" onClick={onAddOwn}>
                 <Plus aria-hidden="true" />
                 Search or add your own

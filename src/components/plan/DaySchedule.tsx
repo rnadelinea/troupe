@@ -1,14 +1,11 @@
 "use client";
 
+import { TierMark, useStopTier } from "./PlanTiers";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { PlacePhoto } from "@/components/PlacePhoto";
-import {
-  currentDrag,
-  endDrag,
-  startDrag,
-  type DropHandler,
-} from "@/components/plan/drag";
+import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
+import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
+import { StopPhoto } from "@/components/plan/StopPhoto";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
@@ -16,13 +13,12 @@ import { skyBetween } from "@/lib/sky";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   formatDayShortDate,
-  formatDayWeekday,
   getDayAllDayItems,
   getSortedDayTimedItems,
 } from "@/lib/trip-helpers";
-import { getEffectiveField, type ItineraryItem, type Trip, type TripDay } from "@/types/trip";
+import { type ItineraryItem, type Trip, type TripDay } from "@/types/trip";
 
-const HOUR_PX = 64;
+const HOUR_PX = 80;
 const STEP = 15;
 const snap = (minutes: number) => Math.round(minutes / STEP) * STEP;
 
@@ -31,8 +27,8 @@ interface DayScheduleProps {
   day: TripDay;
   onSelectItem: (item: ItineraryItem) => void;
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
-  onAdd: () => void;
-  onDrop: DropHandler;
+  /** With the time tapped, if there was one */
+  onAdd: (startMinutes?: number) => void;
 }
 
 /** One day drawn to scale, beside a rail in the colors of the sky. */
@@ -42,10 +38,8 @@ export function DaySchedule({
   onSelectItem,
   onResizeItem,
   onAdd,
-  onDrop,
 }: DayScheduleProps) {
   const lanesRef = useRef<HTMLDivElement>(null);
-  const [slot, setSlot] = useState<{ start: number; minutes: number } | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -63,20 +57,23 @@ export function DaySchedule({
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from / 60 + i);
   const px = (minutes: number) => (minutes / 60) * HOUR_PX;
 
-  function startAt(clientY: number, grabOffsetPx: number): number {
-    const top = lanesRef.current?.getBoundingClientRect().top ?? 0;
-    const minutes = from + ((clientY - grabOffsetPx - top) / HOUR_PX) * 60;
-    return Math.max(from, Math.min(to - STEP, snap(minutes)));
-  }
+  const zone = `schedule-${day.id}`;
+  const slot = useDropZone(zone, ({ payload, top }) => {
+    if (payload.kind === "stop" && payload.allDay) return null;
+    const y = top - (lanesRef.current?.getBoundingClientRect().top ?? 0);
+    const start = Math.max(from, Math.min(to - STEP, snap(from + (y / HOUR_PX) * 60)));
+    return {
+      key: `${zone}-${start}`,
+      dayId: day.id,
+      start,
+      same:
+        payload.kind === "stop" && stops.some((s) => s.id === payload.id && s.startMinutes === start),
+      slot: { top: px(start - from), height: payload.minutes, grows: 0 },
+    };
+  });
 
   return (
     <div className="schedule winter">
-      <div className="schedule-head">
-        <h2>
-          {formatDayWeekday(day.date)}, {formatDayShortDate(day.date)}
-        </h2>
-      </div>
-
       {allDay.length > 0 && (
         <div className="anytime">
           {allDay.map((item) => (
@@ -84,18 +81,27 @@ export function DaySchedule({
               key={item.id}
               type="button"
               className="loose-stop"
+              data-category={item.category}
+              aria-haspopup="dialog"
+              data-stop={item.id}
+              onPointerDown={(e) =>
+                startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
+              }
               onClick={() => onSelectItem(item)}
             >
+              <b><TierMark item={item} />{item.title}</b>
               <span className="block-photo">
                 <StopPhoto trip={trip} day={day} item={item} />
               </span>
-              <b>{item.title}</b>
             </button>
           ))}
         </div>
       )}
 
-      <div className="day-grid" style={{ height: px(to - from) }}>
+      <div
+        className="day-grid"
+        style={{ height: px(to - from), "--hour-height": `${HOUR_PX}px` } as React.CSSProperties}
+      >
         <div className="sky-rail" style={{ background: skyBetween(from, to) }} />
         {hours.map((h) => (
           <span key={h} className="hour" style={{ top: px(h * 60 - from) }}>
@@ -105,37 +111,26 @@ export function DaySchedule({
         <div
           ref={lanesRef}
           className="lanes"
-          data-drop={slot ? "slot" : undefined}
-          data-at={slot ? formatMinutesToTime(slot.start) : undefined}
+          data-drop={zone}
+          data-at={slot ? formatMinutesToTime(slot.start!) : undefined}
           style={
-            slot
+            slot?.slot
               ? ({
-                  "--at": `${px(slot.start - from)}px`,
-                  "--slot": slot.minutes,
+                  "--at": `${slot.slot.top}px`,
+                  "--slot": `${px(slot.slot.height)}px`,
                 } as React.CSSProperties)
               : undefined
           }
-          onDragOver={(e) => {
-            const drag = currentDrag();
-            if (!drag) return;
-            e.preventDefault();
-            const start = startAt(e.clientY, drag.grabOffsetPx);
-            if (slot?.start !== start) setSlot({ start, minutes: drag.minutes });
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSlot(null);
-          }}
-          onDrop={(e) => {
-            setSlot(null);
-            const { clientY } = e;
-            onDrop(e, day.id, (offset) => startAt(clientY, offset));
-          }}
         >
           <button
             type="button"
             className="lane-add"
             aria-label={`Add a place on ${formatDayShortDate(day.date)}`}
-            onClick={onAdd}
+            onClick={(e) => {
+              // The half hour under the finger. A keyboard press has no place
+              const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+              onAdd(e.detail === 0 ? undefined : from + Math.floor((y / HOUR_PX) * 2) * 30);
+            }}
           />
           {stops.map((item) => (
             <Block
@@ -149,6 +144,14 @@ export function DaySchedule({
               onResize={(minutes) => onResizeItem(item, minutes)}
             />
           ))}
+          {transfersOf(stops).map((change) => (
+            <Transfer
+              key={change.to.id}
+              {...change}
+              top={px(change.to.startMinutes - change.wait - from)}
+              height={px(change.wait)}
+            />
+          ))}
         </div>
         {now !== null && now >= from && (
           <div className="now" style={{ top: px(now - from) }}>
@@ -157,20 +160,6 @@ export function DaySchedule({
         )}
       </div>
     </div>
-  );
-}
-
-function StopPhoto({ trip, day, item }: { trip: Trip; day: TripDay; item: ItineraryItem }) {
-  const place = trip.savedPlaces.find((p) => p.id === item.savedPlaceId);
-  return (
-    <PlacePhoto
-      tripId={trip.id}
-      name={item.title}
-      city={getEffectiveField(item.location)?.city ?? day.city}
-      category={item.category}
-      guideId={item.guideId}
-      attachment={item.attachments?.[0] ?? place?.attachments?.[0]}
-    />
   );
 }
 
@@ -192,17 +181,23 @@ function Block({
   onResize: (minutes: number) => void;
 }) {
   const [preview, setPreview] = useState<number | null>(null);
-  const [lifting, setLifting] = useState(false);
+  const lifting = useCarriedStop() === item.id;
   const longest = 1440 - item.startMinutes;
   const minutes = preview ?? item.durationMinutes;
-  const height = Math.max(34, (Math.min(minutes, longest) / 60) * HOUR_PX - 3);
+  const transit = isTransit(item);
+  const rank = useStopTier(item);
+  const height = Math.max(transit ? 28 : 36, (Math.min(minutes, longest) / 60) * HOUR_PX - 4);
   const issues = getItemIssues(trip, day, item);
-  const size = height < 50 ? "slim" : height > 100 ? "tall" : "";
+  const size = height < 56 ? "slim" : height >= 110 ? "tall" : "";
+  const start = formatMinutesToTime(item.startMinutes);
+  const end = formatMinutesToTime(item.startMinutes + minutes);
+  const warning = issues.join(". ");
   const width = 100 / lane.totalLanes;
 
   return (
     <div
-      className={`stop-block ${size} ${lane.totalLanes > 1 ? "shared" : ""}`}
+      className={`stop-block ${size}${transit ? " timed-transit" : ""}`}
+      data-category={item.category}
       data-resizing={preview !== null ? "" : undefined}
       data-lifting={lifting ? "" : undefined}
       style={{
@@ -211,35 +206,40 @@ function Block({
         left: `${lane.lane * width}%`,
         width: `calc(${width}% - ${lane.totalLanes > 1 ? 4 : 0}px)`,
       }}
-      draggable={preview === null}
-      onDragStart={(e) => {
-        startDrag(e, { kind: "itinerary-item", id: item.id, minutes: item.durationMinutes });
-        setLifting(true);
-      }}
-      onDragEnd={() => {
-        endDrag();
-        setLifting(false);
-      }}
+      data-stop={item.id}
+      onPointerDown={(e) =>
+        startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
+      }
     >
-      <button type="button" className="block-stop" aria-haspopup="dialog" onClick={onSelect}>
-        <span className="block-photo">
-          <StopPhoto trip={trip} day={day} item={item} />
-        </span>
+      <button
+        type="button"
+        className="block-stop"
+        aria-haspopup="dialog"
+        aria-label={transit ? undefined : [`${item.title}, ${start}–${end}`, rank && `Tier ${rank}`, warning].filter(Boolean).join(". ")}
+        title={`${item.title} · ${start}–${end}`}
+        onClick={onSelect}
+      >
+        {transit ? <TransitLine item={item} minutes={minutes} warning={warning} /> : <>
         <span className="block-text">
-          <b>{item.title}</b>
-          <small>
-            {formatMinutesToTime(item.startMinutes)}–
-            {formatMinutesToTime(item.startMinutes + minutes)}
+          <b><TierMark rank={rank} />{item.title}</b>
+          <small className="block-time">
+            {start}<span>–{end}</span>
           </small>
-          {size === "tall" && issues.length > 0 && (
-            <small className="stop-warning">{issues.join(". ")}</small>
+          {size === "tall" && warning && (
+            <small className="stop-warning">{warning}</small>
           )}
         </span>
-        {size !== "tall" && issues.length > 0 && (
-          <span className="block-alert" role="img" aria-label={issues.join(". ")} title={issues.join(". ")}>
+        {warning && (
+          <span className="block-alert" title={warning}>
             <AlertTriangle aria-hidden="true" />
           </span>
         )}
+        {size !== "slim" && (
+          <span className="block-photo">
+            <StopPhoto trip={trip} day={day} item={item} />
+          </span>
+        )}
+        </>}
       </button>
       {preview !== null && <span className="block-length">{formatDuration(preview)}</span>}
       <StretchHandle

@@ -21,68 +21,58 @@
   text-align: left;
 }
 .add-stop {
-  height: 44px;
-  white-space: nowrap;
-  gap: 5px;
-  padding: 0 14px 0 10px;
-  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--paper);
   font-size: 15px;
   font-weight: 600;
-  border-radius: var(--radius);
+  box-shadow: 0 2px 5px #07142518;
+  transition: background-color 150ms, transform 340ms var(--spring);
 }
 .add-stop svg {
   width: 18px;
   height: 18px;
-  stroke-width: 2;
+  stroke-width: 2.25;
 }
-/* The trip's sky, edge to edge under the calendar. */
-.day-hero {
-  position: relative;
-  isolation: isolate;
+.add-stop:active {
+  transform: scale(.97);
+  transition-duration: 80ms;
+}
+.day-header {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  min-height: 204px;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 16px var(--gutter);
-  overflow: hidden;
-  background: var(--sky);
-  color: var(--print);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
 }
-.hero-title {
-  margin-right: auto;
+.day-header h2 {
   min-width: 0;
+  font-size: 22px;
 }
-.day-hero h2 {
-  font-size: 30px;
-  line-height: 1.1;
+.day-header h2 button {
+  display: block;
+  min-height: 44px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
 }
-.day-hero p {
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+:is(.day-header, .agenda-block) h2 small {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 20px;
 }
-.day-hero .icon-button {
-  color: inherit;
-}
-.day-hero:not(.hero-plain) .add-stop {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 14px;
-}
-.day-hero.hero-plain {
-  min-height: 0;
-  background: none;
-  color: inherit;
-  padding-bottom: 4px;
-}
-/* A low arc from the first day to the last. */
-.day-hero:is(.art-japan, .art-vietnam) .depth-sky {
-  --off: calc(var(--trip) - 0.5);
-  transform: translate(calc(var(--off) * 130px - 16px), calc(var(--off) * var(--off) * 90px - 12px));
+.day-header > .icon-button {
+  margin-right: -10px;
 }
 .editor-info,
 .form-alert,
@@ -279,7 +269,7 @@ p.own-note {
     font-size: 15px;
   }
   .add-stop {
-    min-width: 67px;
+    padding-inline: 10px;
     font-size: 14px;
   }
 }
@@ -287,17 +277,6 @@ p.own-note {
   .day-stack {
     padding-inline: 0;
     padding-bottom: 12px;
-  }
-  .day-hero {
-    margin: 16px 0 0;
-    padding-inline: 18px;
-    border-radius: var(--radius);
-  }
-  .day-hero:not(.hero-plain) .add-stop {
-    right: 14px;
-  }
-  .hero-plain {
-    padding-inline: 0;
   }
   .day-block {
     padding-top: 21px;
@@ -319,6 +298,6 @@ p.own-note {
     color: var(--accent);
   }
   .add-stop:hover {
-    background: var(--ink);
+    background: color-mix(in srgb, var(--accent) 82%, var(--ink));
   }
 }

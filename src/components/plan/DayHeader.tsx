@@ -1,0 +1,59 @@
+"use client";
+
+import { Plus } from "lucide-react";
+import { TrainFront } from "@/components/icons";
+import { IconButton } from "@/components/Shell";
+import { routeOf } from "@/components/plan/DayList";
+import { startPress } from "@/components/plan/drag";
+import type { TripDay } from "@/types/trip";
+
+const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
+
+/** The name opens the day's city, note and last train. */
+export function DayHeader({
+  day,
+  onEdit,
+  onAdd,
+  onAddTransit,
+}: {
+  day: TripDay;
+  onEdit: () => void;
+  onAdd: () => void;
+  onAddTransit: () => void;
+}) {
+  const name = weekday.format(new Date(`${day.date}T12:00:00Z`));
+  return (
+    <header className="day-header winter">
+      <h2>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          title="Edit day"
+          onClick={onEdit}
+        >
+          {name}{" "}
+          <small>{routeOf(day)}</small>
+        </button>
+      </h2>
+      <TransitButton onAdd={onAddTransit} />
+      <IconButton icon={Plus} label="Add place" onClick={onAdd} />
+    </header>
+  );
+}
+
+/** Tap it, or drag it to where the ride goes. */
+export function TransitButton({ onAdd }: { onAdd: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ride-add"
+      aria-label="Add transit"
+      aria-haspopup="dialog"
+      title="Tap, or drag into the day"
+      onPointerDown={(e) => startPress(e, { kind: "ride", minutes: 30 })}
+      onClick={onAdd}
+    >
+      <TrainFront aria-hidden="true" /><span>Transit</span>
+    </button>
+  );
+}

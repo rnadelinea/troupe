@@ -23,25 +23,6 @@
   font-size: 14px;
   letter-spacing: -0.01em;
 }
-.anytime h3 small {
-  margin-left: 6px;
-  color: var(--muted);
-  font-weight: 400;
-}
-.loose-stop {
-  justify-content: flex-start;
-  gap: 12px;
-  min-height: 48px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: left;
-}
-.loose-stop .block-photo {
-  align-self: stretch;
-  width: 52px;
-}
 .stretch::before {
   width: 30px;
   height: 5px;
@@ -56,7 +37,7 @@
 .sky-rail {
   position: absolute;
   inset: 0 auto 0 46px;
-  width: 5px;
+  width: 3px;
   border-radius: 5px;
 }
 .hour {
@@ -78,12 +59,13 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 64px;
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% var(--hour-height);
 }
 .lane-add:active:not(:disabled) {
   scale: 1;
 }
 .stop-block {
+  container: event / inline-size;
   position: absolute;
   transition:
     top 0.24s var(--ease),
@@ -91,86 +73,121 @@
     left 0.2s var(--ease),
     width 0.2s var(--ease);
 }
-.stop-block > button {
+/* The category edge remains visible when stops share a lane. */
+[data-category] { --event-color: var(--accent); }
+[data-category="food"] { --event-color: #ce6943; }
+[data-category="sight"] { --event-color: #278770; }
+[data-category="transit"] { --event-color: #5386c8; }
+[data-category="stay"] { --event-color: #9566b4; }
+[data-category="other"] { --event-color: #788496; }
+
+.stop-block > .block-stop,
+.anytime .loose-stop {
   justify-content: flex-start;
-  align-items: stretch;
-  gap: 0;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  height: 100%;
+  padding: 6px 9px 6px 12px;
   overflow: hidden;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--event-color) 22%, var(--surface));
+  border-left: 4px solid var(--event-color);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--event-color) 7%, var(--surface));
   text-align: left;
 }
-.block-photo {
-  position: relative;
-  flex: none;
-  width: 58px;
-  background: var(--wash);
-}
-.tall .block-photo {
-  width: 74px;
-}
-.slim .block-photo {
-  width: 40px;
-}
-.block-photo :is(img, .placeholder-photo) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.block-text {
+.stop-block .block-stop { height: 100%; }
+.anytime .loose-stop { min-height: 52px; }
+.block-text,
+.loose-stop b {
   flex: 1;
   min-width: 0;
-  padding: 7px 10px;
 }
 .block-text b,
 .loose-stop b {
   display: block;
   overflow: hidden;
-  font-size: 15px;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.tall .block-text b {
-  white-space: normal;
-}
 .block-text small {
   display: block;
-  margin-top: 1px;
+  margin-top: 3px;
   overflow: hidden;
   color: var(--muted);
+  font-size: 13px;
   font-weight: 400;
+  line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
-.block-text .stop-warning {
-  display: flex;
-  color: var(--warning);
-  white-space: normal;
+.block-photo {
+  display: block;
+  flex: none;
+  height: min(100%, 48px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
 }
+.loose-stop .block-photo { height: 36px; }
+.block-photo .placeholder-photo {
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--event-color) 12%, var(--surface));
+  color: var(--ink);
+}
+.tall .block-stop {
+  align-items: flex-start;
+  padding-block: 12px;
+}
+.tall .block-photo { height: 64px; }
+.tall .block-text b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tall .block-text :is(.block-note, .stop-warning) { margin-top: 7px; }
+.block-text .stop-warning,
+.block-alert { color: var(--warning); }
+.block-alert { flex: none; }
+.block-alert svg { width: 16px; height: 16px; }
+
+.slim .block-stop { padding-block: 0; }
 .slim .block-text {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  padding-block: 0;
 }
-.slim .block-text small {
-  flex: none;
-  margin: 0;
+.slim .block-text b { flex: 1; font-size: 14px; }
+.slim .block-time { flex: none; margin: 0; }
+.slim .block-duration { display: none; }
+
+@container event (width < 300px) {
+  .block-duration { display: none; }
 }
-.shared.slim .block-text small {
-  display: none;
+@container event (width < 230px) {
+  .stop-block .block-stop { padding-inline: 7px; gap: 4px; }
+  .block-photo, .slim .block-time span { display: none; }
+  .block-text b { font-size: 14px; }
 }
-.block-alert {
-  align-self: center;
-  margin-right: 10px;
-  color: var(--warning);
+@container event (width < 145px) {
+  .slim .block-time, .block-time span { display: none; }
+}
+
+.stop-block > .stretch::before {
+  width: 26px;
+  height: 3px;
+  background: color-mix(in srgb, var(--event-color) 60%, var(--surface));
+}
+.stop-block:is(:hover, :focus-within, [data-resizing]) > .stretch::before {
+  width: 40px;
+  background: var(--event-color);
 }
 .stop-block > .stretch {
   position: absolute;
@@ -201,6 +218,16 @@
   box-shadow: 0 0 0 2.5px var(--surface);
   transition: width 0.18s var(--ease);
 }
+/* On the block's bottom edge, clear of the name */
+.grid-stop > .stretch {
+  align-items: end;
+}
+.grid-stop > .stretch::before {
+  width: 26px;
+  height: 3px;
+  background: var(--hint);
+  box-shadow: none;
+}
 .stop-block[data-resizing] {
   z-index: 4;
   transition: height 0.08s linear;
@@ -226,48 +253,19 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-/* Booked things are tinted. Rides carry their railway's mark. */
-.booked > button {
-  border-color: transparent;
-  background: var(--selected);
-}
-.booked .block-photo {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  margin-right: -8px;
-  background: none;
-}
-.booked .block-photo svg {
-  width: 19px;
-  height: 19px;
-}
-.booked.tall .block-photo {
-  align-items: start;
-  padding-top: 9px;
-}
-.booked .stretch::before {
-  box-shadow: 0 0 0 2.5px var(--paper);
-}
-.ride .block-photo {
-  width: 58px;
-}
-.slim.ride .block-photo {
-  width: 40px;
-}
 .lanes [data-lifting] {
   opacity: 0.3;
 }
 /* A carried stop is drawn here at its real size, at the time it will land on. */
-.lanes[data-drop="slot"]::after {
+.lanes[data-at]::after {
   content: attr(data-at);
   box-sizing: border-box;
   position: absolute;
   z-index: 5;
   inset-inline: 0;
   top: var(--at);
-  height: calc(var(--slot) * 64px / 60 - 3px);
-  min-height: 40px;
+  height: calc(var(--slot) - 4px);
+  min-height: 36px;
   padding: 6px 12px;
   overflow: hidden;
   border-radius: var(--radius);
@@ -280,6 +278,7 @@
   font-variant-numeric: tabular-nums;
   box-shadow: 0 8px 24px #0814213d;
   pointer-events: none;
+  transition: top 0.12s var(--ease);
 }
 .now {
   position: absolute;
@@ -307,11 +306,67 @@
   border-radius: 2px;
   background: var(--stamp);
 }
-/* On a phone the schedule has the screen to itself. */
+/* On a phone the places stay in reach above the tabs, to be dropped on a time */
 @media (max-width: 899px) {
+  .app:has(.mode-schedule) { --shelf: 142px; }
   .mode-schedule .place-library {
-    display: none;
+    position: sticky;
+    bottom: var(--dock);
+    z-index: 7;
+    height: var(--shelf);
+    /* The space the page leaves above the tabs, where the chosen one stands out */
+    margin-bottom: -12px;
+    padding-bottom: 0;
+    background: var(--paper);
+    box-shadow: 0 -1px 0 var(--line);
+    transition: opacity 0.16s ease-out, translate 0.2s var(--ease);
   }
+  /* Out of the way while something is carried, so the whole day can be reached */
+  :root[data-dragging] .mode-schedule .place-library {
+    opacity: 0;
+    translate: 0 16px;
+    pointer-events: none;
+  }
+  /* Over the dark slot it lands on, the name can't be read. The picture says enough */
+  body:has(.mode-schedule) .drag-ghost[data-kind="place"] strong { visibility: hidden; }
+  .mode-schedule .source-bar { margin-bottom: 4px; }
+  .mode-schedule .place-library .field-search { display: none; }
+  .mode-schedule .place-grid { gap: 10px; }
+  .mode-schedule .place-tile { flex-basis: 92px; }
+  .mode-schedule .place-image { aspect-ratio: 92 / 54; }
+  .mode-schedule .place-open strong {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .mode-schedule .place-open .meta { display: none; }
+  .mode-schedule .place-tile .place-add {
+    top: 10px;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    align-items: end;
+    justify-content: end;
+    padding: 0 4px 4px 0;
+  }
+  .mode-schedule .place-add span { width: 26px; height: 26px; }
+  .mode-schedule .place-add svg { width: 16px; height: 16px; }
+  .mode-schedule .place-library .klook-badge.klook-badge.klook-badge {
+    inset: auto auto 4px 4px;
+    width: 15px;
+    height: 15px;
+    border-radius: 4.5px;
+  }
+  .mode-schedule .empty-library {
+    flex-direction: row;
+    padding-block: 8px;
+  }
+  .app:has(.mode-schedule) .toast-anchor { bottom: calc(var(--dock) + var(--shelf) + 6px); }
+}
+/* Too low a screen for both */
+@media (max-width: 899px) and (max-height: 530px) {
+  .app:has(.mode-schedule) { --shelf: 0px; }
+  .mode-schedule .place-library { display: none; }
 }
 @media (hover: hover) and (pointer: fine) {
   .block-stop:hover b,

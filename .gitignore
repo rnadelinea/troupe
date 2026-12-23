@@ -26,3 +26,8 @@ pnpm-debug.log*
 
 # Reel videos, copied here to watch locally. They belong to their creators.
 /public/reels/
+
+# Ticket readers, copied from node_modules by scripts/copy-scan.mjs
+/public/scan/
+/public/thumbs/
+/public/media-index.json

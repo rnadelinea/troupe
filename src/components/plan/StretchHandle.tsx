@@ -35,8 +35,10 @@ export function StretchHandle({
     const active = pullRef.current;
     if (!active) return;
     if (e.type === "pointermove") {
-      active.minutes = limit(item.durationMinutes + ((e.clientY - active.y) / hourPx) * 60);
-      onPreview(active.minutes);
+      const next = limit(item.durationMinutes + ((e.clientY - active.y) / hourPx) * 60);
+      if (next === active.minutes) return;
+      active.minutes = next;
+      onPreview(next);
       return;
     }
     pullRef.current = null;
@@ -51,18 +53,13 @@ export function StretchHandle({
       className="stretch"
       role="slider"
       tabIndex={0}
-      title="Pull to change the length"
-      aria-label={`Length of ${item.title}`}
+      title="Drag to change the duration"
+      aria-label={`Duration of ${item.title}`}
       aria-valuemin={STEP}
       aria-valuemax={longest}
       aria-valuenow={item.durationMinutes}
       aria-valuetext={formatDuration(item.durationMinutes)}
-      // Pulling the bar changes the length, so it must not start a move or open the stop
-      draggable
-      onDragStart={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
+      // Pulling the bar changes the length, so it must not open the stop
       onClick={(e) => e.stopPropagation()}
       onPointerDown={pull}
       onPointerMove={pull}

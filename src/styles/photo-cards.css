@@ -1,0 +1,544 @@
+/* Reels: videos or photos. The switch sits in the same spot over both. */
+.reel-filters {
+  flex-wrap: wrap;
+}
+.reels-switch-space {
+  flex: none;
+  width: 156px;
+  height: 44px;
+  margin: 0 auto 0 12px;
+}
+.reel-filters > .filter-bar {
+  order: 3;
+  /* Clear of the sound button, which only takes the first line */
+  width: calc(100% + 52px);
+  margin-right: -52px;
+}
+.reels-switch {
+  position: fixed;
+  z-index: 23;
+  top: calc(var(--top) + 8px);
+  left: calc(var(--side) + 12px);
+  display: flex;
+  width: 156px;
+  height: 38px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #0b0f16a6;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reels-switch[data-view="photos"] {
+  background: #00000040;
+}
+.reels-switch button,
+.switch-ink > span {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+.reels-switch button:active:not(:disabled) {
+  scale: none;
+}
+.reels-switch button:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+/* Easier to hit than it looks */
+.reels-switch button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.switch-ink {
+  position: absolute;
+  inset: -8px;
+  display: flex;
+  padding: 11px;
+  background: #fff;
+  pointer-events: none;
+}
+.switch-ink > span {
+  color: #11151d;
+}
+
+/* The deck lies on a table in the bar's own color, so the two are one surface.
+   The page runs on under the bar, and a card in the air passes over it. */
+.view-photos {
+  padding-bottom: 0;
+  background: var(--bar);
+}
+/* The table's color on its way over the video, under the bar */
+.photo-wipe {
+  position: fixed;
+  z-index: 19;
+  inset: 0 0 0 var(--side);
+  background: var(--bar);
+  pointer-events: none;
+}
+.photo-wipe.ring {
+  z-index: 18;
+  background: color-mix(in oklab, var(--bar) 62%, #fff);
+}
+.photo-side[data-sweep] {
+  position: fixed;
+  z-index: 21;
+  inset: 0 0 0 var(--side);
+  pointer-events: none;
+}
+.photo-page {
+  --ink: #fff;
+  --muted: #ffffffe6;
+  --hint: var(--muted);
+  position: relative;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: calc(470px + var(--dock));
+  padding-bottom: var(--dock);
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
+}
+.photo-page > * {
+  pointer-events: auto;
+}
+.photo-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--top) + 5px) 12px 0 0;
+}
+.photo-top select {
+  color-scheme: dark;
+  field-sizing: content;
+  max-width: 48%;
+  min-height: 44px;
+  padding-left: 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background-color: rgb(15 23 42 / 70%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+  text-align-last: right;
+}
+.photo-top select option {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
+/* The deck takes all the room there is. The margin under it is for the pile's edges */
+.photo-table {
+  --stock: #fffdf8;
+  --edge: #c9c2b3;
+  --under: #00000059;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+  margin: 8px 12px 44px;
+  container-type: size;
+}
+.dark .photo-table {
+  --stock: #efeae0;
+  --edge: #a39b8a;
+  --under: #00000080;
+}
+/* A printed card: the photo, and its name on the card stock below */
+.photo-card,
+.photo-pile {
+  grid-area: 1 / 1;
+  width: min(100cqw, 440px, 100cqh * 0.74);
+  height: 100cqh;
+  border-radius: 18px;
+  background: var(--stock);
+}
+.photo-card {
+  --print: #1b2230;
+  position: relative;
+  color: var(--print);
+  box-shadow: 0 0 0 0.5px var(--edge);
+  z-index: calc(4 - var(--depth, 0));
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@supports (color: oklch(from red l c h)) {
+  .photo-card[data-card] {
+    /* The ink takes its color from the photo, always this dark so it reads */
+    --print: oklch(from var(--tint) 0.32 min(c, 0.09) h);
+  }
+}
+i.photo-card {
+  background: #ffffff1f;
+  box-shadow: none;
+}
+.photo-card > button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 0;
+  text-align: left;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: inherit;
+}
+.photo-card > button:focus-visible {
+  outline-color: var(--print);
+  outline-offset: -4px;
+}
+.photo-card > button:active:not(:disabled) {
+  scale: 1;
+}
+[data-held] .photo-card > button {
+  cursor: grabbing;
+}
+.card-photo {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.card-photo img {
+  pointer-events: none;
+}
+.card-caption {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 96px 12px 8px;
+}
+.card-caption strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: clamp(19px, 6.2cqw, 24px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.card-caption span {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+/* A postage stamp with the place's own drawing, stuck half over the photo */
+.card-stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  rotate: 6deg;
+  filter: drop-shadow(0 0 0.5px #1b223099) drop-shadow(0 1px 1px #1b223033);
+}
+.card-stamp > span {
+  display: block;
+  width: 74px;
+  height: 74px;
+  padding: 6px;
+  background: #fffdf8;
+  /* The holes along its edge */
+  mask:
+    radial-gradient(circle at 4px 4px, #0000 1.9px, #000 2.3px) -4px -4px / 8px 8px,
+    linear-gradient(#000 0 0) center / calc(100% - 5px) calc(100% - 5px) no-repeat;
+}
+.card-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-hint {
+  position: absolute;
+  top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px 9px 11px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1b2230;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.card-hint svg {
+  width: 22px;
+  height: 22px;
+}
+/* The mark goes on crooked, over the stamp's corner */
+.card-postmark {
+  position: absolute;
+  right: 46px;
+  bottom: 30px;
+  width: 104px;
+  height: 56px;
+  color: #1b2230;
+  rotate: -9deg;
+  opacity: 0;
+  scale: 1.7;
+}
+[data-pressed="save"] .card-postmark {
+  opacity: 0.85;
+  scale: 1;
+}
+.photo-card[data-pressed="save"] .card-hint.save,
+.photo-card[data-pressed="skip"] .card-hint.skip-hint {
+  scale: 1.14;
+}
+.card-hint.save {
+  left: 22px;
+  background: #243a5e;
+  color: #fff;
+  rotate: -6deg;
+  opacity: var(--save, 0);
+  scale: calc(0.86 + 0.14 * var(--save, 0));
+}
+.card-hint.skip-hint {
+  right: 22px;
+  rotate: 6deg;
+  opacity: var(--skip, 0);
+  scale: calc(0.86 + 0.14 * var(--skip, 0));
+}
+
+/* The next card lies flat on the pile, right under the top one */
+.photo-card:is([data-depth="2"], [data-depth="3"]) {
+  opacity: 0;
+}
+/* Only a card that has been picked up is off the pile */
+[data-held] .photo-card[data-depth="0"],
+.photo-card[data-leaving] {
+  box-shadow:
+    0 0 0 0.5px var(--edge),
+    0 18px 30px -8px #0000008c;
+}
+.photo-card[data-leaving] {
+  z-index: 9;
+  pointer-events: none;
+}
+
+/* Out of sight until the keyboard gets to them */
+.photo-keys {
+  position: absolute;
+  z-index: 10;
+  inset: auto 0 52px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.photo-keys:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.photo-keys button {
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.photo-end {
+  padding-inline: var(--gutter);
+}
+.photo-end .primary {
+  background: #fff;
+  color: #1b2230;
+}
+.photo-end .secondary {
+  border: 0;
+  background: #ffffff24;
+  color: #fff;
+}
+.photo-end > div {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Messages lie over the top of the photo, clear of the city and the name */
+.view-photos .toast-anchor {
+  inset: calc(var(--top) + 68px) 24px auto calc(var(--side) + 24px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-side:not([data-sweep]) .photo-top,
+  .photo-end {
+    animation: appear 0.24s ease-out;
+  }
+  /* The whole deck is put down on the table, and picked up again on the way back to the videos */
+  .photo-table {
+    animation: deck-lands 0.3s var(--deck-waits, 0s) backwards;
+  }
+  /* Only being looked at under a finger, not put down yet */
+  [data-sweep="peek"] .photo-table {
+    animation: none;
+    opacity: 0;
+  }
+  [data-sweep="out"] .photo-table {
+    animation: deck-leaves 0.34s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+  }
+  @keyframes deck-lands {
+    from {
+      opacity: 0;
+      translate: 0 -72px;
+      scale: 1.08;
+      rotate: -3deg;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.85, 0.7);
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+  .reels-switch {
+    transition: background-color 0.5s;
+  }
+  @keyframes deck-leaves {
+    to {
+      opacity: 0;
+      translate: 0 -48px;
+      scale: 1.05;
+      rotate: 2deg;
+    }
+  }
+  .photo-card {
+    transition: box-shadow 0.2s;
+  }
+  .card-hint {
+    transition: scale 0.26s var(--spring);
+  }
+  .card-postmark {
+    transition:
+      opacity 0.07s,
+      scale 0.16s cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  /* The stamp gives under it */
+  [data-pressed="save"] .card-stamp {
+    animation: stamp-give 0.24s 0.12s ease-out;
+  }
+  @keyframes stamp-give {
+    30% {
+      scale: 0.93;
+    }
+  }
+}
+@media (min-width: 900px) {
+  .reels-switch {
+    left: calc(50% + var(--side) / 2 - 78px);
+    top: 19px;
+  }
+  .reels-switch-space {
+    margin-inline: auto;
+  }
+  .reel-filters > .reels-switch-space {
+    /* The add button beside it doesn't push it off the middle */
+    margin-left: calc(50% - 52px);
+  }
+  .photo-top {
+    position: relative;
+    padding: 16px 0 0;
+  }
+  .photo-top select {
+    position: absolute;
+    left: calc(50% + 90px);
+  }
+}
+
+/* On its side, the phone has no height for a tall card, so the name goes beside the photo */
+@media (max-height: 510px) and (orientation: landscape) {
+  .reel-filters > .reels-switch-space {
+    display: none;
+  }
+  .photo-page {
+    min-height: 0;
+  }
+  .photo-table {
+    margin-top: 2px;
+  }
+  .photo-card,
+  .photo-pile {
+    width: min(100cqw, 100cqh * 1.9);
+  }
+  .photo-card > button {
+    flex-direction: row;
+    padding: 8px 0 8px 8px;
+  }
+  .card-photo {
+    height: 100%;
+  }
+  .card-caption {
+    justify-content: flex-start;
+    width: 38%;
+    padding: 6px 14px 84px;
+  }
+  .card-caption strong {
+    font-size: 19px;
+  }
+}
+
+/* Between tabs the old page fades, its color eases into the next one's, and the new page comes up on it.
+   The bar stays put. The colors come from turnPage in lib/motion.ts. */
+[data-turning] .navigation {
+  view-transition-name: tab-bar;
+}
+::view-transition {
+  background: var(--turn-to);
+  animation: turn-color 0.4s ease-in-out;
+}
+@keyframes turn-color {
+  from {
+    background: var(--turn-from);
+  }
+}
+@keyframes turn-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes turn-in {
+  from {
+    opacity: 0;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: turn-out 0.2s ease-in-out both;
+}
+::view-transition-new(root) {
+  animation: turn-in 0.34s 0.14s ease-out both;
+}
+::view-transition-old(tab-bar) {
+  display: none;
+}
+::view-transition-new(tab-bar) {
+  animation: none;
+}

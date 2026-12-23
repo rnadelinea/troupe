@@ -145,8 +145,23 @@
 .airport:last-child {
   text-align: right;
 }
+.flight-path i {
+  position: absolute;
+  inset: auto 0 -7px;
+  height: 13px;
+  text-align: left;
+  opacity: 0;
+}
+.flight-path svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  rotate: 45deg;
+  color: var(--accent);
+}
 .flight-path {
-  height: 15px;
+  position: relative;
+  height: 19px;
   border-bottom: 1.5px solid var(--edge);
   color: var(--muted);
   font-size: 13px;
@@ -199,4 +214,26 @@
 }
 .booking-flight > footer::after {
   right: -8px;
+}
+/* The whole ticket is one button, under the booking code and photos */
+.booking-flight {
+  position: relative;
+}
+.booking-flight:not(:has(> footer)) {
+  padding-bottom: 16px;
+}
+.ticket-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.booking-flight:has(> .ticket-open:active) {
+  scale: 0.985;
+}
+.booking-flight > :not(.ticket-open) {
+  pointer-events: none;
+}
+.booking-flight > :not(.ticket-open) :is(button, a, img[role="button"]) {
+  position: relative;
+  pointer-events: auto;
 }

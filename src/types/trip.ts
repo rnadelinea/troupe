@@ -14,7 +14,7 @@ export type CurrencyCode =
 
 export type PlaceCategory = "activity" | "food" | "sight" | "stay" | "transit" | "other";
 
-export type TransportMode = "transit" | "walk" | "drive" | "shinkansen" | "flight";
+export type TransportMode = "bus" | "ferry" | "transit" | "walk" | "drive" | "shinkansen" | "flight";
 
 export type MemberRole = "owner" | "editor" | "viewer";
 
@@ -69,6 +69,8 @@ export interface LastTrain {
   walkMinutes: number;
   from?: string;
 }
+
+export type Rank = "S" | "A" | "B" | "C" | "D";
 
 export interface TripDay {
   id: string;
@@ -146,7 +148,16 @@ export interface SavedPlace {
   addedAt: string;
 }
 
+export interface TransitRide {
+  mode: "rail" | "bus" | "car" | "walk" | "ferry";
+  operator?: string;
+  line?: string;
+  from: string;
+  to: string;
+}
+
 export interface ItineraryItem {
+  ride?: TransitRide;
   id: string;
   dayId: string;
   savedPlaceId?: string;
@@ -157,6 +168,12 @@ export interface ItineraryItem {
   startMinutes: number; // minutes since 00:00 (e.g. 540 = 09:00)
   durationMinutes: number;
   isAllDay?: boolean;
+  /** A hotel is two stops, checking in and checking out, that share a stayId */
+  stay?: "in" | "out";
+  stayId?: string;
+  /** Drawn from a flight while planning, and saved with the flight instead */
+  flightPart?: FlightPart;
+  flightId?: string;
   notes: string;
   checklist?: ItemChecklistEntry[];
   savedLinks?: ItemVoucherLink[];
@@ -178,6 +195,15 @@ export interface TravelSegment {
   transitFare?: OverridableField<BudgetValue>;
 }
 
+export type FlightPart = "in" | "fly" | "out";
+
+/** Time in an airport. 0 minutes leaves it out of the plan. */
+export interface AirportStep {
+  /** From departure or landing to when it starts */
+  offset: number;
+  minutes: number;
+}
+
 export interface FlightDetail {
   id: string;
   label: string; // e.g. "Outbound" | "Return" | "Domestic"
@@ -190,6 +216,10 @@ export interface FlightDetail {
   arriveTime: string; // HH:mm
   bookingRef?: string;
   terminal?: string;
+  /** Set once changed from the usual */
+  airport?: { in?: AirportStep; out?: AirportStep };
+  /** What it costs each person */
+  fare?: { amount: number; currency: CurrencyCode };
   notes?: string;
   attachments?: ImageAttachment[];
   addedBy: string;
@@ -272,17 +302,23 @@ export interface Trip {
   endDate: string;
   summaryCurrency: "PHP";
   inviteCode: string;
+  /** Set once the trip is shared: the room its companions meet in */
+  syncKey?: string;
   members: TripMember[];
   days: TripDay[];
   placeLists: PlaceList[];
   savedPlaces: SavedPlace[];
   items: ItineraryItem[];
+  /** How each person ranks each place, by member and place */
+  tiers?: Record<string, Rank>;
   travelSegments: Record<string, TravelSegment>;
   details: TripDetails;
   activityLog: ActivityEvent[];
 }
 
 export interface ExchangeRatesState {
+  /** What this person's totals are shown in */
+  home: CurrencyCode;
   base: "PHP";
   /** Value of 1 unit of foreign currency in PHP (e.g. 1 JPY = 0.375 PHP) */
   toPhp: Record<CurrencyCode, number>;

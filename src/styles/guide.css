@@ -74,13 +74,21 @@
   color: white;
   z-index: 2;
   border-radius: 50%;
-  filter: drop-shadow(0 1px 3px #09182166);
+}
+/* Some pictures are cream, so the bookmark brings its own backing */
+.save-button.on-photo::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #09182199;
+}
+.save-button.on-photo svg {
+  position: relative;
+  scale: 0.82;
 }
 .save-button.on-photo:hover {
-  background: #09182140;
-}
-.save-button.on-photo[aria-pressed="false"] svg {
-  fill: #06152645;
+  background: none;
 }
 .save-button.on-photo[aria-pressed="true"] svg {
   fill: white;
@@ -245,4 +253,113 @@
 .guide-image .placeholder-photo svg {
   width: 26px;
   height: 26px;
+}
+
+/* Explore. Every view uses the same two text styles: a name, and one grey line */
+.guide-results:is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) {
+  padding-top: 16px;
+}
+.guide-item {
+  /* On top of the 78px the page already keeps clear */
+  scroll-margin-top: calc(var(--top) + 40px);
+}
+:is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) .guide-caption {
+  padding-top: 8px;
+}
+:is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) .guide-caption > button {
+  min-width: 0;
+}
+:is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) .guide-caption :is(strong, .meta) {
+  display: block;
+  overflow: hidden;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) .guide-caption .meta {
+  font-weight: 400;
+}
+.guide-results.layout-index {
+  gap: 16px 32px;
+}
+.layout-index .compact {
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+}
+.layout-index .guide-image {
+  aspect-ratio: 1;
+}
+.layout-index .guide-caption {
+  padding-top: 0;
+}
+.guide-results.layout-icons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.layout-icons .guide-image {
+  aspect-ratio: 1;
+  border-radius: 23%;
+}
+.layout-icons .guide-caption > button {
+  text-align: center;
+}
+.guide-results.layout-icons .guide-caption strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 17px;
+  white-space: normal;
+  text-wrap: balance;
+}
+.guide-results.layout-shop {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+}
+.layout-shop .guide-image {
+  aspect-ratio: 0.8;
+}
+.is-filtering {
+  position: relative;
+  display: flex;
+}
+.is-filtering::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cover-mark);
+  pointer-events: none;
+}
+@media (min-width: 600px) {
+  .guide-results.layout-icons {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+  .guide-results.layout-shop {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+.photo-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding-inline: 8px;
+  line-height: 24px;
+  overflow: hidden;
+  color: white;
+  background: #03111ea6;
+  border-radius: 6px;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus,
 } from "lucide-react";
@@ -10,6 +10,7 @@ import {
 } from "@/components/ChecklistSection";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { FlightSheet, FlightTicket } from "@/components/Flights";
+import { IconButton } from "@/components/Shell";
 import type {
   FlightDetail,
   ImageAttachment,
@@ -63,27 +64,42 @@ export function DetailsTab({
   // Notes state
   const [notesDraft, setNotesDraft] = useState(details.generalNotes);
   const [notesDirty, setNotesDirty] = useState(false);
+  useEffect(() => {
+    if (!notesDirty) setNotesDraft(details.generalNotes);
+  }, [details.generalNotes, notesDirty]);
+
+  // Saved by itself once you pause, look away or leave
+  const saveNotes = useRef(() => {});
+  saveNotes.current = () => {
+    if (!notesDirty) return;
+    if (notesDraft !== details.generalNotes) onUpdateGeneralNotes(notesDraft);
+    setNotesDirty(false);
+  };
+  useEffect(() => {
+    if (!notesDirty) return;
+    const timer = setTimeout(() => saveNotes.current(), 1200);
+    return () => clearTimeout(timer);
+  }, [notesDraft, notesDirty]);
+  useEffect(() => {
+    const hide = () => saveNotes.current();
+    window.addEventListener("pagehide", hide);
+    return () => {
+      window.removeEventListener("pagehide", hide);
+      hide();
+    };
+  }, []);
 
   return (
-    <div className="space-y-10 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
-      <div className="space-y-10">
+    <div className="space-y-7 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+      <div className="space-y-7">
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-ink">Flights</h2>
-          <button
-            type="button"
-            onClick={() => setFlightSheet("new")}
-            className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Add</span>
-          </button>
+          <IconButton icon={Plus} label="Add a flight" onClick={() => setFlightSheet("new")} />
         </div>
 
         {details.flights.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-line py-6 text-center text-xs text-hint">
-            No flights yet
-          </div>
+          <p className="text-sm text-muted">No flights yet</p>
         ) : (
           <div className="winter space-y-2">
             {details.flights.map((flt) => (
@@ -115,43 +131,34 @@ export function DetailsTab({
       </section>
       </div>
 
-      <div className="space-y-10">
+      <div className="space-y-7">
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-ink">Notes</h2>
-          {notesDirty && (
-            <button
-              type="button"
-              onClick={() => {
-                onUpdateGeneralNotes(notesDraft);
-                setNotesDirty(false);
-              }}
-              className="rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-on-accent hover:bg-ink"
-            >
-              Save
-            </button>
-          )}
         </div>
 
         <textarea
-          rows={4}
+          rows={2}
           aria-label="General trip notes"
           value={notesDraft}
+          onBlur={() => saveNotes.current()}
           onChange={(e) => {
             setNotesDraft(e.target.value);
             setNotesDirty(true);
           }}
           placeholder="For everyone"
-          className="w-full rounded-xl border border-line bg-wash p-3 text-xs leading-relaxed text-ink outline-none focus:border-accent focus:bg-surface"
+          className="field-sizing-content w-full resize-none rounded-lg bg-wash p-3 text-sm leading-relaxed text-ink"
         />
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold tracking-tight text-ink">
           Checklist{" "}
-          <span className="font-normal text-muted">
-            {details.checklist.filter(isChecklistEntryComplete).length}/{details.checklist.length}
-          </span>
+          {details.checklist.length > 0 && (
+            <span className="font-normal text-muted">
+              {details.checklist.filter(isChecklistEntryComplete).length}/{details.checklist.length}
+            </span>
+          )}
         </h2>
         <ChecklistSection
           items={details.checklist}

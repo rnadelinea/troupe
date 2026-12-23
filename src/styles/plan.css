@@ -29,32 +29,33 @@
 .account-mark[data-sync="local"]::after {
   display: none;
 }
+/* A companion who has the trip open right now */
+.member-mark {
+  position: relative;
+}
+.member-mark::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: #2f9e63;
+  scale: 0;
+  transition: scale 0.32s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.member-mark[data-online]::after {
+  scale: 1;
+}
 .guide-top .page-title h1 button {
   max-width: 100%;
+  font-size: 0.86em;
 }
 .page-title h1 button > svg {
   width: 17px;
   height: 17px;
-}
-.day-extras {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 22px;
-}
-.day-extras .own-note:not(.set) {
-  color: var(--muted);
-}
-.day-extras .set {
-  color: var(--ink);
-}
-.day-extras .full {
-  flex-basis: 100%;
-}
-.day-sum {
-  padding: 6px 0 2px;
-  color: var(--muted);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
 }
 .booking-lines {
   list-style: none;
@@ -87,37 +88,9 @@
 .planned-stop {
   grid-template-columns: 54px minmax(0, 1fr) 40px;
 }
-.planned-stop[draggable="true"] {
-  cursor: grab;
-}
 .stop-label time span {
   color: var(--muted);
   font-weight: 400;
-}
-.travel-line {
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  border-top: 1px solid var(--line);
-}
-.travel-line + .planned-stop {
-  border-top: 1px solid var(--line);
-}
-.travel-line button {
-  gap: 8px;
-  min-height: 34px;
-  padding-left: 17px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.travel-line svg {
-  width: 16px;
-  height: 16px;
-}
-.travel-line .tight {
-  color: var(--warning);
 }
 .agenda-block .day-title h2 small {
   display: block;
@@ -131,7 +104,6 @@
   border-radius: var(--radius);
   outline: 2px solid var(--cover-ink);
 }
-.day-block[data-over] .timeline,
 .day-block[data-over] .empty-plan {
   border-radius: var(--radius);
   background: var(--selected);
@@ -148,20 +120,6 @@
 }
 .view-item[aria-checked="true"] {
   font-weight: 700;
-}
-.source-tabs button[data-active] {
-  position: relative;
-}
-.source-tabs button[data-active]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.place-tile[draggable="true"] {
-  cursor: grab;
 }
 .saved-tools {
   display: flex;
@@ -353,4 +311,499 @@ a.play-surface {
 }
 .trip-body {
   padding-top: 17px;
+}
+/* Budget: each day is outlined on all sides. Its heading stays under the
+   header (102px, or 114px on a wide screen) while that day's costs scroll. */
+/* What each type adds up to, in the order listed below it */
+.budget-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.budget-bar i {
+  width: 0;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 0;
+}
+/* Today's list: what's done steps back, and what's on now stands out */
+.planned-stop[data-when="past"] :is(.stop-photo, .transit-line) {
+  opacity: 0.45;
+}
+.planned-stop[data-when="past"] .stop-label b {
+  color: var(--muted);
+}
+.planned-stop[data-when="now"] .stop-label time {
+  color: var(--accent);
+  font-weight: 700;
+}
+.planned-stop[data-when="now"] .stop-photo {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+}
+.budget-days {
+  --day-edge: color-mix(in srgb, var(--ink) 38%, var(--paper));
+}
+.budget-days {
+  display: grid;
+  gap: 20px;
+}
+.budget-days > section {
+  min-width: 0;
+  padding: 0 12px 8px;
+  border: 1px solid var(--day-edge);
+  border-radius: var(--radius);
+}
+.budget-day {
+  position: sticky;
+  top: calc(101px + var(--top));
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-inline: -12px;
+  padding: 10px 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.budget-day h3 {
+  min-width: 0;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+.budget-day p {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.budget-day b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+.budget-day span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.budget-days li button {
+  scroll-margin-top: calc(170px + var(--top));
+}
+@media (min-width: 900px) {
+  .budget-day {
+    top: calc(113px + var(--top));
+  }
+}
+
+/* Plan uses the same two text styles as Explore: a name, and one grey line */
+.planned-stop {
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  min-height: 68px;
+  padding: 8px 0;
+}
+.planned-stop + .planned-stop {
+  border-top: 0;
+}
+.stop-photo,
+.stop-photo img,
+.stop-photo .placeholder-photo {
+  height: 52px;
+}
+.stop-label b,
+.booking-lines b,
+.place-open strong {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 20px;
+}
+.stop-label time,
+.booking-lines small,
+.place-open .meta,
+.day-block .own-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+.day-block {
+  padding-top: 4px;
+}
+.day-block .own-note {
+  width: 100%;
+  min-height: 40px;
+}
+.booking-lines button {
+  min-height: 40px;
+}
+.booking-lines svg,
+.day-block .own-note svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.timeline:not(:empty) {
+  padding-top: 6px;
+}
+.agenda-block {
+  padding: 10px 0;
+  border-bottom: 0;
+}
+.place-open strong {
+  margin: 8px 0 0;
+}
+.place-add span {
+  box-shadow: none;
+}
+/* On a phone the ideas are one row that swipes sideways */
+@media (max-width: 899px) {
+  .place-grid {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+  }
+  .place-tile {
+    flex: 0 0 140px;
+    scroll-snap-align: start;
+  }
+  .place-library {
+    padding-bottom: 16px;
+  }
+  /* The cities go on past the screen's edge, like the places under them */
+  .source-bar {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .source-bar .filter-bar {
+    padding-inline: var(--gutter);
+  }
+}
+/* Beside the plan there's only room for a few, so the last one fades to show there are more */
+@media (min-width: 900px) {
+  .source-bar .filter-bar:not([data-fits]) {
+    padding-right: 28px;
+    mask-image: linear-gradient(to left, transparent, #000 32px);
+  }
+}
+.place-open strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Schedule: flat blocks in the same two text styles */
+.stop-block > .block-stop,
+.anytime .loose-stop {
+  border: 0;
+  padding-left: 10px;
+  background: color-mix(in srgb, var(--event-color) 13%, var(--surface));
+}
+.anytime .loose-stop {
+  min-height: 44px;
+}
+.block-text b,
+.loose-stop b {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.schedule {
+  padding-top: 0;
+}
+
+.type-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--event-color);
+}
+.rates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rates select {
+  margin-right: auto;
+  min-height: 32px;
+  padding-right: 20px;
+  border: 0;
+  background-color: transparent;
+  background-position: right 0 center;
+  color: var(--ink);
+  font-size: 14px;
+}
+.rates .icon-button {
+  width: 32px;
+  min-height: 32px;
+  height: 32px;
+  margin-right: -8px;
+}
+.rates .icon-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* All days: the calendar is the only thing that scrolls, below the header */
+.all-days-scroll {
+  max-height: calc(100dvh - var(--calendar) - var(--dock) - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+@media (max-width: 899px) {
+  .mode-grid .place-library {
+    display: none;
+  }
+  .mode-grid .day-stack {
+    padding: 0;
+  }
+  .all-days {
+    border-radius: 0;
+  }
+  .all-days-scroll {
+    height: calc(100dvh - var(--calendar) - var(--dock));
+    max-height: none;
+  }
+}
+
+/* The day menu on Add to plan matches the view menu */
+.day-menu {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 16px #08142124;
+}
+.day-menu small {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+/* The emblem of the country's flag, huge and cut off by the edge. It is solid behind the
+   title and pale below it, where dates and filters have to stay readable.
+   --cut is how far down the emblem that change comes. --on is for the buttons on top. */
+.cover-band {
+  isolation: isolate;
+  overflow: clip;
+  --size: 190px;
+  --cut: 50%;
+  --off: -52px;
+  --on: #fff;
+  --spot: #0003;
+  --reach: 142px;
+}
+.cover-band .page-title {
+  position: relative;
+}
+.cover-band:has(.cover-flag) h1 span {
+  display: none;
+}
+.cover-band:has(.cover-flag) h1 {
+  white-space: nowrap;
+  max-width: calc(100% - var(--reach));
+}
+.cover-flag {
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  right: var(--off);
+  height: var(--size);
+  translate: 0 calc(var(--cut) * -1);
+  fill: #fff;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 var(--cut), #0000001f var(--cut));
+}
+.cover-band:has(.cover-flag) .tools {
+  --ink: var(--on);
+  --accent: var(--on);
+  --cover-mark: var(--on);
+  --wash: var(--spot);
+  color: var(--on);
+}
+.cover-flag[data-country="japan"] {
+  fill: #bc002d;
+}
+.cover-flag[data-country="korea"] {
+  fill: #cd2e3a;
+}
+.cover-flag[data-country="korea"] .second {
+  fill: #0047a0;
+}
+.cover-band:has([data-country="vietnam"]) {
+  --size: 222px;
+  --cut: 56%;
+  --off: -74px;
+  --on: #16233b;
+  --spot: #0000001a;
+  --reach: 162px;
+}
+.cover-band:has(:is([data-country="taiwan"], [data-country="philippines"])) {
+  --size: 226px;
+  --cut: 57%;
+  --off: -74px;
+  --on: #16233b;
+  --spot: #0000001a;
+  --reach: 162px;
+}
+.cover-flag:is([data-country="vietnam"], [data-country="philippines"]) {
+  fill: #ffde00;
+}
+.cover-band:has([data-country="thailand"]) {
+  --off: -58px;
+  --reach: 152px;
+}
+.cover-flag[data-country="thailand"] {
+  fill: #a51931;
+}
+.cover-flag[data-country="thailand"] .second {
+  fill: #2d2a4a;
+}
+.cover-band:has([data-country="singapore"]) {
+  --off: -88px;
+  --reach: 146px;
+}
+/* Where a button lands on a ray, a petal or a star, a spot keeps it readable */
+.cover-band:has(:is([data-country="singapore"], [data-country="hongkong"])) .tools button {
+  background: radial-gradient(circle, var(--cover) 17px, transparent 17.5px);
+}
+.cover-band:has([data-country="taiwan"]) .tools button {
+  background: radial-gradient(circle, #fff 17px, transparent 17.5px);
+}
+.cover-band:has(:is([data-country="vietnam"], [data-country="philippines"])) .tools button {
+  background: radial-gradient(circle, #ffde00 17px, transparent 17.5px);
+}
+:root.dark .cover-flag[data-country="japan"] {
+  fill: #e5173f;
+}
+:root.dark .cover-flag[data-country="korea"] .second {
+  fill: #2f7be0;
+}
+:root.dark .cover-flag[data-country="thailand"] {
+  fill: #d3304c;
+}
+:root.dark .cover-flag[data-country="thailand"] .second {
+  fill: #6c66bd;
+}
+/* The plain marks are drawn as heavily as the app's own icons */
+.lucide {
+  stroke-width: 2.4;
+}
+/* Over the scene, an icon's lighter tone has to hold its own */
+.cover-band .tools svg [opacity] {
+  opacity: 0.6;
+}
+/* Days with a flight, or a hotel to check in to or out of, say so */
+.date-dots svg {
+  width: 11px;
+  height: 11px;
+}
+.date-dots svg [opacity] {
+  opacity: 0.65;
+}
+.date-dots:has(svg) {
+  bottom: 3px;
+}
+.date-button:has(.date-dots svg) .date-number {
+  translate: 0 -4px;
+}
+/* A well-known place's drawing fills the space until there's a photo */
+.placeholder-photo > svg.place-icon {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  filter: none;
+}
+
+/* Before there's any trip */
+.no-trips {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  width: min(100%, 340px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  text-align: center;
+}
+.no-trips > .place-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+}
+.no-trips h1 {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.no-trips > p {
+  margin-top: -8px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.postcards {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.postcards > span {
+  width: 104px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--surface);
+  border-radius: 20px;
+  box-shadow: 0 6px 18px -8px rgb(9 22 45 / 35%);
+}
+.postcards > span:first-child { rotate: -7deg; margin-right: -14px; }
+.postcards > span:nth-child(2) { z-index: 1; translate: 0 -8px; }
+.postcards > span:last-child { rotate: 7deg; margin-left: -14px; }
+.postcards svg { display: block; width: 100%; height: 100%; }
+/* Only shows if reading this phone's trips takes a moment */
+.opening {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+.opening > .place-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  animation: late 0.3s 0.5s both;
+}
+@keyframes late { from { opacity: 0; } }
+/* The cities scroll past the row's end */
+.city-picks {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 6px;
+  margin: 0 -14px 10px;
+  padding-inline: 14px;
+  overflow-x: auto;
+}
+.city-picks button {
+  flex: none;
+  min-height: 36px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  font-size: 14px;
+}
+.reel-blank h1 {
+  font-size: 20px;
 }

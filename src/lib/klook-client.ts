@@ -1,3 +1,4 @@
+import snapshot from "../../data/klook.json";
 import {
   detectCountryForCities,
   doesPlaceMatchCityToken,
@@ -12,17 +13,68 @@ export interface KlookCatalogItem {
   city: string;
   country: string;
   address: string;
-  lat: number;
-  lng: number;
-  price: number;
+  lat?: number;
+  lng?: number;
+  price?: number;
+  packagePrice?: number;
   currency: CurrencyCode;
   durationMinutes: number;
   category: PlaceCategory;
   klookUrl: string;
   note?: string;
+  rating?: string;
+  reviews?: string;
+  checked?: string;
+  group?: boolean;
+}
+
+const kansai = new Set([
+  "Kansai", "Osaka", "Kyoto", "Kobe", "Nara", "Otsu", "Wakayama", "Himeji",
+  "Shiga", "Hyogo", "Mie", "Uji", "Koyasan", "Kinosaki", "Ine", "Awaji",
+  "Ise", "Hikone", "Shirahama", "Kumano",
+]);
+const korea = new Set([
+  "Seoul", "Incheon", "Suwon", "Chuncheon", "Gangneung", "Sokcho", "Busan", "Gyeongju", "Daegu", "Andong", "Jeonju", "Yeosu", "Jeju",
+]);
+const destinations = new Set([...kansai, ...korea, "Da Nang"].map(normalizeDestinationToken));
+
+// Load the larger discovery index only when the traveler opens Klook.
+let expandedCatalog: Promise<KlookCatalogItem[]> | undefined;
+function loadActivities() {
+  return expandedCatalog ??= import("../../data/klook-listings.json").then(({ default: data }) => {
+    const listings = data.listings.map((row): KlookCatalogItem => {
+      // The address often says it plainly where the title is only a train's name. "Open Tour" is a bus company
+      const said = `${row.title} ${row.slug.replace(/-/g, " ")}`.replace(/\bopen tour\b/gi, "");
+      const transit = /\b(transfers?|rail pass|airport bus|limousine bus|shuttle bus|train tickets?|limited express|shuttle)\b/i.test(said) &&
+        !/\b(tours?|day trip|rafting)\b/i.test(said);
+      const food = /\b(restaurant|dining|buffet|omakase)\b/i.test(row.title);
+      return {
+        id: row.slug.split("-")[0],
+        title: row.title,
+        city: row.city,
+        country: row.city === "Da Nang" ? "Vietnam" : korea.has(row.city) ? "South Korea" : "Japan",
+        address: "",
+        category: transit ? "transit" : food ? "food" : "activity",
+        durationMinutes: row.minutes ?? (transit ? 60 : 120),
+        klookUrl: `https://www.klook.com/activity/${row.slug}/`,
+        currency: "USD",
+        packagePrice: row.usd ?? undefined,
+        rating: row.rating ?? undefined,
+        reviews: row.reviews ?? undefined,
+        checked: data.collected,
+        note: `${row.city} · Confirm meeting point, duration and package price on Klook.`,
+      };
+    });
+    const known = new Set(KLOOK_CATALOG.map(item => item.id));
+    return KLOOK_CATALOG.concat(listings.filter(item => !known.has(item.id)));
+  }).catch(() => {
+    expandedCatalog = undefined;
+    return KLOOK_CATALOG;
+  });
 }
 
 export const KLOOK_CATALOG: KlookCatalogItem[] = [
+  ...(snapshot as KlookCatalogItem[]),
   // =========================================================================
   // VIETNAM
   // =========================================================================
@@ -116,67 +168,6 @@ export const KLOOK_CATALOG: KlookCatalogItem[] = [
     klookUrl:
       "https://www.klook.com/activity/105621-vietnam-esim-high-speed-internet-qr-code-voucher/",
     note: "Works nationwide across Hanoi, Da Nang, Hoi An & HCMC — activate via QR",
-  },
-  {
-    id: "13275",
-    title: "Sun World Ba Na Hills & Golden Bridge Ticket",
-    city: "Da Nang",
-    country: "Vietnam",
-    address: "Hoa Ninh, Hoa Vang, Da Nang, Vietnam",
-    lat: 15.9977,
-    lng: 107.9881,
-    price: 950000,
-    currency: "VND",
-    durationMinutes: 360,
-    category: "activity",
-    klookUrl: "https://www.klook.com/activity/13275-ba-na-hills-ticket-da-nang/",
-    note: "Includes roundtrip cable car, Golden Hand Bridge, French Village & Fantasy Park",
-  },
-  {
-    id: "18139",
-    title: "Da Nang Han River Night Cruise Ticket",
-    city: "Da Nang",
-    country: "Vietnam",
-    address: "Han River Port, 32 Bach Dang, Hai Chau, Da Nang",
-    lat: 16.0772,
-    lng: 108.2248,
-    price: 150000,
-    currency: "VND",
-    durationMinutes: 60,
-    category: "activity",
-    klookUrl: "https://www.klook.com/activity/18139-han-river-cruise-da-nang/",
-    note: "Evening river cruise past Dragon Bridge; book 8:30 PM Fri–Sun for fire show",
-  },
-  {
-    id: "15740",
-    title: "Marble Mountains, Lady Buddha & Hoi An Half-Day Tour",
-    city: "Da Nang",
-    country: "Vietnam",
-    address: "Da Nang Hotel Pickup → Marble Mountains & Hoi An",
-    lat: 16.0033,
-    lng: 108.2633,
-    price: 680000,
-    currency: "VND",
-    durationMinutes: 300,
-    category: "activity",
-    klookUrl:
-      "https://www.klook.com/activity/15740-marble-mountains-lady-buddha-tour-da-nang/",
-    note: "Guided tour covering Linh Ung Pagoda, Am Phu Cave & lantern evening in Hoi An",
-  },
-  {
-    id: "3232",
-    title: "Da Nang International Airport (DAD) Private Transfer",
-    city: "Da Nang",
-    country: "Vietnam",
-    address: "Da Nang Airport → Da Nang City or Hoi An",
-    lat: 16.0439,
-    lng: 108.1994,
-    price: 220000,
-    currency: "VND",
-    durationMinutes: 30,
-    category: "transit",
-    klookUrl: "https://www.klook.com/activity/3232-da-nang-airport-transfers/",
-    note: "Fast private car to My Khe Beach hotels or direct transfer to Hoi An",
   },
   {
     id: "20560",
@@ -426,22 +417,6 @@ export const KLOOK_CATALOG: KlookCatalogItem[] = [
     note: "Allow 3.5–4 hours inside studio",
   },
   {
-    id: "46604",
-    title: "Universal Studios Japan (USJ) 1-Day Studio Pass",
-    city: "Osaka",
-    country: "Japan",
-    address: "2-1-33 Sakurajima, Konohana Ward, Osaka",
-    lat: 34.6654,
-    lng: 135.4323,
-    price: 8900,
-    currency: "JPY",
-    durationMinutes: 420,
-    category: "activity",
-    klookUrl:
-      "https://www.klook.com/activity/46604-universal-studios-japan-e-ticket-osaka-qr-code-direct-entry/",
-    note: "Direct QR entry; Express Pass sold separately",
-  },
-  {
     id: "14122",
     title: "Kyoto Kimono Rental & Hair Styling (Higashiyama)",
     city: "Kyoto",
@@ -491,36 +466,6 @@ export const KLOOK_CATALOG: KlookCatalogItem[] = [
   // =========================================================================
   // SOUTH KOREA, SINGAPORE, HONG KONG, TAIWAN, PHILIPPINES, THAILAND
   // =========================================================================
-  {
-    id: "1842",
-    title: "N Seoul Tower Observatory Ticket",
-    city: "Seoul",
-    country: "South Korea",
-    address: "105 Namsangongwon-gil, Yongsan-gu, Seoul",
-    lat: 37.5512,
-    lng: 126.9882,
-    price: 19500,
-    currency: "KRW",
-    durationMinutes: 90,
-    category: "activity",
-    klookUrl: "https://www.klook.com/activity/1842-n-seoul-tower-seoul/",
-    note: "Cable car roundtrip sold separately",
-  },
-  {
-    id: "249",
-    title: "Everland Theme Park 1-Day Ticket",
-    city: "Seoul",
-    country: "South Korea",
-    address: "199 Everland-ro, Pogok-eup, Yongin-si",
-    lat: 37.2939,
-    lng: 127.2025,
-    price: 46000,
-    currency: "KRW",
-    durationMinutes: 360,
-    category: "activity",
-    klookUrl: "https://www.klook.com/activity/249-everland-seoul/",
-    note: "Includes direct QR code admission",
-  },
   {
     id: "117",
     title: "Universal Studios Singapore 1-Day Ticket",
@@ -644,11 +589,13 @@ function scoreItemForContext(
   tripCountry: string | null
 ): number {
   if (cityHint) {
+    if (kansai.has(item.city) && normalizeDestinationToken(cityHint) === "kansai") return 3;
     const activeMatch = doesPlaceMatchCityToken(item.city, item.country, cityHint);
     if (activeMatch === "city") return 3;
   }
 
   for (const tc of tripCities) {
+    if (kansai.has(item.city) && normalizeDestinationToken(tc) === "kansai") return 2;
     const m = doesPlaceMatchCityToken(item.city, item.country, tc);
     if (m === "city") return 2;
   }
@@ -693,12 +640,13 @@ export async function lookupKlookClient(params: {
     )
   );
   const fallbackMeta = resolveCityMeta(cityHint || tripCities[0]);
+  const catalog = await loadActivities();
 
   // Mode 1: Pasted Klook URL lookup
   if (params.url && params.url.trim().length > 0) {
     const rawUrl = params.url.trim();
     const activityId = extractKlookId(rawUrl);
-    const catalogMatch = KLOOK_CATALOG.find(
+    const catalogMatch = catalog.find(
       (item) =>
         (activityId && item.id === activityId) ||
         item.klookUrl.toLowerCase() === rawUrl.toLowerCase()
@@ -731,7 +679,6 @@ export async function lookupKlookClient(params: {
         address: `Klook Activity (${cityHint || fallbackMeta?.city || "Verify location"})`,
         lat: fallbackMeta?.lat ?? 14.5995,
         lng: fallbackMeta?.lng ?? 120.9842,
-        price: fallbackMeta?.currency === "VND" ? 500000 : 1500,
         currency: fallbackMeta?.currency ?? "PHP",
         durationMinutes: 120,
         category: "activity",
@@ -743,12 +690,13 @@ export async function lookupKlookClient(params: {
 
   // Mode 2: Destination-scoped Klook activity search
   const rawQ = (params.query ?? "").trim();
-  const normQ = normalizeDestinationToken(rawQ);
+  const normQ = normalizeDestinationToken(rawQ).replace(/\bdanang\b/g, "da nang");
   const hasDestinationContext = tripCities.length > 0;
   const tripCountry = detectCountryForCities(tripCities);
-  const queryExplicitDestination = normQ ? resolveCityMeta(rawQ) : null;
+  const queryExplicitDestination = normQ && (resolveCityMeta(normQ) ||
+    [...destinations].some(name => ` ${normQ} `.includes(` ${name} `)));
 
-  const scored = KLOOK_CATALOG.map((item) => ({
+  const scored = catalog.map((item) => ({
     item,
     contextScore: scoreItemForContext(item, cityHint, tripCities, tripCountry),
   }));
@@ -762,18 +710,21 @@ export async function lookupKlookClient(params: {
         .sort((a, b) => b.contextScore - a.contextScore)
         .map((entry) => entry.item);
     } else {
-      filtered = KLOOK_CATALOG;
+      filtered = catalog;
     }
   } else {
     const tokens = normQ.split(/\s+/).filter(Boolean);
     const textMatched = scored.filter(({ item }) => {
-      const haystack = normalizeDestinationToken(
-        `${item.title} ${item.city} ${item.country} ${item.address} ${item.note ?? ""}`
-      );
+      if (normQ === "kansai") return kansai.has(item.city);
+      if (destinations.has(normQ)) return normalizeDestinationToken(item.city) === normQ;
+      const haystack = normalizeDestinationToken([
+        item.title, kansai.has(item.city) ? "Kansai" : "", item.city, item.country,
+        item.address, item.klookUrl.split("/activity/")[1], item.lat == null ? "" : item.note,
+      ].join(" "));
       return tokens.every((token) => haystack.includes(token));
     });
 
-    if (hasDestinationContext && !queryExplicitDestination) {
+    if (hasDestinationContext && !queryExplicitDestination && !tokens.includes("kansai")) {
       filtered = textMatched
         .filter((entry) => entry.contextScore > 0)
         .sort((a, b) => b.contextScore - a.contextScore)
@@ -797,7 +748,7 @@ export async function lookupKlookClient(params: {
   return {
     mode: "search",
     fetchedAt: new Date().toISOString(),
-    results: filtered.slice(0, 12),
+    results: filtered,
     klookSearchUrl,
   };
 }

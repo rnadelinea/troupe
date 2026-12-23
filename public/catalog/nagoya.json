@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.1709,
   "lng": 136.8815,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-23T12:23:55.348Z",
   "places": [
     {
       "id": "jp-nabana-no-sato",
@@ -23,6 +23,7 @@
         "currency": "JPY"
       },
       "notes": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
+      "theme": "nature",
       "source": "curated"
     },
     {
@@ -37,6 +38,10 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 60,
       "notes": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae.",
+      "estimatedPrice": {
+        "amount": 1800,
+        "currency": "JPY"
+      },
       "source": "curated"
     },
     {
@@ -76,102 +81,172 @@
       "source": "curated"
     },
     {
-      "id": "wk-nagoya-nagoya-station",
-      "name": "Nagoya Station",
-      "address": "Nagoya Station, Nagoya, Japan",
+      "id": "nagoya-atsuta-shrine",
+      "name": "Atsuta Shrine",
+      "address": "1-1-1 Jingu, Atsuta-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.17077,
-      "lng": 136.8816,
+      "lat": 35.12552,
+      "lng": 136.90916,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Nagoya Station (名古屋駅, Nagoya-eki) is a terminal railway station in Nakamura-ku, Nagoya, Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 90,
+      "source": "curated"
     },
     {
-      "id": "wk-nagoya-meitetsu-nagoya-station",
-      "name": "Meitetsu Nagoya Station",
-      "address": "Meitetsu Nagoya Station, Nagoya, Japan",
+      "id": "nagoya-tokugawa-art-museum",
+      "name": "Tokugawa Art Museum",
+      "address": "1017 Tokugawa-cho, Higashi-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.1695,
-      "lng": 136.8838,
+      "lat": 35.18369,
+      "lng": 136.9331,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Meitetsu Nagoya Station (名鉄名古屋駅, Meitetsu Nagoya-eki) is the terminal station of the Nagoya Railroad (Meitetsu) system in Nagoya, Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "source": "curated"
     },
     {
-      "id": "wk-nagoya-linimo",
-      "name": "Linimo",
-      "address": "Linimo, Nagoya, Japan",
+      "id": "nagoya-port-of-nagoya-public-aquarium",
+      "name": "Port of Nagoya Public Aquarium",
+      "address": "1-3 Minatomachi, Minato-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.1711,
-      "lng": 136.882,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Linimo (リニモ, Rinimo), formally the Aichi Rapid Transit Tobu Kyuryo Line (愛知高速交通東部丘陵線, Aichi Kōsoku Kōtsū Tōbu Kyūryō-sen), is a magnetic levitation train line in Aichi Prefectur…",
-      "source": "wikipedia"
+      "lat": 35.09097,
+      "lng": 136.87803,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 2030,
+        "currency": "JPY"
+      },
+      "source": "curated"
     },
     {
-      "id": "wk-nagoya-fushimi-station-nagoya",
-      "name": "Fushimi Station (Nagoya)",
-      "address": "Fushimi Station (Nagoya), Nagoya, Japan",
+      "id": "nagoya-toyota-commemorative-museum-of-industry-and-technology",
+      "name": "Toyota Commemorative Museum of Industry and Technology",
+      "address": "4-1-35 Noritake-shinmachi, Nishi-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.1692,
-      "lng": 136.898,
+      "lat": 35.18257,
+      "lng": 136.87648,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Fushimi Station (伏見駅, Fushimi-eki) is an underground metro station located in Naka-ku, Nagoya, Aichi Prefecture, Japan operated by the Nagoya Municipal Subway.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "source": "curated"
     },
     {
-      "id": "wk-nagoya-marunouchi-station-nagoya",
-      "name": "Marunouchi Station (Nagoya)",
-      "address": "Marunouchi Station (Nagoya), Nagoya, Japan",
+      "id": "nagoya-inuyama-castle",
+      "name": "Inuyama Castle",
+      "address": "65-2 Kitakoken, Inuyama, Aichi, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.1733,
-      "lng": 136.897,
+      "lat": 35.38833,
+      "lng": 136.93917,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Marunouchi Station (丸の内駅, Marunouchi-eki) is an underground metro station located in Naka-ku, Nagoya, Aichi Prefecture, Japan operated by the Nagoya Municipal Subway.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "source": "curated"
     },
     {
-      "id": "wk-nagoya-taiko-dori-station",
-      "name": "Taiko-dori Station",
-      "address": "Taiko-dori Station, Nagoya, Japan",
+      "id": "nagoya-yabaton-yabacho-main-store",
+      "name": "Yabaton Yabacho Main Store",
+      "address": "3-6-18 Osu, Naka-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.1676,
-      "lng": 136.8731,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Taiko-dori Station (太閤通駅, Taikō-dōri-eki; lit.",
-      "source": "wikipedia"
+      "lat": 35.16167,
+      "lng": 136.90623,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
     },
     {
-      "id": "wk-nagoya-kokusai-center-station",
-      "name": "Kokusai Center Station",
-      "address": "Kokusai Center Station, Nagoya, Japan",
+      "id": "nagoya-noritake-garden",
+      "name": "Noritake Garden",
+      "address": "3-1-36 Noritake-shinmachi, Nishi-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
-      "lat": 35.1721,
-      "lng": 136.8894,
+      "lat": 35.17944,
+      "lng": 136.88077,
       "category": "sight",
       "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Kokusai Center Station (国際センター駅, Kokusai Sentaa-eki) is a train station in Nakamura-ku, Nagoya, Aichi Prefecture, Japan.",
-      "source": "wikipedia"
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-tokugawaen-garden",
+      "name": "Tokugawaen Garden",
+      "address": "1001 Tokugawa-cho, Higashi-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.18433,
+      "lng": 136.93294,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "JPY"
+      },
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-osu-kannon-temple",
+      "name": "Osu Kannon Temple",
+      "address": "2-21-47 Osu, Naka-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1597,
+      "lng": 136.89925,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-scmaglev-and-railway-park",
+      "name": "SCMAGLEV and Railway Park",
+      "address": "3-2-2 Kinjo-futo, Minato-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.04898,
+      "lng": 136.85106,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "theme": "museum",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-yamamotoya-sohonke-main-store",
+      "name": "Yamamotoya Sohonke Main Store",
+      "address": "3-12-19 Sakae, Naka-ku, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.16538,
+      "lng": 136.90816,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
     }
   ]
 }

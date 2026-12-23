@@ -1,0 +1,237 @@
+/* Carrying a stop or place around the plan. */
+[data-stop],
+.place-tile,
+.ride-add {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .planned-stop,
+  .place-tile,
+  .ride-add {
+    cursor: grab;
+  }
+}
+:root[data-dragging],
+:root[data-dragging] * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drag-ghost {
+  --lift-shadow: 0 4px 9px -2px rgb(9 22 45 / 19%),
+    0 19px 35px -8px rgb(9 22 45 / 30%),
+    0 32px 64px -18px rgb(9 22 45 / 21%);
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+}
+.dark .drag-ghost {
+  --lift-shadow: 0 4px 10px rgb(0 0 0 / 35%),
+    0 20px 36px -6px rgb(0 0 0 / 54%),
+    0 32px 64px -16px rgb(0 0 0 / 40%);
+}
+.drag-ghost > .drag-card {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--lift-shadow);
+  opacity: 1;
+  scale: 1.035;
+  transition:
+    scale 0.2s var(--ease),
+    opacity 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.drag-ghost > li {
+  list-style: none;
+}
+.drag-ghost > li:not(.planned-stop) > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 10px;
+}
+.drag-ghost > li:not(.planned-stop) > button small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.drag-ghost > .planned-stop {
+  border: 0;
+  /* Room around the photo without moving it from under the pointer */
+  box-shadow: 0 0 0 8px var(--surface), 0 0 0 9px var(--line), var(--lift-shadow);
+}
+.drag-ghost[data-kind="place"] > .drag-card {
+  scale: 0.62;
+}
+.drag-ghost > .ride-add {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  /* Wider than an icon-only button, so it can say what it is */
+  width: auto !important;
+  padding-inline: 13px;
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.drag-ghost[data-out] > .drag-card {
+  scale: 0.9;
+  opacity: 0.85;
+}
+.drag-ghost[data-landing] > .drag-card {
+  scale: 1;
+  box-shadow: 0 1px 3px rgb(8 20 33 / 8%);
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(.4, 0, .6, 1);
+}
+.drag-ghost[data-at]::after {
+  content: attr(data-at);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.drag-ghost[data-kind="place"][data-at]::after {
+  right: auto;
+  bottom: auto;
+  left: calc(var(--grab-x) + 18px);
+  top: calc(var(--grab-y) - 34px);
+}
+:root[data-dragging] .toast-anchor {
+  visibility: hidden;
+}
+/* Its old place waits, faintly, until it lands somewhere. */
+.planned-stop[data-lifting],
+.booking-lines [data-lifting] {
+  opacity: 0.25;
+}
+.timeline[data-sorting] .planned-stop[data-lifting] {
+  opacity: 0;
+}
+.timeline[data-sorting] {
+  padding-bottom: var(--grows, 0px);
+}
+.timeline[data-sorting] > .planned-stop {
+  border-color: transparent;
+  transition: transform 0.22s var(--ease);
+}
+.drop-slot {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  border-radius: var(--radius);
+  background: var(--selected);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition: transform 0.22s var(--ease);
+}
+.day-block[data-over] .empty-plan {
+  padding-inline: 12px;
+}
+.grid-slot {
+  position: absolute;
+  inset-inline: 4px;
+  z-index: 15;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.date-number {
+  transition: scale 0.18s var(--ease);
+}
+.date-button[data-over] .date-number {
+  scale: 1.1;
+}
+/* Takes the place of the tabs on a phone, and sits low on a wide screen. */
+.remove-bar {
+  position: fixed;
+  inset: auto 0 0;
+  /* Over the card, which slips in behind it */
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: calc(var(--dock) + 10px);
+  padding-bottom: var(--safe);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.remove-bar svg {
+  transition: scale 0.2s var(--ease);
+}
+.remove-bar[data-over] {
+  background: var(--danger);
+  color: var(--paper);
+}
+.remove-bar[data-over] svg {
+  scale: 1.2;
+}
+@media (min-width: 900px) {
+  .remove-bar {
+    inset: auto auto 24px 50%;
+    height: 48px;
+    padding: 0 20px;
+    translate: -50% 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 24px #0918211f;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .drag-ghost[data-kind="stop"] > .drag-card {
+      scale: 1;
+      box-shadow: 0 1px 3px rgb(8 20 33 / 8%);
+    }
+    .drag-ghost:is([data-kind="place"], [data-kind="ride"]) > .drag-card {
+      box-shadow: none;
+    }
+  }
+  @keyframes bar-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  .remove-bar {
+    animation: bar-in 0.2s var(--ease);
+  }
+  .drop-slot,
+  .grid-slot {
+    animation: appear 0.16s ease-out;
+  }
+}

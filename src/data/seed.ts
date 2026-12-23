@@ -1,6 +1,7 @@
+import { withTimedStays } from "@/lib/bookings";
 import type { Trip } from "@/types/trip";
 
-export const SEED_TRIPS: Trip[] = [
+const SAMPLES: Trip[] = [
   {
     id: "trip-japan-26",
     title: "Japan Autumn '26",
@@ -854,7 +855,7 @@ export const SEED_TRIPS: Trip[] = [
         actionType: "field_overridden",
         dayId: "day-2",
         entityTitle: "teamLab Planets TOKYO",
-        summary: "Manually edited budget on teamLab Planets TOKYO",
+        summary: "Changed the price of teamLab Planets TOKYO",
         detail: "¥4,200 (Klook) → ¥3,800 (promo voucher)",
         createdAt: "2026-12-22T02:10:00Z",
       },
@@ -865,10 +866,12 @@ export const SEED_TRIPS: Trip[] = [
         actionType: "travel_updated",
         dayId: "day-2",
         entityTitle: "Glitch Coffee → teamLab Planets",
-        summary: "Manually adjusted travel time (Glitch Coffee → teamLab Planets)",
+        summary: "Changed the travel time (Glitch Coffee → teamLab Planets)",
         detail: "29 min → 35 min (buffer for Toyosu transfer)",
         createdAt: "2026-12-22T02:20:00Z",
       },
     ],
   },
 ];
+
+export const SEED_TRIPS = SAMPLES.map(withTimedStays);

@@ -1,0 +1,33 @@
+import linked from "../../data/place-klook.json";
+import { normalizeDestinationToken } from "@/lib/city-catalog";
+
+export interface KlookOption {
+  label: string;
+  url: string;
+  usd?: number;
+  rating?: string;
+  reviews?: string;
+}
+
+/** When the prices and ratings were read off Klook */
+export const KLOOK_CHECKED = linked.collected;
+
+const OPTIONS = new Map(
+  Object.entries(linked.places as Record<string, KlookOption[]>).map(([name, options]) => [
+    normalizeDestinationToken(name),
+    options,
+  ])
+);
+const NONE: KlookOption[] = [];
+
+/**
+ * What can be booked for a place, best first. Give every name it may go by,
+ * and its own Klook link, which stands in when none were matched to it.
+ */
+export function klookOptions(names: Array<string | undefined>, url?: string): KlookOption[] {
+  for (const name of names) {
+    const options = name && OPTIONS.get(normalizeDestinationToken(name));
+    if (options) return options;
+  }
+  return url && /^https:\/\/(?:[\w-]+\.)*klook\.com\//i.test(url) ? [{ label: "Booking page", url }] : NONE;
+}

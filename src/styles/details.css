@@ -6,7 +6,8 @@
   min-width: 0;
 }
 .expanded .photo-track {
-  height: min(26dvh, 48vw);
+  /* Takes the place of a title bar, so it runs to the top of the sheet */
+  height: min(34dvh, 62vw);
   background: var(--wash);
 }
 .expanded .photo-track:focus-visible {
@@ -17,7 +18,7 @@
   object-fit: cover;
 }
 .description {
-  padding: 22px var(--pad) 25px;
+  padding: 14px var(--pad) 10px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -25,7 +26,7 @@
   padding-top: 18px;
 }
 .description h2 {
-  font-size: clamp(23px, 6.1vw, 29px);
+  font-size: 22px;
   line-height: 1.13;
   letter-spacing: -0.02em;
 }
@@ -33,30 +34,30 @@
 .tagline {
   color: var(--muted);
   font-size: 14px;
-  margin-top: 7px;
+  margin-top: 3px;
 }
 .creator {
   font-weight: 600;
 }
 .story {
-  line-height: 1.55;
-  font-size: 16px;
-  margin-top: 16px;
+  line-height: 1.45;
+  font-size: 15px;
+  margin-top: 8px;
   text-wrap: pretty;
 }
 .alert-note {
-  margin-top: 16px;
+  margin-top: 8px;
 }
 .facts {
-  margin-top: 16px;
+  margin-top: 8px;
 }
 .facts > div {
   display: grid;
   grid-template-columns: 81px minmax(0, 1fr);
   gap: 13px;
-  padding: 5px 0;
-  font-size: 15px;
-  line-height: 1.48;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .facts dt {
   display: flex;
@@ -66,6 +67,74 @@
 }
 .facts dd {
   font-weight: 600;
+}
+/* Quiet enough to miss until you want to book */
+.klook-badge.klook-badge.klook-badge {
+  position: absolute;
+  inset: auto auto 7px 7px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1.5px #fff;
+  pointer-events: none;
+}
+.stop-photo {
+  position: relative;
+}
+:is(.stop-photo, .compact, .layout-icons, .layout-index) .klook-badge.klook-badge.klook-badge {
+  inset: auto auto 4px 4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 4.5px;
+}
+.klook-book {
+  margin-top: 18px;
+}
+.klook-book h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.klook-options li + li {
+  border-top: 1px solid var(--line);
+}
+.klook-options a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 52px;
+  padding: 7px 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.klook-options small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+.klook-options b {
+  flex: none;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.klook-checked {
+  padding: 8px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+.klook-options + .klook-checked {
+  border-top: 1px solid var(--line);
 }
 .access {
   font-size: 15px;
@@ -96,6 +165,7 @@
 }
 .resources a {
   display: inline-flex;
+  gap: 6px;
   align-items: center;
   min-height: 43px;
   color: var(--accent);
@@ -161,12 +231,14 @@
   padding-left: 14px;
   padding-right: 4px;
   min-height: 46px;
-  border-radius: var(--radius);
-  background: var(--wash);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
   color: var(--muted);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 .field-search:focus-within {
-  outline: 2px solid var(--selected);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--selected);
 }
 .field-search input {
   height: 46px;

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
+import { FilterBar } from "@/components/Shell";
 import { ModalSheet } from "@/components/ModalSheet";
 import { DELAYS, minutesIfToday, planDelay } from "@/lib/day-plan";
-import { formatMinutesToTime } from "@/lib/travel";
+import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import type { Trip, TripDay } from "@/types/trip";
 
 interface RunningLateSheetProps {
@@ -49,39 +50,45 @@ export function RunningLateSheet({
       open={open}
       onClose={onClose}
       title="Running late"
+      cover={
+        <FilterBar
+          label="How late"
+          options={DELAYS.map((m) => ({ id: `${m}`, label: formatDuration(m) }))}
+          value={`${delay}`}
+          onChange={(m) => setDelay(Number(m))}
+        />
+      }
+      done={
+        <button
+          type="button"
+          disabled={moving.length === 0}
+          onClick={() => {
+            onApply(
+              new Map(moving.map((r) => [r.item.id, r.startMinutes])),
+              delay
+            );
+            onClose();
+          }}
+          className="sheet-done"
+        >
+          Move {moving.length} {moving.length === 1 ? "stop" : "stops"}
+        </button>
+      }
     >
-      <div className="space-y-3.5">
-        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="How late">
-          {DELAYS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={delay === m}
-              onClick={() => setDelay(m)}
-              className={`rounded-xl border py-2.5 text-xs font-bold transition ${
-                delay === m
-                  ? "border-accent bg-accent text-on-accent"
-                  : "border-line bg-surface text-ink hover:border-accent"
-              }`}
-            >
-              {m === 60 ? "1 hour" : `${m} min`}
-            </button>
-          ))}
-        </div>
-
+      <>
         {rows.length === 0 ? (
-          <p className="py-6 text-center text-xs text-muted">
-            Nothing left today
+          <p className="py-6 text-center text-sm text-muted">
+            No stops left today
           </p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="slip">
             {rows.map(({ item, startMinutes, moved, issue }) => (
-              <li key={item.id} className="flex items-center gap-3 py-2.5">
+              <li key={item.id} className="slip-line">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-ink">
+                  <p className="truncate font-semibold">
                     {item.title}
                   </p>
-                  <p className="text-xs tabular-nums text-muted">
+                  <p className="text-sm font-normal tabular-nums text-muted">
                     {moved && (
                       <s className="mr-1.5 text-hint">
                         {formatMinutesToTime(item.startMinutes)}
@@ -99,7 +106,7 @@ export function RunningLateSheet({
                     </p>
                   )}
                 </div>
-                <label className="inline-flex shrink-0 items-center gap-1.5 py-2 text-xs font-semibold text-muted">
+                <label className="inline-flex shrink-0 items-center gap-2 py-3 text-sm font-medium text-muted">
                   <input
                     type="checkbox"
                     checked={pinned.has(item.id)}
@@ -112,22 +119,7 @@ export function RunningLateSheet({
             ))}
           </ul>
         )}
-
-        <button
-          type="button"
-          disabled={moving.length === 0}
-          onClick={() => {
-            onApply(
-              new Map(moving.map((r) => [r.item.id, r.startMinutes])),
-              delay
-            );
-            onClose();
-          }}
-          className="w-full rounded-xl bg-accent py-2.5 text-sm font-semibold text-on-accent hover:bg-ink disabled:opacity-60"
-        >
-          Move {moving.length} {moving.length === 1 ? "stop" : "stops"}
-        </button>
-      </div>
+      </>
     </ModalSheet>
   );
 }

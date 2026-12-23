@@ -25,6 +25,8 @@ export interface CatalogPlace {
   };
   klookUrl?: string;
   notes?: string;
+  /** What it is, for Explore's rows. lib/themes.ts works it out when missing */
+  theme?: string;
   source?: "curated" | "wikipedia" | "overpass";
 }
 
@@ -65,8 +67,13 @@ const COUNTRY_DEFAULT_CITY: Record<string, string> = {
   usa: "New York",
 };
 
+const normalized = new Map<string, string>();
+
+/** The same few hundred names come through on every render, so each is worked out once. */
 export function normalizeDestinationToken(raw: string): string {
-  return raw
+  const known = normalized.get(raw);
+  if (known !== undefined) return known;
+  const token = raw
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/gi, "d")
@@ -74,18 +81,24 @@ export function normalizeDestinationToken(raw: string): string {
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-export function citySlugForName(raw: string): string {
-  const resolved = resolveCityMeta(raw);
-  if (resolved) return resolved.slug;
-  return normalizeDestinationToken(raw).replace(/\s+/g, "-");
+  if (normalized.size > 4000) normalized.clear();
+  normalized.set(raw, token);
+  return token;
 }
 
 function hasWholePhrase(haystack: string, phrase: string): boolean {
   if (!haystack || !phrase) return false;
   if (haystack === phrase) return true;
   return ` ${haystack} `.includes(` ${phrase} `);
+}
+
+/** The city whose name was typed, and nothing else with it */
+export function cityByName(typed: string): CityMeta | null {
+  const norm = normalizeDestinationToken(typed);
+  if (!norm) return null;
+  return (
+    CITY_META_LIST.find((m) => norm === normalizeDestinationToken(m.city) || m.aliases.includes(norm)) ?? null
+  );
 }
 
 export function resolveCityMeta(rawHint?: string | null): CityMeta | null {
