@@ -25,7 +25,7 @@ const KOREA: Partial<Record<Theme, { label?: string; art: string }>> = {
   food: { art: "Bibimbap" },
   temple: { art: "Bulguksa Temple" },
   onsen: { label: "Spas", art: "Jjimjilbang" },
-  castle: { label: "Palaces", art: "Changdeokgung Palace" },
+  castle: { label: "Royal sites", art: "Changdeokgung Palace" },
   nature: { art: "Seongsan Ilchulbong" },
   shops: { art: "Olive Young" },
   view: { art: "83 Tower" },
