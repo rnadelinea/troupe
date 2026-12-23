@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-23T17:30:31.879Z",
+  "updatedAt": "2026-12-23T18:02:37.154Z",
   "cities": [
     {
       "slug": "hanoi",
       "city": "Hanoi",
       "country": "Vietnam",
-      "count": 12,
+      "count": 42,
       "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
@@ -33,7 +33,7 @@
       "slug": "sapa",
       "city": "Sapa",
       "country": "Vietnam",
-      "count": 4,
+      "count": 36,
       "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
@@ -61,7 +61,7 @@
       "slug": "da-lat",
       "city": "Da Lat",
       "country": "Vietnam",
-      "count": 3,
+      "count": 12,
       "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
