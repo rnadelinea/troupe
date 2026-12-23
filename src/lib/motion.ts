@@ -21,9 +21,13 @@ export function turnPage(change: () => void) {
     flushSync(change);
     root.style.setProperty("--turn-to", pageColor(color()));
   });
+  // Nothing can be tapped while it fades, so a finger coming down ends it and lands on the page itself
+  const skip = () => turn.skipTransition();
+  document.addEventListener("pointerdown", skip, { capture: true, once: true });
   // One cut short by the next tap isn't an error
   turn.ready.catch(() => {});
   turn.finished.finally(() => {
+    document.removeEventListener("pointerdown", skip, true);
     if (mine === turns) delete root.dataset.turning;
   });
 }

@@ -505,8 +505,6 @@ i.photo-card {
 ::view-transition {
   background: var(--turn-to);
   animation: turn-color 0.4s ease-in-out;
-  /* The next tap needn't wait for it */
-  pointer-events: none;
 }
 @keyframes turn-color {
   from {
