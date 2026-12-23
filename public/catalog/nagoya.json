@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.1709,
   "lng": 136.8815,
-  "updatedAt": "2026-12-23T00:16:01.526Z",
+  "updatedAt": "2026-12-23T12:23:55.348Z",
   "places": [
     {
       "id": "jp-nabana-no-sato",
@@ -23,6 +23,7 @@
         "currency": "JPY"
       },
       "notes": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
+      "theme": "nature",
       "source": "curated"
     },
     {
@@ -231,6 +232,7 @@
         "amount": 1200,
         "currency": "JPY"
       },
+      "theme": "museum",
       "source": "curated"
     },
     {

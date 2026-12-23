@@ -28,7 +28,7 @@ add("src/assets/rail", "rail", readdirSync("src/assets/rail"), 64, undefined, 90
 add("src/assets/brands", "brands", ["klook.webp"], 64, undefined, 90);
 for (const [folder, files] of [["guide", covers], ["places", readdirSync("public/places")]]) {
   add("public/" + folder, "small/" + folder, files, 128, 128, 78);
-  add("public/" + folder, "card/" + folder, files, 320, 286, 80);
+  add("public/" + folder, "card/" + folder, files, 440, 400, 78);
 }
 
 // Bound concurrent decodes on smaller development machines.

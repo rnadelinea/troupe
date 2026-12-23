@@ -33,7 +33,10 @@ const kansai = new Set([
   "Shiga", "Hyogo", "Mie", "Uji", "Koyasan", "Kinosaki", "Ine", "Awaji",
   "Ise", "Hikone", "Shirahama", "Kumano",
 ]);
-const destinations = new Set([...kansai, "Da Nang"].map(normalizeDestinationToken));
+const korea = new Set([
+  "Seoul", "Incheon", "Suwon", "Chuncheon", "Gangneung", "Sokcho", "Busan", "Gyeongju", "Daegu", "Andong", "Jeonju", "Yeosu", "Jeju",
+]);
+const destinations = new Set([...kansai, ...korea, "Da Nang"].map(normalizeDestinationToken));
 
 // Load the larger discovery index only when the traveler opens Klook.
 let expandedCatalog: Promise<KlookCatalogItem[]> | undefined;
@@ -42,14 +45,14 @@ function loadActivities() {
     const listings = data.listings.map((row): KlookCatalogItem => {
       // The address often says it plainly where the title is only a train's name. "Open Tour" is a bus company
       const said = `${row.title} ${row.slug.replace(/-/g, " ")}`.replace(/\bopen tour\b/gi, "");
-      const transit = /\b(transfers?|rail pass|airport bus|train tickets?|limited express|shuttle)\b/i.test(said) &&
+      const transit = /\b(transfers?|rail pass|airport bus|limousine bus|shuttle bus|train tickets?|limited express|shuttle)\b/i.test(said) &&
         !/\b(tours?|day trip|rafting)\b/i.test(said);
       const food = /\b(restaurant|dining|buffet|omakase)\b/i.test(row.title);
       return {
         id: row.slug.split("-")[0],
         title: row.title,
         city: row.city,
-        country: row.city === "Da Nang" ? "Vietnam" : "Japan",
+        country: row.city === "Da Nang" ? "Vietnam" : korea.has(row.city) ? "South Korea" : "Japan",
         address: "",
         category: transit ? "transit" : food ? "food" : "activity",
         durationMinutes: row.minutes ?? (transit ? 60 : 120),
@@ -463,36 +466,6 @@ export const KLOOK_CATALOG: KlookCatalogItem[] = [
   // =========================================================================
   // SOUTH KOREA, SINGAPORE, HONG KONG, TAIWAN, PHILIPPINES, THAILAND
   // =========================================================================
-  {
-    id: "1842",
-    title: "N Seoul Tower Observatory Ticket",
-    city: "Seoul",
-    country: "South Korea",
-    address: "105 Namsangongwon-gil, Yongsan-gu, Seoul",
-    lat: 37.5512,
-    lng: 126.9882,
-    price: 19500,
-    currency: "KRW",
-    durationMinutes: 90,
-    category: "activity",
-    klookUrl: "https://www.klook.com/activity/1842-n-seoul-tower-seoul/",
-    note: "Cable car roundtrip sold separately",
-  },
-  {
-    id: "249",
-    title: "Everland Theme Park 1-Day Ticket",
-    city: "Seoul",
-    country: "South Korea",
-    address: "199 Everland-ro, Pogok-eup, Yongin-si",
-    lat: 37.2939,
-    lng: 127.2025,
-    price: 46000,
-    currency: "KRW",
-    durationMinutes: 360,
-    category: "activity",
-    klookUrl: "https://www.klook.com/activity/249-everland-seoul/",
-    note: "Includes direct QR code admission",
-  },
   {
     id: "117",
     title: "Universal Studios Singapore 1-Day Ticket",

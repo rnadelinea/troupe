@@ -13,6 +13,8 @@ interface PlacePhotoCredit {
   license?: string;
   /** The photo's page, with its license and original */
   page?: string;
+  /** Where to look when the photo is cropped, as a CSS object-position */
+  focus?: string;
 }
 
 const PHOTOS = photosJson as Record<string, PlacePhotoCredit>;
@@ -25,6 +27,7 @@ export interface CheckedPhoto {
   author?: string;
   license?: string;
   page?: string;
+  focus?: string;
 }
 
 /** Saved places keep only their name, so that is what a photo is found by. */
@@ -32,6 +35,6 @@ export function checkedPhoto(name: string, city?: string): CheckedPhoto | null {
   const photo = byName.get(key(name));
   if (!photo || (city && key(city) !== key(photo.city))) return null;
   const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
-  const { author, license, page } = photo;
-  return { url: page ? `${base}/places/${photo.id}.webp` : null, author, license, page };
+  const { author, license, page, focus } = photo;
+  return { url: page ? `${base}/places/${photo.id}.webp` : null, author, license, page, focus };
 }

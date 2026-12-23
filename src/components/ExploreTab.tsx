@@ -6,7 +6,7 @@ import { ExploreTiers } from "./ExploreTiers";
 import { TierMap } from "./TierMap";
 import { Search, SlidersHorizontal } from "@/components/icons";
 import { Field, FIELD } from "@/components/Field";
-import { PhotoOffer } from "@/components/TripMedia";
+import { BrowseOutline, ExploreBrowse, ThemeTiles } from "@/components/ExploreBrowse";
 import { livePlaces } from "@/lib/live-places";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
@@ -21,7 +21,8 @@ import {
 import { findGuide } from "@/lib/guide";
 import { useGlide } from "@/lib/motion";
 import { useCatalog } from "@/lib/use-catalog";
-import { formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { convertToPhp, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { themeOf, type Theme } from "@/lib/themes";
 import {
   getEffectiveField,
   type ExchangeRatesState,
@@ -39,13 +40,13 @@ const KINDS: Array<{ id: DiscoverCategoryFilter; label: string }> = [
   { id: "shopping", label: "Shopping" },
 ];
 const LOOKS: Array<{ id: PlaceLook; label: string }> = [
-  { id: "normal", label: "Large" },
+  { id: "normal", label: "Browse" },
   { id: "list", label: "List" },
   { id: "icons", label: "Tier list" },
   { id: "shop", label: "Shop" },
 ];
 const LAYOUT: Record<PlaceLook, string> = {
-  normal: "layout-gallery",
+  normal: "layout-shop",
   list: "layout-index",
   icons: "layout-icons",
   shop: "layout-shop",
@@ -118,6 +119,8 @@ export function ExploreTab({
   const [hideSaved, setHideSaved] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [choosing, setChoosing] = useState(false);
+  /** The kind of place picked under the big pictures, or every one of them */
+  const [theme, setTheme] = useState<Theme | "all" | null>(null);
   const filtering = kind !== "all" || hideSaved;
   const [live, setLive] = useState<PlaceSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -135,15 +138,21 @@ export function ExploreTab({
   function selectDestination(id: string) {
     if (id === "map") setNearCity(city);
     setFilter(id);
+    setTheme(null);
     setShown(PAGE);
     setMessage(null);
+    window.scrollTo(0, 0);
+  }
+  function pickTheme(next: Theme | "all" | null) {
+    setTheme(next);
+    setShown(PAGE);
     window.scrollTo(0, 0);
   }
   const targetCity = city ?? tripCities[0] ?? "";
   const saved = new Map(trip.savedPlaces.map((p) => [keyOf(p.name), p]));
 
   const seen = new Set<string>();
-  const results = [...(catalog ?? []), ...live].filter((item) => {
+  const everything = [...(catalog ?? []), ...live].filter((item) => {
     const key = keyOf(item.name);
     const identity = JSON.stringify([keyOf(item.city), key || item.name]);
     if (seen.has(identity)) return false;
@@ -152,6 +161,10 @@ export function ExploreTab({
     if (kind !== "all" && item.listCategoryKey !== kind) return false;
     return !hideSaved || !saved.has(key);
   });
+  const inBrowse = look === "normal" && active !== "map" && kind === "all";
+  const picked = inBrowse && theme !== "all" ? theme : null;
+  const results = picked ? everything.filter((item) => themeOf(item) === picked) : everything;
+  const browsing = inBrowse && !theme;
   const toPlace = (item: PlaceSearchResult) =>
     saved.get(keyOf(item.name)) ??
     placeResultToSavedPlace(item, {
@@ -159,7 +172,20 @@ export function ExploreTab({
       placeLists: trip.placeLists ?? [],
     });
 
-  useGlide(resultsRef, `${look} ${active} ${kind}`, { fade: true });
+  const priceOf = (item: PlaceSearchResult, place: SavedPlace) => {
+    const cost = getBudgetPhpPerPerson(
+      getEffectiveField(place.budget),
+      Math.max(1, trip.members.length),
+      rates.toPhp
+    );
+    return cost > 0
+      ? formatHome(cost, rates)
+      : /^free\b/i.test(findGuide(item)?.cost ?? "")
+        ? "Free"
+        : "";
+  };
+
+  useGlide(resultsRef, `${look} ${active} ${kind} ${theme}`, { fade: true });
 
   async function findMore(first = false) {
     if (!targetCity || targetCity.toLowerCase() === "destination") return;
@@ -194,6 +220,8 @@ export function ExploreTab({
     void findMore(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empty, targetCity]);
+
+  const tiles = <ThemeTiles results={everything} value={theme} onChange={pickTheme} />;
 
   const more = (hidden: boolean) => (
     <div className="result-more">
@@ -246,11 +274,9 @@ export function ExploreTab({
       </SectionHeader>
 
       <div className="winter">
-        {active !== "map" && results.length > 0 && <PhotoOffer />}
+        {inBrowse && theme && tiles}
         {catalog === null ? (
-          <p className="blank" role="status">
-            Loading places…
-          </p>
+          <BrowseOutline />
         ) : active === "map" && results.length > 0 ? (
           <TierMap
             key={JSON.stringify([trip.id, currentUserId])}
@@ -278,23 +304,30 @@ export function ExploreTab({
             onOpen={onOpenPlace}
             onSave={onToggleSave}
           />
+        ) : browsing && results.length > 0 ? (
+          <ExploreBrowse
+            key={active}
+            tripId={trip.id}
+            city={city}
+            cities={tripCities}
+            results={results}
+            tiles={tiles}
+            toPlace={toPlace}
+            priceOf={priceOf}
+            usd={(amount) => formatHome(convertToPhp(amount, "USD", rates.toPhp), rates)}
+            isSaved={(item) => saved.has(keyOf(item.name))}
+            onOpen={onOpenPlace}
+            onSave={onToggleSave}
+            onTheme={pickTheme}
+            onCity={selectDestination}
+          />
         ) : (
           results.length > 0 && (
             <div ref={resultsRef} className={`guide-results ${LAYOUT[look]}`}>
               {results.slice(0, shown).map((item) => {
                 const place = toPlace(item);
-                const cost = getBudgetPhpPerPerson(
-                  getEffectiveField(place.budget),
-                  Math.max(1, trip.members.length),
-                  rates.toPhp
-                );
-                const price =
-                  cost > 0
-                    ? formatHome(cost, rates)
-                    : /^free\b/i.test(findGuide(item)?.cost ?? "")
-                      ? "Free"
-                      : "";
-                const meta = { normal: item.city, list: item.city, icons: "", shop: price };
+                const price = priceOf(item, place);
+                const meta = { normal: price, list: item.city, icons: "", shop: price };
                 return (
                   <PlaceCard
                     key={item.id}
@@ -302,7 +335,7 @@ export function ExploreTab({
                     place={place}
                     saved={saved.has(keyOf(item.name))}
                     look={look}
-                    meta={city && look !== "shop" ? "" : meta[look]}
+                    meta={city && look === "list" ? "" : meta[look]}
                     onOpen={() => onOpenPlace(place)}
                     onToggleSave={() => onToggleSave(place)}
                   />
@@ -313,7 +346,13 @@ export function ExploreTab({
         )}
 
         {catalog !== null && look !== "icons" && !(active === "map" && results.length > 0) &&
-          more(results.length > shown)}
+          (browsing && results.length > PAGE ? (
+            <div className="result-more">
+              <button type="button" className="secondary" onClick={() => pickTheme("all")}>
+                See all {results.length} places
+              </button>
+            </div>
+          ) : more(results.length > shown))}
       </div>
 
       <ModalSheet

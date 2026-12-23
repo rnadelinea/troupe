@@ -16,9 +16,9 @@ const DARK: typeof LIGHT = {
 /** Road numbers and street names say little about where to go */
 const CLUTTER = /shield|highway-name|waterway_line_label|label_state|taxiway|_dashline|railway_(service|transit)/;
 
-const RAIL = "kansai-rail";
-/** West, south, east, north of the lines in public/rail, built by scripts/build-railways.mjs */
-const KANSAI = [134.6, 34.2, 136.1, 35.35];
+/** West, south, east, north of the lines in public/rail/<region>.geojson, built by scripts/build-railways.mjs */
+const RAILWAYS = { kansai: [134.6, 34.2, 136.1, 35.35], korea: [126.3, 34.6, 129.6, 38.6] };
+type Region = keyof typeof RAILWAYS;
 
 type Layer = StyleSpecification["layers"][number];
 const isDark = () => document.documentElement.classList.contains("dark");
@@ -76,8 +76,9 @@ function dress(layer: Layer, c: typeof LIGHT): Layer {
   };
 }
 
-/** Kansai's railway lines, each in its own color. */
-function railways(c: typeof LIGHT, font?: string): { lines: Layer[]; names: Layer } {
+/** A region's railway lines, each in its own color. */
+function railways(region: Region, c: typeof LIGHT, font?: string): { lines: Layer[]; names: Layer } {
+  const RAIL = `rail-${region}`;
   const round = { "line-cap": "round", "line-join": "round" } as const;
   return {
     lines: [
@@ -105,17 +106,24 @@ function railways(c: typeof LIGHT, font?: string): { lines: Layer[]; names: Laye
 }
 
 /** The whole look, worked out before the map draws so it never shows in other colors first. */
-function lookOf(base: StyleSpecification, dark: boolean, withRail: boolean): StyleSpecification {
+function lookOf(base: StyleSpecification, dark: boolean, regions: Region[]): StyleSpecification {
   const c = dark ? DARK : LIGHT;
   const layers = base.layers.filter((layer) => !CLUTTER.test(layer.id)).map((layer) => dress(layer, c));
-  if (!withRail) return { ...base, layers };
+  if (!regions.length) return { ...base, layers };
   const fonts = base.layers.flatMap((layer) => (layer.type === "symbol" && layer.layout?.["text-font"]) || []);
-  const { lines, names } = railways(c, typeof fonts[0] === "string" ? fonts[0] : undefined);
+  const drawn = regions.map((region) => railways(region, c, typeof fonts[0] === "string" ? fonts[0] : undefined));
   const under = layers.findIndex((layer) => layer.type === "symbol");
   return {
     ...base,
-    sources: { ...base.sources, [RAIL]: { type: "geojson", data: `${getBasePath()}/rail/kansai.geojson` } },
-    layers: [...layers.slice(0, under), ...lines, ...layers.slice(under), names],
+    sources: {
+      ...base.sources,
+      ...Object.fromEntries(regions.map((region) =>
+        [`rail-${region}`, { type: "geojson" as const, data: `${getBasePath()}/rail/${region}.geojson` }])),
+    },
+    layers: [
+      ...layers.slice(0, under), ...drawn.flatMap(({ lines }) => lines),
+      ...layers.slice(under), ...drawn.map(({ names }) => names),
+    ],
   };
 }
 
@@ -139,10 +147,10 @@ export async function openMap(container: HTMLElement, bounds?: LngLatBoundsLike)
   const [maplibregl, base] = await Promise.all([import("maplibre-gl"), loadStyle()]);
   maplibregl.setWorkerUrl(`${getBasePath()}/maplibre-gl-worker.mjs`);
   let dark = isDark();
-  let withRail = false;
+  const regions: Region[] = [];
   const map = new maplibregl.Map({
     container,
-    style: lookOf(base, dark, withRail),
+    style: lookOf(base, dark, regions),
     ...(bounds ? { bounds, fitBoundsOptions: { padding: 44, maxZoom: 14 } } : { center: [139.6503, 35.6762], zoom: 10 }),
     minZoom: 3,
     maxZoom: 18,
@@ -159,21 +167,22 @@ export async function openMap(container: HTMLElement, bounds?: LngLatBoundsLike)
   map.keyboard.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
 
-  const redraw = () => map.setStyle(lookOf(base, dark, withRail));
-  /** The railway file is fetched the first time the map gets to Kansai */
-  const reachKansai = () => {
+  const redraw = () => map.setStyle(lookOf(base, dark, regions));
+  /** A region's railway file is fetched the first time the map gets there */
+  const reachRailways = () => {
+    if (map.getZoom() < 8) return;
     const view = map.getBounds();
-    if (
-      withRail || map.getZoom() < 8 ||
-      view.getEast() < KANSAI[0] || view.getNorth() < KANSAI[1] ||
-      view.getWest() > KANSAI[2] || view.getSouth() > KANSAI[3]
-    ) return;
-    withRail = true;
-    map.off("moveend", reachKansai);
+    const reached = (Object.keys(RAILWAYS) as Region[]).filter((region) => {
+      const [west, south, east, north] = RAILWAYS[region];
+      return !regions.includes(region) &&
+        view.getEast() >= west && view.getNorth() >= south && view.getWest() <= east && view.getSouth() <= north;
+    });
+    if (!reached.length) return;
+    regions.push(...reached);
     redraw();
   };
-  map.on("moveend", reachKansai);
-  map.once("load", reachKansai);
+  map.on("moveend", reachRailways);
+  map.once("load", reachRailways);
 
   const theme = new MutationObserver(() => {
     if (dark === isDark()) return;

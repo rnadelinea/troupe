@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-23T00:39:43.587Z",
+  "updatedAt": "2026-12-23T13:22:25.677Z",
   "cities": [
     {
       "slug": "hanoi",
       "city": "Hanoi",
       "country": "Vietnam",
       "count": 12,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "da-nang",
@@ -34,7 +34,7 @@
       "city": "Sapa",
       "country": "Vietnam",
       "count": 4,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "ninh-binh",
@@ -62,7 +62,7 @@
       "city": "Da Lat",
       "country": "Vietnam",
       "count": 3,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "nha-trang",
@@ -82,29 +82,29 @@
       "slug": "kyoto",
       "city": "Kyoto",
       "country": "Japan",
-      "count": 15,
-      "updatedAt": "2026-12-23T00:16:01.526Z"
+      "count": 114,
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "osaka",
       "city": "Osaka",
       "country": "Japan",
-      "count": 15,
-      "updatedAt": "2026-12-23T00:16:01.526Z"
+      "count": 87,
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "seoul",
       "city": "Seoul",
       "country": "South Korea",
-      "count": 4,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "count": 113,
+      "updatedAt": "2026-12-23T13:22:25.677Z"
     },
     {
       "slug": "busan",
       "city": "Busan",
       "country": "South Korea",
-      "count": 2,
-      "updatedAt": "2026-12-22T14:51:01.653Z"
+      "count": 62,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
     },
     {
       "slug": "taipei",
@@ -229,29 +229,29 @@
       "slug": "nara",
       "city": "Nara",
       "country": "Japan",
-      "count": 15,
-      "updatedAt": "2026-12-23T00:16:01.526Z"
+      "count": 51,
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "nagoya",
       "city": "Nagoya",
       "country": "Japan",
       "count": 15,
-      "updatedAt": "2026-12-23T00:16:01.526Z"
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "takayama",
       "city": "Takayama",
       "country": "Japan",
       "count": 15,
-      "updatedAt": "2026-12-23T00:16:01.526Z"
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "shiga",
       "city": "Shiga",
       "country": "Japan",
-      "count": 2,
-      "updatedAt": "2026-12-22T15:16:23.691Z"
+      "count": 34,
+      "updatedAt": "2026-12-23T12:23:55.348Z"
     },
     {
       "slug": "kaohsiung",
@@ -315,6 +315,118 @@
       "country": "United States",
       "count": 0,
       "updatedAt": "2026-12-22T14:51:01.653Z"
+    },
+    {
+      "slug": "kobe",
+      "city": "Kobe",
+      "country": "Japan",
+      "count": 56,
+      "updatedAt": "2026-12-23T12:17:56.546Z"
+    },
+    {
+      "slug": "himeji",
+      "city": "Himeji",
+      "country": "Japan",
+      "count": 11,
+      "updatedAt": "2026-12-23T12:22:44.988Z"
+    },
+    {
+      "slug": "wakayama",
+      "city": "Wakayama",
+      "country": "Japan",
+      "count": 37,
+      "updatedAt": "2026-12-23T12:17:56.546Z"
+    },
+    {
+      "slug": "awaji",
+      "city": "Awaji",
+      "country": "Japan",
+      "count": 13,
+      "updatedAt": "2026-12-23T12:22:44.988Z"
+    },
+    {
+      "slug": "kinosaki",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "count": 14,
+      "updatedAt": "2026-12-23T12:22:44.988Z"
+    },
+    {
+      "slug": "jeju",
+      "city": "Jeju",
+      "country": "South Korea",
+      "count": 58,
+      "updatedAt": "2026-12-23T13:22:25.677Z"
+    },
+    {
+      "slug": "gyeongju",
+      "city": "Gyeongju",
+      "country": "South Korea",
+      "count": 26,
+      "updatedAt": "2026-12-23T13:22:25.677Z"
+    },
+    {
+      "slug": "incheon",
+      "city": "Incheon",
+      "country": "South Korea",
+      "count": 23,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
+    },
+    {
+      "slug": "suwon",
+      "city": "Suwon",
+      "country": "South Korea",
+      "count": 17,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
+    },
+    {
+      "slug": "chuncheon",
+      "city": "Chuncheon",
+      "country": "South Korea",
+      "count": 17,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
+    },
+    {
+      "slug": "gangneung",
+      "city": "Gangneung",
+      "country": "South Korea",
+      "count": 22,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
+    },
+    {
+      "slug": "sokcho",
+      "city": "Sokcho",
+      "country": "South Korea",
+      "count": 18,
+      "updatedAt": "2026-12-23T13:22:25.677Z"
+    },
+    {
+      "slug": "jeonju",
+      "city": "Jeonju",
+      "country": "South Korea",
+      "count": 21,
+      "updatedAt": "2026-12-23T13:22:25.677Z"
+    },
+    {
+      "slug": "daegu",
+      "city": "Daegu",
+      "country": "South Korea",
+      "count": 23,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
+    },
+    {
+      "slug": "yeosu",
+      "city": "Yeosu",
+      "country": "South Korea",
+      "count": 16,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
+    },
+    {
+      "slug": "andong",
+      "city": "Andong",
+      "country": "South Korea",
+      "count": 7,
+      "updatedAt": "2026-12-23T13:11:13.493Z"
     }
   ]
 }

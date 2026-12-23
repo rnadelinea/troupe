@@ -6,7 +6,7 @@ import { CalendarCheck, CalendarPlus, MapPin } from "@/components/icons";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { KlookMark } from "@/components/KlookMark";
 import { KlookOptions } from "@/components/KlookOptions";
-import { useLocalMedia, useTripMedia } from "./TripMedia";
+import { canLoad, usePhoto, useTripMedia } from "./TripMedia";
 import { More } from "@/components/More";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
@@ -274,7 +274,7 @@ function PlaceBody({
 }
 
 function DownloadedPhoto({ path }: { path: string }) {
-  const src = useLocalMedia(path);
+  const src = usePhoto(path);
   return src ? <img src={src} alt="" decoding="async" /> : <span />;
 }
 
@@ -282,7 +282,7 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const { paths } = useTripMedia();
-  const guidePhotos = guidePhotoUrls(findGuide({ guideId: place.guideId, name: place.name })).filter(path => paths.has(path));
+  const guidePhotos = guidePhotoUrls(findGuide({ guideId: place.guideId, name: place.name })).filter(path => paths.has(path) || canLoad());
   const own = place.attachments?.[0];
   const credit =
     own || guidePhotos.length > 0
@@ -322,7 +322,7 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
       >
         {frames}
       </div>
-      {credit?.page && credit.url && paths.has(credit.url) && (
+      {credit?.page && credit.url && (paths.has(credit.url) || canLoad()) && (
         <a className="photo-credit" href={credit.page} target="_blank" rel="noreferrer">
           {credit.author}, {credit.license}
         </a>

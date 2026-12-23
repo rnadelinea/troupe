@@ -58,6 +58,8 @@ export function findGuide(place: {
   return (
     (place.guideId ? byId.get(place.guideId) : undefined) ??
     byName.get(normalizeDestinationToken(place.name ?? "")) ??
+    // "Universal Studios Japan (1-Day Pass)"
+    byName.get(normalizeDestinationToken((place.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""))) ??
     null
   );
 }

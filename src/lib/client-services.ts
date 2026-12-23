@@ -53,6 +53,7 @@ export interface PlaceSearchResult {
   klookUrl?: string;
   notes?: string;
   guideId?: string;
+  theme?: string;
   source: PlaceSearchSource;
 }
 
@@ -228,6 +229,7 @@ export function catalogPlaceToSearchResult(c: CatalogPlace): PlaceSearchResult {
     estimatedPrice: c.estimatedPrice,
     klookUrl: c.klookUrl,
     notes: c.notes,
+    theme: c.theme,
     guideId: findGuide({ guideId: c.id })?.id,
     source: "catalog",
   };

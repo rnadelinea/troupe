@@ -1,5 +1,6 @@
 "use client";
 
+import { growInto } from "@/lib/flight";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { IconButton } from "@/components/Shell";
@@ -68,6 +69,8 @@ export function ModalSheet({
     if (open && !dialog.open) {
       delete dialog.dataset.tried;
       dialog.showModal();
+      const picture = photoCover && dialog.querySelector<HTMLElement>(".photo-track");
+      if (picture) growInto(dialog, picture);
     } else if (!open && dialog.open) {
       dialog.close();
     }

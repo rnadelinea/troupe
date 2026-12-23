@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronRight, Download, X } from "lucide-react";
-import { resolveCityMeta } from "@/lib/city-catalog";
+import { Check, ChevronRight, Download } from "lucide-react";
+import { normalizeDestinationToken, resolveCityMeta } from "@/lib/city-catalog";
 import { ModalSheet } from "./ModalSheet";
 
 type Quality = "photos" | "240" | "480";
@@ -11,6 +11,8 @@ interface Asset {
   version: string;
   quality: Quality;
   country: string;
+  /** Only downloaded for trips that go there */
+  city?: string;
   bytes: number;
 }
 interface Pack { quality: Quality; files: Asset[] }
@@ -31,14 +33,24 @@ const Media = createContext({
   /** The smallest download with reels, 0 when these cities have none, null until known */
   reelBytes: null as number | null,
   manage: () => {},
-  /** The size of the photos, while they are still worth offering */
-  photoBytes: 0,
-  decline: () => {},
 });
 const DownloadStatus = createContext("Not downloaded");
 export const useTripMedia = () => useContext(Media);
 
-// Never fall back to a remote URL when a file is missing or storage is evicted.
+/** Photos load as they come into view, unless there is no connection or the phone is saving data */
+export const canLoad = () =>
+  typeof navigator !== "undefined" &&
+  navigator.onLine &&
+  !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+/** A guide photo: the downloaded copy, or else the one on the site */
+export function usePhoto(path?: string | null) {
+  const { paths } = useTripMedia();
+  const local = useLocalMedia(path);
+  return path && (paths.has(path) ? local : canLoad() ? path : undefined);
+}
+
+// Reels only ever play from a download. They are too large to load by themselves.
 export function useLocalMedia(path?: string | null) {
   const { paths, cache } = useTripMedia();
   const key = path && paths.get(path);
@@ -73,24 +85,6 @@ export function TripDownloadRow() {
   );
 }
 
-/** One line above the places. It never comes back once it has been turned down. */
-export function PhotoOffer() {
-  const { photoBytes, manage, decline } = useTripMedia();
-  if (!photoBytes) return null;
-  return (
-    <div className="photo-offer">
-      <button type="button" aria-haspopup="dialog" onClick={manage}>
-        <Download size={18} aria-hidden="true" />
-        Get photos of these places
-        <span>{size(photoBytes)}</span>
-      </button>
-      <button type="button" className="icon-button" aria-label="Hide" onClick={decline}>
-        <X size={18} aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
 export function TripMedia({ id, title, cities, children }: {
   id: string; title: string; cities: string[]; children: ReactNode;
 }) {
@@ -99,7 +93,6 @@ export function TripMedia({ id, title, cities, children }: {
   const [pack, setPack] = useState<Pack>();
   const [choice, setChoice] = useState<Quality>("photos");
   const [open, setOpen] = useState(false);
-  const [offer, setOffer] = useState(false);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const [reload, setReload] = useState(0);
@@ -127,7 +120,6 @@ export function TripMedia({ id, title, cities, children }: {
         const data: Asset[] = await res.json();
         if (!alive) return;
         setIndex(data);
-        if (!saved && !localStorage.getItem(cache)) setOffer(true);
       } catch {
         if (alive) setError("Downloads unavailable. Check your connection and browser storage.");
       }
@@ -138,7 +130,9 @@ export function TripMedia({ id, title, cities, children }: {
 
   const options = useMemo(() => {
     const countries = new Set(cities.map(city => resolveCityMeta(city)?.country));
-    const available = index.filter(file => countries.has(file.country));
+    const visited = new Set(cities.map(normalizeDestinationToken));
+    const available = index.filter(file => countries.has(file.country) &&
+      (!file.city || visited.has(normalizeDestinationToken(file.city))));
     const photos = available.filter(file => file.quality === "photos");
     return (["photos", "240", "480"] as const).flatMap(quality => {
       const clips = available.filter(file => file.quality === quality && quality !== "photos");
@@ -164,15 +158,11 @@ export function TripMedia({ id, title, cities, children }: {
   const clips = options.find(o => o.quality !== "photos");
   const reelBytes = !index.length ? null : clips ? total(clips.files.filter(f => !stored.has(url(f)))) : 0;
   function dismiss() {
-    try { localStorage.setItem(cache, "seen"); } catch {}
-    setOffer(false);
     setOpen(false);
   }
-  const photoBytes = offer ? total(options.find(o => o.quality === "photos")?.files ?? []) : 0;
   const media = useMemo(
-    () => ({ paths, cache, reels, reelBytes, manage: () => setOpen(true), photoBytes, decline: dismiss }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [paths, cache, reels, reelBytes, photoBytes]
+    () => ({ paths, cache, reels, reelBytes, manage: () => setOpen(true) }),
+    [paths, cache, reels, reelBytes]
   );
 
   async function download(next: Pack) {

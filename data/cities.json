@@ -158,7 +158,8 @@
     "aliases": [
       "kyoto",
       "gion",
-      "arashiyama"
+      "arashiyama",
+      "uji"
     ]
   },
   {
@@ -478,7 +479,10 @@
     "aliases": [
       "shiga",
       "otsu",
-      "lake biwa"
+      "lake biwa",
+      "hikone",
+      "nagahama",
+      "omihachiman"
     ]
   },
   {
@@ -599,6 +603,209 @@
       "manhattan",
       "brooklyn",
       "times square"
+    ]
+  },
+  {
+    "slug": "kobe",
+    "city": "Kobe",
+    "country": "Japan",
+    "lat": 34.6901,
+    "lng": 135.1955,
+    "currency": "JPY",
+    "aliases": [
+      "kobe",
+      "arima",
+      "arima onsen",
+      "takarazuka",
+      "sannomiya"
+    ]
+  },
+  {
+    "slug": "himeji",
+    "city": "Himeji",
+    "country": "Japan",
+    "lat": 34.8394,
+    "lng": 134.6939,
+    "currency": "JPY",
+    "aliases": [
+      "himeji"
+    ]
+  },
+  {
+    "slug": "wakayama",
+    "city": "Wakayama",
+    "country": "Japan",
+    "lat": 34.2305,
+    "lng": 135.1708,
+    "currency": "JPY",
+    "aliases": [
+      "wakayama",
+      "koyasan",
+      "shirahama",
+      "kumano"
+    ]
+  },
+  {
+    "slug": "awaji",
+    "city": "Awaji",
+    "country": "Japan",
+    "lat": 34.44,
+    "lng": 134.87,
+    "currency": "JPY",
+    "aliases": [
+      "awaji",
+      "awaji island"
+    ]
+  },
+  {
+    "slug": "kinosaki",
+    "city": "Kinosaki",
+    "country": "Japan",
+    "lat": 35.626,
+    "lng": 134.811,
+    "currency": "JPY",
+    "aliases": [
+      "kinosaki",
+      "kinosaki onsen",
+      "toyooka"
+    ]
+  },
+  {
+    "slug": "jeju",
+    "city": "Jeju",
+    "country": "South Korea",
+    "lat": 33.4996,
+    "lng": 126.5312,
+    "currency": "KRW",
+    "aliases": [
+      "jeju",
+      "jeju island",
+      "jeju-do",
+      "seogwipo",
+      "udo"
+    ]
+  },
+  {
+    "slug": "gyeongju",
+    "city": "Gyeongju",
+    "country": "South Korea",
+    "lat": 35.8562,
+    "lng": 129.2247,
+    "currency": "KRW",
+    "aliases": [
+      "gyeongju"
+    ]
+  },
+  {
+    "slug": "incheon",
+    "city": "Incheon",
+    "country": "South Korea",
+    "lat": 37.4563,
+    "lng": 126.7052,
+    "currency": "KRW",
+    "aliases": [
+      "incheon",
+      "songdo",
+      "paju",
+      "dmz",
+      "ganghwa"
+    ]
+  },
+  {
+    "slug": "suwon",
+    "city": "Suwon",
+    "country": "South Korea",
+    "lat": 37.2636,
+    "lng": 127.0286,
+    "currency": "KRW",
+    "aliases": [
+      "suwon",
+      "yongin",
+      "everland"
+    ]
+  },
+  {
+    "slug": "chuncheon",
+    "city": "Chuncheon",
+    "country": "South Korea",
+    "lat": 37.8813,
+    "lng": 127.73,
+    "currency": "KRW",
+    "aliases": [
+      "chuncheon",
+      "gapyeong",
+      "nami island"
+    ]
+  },
+  {
+    "slug": "gangneung",
+    "city": "Gangneung",
+    "country": "South Korea",
+    "lat": 37.7519,
+    "lng": 128.8761,
+    "currency": "KRW",
+    "aliases": [
+      "gangneung",
+      "pyeongchang"
+    ]
+  },
+  {
+    "slug": "sokcho",
+    "city": "Sokcho",
+    "country": "South Korea",
+    "lat": 38.207,
+    "lng": 128.5918,
+    "currency": "KRW",
+    "aliases": [
+      "sokcho",
+      "seoraksan",
+      "yangyang"
+    ]
+  },
+  {
+    "slug": "jeonju",
+    "city": "Jeonju",
+    "country": "South Korea",
+    "lat": 35.8242,
+    "lng": 127.148,
+    "currency": "KRW",
+    "aliases": [
+      "jeonju"
+    ]
+  },
+  {
+    "slug": "daegu",
+    "city": "Daegu",
+    "country": "South Korea",
+    "lat": 35.8714,
+    "lng": 128.6014,
+    "currency": "KRW",
+    "aliases": [
+      "daegu"
+    ]
+  },
+  {
+    "slug": "yeosu",
+    "city": "Yeosu",
+    "country": "South Korea",
+    "lat": 34.7604,
+    "lng": 127.6622,
+    "currency": "KRW",
+    "aliases": [
+      "yeosu",
+      "suncheon"
+    ]
+  },
+  {
+    "slug": "andong",
+    "city": "Andong",
+    "country": "South Korea",
+    "lat": 36.5684,
+    "lng": 128.7294,
+    "currency": "KRW",
+    "aliases": [
+      "andong",
+      "hahoe"
     ]
   }
 ]

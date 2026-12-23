@@ -804,24 +804,6 @@ a.play-surface {
   background: var(--wash);
   font-size: 14px;
 }
-.photo-offer {
-  display: flex;
-  align-items: center;
-  margin: -6px 0 6px;
-  color: var(--accent);
-}
-.photo-offer > button:first-child {
-  display: flex;
-  justify-content: flex-start;
-  padding: 0;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  text-align: left;
-}
-.photo-offer span { color: var(--muted); font-size: 14px; }
-.photo-offer .icon-button { margin-right: -12px; color: var(--muted); }
 .reel-blank h1 {
   font-size: 20px;
 }

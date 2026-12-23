@@ -1,11 +1,16 @@
 "use client";
 
+import { flyToSaved, rememberPicture } from "@/lib/flight";
 import { calm, ease } from "@/lib/motion";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Bookmark } from "@/components/icons";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { getEffectiveField, type SavedPlace } from "@/types/trip";
+
+/** The photo or drawing on the card around a button */
+export const pictureNear = (button: HTMLElement) =>
+  button.closest("article")?.querySelector<HTMLElement>("img.photo, .place-icon") ?? null;
 
 export function SaveButton({
   place,
@@ -37,6 +42,8 @@ export function SaveButton({
             ],
             { duration: 380, easing: ease }
           );
+        const picture = !saved && pictureNear(e.currentTarget);
+        if (picture) flyToSaved(picture);
         onToggle();
       }}
     >
@@ -72,12 +79,17 @@ export function PlaceCard({
   const save = look !== "icons" && (look !== "list" || saved) && (
     <SaveButton place={place} saved={saved} onToggle={onToggleSave} onPhoto={look !== "list"} />
   );
+  const open = (e: MouseEvent<HTMLElement>) => {
+    const picture = pictureNear(e.currentTarget);
+    if (picture) rememberPicture(picture);
+    onOpen();
+  };
   const name = (look && place.name.replace(/\s*\(.*?\)/g, "").trim()) || place.name;
   return (
     <article className={`guide-item ${look === "list" ? "compact" : ""}`}>
       <div className="guide-image">
-        <button type="button" className="cover" aria-label={`Open ${place.name}`} onClick={onOpen}>
-          <PlacePhoto thumbnail={look === "list" || look === "icons" ? "small" : undefined}
+        <button type="button" className="cover" aria-label={`Open ${place.name}`} onClick={open}>
+          <PlacePhoto thumbnail={look === "list" || look === "icons" ? "small" : "card"}
             tripId={tripId}
             name={place.name}
             city={getEffectiveField(place.location)?.city}
@@ -90,7 +102,7 @@ export function PlaceCard({
         {look !== "list" && save}
       </div>
       <div className="guide-caption">
-        <button type="button" aria-haspopup="dialog" onClick={onOpen}>
+        <button type="button" aria-haspopup="dialog" onClick={open}>
           <strong>{name}</strong>
           {meta && <span className="meta">{meta}</span>}
         </button>

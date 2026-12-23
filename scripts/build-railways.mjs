@@ -1,11 +1,12 @@
-// Turns OpenStreetMap track data into public/rail/kansai.geojson: one simple shape per line, in its own color.
-// node scripts/build-railways.mjs <ways.json>, where ways.json is the Overpass API's answer to:
-//   [out:json];way["railway"~"^(rail|subway|light_rail|monorail|tram|funicular)$"][!"service"](34.2,134.6,35.35,136.1);out tags geom;
+// Turns OpenStreetMap track data into public/rail/<region>.geojson: one simple shape per line, in its own color.
+// node scripts/build-railways.mjs <kansai|korea> <ways.json>, where ways.json is the Overpass API's answer to:
+//   [out:json];way["railway"~"^(rail|subway|light_rail|monorail|tram|funicular)$"][!"service"](south,west,north,east);out tags geom;
+// Kansai is 34.2,134.6,35.35,136.1 and Korea 34.6,126.3,38.6,129.6 (ask for it in parts).
 // Map data © OpenStreetMap contributors, ODbL.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 /** The first match wins. Colors are the ones on the operators' signs where OpenStreetMap lists them. */
-const LINES = [
+const KANSAI = [
   [/新幹線/, "Shinkansen", "#1f4fa3"],
   [/御堂筋/, "Midosuji Line", "#e5171f"],
   [/谷町/, "Tanimachi Line", "#522886"],
@@ -77,22 +78,95 @@ const LINES = [
   [/東海道|山陽(本)?線/, (lng) => (lng < 135.495 ? "JR Kobe Line" : lng < 135.758 ? "JR Kyoto Line" : "JR Biwako Line"), "#0072bc"],
   [/ケーブル|鋼索|比叡山鉄道/, "Cable car", "#7b6f8a"],
 ];
-/** Nobody can ride these */
-const SKIP = /貨物|連絡線|ターミナル線|子供|スチーム|シャトル/;
+const SEOUL_1 = ["Line 1", "#0052a4"], GYEONGUI = ["Gyeongui-Jungang Line", "#4fae8a"], KTX = "#1d5fa8", INTERCITY = "#7b8494";
+const KOREA = [
+  [/^부산 도시철도 1호선/, "Busan Line 1", "#f06a00"],
+  [/^부산 도시철도 2호선/, "Busan Line 2", "#81bf48"],
+  [/^부산 도시철도 3호선/, "Busan Line 3", "#bb8c00"],
+  [/^부산 도시철도 4호선/, "Busan Line 4", "#217dcb"],
+  [/^부산김해경전철/, "Busan-Gimhae Light Rail", "#875cac"],
+  [/^양산선/, "Yangsan Line", INTERCITY],
+  [/^대구 (도시철도 )?1호선|^안심~하양/, "Daegu Line 1", "#d93f5c"],
+  [/^대구 (도시철도 )?2호선/, "Daegu Line 2", "#00aa80"],
+  [/^대구 도시철도 3호선/, "Daegu Line 3", "#ffb100"],
+  [/^대전 도시철도 1호선/, "Daejeon Line 1", "#007448"],
+  [/^광주 도시철도 1호선/, "Gwangju Line 1", "#009088"],
+  [/^인천 도시철도 1호선/, "Incheon Line 1", "#759cce"],
+  [/^인천 도시철도 2호선/, "Incheon Line 2", "#ed8b00"],
+  [/^(서울 지하철 1호선|경인선)/, ...SEOUL_1],
+  [/^(2호선|성수지선|신정지선)/, "Line 2", "#00a84d"],
+  [/^(3호선|일산선)/, "Line 3", "#ef7c1c"],
+  [/^(4호선|과천선|안산선$|진접선)/, "Line 4", "#00a5de"],
+  [/^(5호선|하남선|마천지선)/, "Line 5", "#996cac"],
+  [/^6호선/, "Line 6", "#cd7c2f"],
+  [/^7호선/, "Line 7", "#747f00"],
+  [/^(8호선|별내선)/, "Line 8", "#e6186c"],
+  [/^9호선/, "Line 9", "#bdb092"],
+  [/^신분당선/, "Shinbundang Line", "#d4003b"],
+  [/분당선|수인선/, "Suin-Bundang Line", "#f5a200"],
+  [/^인천국제공항선/, "AREX", "#0090d2"],
+  [/^수도권광역급행철도에이선/, "GTX-A", "#9a6292"],
+  [/^경춘선(?!숲)/, "Gyeongchun Line", "#0c8e72"],
+  [/^(경의선|경의본선|용산선)/, ...GYEONGUI],
+  // Trains to Soyosan leave the river line at Cheongnyangni
+  [/^경원선/, (lng, lat) => (lat < 37.58 ? GYEONGUI : SEOUL_1)],
+  [/^중앙선/, (lng) => (lng < 127.64 ? GYEONGUI : ["Jungang Line", INTERCITY])],
+  [/^경강선/, (lng) => (lng < 127.66 ? ["Gyeonggang Line", "#0b318f"] : ["Gangneung KTX", KTX])],
+  // Line 1 goes as far south as Cheonan, then west to Sinchang
+  [/^경부(본|제2)?선/, (lng, lat) => (lat > 36.805 ? SEOUL_1 : ["Gyeongbu Line", INTERCITY])],
+  [/^장항선/, (lng) => (lng > 126.95 ? SEOUL_1 : ["Janghang Line", INTERCITY])],
+  [/^서해선/, "Seohae Line", "#81a914"],
+  [/^우이신설선/, "Ui-Sinseol Line", "#a5b81c"],
+  [/^신림선/, "Sillim Line", "#6789ca"],
+  [/^의정부경전철/, "Uijeongbu Light Rail", "#fd8100"],
+  [/^용인경전철/, "Yongin EverLine", "#509f22"],
+  [/^김포 골드라인/, "Gimpo Goldline", "#a17800"],
+  [/^인천공항 자기부상/, "Incheon Airport Maglev", "#e0a800"],
+  [/^월미바다열차/, "Wolmi Sea Train", "#7b6f8a"],
+  [/^교외선/, "Gyooe Line", INTERCITY],
+  [/^(경부고속선|호남고속선|대구북연결선|건천연결선|화성고속연결선)/, "KTX", KTX],
+  [/^수서평택고속선/, "Suseo High-Speed Line", "#651c5d"],
+  [/^(동해선|부전선)/, "Donghae Line", "#0054a6"],
+  [/^호남(본)?선/, "Honam Line", INTERCITY],
+  [/^전라선/, "Jeolla Line", INTERCITY],
+  [/^(경전선|가야선)/, "Gyeongjeon Line", INTERCITY],
+  [/^영동(본)?선/, "Yeongdong Line", INTERCITY],
+  [/^태백선/, "Taebaek Line", INTERCITY],
+  [/^정선선/, "Jeongseon Line", INTERCITY],
+  [/^충북선/, "Chungbuk Line", INTERCITY],
+  [/^중부내륙선/, "Jungbu Naeryuk Line", INTERCITY],
+  [/^경북선/, "Gyeongbuk Line", INTERCITY],
+  [/^대구선/, "Daegu Line", INTERCITY],
+  [/^광주선/, "Gwangju Line", INTERCITY],
+  [/^목포보성선/, "Mokpo-Boseong Line", INTERCITY],
+  [/^해운대 해변열차/, "Haeundae Beach Train", "#1f9fb0"],
+  [/^해운대해변열차 스카이캡슐/, "Sky Capsule", "#e5536b"],
+  [/^스카이큐브/, "SkyCube", "#7b6f8a"],
+];
+
+/** `skip`: nobody can ride these. `others`: draw lines missing from the table in gray. `slack`: how closely country lines follow the track. */
+const REGIONS = {
+  kansai: { lines: KANSAI, latitude: 34.8, others: true, slack: 9, skip: /貨物|連絡線|ターミナル線|子供|スチーム|シャトル/ },
+  // Korea's many unlisted lines are freight and depot tracks
+  korea: { lines: KOREA, latitude: 36.6, others: false, slack: 25, skip: /기지/ },
+};
+const [region, source] = process.argv.slice(2);
+if (!REGIONS[region] || !source) throw new Error(`Usage: node scripts/build-railways.mjs <${Object.keys(REGIONS).join("|")}> <ways.json>`);
+const { lines: LINES, latitude, others, slack: COUNTRY, skip: SKIP } = REGIONS[region];
 
 const M = 111320;
-const COS = Math.cos((34.8 * Math.PI) / 180);
+const COS = Math.cos((latitude * Math.PI) / 180);
 const flat = ([lng, lat]) => [lng * M * COS, lat * M];
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 const groups = new Map();
-for (const { tags, geometry } of JSON.parse(readFileSync(process.argv[2], "utf8")).elements) {
+for (const { tags, geometry } of JSON.parse(readFileSync(source, "utf8")).elements) {
   const known = tags.name && !SKIP.test(tags.name) && LINES.find(([match]) => match.test(tags.name));
-  if (!known && !(tags.name && tags["name:en"] && !SKIP.test(tags.name))) continue;
+  if (!known && !(others && tags.name && tags["name:en"] && !SKIP.test(tags.name))) continue;
   const points = geometry.map((p) => [p.lon, p.lat]);
   const [lng, lat] = points[points.length >> 1];
-  const name = !known ? tags["name:en"] : typeof known[1] === "function" ? known[1](lng, lat) : known[1];
-  const color = known ? known[2] : "#7b8494";
+  const own = typeof known?.[1] === "function" ? [known[1](lng, lat)].flat() : known?.slice(1);
+  const [name, color = known[2]] = own ?? [tags["name:en"], "#7b8494"];
   if (!groups.has(name)) groups.set(name, { color, ways: [] });
   groups.get(name).ways.push(points);
 }
@@ -168,9 +242,9 @@ const features = [...groups].map(([name, { color, ways }]) => ({
   properties: { name, color, dark: onDark(color) },
   geometry: {
     type: "MultiLineString",
-    coordinates: join(single(join(ways))).map((line) => simplify(line).map((p) => p.map((v) => Number(v.toFixed(5))))),
+    coordinates: join(single(join(ways))).map((line) => simplify(line, color === "#7b8494" ? COUNTRY : 9).map((p) => p.map((v) => Number(v.toFixed(5))))),
   },
 }));
 mkdirSync("public/rail", { recursive: true });
-writeFileSync("public/rail/kansai.geojson", JSON.stringify({ type: "FeatureCollection", features }));
+writeFileSync(`public/rail/${region}.geojson`, JSON.stringify({ type: "FeatureCollection", features }));
 console.log(features.map((f) => `${f.properties.name}: ${f.geometry.coordinates.length} parts, ${f.geometry.coordinates.flat().length} points`).join("\n"));

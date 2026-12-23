@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { railwayLogo } from "@/lib/brands";
 import { findGuide, guidePhotoUrl } from "@/lib/guide";
-import { useLocalMedia } from "./TripMedia";
+import { usePhoto } from "./TripMedia";
 import { getTripImageDataUrl } from "@/lib/image-store";
 import { placeArt, plainArt } from "@/lib/place-art";
 import { checkedPhoto } from "@/lib/place-photos";
@@ -50,7 +50,10 @@ export const PlacePhoto = memo(function PlacePhoto({
     ? original.replace(/\/(guide|places)\/([^/]+\.webp)$/, `/thumbs/${thumbnail}/$1/$2`)
     : original;
   const [found, setFound] = useState<string | null>(null);
-  const local = useLocalMedia(attachment ? null : guideUrl);
+  const photo = usePhoto(attachment ? null : guideUrl);
+  /** The guide photo that has been drawn, or that turned out not to load */
+  const [shown, setShown] = useState<string>();
+  const [broken, setBroken] = useState<string>();
 
   useEffect(() => {
     setFound(attachment?.localDataUrl ?? null);
@@ -79,8 +82,7 @@ export const PlacePhoto = memo(function PlacePhoto({
     };
   }, [tripId, name, city, category, attachment]);
 
-  const src = found ?? local;
-  if (src) {
+  if (found) {
     // eslint-disable-next-line @next/next/no-img-element
     return (
       <img
@@ -88,11 +90,11 @@ export const PlacePhoto = memo(function PlacePhoto({
           ref.current = image;
           hideUntilLoaded(image);
         }}
-        src={src}
+        src={found}
         alt=""
         loading="lazy"
         decoding="async"
-        className={found && !attachment?.localDataUrl ? "photo arrived" : "photo"}
+        className={attachment?.localDataUrl ? "photo" : "photo arrived"}
         onLoad={showLoaded}
         onError={showLoaded}
       />
@@ -107,11 +109,31 @@ export const PlacePhoto = memo(function PlacePhoto({
       </span>
     );
   }
-  // Until there's a photo, a well-known place has its own drawing, and any other the one for its type
+  // Until its photo has loaded, a well-known place has its own drawing, and any other the one for its type
   const art = (category === "stay" ? null : placeArt(name)) ?? plainArt(category);
   return (
     <span ref={node => { ref.current = node; }} className="placeholder-photo">
-      <PlaceIcon art={art} />
+      {(!photo || shown !== photo) && <PlaceIcon art={art} />}
+      {photo && broken !== photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={photo}
+          src={photo}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="photo over-drawing"
+          style={checked?.focus ? { objectPosition: checked.focus } : undefined}
+          ref={hideUntilLoaded}
+          onLoad={(e) => {
+            const image = e.currentTarget;
+            showLoaded(e);
+            // The drawing goes once the photo has faded in over it
+            setTimeout(() => image.isConnected && setShown(photo), 400);
+          }}
+          onError={() => setBroken(photo)}
+        />
+      )}
     </span>
   );
 });

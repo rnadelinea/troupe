@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 21.0285,
   "lng": 105.8542,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T12:23:55.348Z",
   "places": [
     {
       "id": "vn-hanoi-old-quarter",
@@ -23,6 +23,7 @@
         "currency": "VND"
       },
       "notes": "Weekend walking street starts Friday 7 PM; cross red Huc Bridge to Ngoc Son Temple.",
+      "theme": "street",
       "source": "curated"
     },
     {

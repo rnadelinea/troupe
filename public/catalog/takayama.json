@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 36.1408,
   "lng": 137.2521,
-  "updatedAt": "2026-12-23T00:16:01.526Z",
+  "updatedAt": "2026-12-23T12:23:55.348Z",
   "places": [
     {
       "id": "jp-shirakawago",
@@ -41,6 +41,7 @@
         "amount": 3800,
         "currency": "JPY"
       },
+      "theme": "view",
       "source": "curated"
     },
     {
@@ -113,6 +114,7 @@
         "currency": "JPY"
       },
       "notes": "Guided 2-hour snowshoe walk from Shirakabadaira. Private option adds camp-stove bread and coffee. Do instead of a plain ropeway ride.",
+      "theme": "nature",
       "source": "curated"
     },
     {

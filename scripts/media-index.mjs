@@ -5,17 +5,17 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const json = name => JSON.parse(readFileSync("data/" + name + ".json", "utf8"));
 const countries = new Map(json("cities").map(city => [city.city, city.country]));
 const files = new Map();
-function add(path, country, quality = "photos") {
+function add(path, country, quality = "photos", city) {
   if (!country || files.has(path) || !existsSync("public/" + path)) return;
   const data = readFileSync("public/" + path);
   const version = createHash("sha256").update(data).digest("hex").slice(0, 16);
-  files.set(path, { path, country, quality, bytes: data.length, version });
+  files.set(path, { path, country, ...(city && { city }), quality, bytes: data.length, version });
 }
-function photo(path, country, cover) {
-  add(path, country);
+function photo(path, country, cover, city) {
+  add(path, country, "photos", city);
   if (cover) {
-    add("thumbs/small/" + path, country);
-    add("thumbs/card/" + path, country);
+    add("thumbs/small/" + path, country, "photos", city);
+    add("thumbs/card/" + path, country, "photos", city);
   }
 }
 for (const entry of json("guide")) {
@@ -28,6 +28,6 @@ for (const entry of json("guide")) {
   }
 }
 for (const [id, place] of Object.entries(json("place-photos"))) {
-  if (place.page) photo("places/" + id + ".webp", countries.get(place.city), true);
+  if (place.page) photo("places/" + id + ".webp", countries.get(place.city), true, place.city);
 }
 writeFileSync("public/media-index.json", JSON.stringify([...files.values()]));

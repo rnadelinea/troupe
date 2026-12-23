@@ -25,6 +25,8 @@ export interface CatalogPlace {
   };
   klookUrl?: string;
   notes?: string;
+  /** What it is, for Explore's rows. lib/themes.ts works it out when missing */
+  theme?: string;
   source?: "curated" | "wikipedia" | "overpass";
 }
 

@@ -19,6 +19,8 @@
 @import "../styles/sheets.css";
 @import "../styles/transit.css";
 @import "../styles/tiers.css";
+@import "../styles/browse.css";
+@import "../styles/browse-motion.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

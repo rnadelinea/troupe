@@ -42,6 +42,12 @@ export function useDiscoveryCities(cities: string[]) {
     const extra = index.cities.filter(entry =>
       entry.count > 0 && countries.has(entry.country) && !known.has(normalizeDestinationToken(entry.city))
     );
-    return [...cities, ...extra.map(entry => entry.city)];
+    // The nearest to the trip first
+    const stops = cities.map(resolveCityMeta).filter(meta => meta !== null);
+    const away = (city: string) => {
+      const to = resolveCityMeta(city);
+      return to ? Math.min(...stops.map(at => Math.hypot(at.lat - to.lat, (at.lng - to.lng) * 0.82))) : Infinity;
+    };
+    return [...cities, ...extra.map(entry => entry.city).sort((a, b) => away(a) - away(b))];
   }, [cities, index]);
 }

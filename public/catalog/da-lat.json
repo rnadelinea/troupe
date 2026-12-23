@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 11.9404,
   "lng": 108.4583,
-  "updatedAt": "2026-12-22T14:51:01.653Z",
+  "updatedAt": "2026-12-23T12:23:55.348Z",
   "places": [
     {
       "id": "vn-dalat-datanla",
@@ -42,6 +42,7 @@
         "currency": "VND"
       },
       "notes": "Whimsical treehouse-inspired architecture + lakeside coffee in crisp highland weather.",
+      "theme": "view",
       "source": "curated"
     },
     {
