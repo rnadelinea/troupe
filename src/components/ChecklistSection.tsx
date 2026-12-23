@@ -59,22 +59,22 @@ export function ChecklistSection({
     allMemberIds.length > 0 &&
     allMemberIds.every((id) => newAssigneeIds.includes(id));
 
-  /** Only the item just tapped pops, not every done one on opening */
-  const [tappedId, setTappedId] = useState<string | null>(null);
+  /** Only the item just tapped answers, not every done one on opening. `times` makes each tap a new one */
+  const [tapped, setTapped] = useState<{ id: string; times: number } | null>(null);
   const allDone = items.length > 1 && items.every(isChecklistEntryComplete);
   const wasAllDone = useRef(allDone);
   // The last tick sends a small ripple down the list
   useEffect(() => {
-    const finished = allDone && !wasAllDone.current && tappedId;
+    const finished = allDone && !wasAllDone.current && tapped;
     wasAllDone.current = allDone;
     if (!finished || calm()) return;
     listRef.current?.querySelectorAll("[role='checkbox'] > svg").forEach((tick, i) => {
       tick.animate(
         [{ transform: "none" }, { transform: "translateY(-4px) scale(1.18)", offset: 0.4 }, { transform: "none" }],
-        { duration: 380, delay: 260 + Math.min(i, 12) * 45, easing: ease }
+        { duration: 240, delay: 120 + Math.min(i, 6) * 25, easing: ease }
       );
     });
-  }, [allDone, tappedId]);
+  }, [allDone, tapped]);
 
   function toggleNewAssignee(memberId: string) {
     setNewAssigneeIds((prev) =>
@@ -225,6 +225,7 @@ export function ChecklistSection({
           const checkedSet = new Set(entry.checkedByIds ?? []);
           const fullyDone = isChecklistEntryComplete(entry);
           const isEditingAssignees = editingAssigneesId === entry.id;
+          const taps = tapped?.id === entry.id ? tapped.times : 0;
 
           return (
             <div
@@ -238,19 +239,21 @@ export function ChecklistSection({
                   role="checkbox"
                   aria-checked={fullyDone}
                   onClick={() => {
-                    setTappedId(entry.id);
+                    setTapped((last) => ({ id: entry.id, times: (last?.times ?? 0) + 1 }));
                     handleToggleMainCheckbox(entry);
                   }}
                   className="flex w-full items-start gap-2 text-left text-sm leading-5 min-w-0"
                 >
                   {fullyDone ? (
                     <CheckSquare
-                      className={`mt-0.5 h-4 w-4 shrink-0 text-accent ${tappedId === entry.id ? "pop" : ""}`}
+                      key={taps}
+                      className={`mt-0.5 h-4 w-4 shrink-0 text-accent ${taps ? "fit" : ""}`}
                       aria-hidden="true"
                     />
                   ) : (
                     <Square
-                      className="mt-0.5 h-4 w-4 shrink-0 text-hint"
+                      key={taps}
+                      className={`mt-0.5 h-4 w-4 shrink-0 text-hint ${taps ? "fit" : ""}`}
                       aria-hidden="true"
                     />
                   )}
@@ -272,7 +275,9 @@ export function ChecklistSection({
                     onClick={() => setOpenId((id) => (id === entry.id ? null : entry.id))}
                     className="ml-6 flex min-h-8 items-center gap-1 text-sm text-muted hover:text-ink"
                   >
-                    {whoLine(assignees, checkedSet)}
+                    <span key={taps} className={taps ? "swap" : undefined}>
+                      {whoLine(assignees, checkedSet)}
+                    </span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform ${
                         openId === entry.id ? "rotate-180" : ""

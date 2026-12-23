@@ -200,8 +200,7 @@
   .tier-choices button:hover { background: var(--selected); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tier-picker button { transition: transform .16s ease; }
-  .tier-picker button:active { transform: scale(.94); }
+  .tier-picker button:active:not(:disabled) { scale: .94; }
 }
 
 /* Fills the screen between the header and the bar, so a swipe moves the map */

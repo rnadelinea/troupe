@@ -504,14 +504,20 @@ function land(ghost: HTMLElement, el: HTMLElement) {
   ghost.toggleAttribute("data-landing", true);
   ghost.removeAttribute("data-out");
   delete ghost.dataset.at;
-  const timing = { duration: 240, easing: ease, fill: "both" } as const;
-  el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], timing.duration);
+  const duration = 240;
+  // The card is whole until it's down. A stop looks the same, so it takes over at once.
+  // A place turns into something else, so the two cross over
+  const swaps = ghost.dataset.kind === "stop" || ghost.dataset.kind === "tile";
+  el.animate(
+    swaps
+      ? [{ opacity: 0 }, { opacity: 0, offset: 0.74 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }]
+      : [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 0.9 }, { opacity: 1 }],
+    duration
+  );
+  ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration, fill: "both" });
   finish(
     ghost,
-    ghost.animate(
-      [{ opacity: 1, offset: 0.75 }, { transform, opacity: 0 }],
-      timing
-    ),
+    ghost.animate([{ transform }], { duration, easing: ease, fill: "both" }),
     () => el.style.removeProperty("transition")
   );
 }

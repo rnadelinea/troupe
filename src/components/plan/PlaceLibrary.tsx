@@ -265,6 +265,7 @@ const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, love
   onAdd: (place: SavedPlace, dayId: string) => void;
   onRemove: (itemId: string) => void;
 }) {
+  const [tapped, setTapped] = useState(false);
   return (
     <article
       className="place-tile"
@@ -293,7 +294,12 @@ const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, love
         className="icon-button place-add"
         aria-pressed={Boolean(here)}
         aria-label={here ? `Remove ${place.name} from ${date}` : `Add ${place.name} on ${date}`}
-        onClick={() => (here ? onRemove(here) : onAdd(place, dayId))}
+        data-tapped={tapped ? "" : undefined}
+        onClick={() => {
+          setTapped(true);
+          if (here) onRemove(here);
+          else onAdd(place, dayId);
+        }}
       >
         <span>{here ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</span>
       </button>

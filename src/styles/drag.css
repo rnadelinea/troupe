@@ -93,6 +93,10 @@
   transition-duration: 220ms;
   transition-timing-function: cubic-bezier(.4, 0, .6, 1);
 }
+/* A stop is set down like a tile into its slot */
+.drag-ghost[data-kind="stop"][data-landing] > .drag-card {
+  transition-timing-function: var(--spring), cubic-bezier(.4, 0, .6, 1), cubic-bezier(.4, 0, .6, 1);
+}
 .drag-ghost[data-at]::after {
   content: attr(data-at);
   position: absolute;

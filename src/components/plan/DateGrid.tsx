@@ -1,8 +1,9 @@
 "use client";
 
-import { memo, useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { BedDouble, Plane } from "@/components/icons";
-import { calm, useDropZone } from "@/components/plan/drag";
+import { useDropZone } from "@/components/plan/drag";
+import { slideMark, sliding, type Mark, type Slide, type Slip } from "@/lib/jelly";
 import type { Trip } from "@/types/trip";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
@@ -52,7 +53,8 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
 
   const markRef = useRef<HTMLSpanElement>(null);
   /** Where the mark was last seen, for it to set off from */
-  const fromRef = useRef<{ x: number; y: number } | null>(null);
+  const fromRef = useRef<Mark | null>(null);
+  const slideRef = useRef<Slide | null>(null);
   const active = trip.days.findIndex((d) => d.id === activeDayId);
 
   useLayoutEffect(() => {
@@ -62,10 +64,18 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
       fromRef.current = null;
       return;
     }
-    const to = { x: mark.offsetLeft, y: mark.offsetTop };
+    const to = placeOf(mark);
     fromRef.current = to;
-    if (from) travel(mark, from.x - to.x, from.y - to.y);
+    const start = sliding(slideRef.current) ?? from;
+    slideRef.current?.clock.cancel();
+    slideRef.current = start && (start.x !== to.x || start.y !== to.y) ? travel(mark, start) : null;
   }, [active]);
+
+  /** The trip whose dots are already there. Only one that comes later gets an entrance */
+  const dottedRef = useRef<string | null>(null);
+  useEffect(() => {
+    dottedRef.current = trip.id;
+  }, [trip.id]);
 
   /** Slide along the dates and the mark comes with the finger. Letting go picks the day. */
   function startGlide(e: ReactPointerEvent<HTMLDivElement>) {
@@ -85,6 +95,9 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
         const [dx, dy] = [Math.abs(ev.clientX - startX), Math.abs(ev.clientY - startY)];
         if (dx < 8 || dx < dy) return;
         grid.setPointerCapture(pointerId);
+        // From here the finger has it
+        slideRef.current?.clock.cancel();
+        slideRef.current = null;
         centers = buttons.map((button) => {
           const r = button.getBoundingClientRect();
           return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -125,9 +138,9 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
       mark.style.removeProperty("transform");
       const picked = trip.days[buttons.indexOf(near)];
       if (ev.type === "pointerup" && picked && picked.id !== activeDayId) {
-        fromRef.current = { x: mark.offsetLeft + held.x, y: mark.offsetTop + held.y };
+        fromRef.current = heldAt(mark, held);
         onSelect(picked.id);
-      } else travel(mark, held.x, held.y);
+      } else slideRef.current = travel(mark, heldAt(mark, held));
       // The release isn't also a tap
       const swallow = (click: MouseEvent) => {
         click.stopPropagation();
@@ -198,7 +211,7 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
               <span className="date-dots" aria-hidden="true">
                 {flies && <Plane />}
                 {hotel && <BedDouble />}
-                {!flies && !hotel && <i />}
+                {!flies && !hotel && <Dot tripId={trip.id} dotted={dottedRef} />}
               </span>
             )}
           </DateButton>
@@ -208,19 +221,32 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
   );
 });
 
-/** Runs the mark in from (x, y), stretching along the week as it goes. */
-function travel(mark: HTMLElement, x: number, y: number) {
-  if ((!x && !y) || calm()) return;
-  const stretch = y ? 1 : 1 + Math.min(0.45, Math.abs(x) / 260);
-  mark.animate(
-    [
-      { transform: `translate(${x}px, ${y}px)` },
-      { transform: `translate(${x * 0.35}px, ${y * 0.35}px) scale(${stretch}, ${2 - Math.max(1, stretch ** 0.4)})`, offset: 0.35 },
-      { transform: `translate(${x * -0.03}px, ${y * -0.03}px)`, offset: 0.75 },
-      { transform: "none" },
-    ],
-    { duration: 340, easing: "ease-out" }
-  );
+const placeOf = (mark: HTMLElement): Mark => ({ x: mark.offsetLeft, y: mark.offsetTop, width: mark.offsetWidth });
+const heldAt = (mark: HTMLElement, by: { x: number; y: number }): Mark => {
+  const { x, y, width } = placeOf(mark);
+  return { x: x + by.x, y: y + by.y, width };
+};
+
+/** Runs the mark in from `from`, drawn out along the way it goes and thinner across it. */
+function travel(mark: HTMLElement, from: Mark | Slip) {
+  const to = placeOf(mark);
+  let [c, s] = [1, 0];
+  return slideMark(mark, from, to, ({ x, y, vx, vy, stretch }) => {
+    const speed = Math.hypot(vx, vy);
+    // Barely moving, it keeps the direction it had
+    if (speed > 20) [c, s] = [vx / speed, vy / speed];
+    const long = 1 + stretch * 0.25;
+    const thin = 1 / long;
+    // rotate(a) scale(long, thin) rotate(-a) in one, so turning back never spins it
+    const skew = (long - thin) * c * s;
+    return `matrix(${long * c * c + thin * s * s}, ${skew}, ${skew}, ${long * s * s + thin * c * c}, ${x - to.x}, ${y - to.y})`;
+  });
+}
+
+/** A day's first stop. Its dot pops in, but not when the whole calendar opens */
+function Dot({ tripId, dotted }: { tripId: string; dotted: RefObject<string | null> }) {
+  const [late] = useState(() => dotted.current === tripId);
+  return <i data-new={late ? "" : undefined} />;
 }
 
 /** A stop dropped on a date keeps its time. */

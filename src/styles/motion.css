@@ -30,9 +30,28 @@ button.play-surface:not([data-paused]) > span {
   .layer:not([hidden]) {
     animation: reveal-layer 0.18s var(--ease);
   }
-  .date-dots i,
-  .place-add[aria-pressed="true"] span {
+  .date-dots i[data-new] {
     animation: mark-stop 0.22s var(--ease);
+  }
+  /* Pressed in, and up again to where it fits */
+  @keyframes fit {
+    from {
+      transform: scale(0.82);
+    }
+    55% {
+      transform: scale(var(--peak, 1.06));
+    }
+  }
+  .fit {
+    animation: fit 0.22s var(--ease);
+  }
+  /* Only the one that was tapped, not every added place that scrolls in */
+  .place-add[data-tapped][aria-pressed="true"] span {
+    --peak: 1.1;
+    animation: fit 0.22s var(--ease);
+  }
+  .place-add[data-tapped][aria-pressed="false"] svg {
+    animation: appear 0.14s ease-out;
   }
 
   .calendar-top[data-sliding] .page-title {
@@ -111,7 +130,6 @@ button.play-surface:not([data-paused]) > span {
       transform: scale(1.15);
     }
   }
-  .pop,
   .view-check {
     animation: pop 0.26s var(--ease);
   }
@@ -196,9 +214,9 @@ button.play-surface:not([data-paused]) > span {
       stroke-dashoffset: 17;
     }
   }
-  .lucide-square-check-big.pop path:last-child {
+  .lucide-square-check-big.fit path:last-child {
     stroke-dasharray: 17;
-    animation: tick 0.3s 0.06s ease-out backwards;
+    animation: tick 0.18s ease-out;
   }
   :is(.booking-ref, .sheet-footer) .lucide-check {
     animation: pop 0.26s var(--ease);

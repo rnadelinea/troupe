@@ -20,6 +20,7 @@ import {
 } from "@/components/icons";
 import { CoverFlag } from "@/components/CoverFlag";
 import { useJelly } from "@/lib/jelly";
+import { slideMark, sliding, type Mark, type Slide } from "@/lib/jelly";
 import { calm, ease } from "@/lib/motion";
 import type { TripMember } from "@/types/trip";
 
@@ -162,16 +163,26 @@ interface Place {
 }
 const placeOf = (el: HTMLElement): Place => ({ left: el.offsetLeft, width: el.offsetWidth });
 
-/** Slides the mark from where it was to its choice. */
-function settle(chosen: HTMLElement, from: Place) {
-  const now = placeOf(chosen);
-  chosen.querySelector(".filter-mark")?.animate(
-    [
-      { transform: `translateX(${from.left - now.left}px)`, width: `${from.width}px` },
-      { transform: "none", width: `${now.width}px` },
-    ],
-    { duration: 280, easing: ease }
-  );
+const middle = ({ left, width }: Place): Mark => ({ x: left + width / 2, y: 0, width });
+
+/** Slides the mark from where it was to its choice, as a drop that keeps inside the bar. */
+function settle(bar: HTMLElement, chosen: HTMLElement, from: Mark) {
+  const mark = chosen.querySelector<HTMLElement>(".filter-mark");
+  if (!mark) return null;
+  const now = middle(placeOf(chosen));
+  const buttons = bar.querySelectorAll<HTMLElement>(":scope > button");
+  const start = placeOf(buttons[0]).left;
+  const last = placeOf(buttons[buttons.length - 1]);
+  const end = last.left + last.width;
+  // A line only gets longer. A block gets thinner with it
+  const line = mark.offsetHeight < 5;
+  return slideMark(mark, from, now, ({ x, width, stretch }) => {
+    const longer = 1 + stretch * (line ? 0.15 : 0.3);
+    const left = Math.max(start, x - (width * longer) / 2);
+    const right = Math.min(end, x + (width * longer) / 2);
+    const thin = line ? 1 : Math.min(1, 1 / longer);
+    return `translateX(${(left + right) / 2 - now.x}px) scale(${(right - left) / now.width}, ${thin})`;
+  });
 }
 
 /** One of a few. Tap a choice, or slide along the bar to it. */
@@ -192,6 +203,8 @@ export function FilterBar<T extends string>({
   const lastRef = useRef<HTMLElement | null>(null);
   /** Where the finger left the mark, for it to settle from */
   const heldRef = useRef<Place | null>(null);
+  /** The mark's slide. Kept here because each choice draws a mark of its own */
+  const slideRef = useRef<Slide | null>(null);
   useLayoutEffect(() => {
     const bar = barRef.current;
     const chosen = bar?.querySelector<HTMLElement>("[data-pressed]");
@@ -202,13 +215,16 @@ export function FilterBar<T extends string>({
     heldRef.current = null;
     lastRef.current = chosen;
     const now = placeOf(chosen);
+    const underway = sliding(slideRef.current);
+    slideRef.current?.clock.cancel();
+    slideRef.current = null;
     // The mark slides over from the last choice. It's already in place on opening
-    const slides = Boolean(last?.width) && last?.left !== now.left && !calm();
+    const slides = Boolean(last?.width) && (underway !== null || last?.left !== now.left) && !calm();
     bar.scrollTo({
       left: now.left - (bar.clientWidth - now.width) / 2,
       behavior: slides ? "smooth" : "auto",
     });
-    if (slides && last) settle(chosen, last);
+    if (slides && last) slideRef.current = settle(bar, chosen, underway ?? middle(last));
   }, [value]);
 
   // A bar that fits can be slid along. A longer one scrolls instead
@@ -250,6 +266,9 @@ export function FilterBar<T extends string>({
       if (!near && Math.abs(ev.clientX - startX) < 6) return;
       if (!near) {
         bar.setPointerCapture(pointerId);
+        // From here the finger has it
+        slideRef.current?.clock.cancel();
+        slideRef.current = null;
         spots = buttons.map(placeOf);
         edge = bar.getBoundingClientRect().left + bar.clientLeft - bar.scrollLeft;
       }
@@ -286,7 +305,7 @@ export function FilterBar<T extends string>({
       if (ev.type === "pointerup" && picked && near !== chosen) {
         heldRef.current = held;
         onChange(picked.id);
-      } else if (!calm()) settle(chosen, held);
+      } else slideRef.current = settle(bar, chosen, middle(held));
       // The release isn't also a tap
       const swallow = (click: MouseEvent) => {
         click.stopPropagation();

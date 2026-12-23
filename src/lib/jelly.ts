@@ -120,3 +120,64 @@ export function useJelly(ref: RefObject<HTMLElement | null>, index: number) {
 
   return useCallback(() => play(last.current, last.current, NUDGE), [play]);
 }
+
+/** Where a mark is, from its middle, and how wide */
+export interface Mark {
+  x: number;
+  y: number;
+  width: number;
+}
+/** A mark on its way, in px and px per second */
+export interface Slip extends Mark {
+  vx: number;
+  vy: number;
+  stretch: number;
+  wobble: number;
+}
+export interface Slide {
+  frames: Slip[];
+  clock: Animation;
+}
+
+/** Every frame of a mark's way to `to`. It moves as the disc does, with its own width as the measure */
+function slip(from: Slip, to: Mark): Slip[] {
+  const frames = [from];
+  const now = { ...from };
+  const far = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const dt = FRAME / 1000 / STEPS;
+  while (frames.length < 90) {
+    for (let i = 0; i < STEPS; i++) {
+      now.vx += (TRAVEL.pull * (to.x - now.x) - TRAVEL.drag * now.vx) * dt;
+      now.vy += (TRAVEL.pull * (to.y - now.y) - TRAVEL.drag * now.vy) * dt;
+      now.x += now.vx * dt;
+      now.y += now.vy * dt;
+      const pulled = 0.42 * Math.tanh((Math.hypot(now.vx, now.vy) / to.width) * 0.1);
+      now.wobble += (SHAPE.pull * (pulled - now.stretch) - SHAPE.drag * now.wobble) * dt;
+      now.stretch += now.wobble * dt;
+    }
+    const left = Math.hypot(to.x - now.x, to.y - now.y);
+    const width = to.width + (from.width - to.width) * Math.min(1, left / far);
+    frames.push({ ...now, width });
+    const speed = Math.hypot(now.vx, now.vy);
+    if (left < 0.1 && speed < 2 && Math.abs(now.stretch) < 0.004 && Math.abs(now.wobble) < 0.08) break;
+  }
+  return frames;
+}
+
+/** Where a mark is right now, or null once it has arrived */
+export function sliding(slide: Slide | null): Slip | null {
+  if (slide?.clock.playState !== "running") return null;
+  const frame = Math.round(Number(slide.clock.currentTime ?? 0) / FRAME);
+  return slide.frames[Math.min(frame, slide.frames.length - 1)];
+}
+
+/**
+ * Slides a mark that already sits at `to` in from `from`. Give it what `sliding` returned
+ * and it goes on from there, at the speed it had. `draw` turns each frame into a transform.
+ */
+export function slideMark(mark: HTMLElement, from: Mark | Slip, to: Mark, draw: (at: Slip) => string): Slide | null {
+  if (calm() || !to.width) return null;
+  const frames = slip({ vx: 0, vy: 0, stretch: 0, wobble: 0, ...from }, to);
+  const clock = mark.animate({ transform: frames.map(draw) }, { duration: (frames.length - 1) * FRAME });
+  return { frames, clock };
+}

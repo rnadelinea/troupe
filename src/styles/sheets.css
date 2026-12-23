@@ -842,6 +842,16 @@ dialog::backdrop {
   .sheet-switch:checked::before {
     transform: translateX(19px);
   }
+
+  /* It gives under the finger, towards where it will go */
+  .sheet-switch:active:not(:disabled)::before {
+    transform: translateX(1.5px) scale(1.14, 0.93);
+    transition-duration: 80ms;
+  }
+
+  .sheet-switch:checked:active:not(:disabled)::before {
+    transform: translateX(17.5px) scale(1.14, 0.93);
+  }
 }
 
 @media (min-width: 640px) {
