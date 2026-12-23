@@ -306,11 +306,67 @@
   border-radius: 2px;
   background: var(--stamp);
 }
-/* On a phone the schedule has the screen to itself. */
+/* On a phone the places stay in reach above the tabs, to be dropped on a time */
 @media (max-width: 899px) {
+  .app:has(.mode-schedule) { --shelf: 142px; }
   .mode-schedule .place-library {
-    display: none;
+    position: sticky;
+    bottom: var(--dock);
+    z-index: 7;
+    height: var(--shelf);
+    /* The space the page leaves above the tabs, where the chosen one stands out */
+    margin-bottom: -12px;
+    padding-bottom: 0;
+    background: var(--paper);
+    box-shadow: 0 -1px 0 var(--line);
+    transition: opacity 0.16s ease-out, translate 0.2s var(--ease);
   }
+  /* Out of the way while something is carried, so the whole day can be reached */
+  :root[data-dragging] .mode-schedule .place-library {
+    opacity: 0;
+    translate: 0 16px;
+    pointer-events: none;
+  }
+  /* Over the dark slot it lands on, the name can't be read. The picture says enough */
+  body:has(.mode-schedule) .drag-ghost[data-kind="place"] strong { visibility: hidden; }
+  .mode-schedule .source-bar { margin-bottom: 4px; }
+  .mode-schedule .place-library .field-search { display: none; }
+  .mode-schedule .place-grid { gap: 10px; }
+  .mode-schedule .place-tile { flex-basis: 92px; }
+  .mode-schedule .place-image { aspect-ratio: 92 / 54; }
+  .mode-schedule .place-open strong {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .mode-schedule .place-open .meta { display: none; }
+  .mode-schedule .place-tile .place-add {
+    top: 10px;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    align-items: end;
+    justify-content: end;
+    padding: 0 4px 4px 0;
+  }
+  .mode-schedule .place-add span { width: 26px; height: 26px; }
+  .mode-schedule .place-add svg { width: 16px; height: 16px; }
+  .mode-schedule .place-library .klook-badge.klook-badge.klook-badge {
+    inset: auto auto 4px 4px;
+    width: 15px;
+    height: 15px;
+    border-radius: 4.5px;
+  }
+  .mode-schedule .empty-library {
+    flex-direction: row;
+    padding-block: 8px;
+  }
+  .app:has(.mode-schedule) .toast-anchor { bottom: calc(var(--dock) + var(--shelf) + 6px); }
+}
+/* Too low a screen for both */
+@media (max-width: 899px) and (max-height: 530px) {
+  .app:has(.mode-schedule) { --shelf: 0px; }
+  .mode-schedule .place-library { display: none; }
 }
 @media (hover: hover) and (pointer: fine) {
   .block-stop:hover b,

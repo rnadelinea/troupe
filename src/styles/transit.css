@@ -289,14 +289,14 @@
 /* Runs from the foot of one ride to the head of the next, on the same line as both */
 .transfer {
   position: absolute;
-  z-index: 11;
+  z-index: 3;
   left: 10px;
   display: grid;
   place-items: center;
   width: 0;
   pointer-events: none;
 }
-.all-days .transfer { left: 15px; }
+.all-days .transfer { left: 15px; z-index: 11; }
 .transfer::before {
   content: "";
   position: absolute;

@@ -32,6 +32,8 @@ interface PlaceLibraryProps {
   trip: Trip;
   tripCities: string[];
   day: TripDay;
+  /** A low row over the schedule on a phone, without a search */
+  shelf?: boolean;
   currentUserId: string;
   onOpenPlace: (place: SavedPlace) => void;
   /** Saves the place too, if it isn't yet */
@@ -44,6 +46,7 @@ export function PlaceLibrary({
   trip,
   tripCities,
   day,
+  shelf = false,
   currentUserId,
   onOpenPlace,
   onAddPlace,
@@ -140,7 +143,8 @@ export function PlaceLibrary({
     rowOf.current = row;
   }, [source, day.id, ideas]);
 
-  const needle = keyOf(query);
+  // The low row has no search, so what was typed in another view can't filter it unseen
+  const needle = query && shelf && matchMedia("(max-width: 899px)").matches ? "" : keyOf(query);
   const pool = shownCity ? byCity.get(shownCity) ?? [] : source === "saved" ? trip.savedPlaces : source === "all" ? suggestions : ideas;
   const shown = source === "all" && needle
     ? pool.filter(p => keyOf(`${p.name} ${getEffectiveField(p.location)?.city ?? ""}`).includes(needle))

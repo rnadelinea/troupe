@@ -141,7 +141,8 @@ export function PlanTab({
     if (fresh.length !== 1) return;
     const block = stackRef.current?.querySelector<HTMLElement>(`[data-stop="${CSS.escape(fresh[0].id)}"]`);
     const at = block?.getBoundingClientRect();
-    if (at && (at.top < 130 || at.bottom > innerHeight - 90)) {
+    const foot = document.querySelector(".place-library")?.getBoundingClientRect().top ?? innerHeight;
+    if (at && (at.top < 130 || at.bottom > Math.min(innerHeight, foot) - 10)) {
       block!.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
     }
   }, [trip.id, trip.items, activeDay.id, view, currentUserId]);
@@ -331,6 +332,7 @@ export function PlanTab({
           trip={trip}
           tripCities={tripCities}
           day={activeDay}
+          shelf={view === "schedule"}
           currentUserId={currentUserId}
           onOpenPlace={onOpenPlace}
           onAddPlace={(place, dayId) => {
