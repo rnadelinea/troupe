@@ -73,6 +73,9 @@ export const INVITE_COUNTRIES: Record<SceneTheme, string> = {
   philippines: "Philippines",
 };
 
+/** Chat apps keep a card's picture by its address, so new pictures need a new number */
+export const SHARE_VERSION = 2;
+
 export function buildInviteUrl(
   inviteCode: string,
   options?: { email?: string; role?: Exclude<MemberRole, "owner">; country?: SceneTheme | null }

@@ -1,5 +1,6 @@
 // The pictures chat apps show under a Troupe link, 1200 by 630: public/share/<country>.png, and public/share.png
-// for everywhere else. The text uses this computer's Helvetica Neue, so look at the results after running it:
+// for everywhere else. Chat apps keep a picture by its address, so raise SHARE_VERSION in src/lib/invite.ts after
+// a change. The text uses this computer's Helvetica Neue, so look at the results after running it:
 //   node --import ./tests/hooks.mjs scripts/share-image.mjs
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -14,7 +15,7 @@ const { outputText } = ts.transpileModule(readFileSync("src/components/flags.tsx
 const flags = {};
 new Function("require", "exports", outputText)(createRequire(import.meta.url), flags);
 
-/** Behind the ticket, the plane, the tear-off side, then the emblem's colours and where it sits */
+/** The sky, the plane, the tear-off side, then the emblem's colours and where it sits */
 const LOOKS = {
   japan: { sky: "#d3e3f1", plane: "#bc002d", side: "#fff", fill: "#bc002d" },
   korea: { sky: "#dcdff1", plane: "#cd2e3a", side: "#fff", fill: "#cd2e3a", second: "#0047a0" },
@@ -46,20 +47,21 @@ function emblem(country) {
     renderToStaticMarkup(art).replaceAll('class="second"', `fill="${second}"`)}</svg>`;
 }
 
+const cloud = (x, y, scale) => `<path transform="translate(${x} ${y}) scale(${scale})" fill="#fff" d="M20 50a20 20 0 0 1 4-39.6A28 28 0 0 1 76 14a18 18 0 0 1 8 36z"/>`;
+
 async function draw(file, name, { sky, plane, side }, picture) {
-  const size = name === "Anywhere" ? 116 : name.length > 10 ? 98 : name.length > 8 ? 106 : name.length > 7 ? 128 : 146;
+  const size = name.length > 10 ? 100 : name.length > 8 ? 108 : name.length > 7 ? 116 : 132;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
-<filter id="soft" x="-10%" y="-10%" width="120%" height="130%"><feOffset dy="12"/><feGaussianBlur stdDeviation="14"/></filter>
 <mask id="ticket"><rect x="60" y="60" width="1080" height="510" rx="32" fill="#fff"/><circle cx="740" cy="60" r="24"/><circle cx="740" cy="570" r="24"/></mask>
-<rect width="1200" height="630" fill="${sky}"/>
-<g filter="url(#soft)" opacity=".2"><g mask="url(#ticket)"><rect width="1200" height="630" fill="#243a5e"/></g></g>
-<g mask="url(#ticket)"><rect width="1200" height="630" fill="#fff"/><svg x="740" y="60" width="400" height="510">${picture}</svg></g>
+<rect width="1200" height="630" fill="#243a5e"/>
+<g mask="url(#ticket)"><rect width="1200" height="630" fill="${sky}"/>${cloud(420, 95, 1.1)}${cloud(610, 180, 0.8)}
+<path d="M60 392Q250 330 440 372T740 340V570H60Z" fill="#fff" opacity=".5"/><path d="M60 420Q250 372 460 404T740 392V570H60Z" fill="#fff"/>
+<svg x="740" y="60" width="400" height="510">${picture}</svg></g>
 <path d="M740 96V540" stroke="${side === "#fff" ? "#c0c2ba" : "#fff"}" stroke-width="5" stroke-dasharray="14 12"/>
-${logo("logo", 108, 108, 64)}<text x="190" y="156" font-size="46" font-weight="700" fill="#1b2230">Troupe</text>
-<text x="108" y="318" font-size="56" fill="#5d6470">Home</text>
-<path d="M280 299H490M622 299H710" stroke="#c0c2ba" stroke-width="7" stroke-dasharray="1 19" stroke-linecap="round"/>
-<path transform="translate(555 299) rotate(90) scale(3.6) translate(-11.5 -12)" fill="${plane}" d="${PLANE}"/>
-<text x="108" y="470" font-size="${size}" font-weight="700" fill="#1b2230">${name}</text>
+${logo("logo", 108, 100, 60)}<text x="184" y="145" font-size="43" font-weight="700" fill="#1b2230">Troupe</text>
+<path d="M112 330C260 335 330 262 480 258" fill="none" stroke="#243a5e" opacity=".55" stroke-width="7" stroke-dasharray="1 19" stroke-linecap="round"/>
+<path transform="translate(560 250) rotate(84) scale(5) translate(-11.5 -12)" fill="${plane}" d="${PLANE}"/>
+<text x="108" y="526" font-size="${size}" font-weight="700" fill="#1b2230">${name}</text>
 </svg>`;
   await sharp(Buffer.from(svg)).png({ palette: true, quality: 95, effort: 10 }).toFile(file);
 }
@@ -68,5 +70,5 @@ mkdirSync("public/share", { recursive: true });
 for (const [country, name] of Object.entries(INVITE_COUNTRIES)) {
   await draw(`public/share/${country}.png`, name, LOOKS[country], emblem(country));
 }
-await draw("public/share.png", "Anywhere", { sky: "#e4e5df", plane: "#243a5e" },
-  `<rect width="400" height="510" fill="#e6f0f8"/>${logo("big", 90, 145, 220)}`);
+await draw("public/share.png", "Anywhere", { sky: "#d3e3f1", plane: "#243a5e" },
+  `<rect width="400" height="510" fill="#eef3f8"/>${logo("big", 90, 145, 220)}`);

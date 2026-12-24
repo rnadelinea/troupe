@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INVITE_COUNTRIES } from "@/lib/invite";
+import { INVITE_COUNTRIES, SHARE_VERSION } from "@/lib/invite";
 import type { SceneTheme } from "@/lib/theme";
 
 type Props = { params: Promise<{ country: SceneTheme }> };
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country } = await params;
   const title = `You’re invited: ${INVITE_COUNTRIES[country]}`;
   const description = "See the plan and join the trip on Troupe.";
-  const images = [{ url: `https://rnadelinea.github.io/troupe/share/${country}.png`, width: 1200, height: 630, alt: title }];
+  const images = [{ url: `https://rnadelinea.github.io/troupe/share/${country}.png?v=${SHARE_VERSION}`, width: 1200, height: 630, alt: title }];
   return {
     title,
     description,

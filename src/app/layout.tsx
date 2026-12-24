@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SHARE_VERSION } from "@/lib/invite";
 import { THEME_KEY } from "@/lib/theme";
 import { InstallProvider } from "@/components/InstallApp";
 import "./globals.css";
@@ -9,7 +10,7 @@ const DESCRIPTION = "Plan each day, save places and see the budget, together on 
 
 /** Chat apps show this card under a shared link, and need its full address */
 const SHARE_IMAGE = {
-  url: "https://rnadelinea.github.io/troupe/share.png",
+  url: `https://rnadelinea.github.io/troupe/share.png?v=${SHARE_VERSION}`,
   width: 1200,
   height: 630,
   alt: "Troupe: plan trips together",
