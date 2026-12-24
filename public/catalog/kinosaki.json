@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.626,
   "lng": 134.811,
-  "updatedAt": "2026-12-23T12:22:44.988Z",
+  "updatedAt": "2026-12-24T09:47:10.769Z",
   "places": [
     {
       "id": "kinosaki-kinosaki-onsen",
@@ -202,6 +202,104 @@
       "theme": "show",
       "defaultDurationMinutes": 60,
       "source": "curated"
+    },
+    {
+      "id": "wk-kinosaki-toyooka",
+      "name": "Toyooka",
+      "address": "Toyooka, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.55,
+      "lng": 134.81667,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Toyooka (豊岡市, Toyooka-shi; Japanese pronunciation: [tojo(ꜜ)oka, tojookaꜜɕi]) is a city in the northern part of Hyōgo Prefecture, Japan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-kinosaki-onsen-station",
+      "name": "Kinosaki Onsen Station",
+      "address": "Kinosaki Onsen Station, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62376,
+      "lng": 134.81344,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Kinosaki Onsen Station (城崎温泉駅, Kinosaki-onsen-eki) is a passenger railway station  located in the city of Toyooka, Hyōgo Prefecture, Japan, operated by West Japan Railway Compan…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-gembudo-station",
+      "name": "Gembudō Station",
+      "address": "Gembudō Station, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.58867,
+      "lng": 134.79931,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Gembudō Station (玄武洞駅, Genbudō-eki)  is a passenger railway station located in the city of Toyooka, Hyōgo Prefecture, Japan, operated by West Japan Railway Company (JR West).",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-kumihama-station",
+      "name": "Kumihama Station",
+      "address": "Kumihama Station, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.6024,
+      "lng": 134.895,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Kumihama Station (久美浜駅, Kumihama-eki) is a passenger railway station located in the city of Kyōtango, Kyoto Prefecture, Japan, operated by the private railway company Willer Tra…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-konotori-no-sato-station",
+      "name": "Kōnotori-no-sato Station",
+      "address": "Kōnotori-no-sato Station, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.5526,
+      "lng": 134.8354,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Kōnotori-no-sato Station (コウノトリの郷駅, Kōnotori-no-sato-eki) is a passenger railway station in located in the city of Toyooka, Hyōgo Prefecture, Japan, operated by the private rail…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-takeno-station",
+      "name": "Takeno Station",
+      "address": "Takeno Station, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.6498,
+      "lng": 134.7565,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Takeno Station (竹野駅, Takeno-eki)  is a passenger railway station located in the city of Toyooka, Hyōgo Prefecture, Japan, operated by West Japan Railway Company (JR West).",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-san-in-kaigan-geopark",
+      "name": "San'in Kaigan Geopark",
+      "address": "San'in Kaigan Geopark, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.588,
+      "lng": 134.8043,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The San'in Kaigan Geopark (山陰海岸ジオパーク) is a geopark in Japan.",
+      "source": "wikipedia"
     }
   ]
 }

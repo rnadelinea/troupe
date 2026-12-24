@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T18:02:37.154Z",
+  "updatedAt": "2026-12-24T09:47:10.769Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -117,43 +117,43 @@
       "slug": "bangkok",
       "city": "Bangkok",
       "country": "Thailand",
-      "count": 13,
-      "updatedAt": "2026-12-23T09:16:29.632Z"
+      "count": 42,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "singapore",
       "city": "Singapore",
       "country": "Singapore",
-      "count": 12,
-      "updatedAt": "2026-12-23T09:16:29.632Z"
+      "count": 45,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "hong-kong",
       "city": "Hong Kong",
       "country": "Hong Kong",
-      "count": 13,
-      "updatedAt": "2026-12-23T09:16:29.632Z"
+      "count": 37,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "el-nido",
       "city": "El Nido",
       "country": "Philippines",
-      "count": 3,
-      "updatedAt": "2026-12-23T09:16:29.632Z"
+      "count": 22,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "siargao",
       "city": "Siargao",
       "country": "Philippines",
-      "count": 6,
-      "updatedAt": "2026-12-23T09:16:29.632Z"
+      "count": 10,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "manila",
       "city": "Manila",
       "country": "Philippines",
-      "count": 6,
-      "updatedAt": "2026-12-23T09:16:29.632Z"
+      "count": 45,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "cebu",
@@ -327,8 +327,8 @@
       "slug": "himeji",
       "city": "Himeji",
       "country": "Japan",
-      "count": 11,
-      "updatedAt": "2026-12-23T12:22:44.988Z"
+      "count": 19,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "wakayama",
@@ -341,15 +341,15 @@
       "slug": "awaji",
       "city": "Awaji",
       "country": "Japan",
-      "count": 13,
-      "updatedAt": "2026-12-23T12:22:44.988Z"
+      "count": 16,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "kinosaki",
       "city": "Kinosaki",
       "country": "Japan",
-      "count": 14,
-      "updatedAt": "2026-12-23T12:22:44.988Z"
+      "count": 21,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     },
     {
       "slug": "jeju",
@@ -425,8 +425,8 @@
       "slug": "andong",
       "city": "Andong",
       "country": "South Korea",
-      "count": 7,
-      "updatedAt": "2026-12-23T13:11:13.493Z"
+      "count": 13,
+      "updatedAt": "2026-12-24T09:47:10.769Z"
     }
   ]
 }

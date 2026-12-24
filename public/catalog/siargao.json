@@ -5,7 +5,7 @@
   "currency": "PHP",
   "lat": 9.8482,
   "lng": 126.0458,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T09:47:10.769Z",
   "places": [
     {
       "id": "ph-siargao-cloud9",
@@ -96,6 +96,58 @@
       "defaultDurationMinutes": 75,
       "notes": "The Siargao Island Sports and Tourism Complex (SISTC) is a sports complex in Dapa, Surigao del Norte, Philippines.",
       "source": "wikipedia"
+    },
+    {
+      "id": "ov-siargao-n4780412521",
+      "name": "Tayangban Cave Pool",
+      "address": "Siargao, Philippines",
+      "city": "Siargao",
+      "country": "Philippines",
+      "lat": 9.8613,
+      "lng": 126.06305,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-siargao-n6112080886",
+      "name": "Coconut Viewpoint",
+      "address": "Siargao, Philippines",
+      "city": "Siargao",
+      "country": "Philippines",
+      "lat": 9.81233,
+      "lng": 126.05931,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-siargao-n7059473085",
+      "name": "Coconut Road",
+      "address": "Siargao, Philippines",
+      "city": "Siargao",
+      "country": "Philippines",
+      "lat": 9.81654,
+      "lng": 126.05479,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-siargao-n13518302629",
+      "name": "Secret Lagoon at the end of the canoe ride",
+      "address": "Siargao, Philippines",
+      "city": "Siargao",
+      "country": "Philippines",
+      "lat": 9.82799,
+      "lng": 126.05372,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
     }
   ]
 }
