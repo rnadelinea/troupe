@@ -1,4 +1,5 @@
 import { formatDayShortDate } from "@/lib/trip-helpers";
+import type { SceneTheme } from "@/lib/theme";
 import type { MemberRole } from "@/types/trip";
 
 export const PROFILE_STORAGE_KEY = "troupe_profile_v1";
@@ -132,6 +133,18 @@ export function isEmailJsConfigured(): boolean {
   );
 }
 
+/** Each country's header colours, as in styles/base.css, which an email can't read */
+const BANNERS: Record<SceneTheme, { color: string; ink: string }> = {
+  japan: { color: "#ffffff", ink: "#16233b" },
+  korea: { color: "#ffffff", ink: "#16233b" },
+  thailand: { color: "#ffffff", ink: "#16233b" },
+  vietnam: { color: "#c41a14", ink: "#ffffff" },
+  taiwan: { color: "#000095", ink: "#ffffff" },
+  singapore: { color: "#bd1b2b", ink: "#ffffff" },
+  hongkong: { color: "#bd1024", ink: "#ffffff" },
+  philippines: { color: "#0038a8", ink: "#ffffff" },
+};
+
 /** The email itself is emails/invite.html, pasted into the EmailJS template */
 export async function sendInviteEmailViaEmailJs(params: {
   toEmail: string;
@@ -140,6 +153,8 @@ export async function sendInviteEmailViaEmailJs(params: {
   tripTitle: string;
   tripDates: string;
   tripPlaces?: string;
+  /** Colours the banner. Anywhere without a flag header gets the navy one */
+  country?: SceneTheme | null;
   inviteUrl: string;
   inviteCode: string;
   role: Exclude<MemberRole, "owner">;
@@ -157,6 +172,8 @@ export async function sendInviteEmailViaEmailJs(params: {
     };
   }
 
+  const banner = params.country && BANNERS[params.country];
+
   try {
     const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
       method: "POST",
@@ -172,6 +189,9 @@ export async function sendInviteEmailViaEmailJs(params: {
           trip_title: params.tripTitle,
           trip_dates: params.tripDates,
           trip_places: params.tripPlaces ?? "",
+          country: params.country ?? "",
+          banner_color: banner ? banner.color : "",
+          banner_ink: banner ? banner.ink : "",
           invite_url: params.inviteUrl,
           invite_code: params.inviteCode,
           role: params.role,
