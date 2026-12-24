@@ -61,13 +61,25 @@ export function saveUserProfile(profile: SavedUserProfile): void {
   }
 }
 
+/** The countries whose links show a card of their own: app/[country] and public/share */
+export const INVITE_COUNTRIES: Record<SceneTheme, string> = {
+  japan: "Japan",
+  korea: "South Korea",
+  thailand: "Thailand",
+  vietnam: "Vietnam",
+  taiwan: "Taiwan",
+  singapore: "Singapore",
+  hongkong: "Hong Kong",
+  philippines: "Philippines",
+};
+
 export function buildInviteUrl(
   inviteCode: string,
-  options?: { email?: string; role?: Exclude<MemberRole, "owner"> }
+  options?: { email?: string; role?: Exclude<MemberRole, "owner">; country?: SceneTheme | null }
 ): string {
   const baseUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname}`
+      ? `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "")}`
       : "https://rnadelinea.github.io/troupe/";
   const params = new URLSearchParams();
   params.set("join", inviteCode.trim().toUpperCase());
@@ -77,7 +89,7 @@ export function buildInviteUrl(
   if (options?.role === "viewer" || options?.role === "editor") {
     params.set("role", options.role);
   }
-  return `${baseUrl}?${params.toString()}`;
+  return `${baseUrl}${options?.country ? `${options.country}/` : ""}?${params.toString()}`;
 }
 
 export function formatTripDateRange(startDate: string, endDate: string): string {

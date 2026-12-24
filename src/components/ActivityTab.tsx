@@ -140,7 +140,7 @@ export const ActivityTab = memo(function ActivityTab({
 
   async function handleCopyMessageAndLink() {
     const code = onBeforeCopyInvite ? onBeforeCopyInvite() : trip.inviteCode;
-    const finalUrl = buildInviteUrl(code);
+    const finalUrl = buildInviteUrl(code, { country });
     const fixedMessage = buildInviteMessage({
       tripTitle: trip.title,
       tripSubtitle: trip.subtitle,
@@ -156,7 +156,7 @@ export const ActivityTab = memo(function ActivityTab({
   async function handleNativeShare() {
     if (typeof navigator === "undefined" || !navigator.share) return;
     const code = onBeforeCopyInvite ? onBeforeCopyInvite() : trip.inviteCode;
-    const finalUrl = buildInviteUrl(code);
+    const finalUrl = buildInviteUrl(code, { country });
     const fixedMessage = buildInviteMessage({
       tripTitle: trip.title,
       tripSubtitle: trip.subtitle,
@@ -368,7 +368,7 @@ export const ActivityTab = memo(function ActivityTab({
                     readOnly
                     aria-label="Invite link"
                     className="sheet-field w-full"
-                    value={buildInviteUrl(trip.syncKey ?? trip.inviteCode)}
+                    value={buildInviteUrl(trip.syncKey ?? trip.inviteCode, { country })}
                     onFocus={(e) => e.target.select()}
                   />
                 )}
