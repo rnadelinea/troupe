@@ -281,6 +281,32 @@ button.play-surface:not([data-paused]) > span {
     animation: here 0.9s 0.2s ease-out;
   }
 
+  /* Under an opened place's picture, the words follow it up in reading order */
+  @keyframes read-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  .gallery + .description > * {
+    animation: read-in 0.44s calc(90ms + var(--line, 5) * 40ms) var(--ease) backwards;
+  }
+  .gallery + .description > :nth-child(1) {
+    --line: 0;
+  }
+  .gallery + .description > :nth-child(2) {
+    --line: 1;
+  }
+  .gallery + .description > :nth-child(3) {
+    --line: 2;
+  }
+  .gallery + .description > :nth-child(4) {
+    --line: 3;
+  }
+  .gallery + .description > :nth-child(5) {
+    --line: 4;
+  }
+
   /* An opened place's picture does its one thing, then rests */
   .performs path {
     transform-box: view-box;

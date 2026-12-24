@@ -56,6 +56,42 @@
       animation-timeline: --hero;
     }
   }
+  /* Down the page, each picture lags a little behind its frame, like a view through a window */
+  @supports (animation-timeline: view()) {
+    /* A row's pictures move together, so the row keeps the time. Inside it, sideways would count as well */
+    .guide-item:not(.compact),
+    .shelf {
+      view-timeline: --picture block;
+    }
+    :is(.guide-item:not(.compact) .guide-image, .shelf-picture) .over-drawing {
+      animation: picture-drift linear both;
+    }
+    /* Larger than its frame by more than it moves, so its edge never shows */
+    @keyframes picture-drift {
+      from {
+        transform: translateY(-3.5%) scale(1.08);
+      }
+      to {
+        transform: translateY(3.5%) scale(1.08);
+      }
+    }
+    :is(.guide-item:not(.compact) .guide-image, .shelf-picture) .over-drawing {
+      animation-timeline: --picture;
+    }
+    .layout-icons .guide-item .guide-image .over-drawing {
+      animation: none;
+    }
+  }
+  /* A photo comes to rest as it fades in */
+  .placeholder-photo > .over-drawing {
+    transition:
+      opacity 0.3s ease-out,
+      scale 0.7s var(--ease);
+  }
+  .placeholder-photo > .over-drawing[data-loading] {
+    scale: 1.06;
+  }
+
   .hero-card > .cover:active:not(:disabled) {
     scale: 0.975;
   }

@@ -129,7 +129,12 @@ export const PlanTab = memo(function PlanTab({
        { opacity: 1, transform: "none" }],
       { duration: 180, easing: ease }
     );
-    return () => animation?.cancel();
+    // Its stops follow one another in, each from a little further away
+    const rows = switched ? [] : [...(stackRef.current?.querySelectorAll(".timeline > *") ?? [])].slice(0, 8);
+    const following = rows.map((row, i) =>
+      row.animate([{ translate: `${way * (i + 1) * 7}px` }, { translate: "0" }], { duration: 380, easing: ease })
+    );
+    return () => [animation, ...following].forEach((a) => a?.cancel());
   }, [trip.id, index, view, single]);
 
   // One added from the form may land further down the schedule than the screen shows
