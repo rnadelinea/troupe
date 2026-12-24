@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 37.5665,
   "lng": 126.978,
-  "updatedAt": "2026-12-24T13:12:08.827Z",
+  "updatedAt": "2026-12-24T13:51:06.667Z",
   "places": [
     {
       "id": "kr-gyeongbokgung",
@@ -881,7 +881,7 @@
       "lng": 126.98722,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "temple",
+      "theme": "church",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },

@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.8394,
   "lng": 134.6939,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-24T15:29:28.568Z",
   "places": [
     {
       "id": "himeji-himeji-castle",
@@ -159,6 +159,34 @@
       "listCategoryKey": "activities",
       "theme": "view",
       "defaultDurationMinutes": 30,
+      "source": "curated"
+    },
+    {
+      "id": "himeji-harima-kokubunji",
+      "name": "Harima Kokubunji",
+      "address": "Himeji, Japan",
+      "city": "Himeji",
+      "country": "Japan",
+      "lat": 34.82028,
+      "lng": 134.73139,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "temple",
+      "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "himeji-taiyo-park",
+      "name": "Taiyo Park",
+      "address": "Himeji, Japan",
+      "city": "Himeji",
+      "country": "Japan",
+      "lat": 34.89311,
+      "lng": 134.6255,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "theme": "fun",
+      "defaultDurationMinutes": 150,
       "source": "curated"
     },
     {

@@ -5383,5 +5383,4078 @@
     "author": "663highland",
     "license": "CC BY 2.5",
     "page": "https://commons.wikimedia.org/wiki/File:Ogi_Shirakawa-g%C5%8D,_Gifu,_Japan.jpg"
+  },
+  "boracay-white-beach": {
+    "name": "White Beach",
+    "city": "Boracay",
+    "author": "Angelo Juan Ramos from Makati City, Philippines",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boracay_White_Beach_in_day_(985286231).jpg"
+  },
+  "boracay-puka-shell-beach": {
+    "name": "Puka Beach",
+    "city": "Boracay",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Puka_Beach_Boracay_-_panoramio_-_Tuderna.jpg"
+  },
+  "boracay-diniwid-beach": {
+    "name": "Diniwid Beach",
+    "city": "Boracay",
+    "author": "Christopher Punzalan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sunset_at_Diniwid_Beach,_Boracay_Island.jpg"
+  },
+  "boracay-bulabog-beach": {
+    "name": "Bulabog Beach",
+    "city": "Boracay",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bulabog_Beach_Boracay_-_panoramio.jpg"
+  },
+  "boracay-willys-rock": {
+    "name": "Willy's Rock",
+    "city": "Boracay",
+    "author": "Robert Anton Pimentel Aparente",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boracay_Willys_Rock.jpg"
+  },
+  "boracay-mount-luho": {
+    "name": "Mount Luho",
+    "city": "Boracay",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_from_Mount_Luho_View_Deck_Boracay_-_panoramio.jpg"
+  },
+  "boracay-dmall-boracay": {
+    "name": "D'Mall",
+    "city": "Boracay",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:D%27mall_Boracay_-_panoramio_-_Tuderna.jpg"
+  },
+  "boracay-ilig-iligan-beach": {
+    "name": "Ilig-Iligan Beach",
+    "city": "Boracay",
+    "author": "Dinesh Valke from Thane, India",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_from_Ilig-Iligan_beach_(52263095569).jpg"
+  },
+  "boracay-crystal-cove-island": {
+    "name": "Crystal Cove Island",
+    "city": "Boracay",
+    "author": "Sepiorosario/Lakwatserong Frog",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boracay_Crystal_Cove_Island.jpg"
+  },
+  "cebu-magellans-cross": {
+    "name": "Magellan's Cross",
+    "city": "Cebu",
+    "author": "LMP 2001",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Magellan%27s_Cross_2024-07-05.jpg"
+  },
+  "cebu-basilica-minore-del-santo-nino": {
+    "name": "Basilica Minore del Santo Niño",
+    "city": "Cebu",
+    "author": "LMP 2001",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basilica_del_Santo_Ni%C3%B1o_2024-07-05.jpg"
+  },
+  "cebu-fort-san-pedro": {
+    "name": "Fort San Pedro",
+    "city": "Cebu",
+    "author": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fort_San_Pedro,_Cebu-City_(49063919082).jpg"
+  },
+  "cebu-cebu-metropolitan-cathedral": {
+    "name": "Cebu Metropolitan Cathedral",
+    "city": "Cebu",
+    "author": "LMP 2001",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cebu_Cathedral_2024-07-07.jpg"
+  },
+  "cebu-cebu-taoist-temple": {
+    "name": "Cebu Taoist Temple",
+    "city": "Cebu",
+    "author": "Neigo Genetiano",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taoist_Temple,_Cebu.jpg"
+  },
+  "cebu-temple-of-leah": {
+    "name": "Temple of Leah",
+    "city": "Cebu",
+    "author": "Martin Michlmayr",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Temple_of_Leah_2025-08-24_014.jpg"
+  },
+  "cebu-sirao-garden": {
+    "name": "Sirao Garden",
+    "city": "Cebu",
+    "author": "Maria Glenda Perico",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sirao_Garden.jpg"
+  },
+  "cebu-casa-gorordo-museum": {
+    "name": "Casa Gorordo Museum",
+    "city": "Cebu",
+    "author": "CharMel Creations",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Casa_Gorordo_Cebu.jpg"
+  },
+  "cebu-yap-sandiego-ancestral-house": {
+    "name": "Yap-Sandiego Ancestral House",
+    "city": "Cebu",
+    "author": "Subhashish Panigrahi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yap-Sandiego_Ancestral_House,_Cebu_City.jpg"
+  },
+  "cebu-museo-sugbo": {
+    "name": "Museo Sugbo",
+    "city": "Cebu",
+    "author": "Aries Eroles",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Museo_Sugbu.jpg"
+  },
+  "cebu-colon-street": {
+    "name": "Colon Street",
+    "city": "Cebu",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Colon_Street-Osme%C3%B1a_Boulevard_intersection_close-up_(Cebu_City;_09-05-2022).jpg"
+  },
+  "cebu-carbon-market": {
+    "name": "Carbon Market",
+    "city": "Cebu",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Carbon_Market_(MC_Briones,_Cebu_City;_01-21-2023).jpg"
+  },
+  "cebu-ayala-center-cebu": {
+    "name": "Ayala Center Cebu",
+    "city": "Cebu",
+    "author": "PaulGorduiz106",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ayala_Center_Cebu_(10-05-2022).jpg"
+  },
+  "cebu-sm-seaside-city-cebu": {
+    "name": "SM Seaside City Cebu",
+    "city": "Cebu",
+    "author": "Ralff Nestor Nacor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SM_City_Seaside_Cebu,_Jan_2024.jpg"
+  },
+  "cebu-mactan-shrine": {
+    "name": "Mactan Shrine",
+    "city": "Cebu",
+    "author": "Carl Frances Morano Diaman",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MactanShrineEntrance1.jpg"
+  },
+  "cebu-cebu-ocean-park": {
+    "name": "Cebu Ocean Park",
+    "city": "Cebu",
+    "author": "A.C.T. Alejandre",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cebu_Ocean_Park_amphitheater.jpg"
+  },
+  "cebu-nustar-resort-cebu": {
+    "name": "Nustar Resort Cebu",
+    "city": "Cebu",
+    "author": "Barts83eu",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nustar_-_SM_Seaside_in_Cebu_-_phtoo_Bart_Sakwerda_2023-05.jpg"
+  },
+  "cebu-heritage-of-cebu-monument": {
+    "name": "Heritage of Cebu Monument",
+    "city": "Cebu",
+    "author": "A.C.T. Alejandre",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Heritage_of_Cebu_Monument,_Aug_2026.jpg"
+  },
+  "cebu-kawasan-falls": {
+    "name": "Kawasan Falls",
+    "city": "Cebu",
+    "author": "A.C.T. Alejandre",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kawasan_Falls_Level_1,_Badian,_Cebu_in_2026.jpg"
+  },
+  "bohol-chocolate-hills": {
+    "name": "Chocolate Hills",
+    "city": "Bohol",
+    "author": "Øyvind Holmstad",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:A_Chocolat_Hills_Bohol_2017r_great.jpg"
+  },
+  "bohol-philippine-tarsier-sanctuary": {
+    "name": "Philippine Tarsier Sanctuary",
+    "city": "Bohol",
+    "author": "Ray in Manila",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Philippine_Tarsier_1.jpg"
+  },
+  "bohol-alona-beach": {
+    "name": "Alona Beach",
+    "city": "Bohol",
+    "author": "No machine-readable author provided. Magalhães assumed (based on copyright claim",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Alona_Beach_Overview.jpg"
+  },
+  "bohol-baclayon-church": {
+    "name": "Baclayon Church",
+    "city": "Bohol",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baclayon_Immaculate_Concepcion_Church_(Tagbilaran_East_Road,_Baclayon,_Bohol;_01-12-2023).jpg"
+  },
+  "bohol-loboc-church": {
+    "name": "Loboc Church",
+    "city": "Bohol",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Loboc_Church_(Loay_Interior_Road,_Loboc,_Bohol;_01-12-2023).jpg"
+  },
+  "bohol-loboc-river": {
+    "name": "Loboc River",
+    "city": "Bohol",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Loboc_river_-_panoramio_-_Tuderna.jpg"
+  },
+  "bohol-hinagdanan-cave": {
+    "name": "Hinagdanan Cave",
+    "city": "Bohol",
+    "author": "Deepak-nsk",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Snorkeling_in_Hinagdanan_Cave.jpg"
+  },
+  "bohol-dauis-church": {
+    "name": "Dauis Church",
+    "city": "Bohol",
+    "author": "Bengoeswhere",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dauis_church_Bohol.jpg"
+  },
+  "bohol-dumaluan-beach": {
+    "name": "Dumaluan Beach",
+    "city": "Bohol",
+    "author": "John Racho",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dumaluan_beach.jpg"
+  },
+  "bohol-virgin-island": {
+    "name": "Virgin Island",
+    "city": "Bohol",
+    "author": ". Ray in Manila",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Virgin_Island,_Bohol,_Philippines.jpg"
+  },
+  "bohol-balicasag-island": {
+    "name": "Balicasag Island",
+    "city": "Bohol",
+    "author": "Marie Antoinette Calvez",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Balicasag_Marine_Sanctuary,_Bohol,_Philippines_03.jpg"
+  },
+  "bohol-tagbilaran-cathedral": {
+    "name": "Tagbilaran Cathedral",
+    "city": "Bohol",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Saint_Joseph_Cathedral_Tagbilaran_(JA_Clarin,_Tagbilaran,_Bohol;_01-09-2023).jpg"
+  },
+  "bohol-alburquerque-church": {
+    "name": "Alburquerque Church",
+    "city": "Bohol",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Monica_Church_Alburquerque_(Tagbilaran_East_Road,_Alburquerque,_Bohol;_01-12-2023).jpg"
+  },
+  "siargao-magpupungko-rock-pools": {
+    "name": "Magpupungko Rock Pools",
+    "city": "Siargao",
+    "author": "AGUSTIN MENDEZ, Tubod Founding Hero",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Magpupungko_Mystical_Rock_Formations.jpg"
+  },
+  "siargao-sugba-lagoon": {
+    "name": "Sugba Lagoon",
+    "city": "Siargao",
+    "author": "AGUSTIN MENDEZ, Tubod Founding Hero",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sugba_cove2.jpg"
+  },
+  "siargao-naked-island": {
+    "name": "Naked Island",
+    "city": "Siargao",
+    "author": "AGUSTIN MENDEZ, Tubod Founding Hero",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Naked_Island.jpg"
+  },
+  "siargao-guyam-island": {
+    "name": "Guyam Island",
+    "city": "Siargao",
+    "author": "Azposse",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Guyam_Island,_Siargao_Island.jpg"
+  },
+  "baguio-burnham-park": {
+    "name": "Burnham Park",
+    "city": "Baguio",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Burnham_Park_Rose_Garden_with_city_hall_view_(Baguio_City;_12-04-2022).jpg"
+  },
+  "baguio-baguio-cathedral": {
+    "name": "Baguio Cathedral",
+    "city": "Baguio",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baguio_Cathedral_(Carlu_Street,_Baguio_City;_02-25-2024).jpg"
+  },
+  "baguio-session-road": {
+    "name": "Session Road",
+    "city": "Baguio",
+    "author": "Ralff Nestor Nacor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Session_Road,_Baguio_City,_Mar_2022.jpg"
+  },
+  "baguio-mines-view-park": {
+    "name": "Mines View Park",
+    "city": "Baguio",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mines_View_Park_viewdeck_(Baguio_City;_12-04-2022).jpg"
+  },
+  "baguio-the-mansion": {
+    "name": "The Mansion",
+    "city": "Baguio",
+    "author": "Kylesy20",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Mansion,_Baguio_City._Building_only.jpg"
+  },
+  "baguio-wright-park": {
+    "name": "Wright Park",
+    "city": "Baguio",
+    "author": "Patrickroque01",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wright_Park,_The_Mansion_(Baguio_City;_12-04-2022).jpg"
+  },
+  "baguio-baguio-botanical-garden": {
+    "name": "Baguio Botanical Garden",
+    "city": "Baguio",
+    "author": "Ralff Nestor Nacor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baguio_Botanical_Garden,_March_2023.jpg"
+  },
+  "baguio-bencab-museum": {
+    "name": "BenCab Museum",
+    "city": "Baguio",
+    "author": "Boranzohn",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bencab_Museum_in_Benguet,_Philippines.JPG"
+  },
+  "baguio-camp-john-hay": {
+    "name": "Camp John Hay",
+    "city": "Baguio",
+    "author": "Elmer B. Domingo",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Army_Navy,_Camp_John_Hay.JPG"
+  },
+  "baguio-lourdes-grotto": {
+    "name": "Lourdes Grotto",
+    "city": "Baguio",
+    "author": "Ralffralff",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lourdes_Grotto,_Baguio_City,_Jan_2024_(1).jpg"
+  },
+  "baguio-sm-city-baguio": {
+    "name": "SM City Baguio",
+    "city": "Baguio",
+    "author": "Aidenus1821alt",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_SM_City_Baguio.jpg"
+  },
+  "baguio-bell-church": {
+    "name": "Bell Church",
+    "city": "Baguio",
+    "author": "Mcoycambal",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bell_Church_Baguio.jpg"
+  },
+  "baguio-baguio-museum": {
+    "name": "Baguio Museum",
+    "city": "Baguio",
+    "author": "Ralff Nestor Nacor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baguio_Museum,_March_2022.jpg"
+  },
+  "baguio-philippine-military-academy": {
+    "name": "Philippine Military Academy",
+    "city": "Baguio",
+    "author": "Pediapediahan",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:PMA_Facade.JPG"
+  },
+  "baguio-strawberry-farm-la-trinidad": {
+    "name": "Strawberry Farm La Trinidad",
+    "city": "Baguio",
+    "author": "Ralff Nestor Nacor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Strawberry_Farm_(2),_La_Trinidad,_Benguet,_March_2023.jpg"
+  },
+  "el-nido-nacpan-beach": {
+    "name": "Nacpan Beach",
+    "city": "El Nido",
+    "author": "glwx",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nacpan_Beach.jpg"
+  },
+  "el-nido-small-lagoon": {
+    "name": "Small Lagoon",
+    "city": "El Nido",
+    "author": "Fabio Achilli from Milano, Italy",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Small_Lagoon,_El_Nido,_Philippines_(36957520981).jpg"
+  },
+  "el-nido-taraw-cliff": {
+    "name": "Taraw Cliff",
+    "city": "El Nido",
+    "author": "David Stanley from Nanaimo, Canada",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taraw_Cliff,_El_Nido.jpg"
+  },
+  "el-nido-lio-beach": {
+    "name": "Lio Beach",
+    "city": "El Nido",
+    "author": "LuzViMindaLife",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palmtrees_2.jpg"
+  },
+  "el-nido-marimegmeg-beach": {
+    "name": "Marimegmeg Beach",
+    "city": "El Nido",
+    "author": "Firth m",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:El_Nido_bay.jpg"
+  },
+  "el-nido-corong-corong-beach": {
+    "name": "Corong-Corong Beach",
+    "city": "El Nido",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Corong_Corong,_El_Nido,_Palawan_Island,_Philippines.jpg"
+  },
+  "el-nido-seven-commandos-beach": {
+    "name": "Seven Commandos Beach",
+    "city": "El Nido",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:7_Commandos_beach_-_panoramio.jpg"
+  },
+  "el-nido-matinloc-shrine": {
+    "name": "Matinloc Shrine",
+    "city": "El Nido",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Matinloc_Shrine_-_panoramio.jpg"
+  },
+  "el-nido-cadlao-island": {
+    "name": "Cadlao Island",
+    "city": "El Nido",
+    "author": "Romelyn17",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cadlao_beach.jpg"
+  },
+  "el-nido-snake-island": {
+    "name": "Snake Island",
+    "city": "El Nido",
+    "author": "Fabio Achilli from Milano, Italy",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Snake_Island,_El_Nido,_Philippines_(36267238674).jpg"
+  },
+  "el-nido-duli-beach": {
+    "name": "Duli Beach",
+    "city": "El Nido",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Duli_beach_can_surprise_with_strong_rip_currents_-_panoramio.jpg"
+  },
+  "el-nido-helicopter-island": {
+    "name": "Helicopter Island",
+    "city": "El Nido",
+    "author": "Tuderna",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dilumacad_aka_Helicopter_Island_-_panoramio.jpg"
+  },
+  "fukuoka-dazaifu-tenmangu": {
+    "name": "Dazaifu Tenmangu",
+    "city": "Fukuoka",
+    "author": "Jakub Hałun",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20100719_Dazaifu_Tenmangu_Shrine_3328.jpg"
+  },
+  "fukuoka-kushida-shrine": {
+    "name": "Kushida Shrine",
+    "city": "Fukuoka",
+    "author": "Pontafon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kushidajinjafukuoka01.jpg"
+  },
+  "fukuoka-ohori-park": {
+    "name": "Ohori Park",
+    "city": "Fukuoka",
+    "author": "Tzuhsun Hsu from Taipei, Taiwan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92_(3360365578).jpg"
+  },
+  "fukuoka-fukuoka-castle-ruins": {
+    "name": "Fukuoka Castle Ruins",
+    "city": "Fukuoka",
+    "author": "Mukai",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fukuoka_Castle_Simonohasi_Otemon_gate.JPG"
+  },
+  "fukuoka-canal-city-hakata": {
+    "name": "Canal City Hakata",
+    "city": "Fukuoka",
+    "author": "ぱちょぴ（pacyopi）",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Canal_City_Hakata_2011.jpg"
+  },
+  "fukuoka-fukuoka-tower": {
+    "name": "Fukuoka Tower",
+    "city": "Fukuoka",
+    "author": "Steffen Flor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fukuoka_Tower_Before_Sunset.jpg",
+    "focus": "50% 30%"
+  },
+  "fukuoka-tocho-ji": {
+    "name": "Tocho-ji",
+    "city": "Fukuoka",
+    "author": "Pontafon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Touchouji02.jpg"
+  },
+  "fukuoka-shofuku-ji": {
+    "name": "Shofuku-ji",
+    "city": "Fukuoka",
+    "author": "STA3816",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shofukuji_02.jpg"
+  },
+  "fukuoka-kyushu-national-museum": {
+    "name": "Kyushu National Museum",
+    "city": "Fukuoka",
+    "author": "Nick-D",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Southern_face_of_the_Kyushu_National_Museum_in_January_2019.jpg"
+  },
+  "fukuoka-fukuoka-city-museum": {
+    "name": "Fukuoka City Museum",
+    "city": "Fukuoka",
+    "author": "そらみみ (Soramimi)",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fukuoka_City_Museum_2.JPG"
+  },
+  "fukuoka-fukuoka-asian-art-museum": {
+    "name": "Fukuoka Asian Art Museum",
+    "city": "Fukuoka",
+    "author": "Jojimuke",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%8D%9A%E5%A4%9A%E3%83%AA%E3%83%90%E3%83%AC%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%BC%E3%83%AB_by_TAKASHIMAYA.JPG"
+  },
+  "fukuoka-uminonakamichi-seaside-park": {
+    "name": "Uminonakamichi Seaside Park",
+    "city": "Fukuoka",
+    "author": "そらみみ (Soramimi)",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Canal_in_Umino_Nakamichi_Seaside_Garden_2.JPG"
+  },
+  "fukuoka-marine-world-uminonakamichi": {
+    "name": "Marine World Uminonakamichi",
+    "city": "Fukuoka",
+    "author": "そらみみ (Soramimi)",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marine_World_Uminonakamichi_2.JPG"
+  },
+  "fukuoka-yanagibashi-rengo-market": {
+    "name": "Yanagibashi Rengo Market",
+    "city": "Fukuoka",
+    "author": "円周率３パーセント",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yanagibashi_Central_Market_20190526-02.jpg"
+  },
+  "fukuoka-sumiyoshi-shrine": {
+    "name": "Sumiyoshi Shrine",
+    "city": "Fukuoka",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sumiyoshi-jinja_(Fukuoka)_haiden-1.JPG"
+  },
+  "fukuoka-rakusuien-garden": {
+    "name": "Rakusuien Garden",
+    "city": "Fukuoka",
+    "author": "STA3816",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rakusui-en_05.jpg"
+  },
+  "fukuoka-momochi-seaside-park": {
+    "name": "Momochi Seaside Park",
+    "city": "Fukuoka",
+    "author": "tossy2379",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fukuoka-tower_and_City-public-library.jpg"
+  },
+  "fukuoka-fukuoka-city-zoo-and-botanical-garden": {
+    "name": "Fukuoka City Zoo and Botanical Garden",
+    "city": "Fukuoka",
+    "author": "Pontafon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fukuoka_zoo_entrance.jpg"
+  },
+  "fukuoka-tenjin-chikagai": {
+    "name": "Tenjin Chikagai",
+    "city": "Fukuoka",
+    "author": "Chihaya Sta",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tenjin_Chikagai_Illumination_201312.jpg"
+  },
+  "fukuoka-hakata-machiya-folk-museum": {
+    "name": "Hakata Machiya Folk Museum",
+    "city": "Fukuoka",
+    "author": "Pontafon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hakatamachiya01.jpg"
+  },
+  "fukuoka-lalaport-fukuoka": {
+    "name": "LaLaport Fukuoka",
+    "city": "Fukuoka",
+    "author": "Junknote",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:LaLaport_Fukuoka_FlowerPark_Entrance.jpg"
+  },
+  "fukuoka-ichiran-hakata": {
+    "name": "Ichiran Hakata",
+    "city": "Fukuoka",
+    "author": "Jkr2255",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ichiran_Main_Building.JPG"
+  },
+  "sapporo-odori-park": {
+    "name": "Odori Park",
+    "city": "Sapporo",
+    "author": "Nkns",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hokkaido_Sapporo_Odori_Park.jpg"
+  },
+  "sapporo-sapporo-clock-tower": {
+    "name": "Sapporo Clock Tower",
+    "city": "Sapporo",
+    "author": "Bjørn Christian Tørrissen",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sapporo-Clock-Tower-2018.jpg",
+    "focus": "50% 45%"
+  },
+  "sapporo-sapporo-tv-tower": {
+    "name": "Sapporo TV Tower",
+    "city": "Sapporo",
+    "author": "AlphaBetaGamma",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sapporo-TV-Tower-2025.jpg"
+  },
+  "sapporo-former-hokkaido-government-office": {
+    "name": "Former Hokkaido Government Office",
+    "city": "Sapporo",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Hokkaido_Prefectural_Office02s5s4272.jpg"
+  },
+  "sapporo-hokkaido-shrine": {
+    "name": "Hokkaido Shrine",
+    "city": "Sapporo",
+    "author": "S5A-0043",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:(JPN-Hokkaido)_Hokkaido_Shrine_2026-06-06.jpg"
+  },
+  "sapporo-sapporo-beer-museum": {
+    "name": "Sapporo Beer Museum",
+    "city": "Sapporo",
+    "author": "The original uploader was K. Takeda at Japanese Wikipedia.",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sapporo_Beer_Museum.JPG"
+  },
+  "sapporo-susukino": {
+    "name": "Susukino",
+    "city": "Sapporo",
+    "author": "Chatama",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Spectaculars_of_Susukino-Sapporo.jpg"
+  },
+  "sapporo-mount-moiwa-ropeway": {
+    "name": "Mount Moiwa Ropeway",
+    "city": "Sapporo",
+    "author": "Nikm",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Moiwa_Mountain_in_Sapporo_in_2009.jpg"
+  },
+  "sapporo-moerenuma-park": {
+    "name": "Moerenuma Park",
+    "city": "Sapporo",
+    "author": "Route275",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MoereYama.jpg"
+  },
+  "sapporo-hokkaido-university-botanical-garden": {
+    "name": "Hokkaido University Botanical Garden",
+    "city": "Sapporo",
+    "author": "K. Takeda",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hokkaido_University_Botanical_garden2.JPG"
+  },
+  "sapporo-okurayama-ski-jump-stadium": {
+    "name": "Okurayama Ski Jump Stadium",
+    "city": "Sapporo",
+    "author": "Bmeg at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ohkurayama_Schanze.jpg"
+  },
+  "sapporo-nakajima-park": {
+    "name": "Nakajima Park",
+    "city": "Sapporo",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Nakajima_Park_Sapporo04n4272.jpg"
+  },
+  "sapporo-shiroi-koibito-park": {
+    "name": "Shiroi Koibito Park",
+    "city": "Sapporo",
+    "author": "ダブルで at Japanese Wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Ishiya_Chocolate_Factory.jpg"
+  },
+  "sapporo-historical-village-of-hokkaido": {
+    "name": "Historical Village of Hokkaido",
+    "city": "Sapporo",
+    "author": "No machine-readable author provided. Kinori assumed (based on copyright claims).",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:KaitakushiSapporoHonchosha1873-restoration.jpg"
+  },
+  "sapporo-jozankei-onsen": {
+    "name": "Jozankei Onsen",
+    "city": "Sapporo",
+    "author": "David McKelvey from Brisbane, Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jozankei_Onsen_02.jpg"
+  },
+  "sapporo-tanukikoji-shopping-street": {
+    "name": "Tanukikoji Shopping Street",
+    "city": "Sapporo",
+    "author": "t-konno",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%8B%B8%E5%B0%8F%E8%B7%AF%E5%95%86%E5%BA%97%E8%A1%97%EF%BC%88Tanuki_Koji_Shopping_Arcade%EF%BC%89_-_panoramio.jpg"
+  },
+  "sapporo-makomanai-takino-cemetery": {
+    "name": "Hill of the Buddha",
+    "city": "Sapporo",
+    "author": "MIKI Yoshihito",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hill_of_the_Buddha,_Makomanai_Takino_Cemetery_1_-_Jul_11,_2020.jpg"
+  },
+  "sapporo-sapporo-factory": {
+    "name": "Sapporo Factory",
+    "city": "Sapporo",
+    "author": "Daigaku2051",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sapporo_Factory1.JPG"
+  },
+  "sapporo-ganso-ramen-yokocho": {
+    "name": "Ganso Ramen Yokocho",
+    "city": "Sapporo",
+    "author": "アルトクール",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sapporo_Ramen-Yokocho_North_exit.JPG"
+  },
+  "himeji-harima-kokubunji": {
+    "name": "Harima Kokubunji",
+    "city": "Himeji",
+    "author": "Saigen Jiro",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Harima_Kokubunji-ato_chumon-1-2.jpg"
+  },
+  "himeji-taiyo-park": {
+    "name": "Taiyo Park",
+    "city": "Himeji",
+    "author": "Corpse Reviver",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taiyo_park_Opening_day_12.jpg"
+  },
+  "paris-eiffel-tower": {
+    "name": "Eiffel Tower",
+    "city": "Paris",
+    "author": "Benh LIEU SONG",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_(cropped).jpg",
+    "focus": "50% 2%"
+  },
+  "paris-louvre-museum": {
+    "name": "Louvre Museum",
+    "city": "Paris",
+    "author": "Benh LIEU SONG (Flickr)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg"
+  },
+  "paris-notre-dame-de-paris": {
+    "name": "Notre-Dame de Paris",
+    "city": "Paris",
+    "author": "Ali Sabbagh",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg"
+  },
+  "paris-arc-de-triomphe": {
+    "name": "Arc de Triomphe",
+    "city": "Paris",
+    "author": "ZeusUpsistos",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg"
+  },
+  "paris-musee-dorsay": {
+    "name": "Musée d'Orsay",
+    "city": "Paris",
+    "author": "DXR",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_d%27Orsay,_North-West_view,_Paris_7e_140402.jpg"
+  },
+  "paris-sacre-coeur": {
+    "name": "Sacré-Cœur",
+    "city": "Paris",
+    "author": "Zemoko",
+    "license": "CC BY 1.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre.jpg",
+    "focus": "50% 60%"
+  },
+  "paris-sainte-chapelle": {
+    "name": "Sainte-Chapelle",
+    "city": "Paris",
+    "author": "Matthias_Süßen",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_-_Sainte-Chapelle_-_2026-09-16_12-15-04_006.jpg"
+  },
+  "paris-champs-elysees": {
+    "name": "Champs-Élysées",
+    "city": "Paris",
+    "author": "Josh Hallett",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Avenue_des_Champs-%C3%89lys%C3%A9es_July_24,_2009_N1.jpg"
+  },
+  "paris-jardin-du-luxembourg": {
+    "name": "Jardin du Luxembourg",
+    "city": "Paris",
+    "author": "Vitold Muratov",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:.Le_Jardin_du_Luxembourg.jpg"
+  },
+  "paris-palace-of-versailles": {
+    "name": "Palace of Versailles",
+    "city": "Paris",
+    "author": "ToucanWings",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Versailles_Palace_(FRA)_%E2%80%93_Equestrian_Olympic_Venue.jpg"
+  },
+  "paris-musee-de-lorangerie": {
+    "name": "Musée de l'Orangerie",
+    "city": "Paris",
+    "author": "Homonihilis",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_de_l%E2%80%99Orangerie_exterior.JPG"
+  },
+  "paris-pantheon": {
+    "name": "Panthéon",
+    "city": "Paris",
+    "author": "Moonik",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pantheon_of_Paris_007.JPG"
+  },
+  "paris-palais-garnier": {
+    "name": "Palais Garnier",
+    "city": "Paris",
+    "author": "Peter Rivera",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_Opera_full_frontal_architecture,_May_2009.jpg"
+  },
+  "paris-place-des-vosges": {
+    "name": "Place des Vosges",
+    "city": "Paris",
+    "author": "Des Racines et des Ailes",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Place_des_Vosges_vue_a%C3%A9rienne.png"
+  },
+  "paris-montmartre": {
+    "name": "Montmartre",
+    "city": "Paris",
+    "author": "btwashburn",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:La_Maison_Rose,_Montmartre_23_July_2012.jpg"
+  },
+  "paris-galeries-lafayette-haussmann": {
+    "name": "Galeries Lafayette Haussmann",
+    "city": "Paris",
+    "author": "Andreas Praefcke",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Galeries_Lafayette_Haussmann_2008_2.jpg"
+  },
+  "paris-jardin-des-tuileries": {
+    "name": "Jardin des Tuileries",
+    "city": "Paris",
+    "author": "Guilhem Vellut from Tokyo, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Crowd_in_the_Jardin_des_Tuileries,_Paris_July_2014.jpg"
+  },
+  "paris-musee-rodin": {
+    "name": "Musée Rodin",
+    "city": "Paris",
+    "author": "Dalbera",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Le_mus%C3%A9e_Rodin.jpg"
+  },
+  "paris-disneyland-paris": {
+    "name": "Disneyland Paris",
+    "city": "Paris",
+    "author": "flightlog",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Disneyland_Park_05,_Paris_22_August_2013.jpg"
+  },
+  "paris-les-invalides": {
+    "name": "Les Invalides",
+    "city": "Paris",
+    "author": "CaBLe27",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_des_Invalides_from_the_Eiffel_Tower,_23_July_2009.jpg"
+  },
+  "paris-pere-lachaise-cemetery": {
+    "name": "Père Lachaise Cemetery",
+    "city": "Paris",
+    "author": "Peter Poradisch",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Pere_Lachaise_Chemin_Errazu.jpg"
+  },
+  "paris-marche-des-enfants-rouges": {
+    "name": "Marché des Enfants Rouges",
+    "city": "Paris",
+    "author": "besopha",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:March%C3%A9_des_Enfants-Rouges,_Paris_May_2016.jpg"
+  },
+  "paris-cafe-de-flore": {
+    "name": "Café de Flore",
+    "city": "Paris",
+    "author": "Celette",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_de_Flore,_172_boulevard_Saint-Germain,_Paris_6e.jpg"
+  },
+  "paris-les-deux-magots": {
+    "name": "Les Deux Magots",
+    "city": "Paris",
+    "author": "Cheng-en Cheng from Taichung City, Taiwan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Les_Deux_Magots,_25_September_2019.jpg"
+  },
+  "paris-angelina": {
+    "name": "Angelina",
+    "city": "Paris",
+    "author": "Robert Schediwy",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:AngelinaParis.JPG"
+  },
+  "paris-bouillon-chartier": {
+    "name": "Bouillon Chartier",
+    "city": "Paris",
+    "author": "LPLT",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bouillon_Chartier.JPG"
+  },
+  "london-tower-of-london": {
+    "name": "Tower of London",
+    "city": "London",
+    "author": "[Duncan] from Nottingham, UK",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_(8515883950).jpg"
+  },
+  "london-tower-bridge": {
+    "name": "Tower Bridge",
+    "city": "London",
+    "author": "Fuzzypiggy",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg"
+  },
+  "london-british-museum": {
+    "name": "British Museum",
+    "city": "London",
+    "author": "Ham",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG"
+  },
+  "london-buckingham-palace": {
+    "name": "Buckingham Palace",
+    "city": "London",
+    "author": "Julian Herzog (Website)",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_Morning_2020_01_(cropped).jpg"
+  },
+  "london-westminster-abbey": {
+    "name": "Westminster Abbey",
+    "city": "London",
+    "author": "Antiquary",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Westminster_Abbey,_Westminster.jpg",
+    "focus": "50% 25%"
+  },
+  "london-big-ben": {
+    "name": "Big Ben",
+    "city": "London",
+    "author": "Christian David",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg",
+    "focus": "50% 15%"
+  },
+  "london-london-eye": {
+    "name": "London Eye",
+    "city": "London",
+    "author": "Khamtran",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG"
+  },
+  "london-st-pauls-cathedral": {
+    "name": "St Paul's Cathedral",
+    "city": "London",
+    "author": "Mark Fosh",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial_(cropped).jpg"
+  },
+  "london-natural-history-museum": {
+    "name": "Natural History Museum",
+    "city": "London",
+    "author": "Mdbeckwith",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Natural_History_Museum_HDR.jpg"
+  },
+  "london-victoria-and-albert-museum": {
+    "name": "Victoria and Albert Museum",
+    "city": "London",
+    "author": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Victoria_%26_Albert_Museum_Entrance,_London,_UK_-_Diliff.jpg",
+    "focus": "50% 30%"
+  },
+  "london-tate-modern": {
+    "name": "Tate Modern",
+    "city": "London",
+    "author": "Acabashi",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_-_Bankside_Power_Station.jpg"
+  },
+  "london-national-gallery": {
+    "name": "National Gallery",
+    "city": "London",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Galer%C3%ADa_Nacional,_Londres,_Inglaterra,_2014-08-07,_DD_036.JPG"
+  },
+  "london-hyde-park": {
+    "name": "Hyde Park",
+    "city": "London",
+    "author": "@LondonNPC #NationalParkCity",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyde_Park_London_from_the_air.jpg"
+  },
+  "london-trafalgar-square": {
+    "name": "Trafalgar Square",
+    "city": "London",
+    "author": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square,_London_2_-_Jun_2009.jpg"
+  },
+  "london-covent-garden": {
+    "name": "Covent Garden",
+    "city": "London",
+    "author": "Covent_Garden_Interior_May_2006.jpg: Diliff derivative work: SilkTork (talk)",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Covent_Garden_Interior_May_2006_crop.jpg"
+  },
+  "london-borough-market": {
+    "name": "Borough Market",
+    "city": "London",
+    "author": "Øyvind Holmstad",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:London_2018_March_IMG_0663.jpg"
+  },
+  "london-camden-market": {
+    "name": "Camden Market",
+    "city": "London",
+    "author": "en:User:Grim23",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Camden_markets_entrance.JPG"
+  },
+  "london-portobello-road-market": {
+    "name": "Portobello Road Market",
+    "city": "London",
+    "author": "Photograph by Mike Peel (www.mikepeel.net).",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_740.jpg"
+  },
+  "london-the-shard": {
+    "name": "The Shard",
+    "city": "London",
+    "author": "Colin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Shard_at_sunset_2017_(cropped).jpg",
+    "focus": "50% 20%"
+  },
+  "london-sky-garden": {
+    "name": "Sky Garden",
+    "city": "London",
+    "author": "Colin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Walkie-Talkie_-_Sept_2015_(cropped).jpg",
+    "focus": "50% 15%"
+  },
+  "london-kew-gardens": {
+    "name": "Kew Gardens",
+    "city": "London",
+    "author": "Daniel Case",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Flowers_in_front_of_the_Palm_House,_Kew_Gardens.jpg"
+  },
+  "london-warner-bros-studio-tour-london": {
+    "name": "Warner Bros. Studio Tour London",
+    "city": "London",
+    "author": "S. Perquin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Entrance_of_Warner_Bros._Studio_Tour_London_(2025).jpg"
+  },
+  "london-shakespeares-globe": {
+    "name": "Shakespeare's Globe",
+    "city": "London",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Restaurante_The_Swan,_Londres,_Inglaterra,_2014-08-11,_DD_113.jpg"
+  },
+  "london-harrods": {
+    "name": "Harrods",
+    "city": "London",
+    "author": "user: Sokkk y",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Harrods_(London).jpg"
+  },
+  "rome-colosseum": {
+    "name": "Colosseum",
+    "city": "Rome",
+    "author": "FeaturedPics",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
+  },
+  "rome-roman-forum": {
+    "name": "Roman Forum",
+    "city": "Rome",
+    "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Foro_Romano_Musei_Capitolini_Roma.jpg"
+  },
+  "rome-palatine-hill": {
+    "name": "Palatine Hill",
+    "city": "Rome",
+    "author": "Lil Herodotus",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palatine_Hill_from_across_the_Circus_Maximus_April_2019.jpg"
+  },
+  "rome-pantheon": {
+    "name": "Pantheon",
+    "city": "Rome",
+    "author": "NikonZ7II",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_-_Right_side_and_front.jpg"
+  },
+  "rome-trevi-fountain": {
+    "name": "Trevi Fountain",
+    "city": "Rome",
+    "author": "NikonZ7II",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain_-_Roma_cropped.jpg"
+  },
+  "rome-spanish-steps": {
+    "name": "Spanish Steps",
+    "city": "Rome",
+    "author": "Arnaud 25",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Piazza_di_Spagna_(Rome)_0004.jpg"
+  },
+  "rome-vatican-museums": {
+    "name": "Vatican Museums",
+    "city": "Rome",
+    "author": "user:Lalupa",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mura_vaticane_-_ingresso_ai_Musei_00410.JPG"
+  },
+  "rome-sistine-chapel": {
+    "name": "Sistine Chapel",
+    "city": "Rome",
+    "author": "Silviomerci1971",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sistine_Chapel.jpg"
+  },
+  "rome-st-peters-basilica": {
+    "name": "St. Peter's Basilica",
+    "city": "Rome",
+    "author": "Alvesgaspar",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg"
+  },
+  "rome-castel-santangelo": {
+    "name": "Castel Sant'Angelo",
+    "city": "Rome",
+    "author": "RIphoto",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Roma_-_Castel_Sant%27Angelo_-_202209222015.jpg"
+  },
+  "rome-piazza-navona": {
+    "name": "Piazza Navona",
+    "city": "Rome",
+    "author": "NikonZ7II",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Piazza_Navona_(Rome)_at_night.jpg"
+  },
+  "rome-galleria-borghese": {
+    "name": "Galleria Borghese",
+    "city": "Rome",
+    "author": "Blackcat",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Roma_Museo_Borghese.jpg"
+  },
+  "rome-trastevere": {
+    "name": "Trastevere",
+    "city": "Rome",
+    "author": "Jensens",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_in_Trastevere_fountain.jpg"
+  },
+  "rome-campo-de-fiori": {
+    "name": "Campo de' Fiori",
+    "city": "Rome",
+    "author": "Myrabella",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Campo_dei_Fiori.jpg"
+  },
+  "rome-capitoline-museums": {
+    "name": "Capitoline Museums",
+    "city": "Rome",
+    "author": "Jean-Pol GRANDMONT",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:0_Cordonata_-_Dioscuri_-_Palazzo_Senatorio.JPG"
+  },
+  "rome-basilica-di-santa-maria-maggiore": {
+    "name": "Basilica di Santa Maria Maggiore",
+    "city": "Rome",
+    "author": "NikonZ7II",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basilica_di_Santa_Maria_Maggiore_-_Roma.jpg"
+  },
+  "rome-archbasilica-of-st-john-lateran": {
+    "name": "Archbasilica of St. John Lateran",
+    "city": "Rome",
+    "author": "NikonZ7II",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:San_Giovanni_in_Laterano_2021.jpg"
+  },
+  "rome-baths-of-caracalla": {
+    "name": "Baths of Caracalla",
+    "city": "Rome",
+    "author": "Ethan Doyle White",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baths_of_Caracalla,_facing_Caldarium.jpg"
+  },
+  "rome-bocca-della-verita": {
+    "name": "Bocca della Verità",
+    "city": "Rome",
+    "author": "Sailko",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Et%C3%A0_imperiale,_chiusino_a_forma_di_mascherone_di_divinit%C3%A0_fluviale,_detta_bocca_della_verit%C3%A0,_collocata_qui_nel_1632.jpg",
+    "focus": "50% 30%"
+  },
+  "rome-altare-della-patria": {
+    "name": "Altare della Patria",
+    "city": "Rome",
+    "author": "Max_Ryazanov",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Vittoriano_Altare_della_Patria_2013-09-16.jpg"
+  },
+  "rome-janiculum-hill": {
+    "name": "Janiculum Hill",
+    "city": "Rome",
+    "author": "Deensel",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Faro_degli_Italiani_d%27Argentina,_Rome_(38984514934).jpg"
+  },
+  "barcelona-sagrada-familia": {
+    "name": "Sagrada Família",
+    "city": "Barcelona",
+    "author": "ProtoplasmaKid",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg",
+    "focus": "50% 25%"
+  },
+  "barcelona-park-guell": {
+    "name": "Park Güell",
+    "city": "Barcelona",
+    "author": "essetefano",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg"
+  },
+  "barcelona-casa-batllo": {
+    "name": "Casa Batlló",
+    "city": "Barcelona",
+    "author": "ChristianSchd",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Casa_Batllo_Overview_Barcelona_Spain_cut.jpg",
+    "focus": "50% 20%"
+  },
+  "barcelona-casa-mila": {
+    "name": "Casa Milà (La Pedrera)",
+    "city": "Barcelona",
+    "author": "Thomas Ledl",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Casa_Mil%C3%A0,_general_view.jpg"
+  },
+  "barcelona-la-rambla": {
+    "name": "La Rambla",
+    "city": "Barcelona",
+    "author": "Sergi Larripa (User:SergiL)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:050529_Barcelona_080.jpg"
+  },
+  "barcelona-la-boqueria": {
+    "name": "La Boqueria",
+    "city": "Barcelona",
+    "author": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Barcelona_-_Mercat_de_Sant_Josep_(la_Boqueria)_-_Entrance.jpg"
+  },
+  "barcelona-barcelona-cathedral": {
+    "name": "Barcelona Cathedral",
+    "city": "Barcelona",
+    "author": "Fernando",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Barcelona_Cathedral_Saint_Eulalia.jpg",
+    "focus": "50% 25%"
+  },
+  "barcelona-gothic-quarter": {
+    "name": "Gothic Quarter",
+    "city": "Barcelona",
+    "author": "C messier",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palau_Reial_Major_2574.jpg"
+  },
+  "barcelona-picasso-museum": {
+    "name": "Picasso Museum",
+    "city": "Barcelona",
+    "author": "Pere López",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palau_Berenguer_d%27Aguilar.jpg"
+  },
+  "barcelona-montjuic-castle": {
+    "name": "Montjuïc Castle",
+    "city": "Barcelona",
+    "author": ":Puigalder",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Castell_de_Montjuic_-_Fossat_entrada_-_Barcelona_(Catalonia).jpg"
+  },
+  "barcelona-barceloneta-beach": {
+    "name": "Barceloneta Beach",
+    "city": "Barcelona",
+    "author": "The original uploader was Oziris at French Wikipedia.",
+    "license": "CC BY-SA 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Barcelona-00010.jpg"
+  },
+  "barcelona-parc-de-la-ciutadella": {
+    "name": "Parc de la Ciutadella",
+    "city": "Barcelona",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ciutadella_Park_fountain.jpg"
+  },
+  "barcelona-palau-de-la-musica-catalana": {
+    "name": "Palau de la Música Catalana",
+    "city": "Barcelona",
+    "author": "Doomuu",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palau_m%C3%BAsica_catalana_exterior.jpg",
+    "focus": "50% 25%"
+  },
+  "barcelona-fundacio-joan-miro": {
+    "name": "Fundació Joan Miró",
+    "city": "Barcelona",
+    "author": "Kippelboy",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Joan_Mir%C3%B3_i_l%27Objecte_2016.jpg"
+  },
+  "barcelona-museu-nacional-dart-de-catalunya": {
+    "name": "Museu Nacional d'Art de Catalunya",
+    "city": "Barcelona",
+    "author": "Jvhertum",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Museu_nacional_d%27art_de_catalunya_2.jpg",
+    "focus": "50% 25%"
+  },
+  "barcelona-tibidabo-amusement-park": {
+    "name": "Tibidabo Amusement Park",
+    "city": "Barcelona",
+    "author": "Bigtime Boy",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:TibidaboBlocks.jpg"
+  },
+  "barcelona-santa-maria-del-mar": {
+    "name": "Santa Maria del Mar",
+    "city": "Barcelona",
+    "author": "Original photograph: Urga Derivative work: Hendrik Manuels Stoops Lugo (2026-12-",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_del_Mar,_Barcelona_%E2%80%93_Main_fa%C3%A7ade_(perspective_corrected).png",
+    "focus": "50% 30%"
+  },
+  "barcelona-casa-vicens": {
+    "name": "Casa Vicens",
+    "city": "Barcelona",
+    "author": "Canaan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gaud%C3%AD_-_Casa_Vicens.JPG"
+  },
+  "barcelona-bunkers-del-carmel": {
+    "name": "Bunkers del Carmel",
+    "city": "Barcelona",
+    "author": "Districte d'Horta Guinardó",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rutes_Hist%C3%B2riques_a_Horta-Guinard%C3%B3-barrquisme_04.jpg"
+  },
+  "barcelona-els-quatre-gats": {
+    "name": "Els Quatre Gats",
+    "city": "Barcelona",
+    "author": "Jaume Meneses",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Casa_Mart%C3%AD_(Barcelona)_-_1.jpg"
+  },
+  "barcelona-mercat-de-sant-antoni": {
+    "name": "Mercat de Sant Antoni",
+    "city": "Barcelona",
+    "author": "Enric",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:002_Mercat_de_Sant_Antoni_(Barcelona),_fa%C3%A7ana_del_c._Tamarit.jpg"
+  },
+  "barcelona-poble-espanyol": {
+    "name": "Poble Espanyol",
+    "city": "Barcelona",
+    "author": "Poble Espanyol de Barcelona",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Poble_Espanyol_-_Torres_de_%C3%81vila.jpg"
+  },
+  "new-york-statue-of-liberty": {
+    "name": "Statue of Liberty",
+    "city": "New York",
+    "author": "AskALotl",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_(cropped).jpg",
+    "focus": "50% 8%"
+  },
+  "new-york-central-park": {
+    "name": "Central Park",
+    "city": "New York",
+    "author": "Anthony Quintano from Hillsborough, NJ, United States",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_(15351915006).jpg"
+  },
+  "new-york-times-square": {
+    "name": "Times Square",
+    "city": "New York",
+    "author": "Terabass",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:New_york_times_square-terabass.jpg"
+  },
+  "new-york-empire-state-building": {
+    "name": "Empire State Building",
+    "city": "New York",
+    "author": "Elvis Boaventura",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Empire_State_-_panoramio_(6).jpg",
+    "focus": "50% 25%"
+  },
+  "new-york-brooklyn-bridge": {
+    "name": "Brooklyn Bridge",
+    "city": "New York",
+    "author": "Christian David",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach,_New_York.jpg"
+  },
+  "new-york-the-metropolitan-museum-of-art": {
+    "name": "The Metropolitan Museum of Art",
+    "city": "New York",
+    "author": "Hugo Schneider",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Metropolitan_Museum_of_Art_(The_Met)_-_Central_Park,_NYC.jpg"
+  },
+  "new-york-museum-of-modern-art": {
+    "name": "Museum of Modern Art",
+    "city": "New York",
+    "author": "hibino",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MoMa_NY_USA_1.jpg"
+  },
+  "new-york-american-museum-of-natural-history": {
+    "name": "American Museum of Natural History",
+    "city": "New York",
+    "author": "Ingfbruno",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:USA-NYC-American_Museum_of_Natural_History.JPG"
+  },
+  "new-york-9-11-memorial-museum": {
+    "name": "9/11 Memorial & Museum",
+    "city": "New York",
+    "author": "Paul Sableman",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:9-11_Memorial_and_Museum_(28815276064).jpg"
+  },
+  "new-york-top-of-the-rock": {
+    "name": "Top of the Rock",
+    "city": "New York",
+    "author": "Bergamaskio",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Panorama_di_NYC_dalla_sommit%C3%A0_del_GE_Building.JPG"
+  },
+  "new-york-summit-one-vanderbilt": {
+    "name": "SUMMIT One Vanderbilt",
+    "city": "New York",
+    "author": "Percival Kestreltail",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:One_Vanderbilt_April_2023.jpg",
+    "focus": "50% 15%"
+  },
+  "new-york-edge": {
+    "name": "Edge",
+    "city": "New York",
+    "author": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hudson_Yards_from_Hudson_Commons_(95131p)_(30_Hudson_Yards).jpg",
+    "focus": "50% 15%"
+  },
+  "new-york-the-high-line": {
+    "name": "The High Line",
+    "city": "New York",
+    "author": "Dansnguyen",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:High_Line_Park,_Section_1a.jpg"
+  },
+  "new-york-grand-central-terminal": {
+    "name": "Grand Central Terminal",
+    "city": "New York",
+    "author": "Fcb981 ; Eric Baetscher (attribution required)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Image-Grand_central_Station_Outside_Night_2.jpg"
+  },
+  "new-york-chelsea-market": {
+    "name": "Chelsea Market",
+    "city": "New York",
+    "author": "Ajay Suresh from New York, NY, USA",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Market_(49052085186).jpg",
+    "focus": "50% 25%"
+  },
+  "new-york-new-york-public-library": {
+    "name": "New York Public Library",
+    "city": "New York",
+    "author": "ajay_suresh",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:New_York_Public_Library_-_Main_Branch_(51396225599).jpg"
+  },
+  "new-york-rockefeller-center": {
+    "name": "Rockefeller Center",
+    "city": "New York",
+    "author": "David Shankbone",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:GE_Building_by_David_Shankbone.JPG",
+    "focus": "50% 25%"
+  },
+  "new-york-solomon-r-guggenheim-museum": {
+    "name": "Solomon R. Guggenheim Museum",
+    "city": "New York",
+    "author": "Ajay Suresh from New York, NY, USA",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Solomon_R._Guggenheim_Museum_(48059131351).jpg"
+  },
+  "new-york-whitney-museum-of-american-art": {
+    "name": "Whitney Museum of American Art",
+    "city": "New York",
+    "author": "Ajay Suresh from New York, NY, USA",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Whitney_Museum_of_American_Art_(49051573133).jpg",
+    "focus": "50% 35%"
+  },
+  "new-york-coney-island": {
+    "name": "Coney Island",
+    "city": "New York",
+    "author": "MusikAnimal",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Coney_Island_beach_and_amusement_parks_(June_2016).jpg"
+  },
+  "new-york-st-patricks-cathedral": {
+    "name": "St. Patrick's Cathedral",
+    "city": "New York",
+    "author": "Ajay Suresh",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:St._Patrick%27s_Cathedral_-_2026_(55284018525).jpg",
+    "focus": "50% 25%"
+  },
+  "new-york-bryant-park": {
+    "name": "Bryant Park",
+    "city": "New York",
+    "author": "Jean-Christophe BENOIST",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:New-York_-_Bryant_Park.jpg"
+  },
+  "new-york-one-world-observatory": {
+    "name": "One World Observatory",
+    "city": "New York",
+    "author": "Pedro Szekely from Los Angeles, USA",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:One_World_Trade_Center,_New_York_(33224081040).jpg",
+    "focus": "50% 20%"
+  },
+  "new-york-katzs-delicatessen": {
+    "name": "Katz's Delicatessen",
+    "city": "New York",
+    "author": "ajay_suresh",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Katz%27s_Delicatessen_(51623899326).jpg"
+  },
+  "new-york-joes-pizza": {
+    "name": "Joe's Pizza",
+    "city": "New York",
+    "author": "Steam Pipe Trunk Distribution Venue",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Joe%27s_Pizza,_Greenwich_Village,_NYC.jpg",
+    "focus": "50% 30%"
+  },
+  "new-york-brooklyn-botanic-garden": {
+    "name": "Brooklyn Botanic Garden",
+    "city": "New York",
+    "author": "King of Hearts",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Brooklyn_Botanic_Garden_New_York_May_2015_panorama_2.jpg"
+  },
+  "new-york-macys-herald-square": {
+    "name": "Macy's Herald Square",
+    "city": "New York",
+    "author": "Balou46",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NYC-manhattan-macys.jpg"
+  },
+  "sydney-sydney-opera-house": {
+    "name": "Sydney Opera House",
+    "city": "Sydney",
+    "author": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg"
+  },
+  "sydney-sydney-harbour-bridge": {
+    "name": "Sydney Harbour Bridge",
+    "city": "Sydney",
+    "author": "Servite et contribuere",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge-16_October_2025.jpg"
+  },
+  "sydney-bondi-beach": {
+    "name": "Bondi Beach",
+    "city": "Sydney",
+    "author": "Nick Ang",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bondi_from_above.jpg"
+  },
+  "sydney-royal-botanic-garden-sydney": {
+    "name": "Royal Botanic Garden Sydney",
+    "city": "Sydney",
+    "author": "Bidgee",
+    "license": "CC BY-SA 3.0 au",
+    "page": "https://commons.wikimedia.org/wiki/File:Gates_at_Royal_Botanic_Gardens_viewed_from_Art_Gallery_Road.jpg"
+  },
+  "sydney-taronga-zoo": {
+    "name": "Taronga Zoo",
+    "city": "Sydney",
+    "author": "Coekon",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taronga_Zoo,_New_South_Wales_Australia.jpg"
+  },
+  "sydney-the-rocks": {
+    "name": "The Rocks",
+    "city": "Sydney",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sydney_(AU),_The_Rocks_--_2019_--_2133.jpg"
+  },
+  "sydney-darling-harbour": {
+    "name": "Darling Harbour",
+    "city": "Sydney",
+    "author": "Maksym Kozlenko",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019-04-10_Sydney_CBD_view_from_Pyrmont_at_sunset.jpg"
+  },
+  "sydney-manly-beach": {
+    "name": "Manly Beach",
+    "city": "Sydney",
+    "author": "Hardlinerr",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Summer_days_at_Manly_Beach.jpg"
+  },
+  "sydney-luna-park-sydney": {
+    "name": "Luna Park Sydney",
+    "city": "Sydney",
+    "author": "Maksym Kozlenko",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2014-07-06_Luna_Park_Sydney_1.jpg"
+  },
+  "sydney-sydney-tower-eye": {
+    "name": "Sydney Tower Eye",
+    "city": "Sydney",
+    "author": "Chris Olszewski",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sydney_Tower_(Centre_Point_Tower)_seen_from_Queen%27s_Square,_Sydney.jpg",
+    "focus": "50% 12%"
+  },
+  "sydney-sea-life-sydney-aquarium": {
+    "name": "SEA LIFE Sydney Aquarium",
+    "city": "Sydney",
+    "author": "Nelson Pérez",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Acuario_De_Sydney,_Australia_-_panoramio.jpg"
+  },
+  "sydney-queen-victoria-building": {
+    "name": "Queen Victoria Building",
+    "city": "Sydney",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sydney_(AU),_Queen_Victoria_Building_--_2019_--_3580.jpg"
+  },
+  "sydney-art-gallery-of-new-south-wales": {
+    "name": "Art Gallery of New South Wales",
+    "city": "Sydney",
+    "author": "Chris Olszewski",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Art_Gallery_of_New_South_Wales,_2022,_09.jpg"
+  },
+  "sydney-australian-museum": {
+    "name": "Australian Museum",
+    "city": "Sydney",
+    "author": "Shkuru Afshar",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Australian_Museum,_Sydney-William_Street_view.jpg"
+  },
+  "sydney-hyde-park-barracks": {
+    "name": "Hyde Park Barracks",
+    "city": "Sydney",
+    "author": "The original uploader was J Bar at English Wikipedia.",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:HydeParkBarracks.JPG"
+  },
+  "sydney-barangaroo-reserve": {
+    "name": "Barangaroo Reserve",
+    "city": "Sydney",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Barangaroo_Reserve_Walumil_Lawns_201708.jpg"
+  },
+  "sydney-chinese-garden-of-friendship": {
+    "name": "Chinese Garden of Friendship",
+    "city": "Sydney",
+    "author": "Wyncliffe",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chinese_Garden_of_Friendship_(looking_back_at_city).jpg"
+  },
+  "sydney-st-marys-cathedral": {
+    "name": "St Mary's Cathedral",
+    "city": "Sydney",
+    "author": "File:St Mary's Cathedral, Sydney HDR.jpg: Adam.J.W.C. derivative work: Georgfoto",
+    "license": "CC BY-SA 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:St_Mary%27s_Cathedral,_Sydney_HDR_b.jpg",
+    "focus": "50% 25%"
+  },
+  "sydney-paddys-markets": {
+    "name": "Paddy's Markets",
+    "city": "Sydney",
+    "author": "J Bar",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haymarket_Market_City_entrance.JPG"
+  },
+  "sydney-coogee-beach": {
+    "name": "Coogee Beach",
+    "city": "Sydney",
+    "author": "Lenny K Photography from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Coogee_Beach_Sydney_(20571172008).jpg"
+  },
+  "sydney-mrs-macquaries-chair": {
+    "name": "Mrs Macquarie's Chair",
+    "city": "Sydney",
+    "author": "Mitch Ames",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mrs_Macquarie%27s_Chair_2013.jpg"
+  },
+  "sydney-harrys-cafe-de-wheels": {
+    "name": "Harry's Cafe de Wheels",
+    "city": "Sydney",
+    "author": "David Edwards",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Harry%27s_Cafe_de_Wheels_(The_best_pies_%5E_hot_dogs_in_town%5E)_-_panoramio.jpg"
+  },
+  "melbourne-queen-victoria-market": {
+    "name": "Queen Victoria Market",
+    "city": "Melbourne",
+    "author": "Crisco 1492",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Queen_Victoria_Market,_Melbourne,_2017-10-29_01.jpg"
+  },
+  "melbourne-federation-square": {
+    "name": "Federation Square",
+    "city": "Melbourne",
+    "author": "DXR",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fed_Square,_Melbourne,_west_view_20230219_1.jpg"
+  },
+  "melbourne-royal-botanic-gardens-melbourne": {
+    "name": "Royal Botanic Gardens Melbourne",
+    "city": "Melbourne",
+    "author": "Johntorcasio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Botanical_gardens_main_entrance.jpg"
+  },
+  "melbourne-national-gallery-of-victoria": {
+    "name": "National Gallery of Victoria",
+    "city": "Melbourne",
+    "author": "Shkuru Afshar",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_of_Victoria_2024.jpg"
+  },
+  "melbourne-hosier-lane": {
+    "name": "Hosier Lane",
+    "city": "Melbourne",
+    "author": "Coekon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hosier_Lane,_Melbourne,_Victoria,_Australia.JPG"
+  },
+  "melbourne-flinders-street-station": {
+    "name": "Flinders Street Station",
+    "city": "Melbourne",
+    "author": "Created by Philip Mallis in 2021; cropped by HappyWaldo",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Flinders_Station_and_trams.jpg"
+  },
+  "melbourne-melbourne-cricket-ground": {
+    "name": "Melbourne Cricket Ground",
+    "city": "Melbourne",
+    "author": "Flickerd",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_AFL_Grand_Final_panorama_during_national_anthem.jpg"
+  },
+  "melbourne-melbourne-zoo": {
+    "name": "Melbourne Zoo",
+    "city": "Melbourne",
+    "author": "Commander Keane",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Melbourne_Zoo_entrance_1a.jpg"
+  },
+  "melbourne-melbourne-museum": {
+    "name": "Melbourne Museum",
+    "city": "Melbourne",
+    "author": "Francisco Anzola",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Melbourne_Museum_(217000837).jpeg"
+  },
+  "melbourne-royal-exhibition-building": {
+    "name": "Royal Exhibition Building",
+    "city": "Melbourne",
+    "author": "Photograph taken by Diliff and straightened by Ian Fieggen",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Royal_exhibition_building_tulips_straight.jpg"
+  },
+  "melbourne-brighton-bathing-boxes": {
+    "name": "Brighton Bathing Boxes",
+    "city": "Melbourne",
+    "author": "Arnas Goldberg",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Brighton_Beach_(147363021).jpeg"
+  },
+  "melbourne-st-kilda-pier": {
+    "name": "St Kilda Pier",
+    "city": "Melbourne",
+    "author": "Donaldytong",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:St._Kilda_Pier_%26_Kiosk.jpg"
+  },
+  "melbourne-luna-park-melbourne": {
+    "name": "Luna Park Melbourne",
+    "city": "Melbourne",
+    "author": "MusikAnimal",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_Melbourne%27s_Luna_Park_2014.jpg",
+    "focus": "50% 40%"
+  },
+  "melbourne-sea-life-melbourne-aquarium": {
+    "name": "SEA LIFE Melbourne Aquarium",
+    "city": "Melbourne",
+    "author": "Shkuru Afshar",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sea_Life_Melbourne_Aquarium-Southbank_view.jpg"
+  },
+  "melbourne-melbourne-skydeck": {
+    "name": "Melbourne Skydeck",
+    "city": "Melbourne",
+    "author": "Walshy93 at English Wikipedia.",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Eureka_Tower_(1).jpg",
+    "focus": "50% 10%"
+  },
+  "melbourne-shrine-of-remembrance": {
+    "name": "Shrine of Remembrance",
+    "city": "Melbourne",
+    "author": "Jorge Láscar from Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shrine_of_Rememberance_(11884180023).jpg"
+  },
+  "melbourne-state-library-victoria": {
+    "name": "State Library Victoria",
+    "city": "Melbourne",
+    "author": "Diliff",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:State_Library_of_Victoria_-_right_side.jpg"
+  },
+  "melbourne-old-melbourne-gaol": {
+    "name": "Old Melbourne Gaol",
+    "city": "Melbourne",
+    "author": "Hideki Saito from Bellevue, WA, USA",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_Melbourne_Gaol_(214923673).jpg"
+  },
+  "melbourne-st-patricks-cathedral": {
+    "name": "St Patrick's Cathedral",
+    "city": "Melbourne",
+    "author": "Donaldytong",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:St_Patrick%27s_Cathedral-Gothic_Revival_Style_(East_Side).jpg"
+  },
+  "melbourne-block-arcade": {
+    "name": "Block Arcade",
+    "city": "Melbourne",
+    "author": "a.canvas.of.light from Melbourne, Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Melbourne_Block_Arcade_2014.jpg"
+  },
+  "melbourne-royal-arcade": {
+    "name": "Royal Arcade",
+    "city": "Melbourne",
+    "author": "Marc Dalmulder from Hamlyn Terrace, Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Block_Arcade_Melbourne.jpg"
+  },
+  "melbourne-south-melbourne-market": {
+    "name": "South Melbourne Market",
+    "city": "Melbourne",
+    "author": "Commander Keane",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:South_Melbourne_market_outside_1a.jpg"
+  },
+  "melbourne-fitzroy-gardens": {
+    "name": "Fitzroy Gardens",
+    "city": "Melbourne",
+    "author": "-wuppertaler",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:AUS_Melbourne,_Melbourne,_Fitzroy_Gardens_006.jpg"
+  },
+  "melbourne-pellegrinis-espresso-bar": {
+    "name": "Pellegrini's Espresso Bar",
+    "city": "Melbourne",
+    "author": "Nick-D",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pellegrinis_at_dusk_December_2012.jpg"
+  },
+  "melbourne-puffing-billy-railway": {
+    "name": "Puffing Billy Railway",
+    "city": "Melbourne",
+    "author": "No machine-readable author provided. Ralf 69~commonswiki assumed (based on copyr",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Puffing-Billy-Lok_6A_(2).jpg"
+  },
+  "bali-uluwatu-temple": {
+    "name": "Uluwatu Temple",
+    "city": "Bali",
+    "author": "Paskuu",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pura_Luhur_Uluwatu_2017-08-17_(34).jpg"
+  },
+  "bali-tanah-lot": {
+    "name": "Tanah Lot",
+    "city": "Bali",
+    "author": "Grayswoodsurrey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:TanahLot_2014.JPG"
+  },
+  "bali-tirta-empul": {
+    "name": "Tirta Empul",
+    "city": "Bali",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bali_-_bathing_(Melukat)_at_Pura_Tirta_Empul_(2025)_-_img_07.jpg"
+  },
+  "bali-besakih-temple": {
+    "name": "Besakih Temple",
+    "city": "Bali",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Besakih_Bali_Indonesia_Pura-Besakih-02.jpg"
+  },
+  "bali-ulun-danu-beratan-temple": {
+    "name": "Ulun Danu Beratan Temple",
+    "city": "Bali",
+    "author": "LukeTriton",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pura_Ulun_Danu_Bratan,_2022.jpg"
+  },
+  "bali-sacred-monkey-forest-sanctuary": {
+    "name": "Sacred Monkey Forest Sanctuary",
+    "city": "Bali",
+    "author": "Merbabu",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Monkey_Forest.jpg"
+  },
+  "bali-goa-gajah": {
+    "name": "Goa Gajah",
+    "city": "Bali",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bali_-_Goa_Gajah_(2022)_-_img_20.jpg"
+  },
+  "bali-ubud-palace": {
+    "name": "Ubud Palace",
+    "city": "Bali",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ubud_Palace_(2022).jpg"
+  },
+  "bali-kuta-beach": {
+    "name": "Kuta Beach",
+    "city": "Bali",
+    "author": "Peridone",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Double_Six_Beach.jpg"
+  },
+  "bali-seminyak-beach": {
+    "name": "Seminyak Beach",
+    "city": "Bali",
+    "author": "Flickr user: tboothhk",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seminyak,_Bali.jpg"
+  },
+  "bali-jimbaran-beach": {
+    "name": "Jimbaran Beach",
+    "city": "Bali",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jimbaran200507-1.jpg"
+  },
+  "bali-sanur-beach": {
+    "name": "Sanur Beach",
+    "city": "Bali",
+    "author": "Matt Croxson",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Sanur_Beach.JPG"
+  },
+  "bali-nusa-dua-beach": {
+    "name": "Nusa Dua Beach",
+    "city": "Bali",
+    "author": "GdML",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nusa_Dua_Bali.jpg"
+  },
+  "bali-mount-batur": {
+    "name": "Mount Batur",
+    "city": "Bali",
+    "author": "WikiSantaClaus",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_Of_Mt.Batur_on_April_8th_2026.jpg"
+  },
+  "bali-garuda-wisnu-kencana": {
+    "name": "Garuda Wisnu Kencana",
+    "city": "Bali",
+    "author": "Syafii muhammad muni…",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:GWK_-_panoramio.jpg"
+  },
+  "bali-waterbom-bali": {
+    "name": "Waterbom Bali",
+    "city": "Bali",
+    "author": "Scoreed",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Waterbomparkslides.jpg"
+  },
+  "bali-gunung-kawi": {
+    "name": "Gunung Kawi",
+    "city": "Bali",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bali_-_Gunung_Kawi_(2025)_-_img_07.jpg"
+  },
+  "bali-bali-safari-and-marine-park": {
+    "name": "Bali Safari and Marine Park",
+    "city": "Bali",
+    "author": "Walter Lim",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bali_Safari_%26_Marine_Park.jpg"
+  },
+  "bali-padang-padang-beach": {
+    "name": "Padang Padang Beach",
+    "city": "Bali",
+    "author": "TMFalkner",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Padang_Padang_Beach_Bali.jpg"
+  },
+  "bali-tirta-gangga": {
+    "name": "Tirta Gangga",
+    "city": "Bali",
+    "author": "Bair175",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tirta_Gangga_water_palace,_Bali,_Indonesia.JPG",
+    "focus": "50% 60%"
+  },
+  "bali-lempuyang-temple": {
+    "name": "Lempuyang Temple",
+    "city": "Bali",
+    "author": "Flickr user: yeowatzup https://www.flickr.com/photos/yeowatzup/",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bali_Pura_Lempuyang_Luhur.jpg"
+  },
+  "bali-taman-ayun-temple": {
+    "name": "Taman Ayun Temple",
+    "city": "Bali",
+    "author": "Anandajoti",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:019_Three_11-Tiered_Towers,_Taman_Ayun_Temple,_Mengwi,_Bali,_photograph_by_Anandajoti_Bhikkhu.jpg",
+    "focus": "50% 20%"
+  },
+  "bali-kelingking-beach": {
+    "name": "Kelingking Beach",
+    "city": "Bali",
+    "author": "FBilula",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kelingking_Beach_aerial_2026_01.jpg"
+  },
+  "bali-ubud-art-market": {
+    "name": "Ubud Art Market",
+    "city": "Bali",
+    "author": "Fabio Achilli from Milano, Italy",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ubud_Market,_Ubud,_Bali_(15009558597).jpg"
+  },
+  "bali-neka-art-museum": {
+    "name": "Neka Art Museum",
+    "city": "Bali",
+    "author": "Mx. Granger",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Foliage_at_the_Neka_Art_Museum.jpg"
+  },
+  "phuket-wat-chalong": {
+    "name": "Wat Chalong",
+    "city": "Phuket",
+    "author": "Lerdsuwa",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_chalong_pagoda.jpg",
+    "focus": "50% 25%"
+  },
+  "phuket-patong-beach": {
+    "name": "Patong Beach",
+    "city": "Phuket",
+    "author": "Joachim Lutz",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_10_25_Patong_(7).jpg"
+  },
+  "phuket-kata-beach": {
+    "name": "Kata Beach",
+    "city": "Phuket",
+    "author": "edwin.11",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kata_Beach_(5730360736).jpg"
+  },
+  "phuket-karon-beach": {
+    "name": "Karon Beach",
+    "city": "Phuket",
+    "author": "กสิณธร ราชโอรส",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Karon_Beach,Phuket_(18).jpg"
+  },
+  "phuket-phuket-old-town": {
+    "name": "Phuket Old Town",
+    "city": "Phuket",
+    "author": "Ryomaandres",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Phuket_Old_Town_2.jpg"
+  },
+  "phuket-bangla-road": {
+    "name": "Bangla Road",
+    "city": "Phuket",
+    "author": "Karelj",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Bangla_Road_Patong_Thajsko_2018_1.jpg"
+  },
+  "phuket-freedom-beach": {
+    "name": "Freedom Beach",
+    "city": "Phuket",
+    "author": "Joachim Lutz",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20221108_Freedom_Beach_auf_Phuket_(4).jpg"
+  },
+  "phuket-surin-beach": {
+    "name": "Surin Beach",
+    "city": "Phuket",
+    "author": "Jpatokal",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Surin_Beach.JPG"
+  },
+  "phuket-thalang-national-museum": {
+    "name": "Thalang National Museum",
+    "city": "Phuket",
+    "author": "Roma Neus",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Thalang_National_Museum_2010_-_panoramio_(1).jpg"
+  },
+  "phuket-central-phuket": {
+    "name": "Central Phuket",
+    "city": "Phuket",
+    "author": "Deepak-nsk",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Central_Phuket_shopping_mall.jpg"
+  },
+  "phuket-nai-harn-beach": {
+    "name": "Nai Harn Beach",
+    "city": "Phuket",
+    "author": "ADwarf",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Phuket_-_Nai_Harn_Beach_004.jpg"
+  },
+  "phuket-thai-hua-museum": {
+    "name": "Thai Hua Museum",
+    "city": "Phuket",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Phuket_Thai_Hua_School_(I).jpg"
+  },
+  "phuket-bang-tao-beach": {
+    "name": "Bang Tao Beach",
+    "city": "Phuket",
+    "author": "Tiger@西北",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bang_Tao_Beach_of_Sheraton_Grande_Laguna_Phuket_-_panoramio.jpg"
+  },
+  "chiang-mai-wat-phra-that-doi-suthep": {
+    "name": "Wat Phra That Doi Suthep",
+    "city": "Chiang Mai",
+    "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Phra_That_Doi_Suthep_-_Chiang_Mai.jpg"
+  },
+  "chiang-mai-wat-chedi-luang": {
+    "name": "Wat Chedi Luang",
+    "city": "Chiang Mai",
+    "author": "Kingkidton",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87.jpg"
+  },
+  "chiang-mai-wat-phra-singh": {
+    "name": "Wat Phra Singh",
+    "city": "Chiang Mai",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Sing,_Chiang_Mai_(I).jpg"
+  },
+  "chiang-mai-tha-phae-gate": {
+    "name": "Tha Phae Gate",
+    "city": "Chiang Mai",
+    "author": "Stefan Fussan",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chiang_Mai_-_East_gate_of_the_city_wall_-_0001.jpg"
+  },
+  "chiang-mai-chiang-mai-night-bazaar": {
+    "name": "Chiang Mai Night Bazaar",
+    "city": "Chiang Mai",
+    "author": "calflier001",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:CHIANG_MAI_NIGHT_BAZAAR_THAILAND_FEB_2012_(6869571256).jpg"
+  },
+  "chiang-mai-doi-inthanon-national-park": {
+    "name": "Doi Inthanon National Park",
+    "city": "Chiang Mai",
+    "author": "Swhemma",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%95%E0%B8%81%E0%B8%A7%E0%B8%8A%E0%B8%B4%E0%B8%A3%E0%B8%98%E0%B8%B2%E0%B8%A3_%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B9%81%E0%B8%AB%E0%B9%88%E0%B8%87%E0%B8%8A%E0%B8%B2%E0%B8%95%E0%B8%B4%E0%B8%A5%E0%B8%B3%E0%B8%94%E0%B8%B1%E0%B8%9A%E0%B8%97%E0%B8%B5%E0%B9%8844_%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%A2%E0%B8%B2%E0%B8%99%E0%B9%81%E0%B8%AB%E0%B9%88%E0%B8%87%E0%B8%8A%E0%B8%B2%E0%B8%95%E0%B8%B4%E0%B8%94%E0%B8%AD%E0%B8%A2%E0%B8%AD%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%99%E0%B8%99%E0%B8%97%E0%B9%8C.jpg"
+  },
+  "chiang-mai-wat-chiang-man": {
+    "name": "Wat Chiang Man",
+    "city": "Chiang Mai",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Chiang_Man_(I).jpg"
+  },
+  "chiang-mai-wat-suan-dok": {
+    "name": "Wat Suan Dok",
+    "city": "Chiang Mai",
+    "author": "Setawut",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Suan_Dok_2026_(325013).jpg"
+  },
+  "chiang-mai-wat-umong": {
+    "name": "Wat Umong",
+    "city": "Chiang Mai",
+    "author": "Vano111ru",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Umong_Suan_Phutthatham.jpg"
+  },
+  "chiang-mai-wat-lok-moli": {
+    "name": "Wat Lok Moli",
+    "city": "Chiang Mai",
+    "author": "กสิณธร ราชโอรส",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:(2020)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%82%E0%B8%A5%E0%B8%81%E0%B9%82%E0%B8%A1%E0%B8%AC%E0%B8%B5_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88_(1).jpg"
+  },
+  "chiang-mai-wat-chet-yot": {
+    "name": "Wat Chet Yot",
+    "city": "Chiang Mai",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Chet_Yod_(I).jpg"
+  },
+  "chiang-mai-bhubing-palace": {
+    "name": "Bhubing Palace",
+    "city": "Chiang Mai",
+    "author": "whyyan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bhubing_Palace_(7981858020).jpg"
+  },
+  "chiang-mai-warorot-market": {
+    "name": "Warorot Market",
+    "city": "Chiang Mai",
+    "author": "Department of Tourism Thailand: LannaPhoto",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Warorot_Market_01.jpg"
+  },
+  "chiang-mai-chiang-mai-zoo": {
+    "name": "Chiang Mai Zoo",
+    "city": "Chiang Mai",
+    "author": "Dennis G. Jarvis",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:DGJ_4371_-_Chiang_Mai_Aquarium_and_Zoo_(3739257764).jpg"
+  },
+  "chiang-mai-royal-park-rajapruek": {
+    "name": "Royal Park Rajapruek",
+    "city": "Chiang Mai",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ho_Kum_Luang_(I).jpg"
+  },
+  "chiang-mai-elephant-nature-park": {
+    "name": "Elephant Nature Park",
+    "city": "Chiang Mai",
+    "author": "Alexander Klink",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Asian_Elephant_Dust_Bathing.jpg"
+  },
+  "chiang-mai-chiang-mai-national-museum": {
+    "name": "Chiang Mai National Museum",
+    "city": "Chiang Mai",
+    "author": "Zhou Guanhuai",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chiang_Mai_National_Museum.jpg"
+  },
+  "chiang-mai-wat-sri-suphan": {
+    "name": "Wat Sri Suphan",
+    "city": "Chiang Mai",
+    "author": "Photo Dharma from Sadao, Thailand",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:065_General_View_of_the_Ubosot_(9204358961).jpg",
+    "focus": "50% 25%"
+  },
+  "chiang-mai-bua-thong-waterfalls": {
+    "name": "Bua Thong Waterfalls",
+    "city": "Chiang Mai",
+    "author": "chootrong",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%95%E0%B8%81%E0%B8%9A%E0%B8%B1%E0%B8%A7%E0%B8%95%E0%B8%AD%E0%B8%87_Buatong_Waterfall_Thailand_-_panoramio_(1).jpg"
+  },
+  "chiang-mai-khao-soi-khun-yai": {
+    "name": "Khao Soi Khun Yai",
+    "city": "Chiang Mai",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chiang_Mai_-_Khao_Soi_Khun_Yai_-_%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A2%E0%B8%B2%E0%B8%A2_%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88_(2026)_-_IMG_03.jpg"
+  },
+  "chiang-mai-one-nimman": {
+    "name": "One Nimman",
+    "city": "Chiang Mai",
+    "author": "F.Borromini",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:One_Nimman.jpg"
+  },
+  "chiang-mai-maya-lifestyle-shopping-center": {
+    "name": "Maya Lifestyle Shopping Center",
+    "city": "Chiang Mai",
+    "author": "MikSed",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MAYA_Lifestyle_(20260424133647).jpg"
+  },
+  "bangkok-wat-pho": {
+    "name": "Wat Pho",
+    "city": "Bangkok",
+    "author": "Mastertongapollo",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B9%84%E0%B8%AA%E0%B8%A2%E0%B8%B2%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%8A%E0%B8%95%E0%B8%B8%E0%B8%9E%E0%B8%99.jpg",
+    "focus": "50% 25%"
+  },
+  "bangkok-chatuchak-weekend-market": {
+    "name": "Chatuchak Weekend Market",
+    "city": "Bangkok",
+    "author": "Azreey",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bangkok_-_Jatujak_Market_02.JPG"
+  },
+  "bangkok-jim-thompson-house": {
+    "name": "Jim Thompson House",
+    "city": "Bangkok",
+    "author": "Don Ramey Logan",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_House_of_Jim_Thompson_photo_Don_Ramey_Logan.jpg"
+  },
+  "bangkok-khaosan-road": {
+    "name": "Khaosan Road",
+    "city": "Bangkok",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Bangkok,_Dystrykt_Phra_Nakhon,_Ulica_Khaosan_(08).jpg"
+  },
+  "bangkok-yaowarat-road": {
+    "name": "Yaowarat Road",
+    "city": "Bangkok",
+    "author": "กสิณธร ราชโอรส",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:(2022)_%E0%B8%95%E0%B8%B6%E0%B8%81%E0%B9%81%E0%B8%96%E0%B8%A7%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B8%96%E0%B8%99%E0%B8%99%E0%B9%80%E0%B8%A2%E0%B8%B2%E0%B8%A7%E0%B8%A3%E0%B8%B2%E0%B8%8A_%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%AA%E0%B8%B1%E0%B8%A1%E0%B8%9E%E0%B8%B1%E0%B8%99%E0%B8%98%E0%B8%A7%E0%B8%87%E0%B8%A8%E0%B9%8C_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_(4).jpg"
+  },
+  "bangkok-lumphini-park": {
+    "name": "Lumphini Park",
+    "city": "Bangkok",
+    "author": "Terence Ong",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Lumphini_Park.jpg"
+  },
+  "bangkok-siam-paragon": {
+    "name": "Siam Paragon",
+    "city": "Bangkok",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Siam_Paragon_06.23.jpg",
+    "focus": "50% 30%"
+  },
+  "bangkok-mbk-center": {
+    "name": "MBK Center",
+    "city": "Bangkok",
+    "author": "กสิณธร ราชโอรส",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MBK_CENTER_(8).jpg"
+  },
+  "bangkok-erawan-shrine": {
+    "name": "Erawan Shrine",
+    "city": "Bangkok",
+    "author": "Lerdsuwa",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Erawan_statue_restored.jpg",
+    "focus": "50% 30%"
+  },
+  "bangkok-wat-traimit": {
+    "name": "Wat Traimit",
+    "city": "Bangkok",
+    "author": "Preecha.MJ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:0005387_-_Wat_Traimitr_Withayaram_003.jpg"
+  },
+  "bangkok-wat-saket": {
+    "name": "Wat Saket (Golden Mount)",
+    "city": "Bangkok",
+    "author": "BerryJ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%81%E0%B8%A8-2.jpg"
+  },
+  "bangkok-wat-benchamabophit": {
+    "name": "Wat Benchamabophit",
+    "city": "Bangkok",
+    "author": "Kriengsak Jirasirirojanakorn",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wat_Benjamabophit1.jpg"
+  },
+  "bangkok-wat-suthat": {
+    "name": "Wat Suthat",
+    "city": "Bangkok",
+    "author": "PEAK99",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:(2019)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%B8%E0%B8%97%E0%B8%B1%E0%B8%A8%E0%B8%99%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A7%E0%B8%A3%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3_4.jpg"
+  },
+  "bangkok-bangkok-national-museum": {
+    "name": "Bangkok National Museum",
+    "city": "Bangkok",
+    "author": "Supanut Arunoprayote",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Siwamok_Phiman_Hall_at_Noon.jpg"
+  },
+  "bangkok-king-power-mahanakhon": {
+    "name": "King Power Mahanakhon",
+    "city": "Bangkok",
+    "author": "Tris_T7",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mahanakhon_Building_%E0%B8%95%E0%B8%B6%E0%B8%81%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_Photographed_by_Trisorn_Triboon.JPG",
+    "focus": "50% 15%"
+  },
+  "bangkok-sea-life-bangkok-ocean-world": {
+    "name": "SEA LIFE Bangkok Ocean World",
+    "city": "Bangkok",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Siam_Ocean_World_Enterance_2011.jpg"
+  },
+  "bangkok-asiatique-the-riverfront": {
+    "name": "Asiatique The Riverfront",
+    "city": "Bangkok",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Asiatique_(II).jpg"
+  },
+  "bangkok-centralworld": {
+    "name": "CentralWorld",
+    "city": "Bangkok",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Central_World_(I).jpg"
+  },
+  "bangkok-damnoen-saduak-floating-market": {
+    "name": "Damnoen Saduak Floating Market",
+    "city": "Bangkok",
+    "author": "Roberto Faccenda from Canale CN, Italy",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Understanding_the_%22floating_market%22_(15801439261).jpg"
+  },
+  "bangkok-safari-world": {
+    "name": "Safari World",
+    "city": "Bangkok",
+    "author": "Anil Kaushik",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Before_the_Show_-_panoramio.jpg"
+  },
+  "bangkok-terminal-21-asok": {
+    "name": "Terminal 21 Asok",
+    "city": "Bangkok",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Terminal_21_Asok_Bangkok_20202021.jpg"
+  },
+  "bangkok-thipsamai": {
+    "name": "Thipsamai",
+    "city": "Bangkok",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pad_Thai_Thipsamai_at_Pratu_Phi_(2019)_03.jpg"
+  },
+  "bangkok-raan-jay-fai": {
+    "name": "Raan Jay Fai",
+    "city": "Bangkok",
+    "author": "Sais.isa",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jay_Fai,_bangkok_20180406.jpg"
+  },
+  "bangkok-bangkok-art-and-culture-centre": {
+    "name": "Bangkok Art and Culture Centre",
+    "city": "Bangkok",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BKK_Art_and_Culture_Centre_(II).jpg"
+  },
+  "kuala-lumpur-petronas-towers": {
+    "name": "Petronas Towers",
+    "city": "Kuala Lumpur",
+    "author": "AwOiSoAk KaOsIoWa",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_-_panoramio_(18).jpg",
+    "focus": "50% 15%"
+  },
+  "kuala-lumpur-batu-caves": {
+    "name": "Batu Caves",
+    "city": "Kuala Lumpur",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Batu_Caves_stairs_2022-05.jpg"
+  },
+  "kuala-lumpur-kl-tower": {
+    "name": "KL Tower",
+    "city": "Kuala Lumpur",
+    "author": "DvTor8303",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Tower_20250822_(1).jpg",
+    "focus": "50% 15%"
+  },
+  "kuala-lumpur-merdeka-square": {
+    "name": "Merdeka Square",
+    "city": "Kuala Lumpur",
+    "author": "Haakon S. Krohn",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dataran_Merdeka_2.jpg"
+  },
+  "kuala-lumpur-central-market": {
+    "name": "Central Market",
+    "city": "Kuala Lumpur",
+    "author": "Wiki Farazi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pasar_Seni_(Central_Market)_exterior,_Kuala_Lumpur_20231114_102911.jpg"
+  },
+  "kuala-lumpur-petaling-street": {
+    "name": "Petaling Street",
+    "city": "Kuala Lumpur",
+    "author": "Shesmax",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur._Jalan_Petaling._2019-12-07_15-24-49.jpg"
+  },
+  "kuala-lumpur-islamic-arts-museum-malaysia": {
+    "name": "Islamic Arts Museum Malaysia",
+    "city": "Kuala Lumpur",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Islamic_Arts_Museum_Malaysia_Exterior_(May_2022)_-_img_02.jpg"
+  },
+  "kuala-lumpur-national-mosque-of-malaysia": {
+    "name": "National Mosque of Malaysia",
+    "city": "Kuala Lumpur",
+    "author": "Santaria Fi",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Mosque_of_Malaysia,_Kuala_Lumpur_2026.jpg"
+  },
+  "kuala-lumpur-thean-hou-temple": {
+    "name": "Thean Hou Temple",
+    "city": "Kuala Lumpur",
+    "author": "Alexey Komarov",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Thean_Hou_Temple,_Kuala_Lumpur-1.jpg"
+  },
+  "kuala-lumpur-kl-bird-park": {
+    "name": "KL Bird Park",
+    "city": "Kuala Lumpur",
+    "author": "RivieraBarnes",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KL_Bird_Park_3.jpg"
+  },
+  "kuala-lumpur-perdana-botanical-gardens": {
+    "name": "Perdana Botanical Gardens",
+    "city": "Kuala Lumpur",
+    "author": "Renek78",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lake_Gardens,_Kuala_Lumpur_03.jpg"
+  },
+  "kuala-lumpur-klcc-park": {
+    "name": "KLCC Park",
+    "city": "Kuala Lumpur",
+    "author": "Wiki Farazi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taman_KLCC,_Kuala_Lumpur_20260428_102802.jpg"
+  },
+  "kuala-lumpur-suria-klcc": {
+    "name": "Suria KLCC",
+    "city": "Kuala Lumpur",
+    "author": "James Kerwin from Tbilisi",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Twins_SE_Asia_2019_(49171985716)_(Suria_KLCC).jpg"
+  },
+  "kuala-lumpur-pavilion-kuala-lumpur": {
+    "name": "Pavilion Kuala Lumpur",
+    "city": "Kuala Lumpur",
+    "author": "*angys*",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pavilion_KL_outview_3_(211030).jpg"
+  },
+  "kuala-lumpur-jalan-alor": {
+    "name": "Jalan Alor",
+    "city": "Kuala Lumpur",
+    "author": "IQRemix",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jalan_Alor_-_Kuala_Lumpur.jpg"
+  },
+  "kuala-lumpur-bukit-bintang": {
+    "name": "Bukit Bintang",
+    "city": "Kuala Lumpur",
+    "author": "Renek78",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_Junction_in_2023.jpg"
+  },
+  "kuala-lumpur-sri-mahamariamman-temple": {
+    "name": "Sri Mahamariamman Temple",
+    "city": "Kuala Lumpur",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gopuram_-_Sri_Maha_Mariamman_Koyil_KL_-_2022-05.jpg",
+    "focus": "50% 25%"
+  },
+  "kuala-lumpur-national-museum-of-malaysia": {
+    "name": "National Museum of Malaysia",
+    "city": "Kuala Lumpur",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Muzium_Negara,_2023_(01).jpg"
+  },
+  "kuala-lumpur-aquaria-klcc": {
+    "name": "Aquaria KLCC",
+    "city": "Kuala Lumpur",
+    "author": "Phalinn Ooi from Kuala Lumpur, Malaysia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Underwater_tunnel_in_Aquaria_KLCC.jpg"
+  },
+  "kuala-lumpur-berjaya-times-square": {
+    "name": "Berjaya Times Square",
+    "city": "Kuala Lumpur",
+    "author": "Cmglee",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Berjaya_Times_Square_atrium.jpg"
+  },
+  "kuala-lumpur-sultan-abdul-samad-building": {
+    "name": "Sultan Abdul Samad Building",
+    "city": "Kuala Lumpur",
+    "author": "Gerold Kogler",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Sultan_Abdul_Building.jpg"
+  },
+  "kuala-lumpur-jamek-mosque": {
+    "name": "Jamek Mosque",
+    "city": "Kuala Lumpur",
+    "author": "Earth",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Mosque_Jamek.jpg"
+  },
+  "kuala-lumpur-sunway-lagoon": {
+    "name": "Sunway Lagoon",
+    "city": "Kuala Lumpur",
+    "author": "*angys*",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sunway_Lagoon_(220711).jpg"
+  },
+  "kuala-lumpur-kl-forest-eco-park": {
+    "name": "KL Forest Eco Park",
+    "city": "Kuala Lumpur",
+    "author": "RivieraBarnes",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KL_Forest_Eco-Park_Canopy_Walk_9.jpg"
+  },
+  "kuala-lumpur-kampung-baru": {
+    "name": "Kampung Baru",
+    "city": "Kuala Lumpur",
+    "author": "*angys*",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kampong_Bharu_gate_(220813).jpg"
+  },
+  "singapore-marina-bay-sands-skypark": {
+    "name": "Marina Bay Sands SkyPark",
+    "city": "Singapore",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg"
+  },
+  "singapore-merlion-park": {
+    "name": "Merlion Park",
+    "city": "Singapore",
+    "author": "Bjørn Christian Tørrissen",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Singapore_Merlion_BCT.jpg"
+  },
+  "singapore-singapore-botanic-gardens": {
+    "name": "Singapore Botanic Gardens",
+    "city": "Singapore",
+    "author": "Velela",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Symphony_Lake,_Singapore_Botanic_Gardens_-_20041025.jpg"
+  },
+  "singapore-singapore-zoo": {
+    "name": "Singapore Zoo",
+    "city": "Singapore",
+    "author": "Drew",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Singapore_Zoo_entrance-15Feb2010.jpg"
+  },
+  "singapore-night-safari": {
+    "name": "Night Safari",
+    "city": "Singapore",
+    "author": "Allie Caulfield",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Entrance_of_Night_Safari,_Singapore,_2012.jpg"
+  },
+  "singapore-bird-paradise": {
+    "name": "Bird Paradise",
+    "city": "Singapore",
+    "author": "Justanothersgwikieditor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bird_Paradise_entrance.jpg"
+  },
+  "singapore-artscience-museum": {
+    "name": "ArtScience Museum",
+    "city": "Singapore",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ArtScience_Museum,_Marina_Bay_Sands,_Singapore.jpg"
+  },
+  "singapore-national-gallery-singapore": {
+    "name": "National Gallery Singapore",
+    "city": "Singapore",
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_of_the_National_Gallery_Singapore.jpg"
+  },
+  "singapore-national-museum-of-singapore": {
+    "name": "National Museum of Singapore",
+    "city": "Singapore",
+    "author": "Marcin Konsek",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016_Singapur,_Museum_Planning_Area,_Narodowe_Muzeum_Singapuru_(01).jpg"
+  },
+  "singapore-singapore-flyer": {
+    "name": "Singapore Flyer",
+    "city": "Singapore",
+    "author": "DvTor8303",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Singapore_Flyer_20250903.jpg",
+    "focus": "50% 35%"
+  },
+  "singapore-buddha-tooth-relic-temple": {
+    "name": "Buddha Tooth Relic Temple",
+    "city": "Singapore",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BTRTM_as_seen_from_Maxwell_MRT_entrance_(2025)_-_img_05.jpg",
+    "focus": "50% 30%"
+  },
+  "singapore-sri-mariamman-temple": {
+    "name": "Sri Mariamman Temple",
+    "city": "Singapore",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gopuram_-_Sri_Mariamman_Temple_Singapore_(2023)_-_img_01.jpg",
+    "focus": "50% 20%"
+  },
+  "singapore-sultan-mosque": {
+    "name": "Sultan Mosque",
+    "city": "Singapore",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Masjid_Sultan,_Singapore_(2023_June)_-_img_07.jpg"
+  },
+  "singapore-haji-lane": {
+    "name": "Haji Lane",
+    "city": "Singapore",
+    "author": "Nick-D",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Haji_Lane,_November_2016.jpg"
+  },
+  "singapore-lau-pa-sat": {
+    "name": "Lau Pa Sat",
+    "city": "Singapore",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lau_Pa_Sat_Singapore_2.jpg"
+  },
+  "singapore-newton-food-centre": {
+    "name": "Newton Food Centre",
+    "city": "Singapore",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Newton_Food_Centre_06-08-2025(5).jpg"
+  },
+  "singapore-chinatown-complex": {
+    "name": "Chinatown Complex",
+    "city": "Singapore",
+    "author": "Terence Ong",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Chinatown_Complex.JPG"
+  },
+  "singapore-orchard-road": {
+    "name": "Orchard Road",
+    "city": "Singapore",
+    "author": "Erwin Soo from Singapore, Singapore",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Presenting..._the_real_ION_(8200217734).jpg"
+  },
+  "singapore-clarke-quay": {
+    "name": "Clarke Quay",
+    "city": "Singapore",
+    "author": "Chensiyuan",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1_clarke_quay_singapore_night_2014.jpg"
+  },
+  "singapore-fort-canning-park": {
+    "name": "Fort Canning Park",
+    "city": "Singapore",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fort_Canning_Park_09-11-2023(1).jpg"
+  },
+  "singapore-little-india": {
+    "name": "Little India",
+    "city": "Singapore",
+    "author": "KimonBerlin",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Little_India_(4048444495).jpg"
+  },
+  "singapore-sentosa": {
+    "name": "Sentosa",
+    "city": "Singapore",
+    "author": "Chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1_sentosa_aerial_2016.jpg"
+  },
+  "singapore-raffles-hotel": {
+    "name": "Raffles Hotel",
+    "city": "Singapore",
+    "author": "Anthere",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wikimania_Singapore_2023_118.jpg"
+  },
+  "singapore-tiong-bahru-market": {
+    "name": "Tiong Bahru Market",
+    "city": "Singapore",
+    "author": "Terence Ong",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Tiong_Bahru_Market_and_Food_Centre.JPG"
+  },
+  "singapore-mustafa-centre": {
+    "name": "Mustafa Centre",
+    "city": "Singapore",
+    "author": "Fabio Achilli from Milano, Italy",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mustafa_Centre,_Little_India,_Singapore_(9005264972).jpg"
+  },
+  "singapore-macritchie-reservoir": {
+    "name": "MacRitchie Reservoir",
+    "city": "Singapore",
+    "author": "Erwin Soo from Singapore",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boats_at_MacRitchie_Reservoir,_Singapore,_at_sunset_-_20121029.jpg"
+  },
+  "macau-ruins-of-saint-pauls": {
+    "name": "Ruins of Saint Paul's",
+    "city": "Macau",
+    "author": "GG001213",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A.jpg"
+  },
+  "macau-senado-square": {
+    "name": "Senado Square",
+    "city": "Macau",
+    "author": "Bohao Zhao",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Largo_do_Senado_-_panoramio.jpg"
+  },
+  "macau-a-ma-temple": {
+    "name": "A-Ma Temple",
+    "city": "Macau",
+    "author": "WiNG",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:A_Ma_Temple_200907.jpg"
+  },
+  "macau-the-venetian-macao": {
+    "name": "The Venetian Macao",
+    "city": "Macau",
+    "author": "Fitsimz Gucoartem",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MC_%E6%BE%B3%E9%96%80_Macau_%E8%B7%AF%E6%B0%B9_Taipa_%E9%87%91%E5%85%89%E5%A4%A7%E9%81%93_Cotai_hotel_shuttle_view_November_2019_SS2_07_The_Venetian_Macao_bridge.jpg"
+  },
+  "macau-macau-tower": {
+    "name": "Macau Tower",
+    "city": "Macau",
+    "author": "Whhalbert",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Macau_Tower_CE_Centre.jpg",
+    "focus": "50% 15%"
+  },
+  "macau-monte-forte": {
+    "name": "Monte Forte",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fortaleza_do_Monte_09-02-2023(3).jpg"
+  },
+  "macau-macau-museum": {
+    "name": "Macau Museum",
+    "city": "Macau",
+    "author": "Brenden Brain",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Macau_Museum.jpg"
+  },
+  "macau-guia-fortress": {
+    "name": "Guia Fortress",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fortaleza_da_Guia_22-02-2023(7).jpg"
+  },
+  "macau-st-dominics-church": {
+    "name": "St. Dominic's Church",
+    "city": "Macau",
+    "author": "Whhalbert",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:StDominicsMacau.JPG"
+  },
+  "macau-rua-do-cunha": {
+    "name": "Rua do Cunha",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rua_do_Cunha_03-02-2023(5).jpg"
+  },
+  "macau-taipa-houses": {
+    "name": "Taipa Houses",
+    "city": "Macau",
+    "author": "Abasaa",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Taipa_Houses_Museum_01.JPG"
+  },
+  "macau-coloane-village": {
+    "name": "Coloane Village",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hac_S%C3%A1_Long_Chao_Kok_Coastal_Trail_19-02-2023(36).jpg"
+  },
+  "macau-lord-stows-bakery": {
+    "name": "Lord Stow's Bakery",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lord_Stow%27s_Bakery_Rua_do_Cunha_shop_01-02-2023.jpg"
+  },
+  "macau-grand-lisboa": {
+    "name": "Grand Lisboa",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_Lisboa_19-01-2023.jpg",
+    "focus": "50% 15%"
+  },
+  "macau-macao-giant-panda-pavilion": {
+    "name": "Macao Giant Panda Pavilion",
+    "city": "Macau",
+    "author": "Will629",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hoi_Hoi_and_Sam_Sam_2011_02_01.JPG"
+  },
+  "macau-hac-sa-beach": {
+    "name": "Hac Sa Beach",
+    "city": "Macau",
+    "author": "LN9267",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hac_Sa_Beach_08-12-2023(1).jpg"
+  },
+  "macau-mandarins-house": {
+    "name": "Mandarin's House",
+    "city": "Macau",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mandarin%27s_House,_2023_(06).jpg"
+  },
+  "macau-lou-lim-ieoc-garden": {
+    "name": "Lou Lim Ieoc Garden",
+    "city": "Macau",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lou_lim_ioc.JPG"
+  },
+  "macau-macau-grand-prix-museum": {
+    "name": "Macau Grand Prix Museum",
+    "city": "Macau",
+    "author": "No machine-readable author provided. KAMSAND23 assumed (based on copyright claim",
+    "license": "CC BY-SA 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Macau_Grand_Prix_Museum_2.jpg"
+  },
+  "macau-the-parisian-macao": {
+    "name": "The Parisian Macao",
+    "city": "Macau",
+    "author": "Shantham11",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Parisian_Macao_tower_and_hotel.jpg",
+    "focus": "50% 15%"
+  },
+  "macau-st-lawrences-church": {
+    "name": "St. Lawrence's Church",
+    "city": "Macau",
+    "author": "Iidxplus",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Igreja_de_S%C3%A3o_Louren%C3%A7o.jpg"
+  },
+  "macau-studio-city-macau": {
+    "name": "Studio City Macau",
+    "city": "Macau",
+    "author": "Bjørn Christian Tørrissen",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Studio-City-Lucky-8.jpg"
+  },
+  "hong-kong-tian-tan-buddha": {
+    "name": "Tian Tan Buddha",
+    "city": "Hong Kong",
+    "author": "Huangdan2060",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tian_Tan_Buddha_2023081302.jpg"
+  },
+  "hong-kong-ngong-ping-360": {
+    "name": "Ngong Ping 360",
+    "city": "Hong Kong",
+    "author": "Sparktour",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ngong_Ping_360_Cable_Car_and_HKG_2021-09.jpg"
+  },
+  "hong-kong-wong-tai-sin-temple": {
+    "name": "Wong Tai Sin Temple",
+    "city": "Hong Kong",
+    "author": "Chong Fat",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:HK_WongTaiSinTemple.JPG"
+  },
+  "hong-kong-temple-street-night-market": {
+    "name": "Temple Street Night Market",
+    "city": "Hong Kong",
+    "author": "User: (WT-shared) Herngong at wts wikivoyage",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Temple_Street.JPG"
+  },
+  "hong-kong-ladies-market": {
+    "name": "Ladies' Market",
+    "city": "Hong Kong",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tung_Choi_Street_201705.JPG"
+  },
+  "hong-kong-avenue-of-stars": {
+    "name": "Avenue of Stars",
+    "city": "Hong Kong",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Avenue_of_Stars_201901.jpg"
+  },
+  "hong-kong-ocean-park-hong-kong": {
+    "name": "Ocean Park Hong Kong",
+    "city": "Hong Kong",
+    "author": "Exploringlife",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ocean_Park_Hong_Kong.jpg"
+  },
+  "hong-kong-man-mo-temple": {
+    "name": "Man Mo Temple",
+    "city": "Hong Kong",
+    "author": "Richard Mortel from Riyadh, Saudi Arabia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Man_Mo_Temple,_1847-62,_Sheung_Wan,_Hong_Kong_(17)_(32748033042).jpg"
+  },
+  "hong-kong-chi-lin-nunnery": {
+    "name": "Chi Lin Nunnery",
+    "city": "Hong Kong",
+    "author": "Rob Young from United Kingdom",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chi_Lin_Nunnery_(2037672635).jpg"
+  },
+  "hong-kong-nan-lian-garden": {
+    "name": "Nan Lian Garden",
+    "city": "Hong Kong",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nan_Lian_Garden_Overview_201807.jpg"
+  },
+  "hong-kong-m": {
+    "name": "M+",
+    "city": "Hong Kong",
+    "author": "Lord Jaraxxus",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:WKCD_M%2B,_2021.11.jpg"
+  },
+  "hong-kong-hong-kong-palace-museum": {
+    "name": "Hong Kong Palace Museum",
+    "city": "Hong Kong",
+    "author": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Palace_Museum_2022.jpg"
+  },
+  "hong-kong-tai-kwun": {
+    "name": "Tai Kwun",
+    "city": "Hong Kong",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tai_Kwun_Parade_Ground_201806.jpg"
+  },
+  "hong-kong-pmq": {
+    "name": "PMQ",
+    "city": "Hong Kong",
+    "author": "Lizatanmenhua",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:HK_Sheung_Wan_PMQ_facade_exterior_night_courtyard_Dec-2015_DSC_001.JPG"
+  },
+  "hong-kong-lan-kwai-fong": {
+    "name": "Lan Kwai Fong",
+    "city": "Hong Kong",
+    "author": "Wiki.lkfa",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:LKF_Street_View01.jpg"
+  },
+  "hong-kong-stanley-market": {
+    "name": "Stanley Market",
+    "city": "Hong Kong",
+    "author": "WiNG",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Stanley_Market_View1_201007.jpg"
+  },
+  "hong-kong-repulse-bay-beach": {
+    "name": "Repulse Bay Beach",
+    "city": "Hong Kong",
+    "author": "Shanghai88",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Repulse_Bay_from_Sir_Cecil%27s_Ride.jpg"
+  },
+  "hong-kong-tai-o": {
+    "name": "Tai O",
+    "city": "Hong Kong",
+    "author": "chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1_tai_o_hong_kong_2013.jpg"
+  },
+  "hong-kong-harbour-city": {
+    "name": "Harbour City",
+    "city": "Hong Kong",
+    "author": "WiNG",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Harbour_City_Overview_2011.jpg"
+  },
+  "hong-kong-dragons-back": {
+    "name": "Dragon's Back",
+    "city": "Hong Kong",
+    "author": "Seaman Christopher Veloicaza",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:USS_Essex_visit_to_Hong_Kong_150610-N-FV739-266.jpg"
+  },
+  "hong-kong-ten-thousand-buddhas-monastery": {
+    "name": "Ten Thousand Buddhas Monastery",
+    "city": "Hong Kong",
+    "author": "Mitchan14",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pagoda_view.jpg"
+  },
+  "hong-kong-tim-ho-wan-sham-shui-po": {
+    "name": "Tim Ho Wan Sham Shui Po",
+    "city": "Hong Kong",
+    "author": "N509FZ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tim_Ho_Wan_restaurant_at_Sham_Shui_Po_(20190126130901).jpg"
+  },
+  "hong-kong-australia-dairy-company": {
+    "name": "Australia Dairy Company",
+    "city": "Hong Kong",
+    "author": "圍棋一級",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Australia_Dairy_Company_outlook.JPG"
+  },
+  "taipei-national-palace-museum": {
+    "name": "National Palace Museum",
+    "city": "Taipei",
+    "author": "Peellden",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NationalPalace_MuseumFrontView.jpg"
+  },
+  "taipei-chiang-kai-shek-memorial-hall": {
+    "name": "Chiang Kai-shek Memorial Hall",
+    "city": "Taipei",
+    "author": "AngMoKio",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg"
+  },
+  "taipei-longshan-temple": {
+    "name": "Longshan Temple",
+    "city": "Taipei",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bangka_Lungshan_Temple_07.23.jpg"
+  },
+  "taipei-shilin-night-market": {
+    "name": "Shilin Night Market",
+    "city": "Taipei",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Shilin_night_market_alley_2.jpg",
+    "focus": "50% 45%"
+  },
+  "taipei-yangmingshan-national-park": {
+    "name": "Yangmingshan National Park",
+    "city": "Taipei",
+    "author": "Wei-Te Wong",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mount_Qixing_under_clear_sky_on_13th_February_2016.jpg"
+  },
+  "taipei-beitou-thermal-valley": {
+    "name": "Beitou Thermal Valley",
+    "city": "Taipei",
+    "author": "lienyuan lee",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E6%8A%95%E5%9C%B0%E7%8D%84%E8%B0%B7_Beitou_Thermal_Valley_-_panoramio.jpg"
+  },
+  "taipei-maokong-gondola": {
+    "name": "Maokong Gondola",
+    "city": "Taipei",
+    "author": "玄史生",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maokong_Gondola_between_Taipei_Zoo_South_and_Zhinan_Temple_20131002.jpg"
+  },
+  "taipei-taipei-zoo": {
+    "name": "Taipei Zoo",
+    "city": "Taipei",
+    "author": "Yu tptw",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taipei_Zoo_Entrance.jpg"
+  },
+  "taipei-huashan-1914-creative-park": {
+    "name": "Huashan 1914 Creative Park",
+    "city": "Taipei",
+    "author": "Wpcpey",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Huashan_1914,_Syntrend_and_Jinshan_e01_20150701.jpg"
+  },
+  "taipei-songshan-cultural-and-creative-park": {
+    "name": "Songshan Cultural and Creative Park",
+    "city": "Taipei",
+    "author": "玄史生",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Songshan_Tobacco_Factory_Warehouses_%26_Taipei_New_Horizon_20190616.jpg"
+  },
+  "taipei-dihua-street": {
+    "name": "Dihua Street",
+    "city": "Taipei",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Buildings_along_Dihua_Street_07.23_(6).jpg"
+  },
+  "taipei-ningxia-night-market": {
+    "name": "Ningxia Night Market",
+    "city": "Taipei",
+    "author": "迷惘的人生",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ningxia_Night_Market_20250520.jpg"
+  },
+  "taipei-tonghua-night-market": {
+    "name": "Tonghua Night Market",
+    "city": "Taipei",
+    "author": "vixyao",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Linjiang_Street_Night_Market.jpg"
+  },
+  "taipei-daan-forest-park": {
+    "name": "Daan Forest Park",
+    "city": "Taipei",
+    "author": "玄史生",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Daan_Park_Ecological_Pool_West_Zone.jpg"
+  },
+  "taipei-taipei-confucius-temple": {
+    "name": "Taipei Confucius Temple",
+    "city": "Taipei",
+    "author": "Dudva",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taipei_Confucius_Temple_1.jpg"
+  },
+  "taipei-dalongdong-baoan-temple": {
+    "name": "Dalongdong Baoan Temple",
+    "city": "Taipei",
+    "author": "tomscoffin",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2012-06-04_Taipei_Bao-an_Temple_01.jpg"
+  },
+  "taipei-tamsui-old-street": {
+    "name": "Tamsui Old Street",
+    "city": "Taipei",
+    "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tamsui_Old_Street_Buildings_08.23_(6).jpg"
+  },
+  "taipei-fort-san-domingo": {
+    "name": "Fort San Domingo",
+    "city": "Taipei",
+    "author": "Ralff Nestor Nacor",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fort_Santo_Domingo,_New_Taipei,_Jan_2025_(3).jpg"
+  },
+  "taipei-red-house-theater": {
+    "name": "Red House Theater",
+    "city": "Taipei",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bangkah_Taipei_-_Red_House_Theater_-_facade_(2025)_-_img_07.jpg"
+  },
+  "taipei-taipei-fine-arts-museum": {
+    "name": "Taipei Fine Arts Museum",
+    "city": "Taipei",
+    "author": "翁維德 (Wei-Te Wong)",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taipei_Fine_Arts_Museum_20150919.jpg"
+  },
+  "taipei-yehliu-geopark": {
+    "name": "Yehliu Geopark",
+    "city": "Taipei",
+    "author": "Balon Greyjoy",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:20190415_Yehliu_geopark_rock_formations-1.jpg"
+  },
+  "taipei-yongkang-street": {
+    "name": "Yongkang Street",
+    "city": "Taipei",
+    "author": "David Baron",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:People_visit_Yongkang_shopping_street_in_Taipei.jpg"
+  },
+  "kaohsiung-dragon-and-tiger-pagodas": {
+    "name": "Dragon and Tiger Pagodas",
+    "city": "Kaohsiung",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dragon_and_Tiger_Pagodas_02.jpg"
+  },
+  "kaohsiung-lotus-pond": {
+    "name": "Lotus Pond",
+    "city": "Kaohsiung",
+    "author": "WEI, WAN-CHEN（魏琬臻）",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kaohsiung_Lianchitan_(_WEI,_WAN-CHEN_).jpg"
+  },
+  "kaohsiung-fo-guang-shan-buddha-museum": {
+    "name": "Fo Guang Shan Buddha Museum",
+    "city": "Kaohsiung",
+    "author": "Huicheng1967",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fo_Guang_Shan_Buddha_Museum_%E4%BD%9B%E5%85%89%E5%B1%B1%E4%BD%9B%E9%99%80%E7%B4%80%E5%BF%B5%E9%A4%A8_.jpg"
+  },
+  "kaohsiung-pier-2-art-center": {
+    "name": "Pier-2 Art Center",
+    "city": "Kaohsiung",
+    "author": "Anav Rin from Gushan, Kaohsiung, Taipei",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pier-2_Art_Center.jpg"
+  },
+  "kaohsiung-cijin-island": {
+    "name": "Cijin Island",
+    "city": "Kaohsiung",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kaohsiung_Taiwan_Cihou-Presbiterian-Church-02.jpg"
+  },
+  "kaohsiung-liuhe-night-market": {
+    "name": "Liuhe Night Market",
+    "city": "Kaohsiung",
+    "author": "Henry M. Trotter",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Liouho-Night-Market-Kaohsiung.jpg"
+  },
+  "kaohsiung-ruifeng-night-market": {
+    "name": "Ruifeng Night Market",
+    "city": "Kaohsiung",
+    "author": "祥龍 This file was uploaded with Commonist.",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%AB%98%E9%9B%84%E5%B8%82%E7%91%9E%E8%B1%90%E5%A4%9C%E5%B8%82%E8%88%87%E8%A3%95%E8%AA%A0%E8%B7%AF.jpg"
+  },
+  "kaohsiung-formosa-boulevard-station": {
+    "name": "Formosa Boulevard Station (Dome of Light)",
+    "city": "Kaohsiung",
+    "author": "Kevin765432",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Exit_1,_Formosa_Boulevard_Station_20221128.jpg"
+  },
+  "kaohsiung-british-consulate-at-takao": {
+    "name": "British Consulate at Takao",
+    "city": "Kaohsiung",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Former_British_Consul%27s_Residence_at_Takow,_Former_British_Consulate_at_Takow_-_Kaohsiung_(2026)_-_img_07.jpg"
+  },
+  "kaohsiung-love-river": {
+    "name": "Love River",
+    "city": "Kaohsiung",
+    "author": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kaohsiung_Love_River_20180101.jpg"
+  },
+  "kaohsiung-national-kaohsiung-center-for-the-arts": {
+    "name": "National Kaohsiung Center for the Arts (Weiwuying)",
+    "city": "Kaohsiung",
+    "author": "MiNe",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Kaohsiung_Center_for_the_Arts_2018.jpg"
+  },
+  "kaohsiung-kaohsiung-museum-of-fine-arts": {
+    "name": "Kaohsiung Museum of Fine Arts",
+    "city": "Kaohsiung",
+    "author": "Adece033090",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%AB%98%E9%9B%84%E5%B8%82%E7%AB%8B%E7%BE%8E%E8%A1%93%E9%A4%A820240704.jpg"
+  },
+  "kaohsiung-kaohsiung-museum-of-history": {
+    "name": "Kaohsiung Museum of History",
+    "city": "Kaohsiung",
+    "author": "高偉格(othree)",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kaohsiung_Museum_of_History_face_20101031.jpg"
+  },
+  "kaohsiung-cihou-lighthouse": {
+    "name": "Cihou Lighthouse",
+    "city": "Kaohsiung",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%97%97%E5%BE%8C%E7%87%88%E5%A1%94.JPG"
+  },
+  "kaohsiung-cihou-fort": {
+    "name": "Cihou Fort",
+    "city": "Kaohsiung",
+    "author": "WEI, WAN-CHEN（魏琬臻）",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%97%97%E5%BE%8C%E7%A4%AE%E8%87%BA-1.jpg"
+  },
+  "kaohsiung-shoushan-zoo": {
+    "name": "Shoushan Zoo",
+    "city": "Kaohsiung",
+    "author": "Bevis Chen",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%A3%BD%E5%B1%B1%E5%8B%95%E7%89%A9%E5%9C%92.jpg"
+  },
+  "kaohsiung-dream-mall": {
+    "name": "Dream Mall",
+    "city": "Kaohsiung",
+    "author": "小鄧",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%B5%B1%E4%B8%80%E5%A4%A2%E6%99%82%E4%BB%A3%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83.JPG"
+  },
+  "kaohsiung-e-da-world": {
+    "name": "E-DA World",
+    "city": "Kaohsiung",
+    "author": "miyaiijima",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:E-Da_World_at_night_20111017.jpg"
+  },
+  "kaohsiung-chengcing-lake": {
+    "name": "Chengcing Lake",
+    "city": "Kaohsiung",
+    "author": "阿道",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chengcing_Lake-03.2023-10-31.jpg"
+  },
+  "kaohsiung-hongmaogang-cultural-park": {
+    "name": "Hongmaogang Cultural Park",
+    "city": "Kaohsiung",
+    "author": "Liaon98",
+    "license": "CC BY-SA 3.0 tw",
+    "page": "https://commons.wikimedia.org/wiki/File:%E7%B4%85%E6%AF%9B%E6%B8%AF%E8%88%8A%E5%BC%8F%E5%BB%BA%E7%AF%89.jpg"
+  },
+  "kaohsiung-tianliao-moon-world": {
+    "name": "Tianliao Moon World",
+    "city": "Kaohsiung",
+    "author": "Black9869184",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tianliao_Moon_World_1.jpg"
+  },
+  "kaohsiung-kaohsiung-confucius-temple": {
+    "name": "Kaohsiung Confucius Temple",
+    "city": "Kaohsiung",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kaohsiung_Taiwan_Kaohsiung-Confucius-Temple-01.jpg"
+  },
+  "nha-trang-po-nagar-cham-towers": {
+    "name": "Po Nagar Cham Towers",
+    "city": "Nha Trang",
+    "author": "Tervlugt",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ganesh_Tempel_Po_Nagar_Nha_Trang.jpg",
+    "focus": "50% 30%"
+  },
+  "nha-trang-long-son-pagoda": {
+    "name": "Long Son Pagoda",
+    "city": "Nha Trang",
+    "author": "Nonvolatil",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Long-S%C6%A1n-Pagoda_Temple.JPG"
+  },
+  "nha-trang-nha-trang-cathedral": {
+    "name": "Nha Trang Cathedral",
+    "city": "Nha Trang",
+    "author": "Hoangvantoanajc",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_N%C3%BAi_Nha_Trang.JPG"
+  },
+  "nha-trang-vinwonders-nha-trang": {
+    "name": "VinWonders Nha Trang",
+    "city": "Nha Trang",
+    "author": "Martin Lewison from Forest Hills, NY, U.S.A.",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Vinpearl_Nha_Trang_(49358105742).jpg"
+  },
+  "nha-trang-hon-chong-promontory": {
+    "name": "Hon Chong Promontory",
+    "city": "Nha Trang",
+    "author": "Vinhtantran",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hon_Chong_from_Co_Tien_beach.JPG"
+  },
+  "nha-trang-national-oceanographic-museum": {
+    "name": "National Oceanographic Museum",
+    "city": "Nha Trang",
+    "author": "Phương Huy (thảo luận)",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Vi%E1%BB%87n_H%E1%BA%A3i_d%C6%B0%C6%A1ng_h%E1%BB%8Dc_-_B%E1%BA%A3o_t%C3%A0ng_H%E1%BA%A3i_d%C6%B0%C6%A1ng_h%E1%BB%8Dc.jpg"
+  },
+  "nha-trang-dam-market": {
+    "name": "Dam Market",
+    "city": "Nha Trang",
+    "author": "calflier001",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:DAM_MARKET_NHA_TRANG_VIETNAM_JAN_2012_(7009741515).jpg"
+  },
+  "nha-trang-hon-mun-island": {
+    "name": "Hon Mun Island",
+    "city": "Nha Trang",
+    "author": "Nguyen Hung Vu",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hon_Mun_island_(H%C3%B2n_Mun),_Cam_Ranh,_Nha_Trang,_Vi%E1%BB%87t_Nam_20140518_105634_(taken_with_Samsung_Galaxy_Note_3).jpg"
+  },
+  "nha-trang-ba-ho-waterfalls": {
+    "name": "Ba Ho Waterfalls",
+    "city": "Nha Trang",
+    "author": "[Tycho] talk , http://shansov.net",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Su%E1%BB%91i_Ba_H%E1%BB%93_25.jpg"
+  },
+  "nha-trang-hon-tam-island": {
+    "name": "Hon Tam Island",
+    "city": "Nha Trang",
+    "author": "Dinh Ngoc Binh",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:H%C3%B2n_T%E1%BA%B1m,_nha_Trang_-_M%E1%BB%99t_m%C3%A0u_xanh_tuy%E1%BB%87t_%C4%91%E1%BA%B9p_-_panoramio.jpg"
+  },
+  "nha-trang-doc-let-beach": {
+    "name": "Doc Let Beach",
+    "city": "Nha Trang",
+    "author": "Victor311",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Doc_Let_beach.jpg"
+  },
+  "nha-trang-tram-huong-tower": {
+    "name": "Tram Huong Tower",
+    "city": "Nha Trang",
+    "author": "RG72",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Turo_Tr%E1%BA%A7m_H%C6%B0%C6%A1ng_03.jpg",
+    "focus": "50% 15%"
+  },
+  "nha-trang-bai-dai-beach": {
+    "name": "Bai Dai Beach",
+    "city": "Nha Trang",
+    "author": "Bolyvn at vi.wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:B%C3%A3i_D%C3%A0i,_Cam_L%C3%A2m,_Kh%C3%A1nh_H%C3%B2a,_Vi%E1%BB%87t_Nam.jpg"
+  },
+  "hue-tomb-of-khai-dinh": {
+    "name": "Tomb of Khai Dinh",
+    "city": "Hue",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Emperor_Khai_Dinh_in_Hue_(39543600561).jpg"
+  },
+  "hue-tomb-of-minh-mang": {
+    "name": "Tomb of Minh Mang",
+    "city": "Hue",
+    "author": "thalling55",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tomb_of_Minh_Mang_(1346438903).jpg"
+  },
+  "hue-tomb-of-tu-duc": {
+    "name": "Tomb of Tu Duc",
+    "city": "Hue",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_bia_l%C4%83ng_T%E1%BB%B1_%C4%90%E1%BB%A9c.png"
+  },
+  "hue-tomb-of-gia-long": {
+    "name": "Tomb of Gia Long",
+    "city": "Hue",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hue_Vietnam_Tomb-of-Emperor-Gia-Long-07.jpg"
+  },
+  "hue-truong-tien-bridge": {
+    "name": "Truong Tien Bridge",
+    "city": "Hue",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2024-07_C%E1%BA%A7u_Tr%C6%B0%E1%BB%9Dng_Ti%E1%BB%81n_-_Truong_Tien_Bridge_-_Hu%E1%BA%BF_-_img_09.jpg"
+  },
+  "hue-tu-hieu-pagoda": {
+    "name": "Tu Hieu Pagoda",
+    "city": "Hue",
+    "author": "Lưu Ly",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Tu_Hieu_Pagoda.jpg"
+  },
+  "hue-ho-quyen-tiger-arena": {
+    "name": "Ho Quyen Tiger Arena",
+    "city": "Hue",
+    "author": "Lưu Ly at Vietnamese Wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Ho_Quyen_2.jpg"
+  },
+  "hue-bach-ma-national-park": {
+    "name": "Bach Ma National Park",
+    "city": "Hue",
+    "author": "Duncan Wright",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bach_Ma_NP2.jpg",
+    "focus": "50% 80%"
+  },
+  "hue-thanh-toan-bridge": {
+    "name": "Thanh Toan Bridge",
+    "city": "Hue",
+    "author": "Mig Gilbert from Brighton",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Thanh_Toan_tile-roofed_bridge_(39598968675).jpg"
+  },
+  "hue-phu-cam-cathedral": {
+    "name": "Phu Cam Cathedral",
+    "city": "Hue",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_Ch%C3%A1nh_t%C3%B2a_Ph%E1%BB%A7_Camafa.png"
+  },
+  "hue-lang-co-beach": {
+    "name": "Lang Co Beach",
+    "city": "Hue",
+    "author": "Genghiskhanviet",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Langco_in_Vietnam.jpg"
+  },
+  "hue-an-dinh-palace": {
+    "name": "An Dinh Palace",
+    "city": "Hue",
+    "author": "Lưu Ly",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:AnDinhResidence5.jpg"
+  },
+  "hue-dieu-de-pagoda": {
+    "name": "Dieu De Pagoda",
+    "city": "Hue",
+    "author": "Lưu Ly",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dieu_De_Pagoda.jpg"
+  },
+  "da-lat-da-lat-railway-station": {
+    "name": "Da Lat Railway Station",
+    "city": "Da Lat",
+    "author": "Diane Selwyn",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Lat_train_station_12.jpg"
+  },
+  "da-lat-linh-phuoc-pagoda": {
+    "name": "Linh Phuoc Pagoda",
+    "city": "Da Lat",
+    "author": "Original uploader was Phan Ba at vi.wikipedia",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:ChuaLinhPhuoc02.jpg"
+  },
+  "da-lat-bao-dai-summer-palace": {
+    "name": "Bao Dai Summer Palace",
+    "city": "Da Lat",
+    "author": "Original uploader was Liftold at vi.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dinh_III.jpg"
+  },
+  "da-lat-da-lat-cathedral": {
+    "name": "Da Lat Cathedral",
+    "city": "Da Lat",
+    "author": "The Erica Chang",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Church_of_Chicken_in_Da_Lat,_Vietnam_-_panoramio_(2).jpg",
+    "focus": "50% 15%"
+  },
+  "da-lat-domaine-de-marie-church": {
+    "name": "Domaine de Marie Church",
+    "city": "Da Lat",
+    "author": "Trần Huy Phương",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nha_tho_Domaine_de_Marie_-_Huy_Phuong_1.jpg"
+  },
+  "da-lat-langbiang-mountain": {
+    "name": "Langbiang Mountain",
+    "city": "Da Lat",
+    "author": "The Erica Chang",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lang_Biang_mountain_in_Da_Lat_Vietnam_-_panoramio_(1).jpg"
+  },
+  "da-lat-tuyen-lam-lake": {
+    "name": "Tuyen Lam Lake",
+    "city": "Da Lat",
+    "author": "Anh Khoa",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tuyen_Lam_Lake_(29564464685).jpg"
+  },
+  "da-lat-valley-of-love": {
+    "name": "Valley of Love",
+    "city": "Da Lat",
+    "author": "Thienlt1993",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:TLTY2.jpg"
+  },
+  "da-lat-pongour-falls": {
+    "name": "Pongour Falls",
+    "city": "Da Lat",
+    "author": "Rick McCharles",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pongour_Waterfall,_Dalat.jpg"
+  },
+  "da-lat-lam-vien-square": {
+    "name": "Lam Vien Square",
+    "city": "Da Lat",
+    "author": "Diane Selwyn",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:29-12-2011_City_Square_1.JPG"
+  },
+  "da-lat-lam-dong-museum": {
+    "name": "Lam Dong Museum",
+    "city": "Da Lat",
+    "author": "Diane Selwyn (talk)",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Lam_Dong_Museum_01.JPG"
+  },
+  "da-lat-da-lat-market": {
+    "name": "Da Lat Market",
+    "city": "Da Lat",
+    "author": "DHN",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_%C4%90%C3%A0_L%E1%BA%A1t.jpg"
+  },
+  "phu-quoc-phu-quoc-prison": {
+    "name": "Phu Quoc Prison",
+    "city": "Phu Quoc",
+    "author": "SP5 Ronald Delaurier",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:The_central_POW_camp_at_Phu_Quoc.jpg"
+  },
+  "phu-quoc-ho-quoc-pagoda": {
+    "name": "Ho Quoc Pagoda",
+    "city": "Phu Quoc",
+    "author": "Phương Huy",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_H%E1%BB%99_Qu%E1%BB%91c_(C%E1%BB%95ng_ch%C3%B9a_ph%E1%BB%A5)_(24).jpg"
+  },
+  "phu-quoc-dinh-cau-rock": {
+    "name": "Dinh Cau Rock",
+    "city": "Phu Quoc",
+    "author": "Fox Travels",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dinh_Cau_-_panoramio_(1).jpg"
+  },
+  "phu-quoc-sao-beach": {
+    "name": "Sao Beach",
+    "city": "Phu Quoc",
+    "author": "Dan Searle from London, England",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bai_Sao,_Ph%C3%BA_Qu%E1%BB%91c,_Vietnam_(3870300491).jpg"
+  },
+  "phu-quoc-suoi-tranh-waterfall": {
+    "name": "Suoi Tranh Waterfall",
+    "city": "Phu Quoc",
+    "author": "Sketyl none",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Su%E1%BB%91i_Tranh_Ph%C3%BA_Qu%E1%BB%91c_(37111056503).jpg"
+  },
+  "phu-quoc-phu-quoc-national-park": {
+    "name": "Phu Quoc National Park",
+    "city": "Phu Quoc",
+    "author": "ntt",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Phu_quoc_plage_sao.jpg"
+  },
+  "phu-quoc-grand-world-phu-quoc": {
+    "name": "Grand World Phu Quoc",
+    "city": "Phu Quoc",
+    "author": "松岡明芳",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2023-07-30_Grand_World_Ph%C3%BA_Qu%E1%BB%91c_195519.jpg"
+  },
+  "boracay-ariels-point": {
+    "name": "Ariel's Point",
+    "city": "Boracay"
+  },
+  "boracay-motag-living-museum": {
+    "name": "Motag Living Museum",
+    "city": "Boracay"
+  },
+  "cebu-tops-lookout": {
+    "name": "Tops Lookout",
+    "city": "Cebu"
+  },
+  "bohol-blood-compact-shrine": {
+    "name": "Blood Compact Shrine",
+    "city": "Bohol"
+  },
+  "siargao-daku-island": {
+    "name": "Daku Island",
+    "city": "Siargao"
+  },
+  "siargao-sohoton-cove": {
+    "name": "Sohoton Cove",
+    "city": "Siargao"
+  },
+  "siargao-pacifico-beach": {
+    "name": "Pacifico Beach",
+    "city": "Siargao"
+  },
+  "siargao-alegria-beach": {
+    "name": "Alegria Beach",
+    "city": "Siargao"
+  },
+  "siargao-corregidor-island": {
+    "name": "Corregidor Island",
+    "city": "Siargao"
+  },
+  "siargao-taktak-falls": {
+    "name": "Taktak Falls",
+    "city": "Siargao"
+  },
+  "baguio-baguio-night-market": {
+    "name": "Baguio Night Market",
+    "city": "Baguio"
+  },
+  "baguio-tam-awan-village": {
+    "name": "Tam-awan Village",
+    "city": "Baguio"
+  },
+  "el-nido-secret-beach": {
+    "name": "Secret Beach",
+    "city": "El Nido"
+  },
+  "el-nido-nagkalit-kalit-waterfall": {
+    "name": "Nagkalit-kalit Waterfall",
+    "city": "El Nido"
+  },
+  "fukuoka-teamlab-forest-fukuoka": {
+    "name": "teamLab Forest Fukuoka",
+    "city": "Fukuoka"
+  },
+  "sapporo-maruyama-park": {
+    "name": "Maruyama Park",
+    "city": "Sapporo"
+  },
+  "sapporo-nijo-market": {
+    "name": "Nijo Market",
+    "city": "Sapporo"
+  },
+  "rome-mercato-testaccio": {
+    "name": "Mercato Testaccio",
+    "city": "Rome"
+  },
+  "phuket-bang-pae-waterfall": {
+    "name": "Bang Pae Waterfall",
+    "city": "Phuket"
+  },
+  "phuket-phuket-aquarium": {
+    "name": "Phuket Aquarium",
+    "city": "Phuket"
+  },
+  "phuket-karon-viewpoint": {
+    "name": "Karon Viewpoint",
+    "city": "Phuket"
+  },
+  "phuket-khao-rang-hill": {
+    "name": "Khao Rang Hill",
+    "city": "Phuket"
+  },
+  "chiang-mai-maiiam-contemporary-art-museum": {
+    "name": "MAIIAM Contemporary Art Museum",
+    "city": "Chiang Mai"
+  },
+  "chiang-mai-grand-canyon-water-park": {
+    "name": "Grand Canyon Water Park",
+    "city": "Chiang Mai"
+  },
+  "hong-kong-kams-roast-goose": {
+    "name": "Kam's Roast Goose",
+    "city": "Hong Kong"
+  },
+  "taipei-elephant-mountain": {
+    "name": "Elephant Mountain",
+    "city": "Taipei"
+  },
+  "taipei-fu-hang-dou-jiang": {
+    "name": "Fu Hang Dou Jiang",
+    "city": "Taipei"
+  },
+  "nha-trang-i-resort-nha-trang": {
+    "name": "I-Resort Nha Trang",
+    "city": "Nha Trang"
+  },
+  "nha-trang-alexandre-yersin-museum": {
+    "name": "Alexandre Yersin Museum",
+    "city": "Nha Trang"
+  },
+  "nha-trang-yang-bay-waterfall": {
+    "name": "Yang Bay Waterfall",
+    "city": "Nha Trang"
+  },
+  "nha-trang-nha-trang-night-market": {
+    "name": "Nha Trang Night Market",
+    "city": "Nha Trang"
+  },
+  "hue-hue-museum-of-royal-antiquities": {
+    "name": "Hue Museum of Royal Antiquities",
+    "city": "Hue"
+  },
+  "hue-vong-canh-hill": {
+    "name": "Vong Canh Hill",
+    "city": "Hue"
+  },
+  "da-lat-truc-lam-zen-monastery": {
+    "name": "Truc Lam Zen Monastery",
+    "city": "Da Lat"
+  },
+  "da-lat-clay-tunnel": {
+    "name": "Clay Tunnel",
+    "city": "Da Lat"
+  },
+  "phu-quoc-khem-beach": {
+    "name": "Khem Beach",
+    "city": "Phu Quoc"
+  },
+  "phu-quoc-long-beach": {
+    "name": "Long Beach",
+    "city": "Phu Quoc"
+  },
+  "phu-quoc-ong-lang-beach": {
+    "name": "Ong Lang Beach",
+    "city": "Phu Quoc"
+  },
+  "phu-quoc-vung-bau-beach": {
+    "name": "Vung Bau Beach",
+    "city": "Phu Quoc"
+  },
+  "phu-quoc-su-muon-pagoda": {
+    "name": "Su Muon Pagoda",
+    "city": "Phu Quoc"
+  },
+  "phu-quoc-dai-beach": {
+    "name": "Dai Beach",
+    "city": "Phu Quoc"
   }
 }

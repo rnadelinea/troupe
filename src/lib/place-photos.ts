@@ -19,7 +19,10 @@ interface PlacePhotoCredit {
 
 const PHOTOS = photosJson as Record<string, PlacePhotoCredit>;
 const key = (name: string) => normalizeDestinationToken(name);
-const byName = new Map(Object.entries(PHOTOS).map(([id, p]) => [key(p.name), { id, ...p }]));
+const byName = new Map<string, (PlacePhotoCredit & { id: string })[]>();
+for (const [id, photo] of Object.entries(PHOTOS)) {
+  byName.set(key(photo.name), [...(byName.get(key(photo.name)) ?? []), { id, ...photo }]);
+}
 
 export interface CheckedPhoto {
   /** Null when the place was checked and has no good photo */
@@ -32,8 +35,10 @@ export interface CheckedPhoto {
 
 /** Saved places keep only their name, so that is what a photo is found by. */
 export function checkedPhoto(name: string, city?: string): CheckedPhoto | null {
-  const photo = byName.get(key(name));
-  if (!photo || (city && key(city) !== key(photo.city))) return null;
+  const named = byName.get(key(name)) ?? [];
+  // Paris and Rome both have a Pantheon: without a city there is no telling which
+  const photo = city ? named.find((p) => key(p.city) === key(city)) : named.length === 1 ? named[0] : undefined;
+  if (!photo) return null;
   const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
   const { author, license, page, focus } = photo;
   return { url: page ? `${base}/places/${photo.id}.webp` : null, author, license, page, focus };

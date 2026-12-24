@@ -11,6 +11,12 @@ test("every place in the catalog has a photo or its own drawing", () => {
   assert.deepEqual(missing, []);
 });
 
+test("places that share a name keep the photo of their own city", () => {
+  assert.match(checkedPhoto("Panthéon", "Paris")?.url ?? "", /paris-pantheon/);
+  assert.match(checkedPhoto("Pantheon", "Rome")?.url ?? "", /rome-pantheon/);
+  assert.equal(checkedPhoto("Pantheon"), null);
+});
+
 test("places people type in themselves are recognised too", () => {
   for (const name of ["teamLab Planets TOKYO", "Universal Studios Japan", "Senso-ji Temple", "Tokyo Disneyland"]) {
     assert.ok(placeArt(name), name);

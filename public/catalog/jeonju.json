@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 35.8242,
   "lng": 127.148,
-  "updatedAt": "2026-12-23T13:22:25.677Z",
+  "updatedAt": "2026-12-24T13:51:06.667Z",
   "places": [
     {
       "id": "jeonju-jeonju-hanok-village",
@@ -45,7 +45,7 @@
       "lng": 127.149,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "temple",
+      "theme": "church",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },
