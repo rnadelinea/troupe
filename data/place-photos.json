@@ -9395,7 +9395,10 @@
   },
   "taipei-elephant-mountain": {
     "name": "Elephant Mountain",
-    "city": "Taipei"
+    "city": "Taipei",
+    "author": "4300streetcar",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taipei_night_skyline_from_Elephant_Mountain_May_2025_2.jpg"
   },
   "taipei-fu-hang-dou-jiang": {
     "name": "Fu Hang Dou Jiang",
@@ -9456,5 +9459,100 @@
   "phu-quoc-dai-beach": {
     "name": "Dai Beach",
     "city": "Phu Quoc"
+  },
+  "rome-santa-maria-della-vittoria": {
+    "name": "Santa Maria della Vittoria",
+    "city": "Rome",
+    "author": "Livioandronico2013",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_della_Vittoria_in_Rome_-_Interior.jpg"
+  },
+  "rome-baths-of-diocletian": {
+    "name": "Baths of Diocletian",
+    "city": "Rome",
+    "author": "Unknown author",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Baths_of_Diocletian-Antmoose1.jpg"
+  },
+  "rome-santa-maria-degli-angeli-e-dei-martiri": {
+    "name": "Santa Maria degli Angeli e dei Martiri",
+    "city": "Rome",
+    "author": "NateBergin",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:01_Santa_Maria_degli_Angeli.jpg"
+  },
+  "barcelona-placa-de-catalunya": {
+    "name": "Plaça de Catalunya",
+    "city": "Barcelona",
+    "author": "Tango7174",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Catalunya_Barcelona1_tango7174.jpg"
+  },
+  "chiang-mai-lanna-folklife-museum": {
+    "name": "Lanna Folklife Museum",
+    "city": "Chiang Mai",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lanna_Folklife_Museum.jpg"
+  },
+  "chiang-mai-wat-phan-tao": {
+    "name": "Wat Phan Tao",
+    "city": "Chiang Mai",
+    "author": "กสิณธร ราชโอรส",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:(2022)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%B1%E0%B8%99%E0%B9%80%E0%B8%95%E0%B8%B2_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88,Wat_Pan_Tao_(1).jpg"
+  },
+  "bangkok-democracy-monument": {
+    "name": "Democracy Monument",
+    "city": "Bangkok",
+    "author": "Nawit science",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:010-Democracy_Monument.jpg"
+  },
+  "bangkok-wat-ratchanatdaram": {
+    "name": "Wat Ratchanatdaram",
+    "city": "Bangkok",
+    "author": "BerryJ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:03-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1.jpg"
+  },
+  "singapore-kong-meng-san-phor-kark-see-monastery": {
+    "name": "Kong Meng San Phor Kark See Monastery",
+    "city": "Singapore",
+    "author": "Terence Ong",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kong_Meng_San_Phor_Kark_See_Temple_45.JPG"
+  },
+  "macau-casa-garden": {
+    "name": "Casa Garden",
+    "city": "Macau",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Casa_Garden,_2023_(03).jpg"
+  },
+  "da-lat-linh-son-pagoda": {
+    "name": "Linh Son Pagoda",
+    "city": "Da Lat",
+    "author": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_S%C6%A1n_2.jpg"
+  },
+  "barcelona-centre-de-cultura-contemporania-de-barcelona": {
+    "name": "Centre de Cultura Contemporània de Barcelona",
+    "city": "Barcelona",
+    "author": "Enric",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:017_Casa_de_la_Caritat,_pati_de_les_Dones,_CCCB,_c._Montalegre_5_(Barcelona).jpg"
+  },
+  "kaohsiung-holy-rosary-cathedral": {
+    "name": "Holy Rosary Cathedral",
+    "city": "Kaohsiung",
+    "author": "褒忠國中 雲端網",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Holy_Rosary_Cathedral_of_Kaohsiung_2014-05-29.jpg"
+  },
+  "chiang-mai-suan-buak-hat-park": {
+    "name": "Suan Buak Hat Park",
+    "city": "Chiang Mai"
   }
 }

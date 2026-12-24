@@ -5,7 +5,7 @@
   "currency": "GBP",
   "lat": 51.5072,
   "lng": -0.1276,
-  "updatedAt": "2026-12-24T15:29:28.568Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "london-tower-of-london",
@@ -17,7 +17,7 @@
       "lng": -0.07611,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "castle",
+      "theme": "landmark",
       "defaultDurationMinutes": 180,
       "source": "curated"
     },
@@ -197,7 +197,7 @@
       "lng": -0.12806,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },

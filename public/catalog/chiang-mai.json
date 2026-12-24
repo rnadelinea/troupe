@@ -5,7 +5,7 @@
   "currency": "THB",
   "lat": 18.7883,
   "lng": 98.9853,
-  "updatedAt": "2026-12-24T13:37:20.816Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "chiang-mai-wat-phra-that-doi-suthep",
@@ -59,7 +59,7 @@
       "lng": 98.99333,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },
@@ -341,6 +341,48 @@
       "listCategoryKey": "shopping",
       "theme": "shops",
       "defaultDurationMinutes": 75,
+      "source": "curated"
+    },
+    {
+      "id": "chiang-mai-suan-buak-hat-park",
+      "name": "Suan Buak Hat Park",
+      "address": "Chiang Mai, Thailand",
+      "city": "Chiang Mai",
+      "country": "Thailand",
+      "lat": 18.7821,
+      "lng": 98.9793,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "nature",
+      "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "chiang-mai-lanna-folklife-museum",
+      "name": "Lanna Folklife Museum",
+      "address": "Chiang Mai, Thailand",
+      "city": "Chiang Mai",
+      "country": "Thailand",
+      "lat": 18.79022,
+      "lng": 98.98844,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "theme": "museum",
+      "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "chiang-mai-wat-phan-tao",
+      "name": "Wat Phan Tao",
+      "address": "Chiang Mai, Thailand",
+      "city": "Chiang Mai",
+      "country": "Thailand",
+      "lat": 18.7878,
+      "lng": 98.9878,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "temple",
+      "defaultDurationMinutes": 30,
       "source": "curated"
     }
   ]

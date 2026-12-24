@@ -5,7 +5,7 @@
   "currency": "PHP",
   "lat": 9.85,
   "lng": 124.1435,
-  "updatedAt": "2026-12-24T15:29:28.568Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "bohol-chocolate-hills",
@@ -101,6 +101,7 @@
       "lng": 123.8792,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "landmark",
       "defaultDurationMinutes": 20,
       "source": "curated"
     },

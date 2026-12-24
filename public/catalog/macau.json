@@ -5,7 +5,7 @@
   "currency": "HKD",
   "lat": 22.1987,
   "lng": 113.5439,
-  "updatedAt": "2026-12-24T13:51:16.363Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "macau-ruins-of-saint-pauls",
@@ -30,7 +30,7 @@
       "lng": 113.53967,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },
@@ -311,6 +311,20 @@
       "listCategoryKey": "activities",
       "theme": "fun",
       "defaultDurationMinutes": 105,
+      "source": "curated"
+    },
+    {
+      "id": "macau-casa-garden",
+      "name": "Casa Garden",
+      "address": "Macau",
+      "city": "Macau",
+      "country": "Macau",
+      "lat": 22.20031,
+      "lng": 113.53989,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "landmark",
+      "defaultDurationMinutes": 45,
       "source": "curated"
     }
   ]

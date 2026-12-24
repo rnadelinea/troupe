@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 12.2388,
   "lng": 109.1967,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "nha-trang-po-nagar-cham-towers",
@@ -199,6 +199,7 @@
       "lng": 109.19693,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "landmark",
       "defaultDurationMinutes": 20,
       "source": "curated"
     },

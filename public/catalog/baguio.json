@@ -5,7 +5,7 @@
   "currency": "PHP",
   "lat": 16.4023,
   "lng": 120.596,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "baguio-burnham-park",
@@ -73,6 +73,7 @@
       "lng": 120.62139,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "landmark",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },
@@ -170,7 +171,7 @@
       "lng": 120.58061,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "temple",
+      "theme": "church",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },

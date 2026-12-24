@@ -76,7 +76,7 @@ import { readTripFile } from "@/lib/trip-import";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { rideEnds } from "@/lib/day-route";
 import { inGuideSeason } from "@/lib/guide";
-import { parseReel } from "@/lib/reels";
+import { buildReelFeed, parseReel } from "@/lib/reels";
 import { sceneFor, THEME_KEY } from "@/lib/theme";
 import { detailEdits } from "@/lib/edits/details";
 import { memberEdits } from "@/lib/edits/members";
@@ -292,7 +292,6 @@ export function TroupeApp() {
     useState<Exclude<MemberRole, "owner">>("editor");
   const [confirmTripAction, setConfirmTripAction] = useState<TripAction | null>(null);
   const reelId = useRef<string | null>(null);
-  const [reelsView, setReelsView] = useReelsView();
   const [openedPlace, setOpenedPlace] = useState<SavedPlace | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   // Few open it, so its code comes in once the app has settled
@@ -910,6 +909,9 @@ export function TroupeApp() {
   // The trip's country picks the app's ink, and the phone's status bar follows it
   const activeTripCities = useMemo(() => resolvedTrip ? citiesOf(resolvedTrip) : [], [resolvedTrip]);
   const discoveryCities = useDiscoveryCities(activeTripCities);
+  const links = resolvedTrip?.details?.links;
+  const noVideos = useMemo(() => buildReelFeed(links ?? [], discoveryCities).length === 0, [links, discoveryCities]);
+  const [reelsView, setReelsView] = useReelsView(resolvedTrip?.id, noVideos);
   const scene = resolvedTrip ? sceneFor(activeTripCities) : null;
   useLayoutEffect(() => {
     const root = document.documentElement;

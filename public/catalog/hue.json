@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 16.4637,
   "lng": 107.5909,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "vn-hue-citadel",
@@ -72,7 +72,7 @@
       "lng": 107.59029,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "castle",
+      "theme": "landmark",
       "defaultDurationMinutes": 60,
       "source": "curated"
     },
@@ -86,7 +86,7 @@
       "lng": 107.56778,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "castle",
+      "theme": "landmark",
       "defaultDurationMinutes": 75,
       "source": "curated"
     },
@@ -100,7 +100,7 @@
       "lng": 107.566,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "castle",
+      "theme": "landmark",
       "defaultDurationMinutes": 75,
       "source": "curated"
     },
@@ -114,7 +114,7 @@
       "lng": 107.59648,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "castle",
+      "theme": "landmark",
       "defaultDurationMinutes": 60,
       "source": "curated"
     },

@@ -5,7 +5,7 @@
   "currency": "EUR",
   "lat": 41.9028,
   "lng": 12.4964,
-  "updatedAt": "2026-12-24T15:29:28.568Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "rome-colosseum",
@@ -17,7 +17,7 @@
       "lng": 12.4922,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "castle",
+      "theme": "landmark",
       "defaultDurationMinutes": 120,
       "source": "curated"
     },
@@ -57,7 +57,7 @@
       "lng": 12.4768,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "temple",
+      "theme": "church",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },
@@ -71,6 +71,7 @@
       "lng": 12.48306,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "landmark",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },
@@ -84,7 +85,7 @@
       "lng": 12.4828,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },
@@ -154,7 +155,7 @@
       "lng": 12.4731,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },
@@ -278,7 +279,7 @@
       "lng": 12.4831,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "view",
+      "theme": "landmark",
       "defaultDurationMinutes": 60,
       "source": "curated"
     },
@@ -308,6 +309,47 @@
       "listCategoryKey": "shopping",
       "theme": "market",
       "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "rome-santa-maria-della-vittoria",
+      "name": "Santa Maria della Vittoria",
+      "address": "Rome, Italy",
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.90472,
+      "lng": 12.49417,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "church",
+      "defaultDurationMinutes": 30,
+      "source": "curated"
+    },
+    {
+      "id": "rome-baths-of-diocletian",
+      "name": "Baths of Diocletian",
+      "address": "Rome, Italy",
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.903,
+      "lng": 12.498,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "rome-santa-maria-degli-angeli-e-dei-martiri",
+      "name": "Santa Maria degli Angeli e dei Martiri",
+      "address": "Rome, Italy",
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.90306,
+      "lng": 12.49694,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "church",
+      "defaultDurationMinutes": 30,
       "source": "curated"
     }
   ]

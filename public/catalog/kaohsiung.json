@@ -5,7 +5,7 @@
   "currency": "TWD",
   "lat": 22.6273,
   "lng": 120.3014,
-  "updatedAt": "2026-12-24T13:37:20.816Z",
+  "updatedAt": "2026-12-24T15:41:04.724Z",
   "places": [
     {
       "id": "kaohsiung-dragon-and-tiger-pagodas",
@@ -310,6 +310,20 @@
       "category": "sight",
       "listCategoryKey": "sights",
       "theme": "temple",
+      "defaultDurationMinutes": 30,
+      "source": "curated"
+    },
+    {
+      "id": "kaohsiung-holy-rosary-cathedral",
+      "name": "Holy Rosary Cathedral",
+      "address": "Kaohsiung, Taiwan",
+      "city": "Kaohsiung",
+      "country": "Taiwan",
+      "lat": 22.62022,
+      "lng": 120.29165,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "church",
       "defaultDurationMinutes": 30,
       "source": "curated"
     }

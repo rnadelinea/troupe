@@ -5,7 +5,7 @@
   "currency": "SGD",
   "lat": 3.139,
   "lng": 101.6869,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "kuala-lumpur-petronas-towers",
@@ -59,7 +59,7 @@
       "lng": 101.6935,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },

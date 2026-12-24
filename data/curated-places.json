@@ -2160,6 +2160,7 @@
     "lng": 136.90687,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "street",
     "defaultDurationMinutes": 320,
     "estimatedPrice": {
       "amount": 5800,
@@ -2709,6 +2710,7 @@
     "lng": 137.25785,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "street",
     "defaultDurationMinutes": 360,
     "estimatedPrice": {
       "amount": 0,
@@ -3035,6 +3037,7 @@
     "lng": 136.90763,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "street",
     "defaultDurationMinutes": 45
   },
   {
@@ -3179,6 +3182,7 @@
     "lng": 135.50318,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "street",
     "defaultDurationMinutes": 90
   },
   {
@@ -3568,6 +3572,7 @@
     "lng": 137.25966,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "street",
     "defaultDurationMinutes": 90
   },
   {
@@ -14985,6 +14990,7 @@
     "lng": 124.01528,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -15137,6 +15143,7 @@
     "lng": 123.8792,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 20,
     "source": "curated"
   },
@@ -15444,6 +15451,7 @@
     "lng": 120.62139,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -15541,7 +15549,7 @@
     "lng": 120.58061,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "temple",
+    "theme": "church",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -16155,6 +16163,7 @@
     "lng": 141.35368,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -16503,7 +16512,7 @@
     "lng": 2.29503,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "view",
+    "theme": "landmark",
     "defaultDurationMinutes": 60,
     "source": "curated"
   },
@@ -16822,7 +16831,7 @@
     "lng": -0.07611,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "castle",
+    "theme": "landmark",
     "defaultDurationMinutes": 180,
     "source": "curated"
   },
@@ -17002,7 +17011,7 @@
     "lng": -0.12806,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -17156,7 +17165,7 @@
     "lng": 12.4922,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "castle",
+    "theme": "landmark",
     "defaultDurationMinutes": 120,
     "source": "curated"
   },
@@ -17196,7 +17205,7 @@
     "lng": 12.4768,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "temple",
+    "theme": "church",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -17210,6 +17219,7 @@
     "lng": 12.48306,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -17223,7 +17233,7 @@
     "lng": 12.4828,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -17293,7 +17303,7 @@
     "lng": 12.4731,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -17417,7 +17427,7 @@
     "lng": 12.4831,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "view",
+    "theme": "landmark",
     "defaultDurationMinutes": 60,
     "source": "curated"
   },
@@ -17447,6 +17457,47 @@
     "listCategoryKey": "shopping",
     "theme": "market",
     "defaultDurationMinutes": 60,
+    "source": "curated"
+  },
+  {
+    "id": "rome-santa-maria-della-vittoria",
+    "name": "Santa Maria della Vittoria",
+    "address": "Rome, Italy",
+    "city": "Rome",
+    "country": "Italy",
+    "lat": 41.90472,
+    "lng": 12.49417,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "church",
+    "defaultDurationMinutes": 30,
+    "source": "curated"
+  },
+  {
+    "id": "rome-baths-of-diocletian",
+    "name": "Baths of Diocletian",
+    "address": "Rome, Italy",
+    "city": "Rome",
+    "country": "Italy",
+    "lat": 41.903,
+    "lng": 12.498,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "source": "curated"
+  },
+  {
+    "id": "rome-santa-maria-degli-angeli-e-dei-martiri",
+    "name": "Santa Maria degli Angeli e dei Martiri",
+    "address": "Rome, Italy",
+    "city": "Rome",
+    "country": "Italy",
+    "lat": 41.90306,
+    "lng": 12.49694,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "church",
+    "defaultDurationMinutes": 30,
     "source": "curated"
   },
   {
@@ -17758,6 +17809,33 @@
     "source": "curated"
   },
   {
+    "id": "barcelona-centre-de-cultura-contemporania-de-barcelona",
+    "name": "Centre de Cultura Contemporània de Barcelona",
+    "address": "Barcelona, Spain",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.38361,
+    "lng": 2.16667,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "theme": "museum",
+    "defaultDurationMinutes": 90,
+    "source": "curated"
+  },
+  {
+    "id": "barcelona-placa-de-catalunya",
+    "name": "Plaça de Catalunya",
+    "address": "Barcelona, Spain",
+    "city": "Barcelona",
+    "country": "Spain",
+    "lat": 41.38667,
+    "lng": 2.17,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "source": "curated"
+  },
+  {
     "id": "new-york-statue-of-liberty",
     "name": "Statue of Liberty",
     "address": "Flagpole Plaza, New York, United States",
@@ -17794,7 +17872,7 @@
     "lng": -73.9858,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -18462,7 +18540,7 @@
     "lng": 144.96871,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -18656,6 +18734,7 @@
     "lng": 144.97344,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 60,
     "source": "curated"
   },
@@ -19423,7 +19502,7 @@
     "lng": 98.99333,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 30,
     "source": "curated"
   },
@@ -19705,6 +19784,48 @@
     "listCategoryKey": "shopping",
     "theme": "shops",
     "defaultDurationMinutes": 75,
+    "source": "curated"
+  },
+  {
+    "id": "chiang-mai-suan-buak-hat-park",
+    "name": "Suan Buak Hat Park",
+    "address": "Chiang Mai, Thailand",
+    "city": "Chiang Mai",
+    "country": "Thailand",
+    "lat": 18.7821,
+    "lng": 98.9793,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "nature",
+    "defaultDurationMinutes": 45,
+    "source": "curated"
+  },
+  {
+    "id": "chiang-mai-lanna-folklife-museum",
+    "name": "Lanna Folklife Museum",
+    "address": "Chiang Mai, Thailand",
+    "city": "Chiang Mai",
+    "country": "Thailand",
+    "lat": 18.79022,
+    "lng": 98.98844,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "theme": "museum",
+    "defaultDurationMinutes": 60,
+    "source": "curated"
+  },
+  {
+    "id": "chiang-mai-wat-phan-tao",
+    "name": "Wat Phan Tao",
+    "address": "Chiang Mai, Thailand",
+    "city": "Chiang Mai",
+    "country": "Thailand",
+    "lat": 18.7878,
+    "lng": 98.9878,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "temple",
+    "defaultDurationMinutes": 30,
     "source": "curated"
   },
   {
@@ -20044,6 +20165,33 @@
     "source": "curated"
   },
   {
+    "id": "bangkok-democracy-monument",
+    "name": "Democracy Monument",
+    "address": "Bangkok, Thailand",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "lat": 13.75667,
+    "lng": 100.50167,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "source": "curated"
+  },
+  {
+    "id": "bangkok-wat-ratchanatdaram",
+    "name": "Wat Ratchanatdaram",
+    "address": "Bangkok, Thailand",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "lat": 13.75472,
+    "lng": 100.50472,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "temple",
+    "defaultDurationMinutes": 60,
+    "source": "curated"
+  },
+  {
     "id": "kuala-lumpur-petronas-towers",
     "name": "Petronas Towers",
     "address": "Persiaran Petronas, Kuala Lumpur, Malaysia",
@@ -20095,7 +20243,7 @@
     "lng": 101.6935,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -20756,6 +20904,20 @@
     "source": "curated"
   },
   {
+    "id": "singapore-kong-meng-san-phor-kark-see-monastery",
+    "name": "Kong Meng San Phor Kark See Monastery",
+    "address": "Singapore",
+    "city": "Singapore",
+    "country": "Singapore",
+    "lat": 1.3614,
+    "lng": 103.836,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "temple",
+    "defaultDurationMinutes": 60,
+    "source": "curated"
+  },
+  {
     "id": "macau-ruins-of-saint-pauls",
     "name": "Ruins of Saint Paul's",
     "address": "Macau",
@@ -20778,7 +20940,7 @@
     "lng": 113.53967,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -21059,6 +21221,20 @@
     "listCategoryKey": "activities",
     "theme": "fun",
     "defaultDurationMinutes": 105,
+    "source": "curated"
+  },
+  {
+    "id": "macau-casa-garden",
+    "name": "Casa Garden",
+    "address": "Macau",
+    "city": "Macau",
+    "country": "Macau",
+    "lat": 22.20031,
+    "lng": 113.53989,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "landmark",
+    "defaultDurationMinutes": 45,
     "source": "curated"
   },
   {
@@ -22038,6 +22214,20 @@
     "source": "curated"
   },
   {
+    "id": "kaohsiung-holy-rosary-cathedral",
+    "name": "Holy Rosary Cathedral",
+    "address": "Kaohsiung, Taiwan",
+    "city": "Kaohsiung",
+    "country": "Taiwan",
+    "lat": 22.62022,
+    "lng": 120.29165,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "church",
+    "defaultDurationMinutes": 30,
+    "source": "curated"
+  },
+  {
     "id": "nha-trang-po-nagar-cham-towers",
     "name": "Po Nagar Cham Towers",
     "address": "Cầu Xóm Bóng, Nha Trang, Vietnam",
@@ -22229,6 +22419,7 @@
     "lng": 109.19693,
     "category": "sight",
     "listCategoryKey": "sights",
+    "theme": "landmark",
     "defaultDurationMinutes": 20,
     "source": "curated"
   },
@@ -22284,7 +22475,7 @@
     "lng": 107.59029,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "castle",
+    "theme": "landmark",
     "defaultDurationMinutes": 60,
     "source": "curated"
   },
@@ -22298,7 +22489,7 @@
     "lng": 107.56778,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "castle",
+    "theme": "landmark",
     "defaultDurationMinutes": 75,
     "source": "curated"
   },
@@ -22312,7 +22503,7 @@
     "lng": 107.566,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "castle",
+    "theme": "landmark",
     "defaultDurationMinutes": 75,
     "source": "curated"
   },
@@ -22326,7 +22517,7 @@
     "lng": 107.59648,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "castle",
+    "theme": "landmark",
     "defaultDurationMinutes": 60,
     "source": "curated"
   },
@@ -22630,7 +22821,7 @@
     "lng": 108.44483,
     "category": "sight",
     "listCategoryKey": "sights",
-    "theme": "street",
+    "theme": "landmark",
     "defaultDurationMinutes": 45,
     "source": "curated"
   },
@@ -22674,6 +22865,20 @@
     "listCategoryKey": "shopping",
     "theme": "market",
     "defaultDurationMinutes": 60,
+    "source": "curated"
+  },
+  {
+    "id": "da-lat-linh-son-pagoda",
+    "name": "Linh Son Pagoda",
+    "address": "Da Lat, Vietnam",
+    "city": "Da Lat",
+    "country": "Vietnam",
+    "lat": 11.95,
+    "lng": 108.43694,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "theme": "temple",
+    "defaultDurationMinutes": 45,
     "source": "curated"
   },
   {

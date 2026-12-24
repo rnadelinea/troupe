@@ -5,7 +5,7 @@
   "currency": "EUR",
   "lat": 41.3874,
   "lng": 2.1686,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:41:04.724Z",
   "places": [
     {
       "id": "barcelona-sagrada-familia",
@@ -313,6 +313,33 @@
       "listCategoryKey": "activities",
       "theme": "museum",
       "defaultDurationMinutes": 105,
+      "source": "curated"
+    },
+    {
+      "id": "barcelona-centre-de-cultura-contemporania-de-barcelona",
+      "name": "Centre de Cultura Contemporània de Barcelona",
+      "address": "Barcelona, Spain",
+      "city": "Barcelona",
+      "country": "Spain",
+      "lat": 41.38361,
+      "lng": 2.16667,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "theme": "museum",
+      "defaultDurationMinutes": 90,
+      "source": "curated"
+    },
+    {
+      "id": "barcelona-placa-de-catalunya",
+      "name": "Plaça de Catalunya",
+      "address": "Barcelona, Spain",
+      "city": "Barcelona",
+      "country": "Spain",
+      "lat": 41.38667,
+      "lng": 2.17,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
       "source": "curated"
     }
   ]

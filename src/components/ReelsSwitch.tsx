@@ -11,21 +11,26 @@ const VIEWS: Array<{ id: ReelsView; label: string }> = [
 ];
 const VIEW_KEY = "troupe_reels_view_v1";
 
-/** Which half of the Reels tab is showing, as it was left on this device */
-export function useReelsView(): [ReelsView, (view: ReelsView) => void] {
+/**
+ * Which half of the Reels tab is showing, as it was left on this device.
+ * A trip with no videos opens on its photos, until someone picks a side for it.
+ */
+export function useReelsView(tripId: string | undefined, noVideos: boolean): [ReelsView, (view: ReelsView) => void] {
   const [view, setView] = useState<ReelsView>("videos");
+  const [pickedFor, setPickedFor] = useState<string>();
   useEffect(() => {
     if (localStorage.getItem(VIEW_KEY) === "photos") setView("photos");
   }, []);
   function change(next: ReelsView) {
     setView(next);
+    setPickedFor(tripId);
     try {
       localStorage.setItem(VIEW_KEY, next);
     } catch {
       // The choice lasts until the app closes
     }
   }
-  return [view, change];
+  return [noVideos && pickedFor !== tripId ? "photos" : view, change];
 }
 
 /** Keeps the switch's place in a page's top row. The one switch itself lies over both pages */

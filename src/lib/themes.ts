@@ -14,6 +14,7 @@ export const THEMES = [
   { id: "nature", label: "Nature", art: "Bamboo" },
   { id: "shops", label: "Shopping", art: "Shopping street" },
   { id: "shrine", label: "Shrines", art: "Torii shrine" },
+  { id: "landmark", label: "Landmarks", art: "Arc de Triomphe" },
   { id: "view", label: "Views", art: "Tower" },
   { id: "street", label: "Old streets", art: "Sanmachi" },
   { id: "museum", label: "Museums", art: "Museum" },
@@ -76,5 +77,5 @@ export function themeOf(item: Pick<PlaceSearchResult, "name" | "listCategoryKey"
   if (item.listCategoryKey === "cafes") return "cafe";
   if (item.listCategoryKey === "shopping") return "shops";
   return BY_NAME.find(([test]) => test.test(item.name))?.[1] ??
-    (item.listCategoryKey === "activities" ? "show" : "street");
+    (item.listCategoryKey === "activities" ? "show" : "landmark");
 }

@@ -5,7 +5,7 @@
   "currency": "AUD",
   "lat": -37.8136,
   "lng": 144.9631,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "melbourne-queen-victoria-market",
@@ -31,7 +31,7 @@
       "lng": 144.96871,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },
@@ -225,6 +225,7 @@
       "lng": 144.97344,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "landmark",
       "defaultDurationMinutes": 60,
       "source": "curated"
     },

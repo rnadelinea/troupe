@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 43.0618,
   "lng": 141.3545,
-  "updatedAt": "2026-12-24T13:37:20.816Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "sapporo-odori-park",
@@ -31,6 +31,7 @@
       "lng": 141.35368,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "landmark",
       "defaultDurationMinutes": 30,
       "source": "curated"
     },

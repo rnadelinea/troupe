@@ -5,7 +5,7 @@
   "currency": "THB",
   "lat": 13.7563,
   "lng": 100.5018,
-  "updatedAt": "2026-12-24T13:37:20.816Z",
+  "updatedAt": "2026-12-24T15:41:04.724Z",
   "places": [
     {
       "id": "th-grand-palace",
@@ -410,6 +410,33 @@
       "listCategoryKey": "activities",
       "theme": "museum",
       "defaultDurationMinutes": 75,
+      "source": "curated"
+    },
+    {
+      "id": "bangkok-democracy-monument",
+      "name": "Democracy Monument",
+      "address": "Bangkok, Thailand",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.75667,
+      "lng": 100.50167,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "source": "curated"
+    },
+    {
+      "id": "bangkok-wat-ratchanatdaram",
+      "name": "Wat Ratchanatdaram",
+      "address": "Bangkok, Thailand",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.75472,
+      "lng": 100.50472,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "temple",
+      "defaultDurationMinutes": 60,
       "source": "curated"
     }
   ]

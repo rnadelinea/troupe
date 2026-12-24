@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 11.9404,
   "lng": 108.4583,
-  "updatedAt": "2026-12-24T13:51:06.667Z",
+  "updatedAt": "2026-12-24T15:43:54.992Z",
   "places": [
     {
       "id": "vn-dalat-datanla",
@@ -212,7 +212,7 @@
       "lng": 108.44483,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "street",
+      "theme": "landmark",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },
@@ -256,6 +256,20 @@
       "listCategoryKey": "shopping",
       "theme": "market",
       "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "da-lat-linh-son-pagoda",
+      "name": "Linh Son Pagoda",
+      "address": "Da Lat, Vietnam",
+      "city": "Da Lat",
+      "country": "Vietnam",
+      "lat": 11.95,
+      "lng": 108.43694,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "temple",
+      "defaultDurationMinutes": 45,
       "source": "curated"
     }
   ]

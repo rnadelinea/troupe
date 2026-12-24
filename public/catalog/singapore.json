@@ -5,7 +5,7 @@
   "currency": "SGD",
   "lat": 1.3521,
   "lng": 103.8198,
-  "updatedAt": "2026-12-24T15:29:28.568Z",
+  "updatedAt": "2026-12-24T15:41:04.724Z",
   "places": [
     {
       "id": "sg-gardens",
@@ -438,6 +438,20 @@
       "listCategoryKey": "sights",
       "theme": "nature",
       "defaultDurationMinutes": 150,
+      "source": "curated"
+    },
+    {
+      "id": "singapore-kong-meng-san-phor-kark-see-monastery",
+      "name": "Kong Meng San Phor Kark See Monastery",
+      "address": "Singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.3614,
+      "lng": 103.836,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "theme": "temple",
+      "defaultDurationMinutes": 60,
       "source": "curated"
     }
   ]
