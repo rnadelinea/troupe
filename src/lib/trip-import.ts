@@ -1,3 +1,4 @@
+import { newInviteCode } from "@/lib/members";
 import type { ImageAttachment, Trip, TripMember } from "@/types/trip";
 
 /** What a saved trip holds. Anything else in the file is left out, since the database refuses it. */
@@ -5,6 +6,12 @@ const FIELDS = [
   "title", "subtitle", "startDate", "endDate", "summaryCurrency", "members", "days",
   "placeLists", "savedPlaces", "items", "tiers", "travelSegments", "details", "activityLog",
 ] as const;
+
+const LISTS = ["days", "members", "placeLists", "savedPlaces", "items", "activityLog"] as const;
+const DETAIL_LISTS = ["flights", "links", "checklist", "bookingScreenshots"] as const;
+const isMap = (value: unknown) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+/** Missing is fine. Anything but a list of things would stop the app from opening, every time. */
+const isList = (value: unknown) => value == null || (Array.isArray(value) && value.every(isMap));
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const random = (length: number) =>
@@ -58,7 +65,10 @@ export function readTripFile(text: string, me: { uid: string | null; email: stri
     !raw || typeof raw.title !== "string" || !raw.title.trim() ||
     !DAY.test(String(raw.startDate)) || !DAY.test(String(raw.endDate)) ||
     !Array.isArray(raw.days) || !raw.days.length ||
-    !Array.isArray(raw.members) || !raw.members.length
+    !Array.isArray(raw.members) || !raw.members.length ||
+    !LISTS.every((key) => isList(raw[key])) ||
+    ![raw.tiers, raw.travelSegments, raw.details].every((value) => value == null || isMap(value)) ||
+    !DETAIL_LISTS.every((key) => isList((raw.details as Record<string, unknown> | undefined)?.[key]))
   ) {
     throw new Error("Not a trip file");
   }
@@ -71,6 +81,10 @@ export function readTripFile(text: string, me: { uid: string | null; email: stri
     function (key, value) {
       if (key === "tripId") return id;
       if (key === "cloud") return undefined;
+      // A link that runs code instead of opening a page
+      if (typeof value === "string" && /url$/i.test(key) && key !== "localDataUrl" && /^\s*(?:javascript|data|vbscript):/i.test(value)) {
+        return undefined;
+      }
       if (key === "localDataUrl") {
         if (typeof value === "string" && value.startsWith("data:image/")) {
           photos.push({ attachment: this as ImageAttachment, dataUrl: value });
@@ -91,7 +105,7 @@ export function readTripFile(text: string, me: { uid: string | null; email: stri
   const trip = {
     ...copy,
     id,
-    inviteCode: `TROUPE-${random(6)}`,
+    inviteCode: newInviteCode(),
     summaryCurrency: "PHP",
     members: members.map((member) => {
       const rest = { ...member };

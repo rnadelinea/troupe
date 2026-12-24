@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Minus } from "lucide-react";
+import { fadePopover } from "@/lib/motion";
 import { groupRanks, placeKey, ranksOf, ranksOfOthers, tiers, type OthersRank, type TierPlace } from "@/lib/place-tiers";
 import type { Rank, SavedPlace, Trip } from "@/types/trip";
 import { SaveButton } from "./PlaceCard";
@@ -68,10 +69,15 @@ export function TierPicker<T extends TierPlace>({ item, anchor, rank, others, pl
     const above = box.top - menu.offsetHeight - 8;
     menu.style.left = Math.max(10, Math.min(left, document.documentElement.clientWidth - menu.offsetWidth - 10)) + "px";
     menu.style.top = (above >= 10 ? above : box.bottom + 8) + "px";
+    menu.style.transformOrigin = above >= 10 ? "50% 100%" : "50% 0";
     const close = () => closeRef.current();
     const onToggle = () => {
       if (!menu.matches(":popover-open")) close();
     };
+    const onBeforeToggle = (e: Event) => {
+      if ((e as ToggleEvent).newState === "closed") fadePopover(menu);
+    };
+    menu.addEventListener("beforetoggle", onBeforeToggle);
     menu.addEventListener("toggle", onToggle);
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
@@ -79,6 +85,9 @@ export function TierPicker<T extends TierPlace>({ item, anchor, rank, others, pl
     // With no tier yet, no letter gets the focus ring: it would look already chosen
     (current ?? menu).focus({ preventScroll: true });
     return () => {
+      // Still open here when a choice, not a tap outside, takes it away
+      fadePopover(menu);
+      menu.removeEventListener("beforetoggle", onBeforeToggle);
       menu.removeEventListener("toggle", onToggle);
       window.removeEventListener("scroll", close, true);
       window.removeEventListener("resize", close);

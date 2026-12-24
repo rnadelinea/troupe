@@ -15,7 +15,13 @@ export interface TierPlace {
   lat: number;
   lng: number;
 }
-export const placeKey = (item: { city: string; name: string }) => JSON.stringify([item.city, item.name]).normalize().toLowerCase();
+const keys = new WeakMap<object, string>();
+/** Kept per place, because the tier list asks for each one's many times over. Places are replaced, never changed. */
+export function placeKey(item: { city: string; name: string }): string {
+  let key = keys.get(item);
+  if (key === undefined) keys.set(item, (key = JSON.stringify([item.city, item.name]).normalize().toLowerCase()));
+  return key;
+}
 
 const isRank = (value: unknown): value is Rank => tiers.some(([id]) => id === value);
 

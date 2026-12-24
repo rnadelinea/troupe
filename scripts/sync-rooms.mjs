@@ -40,6 +40,11 @@ export function createSync(dir) {
     return room;
   }
 
+  /** A guessed key opens an empty room, which isn't worth remembering. */
+  const forget = (key, room) => {
+    if (!room.epoch && !room.listeners.size && !room.timer) rooms.delete(key);
+  };
+
   const isGone = (room) => Boolean(room.cells.get(GONE)?.[0]);
   /** Drops everything but the mark, which is how phones that were away find out. */
   function empty(key, room) {
@@ -127,6 +132,7 @@ export function createSync(dir) {
     for (const [path, [value, stamp, rev]] of room.cells) {
       if (rev > since && sent.get(path)?.[1] !== stamp) cells.push([path, [value, stamp]]);
     }
+    forget(key, room);
     return { epoch: room.epoch, rev: room.rev, cells };
   }
 
@@ -140,12 +146,15 @@ export function createSync(dir) {
       clearInterval(beat);
       room.listeners.delete(res);
       tell(room);
+      forget(key, room);
     });
   }
 
   /** Answers /api/sync requests. False means it's for something else. */
   async function handle(req, res) {
-    const url = new URL(req.url, "http://localhost");
+    // An address like "//" can't be read, and an error here would stop the server
+    const url = URL.parse(req.url, "http://localhost");
+    if (!url) return reply(res, 400, {}), true;
     if (url.pathname !== "/api/sync" && !url.pathname.startsWith("/api/sync/")) return false;
     try {
       const [key, kind, id] = url.pathname.slice("/api/sync/".length).split("/");
@@ -164,7 +173,9 @@ export function createSync(dir) {
         return listen(key, req, res, (url.searchParams.get("as") ?? "").slice(0, 80)), true;
       }
       if (kind === "photos" && id) {
-        if (!open(key).epoch || isGone(open(key))) return reply(res, 404, {}), true;
+        const room = open(key);
+        forget(key, room);
+        if (!room.epoch || isGone(room)) return reply(res, 404, {}), true;
         const file = join(dir, "photos", hash(key) + "-" + hash(id));
         if (req.method === "GET") {
           const data = await readFile(file, "utf8").catch(() => null);

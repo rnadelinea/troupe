@@ -31,6 +31,8 @@ export function parseReel(
   } catch {
     return null;
   }
+  // It becomes a link, so "javascript://instagram.com/…" must not pass for one
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   const host = url.hostname.replace(/^(www|m)\./, "");
   if (host === "instagram.com") {
     const code = url.pathname.match(

@@ -93,6 +93,10 @@
   inset: 0 0 0 var(--side);
   pointer-events: none;
 }
+/* Kept from above the page, where the ink turns white, for what sits on a light surface */
+.photo-side {
+  --page-ink: var(--ink);
+}
 .photo-page {
   --ink: #fff;
   --muted: #ffffffe6;
@@ -119,7 +123,6 @@
   padding: calc(var(--top) + 5px) 12px 0 0;
 }
 .photo-top select {
-  color-scheme: dark;
   field-sizing: content;
   max-width: 48%;
   min-height: 44px;
@@ -133,9 +136,11 @@
   text-align: right;
   text-align-last: right;
 }
+/* The list opens on the page's own color, so it can't keep the button's white lettering */
 .photo-top select option {
-  background-color: Canvas;
-  color: CanvasText;
+  --ink: var(--page-ink);
+  background-color: var(--surface);
+  color: var(--page-ink);
 }
 
 /* The deck takes all the room there is. The margin under it is for the pile's edges */
@@ -323,6 +328,14 @@ i.photo-card {
   scale: calc(0.86 + 0.14 * var(--skip, 0));
 }
 
+/* A layer each for what moves. Without it Safari paints the photo, stamp and shadows again on every frame */
+.photo-card:is([data-depth="0"], [data-depth="1"]) {
+  will-change: transform;
+}
+.photo-card[data-depth="0"] .card-hint {
+  will-change: opacity, scale;
+}
+
 /* The next card lies flat on the pile, right under the top one */
 .photo-card:is([data-depth="2"], [data-depth="3"]) {
   opacity: 0;
@@ -359,7 +372,7 @@ i.photo-card {
   padding-inline: 18px;
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--ink);
+  color: var(--page-ink);
 }
 
 .photo-end {
@@ -502,43 +515,16 @@ i.photo-card {
   }
 }
 
-/* Between tabs the old page fades, its color eases into the next one's, and the new page comes up on it.
-   The bar stays put. The colors come from turnPage in lib/motion.ts. */
-[data-turning] .navigation {
-  view-transition-name: tab-bar;
+/* Between tabs a sheet of the old page's color comes over it, and the new page comes up from under that.
+   The bar stays put, above even the photos. lib/motion.ts puts the sheet there. */
+.page-veil {
+  position: fixed;
+  z-index: 24;
+  inset: 0;
+  background: var(--paper);
+  pointer-events: none;
+  will-change: opacity;
 }
-::view-transition {
-  background: var(--turn-to);
-  animation: turn-color 0.4s ease-in-out;
-}
-@keyframes turn-color {
-  from {
-    background: var(--turn-from);
-  }
-}
-@keyframes turn-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes turn-in {
-  from {
-    opacity: 0;
-  }
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-}
-::view-transition-old(root) {
-  animation: turn-out 0.2s ease-in-out both;
-}
-::view-transition-new(root) {
-  animation: turn-in 0.34s 0.14s ease-out both;
-}
-::view-transition-old(tab-bar) {
-  display: none;
-}
-::view-transition-new(tab-bar) {
-  animation: none;
+.navigation[data-turning] {
+  z-index: 25;
 }

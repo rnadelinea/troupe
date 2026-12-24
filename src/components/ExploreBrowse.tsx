@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from "react";
 import { ChevronRight, Star } from "lucide-react";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlaceIcon } from "@/components/PlaceIcon";
@@ -33,7 +33,7 @@ export function reviewCount(option?: Pick<KlookOption, "reviews">): number {
   return Number.isFinite(n) ? n * (/k/i.test(option!.reviews!) ? 1000 : 1) : 0;
 }
 
-export function ThemeTiles({
+export const ThemeTiles = memo(function ThemeTiles({
   results,
   value,
   onChange,
@@ -61,7 +61,7 @@ export function ThemeTiles({
       ))}
     </div>
   );
-}
+});
 
 /** The page in outline, until the places have loaded */
 export function BrowseOutline() {
@@ -81,17 +81,27 @@ interface CardProps {
   item: PlaceSearchResult;
   place: SavedPlace;
   saved: boolean;
-  meta?: ReactNode;
+  /** Under its name: its city, its rating on Klook, or else its price */
+  city?: string;
+  rating?: string | number;
+  price?: string;
   hero?: boolean;
-  onOpen: () => void;
-  onSave: () => void;
+  onOpen: (place: SavedPlace) => void;
+  onSave: (place: SavedPlace) => void;
 }
 
-function BrowseCard({ tripId, item, place, saved, meta, hero, onOpen, onSave }: CardProps) {
+/** Saving one place draws only its own card again. */
+const BrowseCard = memo(function BrowseCard({ tripId, item, place, saved, city, rating, price, hero, onOpen, onSave }: CardProps) {
+  const meta = city ? <span>{city}</span> : rating ? (
+    <>
+      <Star aria-hidden="true" /> {rating}
+      {price ? <span className="shelf-price">{price}</span> : null}
+    </>
+  ) : price;
   const open = (e: MouseEvent<HTMLElement>) => {
     const picture = pictureNear(e.currentTarget);
     if (picture) rememberPicture(picture);
-    onOpen();
+    onOpen(place);
   };
   return (
     <article className={hero ? "hero-card" : "shelf-card"}>
@@ -124,7 +134,7 @@ function BrowseCard({ tripId, item, place, saved, meta, hero, onOpen, onSave }: 
         place={place}
         saved={saved}
         onPhoto
-        onToggle={onSave}
+        onToggle={() => onSave(place)}
       />
       {!hero && (
         <button type="button" className="shelf-caption" tabIndex={-1} aria-hidden="true" onClick={open}>
@@ -134,7 +144,7 @@ function BrowseCard({ tripId, item, place, saved, meta, hero, onOpen, onSave }: 
       )}
     </article>
   );
-}
+});
 
 function Shelf({ title, count, onAll, children }: {
   title: string;
@@ -190,7 +200,7 @@ interface ExploreBrowseProps {
   onCity: (city: string) => void;
 }
 
-export function ExploreBrowse({
+export const ExploreBrowse = memo(function ExploreBrowse({
   tripId, city, cities, results, tiles, toPlace, priceOf, usd, isSaved, onOpen, onSave, onTheme, onCity,
 }: ExploreBrowseProps) {
   const { hero, booked, rows } = useMemo(() => {
@@ -226,7 +236,7 @@ export function ExploreBrowse({
     return { hero, booked, rows };
   }, [results, city, cities]);
 
-  const card = (item: PlaceSearchResult, meta?: ReactNode, big = false) => {
+  const card = (item: PlaceSearchResult, line?: Pick<CardProps, "city" | "rating" | "price">, big = false) => {
     const place = toPlace(item);
     return (
       <BrowseCard
@@ -235,10 +245,10 @@ export function ExploreBrowse({
         item={item}
         place={place}
         saved={isSaved(item)}
-        meta={meta ?? priceOf(item, place)}
+        {...(line ?? { price: priceOf(item, place) })}
         hero={big}
-        onOpen={() => onOpen(place)}
-        onSave={() => onSave(place)}
+        onOpen={onOpen}
+        onSave={onSave}
       />
     );
   };
@@ -247,18 +257,16 @@ export function ExploreBrowse({
     <div className="browse">
       {hero.length > 2 && (
         <div className="hero-track no-scrollbar" role="group" aria-label="Places to see">
-          {hero.map((item) => card(item, city ? <></> : <span>{item.city}</span>, true))}
+          {hero.map((item) => card(item, city ? {} : { city: item.city }, true))}
         </div>
       )}
       {tiles}
       {booked.length > 3 && (
         <Shelf title="Most booked on Klook">
-          {booked.map(({ item, option }) => card(item, (
-            <>
-              <Star aria-hidden="true" /> {option.rating}
-              {option.usd ? <span className="shelf-price">{usd(option.usd)}</span> : null}
-            </>
-          )))}
+          {booked.map(({ item, option }) => card(item, {
+            rating: option.rating,
+            price: option.usd ? usd(option.usd) : undefined,
+          }))}
         </Shelf>
       )}
       {rows.map((row) => (
@@ -273,4 +281,4 @@ export function ExploreBrowse({
       ))}
     </div>
   );
-}
+});

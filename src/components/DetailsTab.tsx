@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   Plus,
 } from "lucide-react";
@@ -11,6 +11,7 @@ import {
 import { useCanEdit } from "@/lib/can-edit";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { FlightSheet, FlightTicket } from "@/components/Flights";
+import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import type {
   FlightDetail,
@@ -39,7 +40,7 @@ interface DetailsTabProps {
   onUpdateChecklist: (items: ItemChecklistEntry[]) => void;
 }
 
-export function DetailsTab({
+export const DetailsTab = memo(function DetailsTab({
   trip,
   firebaseUid,
   currentUserId,
@@ -101,7 +102,7 @@ export function DetailsTab({
         </div>
 
         {details.flights.length === 0 ? (
-          <p className="text-sm text-muted">No flights yet</p>
+          <p className="flex items-center gap-3 text-sm text-muted"><EmptyMark kind="fly" />No flights yet</p>
         ) : (
           <div className="winter space-y-2">
             {details.flights.map((flt) => (
@@ -186,4 +187,4 @@ export function DetailsTab({
       />
     </div>
   );
-}
+});

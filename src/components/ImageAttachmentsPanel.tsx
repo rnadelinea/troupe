@@ -55,6 +55,8 @@ export function ImageAttachmentsPanel({
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resolvedUrls, setResolvedUrls] = useState<Record<string, string>>({});
+  const resolved = useRef(resolvedUrls);
+  resolved.current = resolvedUrls;
   const [lightboxImg, setLightboxImg] = useState<ImageAttachment | null>(null);
 
   // Internet photo search state
@@ -74,7 +76,8 @@ export function ImageAttachmentsPanel({
 
     async function loadMissing() {
       for (const att of attachments) {
-        if (resolvedUrls[att.id]) continue;
+        if (cancelled) return;
+        if (resolved.current[att.id]) continue;
         const url = await getTripImageDataUrl(
           tripId,
           att.id,
@@ -96,7 +99,8 @@ export function ImageAttachmentsPanel({
     return () => {
       cancelled = true;
     };
-  }, [attachments, tripId, resolvedUrls]);
+    // Not again after each one arrives, which would ask for the next one twice
+  }, [attachments, tripId]);
 
   async function processFiles(files: File[]) {
     if (files.length === 0 || !canEdit) return;
@@ -276,6 +280,7 @@ export function ImageAttachmentsPanel({
                     <img
                       src={src}
                       alt={att.label}
+                      decoding="async"
                       className="h-full w-full object-cover transition group-hover:scale-[1.03]"
                     />
                   ) : (
@@ -391,6 +396,7 @@ export function ImageAttachmentsPanel({
                       src={cand.thumbUrl}
                       alt={cand.title}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent px-1.5 py-1">

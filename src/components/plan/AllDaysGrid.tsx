@@ -1,7 +1,7 @@
 "use client";
 
 import { TierMark } from "./PlanTiers";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
 } from "lucide-react";
@@ -37,7 +37,7 @@ interface AllDaysGridProps {
 }
 
 /** Every day side by side. Stops can be dragged across days and hours. */
-export function AllDaysGrid({
+export const AllDaysGrid = memo(function AllDaysGrid({
   trip,
   activeDay,
   onSelectDay,
@@ -45,8 +45,6 @@ export function AllDaysGrid({
   onSelectItem,
   onResizeItem,
 }: AllDaysGridProps) {
-  const [pulling, setPulling] = useState<{ id: string; minutes: number } | null>(null);
-  const carried = useCarriedStop();
   const hasAnyAllDayItems = trip.items.some((i) => i.isAllDay);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Early flights open the grid up earlier. It still opens on the morning
@@ -207,15 +205,6 @@ export function AllDaysGrid({
                       item.startMinutes - startHour * 60
                     );
                     const topPx = (startOffsetMins / 60) * HOUR_HEIGHT_PX;
-                    const minutes =
-                      pulling?.id === item.id ? pulling.minutes : item.durationMinutes;
-                    const transit = isTransit(item);
-                    const heightPx = Math.max(
-                      transit ? 28 : 46,
-                      (minutes / 60) * HOUR_HEIGHT_PX - 4
-                    );
-                    const issues = getItemIssues(trip, day, item);
-
                     const laneInfo = overlapLayout.get(item.id) ?? {
                       lane: 0,
                       totalLanes: 1,
@@ -224,74 +213,17 @@ export function AllDaysGrid({
                     const leftPct = laneInfo.lane * widthPct;
 
                     return (
-                      <div key={item.id}>
-                        <div
-                          data-stop={item.id}
-                          onPointerDown={(e) =>
-                            startPress(e, {
-                              kind: "stop",
-                              id: item.id,
-                              minutes: item.durationMinutes,
-                            })
-                          }
-                          onClick={() => onSelectItem(item)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              onSelectItem(item);
-                            }
-                          }}
-                          style={{
-                            top: `${topPx + 2}px`,
-                            height: `${heightPx}px`,
-                            left: `calc(${leftPct}% + 4px)`,
-                            width: `calc(${widthPct}% - 8px)`,
-                          }}
-                          className={`grid-stop ${transit ? "timed-transit" : ""} absolute z-10 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface px-2 py-1.5 transition hover:z-15 hover:border-accent ${
-                            pulling?.id === item.id ? "z-20 border-accent" : ""
-                          } ${carried === item.id ? "opacity-30" : ""}`}
-                        >
-                          {transit ? <TransitLine item={item} minutes={minutes} warning={issues.join(". ")} /> : <>
-                          <div className="flex items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums">
-                            <span className="truncate">
-                              {formatMinutesToTime(item.startMinutes)}
-                            </span>
-                            <div className="flex items-center gap-1 shrink-0">
-                              {issues.length > 0 && (
-                                <span
-                                  role="img"
-                                  aria-label={issues.join(". ")}
-                                  title={issues.join(". ")}
-                                >
-                                  <AlertTriangle
-                                    className="h-3 w-3 text-warning"
-                                    aria-hidden="true"
-                                  />
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <p
-                            className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
-                          >
-                            <TierMark item={item} />{item.title}
-                          </p>
-
-                          </>}
-                          <StretchHandle
-                            item={item}
-                            hourPx={HOUR_HEIGHT_PX}
-                            onPreview={(m) =>
-                              setPulling(m === null ? null : { id: item.id, minutes: m })
-                            }
-                            onResize={(m) => onResizeItem(item, m)}
-                          />
-                        </div>
-
-                      </div>
+                      <GridStop
+                        key={item.id}
+                        trip={trip}
+                        day={day}
+                        item={item}
+                        top={topPx + 2}
+                        left={leftPct}
+                        width={widthPct}
+                        onSelect={onSelectItem}
+                        onResize={onResizeItem}
+                      />
                     );
                   })}
                   {transfersOf(dayTimed).map((change) => (
@@ -310,7 +242,7 @@ export function AllDaysGrid({
       </div>
     </section>
   );
-}
+});
 
 /** Fills a day's column behind its stops, and shows the time a stop would land on. */
 function GridDrop({
@@ -361,3 +293,89 @@ function GridDrop({
     </div>
   );
 }
+
+/** On its own, so stretching or carrying one stop doesn't redraw every day. */
+const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onSelect, onResize }: {
+  trip: Trip;
+  day: TripDay;
+  item: ItineraryItem;
+  top: number;
+  /** In percent of the day's column */
+  left: number;
+  width: number;
+  onSelect: (item: ItineraryItem) => void;
+  onResize: (item: ItineraryItem, minutes: number) => void;
+}) {
+  const [pulling, setPulling] = useState<number | null>(null);
+  const carried = useCarriedStop() === item.id;
+  const minutes = pulling ?? item.durationMinutes;
+  const transit = isTransit(item);
+  const heightPx = Math.max(transit ? 28 : 46, (minutes / 60) * HOUR_HEIGHT_PX - 4);
+  const issues = getItemIssues(trip, day, item);
+
+  return (
+    <div
+      data-stop={item.id}
+      onPointerDown={(e) =>
+        startPress(e, {
+          kind: "stop",
+          id: item.id,
+          minutes: item.durationMinutes,
+        })
+      }
+      onClick={() => onSelect(item)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(item);
+        }
+      }}
+      style={{
+        top: `${top}px`,
+        height: `${heightPx}px`,
+        left: `calc(${left}% + 4px)`,
+        width: `calc(${width}% - 8px)`,
+      }}
+      className={`grid-stop ${transit ? "timed-transit" : ""} absolute z-10 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface px-2 py-1.5 transition hover:z-15 hover:border-accent ${
+        pulling !== null ? "z-20 border-accent" : ""
+      } ${carried ? "opacity-30" : ""}`}
+    >
+      {transit ? <TransitLine item={item} minutes={minutes} warning={issues.join(". ")} /> : <>
+      <div className="flex items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums">
+        <span className="truncate">
+          {formatMinutesToTime(item.startMinutes)}
+        </span>
+        <div className="flex items-center gap-1 shrink-0">
+          {issues.length > 0 && (
+            <span
+              role="img"
+              aria-label={issues.join(". ")}
+              title={issues.join(". ")}
+            >
+              <AlertTriangle
+                className="h-3 w-3 text-warning"
+                aria-hidden="true"
+              />
+            </span>
+          )}
+        </div>
+      </div>
+
+      <p
+        className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
+      >
+        <TierMark item={item} />{item.title}
+      </p>
+
+      </>}
+      <StretchHandle
+        item={item}
+        hourPx={HOUR_HEIGHT_PX}
+        onPreview={setPulling}
+        onResize={(m) => onResize(item, m)}
+      />
+    </div>
+  );
+});

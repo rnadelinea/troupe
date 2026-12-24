@@ -770,9 +770,14 @@ a.play-surface {
   border-radius: 20px;
   box-shadow: 0 6px 18px -8px rgb(9 22 45 / 35%);
 }
-.postcards > span:first-child { rotate: -7deg; margin-right: -14px; }
-.postcards > span:nth-child(2) { z-index: 1; translate: 0 -8px; }
-.postcards > span:last-child { rotate: 7deg; margin-left: -14px; }
+.postcards > span:first-child { --in: 80%; rotate: -7deg; margin-right: -14px; }
+.postcards > span:nth-child(2) { --in: 0%; z-index: 1; translate: 0 -8px; }
+.postcards > span:last-child { --in: -80%; rotate: 7deg; margin-left: -14px; }
+.postcards[data-small] { margin: 8px 0 4px; }
+.postcards[data-small] > span { width: 62px; border-width: 2px; border-radius: 13px; }
+.postcards[data-small] > span:first-child { margin-right: -9px; }
+.postcards[data-small] > span:nth-child(2) { translate: 0 -5px; }
+.postcards[data-small] > span:last-child { margin-left: -9px; }
 .postcards svg { display: block; width: 100%; height: 100%; }
 /* Only shows if reading this phone's trips takes a moment */
 .opening {

@@ -68,6 +68,15 @@
 .facts dd {
   font-weight: 600;
 }
+.fact-source {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fact-source a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 /* Quiet enough to miss until you want to book */
 .klook-badge.klook-badge.klook-badge {
   position: absolute;
@@ -216,13 +225,24 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px #08132438;
-  transition: transform 0.21s var(--ease);
+  transition: transform 320ms var(--spring);
 }
 .theme-switch[data-checked] {
   background: var(--accent);
 }
 .theme-switch[data-checked] > span {
   transform: translateX(19px);
+}
+/* The knob gives under the finger, not the whole switch */
+.theme-switch:active:not(:disabled) {
+  scale: 1;
+}
+.theme-switch:active:not(:disabled) > span {
+  transform: translateX(1.5px) scale(1.14, 0.93);
+  transition-duration: 80ms;
+}
+.theme-switch[data-checked]:active:not(:disabled) > span {
+  transform: translateX(17.5px) scale(1.14, 0.93);
 }
 .field-search {
   display: flex;

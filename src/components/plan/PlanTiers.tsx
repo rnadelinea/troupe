@@ -14,7 +14,8 @@ export function PlanTiers({ trip, userId, children }: {
   userId: string;
   children: ReactNode;
 }) {
-  const ranks = useMemo(() => ranksOf(trip, userId), [trip, userId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ranks = useMemo(() => ranksOf(trip, userId), [trip.tiers, userId]);
   const value = useMemo(() => {
     const stops = new Map<string, Rank>();
     const saved = new Map(trip.savedPlaces.map(place => [place.id, place]));

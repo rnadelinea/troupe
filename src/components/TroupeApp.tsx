@@ -2,7 +2,6 @@
 
 import { memo, useMemo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown, LogOut, Plus } from "lucide-react";
-import { TransitButton } from "@/components/plan/DayHeader";
 import { TransitSheet, type RideDraft } from "@/components/plan/TransitSheet";
 import { Download, Pencil, Trash2 } from "@/components/icons";
 import { ActivityTab } from "@/components/ActivityTab";
@@ -12,7 +11,7 @@ import { CoverCountry } from "@/components/CoverFlag";
 import { DetailsTab } from "@/components/DetailsTab";
 import { useDiscoveryCities } from "@/lib/use-catalog";
 import { ExploreTab } from "@/components/ExploreTab";
-import { ExportShareModal } from "@/components/ExportShareModal";
+import type { ExportShareModal } from "@/components/ExportShareModal";
 import { IdentityModal } from "@/components/IdentityModal";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -63,13 +62,15 @@ import {
   updateAuthDisplayName,
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
+import { Outbox, unsentOnDevice } from "@/lib/cloud-outbox";
 import {
   deleteInviteCode,
   deleteTripFromFirestore,
   leaveTripInFirestore,
   lookupInviteCode,
   resolveAndJoinTripByInviteCode,
-  saveTripToFirestore,
+  createTripInFirestore,
+  saveTripEdits,
   subscribeUserTrips,
   type FirestoreTripDoc,
 } from "@/lib/firestore-sync";
@@ -92,6 +93,7 @@ import {
   createActivityEvent,
   formatDayShortDate,
 } from "@/lib/trip-helpers";
+import { steady } from "@/lib/steady";
 import { undoEdit } from "@/lib/sync/cells";
 import { canShare, isRoomKey, lookUpRoom, newRoomKey } from "@/lib/sync/room";
 import { useSharedTrips } from "@/lib/sync/useSharedTrips";
@@ -115,6 +117,8 @@ import {
 
 const STORAGE_KEY = "troupe_trips_v1";
 const IDENTITY_STORAGE_KEY = "troupe_identity_v1";
+/** Trips that couldn't be read, kept so they can be recovered */
+const UNREAD_KEY = "troupe_trips_unread_v1";
 const LAST_OPEN_KEY = "troupe_last_open_v1";
 const MEMBER_COLORS = [
   "#0f766e",
@@ -139,6 +143,20 @@ const RetainedTab = memo(function RetainedTab({ hidden, children }: {
 }) {
   return <div hidden={hidden}>{children}</div>;
 }, (prev, next) => prev.hidden && next.hidden);
+
+// A closed sheet shows nothing, so it isn't worked out again until it opens. It draws once more as it closes.
+const bothClosed = (prev: { open: boolean }, next: { open: boolean }) => !prev.open && !next.open;
+const Sheets = {
+  AddPlace: memo(AddPlaceModal, bothClosed),
+  Item: memo(ItemDetailModal, bothClosed),
+  Place: memo(PlaceSheet, (prev, next) => !prev.place && !next.place),
+  NewTrip: memo(NewTripModal, bothClosed),
+  EditTrip: memo(EditTripSheet, (prev, next) => !prev.trip && !next.trip),
+  Identity: memo(IdentityModal, bothClosed),
+  // May still be reading a ticket after it closes, so it always knows the newest trip
+  Flight: memo(FlightSheet),
+};
+const loadExport = () => import("@/components/ExportShareModal").then((m) => m.ExportShareModal);
 
 const serializedTrips = new WeakMap<Trip, string>();
 function serializeTrip(trip: Trip) {
@@ -230,6 +248,13 @@ export function TroupeApp() {
     SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
   );
   const [activeTab, setActiveTab] = useState<MainTab>("plan");
+  /** The tab just tapped. The bar goes there at once, and the page follows */
+  const [tapped, setTapped] = useState<MainTab | null>(null);
+  /** The side the page comes in from. On the page itself, since the whole app would have to follow a change on the root */
+  const [turned, setTurned] = useState({ tab: activeTab, way: 0 });
+  if (turned.tab !== activeTab) {
+    setTurned({ tab: activeTab, way: Math.sign(placeOfTab(activeTab) - placeOfTab(turned.tab)) });
+  }
   const [visited, setVisited] = useState<Set<MainTab>>(new Set(["plan"]));
   const scrollRef = useRef<Partial<Record<MainTab, number>>>({});
   const [planView, setPlanView] = useState<PlanView>("day");
@@ -254,7 +279,6 @@ export function TroupeApp() {
   const firebaseUidRef = useRef<string | null>(null);
   const prevAuthUidRef = useRef<string | null>(null);
   const signedOutSwitchRef = useRef<boolean>(false);
-  const pendingCloudSavesRef = useRef<Map<string, Trip>>(new Map());
   const pendingJoinedRef = useRef<{ tripId: string; memberId?: string } | null>(
     null
   );
@@ -279,6 +303,23 @@ export function TroupeApp() {
     setTrips(next);
   }, []);
 
+  const outbox = useState(() => new Outbox({
+    store: unsentOnDevice,
+    current: (id) => tripsRef.current.find((t) => t.id === id),
+    send: (base, mine, uid) => (base ? saveTripEdits(base, mine, uid) : createTripInFirestore(mine, uid)),
+    onSent: (id, added) => {
+      // Who owns a new trip, so the next edit is known to be to one the database has
+      if (added) updateTripsState(tripsRef.current.map((t) => (t.id === id ? { ...t, ...added } : t)));
+      setSyncStatus("live");
+    },
+    onFailed: (err, refused) => {
+      if (!refused) return setSyncStatus("offline");
+      console.error("[Troupe] Failed to save trip to Firestore:", err);
+      setSyncStatus("error");
+      setToast({ message: "Couldn’t sync. Saved on this device" });
+    },
+  }))[0];
+
   // Modals
   const [addPlaceOpen, setAddPlaceOpen] = useState(false);
   /** The time tapped in the schedule */
@@ -292,6 +333,8 @@ export function TroupeApp() {
   >(null);
   const [openedFlightId, setOpenedFlightId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  /** The last stop opened, which stays on its sheet while that slides away */
+  const lastItemRef = useRef<ItineraryItem | null>(null);
   const [newTripOpen, setNewTripOpen] = useState(false);
   const [tripSwitcherOpen, setTripSwitcherOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState(false);
@@ -308,6 +351,8 @@ export function TroupeApp() {
   const [reelsView, setReelsView] = useReelsView();
   const [openedPlace, setOpenedPlace] = useState<SavedPlace | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  // Few open it, so its code comes in once the app has settled
+  const [ExportSheet, setExportSheet] = useState<typeof ExportShareModal | null>(null);
   const [exportInitialTab, setExportInitialTab] = useState<
     "images" | "pdf" | "chat"
   >("images");
@@ -347,23 +392,28 @@ export function TroupeApp() {
       url.hash = tab === "plan" ? "" : tab;
       window.history.pushState({}, "", url);
     }
-    if (turns) turnPage(() => setActiveTab(tab));
-    else setActiveTab(tab);
+    // Where the address is by then, in case Back came in between
+    const change = () => {
+      setActiveTab(tabFromUrl());
+      setTapped(null);
+    };
+    if (!turns) return change();
+    setTapped(tab);
+    turnPage(change);
   }, []);
 
   useEffect(() => {
-    const follow = () => setActiveTab(tabFromUrl());
+    const follow = () => {
+      setActiveTab(tabFromUrl());
+      setTapped(null);
+    };
     follow();
     setDark(document.documentElement.classList.contains("dark"));
     window.addEventListener("popstate", follow);
     return () => window.removeEventListener("popstate", follow);
   }, []);
 
-  const cameFromRef = useRef(activeTab);
   useLayoutEffect(() => {
-    const way = Math.sign(placeOfTab(activeTab) - placeOfTab(cameFromRef.current));
-    cameFromRef.current = activeTab;
-    document.documentElement.style.setProperty("--way", String(way));
     setVisited((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)));
     window.scrollTo({ top: scrollRef.current[activeTab] ?? 0, behavior: "instant" });
   }, [activeTab]);
@@ -510,7 +560,17 @@ export function TroupeApp() {
         setIdentityModalOpen(true);
       }
     } catch {
-      // ignore storage read error
+      // The sample would be saved over what couldn't be read, so that's put aside first
+      try {
+        const unread = localStorage.getItem(STORAGE_KEY);
+        if (unread && tripsRef.current === SEED_TRIPS) localStorage.setItem(UNREAD_KEY, unread);
+      } catch {
+        // No room for a second copy
+      }
+      if (tripsRef.current === SEED_TRIPS) {
+        updateTripsState([]);
+        setToast({ message: "Couldn’t open the trips saved on this device" });
+      }
     } finally {
       setHydrated(true);
     }
@@ -571,6 +631,15 @@ export function TroupeApp() {
     };
   }, [trips, hydrated, showToast]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = setTimeout(() => {
+      // If it fails, opening the sheet tries again
+      void loadExport().then((sheet) => setExportSheet(() => sheet)).catch(() => {});
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [hydrated]);
+
   // Asks the browser not to clear trips when space runs low. Firefox would put up a question.
   useEffect(() => {
     if (hydrated && !/firefox/i.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => {});
@@ -628,7 +697,7 @@ export function TroupeApp() {
       }
 
       if (switchedAccount) {
-        pendingCloudSavesRef.current.clear();
+        outbox.clear();
         setUndoStack([]);
       }
 
@@ -636,30 +705,16 @@ export function TroupeApp() {
       unsubscribeTrips = null;
 
       void (async () => {
-        if (pendingCloudSavesRef.current.size > 0) {
-          const queued = Array.from(pendingCloudSavesRef.current.values());
-          pendingCloudSavesRef.current.clear();
-          const results = await Promise.allSettled(
-            queued.map((t) => saveTripToFirestore(t, uid))
-          );
-          const firstRejected = results.find(
-            (r): r is PromiseRejectedResult => r.status === "rejected"
-          );
-          if (firstRejected && !cancelled) {
-            console.error(
-              "[Troupe] Failed to flush queued trip save to Firestore:",
-              firstRejected.reason
-            );
-            setSyncStatus("error");
-            showToast("Couldn’t sync. Saved on this device");
-          }
-          if (cancelled || firebaseUidRef.current !== uid) return;
-        }
+        // Edits left unsent last time go on top of what the database answers
+        await outbox.open(uid);
+        if (cancelled || firebaseUidRef.current !== uid) return;
+        outbox.flush();
 
         unsubscribeTrips = subscribeUserTrips(
           uid,
-          (cloudTrips, settled) => {
+          (inDatabase, settled, unconfirmed) => {
             if (cancelled || firebaseUidRef.current !== uid) return;
+            const cloudTrips = outbox.over(inDatabase, unconfirmed);
             setSyncStatus("live");
             // Trips the server had for this account and no longer does
             const lost = settled
@@ -667,6 +722,7 @@ export function TroupeApp() {
                   (t) => t.updatedAt && t.memberUids?.includes(uid) && !cloudTrips.some((c) => c.id === t.id)
                 )
               : [];
+            for (const { id } of lost) if (id) outbox.drop(id);
             if (lost.length) {
               showToast(`You’re no longer in ${lost.map((t) => t.title).join(", ")}`);
             }
@@ -709,7 +765,21 @@ export function TroupeApp() {
       unsubscribeAuth?.();
       unsubscribeTrips?.();
     };
-  }, [showToast, updateTripsState]);
+  }, [showToast, updateTripsState, outbox]);
+
+  // Signal is back, or the app is: send what waited
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return;
+    const send = () => {
+      if (!document.hidden) outbox.flush();
+    };
+    window.addEventListener("online", send);
+    document.addEventListener("visibilitychange", send);
+    return () => {
+      window.removeEventListener("online", send);
+      document.removeEventListener("visibilitychange", send);
+    };
+  }, [outbox]);
 
   // Resolve invite code metadata when opening a ?join=CODE link
   useEffect(() => {
@@ -787,7 +857,7 @@ export function TroupeApp() {
       } catch (err) {
         if (cancelled) return;
         console.error("[Troupe] Failed to look up invite code:", err);
-        setPendingInviteInfo({ code, status: "not_found" });
+        setPendingInviteInfo({ code, status: "offline" });
       }
     }
 
@@ -800,24 +870,9 @@ export function TroupeApp() {
 
   const persistTripToCloud = useCallback(
     (trip: Trip, previous?: Trip) => {
-      const uid = firebaseUidRef.current;
-      if (!uid) {
-        if (isFirebaseConfigured()) {
-          pendingCloudSavesRef.current.set(trip.id, trip);
-        }
-        return;
-      }
-      void saveTripToFirestore(trip, uid, undefined, previous)
-        .then(() => {
-          setSyncStatus((s) => (s === "error" ? "live" : s));
-        })
-        .catch((err) => {
-          console.error("[Troupe] Failed to save trip to Firestore:", err);
-          setSyncStatus("error");
-          showToast("Couldn’t sync. Saved on this device");
-        });
+      if (isFirebaseConfigured()) outbox.edited(trip, previous);
     },
-    [showToast]
+    [outbox]
   );
 
   // Fetch live exchange rates summarized in PHP
@@ -843,6 +898,7 @@ export function TroupeApp() {
   function dropTrip(gone: Trip) {
     const rest = tripsRef.current.filter((t) => t.id !== gone.id);
     updateTripsState(rest);
+    outbox.drop(gone.id);
     setUndoStack((stack) => stack.filter((s) => s.after.id !== gone.id));
     if (activeTripId === gone.id) {
       setActiveTripId(rest[0]?.id ?? "");
@@ -875,6 +931,12 @@ export function TroupeApp() {
       showToast(`You’re no longer in ${trip.title}`);
     },
   });
+  const sync = shared?.status ?? syncStatus;
+  const accountButton = useMemo(
+    () => resolvedUser && <AccountButton member={resolvedUser} sync={sync} onClick={() => setIdentityModalOpen(true)} />,
+    [resolvedUser, sync]
+  );
+  const handlersRef = useRef(null);
   const [shareable, setShareable] = useState(false);
   useEffect(() => {
     if (tripSection === "group") void canShare().then(setShareable);
@@ -1055,7 +1117,7 @@ export function TroupeApp() {
     showToast(`Importing ${trip.title}…`);
     try {
       // The database only takes photos for a trip it already has
-      if (uid) await saveTripToFirestore(trip, uid);
+      if (uid) await createTripInFirestore(trip, uid);
     } catch (err) {
       console.error("[Troupe] Failed to import trip:", err);
       showToast("Couldn’t import the trip. Check your connection and try again");
@@ -1083,7 +1145,7 @@ export function TroupeApp() {
   }
 
   const identityModal = (
-    <IdentityModal
+    <Sheets.Identity
       open={identityModalOpen}
       onClose={() => {
         setIdentityModalOpen(false);
@@ -1180,7 +1242,7 @@ export function TroupeApp() {
         </Welcome>
 
         {identityModal}
-        <NewTripModal
+        <Sheets.NewTrip
           open={newTripOpen}
           onClose={() => setNewTripOpen(false)}
           onCreateTrip={handleCreateTrip}
@@ -2361,7 +2423,7 @@ export function TroupeApp() {
     } catch {
       // ignore
     }
-    pendingCloudSavesRef.current.clear();
+    outbox.clear();
     setUndoStack([]);
     updateTripsState([]);
     setMemberIds({});
@@ -2470,7 +2532,8 @@ export function TroupeApp() {
     const memberUids = (after as Partial<FirestoreTripDoc>).memberUids;
     if (uid && memberUids) {
       const cloud = { ...after, memberUids: memberUids.filter((id) => id !== uid) } as FirestoreTripDoc;
-      void leaveTripInFirestore(targetTrip, cloud, uid).catch((err) => {
+      // Edits not sent yet go along
+      void leaveTripInFirestore(outbox.drop(targetTrip.id) ?? targetTrip, cloud, uid).catch((err) => {
         console.error("[Troupe] Failed to leave trip in Firestore:", err);
         showToast(`Couldn’t leave ${targetTrip.title}. Try again`);
       });
@@ -2561,14 +2624,9 @@ export function TroupeApp() {
   const selectedItem = selectedItemId
     ? activeTrip.items.find((i) => i.id === selectedItemId) ?? null
     : null;
-  const selectedItemDay = activeTrip.days.find((d) => d.id === selectedItem?.dayId);
-  const accountButton = (
-    <AccountButton
-      member={currentUser}
-      sync={shared ? (shared.status === "live" ? "live" : shared.status) : syncStatus}
-      onClick={() => setIdentityModalOpen(true)}
-    />
-  );
+  if (selectedItem) lastItemRef.current = selectedItem;
+  const shownItem = selectedItem ?? lastItemRef.current;
+  const shownItemDay = activeTrip.days.find((d) => d.id === shownItem?.dayId);
   function openRide(start?: number) {
     setRideDraft({ dayId: activeDay.id, start: start ?? nextStart(activeTrip, activeDay, minutesIfToday(activeDay)) });
   }
@@ -2593,10 +2651,73 @@ export function TroupeApp() {
     setAddPlaceDefaultListId(defaultListId);
     setAddPlaceOpen(true);
   };
-  const openExport = () => {
+  const openExport = async () => {
+    if (!ExportSheet) {
+      try {
+        const sheet = await loadExport();
+        setExportSheet(() => sheet);
+      } catch {
+        return showToast("Couldn’t open this. Check your connection");
+      }
+    }
     setExportInitialTab("images");
     setExportModalOpen(true);
   };
+  const on = steady(handlersRef, {
+    addDay: handleAddDay,
+    addFlight: handleAddFlight,
+    addLink: handleAddLink,
+    addPlace: openAddPlace,
+    addStop: (start?: number) => openAddPlace("places", null, start),
+    addTransit: (at?: { dayId: string; start?: number }) => (at ? dropRide(at) : openRide()),
+    changeCurrency,
+    changeFlight: handleUpdateFlight,
+    changeRole: handleChangeRole,
+    closeFlight: () => setOpenedFlightId(null),
+    createList: handleCreateList,
+    createListsBatch: handleCreateListsBatch,
+    delayDay: handleDelayDay,
+    deleteList: handleDeleteList,
+    ensureInviteSynced: handleEnsureInviteSynced,
+    explore: () => showTab("explore"),
+    findSpot: handleFindSpot,
+    leave: () => setConfirmTripAction({ kind: "leave", trip: activeTrip }),
+    logEmailInvite: handleLogEmailInvite,
+    makeOwner: handleMakeOwner,
+    moveItem: handleMoveItemTime,
+    openStop,
+    rank: handleRank,
+    refreshRates: () => void fetchRates(),
+    removeFlight: handleRemoveFlight,
+    removeItem: handleDeleteItem,
+    removeLink: handleRemoveLink,
+    removeMember: handleRemoveMember,
+    removePlace: handleRemovePlace,
+    resetInvite: handleResetInvite,
+    resizeItem: (item: ItineraryItem, durationMinutes: number) =>
+      handleSaveItemDetail(
+        {
+          ...item,
+          durationMinutes,
+          updatedBy: currentUser.id,
+          updatedAt: new Date().toISOString(),
+        },
+        `Changed ${item.title} to ${formatDuration(durationMinutes)}`
+      ),
+    saveFlight: (flight: FlightDetail) => handleUpdateFlight(flight),
+    savePlace: handleSavePlace,
+    searchPlaces: () => openAddPlace(),
+    switchTrip: () => setTripSwitcherOpen(true),
+    toggleSave: handleToggleSave,
+    undo: handleUndo,
+    updateBookingScreenshots: handleUpdateBookingScreenshots,
+    updateChecklist: handleUpdatePreTripChecklist,
+    updateDay: handleUpdateDay,
+    updateFlightAttachments: handleUpdateFlightAttachments,
+    updateGeneralNotes: handleUpdateGeneralNotes,
+    updateList: handleUpdateList,
+    watchReel: (id: string | null) => { reelId.current = id; },
+  });
 
   return (
     <TripMedia key={activeTrip.id} id={activeTrip.id} title={activeTrip.title}
@@ -2607,13 +2728,13 @@ export function TroupeApp() {
         Skip to content
       </a>
       <Navigation
-        tab={activeTab}
+        tab={tapped ?? activeTab}
         tripId={activeTrip.id}
         savedCount={activeTrip.savedPlaces.length}
         onChange={showTab}
       />
       <CoverCountry.Provider value={scene}>
-      <main id="content" tabIndex={-1}>
+      <main id="content" tabIndex={-1} style={{ "--way": turned.way } as React.CSSProperties}>
         {activeTab === "plan" && (
           <PlanTab
             key={activeTrip.id}
@@ -2622,38 +2743,25 @@ export function TroupeApp() {
             activeDay={activeDay}
             view={planView}
             currentUserId={currentUser.id}
-            tools={<>
-              {planView !== "day" && <TransitButton onAdd={() => openRide()} />}
-              {accountButton}
-            </>}
+            tools={accountButton}
             onChangeView={setPlanView}
-            onSwitchTrip={() => setTripSwitcherOpen(true)}
+            onSwitchTrip={on.switchTrip}
             onSelectDay={setActiveDayId}
-            onAddDay={handleAddDay}
-            onUpdateDay={handleUpdateDay}
-            onAddTransit={(at) => (at ? dropRide(at) : openRide())}
-            onFindSpot={handleFindSpot}
-            onSelectItem={openStop}
-            onAddPlaceToDay={handleSavePlace}
-            onMoveItem={handleMoveItemTime}
-            onRemoveItem={handleDeleteItem}
-            onResizeItem={(item, durationMinutes) =>
-              handleSaveItemDetail(
-                {
-                  ...item,
-                  durationMinutes,
-                  updatedBy: currentUser.id,
-                  updatedAt: new Date().toISOString(),
-                },
-                `Changed ${item.title} to ${formatDuration(durationMinutes)}`
-              )
-            }
-            onDelayDay={handleDelayDay}
+            onAddDay={on.addDay}
+            onUpdateDay={on.updateDay}
+            onAddTransit={on.addTransit}
+            onFindSpot={on.findSpot}
+            onSelectItem={on.openStop}
+            onAddPlaceToDay={on.savePlace}
+            onMoveItem={on.moveItem}
+            onRemoveItem={on.removeItem}
+            onResizeItem={on.resizeItem}
+            onDelayDay={on.delayDay}
             onOpenPlace={setOpenedPlace}
-            onOpenAddPlace={(start) => openAddPlace("places", null, start)}
+            onOpenAddPlace={on.addStop}
             onOpenFlight={setOpenedFlightId}
-            onChangeFlight={handleUpdateFlight}
-            onRemoveFlight={handleRemoveFlight}
+            onChangeFlight={on.changeFlight}
+            onRemoveFlight={on.removeFlight}
           />
         )}
 
@@ -2668,9 +2776,9 @@ export function TroupeApp() {
               rates={rates}
               tools={accountButton}
               onOpenPlace={setOpenedPlace}
-              onToggleSave={handleToggleSave}
-              onRank={handleRank}
-              onSearch={() => openAddPlace()}
+              onToggleSave={on.toggleSave}
+              onRank={on.rank}
+              onSearch={on.searchPlaces}
             />
           </RetainedTab>
         )}
@@ -2686,11 +2794,11 @@ export function TroupeApp() {
             onShowTab={showTab}
             currentUserId={currentUser.id}
             startId={reelId.current}
-            onWatch={(id) => { reelId.current = id; }}
+            onWatch={on.watchReel}
             onOpenPlace={setOpenedPlace}
-            onToggleSave={handleToggleSave}
-            onAddLink={handleAddLink}
-            onRemoveLink={handleRemoveLink}
+            onToggleSave={on.toggleSave}
+            onAddLink={on.addLink}
+            onRemoveLink={on.removeLink}
           />
         )}
 
@@ -2700,16 +2808,16 @@ export function TroupeApp() {
             trip={activeTrip}
             rates={rates}
             tools={accountButton}
-            onOpenAddPlace={openAddPlace}
+            onOpenAddPlace={on.addPlace}
             onOpenPlace={setOpenedPlace}
-            onExplore={() => showTab("explore")}
+            onExplore={on.explore}
             currentUserId={currentUser.id}
-            onRank={handleRank}
-            onRemovePlace={handleRemovePlace}
-            onCreateList={handleCreateList}
-            onCreateListsBatch={handleCreateListsBatch}
-            onUpdateList={handleUpdateList}
-            onDeleteList={handleDeleteList}
+            onRank={on.rank}
+            onRemovePlace={on.removePlace}
+            onCreateList={on.createList}
+            onCreateListsBatch={on.createListsBatch}
+            onUpdateList={on.updateList}
+            onDeleteList={on.deleteList}
           />
           </RetainedTab>
         )}
@@ -2726,12 +2834,12 @@ export function TroupeApp() {
                   onClick={() => setTripSwitcherOpen(true)}
                 >
                   <i className="min-w-0 truncate not-italic">{activeTrip.title}</i>
-                  <ChevronDown aria-hidden="true" />
+                  <ChevronDown className="trip-chevron" data-open={tripSwitcherOpen ? "" : undefined} aria-hidden="true" />
                 </button>
               }
               tools={
                 <>
-                  <IconButton icon={Download} label="Export or share" onClick={openExport} />
+                  <IconButton icon={Download} label="Export or share" onClick={() => void openExport()} />
                   {accountButton}
                 </>
               }
@@ -2755,13 +2863,13 @@ export function TroupeApp() {
                   trip={activeTrip}
                   firebaseUid={firebaseUid}
                   currentUserId={currentUser.id}
-                  onAddFlight={handleAddFlight}
-                  onUpdateFlight={(flight) => handleUpdateFlight(flight)}
-                  onRemoveFlight={handleRemoveFlight}
-                  onUpdateFlightAttachments={handleUpdateFlightAttachments}
-                  onUpdateBookingScreenshots={handleUpdateBookingScreenshots}
-                  onUpdateGeneralNotes={handleUpdateGeneralNotes}
-                  onUpdateChecklist={handleUpdatePreTripChecklist}
+                  onAddFlight={on.addFlight}
+                  onUpdateFlight={on.saveFlight}
+                  onRemoveFlight={on.removeFlight}
+                  onUpdateFlightAttachments={on.updateFlightAttachments}
+                  onUpdateBookingScreenshots={on.updateBookingScreenshots}
+                  onUpdateGeneralNotes={on.updateGeneralNotes}
+                  onUpdateChecklist={on.updateChecklist}
                 />
                 </>
               )}
@@ -2770,9 +2878,9 @@ export function TroupeApp() {
                   trip={activeTrip}
                   rates={rates}
                   refreshingRates={refreshingRates}
-                  onRefreshRates={() => void fetchRates()}
-                  onChangeCurrency={changeCurrency}
-                  onSelectItem={openStop}
+                  onRefreshRates={on.refreshRates}
+                  onChangeCurrency={on.changeCurrency}
+                  onSelectItem={on.openStop}
                   onOpenFlight={setOpenedFlightId}
                 />
               )}
@@ -2782,19 +2890,19 @@ export function TroupeApp() {
                   currentUserId={currentUser.id}
                   isOwner={isCurrentTripOwner}
                   canUndo={undoStack.length > 0}
-                  onLogEmailInvite={handleLogEmailInvite}
-                  onUndo={handleUndo}
-                  onBeforeCopyInvite={handleEnsureInviteSynced}
+                  onLogEmailInvite={on.logEmailInvite}
+                  onUndo={on.undo}
+                  onBeforeCopyInvite={on.ensureInviteSynced}
                   canShare={isFirebaseConfigured() || shareable}
                   online={shared?.online}
                   accounts={isFirebaseConfigured()}
-                  onChangeRole={handleChangeRole}
-                  onMakeOwner={handleMakeOwner}
-                  onRemove={handleRemoveMember}
-                  onResetInvite={handleResetInvite}
+                  onChangeRole={on.changeRole}
+                  onMakeOwner={on.makeOwner}
+                  onRemove={on.removeMember}
+                  onResetInvite={on.resetInvite}
                   onLeave={
                     !isCurrentTripOwner || activeTrip.members.length > 1
-                      ? () => setConfirmTripAction({ kind: "leave", trip: activeTrip })
+                      ? on.leave
                       : undefined
                   }
                 />
@@ -2808,7 +2916,7 @@ export function TroupeApp() {
 
       <Toast
         toast={toast && { ...toast, canUndo: Boolean(toast.canUndo) && undoStack.length > 0 }}
-        onUndo={handleUndo}
+        onUndo={on.undo}
         onDismiss={dismissToast}
       />
 
@@ -2827,7 +2935,7 @@ export function TroupeApp() {
           }}
         />
       )}
-      <AddPlaceModal
+      <Sheets.AddPlace
         open={addPlaceOpen}
         onAddTransit={activeTab === "plan" ? () => {
           setAddPlaceOpen(false);
@@ -2856,15 +2964,15 @@ export function TroupeApp() {
         onSavePlace={(place, dayId, nights) => handleSavePlace(place, dayId, addPlaceStart, nights)}
       />
 
-      <ItemDetailModal
+      <Sheets.Item
         open={Boolean(selectedItem)}
         tripId={activeTrip.id}
         firebaseUid={firebaseUid}
-        item={selectedItem}
-        placeName={activeTrip.savedPlaces.find((p) => p.id === selectedItem?.savedPlaceId)?.name}
+        item={shownItem}
+        placeName={activeTrip.savedPlaces.find((p) => p.id === shownItem?.savedPlaceId)?.name}
         issues={
-          selectedItem && selectedItemDay
-            ? getItemIssues(activeTrip, selectedItemDay, selectedItem)
+          shownItem && shownItemDay
+            ? getItemIssues(activeTrip, shownItemDay, shownItem)
             : []
         }
         guideInSeason={inGuideSeason(activeTrip)}
@@ -2874,25 +2982,25 @@ export function TroupeApp() {
         currentUserId={currentUser.id}
         rates={rates}
         onClose={() => setSelectedItemId(null)}
-        nights={selectedItem ? nightsOf(activeTrip, selectedItem) : 0}
+        nights={shownItem ? nightsOf(activeTrip, shownItem) : 0}
         onSave={handleSaveItemDetail}
         onCopy={item => scheduleItem(item, false)}
         onDelete={handleDeleteItem}
       />
 
-      <FlightSheet
+      <Sheets.Flight
         open={openedFlight !== null}
         flight={openedFlight}
         trip={activeTrip}
         firebaseUid={firebaseUid}
         currentUserId={currentUser.id}
-        onClose={() => setOpenedFlightId(null)}
-        onSave={(flight) => handleUpdateFlight(flight)}
-        onRemove={handleRemoveFlight}
-        onUpdateAttachments={handleUpdateFlightAttachments}
+        onClose={on.closeFlight}
+        onSave={on.saveFlight}
+        onRemove={on.removeFlight}
+        onUpdateAttachments={on.updateFlightAttachments}
       />
 
-      <PlaceSheet
+      <Sheets.Place
         trip={activeTrip}
         place={openedPlace && (findSaved(openedPlace) ?? openedPlace)}
         saved={Boolean(openedPlace && findSaved(openedPlace))}
@@ -2913,7 +3021,7 @@ export function TroupeApp() {
         onWatchReel={(code) => openReels(`https://www.instagram.com/p/${code}/`)}
       />
 
-      <NewTripModal
+      <Sheets.NewTrip
         open={newTripOpen}
         onClose={() => setNewTripOpen(false)}
         onCreateTrip={handleCreateTrip}
@@ -2936,16 +3044,18 @@ export function TroupeApp() {
       />
 
       {/* EXPORT PNG / PDF / GOOGLE SLIDES MODAL */}
-      <ExportShareModal
-        open={exportModalOpen}
-        onClose={() => setExportModalOpen(false)}
-        trip={activeTrip}
-        rates={rates}
-        initialTab={exportInitialTab}
-        onExportDone={(msg) => showToast(msg)}
-      />
+      {ExportSheet && (
+        <ExportSheet
+          open={exportModalOpen}
+          onClose={() => setExportModalOpen(false)}
+          trip={activeTrip}
+          rates={rates}
+          initialTab={exportInitialTab}
+          onExportDone={(msg) => showToast(msg)}
+        />
+      )}
 
-      <EditTripSheet
+      <Sheets.EditTrip
         trip={editingTrip ? activeTrip : null}
         onClose={() => setEditingTrip(false)}
         onSave={handleUpdateTrip}
@@ -3191,7 +3301,7 @@ function JoinField({ onJoin }: { onJoin: (code: string) => void }) {
   );
 }
 
-function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React.ComponentProps<typeof ReelsTab>, "toggle"> & {
+const DownloadedReels = memo(function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React.ComponentProps<typeof ReelsTab>, "toggle"> & {
   view: ReelsView;
   onView: (view: ReelsView) => void;
   /** The trip's own cities, without the day trips around them */
@@ -3217,4 +3327,4 @@ function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React
     </section>
   );
   return <ReelsSides view={view} onView={onView} photos={photos} videos={download} />;
-}
+});

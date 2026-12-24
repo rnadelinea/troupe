@@ -1,6 +1,10 @@
 img[data-loading] {
   opacity: 0;
 }
+/* The play mark stays in the page, so it can fade out as well as in */
+button.play-surface:not([data-paused]) > span {
+  opacity: 0;
+}
 .check-text {
   text-decoration: line-through transparent;
 }
@@ -26,9 +30,28 @@ img[data-loading] {
   .layer:not([hidden]) {
     animation: reveal-layer 0.18s var(--ease);
   }
-  .date-dots i,
-  .place-add[aria-pressed="true"] span {
+  .date-dots i[data-new] {
     animation: mark-stop 0.22s var(--ease);
+  }
+  /* Pressed in, and up again to where it fits */
+  @keyframes fit {
+    from {
+      transform: scale(0.82);
+    }
+    55% {
+      transform: scale(var(--peak, 1.06));
+    }
+  }
+  .fit {
+    animation: fit 0.22s var(--ease);
+  }
+  /* Only the one that was tapped, not every added place that scrolls in */
+  .place-add[data-tapped][aria-pressed="true"] span {
+    --peak: 1.1;
+    animation: fit 0.22s var(--ease);
+  }
+  .place-add[data-tapped][aria-pressed="false"] svg {
+    animation: appear 0.14s ease-out;
   }
 
   .calendar-top[data-sliding] .page-title {
@@ -107,19 +130,29 @@ img[data-loading] {
       transform: scale(1.15);
     }
   }
-  .pop,
   .view-check {
     animation: pop 0.26s var(--ease);
   }
-  .view-menu {
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity 0.14s ease-out,
-      scale 0.18s var(--ease);
+  /* Menus grow out of what opened them. How they leave is fadePopover in lib/motion.ts */
+  @keyframes open-menu {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
   }
-  .view-menu:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
-    scale: 0.94;
+  .view-menu {
+    transform-origin: 100% 0;
+  }
+  :is(.view-menu, .tier-picker, .troupe-day-popover):popover-open {
+    animation: open-menu 0.18s var(--ease);
+  }
+  button.play-surface > span {
+    transition:
+      opacity 0.16s ease-out,
+      scale 0.2s var(--ease);
+  }
+  button.play-surface:not([data-paused]) > span {
+    scale: 0.92;
   }
   /* Form sections and warnings arrive in reading order. */
   @keyframes settle {
@@ -181,9 +214,9 @@ img[data-loading] {
       stroke-dashoffset: 17;
     }
   }
-  .lucide-square-check-big.pop path:last-child {
+  .lucide-square-check-big.fit path:last-child {
     stroke-dasharray: 17;
-    animation: tick 0.3s 0.06s ease-out backwards;
+    animation: tick 0.18s ease-out;
   }
   :is(.booking-ref, .sheet-footer) .lucide-check {
     animation: pop 0.26s var(--ease);
@@ -369,15 +402,52 @@ img[data-loading] {
     animation-delay: 0.14s;
   }
 
+  /* A hand of cards opens from the middle one */
+  @keyframes fan-out {
+    from {
+      rotate: 0deg;
+      transform: translateX(var(--in, 0));
+    }
+  }
+  .postcards {
+    animation: appear 0.24s ease-out backwards;
+  }
+  .postcards > span {
+    animation: fan-out 0.62s 0.12s var(--spring) backwards;
+  }
+
+  /* What you press gives, and the picture is what you see give */
+  .place-image {
+    transition: scale 0.38s var(--spring);
+  }
+  .place-open:active:not(:disabled) {
+    scale: 1;
+  }
+  .place-open:active .place-image {
+    scale: 0.955;
+    transition-duration: 0.09s;
+  }
+  .planned-stop:has(:is(.stop-photo, .stop-label):active) .stop-photo {
+    scale: 0.91;
+    transition-duration: 0.09s;
+  }
+  .trip-chevron {
+    transition: rotate 0.34s var(--spring);
+  }
+  .trip-chevron[data-open] {
+    rotate: 180deg;
+  }
+
   .booking-flight {
     transition: scale 0.2s var(--ease);
   }
-  .stop-photo,
-  .stop-label :is(b, time) {
+  .stop-label :is(b, time),
+  .stop-photo {
     transition:
       opacity 0.4s,
       color 0.4s,
-      box-shadow 0.3s;
+      box-shadow 0.3s,
+      scale 0.38s var(--spring);
   }
 
   /* Folded details open to their height, where the browser can. */

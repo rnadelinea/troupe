@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { safeUrl } from "@/lib/safe-url";
 import {
   ExternalLink,
   Loader2,
@@ -620,9 +621,9 @@ export function ItemDetailModal({
                   <span className="font-medium text-accent">
                     Packages
                   </span>
-                  {klookUrl && (
+                  {safeUrl(klookUrl) && (
                     <a
-                      href={klookUrl}
+                      href={safeUrl(klookUrl)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
@@ -789,9 +790,9 @@ export function ItemDetailModal({
                 placeholder="Klook link"
                 className="sheet-field flex-1"
               />
-              {klookUrl && (
+              {safeUrl(klookUrl) && (
                 <a
-                  href={klookUrl}
+                  href={safeUrl(klookUrl)}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Open on Klook"

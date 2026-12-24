@@ -31,19 +31,24 @@ export async function putCloudPhoto(tripId: string, imageId: string, dataUrl: st
   }
 }
 
-export async function getCloudPhoto(tripId: string, imageId: string): Promise<string | null> {
+/** `gone` when asking again wouldn't help: it isn't there, or isn't theirs to see. */
+export async function getCloudPhoto(
+  tripId: string,
+  imageId: string
+): Promise<{ dataUrl: string | null; gone: boolean }> {
   try {
-    const res = await cloudFetch(photoPath(tripId, imageId));
-    if (!res?.ok) return null;
+    const res = await cloudFetch(photoPath(tripId, imageId), { signal: AbortSignal.timeout(30_000) });
+    if (!res?.ok) return { dataUrl: null, gone: res?.status === 404 || res?.status === 403 };
     const blob = await res.blob();
-    return await new Promise((resolve) => {
+    const dataUrl = await new Promise<string | null>((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
       reader.onerror = () => resolve(null);
       reader.readAsDataURL(blob);
     });
+    return { dataUrl, gone: false };
   } catch {
-    return null;
+    return { dataUrl: null, gone: false };
   }
 }
 

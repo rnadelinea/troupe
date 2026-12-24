@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useId, useRef, useState } from "react";
+import { memo, useContext, useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -54,7 +54,7 @@ interface ActivityTabProps extends MemberActions {
   onLeave?: () => void;
 }
 
-export function ActivityTab({
+export const ActivityTab = memo(function ActivityTab({
   trip,
   currentUserId,
   isOwner,
@@ -672,4 +672,4 @@ export function ActivityTab({
       </section>
     </div>
   );
-}
+});

@@ -233,6 +233,9 @@
     color: inherit;
     text-underline-offset: 3px;
   }
+  a:is(.primary, .secondary, .icon-button):active {
+    scale: 0.965;
+  }
   svg.lucide {
     display: block;
     width: 21px;

@@ -207,6 +207,8 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
   let frame = 0;
   let moved = false;
   let group: HTMLElement | null = null;
+  /** What the pointer was over when the card last moved */
+  let under: Element | null = null;
 
   const me = { lifted: false, stop: () => end(null) };
   session = me;
@@ -243,7 +245,7 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     if (!ghost) return;
     ghost.style.transform = `translate3d(${at.x - grab.x}px, ${at.y - grab.y}px, 0)`;
     const inside = at.x >= 0 && at.y >= 0 && at.x < innerWidth && at.y < innerHeight;
-    const under = inside ? document.elementFromPoint(at.x, at.y) : null;
+    under = inside ? document.elementFromPoint(at.x, at.y) : null;
     if (payload.kind === "tile") {
       const next = under?.closest<HTMLElement>("[data-tile-group]") ?? null;
       if (group !== next) {
@@ -265,8 +267,9 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
     const out = isStop && under !== null && !under.closest(".plan-column");
     ghost.toggleAttribute("data-out", out);
     // The card covers the spot it will land on, so it says the time itself
-    if (placement?.start === undefined) delete ghost.dataset.at;
-    else ghost.dataset.at = formatMinutesToTime(placement.start);
+    const time = placement?.start === undefined ? undefined : formatMinutesToTime(placement.start);
+    if (time === undefined) delete ghost.dataset.at;
+    else if (ghost.dataset.at !== time) ghost.dataset.at = time;
     if (
       zone !== state.zone ||
       out !== state.out ||
@@ -284,7 +287,7 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
       follow();
     }
     if (Math.hypot(at.x - from.x, at.y - from.y) < 12 || state.out) return;
-    let box = document.elementFromPoint(at.x, at.y);
+    let box = under;
     while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) {
       box = box.parentElement;
     }
@@ -501,14 +504,20 @@ function land(ghost: HTMLElement, el: HTMLElement) {
   ghost.toggleAttribute("data-landing", true);
   ghost.removeAttribute("data-out");
   delete ghost.dataset.at;
-  const timing = { duration: 240, easing: ease, fill: "both" } as const;
-  el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], timing.duration);
+  const duration = 240;
+  // The card is whole until it's down. A stop looks the same, so it takes over at once.
+  // A place turns into something else, so the two cross over
+  const swaps = ghost.dataset.kind === "stop" || ghost.dataset.kind === "tile";
+  el.animate(
+    swaps
+      ? [{ opacity: 0 }, { opacity: 0, offset: 0.74 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }]
+      : [{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 0.9 }, { opacity: 1 }],
+    duration
+  );
+  ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration, fill: "both" });
   finish(
     ghost,
-    ghost.animate(
-      [{ opacity: 1, offset: 0.75 }, { transform, opacity: 0 }],
-      timing
-    ),
+    ghost.animate([{ transform }], { duration, easing: ease, fill: "both" }),
     () => el.style.removeProperty("transition")
   );
 }

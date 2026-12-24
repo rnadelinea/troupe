@@ -1,4 +1,5 @@
 import guideJson from "../../data/guide.json";
+import updates from "../../data/place-facts.app.json";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 import type { Trip } from "@/types/trip";
 
@@ -32,7 +33,11 @@ export interface GuideEntry {
   photos: string[];
 }
 
-export const GUIDE = guideJson as GuideEntry[];
+/** Text changed through the guide's MCP server. null takes an entry out. */
+const CHANGES = updates.guide as Record<string, Partial<GuideEntry> | null>;
+export const GUIDE = (guideJson as GuideEntry[])
+  .filter((g) => CHANGES[g.id] !== null)
+  .map((g) => (CHANGES[g.id] ? { ...g, ...CHANGES[g.id] } : g));
 
 /** Event dates and alerts were checked for these days only. */
 export const GUIDE_SEASON = { start: "2027-01-31", end: "2027-02-10" };
@@ -40,7 +45,7 @@ export const GUIDE_SEASON = { start: "2027-01-31", end: "2027-02-10" };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** "Tuesdays", for places that shut on the same day each week. */
-export const weeklyClosure = (entry: GuideEntry | null): string | undefined =>
+export const weeklyClosure = (entry: Pick<GuideEntry, "closedDays"> | null): string | undefined =>
   entry?.closedDays?.length
     ? entry.closedDays.map((d) => `${WEEKDAYS[d]}s`).join(" and ")
     : undefined;

@@ -13,6 +13,7 @@ interface Env {
   MAX_TOTAL_BYTES: string;
   MAX_USER_BYTES: string;
   MAX_WRITES_PER_MONTH: string;
+  MAX_USER_WRITES_PER_DAY: string;
 }
 
 const REEL = /^\/v1\/(reels\/(?:240|480)\/[\w-]{8,15}\.mp4)$/;
@@ -65,14 +66,31 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   return crypto.subtle.timingSafeEqual(sent, real);
 }
 
-/** Asks Firestore for the trip as this person, so firestore.rules alone decide who's in it. */
-async function mustBeInTrip(request: Request, env: Env, tripId: string) {
+/** Who was in which trip a moment ago. Opening a trip loads all its photos at once, and asking
+ * Firestore about each one would use up its free reads. */
+const lately = new Map<string, number>();
+const LATELY_MS = 60_000;
+
+/** Asks Firestore for the trip as this person, so firestore.rules alone decide who's in it.
+ * Only looking at photos may rely on a recent answer. */
+async function mustBeInTrip(request: Request, env: Env, tripId: string, uid: string) {
+  const pair = `${uid} ${tripId}`;
+  if (request.method === "GET" && (lately.get(pair) ?? 0) > Date.now()) return;
   const res = await fetch(
-    `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/trips/${tripId}?mask.fieldPaths=id`,
+    `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/trips/${tripId}?mask.fieldPaths=ownerUid`,
     { headers: { Authorization: `Bearer ${bearer(request)}` } }
   );
+  if (res.ok) {
+    if (request.method === "GET") {
+      await res.body?.cancel();
+      if (lately.size >= 1000) lately.clear();
+      lately.set(pair, Date.now() + LATELY_MS);
+      return;
+    }
+    return ((await res.json()) as { fields?: { ownerUid?: { stringValue?: string } } }).fields?.ownerUid?.stringValue;
+  }
   await res.body?.cancel();
-  if (res.ok) return;
+  lately.delete(pair);
   if ([401, 403, 404].includes(res.status)) throw new Refusal(403, "Not your trip");
   throw new Refusal(503, "Couldn’t check the trip");
 }
@@ -87,8 +105,10 @@ async function reserve(env: Env, key: string, bytes: number, uid: string) {
      WHERE ${used("'all'")} + ?2 <= ?5
        AND (?3 = '${ADMIN}' OR ${used("'user:' || ?3")} + ?2 <= ?6)
        AND ${used("'writes:' || substr(?4, 1, 7)")} < ?7
+       AND (?3 = '${ADMIN}' OR ${used("'day:' || ?3 || ':' || substr(?4, 1, 10)")} < ?8)
      ON CONFLICT (key) DO NOTHING RETURNING key`
-  ).bind(key, bytes, uid, now, +env.MAX_TOTAL_BYTES, +env.MAX_USER_BYTES, +env.MAX_WRITES_PER_MONTH).first();
+  ).bind(key, bytes, uid, now, +env.MAX_TOTAL_BYTES, +env.MAX_USER_BYTES, +env.MAX_WRITES_PER_MONTH,
+    +env.MAX_USER_WRITES_PER_DAY).first();
   if (booked) return;
   const taken = await env.LEDGER.prepare("SELECT 1 FROM objects WHERE key = ?").bind(key).first();
   throw taken ? new Refusal(409, "Already stored") : new Refusal(507, "Storage is full");
@@ -108,6 +128,7 @@ async function store(request: Request, env: Env, key: string, uid: string, types
     // R2 refuses a body that isn't the length it was told
     await env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
   } catch (error) {
+    // Space stays booked if the file can't be removed, so the count is never too low
     await env.MEDIA.delete(key);
     await release(env, key);
     throw error;
@@ -128,8 +149,9 @@ async function removeTrip(env: Env, tripId: string) {
   }
 }
 
-async function send(env: Env, key: string) {
-  const object = await env.MEDIA.get(key);
+async function send(request: Request, env: Env, key: string) {
+  const known = request.headers.get("If-None-Match");
+  const object = await env.MEDIA.get(key, known ? { onlyIf: new Headers({ "If-None-Match": known }) } : {});
   if (!object) throw new Refusal(404, "Not found");
   const headers = new Headers({
     "Content-Length": String(object.size),
@@ -137,11 +159,15 @@ async function send(env: Env, key: string) {
     "Cache-Control": "private, max-age=604800",
     "X-Content-Type-Options": "nosniff",
   });
+  if (!("body" in object)) {
+    headers.delete("Content-Length");
+    return new Response(null, { status: 304, headers });
+  }
   object.writeHttpMetadata(headers);
   return new Response(object.body, { headers });
 }
 
-async function route(request: Request, env: Env): Promise<Response> {
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url);
   const { method } = request;
 
@@ -149,7 +175,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (reel) {
     if (method === "GET") {
       await signedIn(request, env);
-      return send(env, reel);
+      return send(request, env, reel);
     }
     if (method !== "PUT" && method !== "DELETE") throw new Refusal(405, "Not allowed");
     if (!(await isAdmin(request, env))) throw new Refusal(403, "Admins only");
@@ -163,10 +189,15 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (photo) {
     if (!["GET", "PUT", "DELETE"].includes(method)) throw new Refusal(405, "Not allowed");
     const uid = await signedIn(request, env);
-    await mustBeInTrip(request, env, photo[1]);
+    await mustBeInTrip(request, env, photo[1], uid);
     const key = `trips/${photo[1]}/${photo[2]}`;
-    if (method === "GET") return send(env, key);
-    if (method === "PUT") return store(request, env, key, uid, PHOTO_TYPES, MAX_PHOTO);
+    if (method === "GET") return send(request, env, key);
+    if (method === "PUT") {
+      const stored = store(request, env, key, uid, PHOTO_TYPES, MAX_PHOTO);
+      // A phone that hangs up halfway would otherwise stop the clean-up and leave its space booked
+      ctx.waitUntil(stored.catch(() => {}));
+      return stored;
+    }
     await env.MEDIA.delete(key);
     await release(env, key);
     return new Response(null, { status: 204 });
@@ -175,8 +206,9 @@ async function route(request: Request, env: Env): Promise<Response> {
   const trip = pathname.match(TRIP)?.[1];
   if (trip) {
     if (method !== "DELETE") throw new Refusal(405, "Not allowed");
-    await signedIn(request, env);
-    await mustBeInTrip(request, env, trip);
+    const uid = await signedIn(request, env);
+    // As in firestore.rules, only the owner deletes a trip
+    if ((await mustBeInTrip(request, env, trip, uid)) !== uid) throw new Refusal(403, "Only the owner can do this");
     await removeTrip(env, trip);
     return new Response(null, { status: 204 });
   }
@@ -198,9 +230,11 @@ async function route(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const origin = request.headers.get("Origin") ?? "";
     const allowed = env.ALLOWED_ORIGINS.split(",").includes(origin);
+    // Another site can't read the answer anyway, so no work is done for it
+    if (origin && !allowed) return new Response(null, { status: 403, headers: { Vary: "Origin" } });
     let response: Response;
     if (request.method === "OPTIONS") {
       response = new Response(null, {
@@ -213,7 +247,7 @@ export default {
       });
     } else {
       try {
-        response = await route(request, env);
+        response = await route(request, env, ctx);
       } catch (error) {
         const known = error instanceof Refusal;
         if (!known) console.error(JSON.stringify({ message: "Request failed", error: String(error) }));

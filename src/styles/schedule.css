@@ -263,7 +263,9 @@
   position: absolute;
   z-index: 5;
   inset-inline: 0;
-  top: var(--at);
+  top: 0;
+  /* Moved without laying the day out again */
+  translate: 0 var(--at);
   height: calc(var(--slot) - 4px);
   min-height: 36px;
   padding: 6px 12px;
@@ -278,7 +280,7 @@
   font-variant-numeric: tabular-nums;
   box-shadow: 0 8px 24px #0814213d;
   pointer-events: none;
-  transition: top 0.12s var(--ease);
+  transition: translate 0.12s var(--ease);
 }
 .now {
   position: absolute;

@@ -1,9 +1,10 @@
 import { airportStep } from "@/lib/bookings";
-import { findGuide, guideDateIssue } from "@/lib/guide";
+import { findGuide } from "@/lib/guide";
+import { minutesOf, placeDateIssue, placeFacts } from "@/lib/place-facts";
 import { wallClock, zoneForCity } from "@/lib/timezones";
 import { formatMinutesToTime } from "@/lib/travel";
 import { getSortedDayTimedItems } from "@/lib/trip-helpers";
-import type { ItineraryItem, LastTrain, Trip, TripDay } from "@/types/trip";
+import { getEffectiveField, type ItineraryItem, type LastTrain, type Trip, type TripDay } from "@/types/trip";
 
 export const DELAYS = [15, 30, 45, 60];
 export const DEFAULT_WALK_MINUTES = 15;
@@ -82,7 +83,12 @@ export function getItemIssues(
     guideId: item.guideId ?? place?.guideId,
     name: item.title,
   });
-  issues.push(guideDateIssue(guide, day.date));
+  const city = getEffectiveField(item.location)?.city;
+  issues.push(placeDateIssue(guide, item.title, city, day.date));
+  const lastEntry = guide?.hours ? undefined : placeFacts(item.title, city, [day.date])?.lastEntry;
+  if (lastEntry && !item.isAllDay && startMinutes > minutesOf(lastEntry)) {
+    issues.push(`Last entry is ${formatMinutesToTime(minutesOf(lastEntry))}`);
+  }
 
   if (!item.isAllDay) {
     const end = startMinutes + item.durationMinutes;
@@ -155,7 +161,8 @@ export function planDelay(
         )
       : undefined;
     const closes = closingMinutes(
-      findGuide({ guideId: row.item.guideId, name: row.item.title })?.hours
+      findGuide({ guideId: row.item.guideId, name: row.item.title })?.hours ??
+        placeFacts(row.item.title, getEffectiveField(row.item.location)?.city, [day.date])?.hours
     );
     const issue = clash
       ? `Overlaps ${clash.item.title}`

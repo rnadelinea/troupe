@@ -1,7 +1,7 @@
 "use client";
 
 import { TierMark, useStopTier } from "./PlanTiers";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
@@ -22,6 +22,8 @@ const HOUR_PX = 80;
 const STEP = 15;
 const snap = (minutes: number) => Math.round(minutes / STEP) * STEP;
 
+const ALONE = { lane: 0, totalLanes: 1 };
+
 interface DayScheduleProps {
   trip: Trip;
   day: TripDay;
@@ -32,7 +34,7 @@ interface DayScheduleProps {
 }
 
 /** One day drawn to scale, beside a rail in the colors of the sky. */
-export function DaySchedule({
+export const DaySchedule = memo(function DaySchedule({
   trip,
   day,
   onSelectItem,
@@ -49,9 +51,9 @@ export function DaySchedule({
     return () => clearInterval(timer);
   }, [day]);
 
-  const stops = getSortedDayTimedItems(trip, day.id);
+  const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
   const allDay = getDayAllDayItems(trip, day.id);
-  const lanes = computeOverlapLayout(stops);
+  const lanes = useMemo(() => computeOverlapLayout(stops), [stops]);
   const from = Math.min(7, ...stops.map((s) => Math.floor(s.startMinutes / 60))) * 60;
   const to = 1440;
   const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from / 60 + i);
@@ -139,9 +141,9 @@ export function DaySchedule({
               day={day}
               item={item}
               top={px(item.startMinutes - from)}
-              lane={lanes.get(item.id) ?? { lane: 0, totalLanes: 1 }}
-              onSelect={() => onSelectItem(item)}
-              onResize={(minutes) => onResizeItem(item, minutes)}
+              lane={lanes.get(item.id) ?? ALONE}
+              onSelect={onSelectItem}
+              onResize={onResizeItem}
             />
           ))}
           {transfersOf(stops).map((change) => (
@@ -161,9 +163,10 @@ export function DaySchedule({
       </div>
     </div>
   );
-}
+});
 
-function Block({
+/** On its own, so a card carried over the day, or the minute passing, doesn't redraw every stop. */
+const Block = memo(function Block({
   trip,
   day,
   item,
@@ -177,8 +180,8 @@ function Block({
   item: ItineraryItem;
   top: number;
   lane: { lane: number; totalLanes: number };
-  onSelect: () => void;
-  onResize: (minutes: number) => void;
+  onSelect: (item: ItineraryItem) => void;
+  onResize: (item: ItineraryItem, minutes: number) => void;
 }) {
   const [preview, setPreview] = useState<number | null>(null);
   const lifting = useCarriedStop() === item.id;
@@ -217,7 +220,7 @@ function Block({
         aria-haspopup="dialog"
         aria-label={transit ? undefined : [`${item.title}, ${start}–${end}`, rank && `Tier ${rank}`, warning].filter(Boolean).join(". ")}
         title={`${item.title} · ${start}–${end}`}
-        onClick={onSelect}
+        onClick={() => onSelect(item)}
       >
         {transit ? <TransitLine item={item} minutes={minutes} warning={warning} /> : <>
         <span className="block-text">
@@ -246,8 +249,8 @@ function Block({
         item={item}
         hourPx={HOUR_PX}
         onPreview={setPreview}
-        onResize={onResize}
+        onResize={(minutes) => onResize(item, minutes)}
       />
     </div>
   );
-}
+});

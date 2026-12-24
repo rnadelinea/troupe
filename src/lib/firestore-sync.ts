@@ -8,12 +8,14 @@ import {
   getDoc,
   onSnapshot,
   query,
+  runTransaction,
   setDoc,
   updateDoc,
   where,
   type Unsubscribe,
 } from "firebase/firestore";
 import { getFirestoreDb } from "@/lib/firebase";
+import { rebase } from "@/lib/sync/cells";
 import type { ActivityEvent, Trip, TripMember } from "@/types/trip";
 
 export interface FirestoreTripDoc extends Trip {
@@ -45,8 +47,9 @@ function stripForFirestore<T>(value: T): T {
 
 export function subscribeUserTrips(
   uid: string,
-  /** `settled` once it's the server's answer, not only what this device remembers */
-  onUpdate: (trips: FirestoreTripDoc[], settled: boolean) => void,
+  /** `settled` once it's the server's answer, not only what this device remembers.
+      `unconfirmed` are trips the server hasn't accepted yet. */
+  onUpdate: (trips: FirestoreTripDoc[], settled: boolean, unconfirmed: Set<string>) => void,
   onError?: (err: Error) => void
 ): Unsubscribe | null {
   const db = getFirestoreDb();
@@ -61,13 +64,15 @@ export function subscribeUserTrips(
     q,
     (snapshot) => {
       const trips: FirestoreTripDoc[] = [];
+      const unconfirmed = new Set<string>();
       snapshot.forEach((docSnap) => {
+        if (docSnap.metadata.hasPendingWrites) unconfirmed.add(docSnap.id);
         trips.push(docSnap.data() as FirestoreTripDoc);
       });
       trips.sort((a, b) =>
         (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "")
       );
-      onUpdate(trips, !snapshot.metadata.fromCache);
+      onUpdate(trips, !snapshot.metadata.fromCache, unconfirmed);
     },
     (err) => {
       onError?.(err);
@@ -75,41 +80,12 @@ export function subscribeUserTrips(
   );
 }
 
-export async function saveTripToFirestore(
-  trip: Trip,
-  uid: string,
-  existingMeta?: { ownerUid?: string; memberUids?: string[] },
-  previous?: Trip
-): Promise<{
-  ownerUid: string;
-  memberUids: string[];
-  updatedAt: string;
-  updatedByUid: string;
-} | null> {
-  const db = getFirestoreDb();
-  if (!db) return null;
-
-  const now = new Date().toISOString();
-  const existingDoc = trip as Partial<FirestoreTripDoc>;
-  const ownerUid = existingMeta?.ownerUid ?? existingDoc.ownerUid ?? uid;
-  const memberUids = Array.from(
-    new Set([
-      ...(existingMeta?.memberUids ?? existingDoc.memberUids ?? []),
-      ownerUid,
-      uid,
-    ])
-  );
-
-  const clampedTitle = (trip.title || "Untitled Trip").slice(0, 120);
-  const clampedSubtitle =
-    trip.subtitle !== undefined && trip.subtitle !== null
-      ? trip.subtitle.slice(0, 240)
-      : undefined;
-
-  const payload: FirestoreTripDoc = {
+/** What the database keeps of a trip, within the sizes its rules allow */
+function clamped(trip: Trip) {
+  return {
     ...trip,
-    title: clampedTitle,
-    ...(clampedSubtitle !== undefined ? { subtitle: clampedSubtitle } : {}),
+    title: (trip.title || "Untitled Trip").slice(0, 120),
+    ...(typeof trip.subtitle === "string" ? { subtitle: trip.subtitle.slice(0, 240) } : {}),
     details: {
       flights: trip.details?.flights ?? [],
       links: trip.details?.links ?? [],
@@ -120,51 +96,83 @@ export async function saveTripToFirestore(
         : {}),
     },
     activityLog: (trip.activityLog ?? []).slice(0, 500),
+  };
+}
+
+type TripMeta = Pick<FirestoreTripDoc, "ownerUid" | "memberUids" | "updatedAt" | "updatedByUid">;
+
+/** Puts a trip this account just made in the database, whole. */
+export async function createTripInFirestore(trip: Trip, uid: string): Promise<TripMeta | null> {
+  const db = getFirestoreDb();
+  if (!db) return null;
+  const known = trip as Partial<FirestoreTripDoc>;
+  const ownerUid = known.ownerUid ?? uid;
+  const meta: TripMeta = {
     ownerUid,
-    memberUids,
-    updatedAt: now,
+    memberUids: Array.from(new Set([...(known.memberUids ?? []), ownerUid, uid])),
+    updatedAt: new Date().toISOString(),
     updatedByUid: uid,
   };
+  await setDoc(doc(db, "trips", trip.id), stripForFirestore({ ...clamped(trip), ...meta }));
+  if (ownerUid === uid) await saveInviteCode(trip, uid);
+  return meta;
+}
 
-  const ref = doc(db, "trips", trip.id);
-  // Only patch a known cloud document. Creation and explicit full sync still use setDoc.
-  const patchable = previous?.id === trip.id && existingDoc.memberUids?.includes(uid) &&
-    existingDoc.updatedAt && !existingMeta;
-  if (patchable && previous) {
-    const patch: Record<string, unknown> = { updatedAt: now, updatedByUid: uid };
-    for (const key of Object.keys(trip) as (keyof Trip)[]) {
-      if (previous[key] === trip[key]) continue;
+/**
+ * Lays the edits made here, from `base` to `mine`, over the newest copy in the database. Reading and
+ * writing are one step, so nobody's edit replaces anybody else's. Fails without a connection.
+ */
+async function mergeIntoFirestore(base: Trip, mine: Trip, uid: string): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+  const ref = doc(db, "trips", mine.id);
+  await runTransaction(db, async (change) => {
+    const snapshot = await change.get(ref);
+    if (!snapshot.exists()) throw Object.assign(new Error("The trip is gone"), { code: "not-found" });
+    const theirs = snapshot.data() as FirestoreTripDoc;
+    const merged = rebase(theirs, base, mine);
+    if (merged === theirs) return;
+    const payload = clamped(merged) as unknown as Record<string, unknown>;
+    const now = theirs as unknown as Record<string, unknown>;
+    const next = merged as unknown as Record<string, unknown>;
+    const patch: Record<string, unknown> = {};
+    for (const key of new Set([...Object.keys(now), ...Object.keys(next)])) {
+      if (now[key] === next[key]) continue;
       patch[key] = payload[key] === undefined ? deleteField() : stripForFirestore(payload[key]);
     }
-    if (previous.subtitle !== undefined && trip.subtitle === undefined) patch.subtitle = deleteField();
-    await updateDoc(ref, patch);
-  } else {
-    await setDoc(ref, stripForFirestore(payload));
-  }
+    change.update(ref, { ...patch, updatedAt: new Date().toISOString(), updatedByUid: uid });
+  });
+}
 
-  // Only the trip owner creates/updates the invite code lookup doc
-  if (trip.inviteCode && ownerUid === uid && (!patchable || previous?.title !== trip.title || previous?.inviteCode !== trip.inviteCode)) {
-    try {
-      const codeRef = doc(db, "inviteCodes", trip.inviteCode.toUpperCase());
-      const existingInvite = await getDoc(codeRef);
-      if (!existingInvite.exists()) {
-        await setDoc(codeRef, {
-          tripId: trip.id,
-          tripTitle: clampedTitle,
-          ownerUid,
-          createdAt: now,
-        });
-      } else if (existingInvite.data()?.tripTitle !== clampedTitle) {
-        await updateDoc(codeRef, {
-          tripTitle: clampedTitle,
-        });
-      }
-    } catch {
-      // Ignore if invite code already belongs to another trip
+export async function saveTripEdits(base: Trip, mine: Trip, uid: string): Promise<void> {
+  await mergeIntoFirestore(base, mine, uid);
+  const owner = (mine as Partial<FirestoreTripDoc>).ownerUid;
+  if (owner === uid && (base === mine || base.title !== mine.title || base.inviteCode !== mine.inviteCode)) {
+    await saveInviteCode(mine, uid);
+  }
+}
+
+/** Keeps the record an invite link is looked up by. Only the trip's owner can. */
+async function saveInviteCode(trip: Trip, uid: string): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db || !trip.inviteCode) return;
+  const { title } = clamped(trip);
+  try {
+    const codeRef = doc(db, "inviteCodes", trip.inviteCode.toUpperCase());
+    const existingInvite = await getDoc(codeRef);
+    if (!existingInvite.exists()) {
+      await setDoc(codeRef, {
+        tripId: trip.id,
+        tripTitle: title,
+        ownerUid: uid,
+        createdAt: new Date().toISOString(),
+      });
+    } else if (existingInvite.data()?.tripTitle !== title) {
+      await updateDoc(codeRef, { tripTitle: title });
     }
+  } catch {
+    // Ignore if invite code already belongs to another trip
   }
-
-  return { ownerUid, memberUids, updatedAt: now, updatedByUid: uid };
 }
 
 export async function deleteTripFromFirestore(
@@ -190,25 +198,9 @@ export async function deleteInviteCode(inviteCode: string): Promise<void> {
   if (db) await deleteDoc(doc(db, "inviteCodes", inviteCode.toUpperCase()));
 }
 
-/** Writes the trip as it is once this account is out of it. */
-export async function leaveTripInFirestore(
-  before: Trip,
-  after: FirestoreTripDoc,
-  uid: string
-): Promise<void> {
-  const db = getFirestoreDb();
-  if (!db) return;
-  const patch: Record<string, unknown> = {};
-  for (const key of Object.keys(after) as (keyof Trip)[]) {
-    if (before[key] !== after[key]) patch[key] = stripForFirestore(after[key]);
-  }
-  await updateDoc(doc(db, "trips", after.id), {
-    ...patch,
-    activityLog: stripForFirestore(after.activityLog.slice(0, 500)),
-    updatedAt: new Date().toISOString(),
-    updatedByUid: uid,
-  });
-}
+/** Takes this account out of a trip, from `before` to `after`. */
+export const leaveTripInFirestore = (before: Trip, after: FirestoreTripDoc, uid: string) =>
+  mergeIntoFirestore(before, after, uid);
 
 export async function lookupInviteCode(
   inviteCode: string
@@ -235,7 +227,7 @@ export async function resolveAndJoinTripByInviteCode(params: {
   inviteCode: string;
   uid: string;
   newMember?: TripMember;
-  joinEvent?: Omit<ActivityEvent, "tripId">;
+  joinEvent: Omit<ActivityEvent, "tripId">;
 }): Promise<{ tripId: string; tripTitle: string; alreadyMember: boolean } | null> {
   const db = getFirestoreDb();
   if (!db) return null;
@@ -266,13 +258,8 @@ export async function resolveAndJoinTripByInviteCode(params: {
     updatePayload.members = arrayUnion(stripForFirestore(params.newMember));
   }
 
-  if (params.joinEvent) {
-    const resolvedJoinEvent: ActivityEvent = {
-      ...params.joinEvent,
-      tripId,
-    };
-    updatePayload.activityLog = arrayUnion(stripForFirestore(resolvedJoinEvent));
-  }
+  const joinEvent: ActivityEvent = { ...params.joinEvent, tripId, code: params.inviteCode.trim().toUpperCase() };
+  updatePayload.activityLog = arrayUnion(stripForFirestore(joinEvent));
 
   // Self-join: append uid to memberUids & optionally append member + activity entry
   await updateDoc(doc(db, "trips", tripId), updatePayload);

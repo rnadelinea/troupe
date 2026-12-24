@@ -262,7 +262,6 @@
 }
 .transit-line time { margin-left: auto; font-size: 12px; }
 .transit-alert { color: var(--warning); }
-.transit-action:hover .transit-line { color: var(--accent); }
 .timed-transit.grid-stop,
 .timed-transit.stop-block > .block-stop {
   display: flex;
@@ -334,4 +333,5 @@
 }
 @media (hover: hover) {
   .ride-operators button:hover, .ride-shortcut:hover { background: var(--selected); }
+  .transit-action:hover .transit-line { color: var(--accent); }
 }

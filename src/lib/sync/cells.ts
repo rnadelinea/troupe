@@ -208,7 +208,7 @@ function build(node: Node, shape: Shape): Loose {
 }
 
 /** `next`, with every part that's equal swapped for the one already in use. */
-function keep(last: unknown, next: unknown): unknown {
+export function keep(last: unknown, next: unknown): unknown {
   if (last === next || !last || !next || typeof last !== "object" || typeof next !== "object") return next;
   if (Array.isArray(last) !== Array.isArray(next)) return next;
   if (Array.isArray(next) && Array.isArray(last)) {
@@ -272,4 +272,36 @@ export function undoEdit(now: Trip, before: Trip, after: Trip): Trip {
   apply(cells, changesBetween(null, now, cells), "");
   apply(cells, changesBetween(after, before, cells), "");
   return toTrip(cells, now);
+}
+
+interface Access {
+  memberUids?: string[];
+}
+/** Whether two copies differ in anything a person edits */
+export const edited = (base: Trip, mine: Trip) => base !== mine && rebase(base, base, mine) !== base;
+
+/**
+ * Lays what changed here, from `base` to `mine`, over a newer copy of the trip. Everything companions
+ * changed since stays, except where both changed the very same thing: there, this edit wins.
+ * Without a base, nothing in `theirs` counts as removed.
+ */
+export function rebase<T extends Trip>(theirs: T, base: Trip | null, mine: Trip): T {
+  if (base === mine) return theirs;
+  const cells: Cells = new Map();
+  apply(cells, changesBetween(null, theirs, cells), "");
+  const changes = changesBetween(base, mine, cells);
+  // Written fresh with every save, and who has access is worked out below
+  for (const key of ["updatedAt", "updatedByUid", "memberUids"]) changes.delete(key);
+  const had = (base as Access | null)?.memberUids ?? [];
+  const has = (mine as Access).memberUids ?? had;
+  const now = (theirs as Access).memberUids;
+  const uids = now && [
+    ...now.filter((uid) => has.includes(uid) || !had.includes(uid)),
+    ...has.filter((uid) => !had.includes(uid) && !now.includes(uid)),
+  ];
+  const access = Boolean(now && uids && now.join() !== uids.join());
+  if (!changes.size && !access) return theirs;
+  apply(cells, changes, "");
+  const next = toTrip(cells, theirs) as T;
+  return access ? { ...next, memberUids: uids } : next;
 }

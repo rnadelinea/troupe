@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { ExploreTiers } from "./ExploreTiers";
 import { TierMap } from "./TierMap";
@@ -10,6 +10,7 @@ import { BrowseOutline, ExploreBrowse, ThemeTiles } from "@/components/ExploreBr
 import { livePlaces } from "@/lib/live-places";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
+import { PlacesToCome } from "@/components/Postcards";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
 import { doesPlaceMatchCityToken, normalizeDestinationToken } from "@/lib/city-catalog";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
 import { useGlide } from "@/lib/motion";
+import { steady } from "@/lib/steady";
 import { useCatalog } from "@/lib/use-catalog";
 import { convertToPhp, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { themeOf, type Theme } from "@/lib/themes";
@@ -70,7 +72,7 @@ interface ExploreTabProps {
   onSearch: () => void;
 }
 
-export function ExploreTab({
+export const ExploreTab = memo(function ExploreTab({
   trip,
   tripCities: visited,
   currentUserId,
@@ -143,39 +145,57 @@ export function ExploreTab({
     setMessage(null);
     window.scrollTo(0, 0);
   }
-  function pickTheme(next: Theme | "all" | null) {
+  const pickTheme = useCallback((next: Theme | "all" | null) => {
     setTheme(next);
     setShown(PAGE);
     window.scrollTo(0, 0);
-  }
+  }, []);
+  const on = steady(useRef(null), { selectDestination });
   const targetCity = city ?? tripCities[0] ?? "";
-  const saved = new Map(trip.savedPlaces.map((p) => [keyOf(p.name), p]));
+  const saved = useMemo(() => new Map(trip.savedPlaces.map((p) => [keyOf(p.name), p])), [trip.savedPlaces]);
 
-  const seen = new Set<string>();
-  const everything = [...(catalog ?? []), ...live].filter((item) => {
-    const key = keyOf(item.name);
-    const identity = JSON.stringify([keyOf(item.city), key || item.name]);
-    if (seen.has(identity)) return false;
-    seen.add(identity);
-    if (city && !isIn(item, city)) return false;
-    if (kind !== "all" && item.listCategoryKey !== kind) return false;
-    return !hideSaved || !saved.has(key);
-  });
+  // Hundreds of places, so they're only gone through when what's asked for changes
+  const left = hideSaved ? saved : null;
+  const everything = useMemo(() => {
+    const seen = new Set<string>();
+    return [...(catalog ?? []), ...live].filter((item) => {
+      const key = keyOf(item.name);
+      const identity = JSON.stringify([keyOf(item.city), key || item.name]);
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      if (city && !isIn(item, city)) return false;
+      if (kind !== "all" && item.listCategoryKey !== kind) return false;
+      return !left?.has(key);
+    });
+  }, [catalog, live, city, kind, left]);
   const inBrowse = look === "normal" && active !== "map" && kind === "all";
   const picked = inBrowse && theme !== "all" ? theme : null;
-  const results = picked ? everything.filter((item) => themeOf(item) === picked) : everything;
+  const results = useMemo(
+    () => (picked ? everything.filter((item) => themeOf(item) === picked) : everything),
+    [everything, picked]
+  );
   const browsing = inBrowse && !theme;
-  const toPlace = (item: PlaceSearchResult) =>
-    saved.get(keyOf(item.name)) ??
-    placeResultToSavedPlace(item, {
-      memberId: currentUserId,
-      placeLists: trip.placeLists ?? [],
-    });
+  // A place not saved yet stays the same one from draw to draw, so its card can tell it hasn't changed
+  const draftOf = useMemo(() => {
+    const drafts = new WeakMap<PlaceSearchResult, SavedPlace>();
+    return (item: PlaceSearchResult) => {
+      let draft = drafts.get(item);
+      if (!draft) {
+        draft = placeResultToSavedPlace(item, { memberId: currentUserId, placeLists: trip.placeLists ?? [] });
+        drafts.set(item, draft);
+      }
+      return draft;
+    };
+  }, [currentUserId, trip.placeLists]);
+  const toPlace = useCallback((item: PlaceSearchResult) => saved.get(keyOf(item.name)) ?? draftOf(item), [saved, draftOf]);
+  const isSaved = useCallback((item: PlaceSearchResult) => saved.has(keyOf(item.name)), [saved]);
 
-  const priceOf = (item: PlaceSearchResult, place: SavedPlace) => {
+  const travelers = Math.max(1, trip.members.length);
+  const usd = useCallback((amount: number) => formatHome(convertToPhp(amount, "USD", rates.toPhp), rates), [rates]);
+  const priceOf = useCallback((item: PlaceSearchResult, place: SavedPlace) => {
     const cost = getBudgetPhpPerPerson(
       getEffectiveField(place.budget),
-      Math.max(1, trip.members.length),
+      travelers,
       rates.toPhp
     );
     return cost > 0
@@ -183,7 +203,7 @@ export function ExploreTab({
       : /^free\b/i.test(findGuide(item)?.cost ?? "")
         ? "Free"
         : "";
-  };
+  }, [rates, travelers]);
 
   useGlide(resultsRef, `${look} ${active} ${kind} ${theme}`, { fade: true });
 
@@ -221,11 +241,14 @@ export function ExploreTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empty, targetCity]);
 
-  const tiles = <ThemeTiles results={everything} value={theme} onChange={pickTheme} />;
+  const tiles = useMemo(
+    () => <ThemeTiles results={everything} value={theme} onChange={pickTheme} />,
+    [everything, theme, pickTheme]
+  );
 
   const more = (hidden: boolean) => (
     <div className="result-more">
-      {results.length === 0 && !searching && <h2>No places here yet</h2>}
+      {results.length === 0 && !searching && <><PlacesToCome /><h2>No places here yet</h2></>}
       {message && <p role="status">{message}</p>}
       {hidden ? (
         <button type="button" className="secondary" onClick={() => setShown((n) => n + PAGE)}>
@@ -286,7 +309,7 @@ export function ExploreTab({
             results={results}
             near={nearCity ? (item) => isIn(item, nearCity) : undefined}
             toPlace={toPlace}
-            isSaved={(item) => saved.has(keyOf(item.name))}
+            isSaved={isSaved}
             onOpen={onOpenPlace}
             onSave={onToggleSave}
           />
@@ -300,7 +323,7 @@ export function ExploreTab({
             shown={shown}
             more={more}
             toPlace={toPlace}
-            isSaved={(item) => saved.has(keyOf(item.name))}
+            isSaved={isSaved}
             onOpen={onOpenPlace}
             onSave={onToggleSave}
           />
@@ -314,12 +337,12 @@ export function ExploreTab({
             tiles={tiles}
             toPlace={toPlace}
             priceOf={priceOf}
-            usd={(amount) => formatHome(convertToPhp(amount, "USD", rates.toPhp), rates)}
-            isSaved={(item) => saved.has(keyOf(item.name))}
+            usd={usd}
+            isSaved={isSaved}
             onOpen={onOpenPlace}
             onSave={onToggleSave}
             onTheme={pickTheme}
-            onCity={selectDestination}
+            onCity={on.selectDestination}
           />
         ) : (
           results.length > 0 && (
@@ -333,11 +356,11 @@ export function ExploreTab({
                     key={item.id}
                     tripId={trip.id}
                     place={place}
-                    saved={saved.has(keyOf(item.name))}
+                    saved={isSaved(item)}
                     look={look}
                     meta={city && look === "list" ? "" : meta[look]}
-                    onOpen={() => onOpenPlace(place)}
-                    onToggleSave={() => onToggleSave(place)}
+                    onOpen={onOpenPlace}
+                    onToggleSave={onToggleSave}
                   />
                 );
               })}
@@ -401,4 +424,4 @@ export function ExploreTab({
       </ModalSheet>
     </section>
   );
-}
+});

@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ExternalLink, Palette, Plus } from "lucide-react";
-import { Bookmark, Search, SlidersHorizontal } from "@/components/icons";
+import { Search, SlidersHorizontal } from "@/components/icons";
 import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard } from "@/components/PlaceCard";
 import { TierMap } from "@/components/TierMap";
+import { PlacesToCome } from "@/components/Postcards";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
 import {
   buildKmlForPlaces,
@@ -61,7 +62,7 @@ interface SavedTabProps {
   onDeleteList: (list: PlaceList) => void;
 }
 
-export function SavedTab({
+export const SavedTab = memo(function SavedTab({
   trip,
   currentUserId,
   rates,
@@ -149,7 +150,7 @@ export function SavedTab({
     return (
       <PlaceCard key={place.id} tripId={trip.id} place={place} saved look="shop"
         meta={dates?.join(", ") || getEffectiveField(place.location)?.city}
-        onOpen={() => onOpenPlace(place)} onToggleSave={() => onRemovePlace(place)} />
+        onOpen={onOpenPlace} onToggleSave={onRemovePlace} />
     );
   }), [filtered, viewMode, trip.days, trip.id, scheduledDaysByPlaceId, onOpenPlace, onRemovePlace]);
 
@@ -301,7 +302,7 @@ export function SavedTab({
 
         {filtered.length === 0 && (
           <div className="blank">
-            <Bookmark aria-hidden="true" />
+            <PlacesToCome />
             <h2>
               {trip.savedPlaces.length === 0
                 ? "Nothing saved yet"
@@ -596,4 +597,4 @@ export function SavedTab({
 
     </section>
   );
-}
+});

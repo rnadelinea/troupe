@@ -150,8 +150,7 @@
   border: 1px solid var(--line);
   border-radius: 19px;
   color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(22px);
+  background: var(--surface);
   box-shadow: 0 5px 28px #0002, 0 1px 5px #0001;
 }
 .tier-picker:focus { outline: none; }
@@ -201,8 +200,7 @@
   .tier-choices button:hover { background: var(--selected); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tier-picker button { transition: transform .16s ease; }
-  .tier-picker button:active { transform: scale(.94); }
+  .tier-picker button:active:not(:disabled) { scale: .94; }
 }
 
 /* Fills the screen between the header and the bar, so a swipe moves the map */

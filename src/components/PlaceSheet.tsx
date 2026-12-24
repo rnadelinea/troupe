@@ -15,12 +15,14 @@ import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
+import { placeFacts } from "@/lib/place-facts";
 import { placeHours } from "@/lib/place-hours";
 import { klookOptions } from "@/lib/place-klook";
 import { checkedPhoto } from "@/lib/place-photos";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
+  type CurrencyCode,
   type ExchangeRatesState,
   type ImageAttachment,
   type SavedPlace,
@@ -157,11 +159,21 @@ function PlaceBody({
           rates
         )} per person)`
       : undefined;
+  // Confirmed on the place's official site. The guide's own entry was researched for the trip, so it goes first.
+  const official = guide?.hours ? null : placeFacts(place.name, location?.city, trip.days.map((d) => d.date));
+  const ticket = official?.prices
+    .map((p) => {
+      const amount = p.amount ? formatCurrency(p.amount, p.currency as CurrencyCode) : "Free";
+      return p.covers && p.covers !== "Adult" ? `${amount} (${p.covers})` : amount;
+    })
+    .join(", ");
   const facts = [
     ["When", inSeason ? guide?.datesLabel : undefined],
-    ["Price", guide?.cost ?? price],
-    ["Hours", guide?.hours ?? placeHours(place.name, location?.city)],
-    ["Closed", weeklyClosure(guide)],
+    ["Price", guide?.cost ?? (ticket || price)],
+    ["Hours", guide?.hours ?? official?.hours ?? placeHours(place.name, location?.city)],
+    ["Last entry", official?.lastEntry],
+    ["Closed", weeklyClosure(guide) ?? weeklyClosure({ closedDays: official?.closedDays })],
+    ["Good to know", official?.tip],
   ].filter(([, value]) => value);
   const { paths } = useTripMedia();
   const reel = guide?.reels?.[0];
@@ -190,6 +202,11 @@ function PlaceBody({
               </div>
             ))}
           </dl>
+        )}
+        {official?.source && official.checked && (
+          <p className="fact-source">
+            <a href={official.source} target="_blank" rel="noreferrer">Official site</a>, checked {formatDayShortDate(official.checked)}
+          </p>
         )}
         {bookable.length > 0 && (
           <section className="klook-book">

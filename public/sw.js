@@ -8,31 +8,56 @@ const revisions = new Map(Object.entries(self.troupeAssets || {}).map(([path, re
 
 
 // The app itself, kept whole: a page is only ever served with the files it was built with.
-const shell = self.troupeShell || { version: "dev", files: [] };
+const shell = self.troupeShell || { version: "dev", files: [], later: [] };
 const shellPrefix = "troupe-shell-v1:" + root.pathname + ":";
 const shellName = shellPrefix + shell.version;
 const isStatic = url => url.startsWith(root.href + "_next/static/");
+/** From this version's files, or else from any other copy on the device */
+const kept = async url =>
+  (await caches.match(url, { cacheName: shellName })) || caches.match(url);
 
+async function pageOf(version) {
+  const page = await fetch(root.href, { cache: "no-cache" });
+  if (!page.ok || page.redirected) throw new Error("No page");
+  if (version === "dev") return page;
+  // Just after a deploy the host may still hand out the last page, whose files are gone
+  const hash = await crypto.subtle.digest("SHA-256", await page.clone().arrayBuffer());
+  const hex = [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, "0")).join("");
+  if (!hex.startsWith(version)) throw new Error("Not this version's page");
+  return page;
+}
+
+// If any part fails the install fails: the version already here carries on, and the browser
+// tries again the next time the app opens, with what did arrive.
 self.addEventListener("install", event => event.waitUntil((async () => {
-  await self.skipWaiting();
   const cache = await caches.open(shellName);
   // Unchanged files come from the copy already here
   await Promise.all(shell.files.map(async path => {
     const url = new URL(path, root).href;
-    const response = (isStatic(url) && await caches.match(url)) || await fetch(url);
-    if (response.ok) await cache.put(url, response);
+    const response = (isStatic(url) && await kept(url)) || await fetch(url);
+    if (!response.ok) throw new Error("Missing " + path);
+    await cache.put(url, response);
   }));
-  const page = await fetch(root.href, { cache: "no-cache" });
+  // Large parts, such as the map, are only fetched when used. Ones used before come along
+  await Promise.all(shell.later.map(async path => {
+    const url = new URL(path, root).href;
+    const used = await caches.match(url);
+    if (used) await cache.put(url, used);
+  })).catch(() => {});
   // Last, so a page is never there without its files
-  if (page.ok && !page.redirected) await cache.put(root.href, page);
-})().catch(() => {})));
+  await cache.put(root.href, await pageOf(shell.version));
+  await self.skipWaiting();
+})()));
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     await self.clients.claim();
     await caches.delete("troupe-reels-v1:" + root.pathname);
-    if (await (await caches.open(shellName)).match(root.href)) {
-      const old = (await caches.keys()).filter(name => name.startsWith(shellPrefix) && name !== shellName);
-      await Promise.all(old.map(name => caches.delete(name)));
+    // The version before this one stays: an app still open on it has parts left to load
+    let before;
+    const old = (await caches.keys()).filter(name => name.startsWith(shellPrefix) && name !== shellName);
+    for (const name of old.reverse()) {
+      if (!before && await caches.match(root.href, { cacheName: name })) before = name;
+      else await caches.delete(name);
     }
     const cache = await caches.open(cacheName);
     const live = new Set(revisions.values());
@@ -67,7 +92,7 @@ self.addEventListener("fetch", event => {
       !request.headers.has("authorization")) return serveAsset(event, key);
   if (isStatic(request.url) && !request.headers.has("range")) {
     // Named by their contents, so a kept copy is always right
-    event.respondWith(caches.match(request.url).then(hit => hit || fetch(request).then(response => {
+    event.respondWith(kept(request.url).catch(() => null).then(hit => hit || fetch(request).then(response => {
       if (response.status === 200) {
         const copy = response.clone();
         event.waitUntil(caches.open(shellName).then(cache => cache.put(request.url, copy)).catch(() => {}));
@@ -82,7 +107,7 @@ self.addEventListener("fetch", event => {
       (url.pathname !== root.pathname && url.pathname !== root.pathname + "index.html")) return;
 
   // Opens at once from the kept copy. A newer version is fetched behind it.
-  event.respondWith(caches.match(root.href).catch(() => null).then(kept => kept || fetch(request)).catch(() => new Response(`<!doctype html>
+  event.respondWith(kept(root.href).catch(() => null).then(page => page || fetch(request)).catch(() => new Response(`<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { RefreshCw } from "lucide-react";
 import { useCount } from "@/lib/use-count";
 import { CurrencySelect } from "@/components/CurrencySelect";
@@ -45,7 +46,7 @@ function rateLine(code: CurrencyCode, { home, toPhp }: ExchangeRatesState) {
 }
 
 /** What the trip costs each person: the total, by type, then day by day. */
-export function OverviewTab({
+export const OverviewTab = memo(function OverviewTab({
   trip,
   rates,
   refreshingRates,
@@ -176,4 +177,4 @@ export function OverviewTab({
       </div>
     </div>
   );
-}
+});

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowDownUp, Check } from "lucide-react";
 import { Bus, Car, Ferry, Footprints, TrainFront } from "@/components/icons";
 import { Field } from "@/components/Field";
-import { ModalSheet } from "@/components/ModalSheet";
+import { ModalSheet, dismissSheet } from "@/components/ModalSheet";
 import { railwayLogo, RAIL_OPERATORS } from "@/lib/brands";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
@@ -116,7 +116,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
         manual: fare === "" ? null : { amount: Number(fare), currency, unit: "per_person" },
       },
     });
-    onClose();
+    dismissSheet(e.currentTarget as Element);
   }
 
   return (
@@ -174,7 +174,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
             <textarea rows={2} placeholder="Platform, seat or transfer details" value={notes} onChange={e => setNotes(e.target.value)} />
           </Field>
         </div>
-        {item && <button type="button" className="sheet-row sheet-remove" onClick={() => { onRemove(item); onClose(); }}>Remove transit</button>}
+        {item && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove(item); dismissSheet(e.currentTarget); }}>Remove transit</button>}
       </form>
     </ModalSheet>
   );

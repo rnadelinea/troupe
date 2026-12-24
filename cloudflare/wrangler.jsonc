@@ -7,7 +7,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "observability": { "enabled": true },
+  // Errors only. A line for every request would add nothing but volume.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "troupe-media" }],
   "d1_databases": [
     {
@@ -23,6 +24,8 @@
     // R2 bills past 10 GB and 1 million writes a month instead of stopping, so the Worker stops first
     "MAX_TOTAL_BYTES": "8000000000",
     "MAX_USER_BYTES": "500000000",
-    "MAX_WRITES_PER_MONTH": "100000"
+    "MAX_WRITES_PER_MONTH": "100000",
+    // So one account can't use up everybody's month
+    "MAX_USER_WRITES_PER_DAY": "500"
   }
 }

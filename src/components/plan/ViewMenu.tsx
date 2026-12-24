@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
+import { fadePopover } from "@/lib/motion";
 import { CalendarDays, Clock, Columns3, ListTree, MapPin, type Icon } from "@/components/icons";
 
 export type PlanView = "day" | "schedule" | "agenda" | "map" | "grid";
@@ -140,6 +141,7 @@ export function ViewMenu({
               role="menu"
               aria-label="Plan view"
               className="view-menu glide"
+              onBeforeToggle={(e) => e.newState === "closed" && fadePopover(e.currentTarget)}
               onPointerDown={startGlide}
               onKeyDown={handleKeys}
             >
