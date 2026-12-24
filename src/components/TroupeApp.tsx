@@ -1231,8 +1231,6 @@ export function TroupeApp() {
   const edit = { activeTrip, activeDay, currentUser, isOwner: isCurrentTripOwner, mutateActiveTrip, setActiveDayId, showToast };
   const {
     handleMoveItemTime,
-    handleMoveStops,
-    handleRemoveStops,
     handleDelayDay,
     handleSaveItemDetail,
     handleFindSpot,
@@ -1806,8 +1804,6 @@ export function TroupeApp() {
     logEmailInvite: handleLogEmailInvite,
     makeOwner: handleMakeOwner,
     moveItem: handleMoveItemTime,
-    moveStops: handleMoveStops,
-    removeStops: handleRemoveStops,
     openStop,
     rank: handleRank,
     refreshRates: () => void fetchRates(),
@@ -1878,8 +1874,6 @@ export function TroupeApp() {
             onAddPlaceToDay={on.savePlace}
             onMoveItem={on.moveItem}
             onRemoveItem={on.removeItem}
-            onMoveStops={on.moveStops}
-            onRemoveStops={on.removeStops}
             onResizeItem={on.resizeItem}
             onDelayDay={on.delayDay}
             onOpenPlace={setOpenedPlace}

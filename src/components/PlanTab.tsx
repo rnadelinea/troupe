@@ -9,9 +9,6 @@ import { DayHeader, TransitButton } from "@/components/plan/DayHeader";
 import { DayMap } from "@/components/plan/DayMap";
 import { DayList } from "@/components/plan/DayList";
 import { DaySchedule } from "@/components/plan/DaySchedule";
-import { StopsSheet } from "@/components/plan/StopsSheet";
-import { useCanEdit } from "@/lib/can-edit";
-import { clearCircled } from "@/lib/circle";
 import { useDaySwipe } from "@/lib/use-day-swipe";
 import { calm, ease, useCarriedStop, useDragHost, useLeaving } from "@/components/plan/drag";
 import { PlanTiers } from "./plan/PlanTiers";
@@ -57,9 +54,6 @@ interface PlanTabProps {
     pushed?: Map<string, number>
   ) => void;
   onRemoveItem: (item: ItineraryItem) => void;
-  /** Several stops at once, moved by the same amount */
-  onMoveStops: (ids: string[], dayId: string, shift: number) => void;
-  onRemoveStops: (ids: string[]) => void;
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onDelayDay: (startTimes: Map<string, number>, delayMinutes: number) => void;
   onOpenPlace: (place: SavedPlace) => void;
@@ -88,8 +82,6 @@ export const PlanTab = memo(function PlanTab({
   onAddPlaceToDay,
   onMoveItem,
   onRemoveItem,
-  onMoveStops,
-  onRemoveStops,
   onResizeItem,
   onDelayDay,
   onOpenPlace,
@@ -104,13 +96,6 @@ export const PlanTab = memo(function PlanTab({
   const [editingDay, setEditingDay] = useState<TripDay | null>(null);
   const [late, setLate] = useState(false);
   const closeEditor = useCallback(() => setEditingDay(null), []);
-  // The stops last circled. They stay listed while the sheet closes
-  const canEdit = useCanEdit();
-  const [circled, setCircled] = useState<{ ids: string[]; open: boolean }>({ ids: [], open: false });
-  const closeCircled = useCallback(() => {
-    clearCircled();
-    setCircled((was) => ({ ...was, open: false }));
-  }, []);
   const closeLate = useCallback(() => setLate(false), []);
   const single = view !== "agenda" && view !== "grid";
   // All days scrolls inside itself and the map moves, so their page never does
@@ -277,14 +262,6 @@ export const PlanTab = memo(function PlanTab({
       const next = trip.days[index + way];
       if (next) show(next.id, view);
     },
-    onCircle: canEdit
-      ? (ids) => {
-          // Flights keep their own times
-          const own = ids.filter((id) => trip.items.some((i) => i.id === id));
-          if (own.length) setCircled({ ids: own, open: true });
-          else clearCircled();
-        }
-      : undefined,
   });
   const first = trip.days[0];
   const last = trip.days[trip.days.length - 1];
@@ -392,15 +369,6 @@ export const PlanTab = memo(function PlanTab({
 
       <RemoveBar />
       <DayEditorSheet day={editingDay} onClose={closeEditor} onSave={onUpdateDay} />
-      <StopsSheet
-        open={circled.open}
-        onClose={closeCircled}
-        stops={trip.items.filter((i) => circled.ids.includes(i.id)).sort((a, b) => a.startMinutes - b.startMinutes)}
-        days={trip.days}
-        dayId={activeDay.id}
-        onMove={onMoveStops}
-        onRemove={onRemoveStops}
-      />
       <RunningLateSheet
         open={late}
         onClose={closeLate}

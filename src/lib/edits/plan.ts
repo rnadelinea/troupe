@@ -2,8 +2,8 @@ import { newDayId, withNights } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { searchPlacesClient } from "@/lib/client-services";
 import { kmBetween, matchByName, spotOf, stopName } from "@/lib/day-route";
-import { moveStops, withoutStops } from "@/lib/stops";
-import { formatDuration, formatMinutesToTime } from "@/lib/travel";
+import { withoutStops } from "@/lib/stops";
+import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
 import { type ItineraryItem, type Trip, type TripDay, getEffectiveField } from "@/types/trip";
 import type { EditContext } from "./context";
@@ -70,46 +70,6 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
         : `Moved to ${formatMinutesToTime(newStartMinutes)}`,
       true
     );
-  }
-
-  function handleMoveStops(ids: string[], dayId: string, shift: number) {
-    const day = activeTrip.days.find((d) => d.id === dayId);
-    if (!day) return;
-    const count = `${ids.length} ${ids.length === 1 ? "stop" : "stops"}`;
-    const by = `${formatDuration(Math.abs(shift))} ${shift < 0 ? "earlier" : "later"}`;
-    const what = dayId === activeDay.id ? `${count} ${by}` : `${count} to ${formatDayShortDate(day.date)}`;
-    const event = createActivityEvent({
-      tripId: activeTrip.id,
-      actorId: currentUser.id,
-      actionType: "item_moved",
-      dayId,
-      summary: `moved ${what}`,
-      detail: dayId !== activeDay.id && shift ? by : undefined,
-    });
-    mutateActiveTrip((t) => ({
-      ...t,
-      items: moveStops(t.items, ids, { dayId, shift, by: currentUser.id, at: new Date().toISOString() }),
-      activityLog: [event, ...t.activityLog],
-    }));
-    setActiveDayId(dayId);
-    showToast(`Moved ${what}`, true);
-  }
-
-  function handleRemoveStops(ids: string[]) {
-    const count = `${ids.length} ${ids.length === 1 ? "stop" : "stops"}`;
-    const event = createActivityEvent({
-      tripId: activeTrip.id,
-      actorId: currentUser.id,
-      actionType: "item_deleted",
-      dayId: activeDay.id,
-      summary: `removed ${count} from the plan`,
-    });
-    mutateActiveTrip((t) => ({
-      ...t,
-      items: withoutStops(t.items, ids),
-      activityLog: [event, ...t.activityLog],
-    }));
-    showToast(`Removed ${count}`, true);
   }
 
   function handleDelayDay(startTimes: Map<string, number>, delayMinutes: number) {
@@ -297,8 +257,6 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
 
   return {
     handleMoveItemTime,
-    handleMoveStops,
-    handleRemoveStops,
     handleDelayDay,
     handleSaveItemDetail,
     handleFindSpot,

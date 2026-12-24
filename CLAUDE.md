@@ -18,7 +18,7 @@ The tests don't draw components. After changing one, open the app with a saved t
 | Trip state, saving, undo, sign-in, joining, tabs | `src/components/TroupeApp.tsx` |
 | Switching, deleting and leaving trips | `src/components/TripSwitcher.tsx` |
 | The plan and its views | `src/components/PlanTab.tsx`, `src/components/plan/` |
-| Dragging, swiping, circling | `plan/drag.ts`, `src/lib/use-day-swipe.ts`, `src/lib/circle.ts` |
+| Dragging and swiping | `src/components/plan/drag.ts`, `src/lib/use-day-swipe.ts` |
 | Any sheet | `src/components/ModalSheet.tsx` |
 | Explore | `ExploreTab.tsx`, `ExploreBrowse.tsx`, `src/lib/use-catalog.ts` |
 | Live sharing | `src/lib/sync/` |
