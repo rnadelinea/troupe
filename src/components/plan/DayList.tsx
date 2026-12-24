@@ -150,7 +150,7 @@ export const DayList = memo(function DayList({
         </div>
       ) : (
         <>
-          {now !== null && stops.length > 0 && (
+          {now !== null && stops.some((s) => !s.flightPart && s.startMinutes > now) && (
             <button type="button" className="own-note" onClick={onRunningLate}>
               <Timer aria-hidden="true" />
               Running late

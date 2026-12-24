@@ -28,7 +28,7 @@ html:has(.view-plan) {
 /* useTuck takes the title's 42px out of the page once it has scrolled away.
    --peek, from 0 to 1, is how much of it a pull has brought back. */
 @media (max-width: 899px) and (min-height: 531px) {
-  .planning-layout:not(.mode-grid, .mode-map) .calendar-top:not([data-tucked]) {
+  .planning-layout:not(.mode-grid, .mode-map) .calendar-top:not([data-tucked], [data-held]) {
     top: -42px;
   }
   .calendar-top[data-tucked] .page-title {
@@ -111,11 +111,6 @@ html:has(.view-plan) {
 @media (min-width: 600px) and (max-width: 899px) {
   .calendar-top .date-grid {
     max-width: 540px;
-    margin-inline: auto;
-  }
-  .calendar-top .page-title {
-    max-width: 525px;
-    margin-inline: auto;
   }
 }
 @media (min-width: 900px) {
@@ -184,7 +179,7 @@ html:has(.view-plan) {
   }
 }
 @media (max-height: 530px) {
-  .calendar-top {
+  .calendar-top:not([data-held]) {
     top: calc(-48px - var(--top));
   }
   :root {

@@ -54,6 +54,10 @@ button.play-surface:not([data-paused]) > span {
     animation: appear 0.14s ease-out;
   }
 
+  /* Let go of by the first scroll, the title slides off instead of vanishing */
+  .calendar-top[data-letting-go] {
+    transition: top 0.14s var(--ease);
+  }
   .calendar-top[data-sliding] .page-title {
     transition:
       margin-top 0.28s var(--ease),

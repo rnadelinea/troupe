@@ -1,11 +1,12 @@
 "use client";
 
 import { TierMark, useStopTier } from "./PlanTiers";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
 import { StopPhoto } from "@/components/plan/StopPhoto";
+import { holdTitle } from "@/components/plan/useTuck";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
@@ -42,7 +43,15 @@ export const DaySchedule = memo(function DaySchedule({
   onAdd,
 }: DayScheduleProps) {
   const lanesRef = useRef<HTMLDivElement>(null);
-  const [now, setNow] = useState<number | null>(null);
+  const nowRef = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState(() => minutesIfToday(day));
+
+  // Today opens at this moment, with the hour before it still in view
+  useLayoutEffect(() => {
+    if (!nowRef.current) return;
+    holdTitle();
+    nowRef.current.scrollIntoView({ block: "start", behavior: "instant" });
+  }, []);
 
   useEffect(() => {
     const update = () => setNow(minutesIfToday(day));
@@ -156,7 +165,7 @@ export const DaySchedule = memo(function DaySchedule({
           ))}
         </div>
         {now !== null && now >= from && (
-          <div className="now" style={{ top: px(now - from) }}>
+          <div ref={nowRef} className="now" style={{ top: px(now - from) }}>
             <time>{formatMinutesToTime(now)}</time>
           </div>
         )}

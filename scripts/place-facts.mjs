@@ -30,4 +30,9 @@ export function appFacts() {
   return JSON.stringify({ facts, guide }) + "\n";
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) writeFileSync(data("place-facts.app.json"), appFacts());
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const file = data("place-facts.app.json");
+  const next = appFacts();
+  // Left alone when nothing changed, so a build doesn't mark it as edited over its line endings
+  if (!existsSync(file) || readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== next) writeFileSync(file, next);
+}

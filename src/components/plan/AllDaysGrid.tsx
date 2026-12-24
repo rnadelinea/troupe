@@ -8,7 +8,7 @@ import {
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
-import { getItemIssues } from "@/lib/day-plan";
+import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
@@ -26,6 +26,8 @@ import {
 const USUAL_START_HOUR = 7;
 const END_HOUR = 24;
 const HOUR_HEIGHT_PX = 68;
+/** The hours down the left, in the same unit as the columns so they line up */
+const RAIL_PX = 52;
 
 interface AllDaysGridProps {
   trip: Trip;
@@ -56,8 +58,19 @@ export const AllDaysGrid = memo(function AllDaysGrid({
   );
   const hours = Array.from({ length: END_HOUR - startHour }, (_, i) => startHour + i);
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: (USUAL_START_HOUR - startHour) * HOUR_HEIGHT_PX });
+    // During the trip it opens an hour before now, like the schedule
+    const now = trip.days.map(minutesIfToday).find((minutes) => minutes !== null);
+    const from = Math.max(USUAL_START_HOUR, (now ?? 0) / 60 - 1);
+    scrollRef.current?.scrollTo({ top: (from - startHour) * HOUR_HEIGHT_PX });
+    // Only as it opens. After that it's the person's to scroll
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startHour]);
+  // On a long trip, the day that was open is the first one shown
+  const openedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const day = openedRef.current;
+    if (day) scrollRef.current?.scrollTo({ left: day.offsetLeft - RAIL_PX });
+  }, []);
   const totalGridHeightPx = hours.length * HOUR_HEIGHT_PX;
 
   return (
@@ -75,14 +88,14 @@ export const AllDaysGrid = memo(function AllDaysGrid({
         <div
           className="min-w-max"
           style={{
-            width: `max(100%, ${52 + trip.days.length * 172}px)`,
+            width: `max(100%, ${RAIL_PX + trip.days.length * 172}px)`,
           }}
         >
           {/* STICKY DAY HEADERS ROW */}
           <div
             className="sticky top-0 z-30 grid border-b border-line bg-surface"
             style={{
-              gridTemplateColumns: `3.25rem repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
+              gridTemplateColumns: `${RAIL_PX}px repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
             }}
           >
             {/* Top-left corner spacer */}
@@ -94,6 +107,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
               return (
                 <div
                   key={day.id}
+                  ref={isSelected ? openedRef : undefined}
                   className={`border-r border-line last:border-r-0 transition ${
                     isSelected ? "bg-selected" : "bg-surface"
                   }`}
@@ -118,7 +132,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
             <div
               className="grid border-b border-line bg-wash"
               style={{
-                gridTemplateColumns: `3.25rem repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
+                gridTemplateColumns: `${RAIL_PX}px repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
               }}
             >
               <div className="sticky left-0 z-20 flex items-center justify-end border-r border-line bg-wash px-1.5 py-1.5 text-xs font-bold text-hint">
@@ -155,7 +169,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
           <div
             className="grid"
             style={{
-              gridTemplateColumns: `3.25rem repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
+              gridTemplateColumns: `${RAIL_PX}px repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
             }}
           >
             {/* Sticky Left Time Gutter */}

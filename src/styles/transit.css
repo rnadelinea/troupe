@@ -5,9 +5,8 @@
   font-size: 14px;
 }
 .ride-add svg { width: 21px; height: 21px; }
-@media (max-width: 599px), (min-width: 900px) and (max-width: 1100px) {
-  .calendar-top .ride-add span { display: none; }
-}
+/* On the emblem there's only room for its icon */
+.calendar-top .ride-add span { display: none; }
 .day-header > .ride-add {
   display: flex;
   align-items: center;

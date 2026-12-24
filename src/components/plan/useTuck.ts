@@ -9,6 +9,12 @@ const OPEN = 90;
 /** The same for a wheel or trackpad */
 const WHEEL = 160;
 
+/** Keeps the title in view when the page itself scrolls down to somewhere, until the person scrolls. */
+export function holdTitle() {
+  const el = document.querySelector(".calendar-top");
+  if (!el?.hasAttribute("data-tucked")) el?.setAttribute("data-held", "");
+}
+
 /** On a phone, scrolling down tucks the title away and leaves the dates. Scrolling
     back up stops at the dates. Only a new, firm pull from there brings the title down. */
 export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
@@ -36,7 +42,7 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
     // Once the page rests, the title's space leaves it, so the day's start is the very top.
     // Not before: moving the page mid-scroll would stop it dead
     const settle = () => {
-      if (touching || tucked() || !phone.matches || document.documentElement.dataset.dragging) return;
+      if (touching || tucked() || el.matches("[data-held], [data-letting-go]") || !phone.matches || document.documentElement.dataset.dragging) return;
       const y = window.scrollY;
       if (y <= 0) return;
       if (y >= TITLE - 1) {
@@ -124,9 +130,23 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
       if (!phone.matches) el.removeAttribute("data-tucked");
     };
 
+    let letting: ReturnType<typeof setTimeout> | undefined;
+    const release = () => {
+      if (!el.hasAttribute("data-held")) return;
+      el.setAttribute("data-letting-go", "");
+      el.removeAttribute("data-held");
+      letting = setTimeout(() => {
+        el.removeAttribute("data-letting-go");
+        wait();
+      }, 160);
+    };
+
     const events = new AbortController();
     const { signal } = events;
     window.addEventListener("scroll", wait, { passive: true, signal });
+    for (const kind of ["touchmove", "wheel", "keydown"]) {
+      window.addEventListener(kind, release, { passive: true, signal });
+    }
     window.addEventListener("touchstart", start, { passive: true, signal });
     window.addEventListener("touchmove", move, { passive: false, signal });
     window.addEventListener("touchend", end, { signal });
@@ -138,6 +158,8 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
       events.abort();
       clearTimeout(rest);
       clearTimeout(still);
+      clearTimeout(letting);
+      el.removeAttribute("data-letting-go");
       el.removeAttribute("data-tucked");
       el.removeAttribute("data-sliding");
       el.style.removeProperty("--peek");

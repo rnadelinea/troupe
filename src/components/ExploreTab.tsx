@@ -89,7 +89,7 @@ export const ExploreTab = memo(function ExploreTab({
     return [...visited.filter((name) => !isTokyo(name)), ...visited.filter(isTokyo)];
   }, [visited]);
   const [filter, setFilter] = useState("all");
-  /** The city the map opens on: the one being looked at before it */
+  /** The city the map opens on: the one being looked at before it. Otherwise it's where the trip goes */
   const [nearCity, setNearCity] = useState<string | null>(null);
   const [look, setLook] = useState<PlaceLook>("normal");
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -151,6 +151,7 @@ export const ExploreTab = memo(function ExploreTab({
     window.scrollTo(0, 0);
   }, []);
   const on = steady(useRef(null), { selectDestination });
+  const near = nearCity ? [nearCity] : [...new Set(trip.days.flatMap((d) => [d.city, d.transferToCity ?? ""]))].filter(Boolean);
   const targetCity = city ?? tripCities[0] ?? "";
   const saved = useMemo(() => new Map(trip.savedPlaces.map((p) => [keyOf(p.name), p])), [trip.savedPlaces]);
 
@@ -307,7 +308,7 @@ export const ExploreTab = memo(function ExploreTab({
             userId={currentUserId}
             onRank={onRank}
             results={results}
-            near={nearCity ? (item) => isIn(item, nearCity) : undefined}
+            near={near.map((name) => (item: PlaceSearchResult) => isIn(item, name))}
             toPlace={toPlace}
             isSaved={isSaved}
             onOpen={onOpenPlace}

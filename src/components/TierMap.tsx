@@ -45,8 +45,8 @@ export function TierMap<T extends TierPlace>({ trip, userId, onRank, results, ne
   userId: string;
   onRank: (place: string, rank?: Rank) => void;
   results: T[];
-  /** The places to open on. The rest are a pan away */
-  near?: (item: T) => boolean;
+  /** Whether a place is in each city to open on. The rest are a pan away */
+  near?: Array<(item: T) => boolean>;
   toPlace: (item: T) => SavedPlace;
   isSaved: (item: T) => boolean;
   onOpen: (place: SavedPlace) => void;
@@ -70,8 +70,9 @@ export function TierMap<T extends TierPlace>({ trip, userId, onRank, results, ne
     // Its own element, so closing one map can't undo the next one's styles
     const box = document.createElement("div");
     boxRef.current!.replaceChildren(box);
-    const close = near ? places.filter(near) : [];
-    const first = close.length ? mostOf(close) : places;
+    // City by city, so one with few places isn't left out as far from the rest
+    const close = (near ?? []).map((isIn) => places.filter(isIn)).filter((city) => city.length > 0).flatMap(mostOf);
+    const first = close.length ? close : places;
     Promise.all([import("maplibre-gl"), openMap(box, first.length ? boundsOf(first) : undefined)])
       .then(([{ Marker }, opened]) => {
         if (left) return opened.remove();
