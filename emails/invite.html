@@ -11,58 +11,44 @@
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{#trip_dates}}{{trip_dates}}. {{/trip_dates}}See the plan and join the trip.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f7f7f4" style="background-color:#f7f7f4;">
 <tr>
-<td align="center" style="padding:24px 12px;">
+<td align="center" style="padding:28px 12px 36px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-{{#country}}<tr>
-<td bgcolor="{{banner_color}}" style="background-color:{{banner_color}};border:1px solid #e3e3dd;border-bottom:0;border-radius:8px 8px 0 0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
-<td width="36" style="padding:16px 12px 16px 24px;"><img src="https://rnadelinea.github.io/troupe/troupe-192.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px;"></td>
-<td style="font-size:18px;line-height:24px;font-weight:700;color:{{banner_ink}};">Troupe</td>
-<td align="right" style="font-size:15px;line-height:24px;color:{{banner_ink}};">Trip invite</td>
-<td width="106" valign="bottom"><img src="https://rnadelinea.github.io/troupe/email/{{country}}.png" width="106" height="68" alt="" style="display:block;border:0;border-radius:0 7px 0 0;"></td>
+<td align="center" style="padding:0 0 18px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="padding-right:9px;"><img src="https://rnadelinea.github.io/troupe/troupe-192.png" width="28" height="28" alt="" style="display:block;border:0;border-radius:7px;"></td>
+<td style="font-size:17px;line-height:28px;font-weight:700;letter-spacing:-0.2px;color:#1b2230;">Troupe</td>
 </tr>
 </table>
 </td>
 </tr>
-{{/country}}{{^country}}<tr>
-<td bgcolor="#243a5e" style="background-color:#243a5e;border:1px solid #243a5e;border-bottom:0;border-radius:8px 8px 0 0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
-<td width="36" style="padding:16px 12px 16px 24px;"><img src="https://rnadelinea.github.io/troupe/troupe-192.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px;"></td>
-<td style="font-size:18px;line-height:24px;font-weight:700;color:#ffffff;">Troupe</td>
-<td align="right" style="padding-right:24px;font-size:15px;line-height:24px;color:#ffffff;">Trip invite</td>
-</tr>
-</table>
-</td>
-</tr>
-{{/country}}<tr>
-<td bgcolor="#ffffff" style="background-color:#ffffff;border-left:1px solid #e3e3dd;border-right:1px solid #e3e3dd;border-top:1px solid #e3e3dd;padding:28px 24px 24px;">
-<h1 style="margin:0;font-size:30px;line-height:36px;font-weight:700;color:#1b2230;word-break:break-word;">{{trip_title}}</h1>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
-<tr>
-<td width="50%" valign="top" style="padding-right:12px;"><p style="margin:0;font-size:13px;line-height:18px;color:#5d6470;">From</p><p style="margin:2px 0 0;font-size:17px;line-height:24px;font-weight:600;color:#1b2230;word-break:break-word;">{{from_name}}</p></td>
-<td width="50%" valign="top">{{#trip_dates}}<p style="margin:0;font-size:13px;line-height:18px;color:#5d6470;">Dates</p><p style="margin:2px 0 0;font-size:17px;line-height:24px;font-weight:600;color:#1b2230;word-break:break-word;">{{trip_dates}}</p>{{/trip_dates}}</td>
-</tr>
-</table>
-{{#trip_places}}<p style="margin:0;font-size:13px;line-height:18px;color:#5d6470;margin-top:18px;">Route</p><p style="margin:2px 0 0;font-size:17px;line-height:24px;font-weight:600;color:#1b2230;word-break:break-word;">{{trip_places}}</p>{{/trip_places}}
-</td>
+<td bgcolor="#d3e3f1" style="background-color:#d3e3f1;border-radius:24px 24px 0 0;font-size:0;line-height:0;">{{#country}}<img src="https://rnadelinea.github.io/troupe/email/cards-{{country}}.png" width="520" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:24px 24px 0 0;">{{/country}}{{^country}}<img src="https://rnadelinea.github.io/troupe/email/cards-anywhere.png" width="520" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:24px 24px 0 0;">{{/country}}</td>
 </tr>
 <tr>
-<td bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #e3e3dd;border-top:2px dashed #c9cac4;border-radius:0 0 8px 8px;padding:24px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<td align="center" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:0 0 24px 24px;padding:20px 28px 32px;">
+<p style="margin:0 0 6px;font-size:16px;line-height:24px;color:#5d6470;"><strong style="font-weight:600;color:#1b2230;">{{from_name}}</strong> invited you to</p>
+<h1 style="margin:0;font-size:32px;line-height:38px;font-weight:800;letter-spacing:-0.6px;color:#1b2230;word-break:break-word;">{{trip_title}}</h1>
+{{#trip_places}}<p style="margin:8px 0 0;font-size:16px;line-height:24px;color:#5d6470;">{{trip_places}}</p>{{/trip_places}}
+{{#trip_dates}}<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
 <tr>
-<td align="center" bgcolor="#243a5e" style="background-color:#243a5e;border-radius:8px;">
-<a href="{{invite_url}}" target="_blank" style="display:block;padding:15px 24px;font-size:17px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">Join the trip</a>
+<td align="center" bgcolor="#e6f0f8" style="background-color:#e6f0f8;border-radius:18px;padding:7px 16px;font-size:15px;line-height:22px;font-weight:600;color:#243a5e;">{{trip_dates}}</td>
+</tr>
+</table>{{/trip_dates}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;">
+<tr>
+<td align="center" bgcolor="#243a5e" style="background-color:#243a5e;border-radius:16px;">
+<a href="{{invite_url}}" target="_blank" style="display:block;padding:16px 24px;font-size:17px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">Join the trip</a>
 </td>
 </tr>
 </table>
-{{#role_text}}<p style="margin:14px 0 0;font-size:15px;line-height:22px;color:#5d6470;text-align:center;">{{role_text}}</p>{{/role_text}}
+{{#role_text}}<p style="margin:14px 0 0;font-size:14px;line-height:21px;color:#5d6470;">{{role_text}}</p>{{/role_text}}
 </td>
 </tr>
 <tr>
-<td style="padding:20px 24px 0;font-size:13px;line-height:20px;color:#5d6470;">
-Button not working? <a href="{{invite_url}}" target="_blank" style="color:#243a5e;text-decoration:underline;">Open the invite link</a>. If you don&rsquo;t know {{from_name}}, you can ignore this email.
+<td align="center" style="padding:20px 28px 0;font-size:13px;line-height:20px;color:#5d6470;">
+Button not working? <a href="{{invite_url}}" target="_blank" style="color:#243a5e;text-decoration:underline;">Open the invite link</a>.<br>If you don&rsquo;t know {{from_name}}, you can ignore this email.
 </td>
 </tr>
 </table>

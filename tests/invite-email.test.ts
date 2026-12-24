@@ -65,21 +65,14 @@ test("a trip without dates or places leaves no gaps, and a viewer isn't told the
   assert.equal(params.role_text, "You can view the plan.");
 });
 
-test("the banner takes the country's header colours and emblem, or stays navy", async () => {
-  const css = readFileSync(new URL("../src/styles/base.css", import.meta.url), "utf8").split(":root.dark")[0];
-  const countries: SceneTheme[] = ["japan", "vietnam", "korea", "taiwan", "thailand", "singapore", "hongkong", "philippines"];
+test("the picture on top is the country's own, or a general one", async () => {
+  const pictures = (html: string) => [...html.matchAll(/<img src="https:\/\/rnadelinea\.github\.io\/troupe\/([^"]+)"/g)].map((m) => m[1]);
+  const countries: (SceneTheme | null)[] = ["japan", "vietnam", "korea", "taiwan", "thailand", "singapore", "hongkong", "philippines", null];
   for (const country of countries) {
-    const params = await sentParams({ tripDates: "", country, role: "viewer" });
-    const own = css.match(new RegExp(`:root\\[data-scene="${country}"\\] \\{[^}]*--cover: (#\\w+)`))?.[1];
-    assert.equal(params.banner_color, own ?? "#ffffff", country);
-    assert.ok(existsSync(new URL(`../public/email/${country}.png`, import.meta.url)), country);
-    const html = render(params);
-    assert.ok(html.includes(`/email/${country}.png`));
-    assert.equal(html.split("Trip invite").length, 2);
+    const shown = pictures(render(await sentParams({ tripDates: "", country, role: "viewer" })));
+    assert.deepEqual(shown, ["troupe-192.png", `email/cards-${country ?? "anywhere"}.png`]);
+    for (const file of shown) assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), file);
   }
-  const plain = render(await sentParams({ tripDates: "", country: null, role: "viewer" }));
-  assert.ok(!plain.includes("/email/"));
-  assert.equal(plain.split("Trip invite").length, 2);
 });
 
 test("the subject says who and where", () => {
