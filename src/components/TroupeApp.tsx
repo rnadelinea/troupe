@@ -88,6 +88,7 @@ import { kmBetween, matchByName, rideEnds, spotOf, stopName } from "@/lib/day-ro
 import { inGuideSeason } from "@/lib/guide";
 import { parseReel } from "@/lib/reels";
 import { sceneFor, THEME_KEY } from "@/lib/theme";
+import { moveStops, withoutStops } from "@/lib/stops";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import {
   createActivityEvent,
@@ -1537,6 +1538,46 @@ export function TroupeApp() {
     );
   }
 
+  function handleMoveStops(ids: string[], dayId: string, shift: number) {
+    const day = activeTrip.days.find((d) => d.id === dayId);
+    if (!day) return;
+    const count = `${ids.length} ${ids.length === 1 ? "stop" : "stops"}`;
+    const by = `${formatDuration(Math.abs(shift))} ${shift < 0 ? "earlier" : "later"}`;
+    const what = dayId === activeDay.id ? `${count} ${by}` : `${count} to ${formatDayShortDate(day.date)}`;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_moved",
+      dayId,
+      summary: `moved ${what}`,
+      detail: dayId !== activeDay.id && shift ? by : undefined,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      items: moveStops(t.items, ids, { dayId, shift, by: currentUser.id, at: new Date().toISOString() }),
+      activityLog: [event, ...t.activityLog],
+    }));
+    setActiveDayId(dayId);
+    showToast(`Moved ${what}`, true);
+  }
+
+  function handleRemoveStops(ids: string[]) {
+    const count = `${ids.length} ${ids.length === 1 ? "stop" : "stops"}`;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_deleted",
+      dayId: activeDay.id,
+      summary: `removed ${count} from the plan`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      items: withoutStops(t.items, ids),
+      activityLog: [event, ...t.activityLog],
+    }));
+    showToast(`Removed ${count}`, true);
+  }
+
   function handleDelayDay(startTimes: Map<string, number>, delayMinutes: number) {
     const now = new Date().toISOString();
     const count = `${startTimes.size} ${startTimes.size === 1 ? "stop" : "stops"}`;
@@ -1661,8 +1702,7 @@ export function TroupeApp() {
     });
     mutateActiveTrip((t) => ({
       ...t,
-      // A hotel goes with both its check-in and its check-out
-      items: t.items.filter((i) => i.id !== item.id && (!item.stayId || i.stayId !== item.stayId)),
+      items: withoutStops(t.items, [item.id]),
       activityLog: [event, ...t.activityLog],
     }));
     showToast(`Removed ${item.title}`, true);
@@ -2723,6 +2763,8 @@ export function TroupeApp() {
     logEmailInvite: handleLogEmailInvite,
     makeOwner: handleMakeOwner,
     moveItem: handleMoveItemTime,
+    moveStops: handleMoveStops,
+    removeStops: handleRemoveStops,
     openStop,
     rank: handleRank,
     refreshRates: () => void fetchRates(),
@@ -2793,6 +2835,8 @@ export function TroupeApp() {
             onAddPlaceToDay={on.savePlace}
             onMoveItem={on.moveItem}
             onRemoveItem={on.removeItem}
+            onMoveStops={on.moveStops}
+            onRemoveStops={on.removeStops}
             onResizeItem={on.resizeItem}
             onDelayDay={on.delayDay}
             onOpenPlace={setOpenedPlace}

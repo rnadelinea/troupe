@@ -57,6 +57,16 @@ export function turnPage(change: () => void) {
   document.addEventListener("pointerdown", finish, true);
 }
 
+/** Letting go of something dragged must not also tap what's under it. */
+export function swallowClick() {
+  const stop = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  window.addEventListener("click", stop, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 60);
+}
+
 let held = false;
 /** Runs a change whose rows are moved by something else, such as a drop */
 export function withoutGlide(change: () => void) {

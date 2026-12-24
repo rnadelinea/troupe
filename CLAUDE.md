@@ -1,0 +1,45 @@
+# Troupe
+
+Mobile-first group trip planner. Next.js 15 static export, React 19, Firebase, no server. Features are described in `README.md`.
+
+## Commands
+
+- `npm run typecheck` and `npm test`: run both before every commit
+- `npm run dev`. It shares `.next` with `npm run build`, so stop one before the other
+- A push to `main` tests, builds and deploys to https://rnadelinea.github.io/troupe/ in about 3 minutes
+
+The tests don't draw components. After changing one, open the app with a saved trip and use it at phone size.
+
+## Where things are
+
+| To change | Look in |
+| --- | --- |
+| Trip state, saving, undo, tabs, sheets | `src/components/TroupeApp.tsx` |
+| The plan and its views | `src/components/PlanTab.tsx`, `src/components/plan/` |
+| Dragging, swiping, circling | `plan/drag.ts`, `src/lib/use-day-swipe.ts`, `src/lib/circle.ts` |
+| Any sheet | `src/components/ModalSheet.tsx` |
+| Explore | `ExploreTab.tsx`, `ExploreBrowse.tsx`, `src/lib/use-catalog.ts` |
+| Live sharing | `src/lib/sync/` |
+| Trip types | `src/types/trip.ts` |
+| Shared motion | `src/lib/motion.ts`, `src/styles/motion.css` |
+
+## Read these in parts, never whole
+
+- `src/components/TroupeApp.tsx`: search for `function handle` and read the one you need
+- `src/lib/place-art.ts`: 200 KB of drawings
+- `data/*.json`, `public/catalog/*.json`, `public/rail/*`: query them with a short Node script
+
+## How edits work
+
+- Every trip edit goes through `mutateActiveTrip`, which saves, syncs and adds the undo step. One action is one call
+- Put the rule in a pure function in `src/lib` with a test, as in `stops.ts`. Keep the handler in `TroupeApp` thin
+- Hooks go above every early return in `TroupeApp`. One below them crashes the app when a saved trip opens
+- Viewers can't edit. `useCanEdit()` says who can
+- Handlers passed to memoized views go through `steady()`
+
+## Style
+
+- Colors, spacing and easing come from the variables in `src/styles/base.css`
+- Every animation has to stop for reduced motion: `calm()` in code, the media query in CSS
+- Plain, short wording on screen. No new visible control where an existing sheet or gesture can hold it
+- Comments say why, in a line

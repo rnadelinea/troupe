@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { calm, ease, withoutGlide } from "@/lib/motion";
+import { calm, ease, swallowClick, withoutGlide } from "@/lib/motion";
 import { formatMinutesToTime } from "@/lib/travel";
 import type { SavedPlace } from "@/types/trip";
 
@@ -434,16 +434,6 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
   // The browser's own link drag and the long-press menu
   window.addEventListener("dragstart", (native) => native.preventDefault(), options);
   if (touch) window.addEventListener("contextmenu", (menu) => menu.preventDefault(), options);
-}
-
-/** Letting go of a card must not also open it. */
-function swallowClick() {
-  const stop = (e: Event) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  window.addEventListener("click", stop, { capture: true, once: true });
-  setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 60);
 }
 
 /** Applies a change, then lets the other stops in the lists glide from where they were. */
