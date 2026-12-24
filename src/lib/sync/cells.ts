@@ -274,6 +274,16 @@ export function undoEdit(now: Trip, before: Trip, after: Trip): Trip {
   return toTrip(cells, now);
 }
 
+/** A stop added to a day somebody else just removed goes to the last day, so it isn't lost from view. */
+function withDaysKept<T extends Trip>(trip: T): T {
+  const last = trip.days?.at(-1);
+  if (!last || !trip.items) return trip;
+  const days = new Set(trip.days.map((d) => d.id));
+  return trip.items.every((i) => days.has(i.dayId))
+    ? trip
+    : { ...trip, items: trip.items.map((i) => (days.has(i.dayId) ? i : { ...i, dayId: last.id })) };
+}
+
 interface Access {
   memberUids?: string[];
 }
@@ -302,6 +312,6 @@ export function rebase<T extends Trip>(theirs: T, base: Trip | null, mine: Trip)
   const access = Boolean(now && uids && now.join() !== uids.join());
   if (!changes.size && !access) return theirs;
   apply(cells, changes, "");
-  const next = toTrip(cells, theirs) as T;
+  const next = withDaysKept(toTrip(cells, theirs) as T);
   return access ? { ...next, memberUids: uids } : next;
 }

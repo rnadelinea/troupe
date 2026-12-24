@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SEED_TRIPS } from "@/data/seed";
-import { Outbox, type Unsent, type UnsentStore } from "@/lib/cloud-outbox";
+import { newDayId, withDates } from "@/lib/bookings";
+import { Outbox, withUnanswered, type Unsent, type UnsentStore } from "@/lib/cloud-outbox";
 import { rebase } from "@/lib/sync/cells";
 import type { Trip } from "@/types/trip";
 
@@ -187,4 +188,50 @@ test("access changes merge: one person removed while another joins", () => {
   const theirs = { ...seed, memberUids: ["me", "them", "new"] };
   const mine = { ...seed, memberUids: ["me"] };
   assert.deepEqual(rebase(theirs, seed, mine).memberUids, ["me", "new"]);
+});
+
+test("a trip made after opening offline doesn't hide the others or lose their edits", async () => {
+  const { world, phone } = await start();
+  world.online = false;
+  phone.edit((t) => retitle(t, one, "Mine"));
+  const made = { ...SEED_TRIPS[0], id: "trip-new", memberUids: ["me"] } as Trip;
+  phone.trips = [made, ...phone.trips];
+  phone.outbox.edited(made);
+  await settle();
+  // Offline, the database only reports the trip just written
+  const heard = phone.outbox.over([made], new Set(["trip-new"]));
+  phone.trips = withUnanswered(heard, phone.trips, "me", false);
+  assert.deepEqual(phone.trips.map((t) => t.id).sort(), ["trip-new", "trip-x"]);
+  world.online = true;
+  phone.outbox.flush();
+  await settle();
+  assert.equal(titleOf(world.cloud.get(seed.id), one), "Mine");
+  assert.equal(withUnanswered([made], [made, seed], "me", true).length, 1, "the server's answer is final");
+  assert.equal(withUnanswered([made], [made, seed], "someone", false).length, 1, "never another account's");
+});
+
+test("signing out can tell whether everything was saved", async () => {
+  const { world, phone } = await start();
+  world.online = false;
+  phone.edit((t) => retitle(t, one, "Mine"));
+  assert.equal(await phone.outbox.sendAll(150), false);
+  world.online = true;
+  assert.equal(await phone.outbox.sendAll(1000), true);
+  assert.equal(titleOf(world.cloud.get(seed.id), one), "Mine");
+});
+
+test("a stop added to a day someone else removed goes to the last day", () => {
+  const lastDay = seed.days.at(-1)!;
+  const theirs = withDates(seed, seed.startDate, seed.days.length - 1) as CloudTrip;
+  const mine = { ...seed, items: [...seed.items, { ...seed.items[0], id: "new-stop", dayId: lastDay.id }] };
+  const merged = rebase(theirs, seed, mine);
+  assert.equal(merged.items.find((i) => i.id === "new-stop")?.dayId, theirs.days.at(-1)!.id);
+});
+
+test("two people adding the next day add it once", () => {
+  const n = seed.days.length;
+  const mine = withDates(seed, seed.startDate, n + 1);
+  const theirs = withDates(seed, seed.startDate, n + 1) as CloudTrip;
+  assert.equal(rebase(theirs, seed, mine).days.length, n + 1);
+  assert.notEqual(newDayId([{ id: "day-2027-02-01" }], "2027-02-01"), "day-2027-02-01", "never two days with one name");
 });

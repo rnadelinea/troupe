@@ -24,7 +24,7 @@ import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlanTab } from "@/components/PlanTab";
 import { plainArt } from "@/lib/place-art";
 import { withRank, withRanksFromPhone } from "@/lib/place-tiers";
-import { nextStart, nightsOf, usualNights, withDates, withFlightStops, withNights, withTimedStays } from "@/lib/bookings";
+import { newDayId, nextStart, nightsOf, usualNights, withDates, withFlightStops, withNights, withTimedStays } from "@/lib/bookings";
 import { FlightSheet } from "@/components/Flights";
 import type { PlanView } from "@/components/plan/ViewMenu";
 import { Clapperboard } from "./icons";
@@ -62,7 +62,7 @@ import {
   updateAuthDisplayName,
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
-import { Outbox, unsentOnDevice } from "@/lib/cloud-outbox";
+import { Outbox, unsentOnDevice, withUnanswered } from "@/lib/cloud-outbox";
 import {
   deleteInviteCode,
   deleteTripFromFirestore,
@@ -708,13 +708,15 @@ export function TroupeApp() {
         // Edits left unsent last time go on top of what the database answers
         await outbox.open(uid);
         if (cancelled || firebaseUidRef.current !== uid) return;
-        outbox.flush();
+        let answered = false;
 
         unsubscribeTrips = subscribeUserTrips(
           uid,
           (inDatabase, settled, unconfirmed) => {
             if (cancelled || firebaseUidRef.current !== uid) return;
-            const cloudTrips = outbox.over(inDatabase, unconfirmed);
+            const cloudTrips = withUnanswered(
+              outbox.over(inDatabase, unconfirmed), tripsRef.current as FirestoreTripDoc[], uid, settled
+            );
             setSyncStatus("live");
             // Trips the server had for this account and no longer does
             const lost = settled
@@ -749,6 +751,12 @@ export function TroupeApp() {
               updateTripsState([]);
             } else if (lost.length) {
               updateTripsState(tripsRef.current.filter((t) => !lost.some((l) => l.id === t.id)));
+            }
+            // What was left unsent goes once it's known what the server has, so a trip that did
+            // arrive last time isn't written over
+            if (settled && !answered) {
+              answered = true;
+              outbox.flush();
             }
           },
           (err) => {
@@ -1167,7 +1175,7 @@ export function TroupeApp() {
       onRetryInvite={() => setInviteTry((n) => n + 1)}
       authUser={authUser}
       onSignOut={handleSignOut}
-      onJoinViaInvite={(name) => void handleJoinViaInvite(name)}
+      onJoinViaInvite={handleJoinViaInvite}
       dark={dark}
       onChangeTheme={changeTheme}
       currency={home}
@@ -1235,7 +1243,7 @@ export function TroupeApp() {
             Look around a sample trip
           </button>
           {authUser && (
-            <button type="button" onClick={() => void handleSignOut()} className="min-h-11 text-sm text-muted">
+            <button type="button" onClick={() => void handleSignOut().catch((err: Error) => showToast(err.message))} className="min-h-11 text-sm text-muted">
               Sign out of {authUser.email ?? "Google"}
             </button>
           )}
@@ -1656,7 +1664,7 @@ export function TroupeApp() {
     const iso = nextDate.toISOString().slice(0, 10);
 
     const newDay: TripDay = {
-      id: `day-${Date.now()}`,
+      id: newDayId(activeTrip.days, iso),
       dayNumber: activeTrip.days.length + 1,
       date: iso,
       city: lastDay?.transferToCity || lastDay?.city || "Destination",
@@ -2116,7 +2124,8 @@ export function TroupeApp() {
     if (addedLabel) showToast(`Uploaded "${addedLabel}"`);
   }
 
-  async function handleJoinViaInvite(name: string) {
+  /** False when it didn't work and is worth trying again */
+  async function handleJoinViaInvite(name: string): Promise<boolean | void> {
     const codeToJoin = joinInviteCode?.trim().toUpperCase();
     const trimmedName = name.trim();
     const resolvedEmail =
@@ -2203,8 +2212,7 @@ export function TroupeApp() {
           return;
         } catch (err) {
           console.error("[Troupe] Failed to join trip via invite code:", err);
-          showToast("Couldn’t join the trip. Try again");
-          return;
+          return false;
         }
       }
     }
@@ -2414,7 +2422,14 @@ export function TroupeApp() {
     );
   }
 
+  /** Signing out clears this device, so edits that only exist here are sent first */
+  const warnedUnsentRef = useRef(false);
   async function handleSignOut() {
+    if (!warnedUnsentRef.current && !(await outbox.sendAll())) {
+      warnedUnsentRef.current = true;
+      throw new Error("Some changes aren’t saved online yet. Connect to the internet first, or sign out again to lose them.");
+    }
+    warnedUnsentRef.current = false;
     signedOutSwitchRef.current = true;
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -2492,6 +2507,10 @@ export function TroupeApp() {
       void deleteTripFromFirestore(targetTrip.id, targetTrip.inviteCode).catch(
         (err) => {
           console.error("[Troupe] Failed to delete trip from Firestore:", err);
+          if (!tripsRef.current.some((t) => t.id === targetTrip.id)) {
+            updateTripsState([targetTrip, ...tripsRef.current]);
+          }
+          showToast(`Couldn’t delete ${targetTrip.title}. Try again`);
         }
       );
     }

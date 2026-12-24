@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { legalHref } from "@/components/Legal";
 import { Welcome } from "@/components/Welcome";
@@ -38,6 +38,10 @@ function GoogleIcon() {
   );
 }
 
+/** Google refuses to sign anyone in inside another app's own browser, where links from a chat open */
+const inOtherApp = () =>
+  /FBAN|FBAV|FB_IAB|Instagram|Messenger|\bLine\/|MicroMessenger|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+
 /** Stands in front of the whole app until there's a Google account */
 export function SignIn({ invited, onSignedIn }: {
   /** They followed an invite link */
@@ -46,6 +50,10 @@ export function SignIn({ invited, onSignedIn }: {
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  // Read after the first paint: the page is built without a browser
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => setStuck(inOtherApp()), []);
 
   async function signIn() {
     setBusy(true);
@@ -63,6 +71,19 @@ export function SignIn({ invited, onSignedIn }: {
   return (
     <Welcome>
       {invited && <p className="text-sm text-muted">Sign in to open your invite</p>}
+      {stuck && (
+        <>
+          <p className="text-sm">Google sign-in doesn’t work inside this app. Open the link in Safari or Chrome.</p>
+          <button
+            type="button"
+            className="primary w-full"
+            onClick={() => void navigator.clipboard.writeText(location.href)
+              .then(() => setCopied(true), () => setError("Couldn’t copy. Use this app’s menu to open the page in your browser."))}
+          >
+            {copied ? "Link copied" : "Copy link"}
+          </button>
+        </>
+      )}
       <button type="button" className="secondary w-full" disabled={busy} onClick={() => void signIn()}>
         {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <GoogleIcon />}
         <span>Continue with Google</span>

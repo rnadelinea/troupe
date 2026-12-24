@@ -1788,10 +1788,6 @@
     "category": "activity",
     "listCategoryKey": "activities",
     "defaultDurationMinutes": 90,
-    "estimatedPrice": {
-      "amount": 19500,
-      "currency": "KRW"
-    },
     "klookUrl": "https://www.klook.com/activity/412-n-seoul-tower-seoul/"
   },
   {
@@ -1986,7 +1982,7 @@
     "listCategoryKey": "activities",
     "defaultDurationMinutes": 150,
     "estimatedPrice": {
-      "amount": 32,
+      "amount": 46,
       "currency": "SGD"
     },
     "klookUrl": "https://www.klook.com/activity/127-gardens-by-the-bay-singapore/"
@@ -2666,10 +2662,6 @@
     "category": "activity",
     "listCategoryKey": "activities",
     "defaultDurationMinutes": 180,
-    "estimatedPrice": {
-      "amount": 1100,
-      "currency": "JPY"
-    },
     "notes": "11 floors of unlimited arcades, rooftop batting cages, drift karting, trampolines, bowling, and private karaoke — great late-night Osaka stop."
   },
   {
@@ -9569,11 +9561,11 @@
   {
     "id": "seoul-mmca-gwacheon-art-museum",
     "name": "MMCA Gwacheon Art Museum",
-    "address": "MMCA Gwacheon Art Museum, Seoul, South Korea",
+    "address": "313 Gwangmyeong-ro, Gwacheon, South Korea",
     "city": "Seoul",
     "country": "South Korea",
-    "lat": 37.5785,
-    "lng": 126.98,
+    "lat": 37.431,
+    "lng": 127.01967,
     "category": "activity",
     "listCategoryKey": "activities",
     "theme": "museum",
@@ -9796,8 +9788,8 @@
     "address": "Wolmido, Incheon, South Korea",
     "city": "Incheon",
     "country": "South Korea",
-    "lat": 37.4809,
-    "lng": 126.475,
+    "lat": 37.47231,
+    "lng": 126.60231,
     "category": "activity",
     "listCategoryKey": "activities",
     "theme": "fun",

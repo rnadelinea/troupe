@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 37.4563,
   "lng": 126.7052,
-  "updatedAt": "2026-12-23T13:11:13.493Z",
+  "updatedAt": "2026-12-24T13:12:08.827Z",
   "places": [
     {
       "id": "incheon-imjingak-park",
@@ -97,8 +97,8 @@
       "address": "Wolmido, Incheon, South Korea",
       "city": "Incheon",
       "country": "South Korea",
-      "lat": 37.4809,
-      "lng": 126.475,
+      "lat": 37.47231,
+      "lng": 126.60231,
       "category": "activity",
       "listCategoryKey": "activities",
       "theme": "fun",

@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 37.5665,
   "lng": 126.978,
-  "updatedAt": "2026-12-23T13:22:25.677Z",
+  "updatedAt": "2026-12-24T13:12:08.827Z",
   "places": [
     {
       "id": "kr-gyeongbokgung",
@@ -53,10 +53,6 @@
       "category": "activity",
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 90,
-      "estimatedPrice": {
-        "amount": 19500,
-        "currency": "KRW"
-      },
       "klookUrl": "https://www.klook.com/activity/412-n-seoul-tower-seoul/",
       "source": "curated"
     },
@@ -864,11 +860,11 @@
     {
       "id": "seoul-mmca-gwacheon-art-museum",
       "name": "MMCA Gwacheon Art Museum",
-      "address": "MMCA Gwacheon Art Museum, Seoul, South Korea",
+      "address": "313 Gwangmyeong-ro, Gwacheon, South Korea",
       "city": "Seoul",
       "country": "South Korea",
-      "lat": 37.5785,
-      "lng": 126.98,
+      "lat": 37.431,
+      "lng": 127.01967,
       "category": "activity",
       "listCategoryKey": "activities",
       "theme": "museum",

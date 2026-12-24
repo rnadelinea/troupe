@@ -35,6 +35,19 @@ const REFUSED = new Set(["permission-denied", "invalid-argument", "not-found"]);
 const codeOf = (err: unknown) => String((err as { code?: unknown } | null)?.code ?? "").replace("firestore/", "");
 const inDatabase = (trip: Trip) => Boolean((trip as { updatedAt?: string }).updatedAt);
 
+/**
+ * Until the server has answered, the database only knows the trips written since the app opened. The
+ * account's others on this device stay, or their unsent edits would go with them.
+ */
+export function withUnanswered<T extends { id: string }>(cloud: T[], onDevice: T[], uid: string, settled: boolean): T[] {
+  if (settled) return cloud;
+  const known = new Set(cloud.map((t) => t.id));
+  return [
+    ...cloud,
+    ...onDevice.filter((t) => !known.has(t.id) && (t as { memberUids?: string[] }).memberUids?.includes(uid)),
+  ];
+}
+
 export class Outbox {
   private options: OutboxOptions;
   private uid: string | null = null;
@@ -102,6 +115,14 @@ export class Outbox {
     this.again.delete(id);
     void this.options.store.drop(id);
     return base;
+  }
+
+  /** Sends what waits, for up to `ms`. False when some edits are still only on this device. */
+  async sendAll(ms = 5000): Promise<boolean> {
+    this.flush();
+    const end = Date.now() + ms;
+    while (this.bases.size && Date.now() < end) await new Promise((next) => setTimeout(next, 100));
+    return this.bases.size === 0;
   }
 
   /** For signing out */

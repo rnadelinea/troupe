@@ -149,12 +149,13 @@ function PlaceBody({
     ? location.address
     : location?.city;
   const budget = getEffectiveField(place.budget);
-  const alert = inSeason || guide?.closedMonths ? guide?.alert : undefined;
+  const shutThen = trip.days.some((d) => guide?.closed?.includes(d.date));
+  const alert = inSeason || shutThen || guide?.closedMonths ? guide?.alert : undefined;
   const lists = trip.placeLists ?? [];
   const story = guide?.summary ?? place.notes;
   const price =
     budget && budget.amount > 0
-      ? `${formatCurrency(budget.amount, budget.currency)} (${formatHome(
+      ? `${place.budget.isOverridden ? "" : "About "}${formatCurrency(budget.amount, budget.currency)} (${formatHome(
           getBudgetPhpPerPerson(budget, Math.max(1, trip.members.length), rates.toPhp),
           rates
         )} per person)`
@@ -170,7 +171,8 @@ function PlaceBody({
   const facts = [
     ["When", inSeason ? guide?.datesLabel : undefined],
     ["Price", guide?.cost ?? (ticket || price)],
-    ["Hours", guide?.hours ?? official?.hours ?? placeHours(place.name, location?.city)],
+    // An event's hours are for its own dates
+    ["Hours", (guide?.dates && !inSeason ? undefined : guide?.hours) ?? official?.hours ?? placeHours(place.name, location?.city)],
     ["Last entry", official?.lastEntry],
     ["Closed", weeklyClosure(guide) ?? weeklyClosure({ closedDays: official?.closedDays })],
     ["Good to know", official?.tip],

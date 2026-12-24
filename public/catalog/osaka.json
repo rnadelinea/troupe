@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6937,
   "lng": 135.5023,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-24T13:12:08.827Z",
   "places": [
     {
       "id": "jp-osaka-castle",
@@ -138,10 +138,6 @@
       "category": "activity",
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 180,
-      "estimatedPrice": {
-        "amount": 1100,
-        "currency": "JPY"
-      },
       "notes": "11 floors of unlimited arcades, rooftop batting cages, drift karting, trampolines, bowling, and private karaoke — great late-night Osaka stop.",
       "source": "curated"
     },

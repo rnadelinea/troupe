@@ -5,7 +5,7 @@
   "currency": "SGD",
   "lat": 1.3521,
   "lng": 103.8198,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-24T13:12:08.827Z",
   "places": [
     {
       "id": "sg-gardens",
@@ -19,7 +19,7 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 150,
       "estimatedPrice": {
-        "amount": 32,
+        "amount": 46,
         "currency": "SGD"
       },
       "klookUrl": "https://www.klook.com/activity/127-gardens-by-the-bay-singapore/",

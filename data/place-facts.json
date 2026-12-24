@@ -1,1288 +1,1350 @@
 {
- "version": 1,
- "places": {
-  "kyoto-eikan-do": {
-   "official": "eikando.or.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.eikando.or.jp/haikan.html",
-      "quote": "午前9時～午後4時（午後5時閉門）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [],
-      "url": "https://www.eikando.or.jp/haikan.html",
-      "quote": "秋の寺宝展を除く期間（年中無休）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 1000,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.eikando.or.jp/haikan.html",
-      "quote": "一般 1000円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.eikando.or.jp/haikan.html",
-      "quote": "午前9時～午後4時（午後5時閉門）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.eikando.or.jp/haikan.html",
-      "quote": "午前9時～午後4時",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-kennin-ji": {
-   "official": "kenninji.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "10:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.kenninji.jp/access/",
-      "quote": "午前10時～午後4時30分受付終了（午後5時閉門）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.kenninji.jp/access/",
-      "quote": "午前10時～午後4時30分受付終了（午後5時閉門）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.kenninji.jp/access/",
-      "quote": "午前10時～午後4時30分受付終了（午後5時閉門）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 1000,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.kenninji.jp/access/",
-      "quote": "2027年1月1日より1,000円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-kodai-ji": {
-   "official": "kodaiji.com",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.kodaiji.com/haikan.html",
-      "quote": "9:00～17:30 (17:00受付終了)",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.kodaiji.com/haikan.html",
-      "quote": "9:00～17:30 (17:00受付終了)",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "17:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.kodaiji.com/haikan.html",
-      "quote": "9:00～17:30 (17:00受付終了)",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-kyoto-international-manga-museum": {
-   "official": "kyotomm.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "10:00",
-      "url": "https://kyotomm.jp/opentime-cost/",
-      "quote": "10:00～17:00（最終入館時刻： 16:30）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://kyotomm.jp/opentime-cost/",
-      "quote": "10:00～17:00（最終入館時刻： 16:30）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:30",
-      "url": "https://kyotomm.jp/opentime-cost/",
-      "quote": "10:00～17:00（最終入館時刻： 16:30）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [
-       3
-      ],
-      "url": "https://kyotomm.jp/opentime-cost/",
-      "quote": "毎週水曜日（休祝日の場合は翌日）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 1200,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://kyotomm.jp/opentime-cost/",
-      "quote": "個人 1200円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-nanzen-ji": {
-   "official": "nanzenji.or.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "08:40",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
-      "quote": "午前８時４０分～午後４時３０分",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
-      "quote": "午前８時４０分～午後４時３０分",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Nanzen-in sub-temple is closed for roof works until spring 2027",
-      "url": "https://nanzenji.or.jp/information/20260108",
-      "quote": "令和9年春まで拝観を停止いたします",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-nintendo-museum": {
-   "official": "museum.nintendo.com",
-   "facts": {
-    "open": [
-     {
-      "value": "10:00",
-      "url": "https://museum.nintendo.com/guide/index.html",
-      "quote": "営業時間 10:00～20:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "20:00",
-      "url": "https://museum.nintendo.com/guide/index.html",
-      "quote": "営業時間 10:00～20:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [
-       2
-      ],
-      "url": "https://museum.nintendo.com/guide/index.html",
-      "quote": "休館日 毎週火曜日 （祝日の場合は営業",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "The ticket lottery and purchase need a free Nintendo Account",
-      "url": "https://museum.nintendo.com/visit-flow/index.html",
-      "quote": "抽選申込・購入にはニンテンドーアカウント（作成無料）が必要です",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-sanjusangen-do": {
-   "official": "sanjusangendo.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.sanjusangendo.jp/news/1717/",
-      "quote": "開門 午前 9：00 ～ 閉門 午後 4：00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.sanjusangendo.jp/news/1717/",
-      "quote": "開門 午前 9：00 ～ 閉門 午後 4：00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "15:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.sanjusangendo.jp/news/1717/",
-      "quote": "参拝受付終了午後 3時30分",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [],
-      "url": "https://www.sanjusangendo.jp/news/1717/",
-      "quote": "受付終了は各30分前（年中無休）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 600,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.sanjusangendo.jp/visit/",
-      "quote": "一般600円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-tenryu-ji": {
-   "official": "tenryuji.com",
-   "facts": {
-    "open": [
-     {
-      "value": "08:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.tenryuji.com/visit/",
-      "quote": "8時30分～17時 [受付終了16時50分]",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 500,
-       "currency": "JPY",
-       "covers": "Adult, garden"
-      },
-      "url": "https://www.tenryuji.com/visit/",
-      "quote": "高校生以上：500円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Price is the garden; entering the halls costs 300 yen more",
-      "url": "https://www.tenryuji.com/visit/",
-      "quote": "庭園参拝料に300円追加",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.tenryuji.com/visit/",
-      "quote": "8時30分～17時 [受付終了16時50分]",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:50",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.tenryuji.com/visit/",
-      "quote": "8時30分～17時 [受付終了16時50分]",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "kyoto-tofuku-ji": {
-   "official": "tofukuji.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://tofukuji.jp/guide/",
-      "quote": "9:00～15:30",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "15:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://tofukuji.jp/guide/",
-      "quote": "9:00～15:30",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 600,
-       "currency": "JPY",
-       "covers": "Adult, Tsutenkyo bridge"
-      },
-      "url": "https://tofukuji.jp/guide/",
-      "quote": "大人：600円（お一人様）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://tofukuji.jp/guide/",
-      "quote": "15:30 16:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "nara-muro-ji": {
-   "official": "murouji.or.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.murouji.or.jp/news/534/",
-      "quote": "拝観時間：9：00～16：00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.murouji.or.jp/news/534/",
-      "quote": "拝観時間：9：00～16：00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 600,
-       "currency": "JPY",
-       "covers": "Adult, temple grounds"
-      },
-      "url": "https://www.murouji.or.jp/guide/",
-      "quote": "600円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Treasure hall costs ¥400 extra",
-      "url": "https://www.murouji.or.jp/guide/",
-      "quote": "寳物殿は別途400円（一律）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "nara-yoshikien-garden": {
-   "official": "pref.nara.lg.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.pref.nara.lg.jp/n113/39910.html",
-      "quote": "9時00分～17時00分（ただし、入園は16時30分まで）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.pref.nara.lg.jp/n113/39910.html",
-      "quote": "9時00分～17時00分（ただし、入園は16時30分まで）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.pref.nara.lg.jp/n113/39910.html",
-      "quote": "入園は16時30分まで",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 0,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.pref.nara.lg.jp/n113/39910.html",
-      "quote": "無料※令和2年4月より変更しました",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "osaka-abeno-harukas": {
-   "official": "abenoharukas-300.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "url": "https://www.abenoharukas-300.jp/observatory/information.html",
-      "quote": "9:00～22:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "22:00",
-      "url": "https://www.abenoharukas-300.jp/observatory/information.html",
-      "quote": "9:00～22:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "21:30",
-      "url": "https://www.abenoharukas-300.jp/observatory/index.html",
-      "quote": "最終入場２１：３０",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "osaka-cupnoodles-museum-osaka-ikeda": {
-   "official": "cupnoodles-museum.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:30",
-      "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
-      "quote": "9:30 〜 16:30",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:30",
-      "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
-      "quote": "9:30 〜 16:30",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "15:30",
-      "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
-      "quote": "入館は15:30まで",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "osaka-osaka-museum-of-history": {
-   "official": "osakamushis.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:30",
-      "url": "https://www.osakamushis.jp/visit/fee.html",
-      "quote": "午前9時30分から午後5時まで",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://www.osakamushis.jp/visit/fee.html",
-      "quote": "午前9時30分から午後5時まで",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [
-       2
-      ],
-      "url": "https://www.osakamushis.jp/visit/fee.html",
-      "quote": "休館日 火曜日 （祝日の場合は翌日）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 600,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.osakamushis.jp/visit/fee.html",
-      "quote": "600 円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "osaka-osaka-museum-of-housing-and-living": {
-   "official": "osaka-angenet.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "10:00",
-      "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
-      "quote": "午前10時～午後5時",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
-      "quote": "午前10時～午後5時",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:30",
-      "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
-      "quote": "入館は午後4時30分まで",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [
-       2
-      ],
-      "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
-      "quote": "休館日・年間カレンダー 火曜日（祝日の場合は開館）",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 600,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
-      "quote": "一般 600 円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "osaka-shitenno-ji": {
-   "official": "shitennoji.or.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "08:30",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.shitennoji.or.jp/admission.html",
-      "quote": "8:30 ～ 16:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://www.shitennoji.or.jp/admission.html",
-      "quote": "8:30 ～ 16:00",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 500,
-       "currency": "JPY",
-       "covers": "Adult, central precinct"
-      },
-      "url": "https://www.shitennoji.or.jp/admission.html",
-      "quote": "500 円",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "You can pray outside the halls at any time; hours are for the paid central area",
-      "url": "https://www.shitennoji.or.jp/admission.html",
-      "quote": "お堂の外からのお参りはいつでも出来ます",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
-  },
-  "takayama-hida-kokubunji-temple": {
-   "official": "hidakokubunji.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://hidakokubunji.jp/html/kokubunji.html",
-      "quote": "午前9時～午後4時",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:00",
-      "from": "2027-01-31",
-      "to": "2027-02-10",
-      "url": "https://hidakokubunji.jp/html/kokubunji.html",
-      "quote": "午前9時～午後4時",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Hours are for viewing inside the main hall",
-      "url": "https://hidakokubunji.jp/html/kokubunji.html",
-      "quote": "本堂の内部と内陣の仏さまを拝観いただけます",
-      "checked": "2026-12-23",
-      "researched_by": {
-       "agent": "collector",
-       "model": "claude-sonnet-5-6"
-      },
-      "checked_by": {
-       "agent": "blind-checker",
-       "model": "claude-haiku-5-5"
-      }
-     }
-    ]
-   }
+  "version": 1,
+  "places": {
+    "kyoto-eikan-do": {
+      "official": "eikando.or.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.eikando.or.jp/haikan.html",
+            "quote": "午前9時～午後4時（午後5時閉門）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [],
+            "url": "https://www.eikando.or.jp/haikan.html",
+            "quote": "秋の寺宝展を除く期間（年中無休）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 1000,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.eikando.or.jp/haikan.html",
+            "quote": "一般 1000円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.eikando.or.jp/haikan.html",
+            "quote": "午前9時～午後4時（午後5時閉門）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "16:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.eikando.or.jp/haikan.html",
+            "quote": "午前9時～午後4時",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-kennin-ji": {
+      "official": "kenninji.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "10:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.kenninji.jp/access/",
+            "quote": "午前10時～午後4時30分受付終了（午後5時閉門）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.kenninji.jp/access/",
+            "quote": "午前10時～午後4時30分受付終了（午後5時閉門）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "16:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.kenninji.jp/access/",
+            "quote": "午前10時～午後4時30分受付終了（午後5時閉門）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 1000,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.kenninji.jp/access/",
+            "quote": "2027年1月1日より1,000円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-kodai-ji": {
+      "official": "kodaiji.com",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.kodaiji.com/haikan.html",
+            "quote": "9:00～17:30 (17:00受付終了)",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.kodaiji.com/haikan.html",
+            "quote": "9:00～17:30 (17:00受付終了)",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "17:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.kodaiji.com/haikan.html",
+            "quote": "9:00～17:30 (17:00受付終了)",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-kyoto-international-manga-museum": {
+      "official": "kyotomm.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "10:00",
+            "url": "https://kyotomm.jp/opentime-cost/",
+            "quote": "10:00～17:00（最終入館時刻： 16:30）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "url": "https://kyotomm.jp/opentime-cost/",
+            "quote": "10:00～17:00（最終入館時刻： 16:30）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "16:30",
+            "url": "https://kyotomm.jp/opentime-cost/",
+            "quote": "10:00～17:00（最終入館時刻： 16:30）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [
+              3
+            ],
+            "url": "https://kyotomm.jp/opentime-cost/",
+            "quote": "毎週水曜日（休祝日の場合は翌日）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 1200,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://kyotomm.jp/opentime-cost/",
+            "quote": "個人 1200円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-nanzen-ji": {
+      "official": "nanzenji.or.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "08:40",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
+            "quote": "午前８時４０分～午後４時３０分",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
+            "quote": "午前８時４０分～午後４時３０分",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "good_to_know": [
+          {
+            "value": "Nanzen-in sub-temple is closed for roof works until spring 2027",
+            "url": "https://nanzenji.or.jp/information/20260108",
+            "quote": "令和9年春まで拝観を停止いたします",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-nintendo-museum": {
+      "official": "museum.nintendo.com",
+      "facts": {
+        "open": [
+          {
+            "value": "10:00",
+            "url": "https://museum.nintendo.com/guide/index.html",
+            "quote": "営業時間 10:00～20:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "20:00",
+            "url": "https://museum.nintendo.com/guide/index.html",
+            "quote": "営業時間 10:00～20:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [
+              2
+            ],
+            "url": "https://museum.nintendo.com/guide/index.html",
+            "quote": "休館日 毎週火曜日 （祝日の場合は営業",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "good_to_know": [
+          {
+            "value": "The ticket lottery and purchase need a free Nintendo Account",
+            "url": "https://museum.nintendo.com/visit-flow/index.html",
+            "quote": "抽選申込・購入にはニンテンドーアカウント（作成無料）が必要です",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-sanjusangen-do": {
+      "official": "sanjusangendo.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.sanjusangendo.jp/news/1717/",
+            "quote": "開門 午前 9：00 ～ 閉門 午後 4：00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.sanjusangendo.jp/news/1717/",
+            "quote": "開門 午前 9：00 ～ 閉門 午後 4：00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "15:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.sanjusangendo.jp/news/1717/",
+            "quote": "参拝受付終了午後 3時30分",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [],
+            "url": "https://www.sanjusangendo.jp/news/1717/",
+            "quote": "受付終了は各30分前（年中無休）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 600,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.sanjusangendo.jp/visit/",
+            "quote": "一般600円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-tenryu-ji": {
+      "official": "tenryuji.com",
+      "facts": {
+        "open": [
+          {
+            "value": "08:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.tenryuji.com/visit/",
+            "quote": "8時30分～17時 [受付終了16時50分]",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 500,
+              "currency": "JPY",
+              "covers": "Adult, garden"
+            },
+            "url": "https://www.tenryuji.com/visit/",
+            "quote": "高校生以上：500円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "good_to_know": [
+          {
+            "value": "Price is the garden; entering the halls costs 300 yen more",
+            "url": "https://www.tenryuji.com/visit/",
+            "quote": "庭園参拝料に300円追加",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.tenryuji.com/visit/",
+            "quote": "8時30分～17時 [受付終了16時50分]",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "16:50",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.tenryuji.com/visit/",
+            "quote": "8時30分～17時 [受付終了16時50分]",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "kyoto-tofuku-ji": {
+      "official": "tofukuji.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://tofukuji.jp/guide/",
+            "quote": "9:00～15:30",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "15:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://tofukuji.jp/guide/",
+            "quote": "9:00～15:30",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 600,
+              "currency": "JPY",
+              "covers": "Adult, Tsutenkyo bridge"
+            },
+            "url": "https://tofukuji.jp/guide/",
+            "quote": "大人：600円（お一人様）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://tofukuji.jp/guide/",
+            "quote": "15:30 16:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "nara-muro-ji": {
+      "official": "murouji.or.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.murouji.or.jp/news/534/",
+            "quote": "拝観時間：9：00～16：00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.murouji.or.jp/news/534/",
+            "quote": "拝観時間：9：00～16：00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 600,
+              "currency": "JPY",
+              "covers": "Adult, temple grounds"
+            },
+            "url": "https://www.murouji.or.jp/guide/",
+            "quote": "600円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "good_to_know": [
+          {
+            "value": "Treasure hall costs ¥400 extra",
+            "url": "https://www.murouji.or.jp/guide/",
+            "quote": "寳物殿は別途400円（一律）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "nara-yoshikien-garden": {
+      "official": "pref.nara.lg.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.pref.nara.lg.jp/n113/39910.html",
+            "quote": "9時00分～17時00分（ただし、入園は16時30分まで）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.pref.nara.lg.jp/n113/39910.html",
+            "quote": "9時00分～17時00分（ただし、入園は16時30分まで）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "16:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.pref.nara.lg.jp/n113/39910.html",
+            "quote": "入園は16時30分まで",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 0,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.pref.nara.lg.jp/n113/39910.html",
+            "quote": "無料※令和2年4月より変更しました",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "osaka-abeno-harukas": {
+      "official": "abenoharukas-300.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "url": "https://www.abenoharukas-300.jp/observatory/information.html",
+            "quote": "9:00～22:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "22:00",
+            "url": "https://www.abenoharukas-300.jp/observatory/information.html",
+            "quote": "9:00～22:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "21:30",
+            "url": "https://www.abenoharukas-300.jp/observatory/index.html",
+            "quote": "最終入場２１：３０",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "osaka-cupnoodles-museum-osaka-ikeda": {
+      "official": "cupnoodles-museum.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:30",
+            "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
+            "quote": "9:30 〜 16:30",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:30",
+            "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
+            "quote": "9:30 〜 16:30",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "15:30",
+            "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
+            "quote": "入館は15:30まで",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [
+              2
+            ],
+            "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
+            "quote": "休館日：火曜日 (祝日の場合は翌日が休館日)、年末年始",
+            "checked": "2026-12-24",
+            "researched_by": {
+              "agent": "reviewer"
+            },
+            "checked_by": {
+              "agent": "second reader"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 0,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.cupnoodles-museum.jp/ja/osaka_ikeda/guide/admission/",
+            "quote": "入館料 無料",
+            "checked": "2026-12-24",
+            "researched_by": {
+              "agent": "reviewer"
+            },
+            "checked_by": {
+              "agent": "second reader"
+            }
+          }
+        ]
+      }
+    },
+    "osaka-osaka-museum-of-history": {
+      "official": "osakamushis.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:30",
+            "url": "https://www.osakamushis.jp/visit/fee.html",
+            "quote": "午前9時30分から午後5時まで",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "url": "https://www.osakamushis.jp/visit/fee.html",
+            "quote": "午前9時30分から午後5時まで",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [
+              2
+            ],
+            "url": "https://www.osakamushis.jp/visit/fee.html",
+            "quote": "休館日 火曜日 （祝日の場合は翌日）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 600,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.osakamushis.jp/visit/fee.html",
+            "quote": "600 円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "osaka-osaka-museum-of-housing-and-living": {
+      "official": "osaka-angenet.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "10:00",
+            "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+            "quote": "午前10時～午後5時",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "17:00",
+            "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+            "quote": "午前10時～午後5時",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "last_entry": [
+          {
+            "value": "16:30",
+            "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+            "quote": "入館は午後4時30分まで",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_days": [
+          {
+            "value": [
+              2
+            ],
+            "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+            "quote": "休館日・年間カレンダー 火曜日（祝日の場合は開館）",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 600,
+              "currency": "JPY",
+              "covers": "Adult"
+            },
+            "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+            "quote": "一般 600 円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "closed_dates": [
+          {
+            "value": [
+              "2026-12-24",
+              "2026-12-25",
+              "2026-12-26",
+              "2026-12-27",
+              "2026-12-28",
+              "2026-12-29",
+              "2026-12-30",
+              "2026-12-31",
+              "2027-01-01",
+              "2027-01-02",
+              "2027-01-03",
+              "2027-01-04",
+              "2027-01-05"
+            ],
+            "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+            "quote": "2026年9月1日（火）～2027年1月5日（火）は設備等改修工事のため臨時休館いたします。",
+            "checked": "2026-12-24",
+            "researched_by": {
+              "agent": "reviewer"
+            },
+            "checked_by": {
+              "agent": "second reader"
+            }
+          }
+        ]
+      }
+    },
+    "osaka-shitenno-ji": {
+      "official": "shitennoji.or.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "08:30",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.shitennoji.or.jp/admission.html",
+            "quote": "8:30 ～ 16:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://www.shitennoji.or.jp/admission.html",
+            "quote": "8:30 ～ 16:00",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "price": [
+          {
+            "value": {
+              "amount": 500,
+              "currency": "JPY",
+              "covers": "Adult, central precinct"
+            },
+            "url": "https://www.shitennoji.or.jp/admission.html",
+            "quote": "500 円",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "good_to_know": [
+          {
+            "value": "You can pray outside the halls at any time; hours are for the paid central area",
+            "url": "https://www.shitennoji.or.jp/admission.html",
+            "quote": "お堂の外からのお参りはいつでも出来ます",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    },
+    "takayama-hida-kokubunji-temple": {
+      "official": "hidakokubunji.jp",
+      "facts": {
+        "open": [
+          {
+            "value": "09:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://hidakokubunji.jp/html/kokubunji.html",
+            "quote": "午前9時～午後4時",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "close": [
+          {
+            "value": "16:00",
+            "from": "2027-01-31",
+            "to": "2027-02-10",
+            "url": "https://hidakokubunji.jp/html/kokubunji.html",
+            "quote": "午前9時～午後4時",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ],
+        "good_to_know": [
+          {
+            "value": "Hours are for viewing inside the main hall",
+            "url": "https://hidakokubunji.jp/html/kokubunji.html",
+            "quote": "本堂の内部と内陣の仏さまを拝観いただけます",
+            "checked": "2026-12-23",
+            "researched_by": {
+              "agent": "collector",
+              "model": "claude-sonnet-5-6"
+            },
+            "checked_by": {
+              "agent": "blind-checker",
+              "model": "claude-haiku-5-5"
+            }
+          }
+        ]
+      }
+    }
   }
- }
 }

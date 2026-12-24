@@ -26,7 +26,8 @@ interface IdentityModalProps {
   onRetryInvite?: () => void;
   authUser?: FirebaseAuthSummary | null;
   onSignOut?: () => Promise<void>;
-  onJoinViaInvite: (name: string) => void;
+  /** False when it didn't work and is worth trying again */
+  onJoinViaInvite: (name: string) => Promise<boolean | void>;
   onUpdateCurrentUser: (name: string) => void;
   dark: boolean;
   onChangeTheme: (dark: boolean) => void;
@@ -59,6 +60,8 @@ export function IdentityModal({
   const [nameDraft, setNameDraft] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
 
+  const [joining, setJoining] = useState(false);
+  const [joinFailed, setJoinFailed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
@@ -67,6 +70,7 @@ export function IdentityModal({
   useEffect(() => {
     if (!open) return;
     setNameError(null);
+    setJoinFailed(false);
     setSignOutError(null);
     setNameDraft(
       isInviteMode
@@ -96,17 +100,22 @@ export function IdentityModal({
     }
   }
 
-  function handleJoinSubmit(e: React.FormEvent) {
+  async function handleJoinSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (inviteLookupPending || inviteNotFound || inviteOffline) return;
+    if (joining || inviteLookupPending || inviteNotFound || inviteOffline) return;
     const nErr = validateName(nameDraft);
     setNameError(nErr);
     if (nErr) {
       nameInputRef.current?.focus();
       return;
     }
-    onJoinViaInvite(nameDraft.trim());
-    onClose();
+    setJoinFailed(false);
+    setJoining(true);
+    const joined = await onJoinViaInvite(nameDraft.trim()).catch(() => false);
+    setJoining(false);
+    // The invite stays here until it has worked
+    if (joined === false) setJoinFailed(true);
+    else onClose();
   }
 
   function handleProfileSubmit(e: React.FormEvent) {
@@ -136,8 +145,8 @@ export function IdentityModal({
       }
       done={
         isInviteMode && (inviteLookupPending || inviteNotFound || inviteOffline) ? null : (
-          <button type="submit" form={formId} className="sheet-done">
-            {isInviteMode ? "Join" : "Save"}
+          <button type="submit" form={formId} disabled={joining} className="sheet-done">
+            {joining ? "Joining…" : isInviteMode ? "Join" : "Save"}
           </button>
         )
       }
@@ -198,9 +207,14 @@ export function IdentityModal({
               <>
                   <form
                     id={formId}
-                    onSubmit={handleJoinSubmit}
+                    onSubmit={(e) => void handleJoinSubmit(e)}
                     className="slip"
                   >
+                    {joinFailed && (
+                      <p role="alert" className="py-2 text-sm text-danger">
+                        Couldn’t join. Check your connection and tap Join again.
+                      </p>
+                    )}
                     {authUser?.email && (
                       <div className="flex items-center gap-2 py-2 text-sm font-medium">
                         <CheckCircle2

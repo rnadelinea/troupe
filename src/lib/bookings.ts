@@ -283,6 +283,12 @@ const isoDate = (day: number) => new Date(day * 86_400_000).toISOString().slice(
 
 export const MAX_DAYS = 60;
 
+/** Named by its date, so two people adding the same day add one. */
+export function newDayId(days: Array<{ id: string }>, date: string): string {
+  const id = `day-${date}`;
+  return days.some((d) => d.id === id) ? `day-${Date.now()}-${days.length + 1}` : id;
+}
+
 /** The trip on new dates. Its days move with the start, and are added or dropped at the end. */
 export function withDates(trip: Trip, startDate: string, count: number): Trip {
   const first = dayNumber(startDate);
@@ -292,10 +298,11 @@ export function withDates(trip: Trip, startDate: string, count: number): Trip {
   });
   while (days.length < count) {
     const last = days.at(-1);
+    const date = isoDate(first + days.length);
     days.push({
-      id: `day-${Date.now()}-${days.length + 1}`,
+      id: newDayId([...trip.days, ...days], date),
       dayNumber: days.length + 1,
-      date: isoDate(first + days.length),
+      date,
       city: last?.transferToCity || last?.city || "Destination",
     });
   }
