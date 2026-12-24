@@ -402,15 +402,52 @@ button.play-surface:not([data-paused]) > span {
     animation-delay: 0.14s;
   }
 
+  /* A hand of cards opens from the middle one */
+  @keyframes fan-out {
+    from {
+      rotate: 0deg;
+      transform: translateX(var(--in, 0));
+    }
+  }
+  .postcards {
+    animation: appear 0.24s ease-out backwards;
+  }
+  .postcards > span {
+    animation: fan-out 0.62s 0.12s var(--spring) backwards;
+  }
+
+  /* What you press gives, and the picture is what you see give */
+  .place-image {
+    transition: scale 0.38s var(--spring);
+  }
+  .place-open:active:not(:disabled) {
+    scale: 1;
+  }
+  .place-open:active .place-image {
+    scale: 0.955;
+    transition-duration: 0.09s;
+  }
+  .planned-stop:has(:is(.stop-photo, .stop-label):active) .stop-photo {
+    scale: 0.91;
+    transition-duration: 0.09s;
+  }
+  .trip-chevron {
+    transition: rotate 0.34s var(--spring);
+  }
+  .trip-chevron[data-open] {
+    rotate: 180deg;
+  }
+
   .booking-flight {
     transition: scale 0.2s var(--ease);
   }
-  .stop-photo,
-  .stop-label :is(b, time) {
+  .stop-label :is(b, time),
+  .stop-photo {
     transition:
       opacity 0.4s,
       color 0.4s,
-      box-shadow 0.3s;
+      box-shadow 0.3s,
+      scale 0.38s var(--spring);
   }
 
   /* Folded details open to their height, where the browser can. */

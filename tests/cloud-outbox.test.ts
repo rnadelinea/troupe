@@ -1,0 +1,190 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { SEED_TRIPS } from "@/data/seed";
+import { Outbox, type Unsent, type UnsentStore } from "@/lib/cloud-outbox";
+import { rebase } from "@/lib/sync/cells";
+import type { Trip } from "@/types/trip";
+
+type CloudTrip = Trip & { updatedAt: string; updatedByUid: string; ownerUid: string; memberUids: string[] };
+const seed = {
+  ...SEED_TRIPS[0], id: "trip-x", ownerUid: "me", memberUids: ["me", "them"], updatedAt: "1", updatedByUid: "me",
+} as CloudTrip;
+const [one, two, three] = seed.items.map((i) => i.id);
+const retitle = (trip: Trip, id: string, title: string): CloudTrip =>
+  ({ ...trip, items: trip.items.map((i) => (i.id === id ? { ...i, title } : i)) }) as CloudTrip;
+const titleOf = (trip: Trip | undefined, id: string) => trip?.items.find((i) => i.id === id)?.title;
+const settle = () => new Promise((done) => setTimeout(done, 5));
+
+/** Stands in for the database, and for what's kept on the phone when the app closes */
+class World {
+  cloud = new Map<string, CloudTrip>();
+  disk = new Map<string, Unsent>();
+  online = true;
+  refuse = false;
+  sends = 0;
+  hold: Promise<void> | null = null;
+  store: UnsentStore = {
+    all: async () => [...this.disk.values()],
+    put: (unsent) => this.disk.set(unsent.id, unsent),
+    drop: (id) => this.disk.delete(id),
+  };
+}
+class Phone {
+  trips: Trip[];
+  failures: boolean[] = [];
+  outbox: Outbox;
+  private world: World;
+  constructor(world: World, trips: Trip[]) {
+    this.world = world;
+    this.trips = trips;
+    this.outbox = new Outbox({
+      store: world.store,
+      current: (id) => this.trips.find((t) => t.id === id),
+      send: async (base, mine) => {
+        world.sends++;
+        await world.hold;
+        if (!world.online) throw Object.assign(new Error("offline"), { code: "unavailable" });
+        if (world.refuse) throw Object.assign(new Error("no"), { code: "permission-denied" });
+        if (base) {
+          world.cloud.set(mine.id, rebase(world.cloud.get(mine.id)!, base, mine));
+          return;
+        }
+        const added = { ownerUid: "me", memberUids: ["me"], updatedAt: "1", updatedByUid: "me" };
+        world.cloud.set(mine.id, { ...mine, ...added });
+        return added;
+      },
+      onSent: (id, added) => {
+        if (added) this.trips = this.trips.map((t) => (t.id === id ? { ...t, ...added } : t));
+      },
+      onFailed: (_, refused) => this.failures.push(refused),
+    });
+  }
+  edit(change: (trip: Trip) => Trip, id = "trip-x") {
+    const before = this.trips.find((t) => t.id === id)!;
+    const after = change(before);
+    this.trips = this.trips.map((t) => (t === before ? after : t));
+    this.outbox.edited(after, before);
+  }
+  hear() {
+    this.trips = this.outbox.over([...this.world.cloud.values()], new Set());
+  }
+  get trip() { return this.trips.find((t) => t.id === "trip-x"); }
+}
+async function start() {
+  const world = new World();
+  world.cloud.set(seed.id, seed);
+  const phone = new Phone(world, [seed]);
+  await phone.outbox.open("me");
+  return { world, phone };
+}
+
+test("two people's edits to different stops both stay", async () => {
+  const { world, phone } = await start();
+  world.cloud.set(seed.id, { ...retitle(seed, two, "Theirs"), items: retitle(seed, two, "Theirs").items.filter((i) => i.id !== three) });
+  phone.edit((t) => retitle(t, one, "Mine"));
+  await settle();
+  const cloud = world.cloud.get(seed.id);
+  assert.equal(titleOf(cloud, one), "Mine");
+  assert.equal(titleOf(cloud, two), "Theirs");
+  assert.equal(titleOf(cloud, three), undefined, "what they removed stays removed");
+  assert.equal(world.disk.size, 0);
+});
+
+test("an edit made offline outlasts closing the app, and companions' edits outlast it", async () => {
+  const { world, phone } = await start();
+  world.online = false;
+  phone.edit((t) => retitle(t, one, "Mine"));
+  await settle();
+  assert.deepEqual(phone.failures, [false]);
+  phone.outbox.flush();
+  const saved = phone.trips;
+  const disk = new Map(world.disk);
+  phone.outbox.clear(); // Stops its timer. Closing the app wouldn't touch the disk.
+  world.disk = disk;
+  world.cloud.set(seed.id, retitle(seed, two, "Theirs"));
+
+  const reopened = new Phone(world, saved);
+  await reopened.outbox.open("me");
+  world.online = true;
+  reopened.hear();
+  assert.equal(titleOf(reopened.trip, one), "Mine", "never disappears from the screen");
+  assert.equal(titleOf(reopened.trip, two), "Theirs");
+  reopened.outbox.flush();
+  await settle();
+  assert.equal(titleOf(world.cloud.get(seed.id), one), "Mine");
+  assert.equal(titleOf(world.cloud.get(seed.id), two), "Theirs");
+  assert.equal(world.disk.size, 0);
+});
+
+test("a trip made offline stays until the database has it", async () => {
+  const { world, phone } = await start();
+  world.online = false;
+  const made = { ...SEED_TRIPS[0], id: "trip-new" };
+  phone.trips = [made, ...phone.trips];
+  phone.outbox.edited(made);
+  await settle();
+  phone.hear();
+  assert.deepEqual(phone.trips.map((t) => t.id), ["trip-new", "trip-x"]);
+  world.online = true;
+  phone.outbox.flush();
+  await settle();
+  assert.ok(world.cloud.has("trip-new"));
+  assert.ok((phone.trips[0] as CloudTrip).updatedAt);
+  phone.outbox.clear();
+});
+
+test("edits made while another is being sent go too, without undoing what arrived", async () => {
+  const { world, phone } = await start();
+  let release = () => {};
+  world.hold = new Promise((done) => { release = done; });
+  phone.edit((t) => retitle(t, one, "First"));
+  world.cloud.set(seed.id, retitle(seed, two, "Theirs"));
+  phone.hear();
+  phone.edit((t) => retitle(t, one, "Second"));
+  world.hold = null;
+  release();
+  await settle();
+  assert.equal(titleOf(world.cloud.get(seed.id), one), "Second");
+  assert.equal(titleOf(world.cloud.get(seed.id), two), "Theirs");
+  assert.equal(world.disk.size, 0);
+  assert.equal(world.sends, 2);
+});
+
+test("a refused edit stays here and isn't sent over and over", async () => {
+  const { world, phone } = await start();
+  world.refuse = true;
+  phone.edit((t) => retitle(t, one, "Mine"));
+  await settle();
+  phone.hear();
+  assert.deepEqual(phone.failures, [true]);
+  assert.equal(titleOf(phone.trip, one), "Mine");
+  assert.equal(world.sends, 1);
+});
+
+test("another account's unsent edits are never sent", async () => {
+  const world = new World();
+  world.cloud.set(seed.id, seed);
+  world.disk.set(seed.id, { id: seed.id, uid: "someone", base: seed });
+  const phone = new Phone(world, [retitle(seed, one, "Theirs")]);
+  await phone.outbox.open("me");
+  phone.outbox.flush();
+  await settle();
+  assert.equal(world.sends, 0);
+  assert.equal(world.disk.size, 0);
+});
+
+test("news about one stop leaves every other part as it was, so nothing else redraws", async () => {
+  const { world, phone } = await start();
+  world.cloud.set(seed.id, JSON.parse(JSON.stringify({ ...retitle(seed, two, "Theirs"), updatedAt: "2" })));
+  const before = phone.trip!;
+  phone.hear();
+  assert.notEqual(phone.trip, before);
+  assert.equal(phone.trip!.savedPlaces, before.savedPlaces);
+  assert.equal(phone.trip!.items[0], before.items[0]);
+});
+
+test("access changes merge: one person removed while another joins", () => {
+  const theirs = { ...seed, memberUids: ["me", "them", "new"] };
+  const mine = { ...seed, memberUids: ["me"] };
+  assert.deepEqual(rebase(theirs, seed, mine).memberUids, ["me", "new"]);
+});

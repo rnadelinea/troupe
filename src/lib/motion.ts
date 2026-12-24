@@ -5,6 +5,9 @@ export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 /** The same curve as --ease in base.css */
 export const ease = "cubic-bezier(0.2, 0.75, 0.24, 1)";
 
+/** The same curve as --spring in base.css */
+const spring = "cubic-bezier(0.34, 1.45, 0.5, 1)";
+
 /** How long the old page takes to go, and the new one to come up */
 const LEAVE = 140;
 const ARRIVE = 340;
@@ -171,6 +174,8 @@ export function useGlide(
           duration: 240,
           easing: ease,
         });
+        // Its picture is pressed into place like a tile
+        el.querySelector(".stop-photo")?.animate([{ scale: 0.8 }, { scale: 1 }], { duration: 420, easing: spring });
         continue;
       }
       if (from.x === now.x && from.y === now.y) continue;

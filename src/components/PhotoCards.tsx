@@ -15,6 +15,7 @@ import { X } from "lucide-react";
 import { Bookmark } from "@/components/icons";
 import { pictureNear } from "@/components/PlaceCard";
 import { PlaceIcon } from "@/components/PlaceIcon";
+import { PlacesToCome } from "@/components/Postcards";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { placeResultToSavedPlace, type PlaceSearchResult } from "@/lib/client-services";
 import { fly, hold, launch, settle, still, turn, type Body, type Point } from "@/lib/card-physics";
@@ -589,6 +590,7 @@ function TheEnd({
   }
   return (
     <div className="blank photo-end">
+      <PlacesToCome />
       <h2>You’ve seen every photo{where ? ` of ${where}` : ""}</h2>
       <p>The ones you liked are in Saved.</p>
       <div>

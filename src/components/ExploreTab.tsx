@@ -10,6 +10,7 @@ import { BrowseOutline, ExploreBrowse, ThemeTiles } from "@/components/ExploreBr
 import { livePlaces } from "@/lib/live-places";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
+import { PlacesToCome } from "@/components/Postcards";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
 import { doesPlaceMatchCityToken, normalizeDestinationToken } from "@/lib/city-catalog";
 import {
@@ -247,7 +248,7 @@ export const ExploreTab = memo(function ExploreTab({
 
   const more = (hidden: boolean) => (
     <div className="result-more">
-      {results.length === 0 && !searching && <h2>No places here yet</h2>}
+      {results.length === 0 && !searching && <><PlacesToCome /><h2>No places here yet</h2></>}
       {message && <p role="status">{message}</p>}
       {hidden ? (
         <button type="button" className="secondary" onClick={() => setShown((n) => n + PAGE)}>

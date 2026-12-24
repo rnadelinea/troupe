@@ -11,6 +11,7 @@ import {
 import { useCanEdit } from "@/lib/can-edit";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { FlightSheet, FlightTicket } from "@/components/Flights";
+import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import type {
   FlightDetail,
@@ -101,7 +102,7 @@ export const DetailsTab = memo(function DetailsTab({
         </div>
 
         {details.flights.length === 0 ? (
-          <p className="text-sm text-muted">No flights yet</p>
+          <p className="flex items-center gap-3 text-sm text-muted"><EmptyMark kind="fly" />No flights yet</p>
         ) : (
           <div className="winter space-y-2">
             {details.flights.map((flt) => (

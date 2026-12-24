@@ -8,6 +8,7 @@ import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag"
 import { KlookBadge } from "@/components/KlookOptions";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { TransitLine, isTransit } from "./TransitLine";
+import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import { useGlide } from "@/lib/motion";
 import { getItemIssues, lastTrainTimes, minutesIfToday } from "@/lib/day-plan";
@@ -225,7 +226,7 @@ export const DayList = memo(function DayList({
           </li>
         )}
       </ol>
-      {stops.length === 0 && !agenda && <p className="empty-plan">Nothing planned yet</p>}
+      {stops.length === 0 && !agenda && <p className="empty-plan"><EmptyMark kind="other" />Nothing planned yet</p>}
     </section>
   );
 });

@@ -2,11 +2,12 @@
 
 import { memo, useMemo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ExternalLink, Palette, Plus } from "lucide-react";
-import { Bookmark, Search, SlidersHorizontal } from "@/components/icons";
+import { Search, SlidersHorizontal } from "@/components/icons";
 import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard } from "@/components/PlaceCard";
 import { TierMap } from "@/components/TierMap";
+import { PlacesToCome } from "@/components/Postcards";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
 import {
   buildKmlForPlaces,
@@ -301,7 +302,7 @@ export const SavedTab = memo(function SavedTab({
 
         {filtered.length === 0 && (
           <div className="blank">
-            <Bookmark aria-hidden="true" />
+            <PlacesToCome />
             <h2>
               {trip.savedPlaces.length === 0
                 ? "Nothing saved yet"

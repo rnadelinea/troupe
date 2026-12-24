@@ -3,7 +3,8 @@
 import { TierMark } from "./PlanTiers";
 import { memo, useCallback, useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
-import { Bookmark, Heart, Search } from "@/components/icons";
+import { Heart, Search } from "@/components/icons";
+import { PlacesToCome } from "@/components/Postcards";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { FilterBar } from "@/components/Shell";
@@ -230,7 +231,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
             <p role="status">{uncovered ? `Finding places in ${day.city}…` : "Loading places…"}</p>
           ) : source === "saved" ? (
             <>
-              <Bookmark aria-hidden="true" />
+              <PlacesToCome />
               <p>No saved places yet</p>
               <button type="button" onClick={() => setSource("all")}>
                 Browse places

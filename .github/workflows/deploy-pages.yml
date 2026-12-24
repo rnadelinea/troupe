@@ -34,6 +34,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # A version that fails these never reaches anyone's phone
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
       - name: Build static Next.js export
         env:
           NEXT_PUBLIC_BASE_PATH: /troupe

@@ -62,13 +62,15 @@ import {
   updateAuthDisplayName,
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
+import { Outbox, unsentOnDevice } from "@/lib/cloud-outbox";
 import {
   deleteInviteCode,
   deleteTripFromFirestore,
   leaveTripInFirestore,
   lookupInviteCode,
   resolveAndJoinTripByInviteCode,
-  saveTripToFirestore,
+  createTripInFirestore,
+  saveTripEdits,
   subscribeUserTrips,
   type FirestoreTripDoc,
 } from "@/lib/firestore-sync";
@@ -115,6 +117,8 @@ import {
 
 const STORAGE_KEY = "troupe_trips_v1";
 const IDENTITY_STORAGE_KEY = "troupe_identity_v1";
+/** Trips that couldn't be read, kept so they can be recovered */
+const UNREAD_KEY = "troupe_trips_unread_v1";
 const LAST_OPEN_KEY = "troupe_last_open_v1";
 const MEMBER_COLORS = [
   "#0f766e",
@@ -275,7 +279,6 @@ export function TroupeApp() {
   const firebaseUidRef = useRef<string | null>(null);
   const prevAuthUidRef = useRef<string | null>(null);
   const signedOutSwitchRef = useRef<boolean>(false);
-  const pendingCloudSavesRef = useRef<Map<string, Trip>>(new Map());
   const pendingJoinedRef = useRef<{ tripId: string; memberId?: string } | null>(
     null
   );
@@ -299,6 +302,23 @@ export function TroupeApp() {
     tripsRef.current = next;
     setTrips(next);
   }, []);
+
+  const outbox = useState(() => new Outbox({
+    store: unsentOnDevice,
+    current: (id) => tripsRef.current.find((t) => t.id === id),
+    send: (base, mine, uid) => (base ? saveTripEdits(base, mine, uid) : createTripInFirestore(mine, uid)),
+    onSent: (id, added) => {
+      // Who owns a new trip, so the next edit is known to be to one the database has
+      if (added) updateTripsState(tripsRef.current.map((t) => (t.id === id ? { ...t, ...added } : t)));
+      setSyncStatus("live");
+    },
+    onFailed: (err, refused) => {
+      if (!refused) return setSyncStatus("offline");
+      console.error("[Troupe] Failed to save trip to Firestore:", err);
+      setSyncStatus("error");
+      setToast({ message: "Couldn’t sync. Saved on this device" });
+    },
+  }))[0];
 
   // Modals
   const [addPlaceOpen, setAddPlaceOpen] = useState(false);
@@ -540,7 +560,17 @@ export function TroupeApp() {
         setIdentityModalOpen(true);
       }
     } catch {
-      // ignore storage read error
+      // The sample would be saved over what couldn't be read, so that's put aside first
+      try {
+        const unread = localStorage.getItem(STORAGE_KEY);
+        if (unread && tripsRef.current === SEED_TRIPS) localStorage.setItem(UNREAD_KEY, unread);
+      } catch {
+        // No room for a second copy
+      }
+      if (tripsRef.current === SEED_TRIPS) {
+        updateTripsState([]);
+        setToast({ message: "Couldn’t open the trips saved on this device" });
+      }
     } finally {
       setHydrated(true);
     }
@@ -667,7 +697,7 @@ export function TroupeApp() {
       }
 
       if (switchedAccount) {
-        pendingCloudSavesRef.current.clear();
+        outbox.clear();
         setUndoStack([]);
       }
 
@@ -675,30 +705,16 @@ export function TroupeApp() {
       unsubscribeTrips = null;
 
       void (async () => {
-        if (pendingCloudSavesRef.current.size > 0) {
-          const queued = Array.from(pendingCloudSavesRef.current.values());
-          pendingCloudSavesRef.current.clear();
-          const results = await Promise.allSettled(
-            queued.map((t) => saveTripToFirestore(t, uid))
-          );
-          const firstRejected = results.find(
-            (r): r is PromiseRejectedResult => r.status === "rejected"
-          );
-          if (firstRejected && !cancelled) {
-            console.error(
-              "[Troupe] Failed to flush queued trip save to Firestore:",
-              firstRejected.reason
-            );
-            setSyncStatus("error");
-            showToast("Couldn’t sync. Saved on this device");
-          }
-          if (cancelled || firebaseUidRef.current !== uid) return;
-        }
+        // Edits left unsent last time go on top of what the database answers
+        await outbox.open(uid);
+        if (cancelled || firebaseUidRef.current !== uid) return;
+        outbox.flush();
 
         unsubscribeTrips = subscribeUserTrips(
           uid,
-          (cloudTrips, settled) => {
+          (inDatabase, settled, unconfirmed) => {
             if (cancelled || firebaseUidRef.current !== uid) return;
+            const cloudTrips = outbox.over(inDatabase, unconfirmed);
             setSyncStatus("live");
             // Trips the server had for this account and no longer does
             const lost = settled
@@ -706,6 +722,7 @@ export function TroupeApp() {
                   (t) => t.updatedAt && t.memberUids?.includes(uid) && !cloudTrips.some((c) => c.id === t.id)
                 )
               : [];
+            for (const { id } of lost) if (id) outbox.drop(id);
             if (lost.length) {
               showToast(`You’re no longer in ${lost.map((t) => t.title).join(", ")}`);
             }
@@ -748,7 +765,21 @@ export function TroupeApp() {
       unsubscribeAuth?.();
       unsubscribeTrips?.();
     };
-  }, [showToast, updateTripsState]);
+  }, [showToast, updateTripsState, outbox]);
+
+  // Signal is back, or the app is: send what waited
+  useEffect(() => {
+    if (!isFirebaseConfigured()) return;
+    const send = () => {
+      if (!document.hidden) outbox.flush();
+    };
+    window.addEventListener("online", send);
+    document.addEventListener("visibilitychange", send);
+    return () => {
+      window.removeEventListener("online", send);
+      document.removeEventListener("visibilitychange", send);
+    };
+  }, [outbox]);
 
   // Resolve invite code metadata when opening a ?join=CODE link
   useEffect(() => {
@@ -826,7 +857,7 @@ export function TroupeApp() {
       } catch (err) {
         if (cancelled) return;
         console.error("[Troupe] Failed to look up invite code:", err);
-        setPendingInviteInfo({ code, status: "not_found" });
+        setPendingInviteInfo({ code, status: "offline" });
       }
     }
 
@@ -839,24 +870,9 @@ export function TroupeApp() {
 
   const persistTripToCloud = useCallback(
     (trip: Trip, previous?: Trip) => {
-      const uid = firebaseUidRef.current;
-      if (!uid) {
-        if (isFirebaseConfigured()) {
-          pendingCloudSavesRef.current.set(trip.id, trip);
-        }
-        return;
-      }
-      void saveTripToFirestore(trip, uid, undefined, previous)
-        .then(() => {
-          setSyncStatus((s) => (s === "error" ? "live" : s));
-        })
-        .catch((err) => {
-          console.error("[Troupe] Failed to save trip to Firestore:", err);
-          setSyncStatus("error");
-          showToast("Couldn’t sync. Saved on this device");
-        });
+      if (isFirebaseConfigured()) outbox.edited(trip, previous);
     },
-    [showToast]
+    [outbox]
   );
 
   // Fetch live exchange rates summarized in PHP
@@ -882,6 +898,7 @@ export function TroupeApp() {
   function dropTrip(gone: Trip) {
     const rest = tripsRef.current.filter((t) => t.id !== gone.id);
     updateTripsState(rest);
+    outbox.drop(gone.id);
     setUndoStack((stack) => stack.filter((s) => s.after.id !== gone.id));
     if (activeTripId === gone.id) {
       setActiveTripId(rest[0]?.id ?? "");
@@ -1100,7 +1117,7 @@ export function TroupeApp() {
     showToast(`Importing ${trip.title}…`);
     try {
       // The database only takes photos for a trip it already has
-      if (uid) await saveTripToFirestore(trip, uid);
+      if (uid) await createTripInFirestore(trip, uid);
     } catch (err) {
       console.error("[Troupe] Failed to import trip:", err);
       showToast("Couldn’t import the trip. Check your connection and try again");
@@ -2406,7 +2423,7 @@ export function TroupeApp() {
     } catch {
       // ignore
     }
-    pendingCloudSavesRef.current.clear();
+    outbox.clear();
     setUndoStack([]);
     updateTripsState([]);
     setMemberIds({});
@@ -2515,7 +2532,8 @@ export function TroupeApp() {
     const memberUids = (after as Partial<FirestoreTripDoc>).memberUids;
     if (uid && memberUids) {
       const cloud = { ...after, memberUids: memberUids.filter((id) => id !== uid) } as FirestoreTripDoc;
-      void leaveTripInFirestore(targetTrip, cloud, uid).catch((err) => {
+      // Edits not sent yet go along
+      void leaveTripInFirestore(outbox.drop(targetTrip.id) ?? targetTrip, cloud, uid).catch((err) => {
         console.error("[Troupe] Failed to leave trip in Firestore:", err);
         showToast(`Couldn’t leave ${targetTrip.title}. Try again`);
       });
@@ -2816,7 +2834,7 @@ export function TroupeApp() {
                   onClick={() => setTripSwitcherOpen(true)}
                 >
                   <i className="min-w-0 truncate not-italic">{activeTrip.title}</i>
-                  <ChevronDown aria-hidden="true" />
+                  <ChevronDown className="trip-chevron" data-open={tripSwitcherOpen ? "" : undefined} aria-hidden="true" />
                 </button>
               }
               tools={

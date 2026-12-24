@@ -21,6 +21,8 @@ function remember(key: string, dataUrl: string) {
 const fetching = new Map<string, Promise<string | null>>();
 /** Photos that weren't there, and when to look again. Each look costs a request. */
 const missing = new Map<string, number>();
+/** How long adding a photo waits for the database */
+const UPLOAD_WAIT_MS = 8000;
 const LOOK_AGAIN_MS = 20_000;
 const GONE_MS = 10 * 60_000;
 
@@ -209,7 +211,7 @@ export async function uploadTripImage(params: {
     (await putCloudPhoto(params.tripId, id, compressed.dataUrl));
   if (db && params.firebaseUid && !cloud) {
     try {
-      await setDoc(doc(db, "trips", params.tripId, "images", id), {
+      const saved = setDoc(doc(db, "trips", params.tripId, "images", id), {
         id,
         tripId: params.tripId,
         label: cleanLabel,
@@ -222,6 +224,8 @@ export async function uploadTripImage(params: {
         uploadedByUid: params.firebaseUid,
         uploadedAt: now,
       });
+      // Without a connection this only settles once there is one. The photo is already on this device.
+      await Promise.race([saved, new Promise((done) => setTimeout(done, UPLOAD_WAIT_MS))]);
     } catch {
       // Offline / local fallback: IndexedDB + memoryCache still serve the image
     }
