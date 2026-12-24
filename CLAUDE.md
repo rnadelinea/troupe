@@ -14,7 +14,9 @@ The tests don't draw components. After changing one, open the app with a saved t
 
 | To change | Look in |
 | --- | --- |
-| Trip state, saving, undo, tabs, sheets | `src/components/TroupeApp.tsx` |
+| What an edit does (stops, places, flights, members) | `src/lib/edits/` |
+| Trip state, saving, undo, sign-in, joining, tabs | `src/components/TroupeApp.tsx` |
+| Switching, deleting and leaving trips | `src/components/TripSwitcher.tsx` |
 | The plan and its views | `src/components/PlanTab.tsx`, `src/components/plan/` |
 | Dragging, swiping, circling | `plan/drag.ts`, `src/lib/use-day-swipe.ts`, `src/lib/circle.ts` |
 | Any sheet | `src/components/ModalSheet.tsx` |
@@ -32,7 +34,7 @@ The tests don't draw components. After changing one, open the app with a saved t
 ## How edits work
 
 - Every trip edit goes through `mutateActiveTrip`, which saves, syncs and adds the undo step. One action is one call
-- Put the rule in a pure function in `src/lib` with a test, as in `stops.ts`. Keep the handler in `TroupeApp` thin
+- Put the rule in a pure function in `src/lib` with a test, as in `stops.ts`. Its handler goes in `src/lib/edits/`, which adds the history line and the message
 - Hooks go above every early return in `TroupeApp`. One below them crashes the app when a saved trip opens
 - Viewers can't edit. `useCanEdit()` says who can
 - Handlers passed to memoized views go through `steady()`
