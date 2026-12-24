@@ -28,6 +28,15 @@ function deviceId() {
   }
 }
 
+/** When something was last typed, or a field picked to type in */
+let typedAt = 0;
+if (typeof document !== "undefined") {
+  const typing = () => { typedAt = Date.now(); };
+  for (const event of ["focusin", "keydown", "input"]) document.addEventListener(event, typing, { capture: true, passive: true });
+}
+/** A field stays picked long after the typing is done, and mustn't hold everyone's changes back */
+const TYPING_MS = 4000;
+
 let reachable: Promise<boolean> | null = null;
 /** Whether this address can share trips at all */
 export function canShare(): Promise<boolean> {
@@ -178,7 +187,7 @@ export class Room {
     return Boolean(
       document.querySelector("dialog[open]") ||
         document.documentElement.dataset.dragging ||
-        document.activeElement?.matches("input, textarea")
+        (Date.now() - typedAt < TYPING_MS && document.activeElement?.matches("input, textarea"))
     );
   }
 

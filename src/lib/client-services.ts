@@ -9,7 +9,7 @@ import {
   type CatalogPlace,
   type PlaceListCategoryKey,
 } from "@/lib/city-catalog";
-import { findGuide } from "@/lib/guide";
+import { findGuide, notOnThen } from "@/lib/guide";
 import { FALLBACK_RATES_TO_PHP, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import type {
   CurrencyCode,
@@ -1018,14 +1018,20 @@ export async function suggestPlacesForTripClient(params: {
   memberId?: string;
   placeLists?: PlaceList[];
   limit?: number;
+  dates?: { startDate: string; endDate: string };
 }): Promise<SavedPlace[]> {
+  const { dates } = params;
   const cities = params.cities.map((c) => c.trim()).filter(Boolean);
   const memberId = params.memberId ?? "u-you";
   const lists = params.placeLists ?? [];
   const limit = params.limit ?? 16;
 
   const { places: catalogPlaces } = await loadCatalogForCities(cities);
-  const matched = matchCatalogFromList(catalogPlaces, cities, { limit });
+  const matched = matchCatalogFromList(
+    dates ? catalogPlaces.filter((c) => !notOnThen(c.id, dates)) : catalogPlaces,
+    cities,
+    { limit }
+  );
 
   const suggestions: SavedPlace[] = matched.map((c) =>
     placeResultToSavedPlace(catalogPlaceToSearchResult(c), {

@@ -128,7 +128,7 @@ export const ExploreTab = memo(function ExploreTab({
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const searchedRef = useRef<Set<string>>(new Set());
-  const catalog = useCatalog(tripCities);
+  const catalog = useCatalog(tripCities, trip);
 
   const options = [
     { id: "all", label: "All" },

@@ -1392,7 +1392,8 @@ export function TroupeApp() {
       durationMinutes: placeToUse.defaultDurationMinutes,
       // Without a chosen time, a hotel's check-in finds its own
       ...(isStay && explicitStartMinutes === undefined ? { isAllDay: true } : {}),
-      notes: placeToUse.notes ?? "",
+      // Only what someone wrote. The guide's own words stay on the place
+      notes: placeToUse.location.source === "manual" ? placeToUse.notes ?? "" : "",
       checklist: placeToUse.checklist ? [...placeToUse.checklist] : [],
       savedLinks: placeToUse.savedLinks
         ? [...placeToUse.savedLinks]

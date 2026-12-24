@@ -2,14 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { resolveCityMeta, normalizeDestinationToken } from "@/lib/city-catalog";
+import { notOnThen } from "@/lib/guide";
+import type { Trip } from "@/types/trip";
 import { loadCatalogIndex, loadCatalogForCities, type CatalogIndexFile } from "@/lib/catalog-loader";
 import {
   catalogPlaceToSearchResult,
   type PlaceSearchResult,
 } from "@/lib/client-services";
 
-/** The suggested places for some cities, or null while they load. */
-export function useCatalog(cities: string[]): PlaceSearchResult[] | null {
+/** The suggested places for some cities, or null while they load. For a trip, without events that aren't on then. */
+export function useCatalog(cities: string[], trip?: Pick<Trip, "startDate" | "endDate">): PlaceSearchResult[] | null {
   const key = cities.join("|");
   const [loaded, setLoaded] = useState<{ key: string; places: PlaceSearchResult[] } | null>(null);
 
@@ -26,7 +28,12 @@ export function useCatalog(cities: string[]): PlaceSearchResult[] | null {
     };
   }, [key]);
 
-  return loaded?.key === key ? loaded.places : null;
+  const places = loaded?.key === key ? loaded.places : null;
+  const { startDate, endDate } = trip ?? {};
+  return useMemo(
+    () => (places && startDate && endDate ? places.filter((p) => !notOnThen(p.id, { startDate, endDate })) : places),
+    [places, startDate, endDate]
+  );
 }
 
 /** Keep itinerary cities first and include day trips without modifying the itinerary. */

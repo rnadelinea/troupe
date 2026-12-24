@@ -33,6 +33,26 @@ export function suggestCities(raw: string, limit = 12): string[] {
     .map((m) => m.city);
 }
 
+/** Each city once, by its proper name: "kyoto, Kyoto,, osaka" is Kyoto and Osaka */
+export function namedCities(raw: string): string[] {
+  const names = new Map<string, string>();
+  for (const typed of raw.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const known = cityByName(typed)?.city;
+    const name = known && keyOf(known) === keyOf(typed) ? known : typed;
+    if (!names.has(keyOf(name))) names.set(keyOf(name), name);
+  }
+  return [...names.values()];
+}
+
+/** Which city each day is in, spread evenly. The last day goes on to a city there was no day left for */
+export function spreadCities(cities: string[], days: number): Array<{ city: string; transferToCity?: string }> {
+  const at = (day: number) => cities[Math.min(cities.length - 1, Math.floor((day / days) * cities.length))];
+  return Array.from({ length: days }, (_, i) => {
+    const next = i < days - 1 ? at(i + 1) : cities[cities.length - 1];
+    return next === at(i) ? { city: at(i) } : { city: at(i), transferToCity: next };
+  });
+}
+
 /** What the field holds once a suggestion is tapped, ready for another */
 export function addCity(raw: string, city: string): string {
   return [...parts(raw).picked.filter(Boolean), city, ""].join(", ");

@@ -83,6 +83,21 @@ export function inGuideSeason(trip: Pick<Trip, "startDate" | "endDate">): boolea
   return trip.startDate <= GUIDE_SEASON.end && trip.endDate >= GUIDE_SEASON.start;
 }
 
+/** Events of one winter. Outside the days they were checked for, nobody knows if they're on */
+const EVENTS = new Set([
+  "jp-setsubun-mantoro", "jp-gion-setsubun", "jp-nara-rurie", "jp-nara-strawberry", "jp-miyama-lantern",
+  "jp-hida-ice-gorge", "jp-akigami-ice-forest", "jp-shinhotaka-snowshoe", "jp-kyoto-winter-openings",
+  "jp-osaka-castle-illuminage", "jp-nagoya-mirai-tower", "jp-nagoya-washi-illusion",
+]);
+/** An event the trip can't count on, or a place shut for all of it. Not suggested, though a search still finds it */
+export function notOnThen(id: string, trip: Pick<Trip, "startDate" | "endDate">): boolean {
+  if (EVENTS.has(id)) return !inGuideSeason(trip);
+  const shut = byId.get(id)?.closedMonths;
+  if (!shut) return false;
+  const [from, to] = [trip.startDate, trip.endDate].map((d) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1);
+  return Array.from({ length: to - from + 1 }, (_, i) => ((from + i) % 12) + 1).every((month) => shut.includes(month));
+}
+
 /** Why a place doesn't suit a date, or "" if nothing is known against it. */
 export function guideDateIssue(entry: GuideEntry | null, date: string): string {
   if (!entry) return "";

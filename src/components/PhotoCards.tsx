@@ -105,7 +105,7 @@ export function PhotoCards({
   onToggleSave,
   onShowTab,
 }: PhotoCardsProps) {
-  const catalog = useCatalog(cities);
+  const catalog = useCatalog(cities, trip);
   const citiesKey = cities.join("|");
   const deck = useMemo(() => photoDeck(catalog ?? [], citiesKey.split("|")), [catalog, citiesKey]);
   const stops = useMemo(() => citiesIn(deck, citiesKey.split("|")), [deck, citiesKey]);

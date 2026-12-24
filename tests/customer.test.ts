@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addCity, suggestCities } from "@/lib/city-suggest";
+import { addCity, namedCities, spreadCities, suggestCities } from "@/lib/city-suggest";
+import { notOnThen } from "@/lib/guide";
 import { placeArt } from "@/lib/place-art";
 import { FALLBACK_RATES_TO_PHP as toPhp, formatHome, guessCurrency } from "@/lib/currency";
 
@@ -33,4 +34,28 @@ test("places the guide doesn't know still get a fitting picture", () => {
   assert.deepEqual(placeArt("Golden Gate Bridge"), placeArt("25th of April Bridge"));
   assert.notDeepEqual(placeArt("National Shrine of Christ the King"), placeArt("Some Shrine"));
   assert.equal(placeArt("Quiet corner"), null);
+});
+
+test("each city counts once, by its proper name", () => {
+  assert.deepEqual(namedCities(" kyoto ,Kyoto,, osaka"), ["Kyoto", "Osaka"]);
+  assert.deepEqual(namedCities("Obama"), ["Obama"]);
+});
+
+test("every city gets a day, or the last day goes on to it", () => {
+  assert.deepEqual(spreadCities(["Osaka", "Kyoto"], 4), [
+    { city: "Osaka" }, { city: "Osaka", transferToCity: "Kyoto" }, { city: "Kyoto" }, { city: "Kyoto" },
+  ]);
+  assert.deepEqual(spreadCities(["Osaka", "Kobe"], 1), [{ city: "Osaka", transferToCity: "Kobe" }]);
+  assert.deepEqual(spreadCities(["Osaka"], 2), [{ city: "Osaka" }, { city: "Osaka" }]);
+});
+
+test("a winter event is only suggested for the winter it was checked for", () => {
+  const march = { startDate: "2027-03-20", endDate: "2027-03-25" }, february = { startDate: "2027-02-01", endDate: "2027-02-05" };
+  assert.ok(notOnThen("jp-nara-rurie", march));
+  assert.ok(!notOnThen("jp-nara-rurie", february));
+  assert.ok(!notOnThen("nara-todai-ji", march));
+  // Shut from December to March
+  assert.ok(notOnThen("jp-godaimatsu", march));
+  assert.ok(notOnThen("jp-godaimatsu", { startDate: "2026-12-28", endDate: "2027-01-03" }));
+  assert.ok(!notOnThen("jp-godaimatsu", { startDate: "2027-03-30", endDate: "2027-04-02" }));
 });

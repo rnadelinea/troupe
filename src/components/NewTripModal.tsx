@@ -1,7 +1,7 @@
 "use client";
 
 import { newInviteCode } from "@/lib/members";
-import { addCity, suggestCities } from "@/lib/city-suggest";
+import { addCity, namedCities, spreadCities, suggestCities } from "@/lib/city-suggest";
 import { useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -15,6 +15,7 @@ import { PLACE_LIST_TEMPLATES } from "@/lib/list-templates";
 import { TicketReader } from "@/components/TicketReader";
 import { AIRPORT_CITY } from "@/lib/carriers";
 import { MAX_DAYS } from "@/lib/bookings";
+import { calm, ease } from "@/lib/motion";
 import type { FoundFlight } from "@/lib/ticket";
 import type { SavedPlace, Trip, TripDay } from "@/types/trip";
 
@@ -37,6 +38,7 @@ export function NewTripModal({
 }: NewTripModalProps) {
   const idPrefix = useId();
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const dayCountRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState("");
   const [citiesRaw, setCitiesRaw] = useState("");
@@ -56,6 +58,20 @@ export function NewTripModal({
     );
     setNameError(null);
   }, [open, defaultProfile?.name, authEmail]);
+
+  /** There's at least a day for each city, which can still be lowered after */
+  function changeCities(raw: string) {
+    setCitiesRaw(raw);
+    const count = namedCities(raw).length;
+    if (!dayCount || count <= Number(dayCount) || Number(dayCount) >= MAX_DAYS) return;
+    setDayCount(String(Math.min(MAX_DAYS, count)));
+    // It changed by itself, so it shows that it did
+    if (!calm())
+      dayCountRef.current?.animate(
+        [{ transform: "none" }, { transform: "translateY(-4px)", offset: 0.4 }, { transform: "none" }],
+        { duration: 260, easing: ease }
+      );
+  }
 
   /** Every flight on the ticket helps set the city and dates, but only the first is added. */
   function fillFromTicket(flights: FoundFlight[]) {
@@ -94,36 +110,22 @@ export function NewTripModal({
     try {
       saveUserProfile({ name: trimmedName, email: resolvedEmail });
 
-      const cities = citiesRaw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const cities = namedCities(citiesRaw);
       const baseCities = cities.length > 0 ? cities : ["Destination"];
       const tripTitle = title.trim() || `${baseCities[0]} trip`;
       const start = new Date(`${startDate}T00:00:00Z`);
       const days: TripDay[] = [];
 
       const safeCount = Math.max(1, Math.min(MAX_DAYS, Number(dayCount) || 1));
-      for (let i = 0; i < safeCount; i++) {
+      for (const [i, stay] of spreadCities(baseCities, safeCount).entries()) {
         const d = new Date(start);
         d.setUTCDate(start.getUTCDate() + i);
         const iso = d.toISOString().slice(0, 10);
-        const cityIdx = Math.min(
-          baseCities.length - 1,
-          Math.floor((i / safeCount) * baseCities.length)
-        );
-        const nextCityIdx = Math.min(
-          baseCities.length - 1,
-          Math.floor(((i + 1) / safeCount) * baseCities.length)
-        );
-        const isTransfer = i < safeCount - 1 && nextCityIdx > cityIdx;
-
         days.push({
           id: `day-${Date.now()}-${i + 1}`,
           dayNumber: i + 1,
           date: iso,
-          city: baseCities[cityIdx],
-          transferToCity: isTransfer ? baseCities[nextCityIdx] : undefined,
+          ...stay,
         });
       }
 
@@ -153,6 +155,7 @@ export function NewTripModal({
         try {
           suggestedPlaces = await suggestPlacesForTripClient({
             cities: baseCities,
+            dates: { startDate: days[0].date, endDate: days[days.length - 1].date },
             memberId: ownerMemberId,
             placeLists: starterLists,
           });
@@ -308,7 +311,7 @@ export function NewTripModal({
               type="text"
               required
               value={citiesRaw}
-              onChange={(e) => setCitiesRaw(e.target.value)}
+              onChange={(e) => changeCities(e.target.value)}
               onBlur={() => setCitiesRaw((raw) => raw.replace(/[,\s]+$/, ""))}
               placeholder="Anywhere"
               autoComplete="off"
@@ -317,7 +320,7 @@ export function NewTripModal({
             {suggestions.length > 0 && (
               <div className="city-picks no-scrollbar" role="group" aria-label="Suggested cities">
                 {suggestions.map((city) => (
-                  <button key={city} type="button" onClick={() => setCitiesRaw(addCity(citiesRaw, city))}>
+                  <button key={city} type="button" onClick={() => changeCities(addCity(citiesRaw, city))}>
                     {city}
                   </button>
                 ))}
@@ -351,6 +354,7 @@ export function NewTripModal({
                 Days
               </label>
               <input
+                ref={dayCountRef}
                 id={dayCountId}
                 name="dayCount"
                 type="number"

@@ -60,7 +60,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
   const [typed, setTyped] = useState("");
   // The field keeps up with the typing, and the places follow
   const query = useDeferredValue(typed);
-  const guidePlaces = useCatalog(tripCities);
+  const guidePlaces = useCatalog(tripCities, trip);
   // A city the guide doesn't cover gets its best-known places from the web
   const uncovered = guidePlaces !== null && keyOf(day.city) !== "destination" &&
     !guidePlaces.some((p) => keyOf(p.city) === keyOf(day.city));
