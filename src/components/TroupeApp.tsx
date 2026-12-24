@@ -320,6 +320,9 @@ export function TroupeApp() {
     },
   }))[0];
 
+  /** Told once that signing out would lose unsent edits */
+  const warnedUnsentRef = useRef(false);
+
   // Modals
   const [addPlaceOpen, setAddPlaceOpen] = useState(false);
   /** The time tapped in the schedule */
@@ -2423,7 +2426,6 @@ export function TroupeApp() {
   }
 
   /** Signing out clears this device, so edits that only exist here are sent first */
-  const warnedUnsentRef = useRef(false);
   async function handleSignOut() {
     if (!warnedUnsentRef.current && !(await outbox.sendAll())) {
       warnedUnsentRef.current = true;
