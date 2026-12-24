@@ -394,7 +394,10 @@
   },
   "da-nang-non-nuoc-beach": {
     "name": "Non Nuoc Beach",
-    "city": "Da Nang"
+    "city": "Da Nang",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Non_nuoc_Basket_boats.jpg"
   },
   "da-nang-non-nuoc-stone-village": {
     "name": "Non Nuoc Stone Carving Village",
@@ -3841,5 +3844,824 @@
     "author": "Ken Eckert",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Gamcheon_Colored_Houses,_Busan,_Korea.jpg"
+  },
+  "vn-hanoi-old-quarter": {
+    "name": "Hanoi Old Quarter & Hoan Kiem Lake",
+    "city": "Hanoi",
+    "author": "Cyril Doussin from London, United Kingdom",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Thap_Rua.jpg"
+  },
+  "vn-train-street": {
+    "name": "Hanoi Train Street Cafes",
+    "city": "Hanoi",
+    "author": "Takeshi Aida from Hong Kong, Hong Kong",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(20231225b)_(53489076293).jpg"
+  },
+  "vn-dong-xuan-market": {
+    "name": "Dong Xuan Market & Old Quarter Night Market",
+    "city": "Hanoi",
+    "author": "Juliana Ng from Singapore",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dong_Xuan_market.jpg"
+  },
+  "vn-lotte-sky-hanoi": {
+    "name": "Lotte Center Hanoi Observation Deck (65F)",
+    "city": "Hanoi",
+    "author": "NKSTTSSHNVN",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lotte_Tower_Hanoi_-_NKS_(9_to_16).jpg"
+  },
+  "vn-hoian-old-town": {
+    "name": "Hoi An Ancient Town & Lantern Boat Ride",
+    "city": "Hoi An",
+    "author": "Ryan Milani",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boat_by_the_water_-_Hoi_An_(16922189291).jpg"
+  },
+  "vn-cu-chi": {
+    "name": "Cu Chi Tunnels Half-Day Guided Tour",
+    "city": "Ho Chi Minh City",
+    "author": "Lars Curfs ( Grashoofd )",
+    "license": "CC BY-SA 3.0 nl",
+    "page": "https://commons.wikimedia.org/wiki/File:C%E1%BB%A7_Chi_tunnels_entrance.JPG"
+  },
+  "vn-landmark-81": {
+    "name": "Landmark 81 SkyView Observation Deck",
+    "city": "Ho Chi Minh City",
+    "author": "Lê Minh Phát",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_panorama_2019_(cropped).jpg"
+  },
+  "vn-war-remnants-palace": {
+    "name": "War Remnants Museum & Independence Palace",
+    "city": "Ho Chi Minh City",
+    "author": "Balon Greyjoy",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:20190923_Independence_Palace-10.jpg"
+  },
+  "vn-post-office-book-street": {
+    "name": "Saigon Central Post Office, Notre-Dame & Book Street",
+    "city": "Ho Chi Minh City",
+    "author": "Kevin Rutherford",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Saigon_Central_Post_Office_(52681461470).jpg"
+  },
+  "vn-ben-thanh": {
+    "name": "Ben Thanh Market & Saigon Night Eats",
+    "city": "Ho Chi Minh City",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ben_Thanh,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_01.JPG"
+  },
+  "vn-hue-citadel": {
+    "name": "Imperial City of Hue (The Citadel)",
+    "city": "Hue",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_(2024)_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)_-_img_02.jpg"
+  },
+  "vn-hue-thien-mu": {
+    "name": "Thien Mu Pagoda & Perfume River Boat",
+    "city": "Hue",
+    "author": "Lưu Ly",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:ThienMuPagoda.jpg"
+  },
+  "vn-hue-bun-bo": {
+    "name": "Bun Bo Hue Ba Tuyet & Dong Ba Market",
+    "city": "Hue",
+    "author": "Chainwit.",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dong_Ba_Market_(Hue)_-_Ch%E1%BB%A3_%C4%90%C3%B4ng_Ba_Hu%E1%BA%BF_(July_2024)_-_img_02.jpg"
+  },
+  "vn-dalat-crazy-house": {
+    "name": "Crazy House & Xuan Huong Lake",
+    "city": "Da Lat",
+    "author": "Kelisi",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:HangNgaCrazyHouse3.jpg"
+  },
+  "jp-meiji": {
+    "name": "Meiji Jingu Shrine",
+    "city": "Tokyo",
+    "author": "Tokuzo in Edomura",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Courtyard_of_Meiji_Shrine_20190717.jpg"
+  },
+  "kr-n-seoul-tower": {
+    "name": "N Seoul Tower Observatory Ticket",
+    "city": "Seoul",
+    "author": "Christopher from Shanghai, China",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Tower_(4394893276).jpg"
+  },
+  "kr-seongsu": {
+    "name": "Seongsu-dong Cafes & Pop-up Street",
+    "city": "Seoul",
+    "author": "Dr. Thomas Liptak",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul,_Seongdong_District,_Seongsu_(Yeonmujang-gil).jpg"
+  },
+  "seoul-coex-aquarium": {
+    "name": "COEX Aquarium",
+    "city": "Seoul",
+    "author": "Junielee",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1_Check-In.jpg"
+  },
+  "seoul-seoul-childrens-grand-park": {
+    "name": "Seoul Children's Grand Park",
+    "city": "Seoul",
+    "author": "Integral",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Childrens_Grand_Park_Main_Gate.jpg"
+  },
+  "seoul-aquafield-hanam": {
+    "name": "Aquafield Hanam",
+    "city": "Seoul",
+    "author": "Live Studio",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:Starfield,_Hannam.jpg"
+  },
+  "seoul-seongbuk-dong": {
+    "name": "Seongbuk-dong",
+    "city": "Seoul",
+    "author": "Anthony Surace",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seongbuk-dong,_Seoul.jpg"
+  },
+  "seoul-imun-seolleongtang": {
+    "name": "Imun Seolleongtang",
+    "city": "Seoul",
+    "author": "Seefooddiet",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Imun_Seolnongtang_01.jpg"
+  },
+  "seoul-hakrim-dabang-coffee-house": {
+    "name": "Hakrim Dabang Coffee House",
+    "city": "Seoul",
+    "author": "Seefooddiet",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hakrim_Dabang_01.jpg"
+  },
+  "seoul-taegeukdang-bakery": {
+    "name": "Taegeukdang Bakery",
+    "city": "Seoul",
+    "author": "오모군",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taegeukdang_Left_Side.jpg"
+  },
+  "seoul-namdaemun-market": {
+    "name": "Namdaemun Market",
+    "city": "Seoul",
+    "author": "Seoul Museum of History",
+    "license": "KOGL Type 1",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%82%A8%EB%8C%80%EB%AC%B8_%EC%A4%91%EC%95%99%EB%A1%9C%EC%9D%98_%EC%9D%B4%EB%8F%99%EC%8B%9D_%EB%85%B8%EC%A0%90.jpg"
+  },
+  "seoul-tongin-market": {
+    "name": "Tongin Market",
+    "city": "Seoul",
+    "author": "ChoiSojeong",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tongin_Market_2018-06-17-18-28-59.jpg"
+  },
+  "seoul-seoul-folk-flea-market": {
+    "name": "Seoul Folk Flea Market",
+    "city": "Seoul",
+    "author": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KOCIS_Korea_SeoulFolkFleaMarket_14_(8641373889).jpg"
+  },
+  "seoul-lotte-world-mall": {
+    "name": "Lotte World Mall",
+    "city": "Seoul",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lotte_World_Mall_in_Seoul.jpg"
+  },
+  "busan-sea-life-busan-aquarium": {
+    "name": "SEA LIFE Busan Aquarium",
+    "city": "Busan",
+    "author": "螺钉",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Busan_Aquarium.jpg"
+  },
+  "tw-taipei-101": {
+    "name": "Taipei 101 Observatory",
+    "city": "Taipei",
+    "author": "Sinsyuan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20250731.jpg"
+  },
+  "tw-raohe": {
+    "name": "Raohe Street Night Market",
+    "city": "Taipei",
+    "author": "Fauzty",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg"
+  },
+  "tw-jiufen": {
+    "name": "Jiufen Old Street & Shifen Lantern Day Tour",
+    "city": "Taipei",
+    "author": "Σ64",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jiufen_04.jpg"
+  },
+  "tw-ximending": {
+    "name": "Ximending Walking District",
+    "city": "Taipei",
+    "author": "Mrmarkertw",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg"
+  },
+  "th-grand-palace": {
+    "name": "Wat Arun & Grand Palace",
+    "city": "Bangkok",
+    "author": "Mastertongapollo",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg"
+  },
+  "th-platinum": {
+    "name": "Platinum Fashion Mall & Pratunam",
+    "city": "Bangkok",
+    "author": "jetalone",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Platinum_Fashion_Mall.jpg"
+  },
+  "sg-gardens": {
+    "name": "Gardens by the Bay (Flower Dome + Cloud Forest)",
+    "city": "Singapore",
+    "author": "Shiny Things .",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg"
+  },
+  "sg-uss": {
+    "name": "Universal Studios Singapore 1-Day Ticket",
+    "city": "Singapore",
+    "author": "Ivan Bandura",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Universal_Studios_lake_(6952709373).jpg"
+  },
+  "sg-maxwell": {
+    "name": "Maxwell Food Centre (Tian Tian Chicken Rice)",
+    "city": "Singapore",
+    "author": "Aaaatu",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maxwell_Food_Centre.jpg"
+  },
+  "osaka-namba-yasaka-shrine": {
+    "name": "Namba Yasaka Shrine",
+    "city": "Osaka",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Namba-yasaka-jinja_haiden1.jpg"
+  },
+  "osaka-osaka-museum-of-housing-and-living": {
+    "name": "Osaka Museum of Housing and Living",
+    "city": "Osaka",
+    "author": "Mc681",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tenjimbashi6_on_Tenjimbashisuji-Mall.JPG"
+  },
+  "osaka-expo-70-commemorative-park": {
+    "name": "Expo '70 Commemorative Park",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:131116_Expo_Commemoration_Park_Suita_Osaka_pref_Japan04s3.jpg"
+  },
+  "osaka-nifrel": {
+    "name": "NIFREL",
+    "city": "Osaka",
+    "author": "もんじゃ",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NIFREL.jpg"
+  },
+  "osaka-tennoji-zoo": {
+    "name": "Tennoji Zoo",
+    "city": "Osaka",
+    "author": "Sakai Yayoi",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tennoji_zoo_entrance.jpg"
+  },
+  "osaka-spa-world": {
+    "name": "Spa World",
+    "city": "Osaka",
+    "author": "W236",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SpaWorld.jpg"
+  },
+  "osaka-kids-plaza-osaka": {
+    "name": "Kids Plaza Osaka",
+    "city": "Osaka",
+    "author": "Mc681",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kansai_Telecasting_Corporation_headquarters_in_201909_001.jpg"
+  },
+  "osaka-kani-doraku-crab": {
+    "name": "Kani Doraku Crab",
+    "city": "Osaka",
+    "author": "STRONGlk7",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Japanese_Kani-D%C5%8Draku_D%C5%8Dtonbori.JPG"
+  },
+  "osaka-kinryu-ramen": {
+    "name": "Kinryu Ramen",
+    "city": "Osaka",
+    "author": "Daderot",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dotonbori,_Osaka_-_DSC05719.JPG"
+  },
+  "osaka-chitose-meat-soup": {
+    "name": "Chitose Meat Soup",
+    "city": "Osaka",
+    "author": "経済特区",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%A1%E3%81%A8%E3%81%9B(20211104)_01.jpg"
+  },
+  "osaka-551-horai-pork-buns": {
+    "name": "551 Horai Pork Buns",
+    "city": "Osaka",
+    "author": "アイス",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hourai_butaman.jpg"
+  },
+  "osaka-rikuros-cheesecake": {
+    "name": "Rikuro's Cheesecake",
+    "city": "Osaka",
+    "author": "Ocdp",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Souffl%C3%A9-style_cheesecake_001.jpg"
+  },
+  "osaka-cupnoodles-museum-osaka-ikeda": {
+    "name": "Cupnoodles Museum Osaka Ikeda",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:240810_Cupnoodles_Museum_Osaka_Ikeda_Ikeda_Osaka_pref_Japan01s3.jpg"
+  },
+  "osaka-tenjinbashisuji-shopping-street": {
+    "name": "Tenjinbashisuji Shopping Street",
+    "city": "Osaka",
+    "author": "KENPEI",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tenjinbashi-suji_Syotengai1.jpg"
+  },
+  "nara-mount-wakakusa": {
+    "name": "Mount Wakakusa",
+    "city": "Nara",
+    "author": "PlusMinus",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:WakakusaYama.jpg"
+  },
+  "kobe-mount-rokko": {
+    "name": "Mount Rokko",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Mt_rokko01s2816.jpg"
+  },
+  "kobe-mount-maya": {
+    "name": "Mount Maya",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Kikuseidai_from_Mount_Maya_Kobe.jpg"
+  },
+  "kobe-arima-onsen": {
+    "name": "Arima Onsen",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:170811_Rokko-Arima_Ropeway_Kobe_Japan00n.jpg"
+  },
+  "kobe-kobe-animal-kingdom": {
+    "name": "Kobe Animal Kingdom",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_kachoen16s3200.jpg"
+  },
+  "kobe-hakutsuru-sake-brewery-museum": {
+    "name": "Hakutsuru Sake Brewery Museum",
+    "city": "Kobe",
+    "author": "Bittercup",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hakuturu-sake-museum.jpg"
+  },
+  "kobe-kobe-harborland": {
+    "name": "Kobe Harborland",
+    "city": "Kobe",
+    "author": "Oilstreet",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Harborland_Kobe_Japan01-r.jpg"
+  },
+  "kobe-nishimura-coffee": {
+    "name": "Nishimura Coffee",
+    "city": "Kobe",
+    "author": "妖精書士",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kobe_Nishimura_Coffee,Nakayamate.JPG"
+  },
+  "kobe-moegi-house": {
+    "name": "Moegi House",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:120204_Old_Sharp_House_in_Kobe_Japan01s5.jpg"
+  },
+  "kobe-kobe-shushinkan-sake-brewery": {
+    "name": "Kobe Shushinkan Sake Brewery",
+    "city": "Kobe",
+    "author": "Mandm",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shushinkan_gate.JPG"
+  },
+  "kobe-kiku-masamune-sake-museum": {
+    "name": "Kiku-Masamune Sake Museum",
+    "city": "Kobe",
+    "author": "Oilstreet",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kikumasamune_Kobe_Japan01-r.jpg"
+  },
+  "kobe-kin-no-yu": {
+    "name": "Kin no Yu",
+    "city": "Kobe",
+    "author": "Wpcpey",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kin-no-yu_Arima_Onsen_2013.jpg"
+  },
+  "kobe-gin-no-yu": {
+    "name": "Gin no Yu",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:170811_Gin-no-yu_Arima_Onsen_Kobe_Japan01bs.jpg"
+  },
+  "kobe-taiko-no-yu": {
+    "name": "Taiko no Yu",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:161112_Taikou-no-yu_spa_Arima_Onsen_Kobe_Japan01s3.jpg"
+  },
+  "kobe-anpanman-childrens-museum": {
+    "name": "Anpanman Children's Museum",
+    "city": "Kobe",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:130720_Kobe_Anpanman_Children%27s_Museum_%26_Mall_Kobe_Japan01s3.jpg"
+  },
+  "awaji-keino-matsubara-beach": {
+    "name": "Keino Matsubara Beach",
+    "city": "Awaji",
+    "author": "Pinqui",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Keino_matsubara_01.jpg"
+  },
+  "awaji-nijigen-no-mori": {
+    "name": "Nijigen no Mori",
+    "city": "Awaji",
+    "author": "Mti",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Awaji_land_park_Hyogopref_fountain.JPG"
+  },
+  "wakayama-kimii-dera": {
+    "name": "Kimii-dera",
+    "city": "Wakayama",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kimiidera_Wakayama03n4272.jpg"
+  },
+  "wakayama-adventure-world": {
+    "name": "Adventure World",
+    "city": "Wakayama",
+    "author": "Hideto KOBAYASHI",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Adventure_World,_Shirahama,_Wakayama_-_Apr_24,_2015.jpg"
+  },
+  "wakayama-tomogashima": {
+    "name": "Tomogashima",
+    "city": "Wakayama",
+    "author": "秋空から蛇が降ってきた",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%8F%8B%E3%81%8C%E5%B3%B6%E3%83%BB%E7%B4%80%E6%B7%A1%E6%B5%B7%E5%B3%A1PA071003.jpg"
+  },
+  "wakayama-ryujin-onsen": {
+    "name": "Ryujin Onsen",
+    "city": "Wakayama",
+    "author": "Unknown author",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ryujin_Spa1.JPG"
+  },
+  "wakayama-kuroshio-market": {
+    "name": "Kuroshio Market",
+    "city": "Wakayama",
+    "author": "Yanajin33",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Porto_Europe_-_Kuroshio-Ichiba.jpg"
+  },
+  "shiga-mii-dera": {
+    "name": "Mii-dera",
+    "city": "Shiga",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Mii-dera_Otsu_Shiga_pref01s5s4592.jpg"
+  },
+  "shiga-hachimanyama-ropeway": {
+    "name": "Hachimanyama Ropeway",
+    "city": "Shiga",
+    "author": "ブルーノ・プラス",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yawatayama_Ropeway_Sakura.jpg"
+  },
+  "shiga-yume-kyobashi-castle-road": {
+    "name": "Yume Kyobashi Castle Road",
+    "city": "Shiga",
+    "author": "Kyoww",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yumekyobashi20120111.JPG"
+  },
+  "kyoto-inoda-coffee-honten": {
+    "name": "Inoda Coffee Honten",
+    "city": "Kyoto",
+    "author": "mariemon",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Inoda6770.JPG"
+  },
+  "kyoto-tsuen-tea": {
+    "name": "Tsuen Tea",
+    "city": "Kyoto",
+    "author": "Miya.m",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tea_restrant_Tuu-en_01.jpg"
+  },
+  "kyoto-shichimiya-honpo-spices": {
+    "name": "Shichimiya Honpo Spices",
+    "city": "Kyoto",
+    "author": "七味家本舗",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%B8%83%E5%91%B3%E5%AE%B6_%E5%86%99%E7%9C%9F.jpg"
+  },
+  "kyoto-keibunsha-ichijoji-bookstore": {
+    "name": "Keibunsha Ichijoji Bookstore",
+    "city": "Kyoto",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Keibunsha_Ichijoji_ac.JPG"
+  },
+  "kyoto-sagano-romantic-train": {
+    "name": "Sagano Romantic Train",
+    "city": "Kyoto",
+    "author": "Toshinori baba",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sagano_scenic_railway_hotsukyo.jpg"
+  },
+  "kinosaki-oriental-white-stork-park": {
+    "name": "Oriental White Stork Park",
+    "city": "Kinosaki",
+    "author": "hashi photo",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KounotorinoSato_Park_Entrance001.jpg"
+  },
+  "kinosaki-eirakukan-kabuki-theater": {
+    "name": "Eirakukan Kabuki Theater",
+    "city": "Kinosaki",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Izushi_Eirakukan_2025-06_ac_(2).jpg"
+  },
+  "himeji-mount-shosha-ropeway": {
+    "name": "Mount Shosha Ropeway",
+    "city": "Himeji",
+    "author": "Umako",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Himeji_City_Mt._Shosha_Ropeway_250506.jpg"
+  },
+  "incheon-dora-observatory": {
+    "name": "Dora Observatory",
+    "city": "Incheon",
+    "author": "책읽는달팽",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Civil_Dora_Observatory.jpg"
+  },
+  "incheon-sinpo-international-market": {
+    "name": "Sinpo International Market",
+    "city": "Incheon",
+    "author": "Mming na",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sinpo-market.jpg"
+  },
+  "chuncheon-petite-france": {
+    "name": "Petite France",
+    "city": "Chuncheon",
+    "author": "陳 中昇",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Petite_France_Gapyeong_2016-11-15_19_27_58_30883764212.jpg"
+  },
+  "chuncheon-kim-you-jeong-literary-village": {
+    "name": "Kim You-jeong Literary Village",
+    "city": "Chuncheon",
+    "author": "문화포털",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B9%80%EC%9C%A0%EC%A0%95%EB%AC%B8%ED%95%99%EC%B4%8C.jpg"
+  },
+  "daegu-gyesan-cathedral": {
+    "name": "Gyesan Cathedral",
+    "city": "Daegu",
+    "author": "Himuka tachibana",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyesan_Cathedral_Front.jpg"
+  },
+  "daegu-seomun-market": {
+    "name": "Seomun Market",
+    "city": "Daegu",
+    "author": "대구광역시",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:10%EA%B2%BD_%EC%84%9C%EB%AC%B8%EC%8B%9C%EC%9E%A5.jpg"
+  },
+  "gyeongju-hwangnam-bread": {
+    "name": "Hwangnam Bread (main store)",
+    "city": "Gyeongju",
+    "author": "ProjectManhattan",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hwangnam_bread.JPG"
+  },
+  "jeju-udo-island": {
+    "name": "Udo Island",
+    "city": "Jeju",
+    "author": "Libjbr",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Udo_by_jeon.jpg"
+  },
+  "jeju-seopjikoji": {
+    "name": "Seopjikoji",
+    "city": "Jeju",
+    "author": "Db9023",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%84%AD%EC%A7%80%EC%BD%94%EC%A7%80.jpeg"
+  },
+  "jeju-oedolgae-rock": {
+    "name": "Oedolgae Rock",
+    "city": "Jeju",
+    "author": "Olga Lipunova",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Ollewallk5_Oedolgae.jpg"
+  },
+  "jeju-jeju-4-3-peace-park": {
+    "name": "Jeju 4·3 Peace Park",
+    "city": "Jeju",
+    "author": "GtDX8NNO3Efn2oF6q0s3",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_4.3_Peace_Park_Museum.jpg"
+  },
+  "jeju-dongmun-market": {
+    "name": "Dongmun Market",
+    "city": "Jeju",
+    "author": "thddbwnd",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_dongmun_market_1.JPG"
+  },
+  "busan-bupyeong-kkangtong-market": {
+    "name": "Bupyeong Kkangtong Market",
+    "city": "Busan",
+    "author": "Altostratus",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pupyeong_Market_entrance.jpg"
+  },
+  "vn-water-puppet": {
+    "name": "Thang Long Water Puppet Theatre",
+    "city": "Hanoi",
+    "author": "Jean-Pierre Dalbéra from Paris, France",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Les_marionnettistes_du_th%C3%A9%C3%A2tre_Thang_Long_(marionnettes_sur_leau,_Hanoi)_(4359940426).jpg"
+  },
+  "vn-nb-tam-coc": {
+    "name": "Tam Coc River Rowboat & Bich Dong Pagoda",
+    "city": "Ninh Binh",
+    "author": "Tupham",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Bich_dong.jpg"
+  },
+  "vn-pq-hon-thom": {
+    "name": "Sun World Hon Thom Nature Park Cable Car",
+    "city": "Phu Quoc",
+    "author": "Vivu Vietnam",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hon_Thom_Cable_Car_aerial_view_Phu_Quoc_Island_Vietnam.jpg"
+  },
+  "seoul-seonyudo-park": {
+    "name": "Seonyudo Park",
+    "city": "Seoul",
+    "author": "https://www.flickr.com/traveloriented/",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seonyudo_Park.jpg"
+  },
+  "seoul-seoul-botanic-park": {
+    "name": "Seoul Botanic Park",
+    "city": "Seoul",
+    "author": "korea.net",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_botanic_park_05.jpg"
+  },
+  "seoul-london-bagel-museum-anguk": {
+    "name": "London Bagel Museum Anguk",
+    "city": "Seoul",
+    "author": "찐요미",
+    "license": "CC BY 2.0 kr",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%9F%B0%EB%8D%98%EB%B2%A0%EC%9D%B4%EA%B8%80%EB%AE%A4%EC%A7%80%EC%97%84_%EC%9E%A0%EC%8B%A4%EC%A0%90_%EB%B2%A0%EC%9D%B4%EA%B8%80_%EC%A2%85%EB%A5%98_1.jpg"
+  },
+  "seoul-the-hyundai-seoul": {
+    "name": "The Hyundai Seoul",
+    "city": "Seoul",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Hyundai_Seoul_Yeoui-dong_3.jpg"
+  },
+  "busan-songjeong-beach": {
+    "name": "Songjeong Beach",
+    "city": "Busan",
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Songjeong_Beach_20220430_003.jpg"
+  },
+  "busan-busan-museum-of-art": {
+    "name": "Busan Museum of Art",
+    "city": "Busan",
+    "author": "Bubbahotepblues",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tiered_garden_at_the_Busan_Museum_of_Art.jpg"
+  },
+  "busan-biff-square": {
+    "name": "BIFF Square",
+    "city": "Busan",
+    "author": "cezzie901",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BIFF_Street_in_Busan_at_Day.jpg"
+  },
+  "hk-victoria-peak": {
+    "name": "Victoria Peak Tram & Sky Terrace 428",
+    "city": "Hong Kong",
+    "author": "WiNG",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ThePeakTowerViewingTerrace.JPG"
+  },
+  "osaka-legoland-discovery-center-osaka": {
+    "name": "LEGOLAND Discovery Center Osaka",
+    "city": "Osaka",
+    "author": "Dale Cruse",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:LEGOLAND_Discovery_Center_Osaka.jpg"
+  },
+  "osaka-dotonbori-imai-udon": {
+    "name": "Dotonbori Imai Udon",
+    "city": "Osaka",
+    "author": "Kiyonobu Ito from Shizuoka, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%81%93%E9%A0%93%E5%A0%80%E4%BB%8A%E4%BA%95%E3%81%AE%E3%81%8D%E3%81%A4%E3%81%AD%E3%81%86%E3%81%A9%E3%82%93_(3739321692).jpg"
+  },
+  "nara-mochiidono-shopping-street": {
+    "name": "Mochiidono Shopping Street",
+    "city": "Nara",
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mochiidono_Shopping_Street.jpg"
+  },
+  "awaji-nojima-fault-preservation-museum": {
+    "name": "Nojima Fault Preservation Museum",
+    "city": "Awaji",
+    "author": "明芳 松岡",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2026-05-04_Fault_Preservation_Zone,_Nojima_Fault_Preservation_Museum_(%E5%8C%97%E6%B7%A1%E9%9C%87%E7%81%BD%E8%A8%98%E5%BF%B5%E5%85%AC%E5%9C%92_%E9%87%8E%E5%B3%B6%E6%96%AD%E5%B1%A4%E4%BF%9D%E5%AD%98%E9%A4%A8)_DSCF7015.jpg"
+  },
+  "wakayama-kushimoto-marine-park": {
+    "name": "Kushimoto Marine Park",
+    "city": "Wakayama",
+    "author": "harum.koh from Kobe city, Japan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Coral_reef..._South_end_of_my_area_(14122856014).jpg"
+  },
+  "wakayama-tsuboyu": {
+    "name": "Tsuboyu",
+    "city": "Wakayama",
+    "author": "Nekosuki",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kumano_Kodo_World_heritage_Yunomine_Onsen_Tsuboyu_%E6%B9%AF%E3%81%AE%E5%B3%B0%E6%B8%A9%E6%B3%89_%E3%81%A4%E3%81%BC%E6%B9%AF22.JPG"
+  },
+  "wakayama-bon-on-shya": {
+    "name": "Bon On Shya",
+    "city": "Wakayama",
+    "author": "jillllybean",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Japan_2015_(23221606561).jpg"
+  },
+  "kyoto-shinpukusaikan-ramen": {
+    "name": "Shinpukusaikan Ramen",
+    "city": "Kyoto",
+    "author": "nakashi from Chofu, Tokyo, JAPAN",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shinpuku_Saikan_Akihabara_-_Ramen_(2022-01-15_11.50.47_by_nakashi).jpg"
   }
 }
