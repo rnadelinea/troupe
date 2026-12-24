@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -24,6 +24,7 @@ import {
   sendInviteEmailViaEmailJs,
 } from "@/lib/invite";
 import { formatRelativeTime } from "@/lib/trip-helpers";
+import { CoverCountry } from "@/components/CoverFlag";
 import { MemberSheet, type MemberActions } from "@/components/MemberSheet";
 import { ModalSheet } from "@/components/ModalSheet";
 import type { MemberRole, Trip, TripMember } from "@/types/trip";
@@ -71,6 +72,7 @@ export function ActivityTab({
   onLeave,
 }: ActivityTabProps) {
   const idPrefix = useId();
+  const country = useContext(CoverCountry);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCopyMsgRef = useRef<string>("");
@@ -232,6 +234,7 @@ export function ActivityTab({
         tripTitle: trip.title,
         tripDates: formatTripDateRange(trip.startDate, trip.endDate),
         tripPlaces: trip.subtitle,
+        country,
         inviteUrl: payload.finalInviteUrl,
         inviteCode: payload.code,
         role: inviteRole,
