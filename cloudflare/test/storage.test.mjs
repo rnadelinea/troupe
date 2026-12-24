@@ -10,7 +10,6 @@ import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
 const ORIGIN = "https://rnadelinea.github.io";
 const members = { "trip-a": ["ann", "ben"], "trip-b": ["ann"] };
 let mf, keys, stranger, jwks, db, asked = 0;
-const google = [];
 
 const token = (uid, { key = keys.privateKey, google = true, aud = "troupe-trip-planner", exp = "1h" } = {}) =>
   new SignJWT({ firebase: { identities: google ? { "google.com": ["1"] } : {} } })
@@ -36,23 +35,10 @@ before(async () => {
       ADMIN_TOKEN: "test-admin", FIREBASE_PROJECT_ID: "troupe-trip-planner",
       ALLOWED_ORIGINS: ORIGIN + ",http://localhost:3000",
       MAX_TOTAL_BYTES: "1000", MAX_USER_BYTES: "500", MAX_WRITES_PER_MONTH: "40", MAX_USER_WRITES_PER_DAY: "30",
-      GOOGLE_PLACES_KEY: "test-key", MAX_GOOGLE_PHOTOS_PER_MONTH: "5", MAX_USER_GOOGLE_PHOTOS_PER_DAY: "3",
     },
-    async outboundService(request) {
+    outboundService(request) {
       const url = new URL(request.url);
       if (url.hostname === "www.googleapis.com") return Response.json(jwks);
-      if (url.hostname === "places.googleapis.com") {
-        google.push(url.pathname);
-        assert.equal(request.headers.get("X-Goog-Api-Key"), "test-key");
-        if (url.pathname.endsWith(":searchText")) {
-          const { textQuery } = await request.json();
-          return Response.json(textQuery === "Nowhere" ? {} : { places: [{ id: textQuery === "Bare" ? "bare" : "p1" }] });
-        }
-        if (url.pathname.endsWith("/media")) return Response.json({ photoUri: "https://lh3.googleusercontent.com/x" });
-        return Response.json(url.pathname.endsWith("bare") ? {} : {
-          photos: [{ name: "places/p1/photos/a", googleMapsUri: "https://maps.google.com/x", authorAttributions: [{ displayName: "Kim" }] }],
-        });
-      }
       const trip = url.pathname.split("/").pop();
       const jwt = request.headers.get("Authorization").slice(7);
       const uid = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url")).sub;
@@ -182,25 +168,4 @@ test("a phone that has the photo isn't sent it again, and Firestore is asked onc
   assert.equal(asked, before);
   assert.equal(await status("DELETE", "trips/trip-a/images/d1", ben), 204);
   assert.equal(asked, before + 1, "changes always ask");
-});
-
-test("Google photos are for signed-in people and stop before they cost anything", async () => {
-  const [ann, ben] = [await token("ann"), await token("ben")];
-  const path = (name) => `google-photo?name=${name}&lat=34.67&lng=135.5`;
-  const paid = () => google.filter((p) => p.endsWith("/media")).length;
-  assert.equal(await status("GET", path("Kinryu")), 401);
-  assert.equal(await status("GET", "google-photo?name=Kinryu", ann), 400);
-  assert.equal(google.length, 0, "Google isn't asked for either");
-  const got = await call("GET", path("Kinryu"), ann);
-  assert.equal(got.headers.get("cache-control"), "no-store");
-  assert.deepEqual(await got.json(), { url: "https://lh3.googleusercontent.com/x", author: "Kim", page: "https://maps.google.com/x" });
-  assert.equal(await status("GET", path("Nowhere"), ann), 404);
-  assert.equal(await status("GET", path("Bare"), ann), 404);
-  assert.equal(paid(), 1, "a place without photos costs nothing");
-  const more = await Promise.all(Array.from({ length: 5 }, () => status("GET", path("Kinryu"), ann)));
-  assert.equal(more.filter((s) => s === 200).length, 2, "3 a day each");
-  const his = await Promise.all(Array.from({ length: 5 }, () => status("GET", path("Kinryu"), ben)));
-  assert.equal(his.filter((s) => s === 200).length, 2, "5 a month together");
-  assert.equal(paid(), 5);
-  assert.equal((await (await call("GET", "usage", "test-admin")).json()).googlePhotosThisMonth, 5);
 });

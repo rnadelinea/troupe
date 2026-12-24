@@ -79,10 +79,6 @@ export default function PrivacyPage() {
         <li>OpenFreeMap: the parts of the map you look at.</li>
         <li>OpenStreetMap, Photon and Overpass: the places and areas you search for.</li>
         <li>Wikipedia and Wikimedia Commons: the photos you search for.</li>
-        <li>
-          Google Maps: when you open some places, a photo of that place. Troupe sends Google the place’s name and
-          location, not who you are. <a href="https://policies.google.com/privacy">Google’s privacy policy</a> applies.
-        </li>
         <li>YouTube: links to its videos that you add, to get their titles and pictures.</li>
         <li>ExchangeRate-API: a request for today’s exchange rates.</li>
         <li>

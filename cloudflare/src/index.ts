@@ -14,10 +14,6 @@ interface Env {
   MAX_USER_BYTES: string;
   MAX_WRITES_PER_MONTH: string;
   MAX_USER_WRITES_PER_DAY: string;
-  /** Set with `wrangler secret put GOOGLE_PLACES_KEY`. Without it there are no Google photos. */
-  GOOGLE_PLACES_KEY?: string;
-  MAX_GOOGLE_PHOTOS_PER_MONTH: string;
-  MAX_USER_GOOGLE_PHOTOS_PER_DAY: string;
 }
 
 const REEL = /^\/v1\/(reels\/(?:240|480)\/[\w-]{8,15}\.mp4)$/;
@@ -171,81 +167,8 @@ async function send(request: Request, env: Env, key: string) {
   return new Response(object.body, { headers });
 }
 
-/** Adds one, unless that would pass the cap. One statement, so requests at once can't pass it together. */
-const countUpTo = async (env: Env, scope: string, cap: number) =>
-  cap > 0 && !!(await env.LEDGER.prepare(
-    "INSERT INTO usage VALUES (?1, 1) ON CONFLICT (scope) DO UPDATE SET amount = amount + 1 WHERE amount < ?2 RETURNING amount"
-  ).bind(scope, cap).first());
-
-/** Google's free allowance starts again at midnight on the 1st in California. */
-const googleDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
-
-interface GooglePhoto {
-  name: string;
-  googleMapsUri?: string;
-  authorAttributions?: Array<{ displayName?: string }>;
-}
-
-/** One Google photo of a place. Finding the place and its photos is free without limit; getting the
- * photo is what Google counts. Nothing is kept, because Google's terms don't allow it. */
-async function googlePhoto(url: URL, env: Env, uid: string): Promise<Response> {
-  const key = env.GOOGLE_PLACES_KEY;
-  if (!key) throw new Refusal(404, "Google photos are off");
-  const name = url.searchParams.get("name")?.trim() ?? "";
-  const lat = Number(url.searchParams.get("lat") ?? NaN);
-  const lng = Number(url.searchParams.get("lng") ?? NaN);
-  if (!name || name.length > 160 || !(Math.abs(lat) < 85) || !(Math.abs(lng) < 179.8)) throw new Refusal(400, "Which place?");
-
-  const google = async <T>(path: string, fields: string, body?: object): Promise<T> => {
-    const res = await fetch(`https://places.googleapis.com/v1/${path}`, {
-      method: body ? "POST" : "GET",
-      headers: {
-        "X-Goog-Api-Key": key,
-        ...(fields && { "X-Goog-FieldMask": fields }),
-        ...(body && { "Content-Type": "application/json" }),
-      },
-      body: body && JSON.stringify(body),
-    });
-    if (res.ok) return res.json();
-    console.error(JSON.stringify({ message: "Google refused", status: res.status, step: path.split("/")[0].split(":")[1] ?? "place" }));
-    await res.body?.cancel();
-    throw new Refusal(503, "Google didn’t answer");
-  };
-
-  // About 10 km around it, so a branch in another city is never shown
-  const box = { lat: 0.09, lng: 0.09 / Math.cos((lat * Math.PI) / 180) };
-  const found = await google<{ places?: Array<{ id: string }> }>("places:searchText", "places.id", {
-    textQuery: name,
-    pageSize: 1,
-    locationRestriction: {
-      rectangle: {
-        low: { latitude: lat - box.lat, longitude: lng - box.lng },
-        high: { latitude: lat + box.lat, longitude: lng + box.lng },
-      },
-    },
-  });
-  const id = found.places?.[0]?.id;
-  const photo = id && (await google<{ photos?: GooglePhoto[] }>(`places/${encodeURIComponent(id)}`, "photos")).photos?.[0];
-  if (!photo) throw new Refusal(404, "No photo");
-
-  // Counted before asking, and not given back if it fails, so the count is never too low
-  const day = googleDay();
-  const mine = `googleday:${uid}:`;
-  await env.LEDGER.prepare("DELETE FROM usage WHERE scope >= ? AND scope < ?").bind(mine, mine + day).run();
-  if (
-    !(await countUpTo(env, mine + day, +env.MAX_USER_GOOGLE_PHOTOS_PER_DAY)) ||
-    !(await countUpTo(env, `google:${day.slice(0, 7)}`, +env.MAX_GOOGLE_PHOTOS_PER_MONTH))
-  ) throw new Refusal(429, "No more Google photos for now");
-  const { photoUri } = await google<{ photoUri: string }>(`${photo.name}/media?maxWidthPx=800&skipHttpRedirect=true`, "");
-  return Response.json(
-    { url: photoUri, author: photo.authorAttributions?.[0]?.displayName ?? "", page: photo.googleMapsUri ?? "" },
-    { headers: { "Cache-Control": "no-store" } }
-  );
-}
-
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const url = new URL(request.url);
-  const { pathname } = url;
+  const { pathname } = new URL(request.url);
   const { method } = request;
 
   const reel = pathname.match(REEL)?.[1];
@@ -290,24 +213,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     return new Response(null, { status: 204 });
   }
 
-  if (pathname === "/v1/google-photo") {
-    if (method !== "GET") throw new Refusal(405, "Not allowed");
-    return googlePhoto(url, env, await signedIn(request, env));
-  }
-
   if (pathname === "/v1/usage" && method === "GET") {
     if (!(await isAdmin(request, env))) throw new Refusal(403, "Admins only");
     const { results } = await env.LEDGER.prepare(
-      "SELECT scope, amount FROM usage WHERE scope IN ('all', ?, ?)"
-    ).bind(`writes:${new Date().toISOString().slice(0, 7)}`, `google:${googleDay().slice(0, 7)}`).all<{ scope: string; amount: number }>();
+      "SELECT scope, amount FROM usage WHERE scope = 'all' OR scope = ?"
+    ).bind(`writes:${new Date().toISOString().slice(0, 7)}`).all<{ scope: string; amount: number }>();
     const amount = (scope: string) => results.find((row) => row.scope.startsWith(scope))?.amount ?? 0;
     return Response.json({
       bytes: amount("all"),
       maxBytes: +env.MAX_TOTAL_BYTES,
       writesThisMonth: amount("writes:"),
       maxWritesPerMonth: +env.MAX_WRITES_PER_MONTH,
-      googlePhotosThisMonth: amount("google:"),
-      maxGooglePhotosPerMonth: +env.MAX_GOOGLE_PHOTOS_PER_MONTH,
     });
   }
   throw new Refusal(404, "Not found");

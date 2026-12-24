@@ -14,7 +14,6 @@ import { PlacePhoto } from "@/components/PlacePhoto";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
-import { useGooglePhoto } from "@/lib/google-photo";
 import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
 import { placeFacts } from "@/lib/place-facts";
 import { placeHours } from "@/lib/place-hours";
@@ -302,14 +301,10 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
   const { paths } = useTripMedia();
   const guidePhotos = guidePhotoUrls(findGuide({ guideId: place.guideId, name: place.name })).filter(path => paths.has(path) || canLoad());
   const own = place.attachments?.[0];
-  const location = getEffectiveField(place.location);
-  const credit = own || guidePhotos.length > 0 ? null : checkedPhoto(place.name, location?.city);
-  // Only for places in the catalog that were checked and have no free photo
-  const google = useGooglePhoto(
-    credit && !credit.url && location && canLoad()
-      ? { name: `${place.name}, ${location.city}`, lat: location.lat, lng: location.lng }
-      : null
-  );
+  const credit =
+    own || guidePhotos.length > 0
+      ? null
+      : checkedPhoto(place.name, getEffectiveField(place.location)?.city);
   const lead = (
     <span key="lead" className="performs">
       <PlacePhoto
@@ -319,7 +314,6 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
         category={place.category}
         guideId={place.guideId}
         attachment={own}
-        fallback={google?.url}
       />
     </span>
   );
@@ -348,11 +342,6 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
       {credit?.page && credit.url && (paths.has(credit.url) || canLoad()) && (
         <a className="photo-credit" href={credit.page} target="_blank" rel="noreferrer">
           {credit.author}, {credit.license}
-        </a>
-      )}
-      {google && (
-        <a className="photo-credit" href={google.page || "https://maps.google.com"} target="_blank" rel="noreferrer">
-          {google.author ? `${google.author}, Google Maps` : "Google Maps"}
         </a>
       )}
       {frames.length > 1 && (
