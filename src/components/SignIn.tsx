@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { legalHref } from "@/components/Legal";
 import { Welcome } from "@/components/Welcome";
 import {
   formatAuthError,
@@ -67,6 +68,10 @@ export function SignIn({ invited, onSignedIn }: {
         <span>Continue with Google</span>
       </button>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <p className="legal-links">
+        By continuing, you agree to the <a href={legalHref("terms/")}>terms</a> and{" "}
+        <a href={legalHref("privacy/")}>privacy policy</a>.
+      </p>
     </Welcome>
   );
 }
