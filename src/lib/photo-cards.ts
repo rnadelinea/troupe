@@ -17,6 +17,8 @@ const keyOf = normalizeDestinationToken;
 
 /** The photo PlacePhoto shows for a place, as "places/<id>", or null when it has no clean one */
 export function photoOf(item: Pick<PlaceSearchResult, "name" | "city" | "guideId">): string | null {
+  const checked = checkedPhoto(item.name, item.city)?.url?.match(/places\/[^/]+(?=\.webp$)/)?.[0];
+  if (checked) return checked;
   const guide = findGuide(item);
   const cover = guide?.photos?.[0];
   if (cover) {
@@ -25,7 +27,7 @@ export function photoOf(item: Pick<PlaceSearchResult, "name" | "city" | "guideId
       ? null
       : `guide/${cover.replace(/\.webp$/, "")}`;
   }
-  return checkedPhoto(item.name, item.city)?.url?.match(/places\/[^/]+(?=\.webp$)/)?.[0] ?? null;
+  return null;
 }
 
 /** Whether a place is in one of the trip's cities. "Japan" as a stop means anywhere in it, "Kyoto, Japan" doesn't. */

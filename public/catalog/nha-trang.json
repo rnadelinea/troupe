@@ -5,64 +5,8 @@
   "currency": "VND",
   "lat": 12.2388,
   "lng": 109.1967,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
-    {
-      "id": "wk-nha-trang-nha-trang-city",
-      "name": "Nha Trang (city)",
-      "address": "Nha Trang (city), Nha Trang, Vietnam",
-      "city": "Nha Trang",
-      "country": "Vietnam",
-      "lat": 12.245,
-      "lng": 109.19167,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Nha Trang (English:  or ; Vietnamese: [ɲa˧ ʈʂaŋ˧] ) is a former coastal city and the former capital of Khánh Hòa, on the South Central Coast of Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-nha-trang-khanh-hoa-province",
-      "name": "Khánh Hòa province",
-      "address": "Khánh Hòa province, Nha Trang, Vietnam",
-      "city": "Nha Trang",
-      "country": "Vietnam",
-      "lat": 12.25,
-      "lng": 109.2,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Khánh Hòa (Vietnamese pronunciation: [xaɲ˧˥ hʷa˨˩], Cham: ꨇꩆꨨꨩ ꨨꨯꨀꨩ) is a coastal province in the south region of Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-nha-trang-nha-trang-stadium",
-      "name": "Nha Trang Stadium",
-      "address": "Nha Trang Stadium, Nha Trang, Vietnam",
-      "city": "Nha Trang",
-      "country": "Vietnam",
-      "lat": 12.25043,
-      "lng": 109.19294,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "The Nha Trang Stadium, or officially 19 August Stadium (Sân vận động 19 tháng 8), is a multi-use stadium in Nha Trang, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-nha-trang-diocese-of-nha-trang",
-      "name": "Diocese of Nha Trang",
-      "address": "Diocese of Nha Trang, Nha Trang, Vietnam",
-      "city": "Nha Trang",
-      "country": "Vietnam",
-      "lat": 12.247,
-      "lng": 109.1881,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Roman Catholic Diocese of Nha Trang (Latin: Dioecesis Nhatrangensis) covers an area of 9,486 km² in the Provinces of Ninh Thuan and Khanh Hoa in Vietnam and is a suffragan d…",
-      "source": "wikipedia"
-    },
     {
       "id": "wk-nha-trang-po-nagar",
       "name": "Po Nagar",
@@ -103,20 +47,6 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "The Alexandre Yersin Museum, or simply known as Yersin Museum, is a museum in Nha Trang, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-nha-trang-nha-trang-station",
-      "name": "Nha Trang station",
-      "address": "Nha Trang station, Nha Trang, Vietnam",
-      "city": "Nha Trang",
-      "country": "Vietnam",
-      "lat": 12.24833,
-      "lng": 109.18417,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Nha Trang Station is one of the main station on the North–South railway (Reunification railways).",
       "source": "wikipedia"
     }
   ]

@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 20.2506,
   "lng": 105.9745,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "vn-nb-trang-an",
@@ -77,20 +77,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-ninh-binh-ninh-binh-station",
-      "name": "Ninh Bình station",
-      "address": "Ninh Bình station, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.24194,
-      "lng": 105.975,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Ninh Bình station is a railway station in the center of Hoa Lư, Ninh Bình Province, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-ninh-binh-trang-an-scenic-landscape-complex",
       "name": "Tràng An Scenic Landscape Complex",
       "address": "Tràng An Scenic Landscape Complex, Ninh Binh, Vietnam",
@@ -105,20 +91,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-ninh-binh-cat-dang-station",
-      "name": "Cát Đằng station",
-      "address": "Cát Đằng station, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.295,
-      "lng": 106.025,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Cát Đằng station is a railway station on North–South railway at Km 108 in Vietnam.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-ninh-binh-dinh-tien-hoang-temple",
       "name": "Đinh Tiên Hoàng Temple",
       "address": "Đinh Tiên Hoàng Temple, Ninh Binh, Vietnam",
@@ -130,48 +102,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Đinh Tiên Hoàng Temple (Vietnamese: Đền thờ Vua Đinh Tiên Hoàng) is a historic temple located in Tây Hoa Lư ward, Ninh Bình province, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ninh-binh-hoa-lu",
-      "name": "Hoa Lư",
-      "address": "Hoa Lư, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.27972,
-      "lng": 105.96056,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hoa Lư is a ward (phường) of Ninh Bình Province, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ninh-binh-dong-hoa-lu",
-      "name": "Đông Hoa Lư",
-      "address": "Đông Hoa Lư, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.23139,
-      "lng": 106.0225,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Đông Hoa Lư is a ward (phường) of Ninh Bình Province, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ninh-binh-tay-hoa-lu",
-      "name": "Tây Hoa Lư",
-      "address": "Tây Hoa Lư, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.29056,
-      "lng": 105.90722,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Tây Hoa Lư is a ward (phường) of Ninh Bình Province, Vietnam.",
       "source": "wikipedia"
     },
     {
@@ -245,20 +175,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-ninh-binh-n7116866386",
-      "name": "Restaurant Viet cuisine",
-      "address": "Khê Thượng, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.24668,
-      "lng": 105.93535,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: seafood, chicken, diner, hotdog, noodles, beef_bowl, asian, fish_and_chips, sandwich, sausage, vietnamese, coffee_shop, ice_cream, local, deli, barbecue, tea, pizza, friture, burger, cake · Hours: Mo-Su 09:00-22:00",
-      "source": "overpass"
-    },
-    {
       "id": "ov-ninh-binh-n7181682985",
       "name": "BH Restaurent",
       "address": "05 Đuờng Lê Hồng Phong, Ninh Binh, Vietnam",
@@ -287,20 +203,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-ninh-binh-n4949207722",
-      "name": "Goat meat restaurant",
-      "address": "Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.24748,
-      "lng": 105.93421,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: asian",
-      "source": "overpass"
-    },
-    {
       "id": "ov-ninh-binh-n5318428821",
       "name": "Restaurant Dúc Nhât (vegan food available)",
       "address": "12 Đuờng Hoàng Hoa Thám, Ninh Binh, Vietnam",
@@ -312,34 +214,6 @@
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 75,
       "notes": "Cuisine: sandwich, breakfast, vietnamese",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ninh-binh-n6232830185",
-      "name": "Coffee Asian",
-      "address": "Đường Phan Đình Phùng, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.26015,
-      "lng": 105.97668,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ninh-binh-n5643501124",
-      "name": "Local Café",
-      "address": "Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.25138,
-      "lng": 105.97828,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, local, asian · Hours: Mo-Su 09:00-22:00",
       "source": "overpass"
     },
     {
@@ -378,20 +252,6 @@
       "country": "Vietnam",
       "lat": 20.2541,
       "lng": 105.9732,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: vietnamese",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ninh-binh-n5544160644",
-      "name": "Tram Anh (SCAM no prices on menu)",
-      "address": "Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.27492,
-      "lng": 105.93693,
       "category": "food",
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 75,

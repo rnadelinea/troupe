@@ -26,9 +26,10 @@ function add(source, group, files, width, height, quality) {
 
 add("src/assets/rail", "rail", readdirSync("src/assets/rail"), 64, undefined, 90);
 add("src/assets/brands", "brands", ["klook.webp"], 64, undefined, 90);
+// Phones draw three pixels to a point: 60 points for a small one, about 200 for a card
 for (const [folder, files] of [["guide", covers], ["places", readdirSync("public/places")]]) {
-  add("public/" + folder, "small/" + folder, files, 128, 128, 78);
-  add("public/" + folder, "card/" + folder, files, 440, 400, 78);
+  add("public/" + folder, "small/" + folder, files, 192, 192, 80);
+  add("public/" + folder, "card/" + folder, files, 640, 600, 80);
 }
 
 // Bound concurrent decodes on smaller development machines.

@@ -5,22 +5,8 @@
   "currency": "PHP",
   "lat": 9.85,
   "lng": 124.1435,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
-    {
-      "id": "wk-bohol-bohol",
-      "name": "Bohol",
-      "address": "Bohol, Bohol, Philippines",
-      "city": "Bohol",
-      "country": "Philippines",
-      "lat": 9.9,
-      "lng": 124.2,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Bohol (Tagalog pronunciation: [buˈhol]), officially the Province of Bohol (Cebuano: Probinsya sa Bohol; Tagalog: Lalawigan ng Bohol), is an island province of the Philippines lo…",
-      "source": "wikipedia"
-    },
     {
       "id": "wk-bohol-chocolate-hills",
       "name": "Chocolate Hills",
@@ -33,20 +19,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "The Chocolate Hills (Cebuano: Mga Bungtod sa Tsokolate, Filipino: Mga Tsokolateng Burol, or Mga Burol na Tsokolate) are a geological formation in the Philippine province of Bohol.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bohol-2013-bohol-earthquake",
-      "name": "2013 Bohol earthquake",
-      "address": "2013 Bohol earthquake, Bohol, Philippines",
-      "city": "Bohol",
-      "country": "Philippines",
-      "lat": 9.88,
-      "lng": 124.117,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The 2013 Bohol earthquake occurred on October 15 at 8:12:31 PST in Bohol, an island province located in Central Visayas, Philippines.",
       "source": "wikipedia"
     }
   ]

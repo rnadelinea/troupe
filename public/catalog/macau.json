@@ -5,7 +5,7 @@
   "currency": "HKD",
   "lat": 22.1987,
   "lng": 113.5439,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "wk-macau-ruins-of-saint-paul-s",
@@ -22,34 +22,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-macau-macau-peninsula",
-      "name": "Macau Peninsula",
-      "address": "Macau Peninsula, Macau, Macau",
-      "city": "Macau",
-      "country": "Macau",
-      "lat": 22.198,
-      "lng": 113.5473,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Macau Peninsula is the historical and most populous part of Macau.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-macau-santo-antonio-macau",
-      "name": "Santo António, Macau",
-      "address": "Santo António, Macau, Macau, Macau",
-      "city": "Macau",
-      "country": "Macau",
-      "lat": 22.2009,
-      "lng": 113.542,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Santo António is a civil parish in the western portion of the Macau Peninsula of Macau.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-macau-fortaleza-do-monte",
       "name": "Fortaleza do Monte",
       "address": "Fortaleza do Monte, Macau, Macau",
@@ -61,34 +33,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "The Fortaleza do Monte (Portuguese for Mount Fortress, also Monte Forte; officially Fortaleza de Nossa Senhora do Monte de São Paulo, in English: Fortress of Our Lady of the Mou…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-macau-zhongshan-island",
-      "name": "Zhongshan Island",
-      "address": "Zhongshan Island, Macau, Macau",
-      "city": "Macau",
-      "country": "Macau",
-      "lat": 22.199,
-      "lng": 113.546,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Zhongshan Island (Chinese: 中山岛, JUNG-shawn), formerly also known as Macau Island or Xiangshan Island, is a river island on the west bank of the Pearl River Delta in Guangdong, C…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-macau-tap-seac-multi-sports-pavilion",
-      "name": "Tap Seac Multi-sports Pavilion",
-      "address": "Tap Seac Multi-sports Pavilion, Macau, Macau",
-      "city": "Macau",
-      "country": "Macau",
-      "lat": 22.19653,
-      "lng": 113.54688,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "The Tap Seac Multi-sports Pavilion (Chinese: 塔石體育館; Portuguese: Pavilhão Polidesportivo Tap Seac) is an indoor sporting arena located in São Lázaro, Macau, China.",
       "source": "wikipedia"
     },
     {

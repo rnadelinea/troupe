@@ -5,36 +5,8 @@
   "currency": "GBP",
   "lat": 51.5072,
   "lng": -0.1276,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
-    {
-      "id": "wk-london-london",
-      "name": "London",
-      "address": "London, London, United Kingdom",
-      "city": "London",
-      "country": "United Kingdom",
-      "lat": 51.50722,
-      "lng": -0.1275,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "London is the capital and largest city of England and the United Kingdom, with a population of 9.14 million people in 2025.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-london-charing-cross",
-      "name": "Charing Cross",
-      "address": "Charing Cross, London, United Kingdom",
-      "city": "London",
-      "country": "United Kingdom",
-      "lat": 51.5075,
-      "lng": -0.1275,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Charing Cross ( CHA-ring) is a junction in Westminster, London, England, where six routes meet.",
-      "source": "wikipedia"
-    },
     {
       "id": "wk-london-trafalgar-square",
       "name": "Trafalgar Square",
@@ -78,20 +50,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-london-northumberland-house",
-      "name": "Northumberland House",
-      "address": "Northumberland House, London, United Kingdom",
-      "city": "London",
-      "country": "United Kingdom",
-      "lat": 51.5075,
-      "lng": -0.12667,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Northumberland House (also known as Suffolk House when owned by the Earls of Suffolk) was a large Jacobean townhouse in London, so-called because it was, for most of its history…",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-london-trafalgar-theatre",
       "name": "Trafalgar Theatre",
       "address": "Trafalgar Theatre, London, United Kingdom",
@@ -103,20 +61,6 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "Trafalgar Theatre is a West End theatre in Whitehall, near Trafalgar Square, in the City of Westminster, London.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-london-drummonds-bank",
-      "name": "Drummonds Bank",
-      "address": "Drummonds Bank, London, United Kingdom",
-      "city": "London",
-      "country": "United Kingdom",
-      "lat": 51.5069,
-      "lng": -0.1278,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Messrs.",
       "source": "wikipedia"
     }
   ]

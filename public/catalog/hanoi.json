@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 21.0285,
   "lng": 105.8542,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "vn-hanoi-old-quarter",
@@ -229,48 +229,6 @@
       "source": "curated"
     },
     {
-      "id": "wk-hanoi-international-control-commission",
-      "name": "International Control Commission",
-      "address": "International Control Commission, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.02833,
-      "lng": 105.85417,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The International Control Commission (abbreviated ICC; French: Commission Internationale de Contrôle, or CIC), was an international force established in 1954.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hanoi-waldorf-hanoi-opera-hotel",
-      "name": "Waldorf Hanoi Opera Hotel",
-      "address": "Waldorf Hanoi Opera Hotel, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.0232,
-      "lng": 105.8576,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "The Waldorf Hanoi Opera Hotel is a hotel located at the corner of Lê Thánh Tông – Tràng Tiền street, central Hanoi, in the historic French Quarter.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hanoi-hanoi-stock-exchange",
-      "name": "Hanoi Stock Exchange",
-      "address": "Hanoi Stock Exchange, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.02334,
-      "lng": 105.85663,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hanoi Stock Exchange (HNX), formerly the Hanoi Securities Trading Center (Hanoi STC) until 2009, is located at No.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-hanoi-hoan-kiem-lake",
       "name": "Hoàn Kiếm Lake",
       "address": "Hoàn Kiếm Lake, Hanoi, Vietnam",
@@ -282,62 +240,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Hoàn Kiếm Lake (Vietnamese: Hồ Hoàn Kiếm, chữ Hán: 湖還劍, meaning \"Lake of the Returned Sword\" or \"Lake of the Restored Sword\"), also known as Sword Lake (Hồ Gươm) or Tả Vọng Lake…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hanoi-sofitel-legend-metropole-hanoi",
-      "name": "Sofitel Legend Metropole Hanoi",
-      "address": "Sofitel Legend Metropole Hanoi, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.0255,
-      "lng": 105.8555,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Sofitel Legend Metropole Hanoi is a historic five-star luxury hotel in Hanoi, the capital of Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hanoi-red-river-delta",
-      "name": "Red River Delta",
-      "address": "Red River Delta, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.03333,
-      "lng": 105.85,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Red River Delta, or Hong River Delta (Vietnamese: Đồng bằng sông Hồng), is the flat low-lying plain formed by the Red River and its distributaries that merges with the Thái…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hanoi-state-bank-of-vietnam",
-      "name": "State Bank of Vietnam",
-      "address": "State Bank of Vietnam, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.0274,
-      "lng": 105.8563,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The State Bank of Vietnam (SBV; Vietnamese: Ngân hàng Nhà nước Việt Nam) is the central bank of Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hanoi-archdiocese-of-hanoi",
-      "name": "Archdiocese of Hanoi",
-      "address": "Archdiocese of Hanoi, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.0333,
-      "lng": 105.85,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Metropolitan Archdiocese of Hanoi (Latin: Archidioecesis Metropolitae Hanoiensis, Vietnamese: Tổng giáo phận đô thành Hà Nội, French: Archidiocèse Metropolitain d'Hanoï) is…",
       "source": "wikipedia"
     },
     {
@@ -379,20 +281,6 @@
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 75,
       "notes": "Cuisine: vietnamese · Hours: Mo-Su 06:00-22:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-hanoi-n3281664612",
-      "name": "Trung Nguyên Coffee",
-      "address": "35Lu'o'ng Ngoc Quyen 26 Hang Trong, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.03471,
-      "lng": 105.85231,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, vietnamese",
       "source": "overpass"
     },
     {
@@ -447,20 +335,6 @@
       "category": "food",
       "listCategoryKey": "cafes",
       "defaultDurationMinutes": 60,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-hanoi-n4531007898",
-      "name": "Highlands Coffee",
-      "address": "129 Lê Duẩn, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.0243,
-      "lng": 105.84161,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, vietnamese · Hours: 05:00-23:00",
       "source": "overpass"
     },
     {
@@ -576,34 +450,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-hanoi-n4572907889",
-      "name": "Night Market",
-      "address": "Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.03322,
-      "lng": 105.85238,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "Hours: Fr-Su 19:00-22:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-hanoi-n4171931890",
-      "name": "Vincom Mega Mall Royal City",
-      "address": "72A Đường Nguyễn Trãi, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.00228,
-      "lng": 105.81605,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "Hours: Mo-Su 10:00-21:30",
-      "source": "overpass"
-    },
-    {
       "id": "ov-hanoi-n1000087403",
       "name": "Nguyen Art Gallery",
       "address": "32 Phố Văn Miếu, Hanoi, Vietnam",
@@ -614,32 +460,6 @@
       "category": "activity",
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-hanoi-n4700754092",
-      "name": "Đại Lý Khang Anh",
-      "address": "71 chân cầu vĩnh tuy- long biên, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.02515,
-      "lng": 105.89491,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-hanoi-n4703119789",
-      "name": "Đại Lý Phú Hiền",
-      "address": "116 ngõ 1 Phú Viên, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.03811,
-      "lng": 105.86833,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
       "source": "overpass"
     }
   ]

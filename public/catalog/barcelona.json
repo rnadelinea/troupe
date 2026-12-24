@@ -5,22 +5,8 @@
   "currency": "EUR",
   "lat": 41.3874,
   "lng": 2.1686,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
-    {
-      "id": "wk-barcelona-conservatori-superior-de-musica-del-liceu",
-      "name": "Conservatori Superior de Música del Liceu",
-      "address": "Conservatori Superior de Música del Liceu, Barcelona, Spain",
-      "city": "Barcelona",
-      "country": "Spain",
-      "lat": 41.38861,
-      "lng": 2.17306,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Conservatori Superior de Música del Liceu (Catalan pronunciation: [kunsəɾβəˈtɔɾi supəɾiˈo ðə ˈmuzikə ðəl liˈsɛw]) is a music college in Barcelona, Catalonia, Spain.",
-      "source": "wikipedia"
-    },
     {
       "id": "wk-barcelona-centre-de-cultura-contemporania-de-barcelona",
       "name": "Centre de Cultura Contemporània de Barcelona",
@@ -36,62 +22,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-barcelona-statistical-institute-of-catalonia",
-      "name": "Statistical Institute of Catalonia",
-      "address": "Statistical Institute of Catalonia, Barcelona, Spain",
-      "city": "Barcelona",
-      "country": "Spain",
-      "lat": 41.38783,
-      "lng": 2.17373,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Statistical Institute of Catalonia (in Catalan: Institut d'Estadística de Catalunya, usually referred to by its acronym IDESCAT) is the official body responsible for collect…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-barcelona-gran-via-de-les-corts-catalanes",
-      "name": "Gran Via de les Corts Catalanes",
-      "address": "Gran Via de les Corts Catalanes, Barcelona, Spain",
-      "city": "Barcelona",
-      "country": "Spain",
-      "lat": 41.38889,
-      "lng": 2.17111,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Gran Via de les Corts Catalanes (\"Great Way of the Catalan Courts\"), more simply known as Gran Via [ˈɡɾam ˈbi.ə], is one of Barcelona's major avenues.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-barcelona-passeig-de-gracia-station",
-      "name": "Passeig de Gràcia station",
-      "address": "Passeig de Gràcia station, Barcelona, Spain",
-      "city": "Barcelona",
-      "country": "Spain",
-      "lat": 41.39,
-      "lng": 2.16778,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Passeig de Gràcia station (Catalan pronunciation: [pəˈsɛdʒ də ˈgɾasi.ə]) is an underground railway and metro station in Barcelona located under Passeig de Gràcia, in Eixample di…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-barcelona-l1-barcelona-metro",
-      "name": "L1 (Barcelona Metro)",
-      "address": "L1 (Barcelona Metro), Barcelona, Spain",
-      "city": "Barcelona",
-      "country": "Spain",
-      "lat": 41.387,
-      "lng": 2.17,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Line 1 (Catalan pronunciation: [ˈlini.ə ˈu]), shortened to L1, coloured red and often simply called Línia vermella ([ˈlini.ə bərˈmɛʎə]; \"Red Line\"), is the second oldest Barcelo…",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-barcelona-placa-de-catalunya",
       "name": "Plaça de Catalunya",
       "address": "Plaça de Catalunya, Barcelona, Spain",
@@ -103,20 +33,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Plaça de Catalunya (pronounced [ˈplasə ðə kətəˈluɲə], meaning in English \"Catalonia Square\"; sometimes referred to as Plaza de Cataluña, its Spanish name) is a large square in c…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-barcelona-urquinaona-station",
-      "name": "Urquinaona station",
-      "address": "Urquinaona station, Barcelona, Spain",
-      "city": "Barcelona",
-      "country": "Spain",
-      "lat": 41.38917,
-      "lng": 2.17333,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Urquinaona (Catalan pronunciation: [urkinəˈonə]) is a station in the Barcelona Metro network, served by TMB lines L1 and L4.",
       "source": "wikipedia"
     }
   ]

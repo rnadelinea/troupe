@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 36.5684,
   "lng": 128.7294,
-  "updatedAt": "2026-12-24T09:47:10.769Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "andong-hahoe-folk-village",
@@ -104,90 +104,6 @@
       "theme": "castle",
       "defaultDurationMinutes": 45,
       "source": "curated"
-    },
-    {
-      "id": "wk-andong-andong",
-      "name": "Andong",
-      "address": "Andong, Andong, South Korea",
-      "city": "Andong",
-      "country": "South Korea",
-      "lat": 36.55917,
-      "lng": 128.72889,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Andong (Korean: 안동; pronounced [an.doŋ]) is a city in South Korea, and the capital of North Gyeongsang Province.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-andong-andong-science-college",
-      "name": "Andong Science College",
-      "address": "Andong Science College, Andong, South Korea",
-      "city": "Andong",
-      "country": "South Korea",
-      "lat": 36.58996,
-      "lng": 128.6546,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Andong Science College is a small technical college in Seohu-myeon, Andong City, North Gyeongsang province, South Korea.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-andong-catholic-sangji-college",
-      "name": "Catholic Sangji College",
-      "address": "Catholic Sangji College, Andong, South Korea",
-      "city": "Andong",
-      "country": "South Korea",
-      "lat": 36.56944,
-      "lng": 128.73599,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Catholic Sangji College is a private 2-year college affiliated with the South Korean Roman Catholic church.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-andong-diocese-of-andong",
-      "name": "Diocese of Andong",
-      "address": "Diocese of Andong, Andong, South Korea",
-      "city": "Andong",
-      "country": "South Korea",
-      "lat": 36.5844,
-      "lng": 128.735,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Roman Catholic Diocese of Andong (Latin: Dioecesis Andongensis) is a diocese of the Latin Church of the Catholic Church located in Andong, South Korea.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-andong-andong-station",
-      "name": "Andong station",
-      "address": "Andong station, Andong, South Korea",
-      "city": "Andong",
-      "country": "South Korea",
-      "lat": 36.575,
-      "lng": 128.67472,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Andong station is a railway station on the Jungang Line.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-andong-andong-civic-stadium",
-      "name": "Andong Civic Stadium",
-      "address": "Andong Civic Stadium, Andong, South Korea",
-      "city": "Andong",
-      "country": "South Korea",
-      "lat": 36.54898,
-      "lng": 128.72525,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "Andong Civic Stadium (Korean: 안동시민운동장) is a multi-purpose stadium located in Andong, South Korea.",
-      "source": "wikipedia"
     }
   ]
 }

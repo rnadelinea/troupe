@@ -5,36 +5,8 @@
   "currency": "USD",
   "lat": -8.6705,
   "lng": 115.2126,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
-    {
-      "id": "wk-bali-denpasar",
-      "name": "Denpasar",
-      "address": "Denpasar, Bali, Indonesia",
-      "city": "Bali",
-      "country": "Indonesia",
-      "lat": -8.6717,
-      "lng": 115.2339,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Denpasar (Indonesian pronunciation: [denˈpasar]; Balinese: ᬤᬾᬦ᭄ᬧᬲᬃ, Dénpasar) is the capital and the largest city of the province of Bali, Indonesia.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bali-ngurah-rai-stadium",
-      "name": "Ngurah Rai Stadium",
-      "address": "Ngurah Rai Stadium, Bali, Indonesia",
-      "city": "Bali",
-      "country": "Indonesia",
-      "lat": -8.6507,
-      "lng": 115.22351,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "Ngurah Rai Stadium is a multi-purpose stadium in Denpasar, Indonesia.",
-      "source": "wikipedia"
-    },
     {
       "id": "wk-bali-legian",
       "name": "Legian",
@@ -50,20 +22,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-bali-kerobokan-prison",
-      "name": "Kerobokan Prison",
-      "address": "Kerobokan Prison, Bali, Indonesia",
-      "city": "Bali",
-      "country": "Indonesia",
-      "lat": -8.67278,
-      "lng": 115.16806,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Kerobokan Penitentiary Institution (Indonesian: Lembaga Pemasyarakatan Kerobokan; Balinese: ᬍᬫ᭄ᬩᬕᬧᭂᬫᬲ᭄ᬬᬭᬓᬢᬦ᭄ᬓᭂᬭᭀᬩᭀᬓᬦ᭄; also known as LP Kerobokan, Kerobokan Prison or Hotel K) i…",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-bali-sanur-bali",
       "name": "Sanur, Bali",
       "address": "Sanur, Bali, Bali, Indonesia",
@@ -75,48 +33,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Sanur (Balinese: ᬧᬲᬶᬄᬲᬦᬸᬃ, Pasih Sanur; Indonesian: Pantai Sanur, pronounced sah-noor) is a coastal stretch of beach east of Denpasar in southeast Bali (about a 30-minute drive…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bali-ujung",
-      "name": "Ujung",
-      "address": "Ujung, Bali, Indonesia",
-      "city": "Bali",
-      "country": "Indonesia",
-      "lat": -8.71667,
-      "lng": 115.2,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Ujung is a village in Bali in the Lesser Sunda Islands of Indonesia.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bali-pesanggaran",
-      "name": "Pesanggaran",
-      "address": "Pesanggaran, Bali, Indonesia",
-      "city": "Bali",
-      "country": "Indonesia",
-      "lat": -8.71667,
-      "lng": 115.2,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Pesanggaran is a village in Bali in the Lesser Sunda Islands of Indonesia.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bali-diocese-of-denpasar",
-      "name": "Diocese of Denpasar",
-      "address": "Diocese of Denpasar, Bali, Indonesia",
-      "city": "Bali",
-      "country": "Indonesia",
-      "lat": -8.65,
-      "lng": 115.217,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Roman Catholic Diocese of Denpasar (Latin: Denpasaren(sis)) is a diocese of the ecclesiastical province of Ende, in Indonesia.",
       "source": "wikipedia"
     },
     {

@@ -5,7 +5,7 @@
   "currency": "THB",
   "lat": 13.7563,
   "lng": 100.5018,
-  "updatedAt": "2026-12-24T09:47:10.769Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "th-grand-palace",
@@ -119,48 +119,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-bangkok-ratchadamnoen-avenue",
-      "name": "Ratchadamnoen Avenue",
-      "address": "Ratchadamnoen Avenue, Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.7571,
-      "lng": 100.5004,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Ratchadamnoen Avenue (Thai: ถนนราชดำเนิน, RTGS: Thanon Ratchadamnoen, pronounced [tʰā.nǒn râːt.tɕʰā.dām.nɤ̄ːn], also spelled Rajdamnern) is a historic road in the Phra Nakhon an…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bangkok-devasathan",
-      "name": "Devasathan",
-      "address": "Devasathan, Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.75254,
-      "lng": 100.50061,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Devasathan (Thai: เทวสถานโบสถ์พราหมณ์; RTGS: Thewasathan Bot Phram; meaning 'the abode of the gods') or Royal Brahmin Office of Thai Royal Court (Thai: สำนักพราหมณ์พระราชครูในสำ…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bangkok-bangkok-city-library",
-      "name": "Bangkok City Library",
-      "address": "Bangkok City Library, Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.7578,
-      "lng": 100.4987,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Bangkok City Library is the largest branch of the public library in Bangkok, Thailand.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-bangkok-wat-mahannapharam",
       "name": "Wat Mahannapharam",
       "address": "Wat Mahannapharam, Bangkok, Thailand",
@@ -173,48 +131,6 @@
       "defaultDurationMinutes": 75,
       "notes": "Wat Mahannapharam Worawihan  or Wat Mahan, commonly called Wat Mahanop (Thai: วัดมหรรณพ), is a Buddhist temple in Bangkok, Thailand.",
       "source": "wikipedia"
-    },
-    {
-      "id": "wk-bangkok-bang-lamphu",
-      "name": "Bang Lamphu",
-      "address": "Bang Lamphu, Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.75248,
-      "lng": 100.50114,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Bang Lamphu, also spelled Banglampoo or Banglamphu (Thai: บางลำพู, pronounced [bāːŋ lām.pʰūː]; in the past, it was often misspelled บางลำภู) is a neighbourhood in Bangkok locate…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-bangkok-khlong-maha-nak",
-      "name": "Khlong Maha Nak",
-      "address": "Khlong Maha Nak, Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.75564,
-      "lng": 100.50579,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Khlong Maha Nak (Thai: คลองมหานาค, pronounced [kʰlɔ̄ːŋ mā.hǎː nâːk]) is a historic khlong (canal) in Bangkok and is considered one of the city's oldest waterways.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "ov-bangkok-n1700049265",
-      "name": "Tokyu",
-      "address": "Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.74581,
-      "lng": 100.52985,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "Hours: Mo-Su,PH 10:00-21:30",
-      "source": "overpass"
     },
     {
       "id": "ov-bangkok-n373098282",
@@ -395,34 +311,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-bangkok-n2075731960",
-      "name": "MK Restaurants",
-      "address": "Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.74371,
-      "lng": 100.50158,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: thai · Hours: Mo-Su 09:00-18:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-bangkok-n3251663426",
-      "name": "Starbucks Coffee",
-      "address": "Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.74398,
-      "lng": 100.54591,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop · Hours: Mo-Su 11:00-22:00",
-      "source": "overpass"
-    },
-    {
       "id": "ov-bangkok-n1689099820",
       "name": "Karim Roti-Mataba",
       "address": "Bangkok, Thailand",
@@ -479,19 +367,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-bangkok-n1696984912",
-      "name": "Madame Tussaud's Bangkok",
-      "address": "Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.7465,
-      "lng": 100.53172,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "source": "overpass"
-    },
-    {
       "id": "ov-bangkok-n3096836173",
       "name": "Eiah-Sae益生老店",
       "address": "Bangkok, Thailand",
@@ -503,34 +378,6 @@
       "listCategoryKey": "cafes",
       "defaultDurationMinutes": 60,
       "notes": "Cuisine: coffee_shop · Hours: Mo-Su 09:00-18:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-bangkok-n3251663427",
-      "name": "Dean and Deluca",
-      "address": "Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.74419,
-      "lng": 100.54602,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: sandwich · Hours: 11:00-22:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-bangkok-n358516344",
-      "name": "Café Amazon",
-      "address": "Bangkok, Thailand",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.73711,
-      "lng": 100.53287,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop",
       "source": "overpass"
     },
     {

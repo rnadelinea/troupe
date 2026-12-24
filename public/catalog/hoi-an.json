@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 15.8801,
   "lng": 108.338,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "vn-hoian-old-town",
@@ -136,20 +136,6 @@
       "source": "curated"
     },
     {
-      "id": "wk-hoi-an-hoi-an-city",
-      "name": "Hội An (city)",
-      "address": "Hội An (city), Hoi An, Vietnam",
-      "city": "Hoi An",
-      "country": "Vietnam",
-      "lat": 15.87972,
-      "lng": 108.33194,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hội An (Vietnamese: [hoi˨˩ˀ an˧] ) is a former city of Quảng Nam Province in Central Vietnam.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-hoi-an-museum-of-trade-ceramics",
       "name": "Museum of Trade Ceramics",
       "address": "Museum of Trade Ceramics, Hoi An, Vietnam",
@@ -192,34 +178,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-hoi-an-hoi-an-base-camp",
-      "name": "Hội An Base Camp",
-      "address": "Hội An Base Camp, Hoi An, Vietnam",
-      "city": "Hoi An",
-      "country": "Vietnam",
-      "lat": 15.889,
-      "lng": 108.318,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Hội An Base Camp was a Republic of Korea Marine Corps (ROKMC) and Army of the Republic of Vietnam (ARVN) base located in Hội An in central Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hoi-an-thanh-my-massacre",
-      "name": "Thạnh Mỹ massacre",
-      "address": "Thạnh Mỹ massacre, Hoi An, Vietnam",
-      "city": "Hoi An",
-      "country": "Vietnam",
-      "lat": 15.818,
-      "lng": 108.296,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Thạnh Mỹ Massacre was a massacre of South Vietnamese civilians committed by the Viet Cong (VC) during the Vietnam War, in Thạnh Mỹ hamlet, Phú Thạnh commune, (now Bà Rén vil…",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-hoi-an-japanese-bridge",
       "name": "Japanese Bridge",
       "address": "Japanese Bridge, Hoi An, Vietnam",
@@ -245,20 +203,6 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "The Hội An Museum (Vietnamese: Bảo tàng Hội An), also known as the Hội An Museum of History and Culture, is a history museum located at 10B Trần Hưng Đạo, Hội An, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-hoi-an-bay-mau-coconut-forest",
-      "name": "Bảy Mẫu Coconut Forest",
-      "address": "Bảy Mẫu Coconut Forest, Hoi An, Vietnam",
-      "city": "Hoi An",
-      "country": "Vietnam",
-      "lat": 15.875,
-      "lng": 108.37417,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Bảy Mẫu Coconut Forest (also known as Cẩm Thanh Coconut Forest) is a nipa palm forest (Nypa fruticans) associated with the wetland ecosystem in Cẩm Thanh Commune, Hội An, Quảng…",
       "source": "wikipedia"
     },
     {

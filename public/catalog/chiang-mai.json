@@ -5,7 +5,7 @@
   "currency": "THB",
   "lat": 18.7883,
   "lng": 98.9853,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "wk-chiang-mai-wat-chedi-luang",
@@ -19,20 +19,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Wat Chedi Luang (Lanna: ᩅᩢ᩠ᨯᩮᨧᨯᩦ᩠ᨿ᩺ᩉ᩠ᩅᩖᨩᩅᩴᩬᩁᩅᩥᩉᩣ᩠ᩁ; Thai: วัดเจดีย์หลวง, lit. 'Temple of the grand stupa') is a Buddhist temple in the historic centre of Chiang Mai, Thailand.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-chiang-mai-mueang-chiang-mai-district",
-      "name": "Mueang Chiang Mai district",
-      "address": "Mueang Chiang Mai district, Chiang Mai, Thailand",
-      "city": "Chiang Mai",
-      "country": "Thailand",
-      "lat": 18.79028,
-      "lng": 98.98444,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Mueang Chiang Mai (Thai: เมืองเชียงใหม่, pronounced [mɯ̄aŋ tɕʰīaŋ màj]; Lanna: ᨾᩮᩬᩥᨦᨩ᩠ᨿᨦᩉᩲ᩠ᨾ᩵, pronounced [mɯ̄aŋ tɕīaŋ màj]) is the capital district (amphoe mueang) of Chiang Ma…",
       "source": "wikipedia"
     },
     {
@@ -75,20 +61,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Wat Lok Moli (Lanna: ᩅᩢ᩠ᨯᩰᩃ᩠ᨠᩰᨾᩊᩦ; Thai: วัดโลกโมฬี, sometimes also seen written as Wat Lok Molee) is a Buddhist temple (Thai: Wat) in Chiang Mai, northern Thailand.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-chiang-mai-chiang-mai-flower-festival",
-      "name": "Chiang Mai Flower Festival",
-      "address": "Chiang Mai Flower Festival, Chiang Mai, Thailand",
-      "city": "Chiang Mai",
-      "country": "Thailand",
-      "lat": 18.78503,
-      "lng": 98.97802,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Chiang Mai Flower Festival (Thai: มหกรรม ไม้ ดอกไม้ ประดับ จังหวัด เชียงใหม่) is an annual celebration held in Chiang Mai, Thailand, that showcases a variety of flowers and…",
       "source": "wikipedia"
     },
     {

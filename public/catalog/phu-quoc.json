@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 10.2899,
   "lng": 103.984,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "vn-pq-hon-thom",
@@ -80,34 +80,6 @@
       },
       "notes": "Grilled sea urchin, coconut ice cream & Phu Quoc pepper snacks.",
       "source": "curated"
-    },
-    {
-      "id": "wk-phu-quoc-phu-quoc",
-      "name": "Phú Quốc",
-      "address": "Phú Quốc, Phu Quoc, Vietnam",
-      "city": "Phu Quoc",
-      "country": "Vietnam",
-      "lat": 10.23333,
-      "lng": 103.95,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Phú Quốc (Vietnamese: [fu˧˥ kuək̚˧˦]) is a special zone in An Giang province, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-phu-quoc-duong-dong-airport",
-      "name": "Duong Dong Airport",
-      "address": "Duong Dong Airport, Phu Quoc, Vietnam",
-      "city": "Phu Quoc",
-      "country": "Vietnam",
-      "lat": 10.22583,
-      "lng": 103.96083,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Phu Quoc Airport (IATA: PQC, ICAO: VVPQ) (Vietnamese: Sân bay Phú Quốc), also known as Duong Dong Airport (Vietnamese: Sân bay Dương Đông), was an airport located in Dương Đông…",
-      "source": "wikipedia"
     },
     {
       "id": "wk-phu-quoc-phu-quoc-national-park",

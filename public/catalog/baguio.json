@@ -5,7 +5,7 @@
   "currency": "PHP",
   "lat": 16.4023,
   "lng": 120.596,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "wk-baguio-camp-john-hay",
@@ -19,20 +19,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Camp John Hay is a mixed-used development which serves as a tourist destination and forest watershed reservation in Baguio, Philippines which was formerly a military base of the…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-baguio-session-road",
-      "name": "Session Road",
-      "address": "Session Road, Baguio, Philippines",
-      "city": "Baguio",
-      "country": "Philippines",
-      "lat": 16.41239,
-      "lng": 120.59766,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Session Road is a six-lane 1.7-kilometer (1.1 mi) major road in Baguio, Philippines.",
       "source": "wikipedia"
     },
     {
@@ -75,20 +61,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "The Baguio Cathedral and Diocesan Shrine of Our Lady of the Atonement is a Roman Catholic cathedral and the see of the Diocese of Baguio in the Philippines.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-baguio-diocese-of-baguio",
-      "name": "Diocese of Baguio",
-      "address": "Diocese of Baguio, Baguio, Philippines",
-      "city": "Baguio",
-      "country": "Philippines",
-      "lat": 16.4128,
-      "lng": 120.598,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Diocese of Baguio (Latin: Dioecesis Baghiopolitana) is a Latin Church of the Catholic Church in the Philippines comprising the city of Baguio and the province of Benguet on…",
       "source": "wikipedia"
     }
   ]

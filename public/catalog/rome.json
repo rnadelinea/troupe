@@ -5,22 +5,8 @@
   "currency": "EUR",
   "lat": 41.9028,
   "lng": 12.4964,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
-    {
-      "id": "wk-rome-italian-national-institute-of-statistics",
-      "name": "Italian National Institute of Statistics",
-      "address": "Italian National Institute of Statistics, Rome, Italy",
-      "city": "Rome",
-      "country": "Italy",
-      "lat": 41.89921,
-      "lng": 12.49588,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Italian National Institute of Statistics (Italian: Istituto nazionale di statistica; Istat) is the primary source of official statistics in Italy.",
-      "source": "wikipedia"
-    },
     {
       "id": "wk-rome-viminal-hill",
       "name": "Viminal Hill",
@@ -78,20 +64,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-rome-rome-department",
-      "name": "Rome (department)",
-      "address": "Rome (department), Rome, Italy",
-      "city": "Rome",
-      "country": "Italy",
-      "lat": 41.9,
-      "lng": 12.5,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Rome (French: [ʁɔm]) was a department of the First French Empire in present-day Italy.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-rome-ecstasy-of-saint-teresa",
       "name": "Ecstasy of Saint Teresa",
       "address": "Ecstasy of Saint Teresa, Rome, Italy",
@@ -103,20 +75,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "The Ecstasy of Saint Teresa (also known as Saint Teresa in Ecstasy; Italian: L'Estasi di Santa Teresa or Santa Teresa in estasi) is a sculptural altarpiece group in white marble…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-rome-brioni-brand",
-      "name": "Brioni (brand)",
-      "address": "Brioni (brand), Rome, Italy",
-      "city": "Rome",
-      "country": "Italy",
-      "lat": 41.90401,
-      "lng": 12.49438,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Brioni is an Italian menswear luxury fashion house based in Rome and specialised in sartorial ready-to-wear, leather goods, shoes, eyewear and fragrance, and provides a tailor-m…",
       "source": "wikipedia"
     },
     {

@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 10.7769,
   "lng": 106.7009,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "vn-cu-chi",
@@ -192,34 +192,6 @@
       "source": "curated"
     },
     {
-      "id": "wk-ho-chi-minh-city-south-vietnam",
-      "name": "South Vietnam",
-      "address": "South Vietnam, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.78,
-      "lng": 106.7,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Republic of Vietnam (RVN; Vietnamese: Việt Nam Cộng hòa, VNCH), commonly known as South Vietnam, was a country in Southeast Asia that existed from 1955 to 1975.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ho-chi-minh-city-ho-chi-minh-city",
-      "name": "Ho Chi Minh City",
-      "address": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.77556,
-      "lng": 106.70194,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Ho Chi Minh City (HCMC; Vietnamese: Thành phố Hồ Chí Minh, [tʰaɲ˨˩ fow˦˥ ho˨˩ cɪj˦˥ mɨn˧˧] ), formerly officially known as Saigon (Sài Gòn, [ʂaj˨˩ ɣɔŋ˨˩]), and still commonly re…",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-ho-chi-minh-city-ho-chi-minh-city-opera-house",
       "name": "Ho Chi Minh City Opera House",
       "address": "Ho Chi Minh City Opera House, Ho Chi Minh City, Vietnam",
@@ -231,34 +203,6 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "Saigon Opera House (Vietnamese: Nhà hát Thành phố, French: Théâtre Municipal de Saïgon) is a municipal opera house in downtown Saigon, now Ho Chi Minh City, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ho-chi-minh-city-rex-hotel",
-      "name": "Rex Hotel",
-      "address": "Rex Hotel, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.77583,
-      "lng": 106.7015,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Rex Hotel or Rex Hotel Saigon (Vietnamese: Khách Sạn Rex, French: Hôtel Rex de Saïgon) is a famous luxury and business hotel in Ho Chi Minh City, Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ho-chi-minh-city-ho-chi-minh-city-hall",
-      "name": "Ho Chi Minh City Hall",
-      "address": "Ho Chi Minh City Hall, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.7765,
-      "lng": 106.7009,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Ho Chi Minh City Hall, officially called the Ho Chi Minh City People's Council and People's Committee Head Office (Vietnamese: Trụ sở Hội đồng Nhân dân và Ủy ban Nhân dân Thành…",
       "source": "wikipedia"
     },
     {
@@ -274,48 +218,6 @@
       "defaultDurationMinutes": 120,
       "notes": "Museum of Ho Chi Minh City (Vietnamese: Bảo tàng Thành phố Hồ Chí Minh), formerly known as Gia Long Palace (Vietnamese: Dinh Gia Long), is a historical site and museum in Ho Chi…",
       "source": "wikipedia"
-    },
-    {
-      "id": "wk-ho-chi-minh-city-caravelle-hotel",
-      "name": "Caravelle Hotel",
-      "address": "Caravelle Hotel, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.7761,
-      "lng": 106.7033,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Caravelle Hotel Saigon, or also written as Hotel Caravelle Saigon and Caravelle Saigon Hotel (or shortly by exclude \"Saigon\"), is located in District 1, Ho Chi Minh City, Vi…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-ho-chi-minh-city-1960-south-vietnamese-coup-attempt",
-      "name": "1960 South Vietnamese coup attempt",
-      "address": "1960 South Vietnamese coup attempt, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.77556,
-      "lng": 106.70194,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "On 11 November 1960, a failed coup attempt against President Ngô Đình Diệm of South Vietnam was led by Lieutenant Colonel Vương Văn Đông and Colonel Nguyễn Chánh Thi of the Airb…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "ov-ho-chi-minh-city-n3235653239",
-      "name": "Highlands Coffee",
-      "address": "267 Hai Bà Trưng, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.78787,
-      "lng": 106.69174,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, vietnamese · Hours: Mo-Su 07:00-22:00",
-      "source": "overpass"
     },
     {
       "id": "ov-ho-chi-minh-city-n4183849494",
@@ -346,34 +248,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-ho-chi-minh-city-n4561370930",
-      "name": "Vietnamese Cuisine Lẩu Mắm Bà Du",
-      "address": "19 Trần Khắc Chân, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.79277,
-      "lng": 106.69136,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: vietnamese · Hours: Mo-Su 10:00-22:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ho-chi-minh-city-n3365758422",
-      "name": "The Coffee Bean & Tea Leaf",
-      "address": "37 Tôn Đức Thắng, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.78423,
-      "lng": 106.70369,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop",
-      "source": "overpass"
-    },
-    {
       "id": "ov-ho-chi-minh-city-n4110078089",
       "name": "FITO Museum of traditional Vietnamese medicine",
       "address": "41 Hoàng Dư Khương, Ho Chi Minh City, Vietnam",
@@ -385,20 +259,6 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "Hours: Mo-Su 08:30-17:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ho-chi-minh-city-n4274832591",
-      "name": "The Coffee House",
-      "address": "43;41 Hoa Hồng, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.7964,
-      "lng": 106.69097,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, vietnamese",
       "source": "overpass"
     },
     {
@@ -486,20 +346,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-ho-chi-minh-city-n1998235327",
-      "name": "Cafe Trung Nguyên Legend",
-      "address": "603 Đường Trần Hưng Ðạo, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.75637,
-      "lng": 106.68548,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop",
-      "source": "overpass"
-    },
-    {
       "id": "ov-ho-chi-minh-city-n2138695625",
       "name": "EL Gaucho",
       "address": "Hai Bà Trưng, Ho Chi Minh City, Vietnam",
@@ -542,20 +388,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-ho-chi-minh-city-n4596372690",
-      "name": "RUSSIAN Clothes Market",
-      "address": "Võ Văn Kiệt, Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.76174,
-      "lng": 106.69509,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "Hours: Mo-Su 09:00-21:00",
-      "source": "overpass"
-    },
-    {
       "id": "ov-ho-chi-minh-city-n4111509589",
       "name": "An Phu Hung River Park",
       "address": "Số 40 Tân Quy Đông, Ho Chi Minh City, Vietnam",
@@ -566,20 +398,6 @@
       "category": "sight",
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ho-chi-minh-city-n4516349194",
-      "name": "Takasimaya",
-      "address": "Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.77315,
-      "lng": 106.70053,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "Hours: Mo-Fr 09:30-21:30; Sa-Su 09:30-22:00",
       "source": "overpass"
     },
     {
@@ -616,19 +434,6 @@
       "country": "Vietnam",
       "lat": 10.76337,
       "lng": 106.6776,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-ho-chi-minh-city-n2624268215",
-      "name": "Station Mall",
-      "address": "Ho Chi Minh City, Vietnam",
-      "city": "Ho Chi Minh City",
-      "country": "Vietnam",
-      "lat": 10.80117,
-      "lng": 106.73316,
       "category": "other",
       "listCategoryKey": "shopping",
       "defaultDurationMinutes": 90,

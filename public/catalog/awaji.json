@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.44,
   "lng": 134.87,
-  "updatedAt": "2026-12-24T09:47:10.769Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "awaji-awaji-yumebutai",
@@ -188,48 +188,6 @@
       "theme": "shops",
       "defaultDurationMinutes": 40,
       "source": "curated"
-    },
-    {
-      "id": "wk-awaji-awaji-island",
-      "name": "Awaji Island",
-      "address": "Awaji Island, Awaji, Japan",
-      "city": "Awaji",
-      "country": "Japan",
-      "lat": 34.38333,
-      "lng": 134.83333,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Awaji Island (淡路島, Awaji-shima; Japanese pronunciation: [aꜜwaʑi, awaʑiꜜɕima]) is an island in Hyōgo Prefecture, Japan, in the eastern part of the Seto Inland Sea between the isl…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-awaji-awaji-hyogo",
-      "name": "Awaji, Hyōgo",
-      "address": "Awaji, Hyōgo, Awaji, Japan",
-      "city": "Awaji",
-      "country": "Japan",
-      "lat": 34.43333,
-      "lng": 134.91667,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Awaji (淡路市, Awaji-shi; Japanese pronunciation: [aꜜwaʑi, awaʑiꜜɕi]) is a city located on Awaji Island in Hyōgo Prefecture, Japan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-awaji-tsuna-district",
-      "name": "Tsuna District",
-      "address": "Tsuna District, Awaji, Japan",
-      "city": "Awaji",
-      "country": "Japan",
-      "lat": 34.383,
-      "lng": 134.836,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Tsuna (津名郡, Tsuna-gun) was a district located in Hyōgo Prefecture, Japan.",
-      "source": "wikipedia"
     }
   ]
 }

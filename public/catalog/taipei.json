@@ -5,7 +5,7 @@
   "currency": "TWD",
   "lat": 25.033,
   "lng": 121.5654,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "tw-taipei-101",
@@ -78,90 +78,6 @@
       "source": "curated"
     },
     {
-      "id": "wk-taipei-taipei-world-trade-center",
-      "name": "Taipei World Trade Center",
-      "address": "Taipei World Trade Center, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.03389,
-      "lng": 121.56222,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Taipei World Trade Center (TWTC; Chinese: 臺北世界貿易中心; pinyin: Táiběi Shìjiè Màoyì Zhōngxīn) was inaugurated in January 1986 by Taiwan's foremost trade promotion organization,…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-taipei-grand-hyatt-taipei",
-      "name": "Grand Hyatt Taipei",
-      "address": "Grand Hyatt Taipei, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.03547,
-      "lng": 121.56253,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Grand Hyatt Taipei (Chinese: 台北君悅酒店; pinyin: Táiběi Jūnyuè Jiǔdiàn) is a 5-star luxury hotel in Taipei, Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-taipei-xiangshan-metro-station",
-      "name": "Xiangshan metro station",
-      "address": "Xiangshan metro station, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.0327,
-      "lng": 121.5689,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Taipei Metro Xiangshan station is a metro station on the Red Line located in Xinyi, Taipei, Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-taipei-macau-economic-and-cultural-office-taiwan",
-      "name": "Macau Economic and Cultural Office (Taiwan)",
-      "address": "Macau Economic and Cultural Office (Taiwan), Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.03361,
-      "lng": 121.56472,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Macau Economic and Cultural Office (traditional Chinese: 澳門經濟文化辦事處; simplified Chinese: 澳门经济文化办事处; pinyin: Àomén Jīngjì Wénhuà Bànshì Chù; Portuguese: Delegação Económica e…",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-taipei-european-economic-and-trade-office-in-taiwan",
-      "name": "European Economic and Trade Office in Taiwan",
-      "address": "European Economic and Trade Office in Taiwan, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.03444,
-      "lng": 121.56119,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The European Economic and Trade Office in Taiwan (EETO; Chinese: 歐洲經貿辦事處; pinyin: Ōuzhōu Jīngmào Bànshì Chù) is the representative office of European Union (EU) in Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-taipei-german-institute-taipei",
-      "name": "German Institute, Taipei",
-      "address": "German Institute, Taipei, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.03361,
-      "lng": 121.56444,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The German Institute Taipei (German: Deutsches Institut Taipei; Chinese: 德國在台協會) is the overseas representative office of Germany in Taiwan, which promotes the non-diplomatic Ge…",
-      "source": "wikipedia"
-    },
-    {
       "id": "ov-taipei-n1707866520",
       "name": "Gallery of NTU History",
       "address": "1 羅斯福路四段, Taipei, Taiwan",
@@ -173,33 +89,6 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "Hours: Mo 09:00-17:00, We-Fr 09:00-17:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1707904027",
-      "name": "National Taiwan University Archives",
-      "address": "18 思源街, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.01394,
-      "lng": 121.52873,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "Hours: Mo-Fr 10:00-16:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1707904029",
-      "name": "Anthropology museum",
-      "address": "1 羅斯福路四段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.01779,
-      "lng": 121.53493,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
       "source": "overpass"
     },
     {
@@ -230,73 +119,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-taipei-n469620172",
-      "name": "Starbucks",
-      "address": "175 辛亥路二段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.02174,
-      "lng": 121.54126,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop · Hours: Mo-Fr 06:30-20:00; Sa,Su 06:30-19:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1707866516",
-      "name": "Physical Heritage Hall",
-      "address": "Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.01685,
-      "lng": 121.53606,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1707866560",
-      "name": "Animal Museum",
-      "address": "Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.01559,
-      "lng": 121.53897,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1735966199",
-      "name": "Ikari Coffee",
-      "address": "155 南昌路一段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.0293,
-      "lng": 121.51877,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop · Hours: Mo-Su 07:00-22:30",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1997001712",
-      "name": "Common three pine",
-      "address": "Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.01571,
-      "lng": 121.53748,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
       "id": "ov-taipei-n2058250154",
       "name": "My Desy",
       "address": "84-6 新生南路三段, Taipei, Taiwan",
@@ -308,20 +130,6 @@
       "listCategoryKey": "cafes",
       "defaultDurationMinutes": 60,
       "notes": "Cuisine: coffee_shop · Hours: Mo-Fr 10:30-22:00; Sa-Su 13:00-22:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n2136854023",
-      "name": "Mr. Brown",
-      "address": "218 南京東路二段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.05176,
-      "lng": 121.53634,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop · Hours: Mo-Fr 07:00-22:00; Sa-Su 07:30-22:00",
       "source": "overpass"
     },
     {
@@ -339,20 +147,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-taipei-n2146172802",
-      "name": "Barista Coffee",
-      "address": "3 民權東路三段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.06257,
-      "lng": 121.54113,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop · Hours: Mo-Su 07:00-21:00",
-      "source": "overpass"
-    },
-    {
       "id": "ov-taipei-n2163618634",
       "name": "Spiga",
       "address": "96 龍江路, Taipei, Taiwan",
@@ -364,20 +158,6 @@
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 75,
       "notes": "Cuisine: pizza, pasta · Hours: Mo-Su 11:00-21:30",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n2179760051",
-      "name": "Sushiro",
-      "address": "2 民權東路三段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.06214,
-      "lng": 121.53754,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: sushi · Hours: Mo-Su 11:00-22:30",
       "source": "overpass"
     },
     {
@@ -395,20 +175,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-taipei-n2307723073",
-      "name": "My Warn Day Care & Brunch",
-      "address": "55 木柵路三段, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 24.98865,
-      "lng": 121.56648,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: american, breakfast · Hours: 06:30-20:00",
-      "source": "overpass"
-    },
-    {
       "id": "ov-taipei-n2328249399",
       "name": "Formosa Chang",
       "address": "70 南昌路一段, Taipei, Taiwan",
@@ -420,20 +186,6 @@
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 75,
       "notes": "Cuisine: taiwanese · Hours: Mo-Su 10:00-22:30",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n2341919465",
-      "name": "85°C Bakery Cafe",
-      "address": "6 寧波東街, Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.03205,
-      "lng": 121.51991,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop · Hours: Mo-Su 07:00-23:00",
       "source": "overpass"
     },
     {
@@ -530,19 +282,6 @@
       "category": "other",
       "listCategoryKey": "shopping",
       "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-taipei-n1707866538",
-      "name": "Insect specimen museum",
-      "address": "Taipei, Taiwan",
-      "city": "Taipei",
-      "country": "Taiwan",
-      "lat": 25.01108,
-      "lng": 121.54077,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
       "source": "overpass"
     }
   ]

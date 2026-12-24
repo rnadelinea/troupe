@@ -5,7 +5,7 @@
   "currency": "TWD",
   "lat": 22.6273,
   "lng": 120.3014,
-  "updatedAt": "2026-12-23T09:16:29.632Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "wk-kaohsiung-liouhe-night-market",
@@ -47,76 +47,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "The Love River (simplified Chinese: 爱河; traditional Chinese: 愛河; pinyin: Ài Hé; Pe̍h-ōe-jī: Ài-hô) is a river in southern Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-kaohsiung-urban-spotlight-arcade",
-      "name": "Urban Spotlight Arcade",
-      "address": "Urban Spotlight Arcade, Kaohsiung, Taiwan",
-      "city": "Kaohsiung",
-      "country": "Taiwan",
-      "lat": 22.62167,
-      "lng": 120.29833,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "The Urban Spotlight Arcade (Chinese: 城市光廊; pinyin: Chéngshì Guāng Láng) is located at Central Park, Cianjin District, Kaohsiung, Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-kaohsiung-diocese-of-kaohsiung",
-      "name": "Diocese of Kaohsiung",
-      "address": "Diocese of Kaohsiung, Kaohsiung, Taiwan",
-      "city": "Kaohsiung",
-      "country": "Taiwan",
-      "lat": 22.6204,
-      "lng": 120.2916,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "The Diocese of Kaohsiung (Lat: Dioecesis Kaohsiungensis) is a Latin Church diocese of the  Catholic Church in Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-kaohsiung-formosa-boulevard-metro-station",
-      "name": "Formosa Boulevard metro station",
-      "address": "Formosa Boulevard metro station, Kaohsiung, Taiwan",
-      "city": "Kaohsiung",
-      "country": "Taiwan",
-      "lat": 22.63144,
-      "lng": 120.30197,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Formosa Boulevard (Chinese: 美麗島站; Pe̍h-ōe-jī: Bí-lē-tó-chām) is a station of Kaohsiung Metro located in Sinsing District, Kaohsiung, Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-kaohsiung-central-park-metro-station-taiwan",
-      "name": "Central Park metro station (Taiwan)",
-      "address": "Central Park metro station (Taiwan), Kaohsiung, Taiwan",
-      "city": "Kaohsiung",
-      "country": "Taiwan",
-      "lat": 22.62472,
-      "lng": 120.30131,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Central Park is a station on the Red line of Kaohsiung MRT in Sinsing District, Kaohsiung, Taiwan.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-kaohsiung-cianjin-metro-station",
-      "name": "Cianjin metro station",
-      "address": "Cianjin metro station, Kaohsiung, Taiwan",
-      "city": "Kaohsiung",
-      "country": "Taiwan",
-      "lat": 22.62889,
-      "lng": 120.29444,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Cianjin is a station on the Orange line of Kaohsiung Metro in Cianjin District, Kaohsiung, Taiwan.",
       "source": "wikipedia"
     }
   ]

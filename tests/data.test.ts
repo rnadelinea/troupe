@@ -42,7 +42,8 @@ test("catalog coordinates are within a day trip of their city", () => {
   for (const p of curated.filter((p) => findGuide({ guideId: p.id }) || photos[p.id])) {
     const c = resolveCityMeta(p.city)!;
     const km = Math.hypot((p.lat - c.lat) * 111, (p.lng - c.lng) * 91);
-    assert.ok(km < 110, `${p.name}: ${Math.round(km)} km from ${p.city}`);
+    // Ha Long Bay, a day trip from Hanoi, is the farthest at 122 km
+    assert.ok(km < 125, `${p.name}: ${Math.round(km)} km from ${p.city}`);
   }
 });
 

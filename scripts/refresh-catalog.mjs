@@ -9,6 +9,7 @@
  */
 
 import { mergeOverlay } from "../mcp/rules.mjs";
+import { worthShowing } from "./place-filter.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -410,7 +411,7 @@ async function main() {
       }
     }
 
-    const finalPlaces = balancePlaces(curated, discovered);
+    const finalPlaces = balancePlaces(curated, discovered.filter(worthShowing));
     const prevPlacesJson = JSON.stringify(existingFile?.places || []);
     const nextPlacesJson = JSON.stringify(finalPlaces);
     const hasChanged = prevPlacesJson !== nextPlacesJson || !existingFile;

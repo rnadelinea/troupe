@@ -45,7 +45,7 @@ export const PlacePhoto = memo(function PlacePhoto({
 }: PlacePhotoProps) {
   const ref = useRef<HTMLElement | null>(null);
   const checked = checkedPhoto(name, city);
-  const original = guidePhotoUrl(findGuide({ guideId, name })) ?? checked?.url ?? null;
+  const original = checked?.url ?? guidePhotoUrl(findGuide({ guideId, name })) ?? null;
   const guideUrl = thumbnail && original
     ? original.replace(/\/(guide|places)\/([^/]+\.webp)$/, `/thumbs/${thumbnail}/$1/$2`)
     : original;

@@ -5,7 +5,7 @@
   "currency": "SGD",
   "lat": 1.3521,
   "lng": 103.8198,
-  "updatedAt": "2026-12-24T09:47:10.769Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "sg-gardens",
@@ -106,48 +106,6 @@
       "source": "wikipedia"
     },
     {
-      "id": "wk-singapore-marymount-mrt-station",
-      "name": "Marymount MRT station",
-      "address": "Marymount MRT station, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.34917,
-      "lng": 103.83944,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Marymount MRT station is an underground Mass Rapid Transit (MRT) station on the Circle Line (CCL) in Bishan, Singapore.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-singapore-bukit-brown-mrt-station",
-      "name": "Bukit Brown MRT station",
-      "address": "Bukit Brown MRT station, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.33361,
-      "lng": 103.83,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Bukit Brown MRT station is a future underground Mass Rapid Transit (MRT) station on the Circle Line (CCL), located in Novena planning area, Singapore.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-singapore-ai-tong-school",
-      "name": "Ai Tong School",
-      "address": "Ai Tong School, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.36056,
-      "lng": 103.83278,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Ai Tong School (simplified Chinese: 爱同学校; traditional Chinese: 愛同學校; pinyin: Àitóng xuéxiào) is a primary school located in Bishan, Singapore.",
-      "source": "wikipedia"
-    },
-    {
       "id": "wk-singapore-lower-peirce-reservoir",
       "name": "Lower Peirce Reservoir",
       "address": "Lower Peirce Reservoir, Singapore, Singapore",
@@ -173,20 +131,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Syonan Jinja (昭南神社, Shōnan Jinja; lit.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-singapore-sin-ming",
-      "name": "Sin Ming",
-      "address": "Sin Ming, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.35652,
-      "lng": 103.83679,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Sin Ming (Chinese: 新民) is a housing estate located in the subzone of Upper Thomson in the town of Bishan, Singapore.",
       "source": "wikipedia"
     },
     {
@@ -301,34 +245,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-singapore-n3759892467",
-      "name": "Saizeriya",
-      "address": "Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.31682,
-      "lng": 103.84381,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: italian",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n4715290933",
-      "name": "Starbucks",
-      "address": "Coronation Road, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.32363,
-      "lng": 103.81032,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop",
-      "source": "overpass"
-    },
-    {
       "id": "ov-singapore-n9271817274",
       "name": "Din Tai Fung",
       "address": "238 Thomson Road, Singapore, Singapore",
@@ -396,20 +312,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-singapore-n4605978589",
-      "name": "Toast Box",
-      "address": "Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.3203,
-      "lng": 103.84341,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop",
-      "source": "overpass"
-    },
-    {
       "id": "ov-singapore-n602090006",
       "name": "Sundial Garden",
       "address": "Singapore, Singapore",
@@ -446,19 +348,6 @@
       "category": "food",
       "listCategoryKey": "cafes",
       "defaultDurationMinutes": 60,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n4615939291",
-      "name": "Hawker Centre",
-      "address": "Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.35328,
-      "lng": 103.83487,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
       "source": "overpass"
     },
     {
@@ -502,20 +391,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-singapore-n10559834077",
-      "name": "MOE Heritage Centre",
-      "address": "565 Balestier Road, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.32582,
-      "lng": 103.84487,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "notes": "Hours: Mo-Fr 10:00-17:00",
-      "source": "overpass"
-    },
-    {
       "id": "ov-singapore-n1699416853",
       "name": "Kebun Baru Market",
       "address": "226D Ang Mo Kio Avenue 1, Singapore, Singapore",
@@ -523,45 +398,6 @@
       "country": "Singapore",
       "lat": 1.36684,
       "lng": 103.83918,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n9457436890",
-      "name": "Lorong 4 Blk 93 Market and Hawker Centre",
-      "address": "93 Lorong 4 Toa Payoh, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.33845,
-      "lng": 103.84956,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n9457438580",
-      "name": "Bishan Street 11 Wet Market",
-      "address": "151A Bishan Street 11, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.34549,
-      "lng": 103.85519,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n9710780873",
-      "name": "Ang Mo Kio Blk 724 Wet Market",
-      "address": "724 Ang Mo Kio Central 2, Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.37239,
-      "lng": 103.84658,
       "category": "other",
       "listCategoryKey": "shopping",
       "defaultDurationMinutes": 90,
@@ -588,46 +424,6 @@
       "country": "Singapore",
       "lat": 1.3227,
       "lng": 103.85207,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n6362350487",
-      "name": "Courts",
-      "address": "Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.33188,
-      "lng": 103.84984,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "notes": "Hours: Mo-Su 11:00-22:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n1541260942",
-      "name": "Police Heritage Centre",
-      "address": "Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.32441,
-      "lng": 103.84549,
-      "category": "activity",
-      "listCategoryKey": "activities",
-      "defaultDurationMinutes": 120,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-singapore-n10285452503",
-      "name": "Railway Museum",
-      "address": "Singapore, Singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.33457,
-      "lng": 103.78152,
       "category": "activity",
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,

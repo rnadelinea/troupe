@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 22.3364,
   "lng": 103.8438,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-24T12:44:59.768Z",
   "places": [
     {
       "id": "vn-sapa-fansipan",
@@ -93,34 +93,6 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "Fansipan (Vietnamese: Phan Xi Păng IPA: [fān.ʂī.pɐ̄ŋ], ) is a mountain in Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-sapa-sa-pa-town",
-      "name": "Sa Pa (town)",
-      "address": "Sa Pa (town), Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.34056,
-      "lng": 103.83083,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Sa Pa (Vietnamese pronunciation: [ʂaː paː], also written Sapa; French: Chapa) is a former district-level town (thị xã) in Lào Cai province in the Northwest region of Vietnam.",
-      "source": "wikipedia"
-    },
-    {
-      "id": "wk-sapa-ta-phin",
-      "name": "Tả Phìn",
-      "address": "Tả Phìn, Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.39508,
-      "lng": 103.84293,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "notes": "Tả Phìn is a commune in Lào Cai province, Vietnam.",
       "source": "wikipedia"
     },
     {
@@ -347,20 +319,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-sapa-n5097249121",
-      "name": "Công Café",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.33631,
-      "lng": 103.84304,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, vietnamese",
-      "source": "overpass"
-    },
-    {
       "id": "ov-sapa-n5350810721",
       "name": "Dao coffee",
       "address": "Đường Thạch Sơn, Sapa, Vietnam",
@@ -375,20 +333,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-sapa-n6420009785",
-      "name": "Y Linh Ho Stopping Point",
-      "address": "Lao Chai San, Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.31439,
-      "lng": 103.85726,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: chicken, regional, noodles, oriental, sandwich, vietnamese, coffee_shop, curry, ice_cream, local, deli, tea, burger",
-      "source": "overpass"
-    },
-    {
       "id": "ov-sapa-n4811351954",
       "name": "Sapa Market",
       "address": "Sapa, Vietnam",
@@ -400,59 +344,6 @@
       "listCategoryKey": "shopping",
       "defaultDurationMinutes": 90,
       "notes": "Hours: Mo-Su 06:00-14:00",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-n13282529025",
-      "name": "Highlands Coffee",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.33501,
-      "lng": 103.84067,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
-      "notes": "Cuisine: coffee_shop, vietnamese",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-w672018312",
-      "name": "Suspension Bridge",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.30958,
-      "lng": 103.86069,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-w1574003342",
-      "name": "Town Square",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.33522,
-      "lng": 103.84146,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-n1500165429",
-      "name": "Viewpoint blocked October 2026",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.32722,
-      "lng": 103.84856,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
       "source": "overpass"
     },
     {
@@ -479,45 +370,6 @@
       "category": "sight",
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-n6873081194",
-      "name": "Cave",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.35167,
-      "lng": 103.8555,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-n14348643202",
-      "name": "Love market",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.33946,
-      "lng": 103.85131,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
-      "source": "overpass"
-    },
-    {
-      "id": "ov-sapa-w1419391636",
-      "name": "Night market",
-      "address": "Sapa, Vietnam",
-      "city": "Sapa",
-      "country": "Vietnam",
-      "lat": 22.3386,
-      "lng": 103.85155,
-      "category": "other",
-      "listCategoryKey": "shopping",
-      "defaultDurationMinutes": 90,
       "source": "overpass"
     }
   ]

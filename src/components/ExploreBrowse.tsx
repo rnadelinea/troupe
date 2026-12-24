@@ -22,8 +22,9 @@ const HERO = 8;
 
 /** 2 for a clean photo, 1 for a frame from a reel, which may have a caption on it, 0 for a drawing */
 const photoRank = (item: PlaceSearchResult) => {
+  if (checkedPhoto(item.name, item.city)?.url) return 2;
   const cover = findGuide(item)?.photos?.[0];
-  return cover ? (cover.startsWith("ig_") ? 1 : 2) : checkedPhoto(item.name, item.city)?.url ? 2 : 0;
+  return cover ? (cover.startsWith("ig_") ? 1 : 2) : 0;
 };
 const plainName = (name: string) => name.replace(/\s*\(.*?\)/g, "").trim() || name;
 
