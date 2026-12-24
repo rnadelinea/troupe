@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-24T13:12:08.827Z",
+  "updatedAt": "2026-12-24T15:50:23.433Z",
   "cities": [
     {
       "slug": "hanoi",
       "city": "Hanoi",
       "country": "Vietnam",
-      "count": 29,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 28,
+      "updatedAt": "2026-12-24T15:50:23.433Z"
     },
     {
       "slug": "da-nang",

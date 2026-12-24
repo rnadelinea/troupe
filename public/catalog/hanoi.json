@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 21.0285,
   "lng": 105.8542,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-24T15:50:23.433Z",
   "places": [
     {
       "id": "vn-hanoi-old-quarter",
@@ -295,19 +295,6 @@
       "listCategoryKey": "cafes",
       "defaultDurationMinutes": 60,
       "notes": "Cuisine: coffee_shop · Hours: Mo-Su 08:30-22:30",
-      "source": "overpass"
-    },
-    {
-      "id": "ov-hanoi-n4311854914",
-      "name": "Giang Cafe Hanoi",
-      "address": "39 Phố Nguyễn Hữu Huân, Hanoi, Vietnam",
-      "city": "Hanoi",
-      "country": "Vietnam",
-      "lat": 21.03361,
-      "lng": 105.85462,
-      "category": "food",
-      "listCategoryKey": "cafes",
-      "defaultDurationMinutes": 60,
       "source": "overpass"
     },
     {

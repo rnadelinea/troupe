@@ -19,6 +19,8 @@ const NOT_A_NAME =
   /\b(scam|blocked|closed|chemical|shipping|philippines|day care|archives?|heritage hall|heritage centre|wet market|blk|dai ly|computer|clothes|store|at the end of|stopping point)\b|^(old |love |the )?(night |public |town |suspension |hawker |local |lonely |animal |insect |anthropology |sports |railway |coconut )?(market|square|bridge|centre|center|cave|cafe|museum|viewpoint|road|beach|restaurant|plaza)$|^(herbal tea shop|milk cafe|goat meat restaurant|coffee asian|restaurant viet cuisine|vietnamese cuisine.*|insect specimen museum|entrance zipline|km 0|common three pine|love market|station mall)$/;
 
 export function worthShowing(place) {
+  // Same cafe at 39 Nguyen Huu Huan as the curated vn-giang-egg-coffee.
+  if (place.id === "ov-hanoi-n4311854914") return false;
   const name = plain(place.name);
   if (place.source === "overpass") return !CHAIN.test(name) && !NOT_A_NAME.test(name);
   if (place.source !== "wikipedia") return true;

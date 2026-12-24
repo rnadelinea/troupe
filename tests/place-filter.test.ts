@@ -14,6 +14,8 @@ test("places from the web are sights, not whatever is near the city's middle", (
   assert.ok(!wiki("Central Park metro station", "Central Park is a station on the Red line."));
   assert.ok(!wiki("HMS Stoic", "HMS Stoic was a S-class submarine."));
   assert.ok(osm("Thip Samai"));
+  assert.ok(!worthShowing({ id: "ov-hanoi-n4311854914", source: "overpass", name: "Giang Cafe Hanoi" }));
+  assert.ok(worthShowing({ id: "vn-giang-egg-coffee", source: "curated", name: "Cafe Giang" }));
   assert.ok(!osm("7-Eleven"));
   assert.ok(!osm("Tram Anh (SCAM no prices on menu)"));
 });
