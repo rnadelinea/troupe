@@ -27,6 +27,20 @@ Trip photos are checked against `firestore.rules`: the Worker asks Firestore for
 asking, so only members get in. Saving a photo costs one Firestore read. Looking at them costs about one a minute per trip, since the Worker
 remembers the answer that long, and phones then keep a copy. Only the trip's owner can delete all its photos.
 
+## Google photos
+
+Places without a free photo can show one from Google when they're opened. Google gives 1,000 a month free and
+then charges, so the Worker stops at 900 a month, and 60 a day per person (`wrangler.jsonc`). Finding the place is
+free without limit. Nothing from Google is stored, as its terms require. Off until there's a key:
+
+1. In Google Cloud, turn on **Places API (New)**. It needs billing, even for free use.
+2. Create an API key that can only use Places API (New). Nobody else sees it: it stays in the Worker.
+3. Under Quotas for that API, limit photo requests to 100 a day, as a second line of defense.
+4. `npx wrangler secret put GOOGLE_PLACES_KEY`, then `npx wrangler deploy`
+
+`GET /v1/usage` with the admin token shows how many were used this month. This count only covers this Worker, so don't
+use the key anywhere else.
+
 ## Setting it up
 
 Steps 1 to 6 are done. The Worker is live at `https://troupe-storage.troupe-07d.workers.dev`, in its own

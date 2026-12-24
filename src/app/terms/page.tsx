@@ -73,7 +73,8 @@ export default function TermsPage() {
       <p>
         Troupe uses and links to services run by others, such as Google, Cloudflare, OpenStreetMap, Klook, YouTube and
         Instagram. Their own terms apply, and Troupe isn’t responsible for them. Names and logos belong to their
-        owners. Showing them doesn’t mean those companies sponsor or endorse Troupe.
+        owners. Showing them doesn’t mean those companies sponsor or endorse Troupe. Photos marked Google Maps come
+        with <a href="https://maps.google.com/help/terms_maps/">Google’s terms</a>.
       </p>
 
       <h2>No guarantees</h2>

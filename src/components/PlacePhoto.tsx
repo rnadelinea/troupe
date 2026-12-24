@@ -32,6 +32,8 @@ interface PlacePhotoProps {
   /** Personal photos take priority over the downloaded guide. */
   attachment?: ImageAttachment;
   thumbnail?: "small" | "card";
+  /** Used when the guide has no photo of its own */
+  fallback?: string;
 }
 
 export const PlacePhoto = memo(function PlacePhoto({
@@ -42,10 +44,11 @@ export const PlacePhoto = memo(function PlacePhoto({
   guideId,
   attachment,
   thumbnail,
+  fallback,
 }: PlacePhotoProps) {
   const ref = useRef<HTMLElement | null>(null);
   const checked = checkedPhoto(name, city);
-  const original = guidePhotoUrl(findGuide({ guideId, name })) ?? checked?.url ?? null;
+  const original = guidePhotoUrl(findGuide({ guideId, name })) ?? checked?.url ?? fallback ?? null;
   const guideUrl = thumbnail && original
     ? original.replace(/\/(guide|places)\/([^/]+\.webp)$/, `/thumbs/${thumbnail}/$1/$2`)
     : original;

@@ -26,6 +26,9 @@
     "MAX_USER_BYTES": "500000000",
     "MAX_WRITES_PER_MONTH": "100000",
     // So one account can't use up everybody's month
-    "MAX_USER_WRITES_PER_DAY": "500"
+    "MAX_USER_WRITES_PER_DAY": "500",
+    // Google gives 1,000 photos a month free, then charges, so the Worker stops first
+    "MAX_GOOGLE_PHOTOS_PER_MONTH": "900",
+    "MAX_USER_GOOGLE_PHOTOS_PER_DAY": "60"
   }
 }
