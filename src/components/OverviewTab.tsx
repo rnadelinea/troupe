@@ -92,6 +92,10 @@ export const OverviewTab = memo(function OverviewTab({
     })
     .filter(({ total }) => total > 0);
 
+  const unpriced = trip.items.filter(
+    (i) => i.stay !== "out" && !(getBudgetPhpPerPerson(getEffectiveField(i.budget), travelerCount, rates.toPhp) > 0)
+  ).length;
+
   return (
     <div className="winter space-y-5 pb-6 text-[15px] tabular-nums">
       <div className="flex items-baseline justify-between gap-4">
@@ -107,6 +111,10 @@ export const OverviewTab = memo(function OverviewTab({
       </div>
 
       {types.length === 0 && <p className="text-muted">Add a price to a stop or a flight to see it here</p>}
+
+      {types.length > 0 && unpriced > 0 && (
+        <p className="text-muted">{unpriced === 1 ? "1 stop has" : `${unpriced} stops have`} no price yet</p>
+      )}
 
       {types.length > 1 && (
         <div className="budget-bar" aria-hidden="true">

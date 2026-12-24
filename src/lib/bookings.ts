@@ -165,14 +165,21 @@ function busyOn(trip: Trip, day: TripDay, exceptId?: string): Span[] {
 const endOf = (s: Span) => s.startMinutes + s.durationMinutes;
 const roundUp = (minutes: number) => Math.ceil(minutes / 15) * 15;
 
+/** A new stop after this would be at night. Then it goes in an earlier gap, if the day has one */
+const LATE = 18 * 60;
+const USUAL_STOP = 90;
+
 /** When a new stop starts: after the day's last one, and never before landing. */
 export function nextStart(trip: Trip, day: TripDay, now: number | null): number {
   const stops = trip.items.filter((i) => i.dayId === day.id && !i.isAllDay);
   const arrivals = flightStops(trip, day).filter((e) => e.flightPart === "out");
-  return Math.min(
-    21 * 60,
-    roundUp(Math.max(9 * 60, now ?? 0, ...[...stops, ...arrivals].map((s) => endOf(s) + 30)))
-  );
+  const after = roundUp(Math.max(9 * 60, now ?? 0, ...[...stops, ...arrivals].map((s) => endOf(s) + 30)));
+  if (after <= LATE) return after;
+  let gap = roundUp(Math.max(9 * 60, now ?? 0, ...arrivals.map((s) => endOf(s) + 30)));
+  for (const s of busyOn(trip, day)) {
+    if (s.startMinutes < gap + USUAL_STOP + 30 && endOf(s) + 30 > gap) gap = roundUp(endOf(s) + 30);
+  }
+  return Math.min(21 * 60, gap);
 }
 
 /** The first gap from the usual check-in time on. */

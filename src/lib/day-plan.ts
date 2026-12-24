@@ -70,6 +70,22 @@ function flightIssue(
   return "";
 }
 
+/** Only plain hours such as "9:00–17:00" count. Anything with exceptions is left alone. */
+function hoursIssue(hours: string | undefined, officialLastEntry: string | undefined, start: number, end: number): string {
+  const m = hours?.match(
+    /^(?:Daily )?(\d{1,2}:\d\d)–(\d{1,2}:\d\d)(?: JST)?(?:, last entry (\d{1,2}:\d\d))?$/
+  );
+  const lastEntry = officialLastEntry ?? m?.[3];
+  if (lastEntry && start > minutesOf(lastEntry.padStart(5, "0"))) {
+    return `Last entry is ${formatMinutesToTime(minutesOf(lastEntry.padStart(5, "0")))}`;
+  }
+  if (!m) return "";
+  const [open, close] = [toMinutes(m[1]), toMinutes(m[2])];
+  if (close <= open) return "";
+  if (start < open) return `Opens at ${formatMinutesToTime(open)}`;
+  return end > close ? `Closes at ${formatMinutesToTime(close)}` : "";
+}
+
 /** What to check before keeping a stop at this day and time. */
 export function getItemIssues(
   trip: Trip,
@@ -85,9 +101,11 @@ export function getItemIssues(
   });
   const city = getEffectiveField(item.location)?.city;
   issues.push(placeDateIssue(guide, item.title, city, day.date));
-  const lastEntry = guide?.hours ? undefined : placeFacts(item.title, city, [day.date])?.lastEntry;
-  if (lastEntry && !item.isAllDay && startMinutes > minutesOf(lastEntry)) {
-    issues.push(`Last entry is ${formatMinutesToTime(minutesOf(lastEntry))}`);
+  if (!item.isAllDay) {
+    const official = guide?.hours ? null : placeFacts(item.title, city, [day.date]);
+    // A guide entry for an event has that event's hours, not every day's
+    const hours = guide?.hours ? (guide.dates ? undefined : guide.hours) : official?.hours;
+    issues.push(hoursIssue(hours, official?.lastEntry, startMinutes, startMinutes + item.durationMinutes));
   }
 
   if (!item.isAllDay) {
@@ -102,16 +120,6 @@ export function getItemIssues(
     }
   }
   return issues.filter(Boolean);
-}
-
-/** Only plain hours such as "9:00–17:00" count. Anything with exceptions is left alone. */
-function closingMinutes(hours?: string): number | null {
-  const m = hours?.match(
-    /^(?:Daily )?(\d{1,2}:\d\d)–(\d{1,2}:\d\d)(?: JST)?(?:, last entry \d{1,2}:\d\d)?$/
-  );
-  if (!m) return null;
-  const [open, close] = [toMinutes(m[1]), toMinutes(m[2])];
-  return close > open ? close : null;
 }
 
 export interface DelayRow {
@@ -160,15 +168,9 @@ export function planDelay(
             o.startMinutes + o.item.durationMinutes > row.startMinutes
         )
       : undefined;
-    const closes = closingMinutes(
-      findGuide({ guideId: row.item.guideId, name: row.item.title })?.hours ??
-        placeFacts(row.item.title, getEffectiveField(row.item.location)?.city, [day.date])?.hours
-    );
     const issue = clash
       ? `Overlaps ${clash.item.title}`
-      : closes !== null && end > closes
-        ? `Closes at ${formatMinutesToTime(closes)}`
-        : getItemIssues(trip, day, row.item, row.startMinutes)[0] ?? "";
+      : getItemIssues(trip, day, row.item, row.startMinutes)[0] ?? "";
     return { ...row, issue };
   });
 }

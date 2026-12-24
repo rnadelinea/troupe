@@ -354,8 +354,8 @@ async function queryPhotonSearch(
       items.sort((a, b) => {
         const aLocal = a.distanceKm <= 80 ? 0 : 1;
         const bLocal = b.distanceKm <= 80 ? 0 : 1;
-        if (aLocal !== bLocal) return aLocal - bLocal;
-        return a.distanceKm - b.distanceKm;
+        // Otherwise the best match stays first, not the one nearest the centre
+        return aLocal - bLocal;
       });
     }
 
@@ -824,7 +824,9 @@ export async function searchPlacesClient(params: {
         const hay = normalizeDestinationToken(
           `${p.name} ${p.city} ${p.country} ${p.address} ${p.notes ?? ""} ${p.listCategoryKey}`
         );
-        if (!normTokens.every((t) => hay.includes(t))) return false;
+        // "sensoji" is Senso-ji too
+        const joined = normalizeDestinationToken(p.name).replaceAll(" ", "");
+        if (!normTokens.every((t) => hay.includes(t) || joined.includes(t))) return false;
         if (contextCities.length > 0 && !queryDestination) {
           const inTrip =
             contextCities.some(
@@ -838,6 +840,8 @@ export async function searchPlacesClient(params: {
         return true;
       })
       .map(catalogPlaceToSearchResult)
+      // The chosen city's own first
+      .sort((a, b) => Number(b.city === city) - Number(a.city === city))
   );
 
   if (params.skipLive) {
@@ -868,12 +872,14 @@ export async function searchPlacesClient(params: {
   }
 
   const seen = new Set(catalogMatches.map((c) => normalizeDestinationToken(c.name)));
+  // The live search can return one place twice
+  const ids = new Set<string>();
   const merged = [
     ...catalogMatches,
     ...filterByCategory(liveResults).filter(
       (r) => !seen.has(normalizeDestinationToken(r.name))
     ),
-  ].slice(0, 14);
+  ].filter((r) => !ids.has(r.id) && ids.add(r.id)).slice(0, 14);
 
   return {
     results: merged,
@@ -1039,13 +1045,16 @@ export async function suggestPlacesForTripClient(params: {
     suggestions.map((s) => normalizeDestinationToken(s.name))
   );
 
-  for (const city of uncoveredCities.slice(0, 3)) {
-    const live = await discoverLivePlacesForCity({
-      city,
-      category: "all",
-      excludeNames: existingNames,
-      limit: 6,
-    });
+  // Nobody should wait for these to start their trip
+  const found = await Promise.all(
+    uncoveredCities.slice(0, 3).map((city) =>
+      Promise.race([
+        discoverLivePlacesForCity({ city, category: "all", excludeNames: existingNames, limit: 6 }).catch(() => []),
+        new Promise<PlaceSearchResult[]>((give) => setTimeout(() => give([]), 5000)),
+      ])
+    )
+  );
+  for (const live of found) {
     for (const item of live) {
       const norm = normalizeDestinationToken(item.name);
       if (existingNames.has(norm)) continue;

@@ -148,6 +148,12 @@ test("flights take their airport time, on the right day", () => {
   const early = trip({ days, details: { ...t.details, flights: [flight("2027-01-31", "01:00", "06:00", "MNL", "NGO")] } });
   assert.deepEqual(titles(0, early), ["Check in at MNL 22:00–01:00"]);
   assert.equal(nextStart(t, days[1], null), 855);
+  // With only dinner planned, the rest of the day comes before it
+  const dinner = stop("d", "z", 1170, { durationMinutes: 90 });
+  const planned = trip({ days, items: [dinner], details: { ...t.details, flights: [] } });
+  assert.equal(nextStart(planned, days[0], null), 540);
+  const more = { ...planned, items: [dinner, stop("m", "z", 540, { durationMinutes: 90 })] };
+  assert.equal(nextStart(more, days[0], null), 660);
 });
 
 test("a hotel is a check-in and a check-out that move together", () => {

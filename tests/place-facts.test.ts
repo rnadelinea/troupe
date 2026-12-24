@@ -33,4 +33,6 @@ test("a stop warns about closing days and last entry", () => {
   assert.ok(getItemIssues(trip, day("2027-02-02"), stop("Nintendo Museum", 660)).some((i) => /closed on Tuesdays/.test(i)));
   assert.ok(getItemIssues(trip, day("2027-02-03"), stop("Tofuku-ji", 945)).some((i) => /Last entry/.test(i)));
   assert.deepEqual(getItemIssues(trip, day("2027-02-03"), stop("Tofuku-ji", 600)), []);
+  assert.ok(getItemIssues(trip, day("2027-02-13"), stop("Nijo Castle", 1260)).some((i) => /Last entry is 16:00/.test(i)));
+  assert.ok(getItemIssues(trip, day("2027-02-13"), stop("Nijo Castle", 420)).some((i) => /Opens at/.test(i)));
 });

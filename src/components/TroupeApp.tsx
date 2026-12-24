@@ -410,11 +410,23 @@ export function TroupeApp() {
       setActiveTab(tabFromUrl());
       setTapped(null);
     };
+    // Back closes an open sheet and leaves the tab behind it alone
+    const back = () => {
+      const sheet = [...document.querySelectorAll("dialog[open]:not([data-closing])")].at(-1);
+      if (!sheet) return follow();
+      window.history.pushState({}, "", shownUrlRef.current);
+      sheet.dispatchEvent(new Event("cancel", { cancelable: true }));
+    };
     follow();
     setDark(document.documentElement.classList.contains("dark"));
-    window.addEventListener("popstate", follow);
-    return () => window.removeEventListener("popstate", follow);
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
   }, []);
+
+  const shownUrlRef = useRef("");
+  useEffect(() => {
+    shownUrlRef.current = window.location.href;
+  }, [activeTab]);
 
   useLayoutEffect(() => {
     setVisited((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)));
