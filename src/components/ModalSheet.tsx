@@ -29,6 +29,8 @@ interface ModalSheetProps {
 /** Let go this far down, or flicked this fast (px per ms), and the sheet leaves */
 const DISMISS_PX = 90;
 const FLICK = 0.45;
+/** How far a sheet with something typed gives before it holds */
+const HOLD_PX = 28;
 /** Drags that start on these are theirs, not the sheet's */
 const OWN_DRAG = 'input, textarea, select, [role="slider"], .filter-bar, .maplibregl-map';
 
@@ -52,9 +54,9 @@ function returnFocus(dialog: HTMLDialogElement) {
   (to as HTMLElement | undefined)?.focus({ preventScroll: true });
 }
 
-/** Closes the sheet around an element as Cancel would, for sheets whose parent removes them on close */
+/** Closes the sheet around an element once its job is done, for sheets whose parent removes them on close */
 export function dismissSheet(inside: Element) {
-  inside.closest("dialog")?.dispatchEvent(new Event("cancel", { cancelable: true }));
+  inside.closest("dialog")?.dispatchEvent(new CustomEvent("cancel", { cancelable: true }));
 }
 
 export function ModalSheet(props: ModalSheetProps) {
@@ -76,6 +78,8 @@ export function ModalSheet(props: ModalSheetProps) {
   const titleId = useId();
   const pressedOutsideRef = useRef(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  /** Something was typed into a sheet with Cancel and Save, so only those two may close it */
+  const typedRef = useRef(false);
   const pullRef = useRef<{ from: number; by: number; at: number; speed: number } | null>(null);
 
   const tellParent = useCallback(() => {
@@ -135,6 +139,15 @@ export function ModalSheet(props: ModalSheetProps) {
   }, []);
   useEffect(() => () => clearTimeout(leavingRef.current?.timer), []);
 
+  /** Gives a little and comes back, so a stray tap outside doesn't lose what was typed */
+  const nudge = useCallback(() => {
+    if (leavingRef.current || calm()) return;
+    panelRef.current?.animate(
+      [{ transform: "none" }, { transform: "translateY(10px)", offset: 0.3 }, { transform: "none" }],
+      { duration: 320, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
+    );
+  }, []);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -156,6 +169,7 @@ export function ModalSheet(props: ModalSheetProps) {
       }
       if (dialog.open) return;
       delete dialog.dataset.tried;
+      typedRef.current = false;
       rememberFocus(dialog);
       dialog.showModal();
       const picture = photoCover && dialog.querySelector<HTMLElement>(".photo-track");
@@ -187,7 +201,9 @@ export function ModalSheet(props: ModalSheetProps) {
     const handleCancel = (e: Event) => {
       if (e.target !== dialog || !e.cancelable) return;
       e.preventDefault();
-      leave();
+      // From dismissSheet, what was typed is already saved
+      if (typedRef.current && !(e instanceof CustomEvent)) nudge();
+      else leave();
     };
 
     // Fields turn red once saving was tried, not before anything is filled in
@@ -203,7 +219,7 @@ export function ModalSheet(props: ModalSheetProps) {
       dialog.removeEventListener("cancel", handleCancel);
       dialog.removeEventListener("invalid", handleInvalid, true);
     };
-  }, [leave, settle, tellParent]);
+  }, [leave, nudge, settle, tellParent]);
 
   // Fallback light-dismiss for browsers without native closedby="any" (e.g. Safari)
   const isOutsideCard = (e: React.PointerEvent<HTMLDialogElement>) => {
@@ -226,7 +242,8 @@ export function ModalSheet(props: ModalSheetProps) {
   const handlePointerUp = (e: React.PointerEvent<HTMLDialogElement>) => {
     if ("closedBy" in HTMLDialogElement.prototype) return;
     if (pressedOutsideRef.current && isOutsideCard(e)) {
-      leave();
+      if (typedRef.current) nudge();
+      else leave();
     }
     pressedOutsideRef.current = false;
   };
@@ -244,7 +261,8 @@ export function ModalSheet(props: ModalSheetProps) {
     const panel = panelRef.current;
     const pull = pullRef.current;
     if (!panel || !pull || leavingRef.current) return;
-    const by = Math.max(0, y - pull.from);
+    const pulled = Math.max(0, y - pull.from);
+    const by = typedRef.current ? HOLD_PX * (1 - Math.exp(-pulled / 90)) : pulled;
     const now = performance.now();
     const speed = (by - pull.by) / Math.max(1, now - pull.at);
     pullRef.current = { from: pull.from, by, at: now, speed: pull.speed * 0.4 + speed * 0.6 };
@@ -260,7 +278,7 @@ export function ModalSheet(props: ModalSheetProps) {
     if (!panel || !pull) return;
     // A finger that stopped before letting go isn't flicking
     const speed = performance.now() - pull.at > 80 ? 0 : pull.speed;
-    const leaves = speed > FLICK ? pull.by > 12 : pull.by > DISMISS_PX && speed > -FLICK;
+    const leaves = typedRef.current ? false : speed > FLICK ? pull.by > 12 : pull.by > DISMISS_PX && speed > -FLICK;
     if (!cancelled && leaves) return leave(Math.max(0, speed));
     // A sheet already closed by something else goes on leaving from where it is
     if (leavingRef.current) return;
@@ -339,7 +357,11 @@ export function ModalSheet(props: ModalSheetProps) {
       onPointerUp={handlePointerUp}
       {...({ closedby: "any" } as Record<string, string>)}
     >
-      {(open || exiting) && <div ref={panelRef} className="popup">
+      {(open || exiting) && <div
+        ref={panelRef}
+        className="popup"
+        onInput={() => { typedRef.current = Boolean(done); }}
+      >
         <header
           className={`winter sheet-cover ${photoCover ? "on-photo" : ""}`}
         >

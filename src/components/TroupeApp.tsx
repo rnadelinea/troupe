@@ -2016,6 +2016,7 @@ export function TroupeApp() {
   }
 
   function handleUpdatePreTripChecklist(nextItems: ItemChecklistEntry[]) {
+    const removed = activeTrip.details?.checklist.find((c) => !nextItems.some((n) => n.id === c.id));
     mutateActiveTrip(
       (t) => ({
         ...t,
@@ -2032,8 +2033,9 @@ export function TroupeApp() {
           })),
         },
       }),
-      false
+      Boolean(removed)
     );
+    if (removed) showToast(`Removed ${removed.text}`, true);
   }
 
   function handleUpdatePlaceAttachments(

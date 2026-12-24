@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
 import { Check, ChevronDown, CheckSquare, Square } from "lucide-react";
 import { Pencil } from "@/components/icons";
 import { calm, ease, useGlide } from "@/lib/motion";
@@ -19,6 +19,8 @@ interface ChecklistSectionProps {
   currentUserId: string;
   placeholder?: string;
   onChange: (nextItems: ItemChecklistEntry[]) => void;
+  /** For a form that saves the list: gives the items with whatever is typed but not added yet */
+  withTypedRef?: RefObject<(() => ItemChecklistEntry[]) | null>;
 }
 
 export function ChecklistSection({
@@ -27,6 +29,7 @@ export function ChecklistSection({
   currentUserId,
   placeholder = "Add an item",
   onChange,
+  withTypedRef,
 }: ChecklistSectionProps) {
   const listRef = useRef<HTMLDivElement>(null);
   useGlide(listRef);
@@ -85,16 +88,15 @@ export function ChecklistSection({
   }
 
   /** A pasted list becomes one item per line. */
-  function addLines(text: string) {
+  function entriesFrom(text: string) {
     const lines = text
       .split(/\r?\n/)
       .map((line) => line.replace(/^\s*(?:[-*•–☐□✓]|\d{1,2}[.)]|\[[ x]?\])\s+/i, "").trim())
       .filter(Boolean);
-    if (lines.length === 0) return;
     const validAssignees = newAssigneeIds.filter((id) =>
       allMemberIds.includes(id)
     );
-    const entries = lines.map((line): ItemChecklistEntry => ({
+    return lines.map((line): ItemChecklistEntry => ({
       id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       text: line,
       done: false,
@@ -102,9 +104,18 @@ export function ChecklistSection({
       checkedByIds: [],
       addedBy: currentUserId,
     }));
+  }
+
+  function addLines(text: string) {
+    const entries = entriesFrom(text);
+    if (entries.length === 0) return;
     onChange([...items, ...entries]);
     setNewText("");
   }
+  useImperativeHandle(withTypedRef, () => () => {
+    setNewText("");
+    return [...items, ...entriesFrom(newText)];
+  });
 
   function handleToggleMainCheckbox(entry: ItemChecklistEntry) {
     const assignees = entry.assigneeIds ?? [];

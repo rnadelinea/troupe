@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { safeUrl } from "@/lib/safe-url";
 import {
   ExternalLink,
@@ -118,7 +118,7 @@ export function ItemDetailModal({
   const [nights, setNights] = useState(0);
 
   // Card 1: Budget & Klook Pricing
-  const [amount, setAmount] = useState("0");
+  const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<CurrencyCode>("JPY");
   const [unit, setUnit] = useState<"per_person" | "group_total">("per_person");
   const [klookUrl, setKlookUrl] = useState("");
@@ -139,17 +139,21 @@ export function ItemDetailModal({
   const [city, setCity] = useState("");
   const [locationDirty, setLocationDirty] = useState(false);
   const [locationRefetching, setLocationRefetching] = useState(false);
+  /** The lookup that came back empty, said on its own button */
+  const [foundNone, setFoundNone] = useState<"price" | "address" | null>(null);
   const [freshLocationOffer, setFreshLocationOffer] =
     useState<LocationValue | null>(null);
 
   // Card 4: Notes, checklist and photo
   const [notes, setNotes] = useState("");
   const [checklist, setChecklist] = useState<ItemChecklistEntry[]>([]);
+  const withTypedRef = useRef<(() => ItemChecklistEntry[]) | null>(null);
   const [attachments, setAttachments] = useState<ImageAttachment[]>([]);
 
   const itemId = item?.id;
   useEffect(() => {
     setCopying(false);
+    setFoundNone(null);
     setNights(savedNights);
   }, [itemId, open]);
 
@@ -167,7 +171,8 @@ export function ItemDetailModal({
       effLoc?.city || days.find((d) => d.id === item.dayId)?.city
     );
     const effBudget = getEffectiveField(item.budget);
-    setAmount(effBudget ? String(effBudget.amount) : "0");
+    // Nothing to delete first when there's no price yet
+    setAmount(effBudget?.amount ? String(effBudget.amount) : "");
     setCurrency(effBudget?.currency ?? cityFallback?.currency ?? rates.home);
     setUnit(effBudget?.unit ?? "per_person");
     const url = item.klookUrl ?? item.budget.sourceUrl ?? "";
@@ -225,8 +230,12 @@ export function ItemDetailModal({
   const startMinutes =
     (Number.isFinite(hh) ? hh : 9) * 60 + (Number.isFinite(mm) ? mm : 0);
 
+  /** Everything typed so far. Saving part of the form starts the rest of it over from this */
   function buildDraftItem(): ItineraryItem {
     const now = new Date().toISOString();
+    const edit = { isOverridden: true, editedBy: currentUserId, editedAt: now };
+    const pin = getEffectiveField(item!.location);
+    const cityMeta = resolveCityMeta(city.trim() || pin?.city);
 
     return {
       ...item!,
@@ -237,8 +246,23 @@ export function ItemDetailModal({
       durationMinutes,
       isAllDay,
       notes,
-      checklist,
+      checklist: withTypedRef.current?.() ?? checklist,
       attachments,
+      budget: budgetDirty
+        ? { ...item!.budget, ...edit, manual: { amount: parsedAmount, currency, unit } }
+        : item!.budget,
+      location: locationDirty
+        ? {
+            ...item!.location,
+            ...edit,
+            manual: {
+              address: address.trim() || city.trim(),
+              city: city.trim() || pin?.city || "Destination",
+              lat: pin?.lat ?? cityMeta?.lat ?? 14.5995,
+              lng: pin?.lng ?? cityMeta?.lng ?? 120.9842,
+            },
+          }
+        : item!.location,
       klookUrl: klookUrl.trim() || undefined,
       updatedBy: currentUserId,
       updatedAt: now,
@@ -275,6 +299,7 @@ export function ItemDetailModal({
 
   async function handleFetchFromKlook() {
     setBudgetRefetching(true);
+    setFoundNone(null);
     setFreshBudgetOffer(null);
     try {
       const targetUrl =
@@ -311,7 +336,9 @@ export function ItemDetailModal({
           sourceUrl: item!.budget.sourceUrl,
           sourceLabel: item!.budget.sourceLabel ?? "Auto Source",
         });
-      }
+      } else setFoundNone("price");
+    } catch {
+      setFoundNone("price");
     } finally {
       setBudgetRefetching(false);
     }
@@ -361,6 +388,7 @@ export function ItemDetailModal({
   // --- Card 2 Handlers: Location & Pin ---
   async function handleRefetchLocation() {
     setLocationRefetching(true);
+    setFoundNone(null);
     setFreshLocationOffer(null);
     try {
       const data = await searchPlacesClient({ q: title, city });
@@ -374,7 +402,9 @@ export function ItemDetailModal({
         });
       } else if (item!.location.auto) {
         setFreshLocationOffer(item!.location.auto);
-      }
+      } else setFoundNone("address");
+    } catch {
+      setFoundNone("address");
     } finally {
       setLocationRefetching(false);
     }
@@ -413,41 +443,7 @@ export function ItemDetailModal({
   // Save overall schedule/notes/checklist
   function handleSaveAll(e: React.FormEvent) {
     e.preventDefault();
-    const now = new Date().toISOString();
-    let draft = buildDraftItem();
-
-    if (budgetDirty) {
-      draft = {
-        ...draft,
-        budget: {
-          ...item!.budget,
-          manual: { amount: parsedAmount, currency, unit },
-          isOverridden: true,
-          editedBy: currentUserId,
-          editedAt: now,
-        },
-      };
-    }
-
-    if (locationDirty) {
-      const fallbackLoc = getEffectiveField(item!.location);
-      const cityMeta = resolveCityMeta(city.trim() || fallbackLoc?.city);
-      draft = {
-        ...draft,
-        location: {
-          ...item!.location,
-          manual: {
-            address: address.trim() || city.trim(),
-            city: city.trim() || fallbackLoc?.city || "Destination",
-            lat: fallbackLoc?.lat ?? cityMeta?.lat ?? 14.5995,
-            lng: fallbackLoc?.lng ?? cityMeta?.lng ?? 120.9842,
-          },
-          isOverridden: true,
-          editedBy: currentUserId,
-          editedAt: now,
-        },
-      };
-    }
+    const draft = buildDraftItem();
 
     if (copying) {
       if (dayId === item!.dayId) return;
@@ -773,7 +769,7 @@ export function ItemDetailModal({
                     ) : (
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     )}
-                    <span>Compare estimate</span>
+                    <span role="status">{foundNone === "price" ? "No price found" : "Compare estimate"}</span>
                   </button>
                 )}
               </div>
@@ -880,7 +876,7 @@ export function ItemDetailModal({
                 ) : (
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 )}
-                <span>Find address</span>
+                <span role="status">{foundNone === "address" ? "No address found" : "Find address"}</span>
               </button>
             </div>
           </div>
@@ -907,6 +903,7 @@ export function ItemDetailModal({
             currentUserId={currentUserId}
             placeholder="Add an item"
             onChange={setChecklist}
+            withTypedRef={withTypedRef}
           />
 
         </More>
