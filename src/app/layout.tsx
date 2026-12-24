@@ -7,11 +7,20 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") || "";
 
 const DESCRIPTION = "Plan each day, save places and see the budget, together on everyone’s phone.";
 
+/** Chat apps show this card under a shared link, and need its full address */
+const SHARE_IMAGE = {
+  url: "https://rnadelinea.github.io/troupe/share.png",
+  width: 1200,
+  height: 630,
+  alt: "Troupe: plan trips together",
+};
+
 export const metadata: Metadata = {
   title: "Troupe: plan trips together",
   description:
     DESCRIPTION,
-  openGraph: { title: "Troupe: plan trips together", description: DESCRIPTION, siteName: "Troupe", type: "website" },
+  openGraph: { title: "Troupe: plan trips together", description: DESCRIPTION, siteName: "Troupe", type: "website", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
   manifest: `${basePath}/manifest.webmanifest`,
   applicationName: "Troupe",
   appleWebApp: { capable: true, title: "Troupe", statusBarStyle: "default" },

@@ -86,6 +86,7 @@ export function formatTripDateRange(startDate: string, endDate: string): string 
   return `${formatDayShortDate(startDate)} – ${formatDayShortDate(endDate)}`;
 }
 
+/** Sent from the inviter's own chat, so it speaks as them. Chat apps drop hidden link text. */
 export function buildInviteMessage(params: {
   tripTitle: string;
   tripSubtitle?: string;
@@ -94,15 +95,22 @@ export function buildInviteMessage(params: {
   inviterName: string;
   inviteUrl: string;
 }): { subject: string; body: string; shareText: string } {
-  const dateRange = formatTripDateRange(params.startDate, params.endDate);
-  const subtitlePart = params.tripSubtitle ? ` (${params.tripSubtitle})` : "";
-  const datePart = dateRange ? ` (${dateRange})` : "";
+  const title = params.tripTitle.trim();
+  const route = params.tripSubtitle?.trim() ?? "";
+  const shareText = [
+    `Come plan ${title} with me on Troupe!`,
+    formatTripDateRange(params.startDate, params.endDate),
+    // "Seoul trip" already says Seoul
+    title.toLowerCase().includes(route.toLowerCase()) ? "" : route,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  const subject = `You're invited to join "${params.tripTitle}" on Troupe`;
-  const shareText = `Hey! ${params.inviterName} invited you to plan "${params.tripTitle}"${subtitlePart}${datePart} together on Troupe.\n\nTap the link to view the itinerary and join the trip:`;
-  const body = `${shareText}\n${params.inviteUrl}`;
-
-  return { subject, body, shareText };
+  return {
+    subject: `${params.inviterName} invited you to ${title}`,
+    body: `${shareText}\n\n${params.inviteUrl}`,
+    shareText,
+  };
 }
 
 export function buildEmailInviteMessage(params: {

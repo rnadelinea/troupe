@@ -70,7 +70,7 @@ test("the picture on top is the country's own, or a general one", async () => {
   const countries: (SceneTheme | null)[] = ["japan", "vietnam", "korea", "taiwan", "thailand", "singapore", "hongkong", "philippines", null];
   for (const country of countries) {
     const shown = pictures(render(await sentParams({ tripDates: "", country, role: "viewer" })));
-    assert.deepEqual(shown, ["troupe-192.png", `email/cards-${country ?? "anywhere"}.png`]);
+    assert.deepEqual(shown, [`email/ticket-${country ?? "anywhere"}.png`]);
     for (const file of shown) assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), file);
   }
 });
