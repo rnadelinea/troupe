@@ -927,3 +927,18 @@ dialog::backdrop {
   padding: 8px 14px 0;
   font-size: 13px;
 }
+
+/* A search keeps its height, so its box stays put while the results change */
+.troupe-sheet .popup:has(.slip-search) {
+  height: min(88dvh, 52rem);
+}
+
+.result-photo {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}

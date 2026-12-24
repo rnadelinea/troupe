@@ -76,6 +76,7 @@ async function start() {
   world.cloud.set(seed.id, seed);
   const phone = new Phone(world, [seed]);
   await phone.outbox.open("me");
+  phone.outbox.serverAnswered();
   return { world, phone };
 }
 
@@ -234,4 +235,25 @@ test("two people adding the next day add it once", () => {
   const theirs = withDates(seed, seed.startDate, n + 1) as CloudTrip;
   assert.equal(rebase(theirs, seed, mine).days.length, n + 1);
   assert.notEqual(newDayId([{ id: "day-2027-02-01" }], "2027-02-01"), "day-2027-02-01", "never two days with one name");
+});
+
+test("a new trip left unsent waits to hear whether it did arrive", async () => {
+  const { world, phone } = await start();
+  world.online = false;
+  const made = { ...SEED_TRIPS[0], id: "trip-new" } as Trip;
+  phone.trips = [made, ...phone.trips];
+  phone.outbox.edited(made);
+  await settle();
+  const disk = new Map(world.disk);
+  phone.outbox.clear();
+  world.disk = disk;
+  // It had arrived after all, and a companion has edited it
+  world.cloud.set("trip-new", { ...retitle(made, one, "Theirs"), ownerUid: "me", memberUids: ["me"], updatedAt: "2", updatedByUid: "them" });
+  world.online = true;
+  const reopened = new Phone(world, [made]);
+  await reopened.outbox.open("me");
+  reopened.edit((t) => retitle(t, two, "Mine"), "trip-new");
+  await settle();
+  assert.equal(titleOf(world.cloud.get("trip-new"), one), "Theirs", "not written over before the server answers");
+  assert.equal(reopened.outbox.waiting, true);
 });

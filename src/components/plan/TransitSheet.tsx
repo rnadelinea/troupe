@@ -8,7 +8,7 @@ import { ModalSheet, dismissSheet } from "@/components/ModalSheet";
 import { railwayLogo, RAIL_OPERATORS } from "@/lib/brands";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
-import { formatDuration, formatMinutesToTime } from "@/lib/travel";
+import { formatDuration, formatMinutesToTime, haversineKm } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { getEffectiveField, type CurrencyCode, type ItineraryItem, type TransitRide, type Trip } from "@/types/trip";
 
@@ -28,6 +28,12 @@ export function RideMark({ ride }: { ride: Pick<TransitRide, "mode" | "operator"
       {logo ? <img src={logo} alt="" /> : <Icon />}
     </span>
   );
+}
+
+/** The railways on offer are Kansai's. Elsewhere the line is typed in below. */
+function nearKansai(city?: string) {
+  const at = city ? resolveCityMeta(city) : null;
+  return Boolean(at && haversineKm(34.69, 135.5, at.lat, at.lng) < 150);
 }
 
 function RailwayPicker({ operator, setOperator }: {
@@ -152,7 +158,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
           {duration <= 0 ? <p role="alert">Choose a later arrival on the same day.</p> :
             conflict && <p role="status">Overlaps with {conflict.title}</p>}
         </div>
-        {mode === "rail" && <RailwayPicker operator={operator} setOperator={setOperator} />}
+        {mode === "rail" && (operator || nearKansai(trip.days.find(d => d.id === dayId)?.city)) && <RailwayPicker operator={operator} setOperator={setOperator} />}
         <div className="slip">
           <Field label="Day">
             <select value={dayId} onChange={e => setDayId(e.target.value)}>

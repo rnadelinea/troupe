@@ -322,7 +322,7 @@ export const ActivityTab = memo(function ActivityTab({
                       type="button"
                       disabled={!canShare}
                       onClick={() => void handleCopyMessageAndLink()}
-                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-40 ${
                         copiedState === "fail"
                           ? "bg-danger text-white"
                           : "bg-accent text-on-accent hover:bg-ink"

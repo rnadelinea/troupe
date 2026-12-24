@@ -69,15 +69,14 @@ const SAMPLES: Trip[] = [
         date: "2026-11-14",
         city: "Tokyo",
         transferToCity: "Kyoto",
-        notes: "Check out by 8:30 AM. Forward big luggage via Yamato Takkyubin.",
+        notes: "Check out by 8:30 AM. Kyoto by lunch, then the train to Osaka for a Dotonbori food crawl.",
       },
       {
         id: "day-4",
         dayNumber: 4,
         date: "2026-11-15",
         city: "Kyoto",
-        transferToCity: "Osaka",
-        notes: "Early Arashiyama bamboo grove then evening Dotonbori food crawl.",
+        notes: "Early Arashiyama bamboo grove, then the Haruka to KIX for the flight home.",
       },
     ],
     placeLists: [
@@ -671,7 +670,7 @@ const SAMPLES: Trip[] = [
       },
       {
         id: "it-dotonbori",
-        dayId: "day-4",
+        dayId: "day-3",
         title: "Dotonbori Street Food & Glico Sign",
         category: "food",
         startMinutes: 1050, // 5:30 PM

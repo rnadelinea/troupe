@@ -321,7 +321,7 @@ export function TroupeApp() {
   }))[0];
 
   /** Told once that signing out would lose unsent edits */
-  const warnedUnsentRef = useRef(false);
+  const warnedUnsentRef = useRef(0);
 
   // Modals
   const [addPlaceOpen, setAddPlaceOpen] = useState(false);
@@ -414,7 +414,9 @@ export function TroupeApp() {
     const back = () => {
       const sheet = [...document.querySelectorAll("dialog[open]:not([data-closing])")].at(-1);
       if (!sheet) return follow();
-      window.history.pushState({}, "", shownUrlRef.current);
+      const url = new URL(window.location.href);
+      url.hash = shownTabRef.current === "plan" ? "" : shownTabRef.current;
+      window.history.pushState({}, "", url);
       sheet.dispatchEvent(new Event("cancel", { cancelable: true }));
     };
     follow();
@@ -423,10 +425,8 @@ export function TroupeApp() {
     return () => window.removeEventListener("popstate", back);
   }, []);
 
-  const shownUrlRef = useRef("");
-  useEffect(() => {
-    shownUrlRef.current = window.location.href;
-  }, [activeTab]);
+  const shownTabRef = useRef(activeTab);
+  shownTabRef.current = activeTab;
 
   useLayoutEffect(() => {
     setVisited((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)));
@@ -723,7 +723,6 @@ export function TroupeApp() {
         // Edits left unsent last time go on top of what the database answers
         await outbox.open(uid);
         if (cancelled || firebaseUidRef.current !== uid) return;
-        let answered = false;
 
         unsubscribeTrips = subscribeUserTrips(
           uid,
@@ -732,7 +731,8 @@ export function TroupeApp() {
             const cloudTrips = withUnanswered(
               outbox.over(inDatabase, unconfirmed), tripsRef.current as FirestoreTripDoc[], uid, settled
             );
-            setSyncStatus("live");
+            // An answer from the phone's own copy says nothing about being connected
+            if (settled && !outbox.waiting) setSyncStatus("live");
             // Trips the server had for this account and no longer does
             const lost = settled
               ? (tripsRef.current as Array<Partial<FirestoreTripDoc>>).filter(
@@ -767,12 +767,7 @@ export function TroupeApp() {
             } else if (lost.length) {
               updateTripsState(tripsRef.current.filter((t) => !lost.some((l) => l.id === t.id)));
             }
-            // What was left unsent goes once it's known what the server has, so a trip that did
-            // arrive last time isn't written over
-            if (settled && !answered) {
-              answered = true;
-              outbox.flush();
-            }
+            if (settled) outbox.serverAnswered();
           },
           (err) => {
             if (cancelled || firebaseUidRef.current !== uid) return;
@@ -2439,11 +2434,12 @@ export function TroupeApp() {
 
   /** Signing out clears this device, so edits that only exist here are sent first */
   async function handleSignOut() {
-    if (!warnedUnsentRef.current && !(await outbox.sendAll())) {
-      warnedUnsentRef.current = true;
+    const warned = Date.now() - warnedUnsentRef.current < 60_000;
+    if (!(await outbox.sendAll()) && !warned) {
+      warnedUnsentRef.current = Date.now();
       throw new Error("Some changes aren’t saved online yet. Connect to the internet first, or sign out again to lose them.");
     }
-    warnedUnsentRef.current = false;
+    warnedUnsentRef.current = 0;
     signedOutSwitchRef.current = true;
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -2512,6 +2508,12 @@ export function TroupeApp() {
     const member = resolveMemberForTrip(targetTrip, memberIdIn(targetTrip.id), firebaseUid);
     if (!isUserTripOwner(targetTrip, member, firebaseUid)) {
       showToast("Only the trip owner can delete this trip");
+      return;
+    }
+
+    // Without a connection the database would neither delete it nor say so
+    if (firebaseUidRef.current && !navigator.onLine) {
+      showToast("Connect to the internet to delete a trip");
       return;
     }
 

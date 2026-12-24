@@ -9,6 +9,7 @@ import { formatDayShortDate } from "@/lib/trip-helpers";
 import { formatDuration } from "@/lib/travel";
 import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
+import { PlacePhoto } from "@/components/PlacePhoto";
 import { TypePicker } from "@/components/TypePicker";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { resolveCityMeta } from "@/lib/city-catalog";
@@ -572,6 +573,9 @@ export function AddPlaceModal({
                   className="place-row py-1.5"
                 >
                   <div className="flex items-center gap-1">
+                    <span className="result-photo">
+                      <PlacePhoto tripId="" name={item.name} city={item.city} category={item.category} thumbnail="small" />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[15px] font-medium text-ink">{item.name}</p>
                       <p className="truncate text-[15px] text-muted">{item.city}</p>

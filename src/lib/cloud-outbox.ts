@@ -55,6 +55,8 @@ export class Outbox {
   private sending = new Set<string>();
   /** Edited again while being sent */
   private again = new Set<string>();
+  /** Whether the server has said which trips it has */
+  private answered = false;
   private fails = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -71,7 +73,19 @@ export class Outbox {
       else void this.options.store.drop(id);
     }
     this.uid = uid;
+    this.answered = false;
     for (const id of this.bases.keys()) this.store(id);
+  }
+
+  /** The server has answered, so what waited for that can go */
+  serverAnswered() {
+    if (this.answered) return;
+    this.answered = true;
+    this.flush();
+  }
+
+  get waiting() {
+    return this.bases.size > 0;
   }
 
   private store(id: string) {
@@ -146,6 +160,8 @@ export class Outbox {
       return;
     }
     const base = this.bases.get(id)!;
+    // Sending a new trip replaces the whole of it. One that did arrive last time may have been edited since
+    if (base === null && !this.answered) return;
     this.sending.add(id);
     this.again.delete(id);
     try {

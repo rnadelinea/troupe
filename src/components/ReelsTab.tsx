@@ -12,8 +12,9 @@ import {
   placeResultToSavedPlace,
   type PlaceSearchResult,
 } from "@/lib/client-services";
-import { useLocalMedia } from "./TripMedia";
+import { useLocalMedia, usePhoto } from "./TripMedia";
 import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
+import { checkedPhoto } from "@/lib/place-photos";
 import { buildReelFeed, linkIn, parseReel, reelTitle, type ReelClip } from "@/lib/reels";
 import { useCatalog } from "@/lib/use-catalog";
 import type { SavedPlace, SharedLink, Trip } from "@/types/trip";
@@ -237,7 +238,8 @@ function Slide({
   const [missing, setMissing] = useState(false);
   const guide = clip.guides[choice];
   const video = useLocalMedia(near ? clip.id : null);
-  const still = useLocalMedia(near ? guidePhotoUrl(guide ?? null) : null);
+  // The reel's picture shows even when the reel isn't downloaded
+  const still = usePhoto(near ? checkedPhoto(guide?.name ?? "", guide?.city)?.url ?? guidePhotoUrl(guide ?? null) : null) ?? undefined;
   if (!near) return <article className="reel-slide" inert aria-label={clip.title} />;
   const found = guide ? placeFor(guide) : null;
   const plays = video && !missing;

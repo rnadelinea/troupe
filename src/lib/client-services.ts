@@ -874,11 +874,18 @@ export async function searchPlacesClient(params: {
   const seen = new Set(catalogMatches.map((c) => normalizeDestinationToken(c.name)));
   // The live search can return one place twice
   const ids = new Set<string>();
+  const live = filterByCategory(liveResults).filter((r) => !seen.has(normalizeDestinationToken(r.name)));
+  // "ramen" on a Tokyo day means Tokyo's, before the ones listed for other cities
+  const fromCity = (r: PlaceSearchResult) => {
+    const name = normalizeDestinationToken(r.name);
+    return normTokens.every((t) => name.includes(t)) &&
+      Boolean(cityCoords && haversineKm(cityCoords.lat, cityCoords.lng, r.lat, r.lng) <= 40);
+  };
   const merged = [
-    ...catalogMatches,
-    ...filterByCategory(liveResults).filter(
-      (r) => !seen.has(normalizeDestinationToken(r.name))
-    ),
+    ...catalogMatches.filter((r) => r.city === city),
+    ...live.filter(fromCity),
+    ...catalogMatches.filter((r) => r.city !== city),
+    ...live.filter((r) => !fromCity(r)),
   ].filter((r) => !ids.has(r.id) && ids.add(r.id)).slice(0, 14);
 
   return {
