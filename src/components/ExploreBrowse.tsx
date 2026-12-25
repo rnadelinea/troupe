@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type ReactNode } from "react";
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type ReactNode } from "react";
 import { ChevronRight, Star } from "lucide-react";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlaceIcon } from "@/components/PlaceIcon";
@@ -264,6 +264,8 @@ export const ExploreBrowse = memo(function ExploreBrowse({
   tripId, city, plan, tiles, toPlace, priceOf, usd, isSaved, onOpen, onSave, onTheme, onCity,
 }: ExploreBrowseProps) {
   const { hero, booked, rows } = plan;
+  // The first rows fill the screen. The rest are drawn between frames, so opening Explore doesn't hold up a phone
+  const drawn = useDeferredValue(rows.length, 2);
 
   const card = (item: PlaceSearchResult, line?: Pick<CardProps, "city" | "rating" | "price">, big = false) => {
     const place = toPlace(item);
@@ -298,7 +300,7 @@ export const ExploreBrowse = memo(function ExploreBrowse({
           }))}
         </Shelf>
       )}
-      {rows.map((row) => (
+      {rows.slice(0, drawn).map((row) => (
         <Shelf
           key={row.id}
           title={row.label}
