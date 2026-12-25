@@ -162,7 +162,12 @@ function PlaceBody({
       : undefined;
   // Confirmed on the place's official site. The guide's own entry was researched for the trip, so it goes first.
   const official = guide?.hours ? null : placeFacts(place.name, location?.city, trip.days.map((d) => d.date));
-  const ticket = official?.prices
+  const amounts = official?.prices.map((p) => p.amount) ?? [];
+  // Many ticket types read better as a range
+  const range = amounts.length > 2 && Math.min(...amounts) < Math.max(...amounts)
+    ? [Math.min(...amounts), Math.max(...amounts)].map((n) => formatCurrency(n, official!.prices[0].currency as CurrencyCode)).join("–")
+    : undefined;
+  const ticket = range ?? official?.prices
     .map((p) => {
       const amount = p.amount ? formatCurrency(p.amount, p.currency as CurrencyCode) : "Free";
       return p.covers && p.covers !== "Adult" ? `${amount} (${p.covers})` : amount;
