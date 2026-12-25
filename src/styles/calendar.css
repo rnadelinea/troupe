@@ -17,6 +17,7 @@ html:has(.view-plan) {
 .calendar-top {
   /* Keeps the tucked title's margin inside, so the header itself gets shorter */
   display: flow-root;
+  container: plan-head / inline-size;
   padding: var(--top) var(--gutter) 8px;
   position: sticky;
   top: 0;
@@ -131,7 +132,8 @@ html:has(.view-plan) {
     border-right: 1px solid var(--line);
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scroll-padding-block: 212px 25px;
+    /* As tall as the calendar, which stops growing after three weeks */
+    scroll-padding-block: min(112px + var(--weeks, 2) * 50px, 281px) 25px;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
   }
@@ -139,9 +141,6 @@ html:has(.view-plan) {
     margin-top: 13px;
     padding: 5px 16px 12px;
     border-radius: var(--radius);
-  }
-  .calendar-top .page-title h1 {
-    font-size: var(--size-title);
   }
   .date-grid {
     grid-template-rows: 25px repeat(var(--rows, 2), 50px);
@@ -215,14 +214,20 @@ html:has(.view-plan) {
   font: inherit;
   letter-spacing: inherit;
   gap: 4px;
+  /* Set here because the text-wrap on every h1 lets its lines break */
+  white-space: nowrap;
 }
 @media (min-width: 900px) {
   .date-grid.long {
     max-height: 200px;
   }
 }
-/* Three icons share this row with the dates. The year returns when there is room. */
-@media (max-width: 413px) {
+/* Three icons and up to 162px of flag share this row. The dates fill what's left, about 6.9 times
+   their size at the longest. The plan column on a small desktop is narrower than a phone. */
+.calendar-top .page-title h1 {
+  font-size: clamp(var(--size-text), (100cqi - 162px) / 6.9, var(--size-big));
+}
+@container plan-head (width < 384px) {
   .calendar-top .page-title h1 span {
     display: none;
   }

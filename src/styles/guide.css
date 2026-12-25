@@ -259,10 +259,6 @@
 .guide-results:is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) {
   padding-top: 16px;
 }
-.guide-item {
-  /* On top of the 78px the page already keeps clear */
-  scroll-margin-top: calc(var(--top) + 40px);
-}
 :is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) .guide-caption {
   padding-top: 8px;
 }
@@ -282,6 +278,13 @@
 }
 :is(.layout-gallery, .layout-grid, .layout-index, .layout-icons, .layout-shop) .guide-caption .meta {
   font-weight: 400;
+}
+/* Two lines for a long name, as in Explore's rows */
+.guide-results:is(.layout-gallery, .layout-grid, .layout-shop) .guide-caption strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
 }
 .guide-results.layout-index {
   gap: 16px 32px;

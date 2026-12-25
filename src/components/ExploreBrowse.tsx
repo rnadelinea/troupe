@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, type MouseEvent, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type ReactNode } from "react";
 import { ChevronRight, Star } from "lucide-react";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlaceIcon } from "@/components/PlaceIcon";
@@ -34,6 +34,9 @@ export function reviewCount(option?: Pick<KlookOption, "reviews">): number {
   return Number.isFinite(n) ? n * (/k/i.test(option!.reviews!) ? 1000 : 1) : 0;
 }
 
+/** The tile just chosen by keyboard. The tiles are drawn again elsewhere on the page, so focus follows it */
+let chosen: Theme | null = null;
+
 export const ThemeTiles = memo(function ThemeTiles({
   results,
   value,
@@ -43,18 +46,39 @@ export const ThemeTiles = memo(function ThemeTiles({
   value: Theme | "all" | null;
   onChange: (theme: Theme | null) => void;
 }) {
+  const rowRef = useRef<HTMLDivElement>(null);
   const present = useMemo(() => new Set(results.map(themeOf)), [results]);
   const tiles = themesFor(results).filter((t) => present.has(t.id));
+
+  // The picked tile is centered if it's cut off. scrollIntoView would move the page too
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const kept = chosen && row?.querySelector<HTMLElement>(`[data-kind="${chosen}"]`);
+    chosen = null;
+    const tile = (kept || row?.querySelector('[aria-pressed="true"]'))?.getBoundingClientRect();
+    if (!row || !tile) return;
+    const box = row.getBoundingClientRect();
+    if (tile.left < box.left || tile.right > box.right)
+      row.scrollLeft += tile.left + tile.width / 2 - (box.left + box.width / 2);
+    // On a short screen this also brings it into sight
+    if (kept) kept.focus();
+  }, [value, tiles.length]);
+
   if (tiles.length < 2) return null;
   return (
-    <div className="kinds no-scrollbar" role="group" aria-label="Kinds of places">
+    <div ref={rowRef} className="kinds no-scrollbar" role="group" aria-label="Kinds of places">
       {tiles.map((t) => (
         <button
           key={t.id}
           type="button"
           className="kind-tile"
+          data-kind={t.id}
           aria-pressed={value === t.id}
-          onClick={() => onChange(value === t.id ? null : t.id)}
+          onClick={(e) => {
+            // Only a key press has no click count
+            chosen = e.detail ? null : t.id;
+            onChange(value === t.id ? null : t.id);
+          }}
         >
           <PlaceIcon art={placeArt(t.art) ?? plainArt("sight")} />
           <span>{t.label}</span>
@@ -184,12 +208,45 @@ function Shelf({ title, count, onAll, children }: {
   );
 }
 
+export function planBrowse(results: PlaceSearchResult[], city: string | null, cities: string[]) {
+  const cityOf = (item: PlaceSearchResult) => normalizeDestinationToken(item.city);
+  // The best photos first, otherwise in the catalog's own order
+  const ordered = [...results].sort((a, b) => photoRank(b) - photoRank(a));
+  const pictured = results.filter((item) => photoRank(item) === 2);
+
+  // The big row mixes kinds of places, or destinations when all of them are shown
+  const turns = new Map<string, PlaceSearchResult[]>();
+  for (const item of pictured) {
+    const key = city ? themeOf(item) : cityOf(item);
+    turns.set(key, [...(turns.get(key) ?? []), item]);
+  }
+  const queues = city
+    ? [...turns.values()]
+    : cities.map((c) => turns.get(normalizeDestinationToken(c)) ?? []);
+  const hero: PlaceSearchResult[] = [];
+  for (let turn = 0; hero.length < HERO && queues.some((q) => q[turn]); turn++)
+    for (const queue of queues) if (queue[turn] && hero.length < HERO) hero.push(queue[turn]);
+
+  const booked = results
+    .map((item) => ({ item, option: klookOptions([item.name], item.klookUrl)[0] }))
+    .filter(({ option }) => option?.rating && reviewCount(option) >= 100)
+    .sort((a, b) => reviewCount(b.option) - reviewCount(a.option))
+    .slice(0, ROW);
+
+  const rows = city
+    ? themesFor(ordered).map((t) => ({ id: t.id, label: t.label, items: ordered.filter((i) => themeOf(i) === t.id) }))
+        .filter((row) => row.items.length > 2)
+    : cities.map((c) => ({ id: c, label: c, items: ordered.filter((i) => cityOf(i) === normalizeDestinationToken(c)) }))
+        .filter((row) => row.items.length);
+  // Null when no row has enough to show, so Explore lists the places instead
+  return hero.length > 2 || booked.length > 3 || rows.length ? { hero, booked, rows } : null;
+}
+
 interface ExploreBrowseProps {
   tripId: string;
   /** Null while every destination is shown */
   city: string | null;
-  cities: string[];
-  results: PlaceSearchResult[];
+  plan: NonNullable<ReturnType<typeof planBrowse>>;
   tiles: ReactNode;
   toPlace: (item: PlaceSearchResult) => SavedPlace;
   priceOf: (item: PlaceSearchResult, place: SavedPlace) => string;
@@ -202,40 +259,9 @@ interface ExploreBrowseProps {
 }
 
 export const ExploreBrowse = memo(function ExploreBrowse({
-  tripId, city, cities, results, tiles, toPlace, priceOf, usd, isSaved, onOpen, onSave, onTheme, onCity,
+  tripId, city, plan, tiles, toPlace, priceOf, usd, isSaved, onOpen, onSave, onTheme, onCity,
 }: ExploreBrowseProps) {
-  const { hero, booked, rows } = useMemo(() => {
-    const cityOf = (item: PlaceSearchResult) => normalizeDestinationToken(item.city);
-    // The best photos first, otherwise in the catalog's own order
-    const ordered = [...results].sort((a, b) => photoRank(b) - photoRank(a));
-    const pictured = results.filter((item) => photoRank(item) === 2);
-
-    // The big row mixes kinds of places, or destinations when all of them are shown
-    const turns = new Map<string, PlaceSearchResult[]>();
-    for (const item of pictured) {
-      const key = city ? themeOf(item) : cityOf(item);
-      turns.set(key, [...(turns.get(key) ?? []), item]);
-    }
-    const queues = city
-      ? [...turns.values()]
-      : cities.map((c) => turns.get(normalizeDestinationToken(c)) ?? []);
-    const hero: PlaceSearchResult[] = [];
-    for (let turn = 0; hero.length < HERO && queues.some((q) => q[turn]); turn++)
-      for (const queue of queues) if (queue[turn] && hero.length < HERO) hero.push(queue[turn]);
-
-    const booked = results
-      .map((item) => ({ item, option: klookOptions([item.name], item.klookUrl)[0] }))
-      .filter(({ option }) => option?.rating && reviewCount(option) >= 100)
-      .sort((a, b) => reviewCount(b.option) - reviewCount(a.option))
-      .slice(0, ROW);
-
-    const rows = city
-      ? themesFor(ordered).map((t) => ({ id: t.id, label: t.label, items: ordered.filter((i) => themeOf(i) === t.id) }))
-          .filter((row) => row.items.length > 2)
-      : cities.map((c) => ({ id: c, label: c, items: ordered.filter((i) => cityOf(i) === normalizeDestinationToken(c)) }))
-          .filter((row) => row.items.length);
-    return { hero, booked, rows };
-  }, [results, city, cities]);
+  const { hero, booked, rows } = plan;
 
   const card = (item: PlaceSearchResult, line?: Pick<CardProps, "city" | "rating" | "price">, big = false) => {
     const place = toPlace(item);

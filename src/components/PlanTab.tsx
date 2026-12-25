@@ -265,6 +265,14 @@ export const PlanTab = memo(function PlanTab({
   });
   const first = trip.days[0];
   const last = trip.days[trip.days.length - 1];
+  const [from, to] = [formatDayShortDate(first.date), formatDayShortDate(last.date)];
+  const [fromYear, toYear] = [first.date.slice(0, 4), last.date.slice(0, 4)];
+  // Says a shared month once, so the dates fit on one line
+  const until = first.date.slice(0, 7) === last.date.slice(0, 7) ? Number(last.date.slice(8)) : to;
+  const range = first.date === last.date ? from : `${from}–${until}`;
+  // The year can be hidden on screen, so the button's name always has it
+  const dates = fromYear === toYear ? `${range}, ${toYear}` : `${from}, ${fromYear}–${to}, ${toYear}`;
+  const switchLabel = `${dates}. ${trip.title}. Switch or create a trip`;
 
   return (
     <PlanTiers trip={planned} userId={currentUserId}>
@@ -276,11 +284,11 @@ export const PlanTab = memo(function PlanTab({
                 <button
                   type="button"
                   aria-haspopup="dialog"
-                  title={`${trip.title}. Switch or create a trip`}
+                  aria-label={switchLabel}
+                  title={switchLabel}
                   onClick={onSwitchTrip}
                 >
-                  {formatDayShortDate(first.date)} – {formatDayShortDate(last.date)}{" "}
-                  <span>{last.date.slice(0, 4)}</span>
+                  {range} <span>{toYear}</span>
                 </button>
               </h1>
               <CoverFlag />

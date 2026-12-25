@@ -6,7 +6,12 @@ import { ExploreTiers } from "./ExploreTiers";
 import { TierMap } from "./TierMap";
 import { Search, SlidersHorizontal } from "@/components/icons";
 import { Field, FIELD } from "@/components/Field";
-import { BrowseOutline, ExploreBrowse, ThemeTiles } from "@/components/ExploreBrowse";
+import {
+  BrowseOutline,
+  ExploreBrowse,
+  planBrowse,
+  ThemeTiles,
+} from "@/components/ExploreBrowse";
 import { livePlaces } from "@/lib/live-places";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
@@ -175,7 +180,11 @@ export const ExploreTab = memo(function ExploreTab({
     () => (picked ? everything.filter((item) => themeOf(item) === picked) : everything),
     [everything, picked]
   );
-  const browsing = inBrowse && !theme;
+  // Null shows the grid: a kind is picked, one page holds every place, or no row has enough to show
+  const browsePlan = useMemo(
+    () => (inBrowse && !theme && everything.length > PAGE ? planBrowse(everything, city, tripCities) : null),
+    [inBrowse, theme, everything, city, tripCities]
+  );
   // A place not saved yet stays the same one from draw to draw, so its card can tell it hasn't changed
   const draftOf = useMemo(() => {
     const drafts = new WeakMap<PlaceSearchResult, SavedPlace>();
@@ -225,6 +234,8 @@ export const ExploreTab = memo(function ExploreTab({
       });
       if (found.length === 0) setMessage(`Nothing more found in ${targetCity}.`);
       setLive((prev) => [...prev, ...found]);
+      // Past one page the rows would replace the list being read
+      if (!first && inBrowse) setTheme((now) => now ?? "all");
       setShown((n) => n + PAGE);
     } catch {
       setMessage("Couldn’t search right now. Check your connection and try again.");
@@ -243,8 +254,8 @@ export const ExploreTab = memo(function ExploreTab({
   }, [empty, targetCity]);
 
   const tiles = useMemo(
-    () => <ThemeTiles results={everything} value={theme} onChange={pickTheme} />,
-    [everything, theme, pickTheme]
+    () => <ThemeTiles key={active} results={everything} value={theme} onChange={pickTheme} />,
+    [active, everything, theme, pickTheme]
   );
 
   const more = (hidden: boolean) => (
@@ -298,7 +309,7 @@ export const ExploreTab = memo(function ExploreTab({
       </SectionHeader>
 
       <div className="winter">
-        {inBrowse && theme && tiles}
+        {catalog !== null && inBrowse && !browsePlan && tiles}
         {catalog === null ? (
           <BrowseOutline />
         ) : active === "map" && results.length > 0 ? (
@@ -328,13 +339,12 @@ export const ExploreTab = memo(function ExploreTab({
             onOpen={onOpenPlace}
             onSave={onToggleSave}
           />
-        ) : browsing && results.length > 0 ? (
+        ) : browsePlan ? (
           <ExploreBrowse
             key={active}
+            plan={browsePlan}
             tripId={trip.id}
             city={city}
-            cities={tripCities}
-            results={results}
             tiles={tiles}
             toPlace={toPlace}
             priceOf={priceOf}
@@ -370,7 +380,7 @@ export const ExploreTab = memo(function ExploreTab({
         )}
 
         {catalog !== null && look !== "icons" && !(active === "map" && results.length > 0) &&
-          (browsing && results.length > PAGE ? (
+          (browsePlan ? (
             <div className="result-more">
               <button type="button" className="secondary" onClick={() => pickTheme("all")}>
                 See all {results.length} places

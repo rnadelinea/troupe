@@ -390,8 +390,13 @@ a.play-surface {
   color: var(--muted);
   font-weight: 400;
 }
+/* Room for the first cost's focus ring under the day's header */
+.budget-days ul {
+  padding-top: 4px;
+}
 .budget-days li button {
-  scroll-margin-top: calc(170px + var(--top));
+  /* The day's own header, under the page's */
+  scroll-margin-top: 48px;
 }
 @media (min-width: 900px) {
   .budget-day {
@@ -496,9 +501,16 @@ a.play-surface {
   }
 }
 .place-open strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+/* The phone's Schedule shelf has a fixed height, with room for one line */
+@media (max-width: 899px) {
+  .mode-schedule .place-open strong {
+    -webkit-line-clamp: 1;
+  }
 }
 /* Schedule: flat blocks in the same two text styles */
 .stop-block > .block-stop,
@@ -731,9 +743,11 @@ a.play-surface {
   align-content: center;
   justify-items: center;
   gap: 18px;
-  width: min(100%, 340px);
+  /* The wider side's inset on both, so it stays centered beside a notch */
+  width: min(100% - 2 * max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)), 340px);
   min-height: 100dvh;
   margin-inline: auto;
+  padding-block: calc(var(--gutter) + var(--top)) calc(var(--gutter) + var(--safe));
   text-align: center;
 }
 .no-trips > .place-icon {
@@ -756,7 +770,8 @@ a.play-surface {
   margin-bottom: 10px;
 }
 .postcards > span {
-  width: 104px;
+  /* Smaller only below 320px */
+  width: min(104px, 32.5vw);
   aspect-ratio: 1;
   overflow: hidden;
   border: 3px solid var(--surface);

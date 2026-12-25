@@ -189,19 +189,24 @@
   width: 40px;
   background: var(--event-color);
 }
+/* No z-index, so a stop straight after this one keeps every tap on its own top edge */
 .stop-block > .stretch {
   position: absolute;
-  z-index: 2;
   left: 50%;
-  bottom: -15px;
+  bottom: -12px;
   display: grid;
   place-items: center;
-  width: min(120px, 80%);
-  height: 30px;
+  width: min(56px, 80%);
+  height: 24px;
   translate: -50% 0;
   cursor: ns-resize;
   touch-action: none;
   border-radius: var(--radius);
+}
+/* A short ride is only 28px tall, so more of the touch area hangs below it. The bar stays on the edge */
+.slim.timed-transit > .stretch {
+  bottom: -16px;
+  padding-bottom: 8px;
 }
 /* In the All days grid the block clips, so the bar sits just inside its foot. */
 .grid-stop > .stretch {
@@ -323,6 +328,11 @@
     background: var(--paper);
     box-shadow: 0 -1px 0 var(--line);
     transition: opacity 0.16s ease-out, translate 0.2s var(--ease);
+  }
+  /* Tabbing to a stop brings it above the places. The page already allows for the tabs */
+  .anytime .loose-stop,
+  .stop-block > :is(.block-stop, .stretch) {
+    scroll-margin-bottom: var(--shelf);
   }
   /* Out of the way while something is carried, so the whole day can be reached */
   :root[data-dragging] .mode-schedule .place-library {

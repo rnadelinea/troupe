@@ -48,8 +48,9 @@ export function TransitLine({ item, minutes = item.durationMinutes, warning }: {
   const { ride, title, startMinutes } = item;
   const logo = !ride && railwayLogo(title, true);
   const route = ride ? ride.from + " → " + ride.to : title;
-  const times = formatMinutesToTime(startMinutes) + "–" + formatMinutesToTime(startMinutes + minutes);
-  const detail = [title, ride && route, times, warning].filter(Boolean).join(" · ");
+  const departs = formatMinutesToTime(startMinutes);
+  const arrives = "–" + formatMinutesToTime(startMinutes + minutes);
+  const detail = [title, ride && route, departs + arrives, formatDuration(minutes), warning].filter(Boolean).join(" · ");
   return (
     <span className="transit-line" title={detail}>
       <span className="sr-only">{detail}</span>
@@ -58,7 +59,7 @@ export function TransitLine({ item, minutes = item.durationMinutes, warning }: {
       </span>
       <span className="transit-duration" aria-hidden="true">{formatDuration(minutes)}</span>
       <span className="transit-route" aria-hidden="true">{ride?.line && <strong>{ride.line} · </strong>}{route}</span>
-      <time aria-hidden="true">{times}</time>
+      <time aria-hidden="true">{departs}<span>{arrives}</span></time>
       {warning && <AlertTriangle className="transit-alert" size={14} aria-hidden="true" />}
     </span>
   );

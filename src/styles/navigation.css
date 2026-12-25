@@ -76,6 +76,11 @@
   color: var(--bar);
   translate: 0 -8px;
 }
+/* The bar runs to the screen edges, so the focus ring sits inside each tab */
+.navigation button:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}
 @media (prefers-reduced-motion: no-preference) {
   .navigation button svg {
     transition:
@@ -114,6 +119,10 @@
 .tools .lucide {
   width: 20px;
   height: 20px;
+}
+/* The header clips, so its focus rings sit inside */
+:is(.page-title h1 button, .tools .icon-button):focus-visible {
+  outline-offset: -3px;
 }
 .filter-bar {
   display: flex;
@@ -186,6 +195,31 @@
 .filter-bar button:focus-visible {
   outline-offset: -3px;
 }
+/* The filters scroll to the screen edges but start in line with the title */
+.guide-top .filter-bar {
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+}
+.guide-top .filter-bar:not([data-fits]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 min(var(--gutter), 20px),
+    #000 calc(100% - min(var(--gutter), 20px)),
+    transparent
+  );
+}
+/* Short names are easier to tap when they reach into the gap */
+:is(.guide-top, .source-bar) .filter-bar button::before {
+  content: "";
+  position: absolute;
+  inset: 0 -9px;
+}
+/* Tabbing to something keeps it below the sticky header */
+html:has(:is(.view-explore, .view-trip, .view-saved)) {
+  scroll-padding-top: calc(126px + var(--top));
+}
 .toast-anchor {
   position: fixed;
   inset: auto 10px calc(var(--dock) + 6px) calc(var(--side) + 10px);
@@ -235,6 +269,10 @@
   }
 }
 @media (min-width: 900px) {
+  /* Reaching past the end would make a bar that fits scroll */
+  .source-bar .filter-bar button:last-child::before {
+    right: 0;
+  }
   .navigation {
     inset: 0 auto 0 0;
     height: auto;

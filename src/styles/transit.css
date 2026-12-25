@@ -198,6 +198,7 @@
   padding: 0;
 }
 .day-transit .transit-action {
+  container: ride / inline-size;
   display: flex;
   width: 100%;
   min-height: 28px;
@@ -318,13 +319,14 @@
 .timed-transit .transit-line { gap: 5px; background: var(--paper); border-radius: var(--radius-small); padding: 2px 4px; }
 .grid-stop .transit-line { background: var(--surface); }
 .timed-transit .transit-line time { display: none; }
-.timed-transit > .stretch { height: 10px; }
+.timed-transit.grid-stop > .stretch { height: 10px; }
 @container event (width < 136px) {
   .timed-transit .transit-route { display: none; }
   .timed-transit .transit-line { font-size: var(--size-tiny); gap: 3px; overflow: hidden; }
 }
-@media (max-width: 374px) {
-  .day-transit .transit-line time { display: none; }
+/* Short of room, a ride keeps when it leaves and its route gives way */
+@container ride (width < 270px) {
+  .transit-line time span { display: none; }
 }
 @media (max-width: 390px) {
   .ride-operators { grid-template-columns: repeat(3, minmax(0, 1fr)); }

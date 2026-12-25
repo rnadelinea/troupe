@@ -73,9 +73,11 @@
 .kinds {
   align-items: flex-start;
   gap: 4px;
+  /* Room for the active ring and focus outline inside the scroll strip */
+  padding-block: 5px;
   /* The drawings line up with the page, not their wider buttons */
   padding-left: calc(var(--gutter) - 9px);
-  margin-top: 20px;
+  margin-block: 15px -5px;
 }
 .kind-tile {
   flex: 0 0 76px;
