@@ -62,7 +62,7 @@
     "name": "Hozugawa River Boat Ride",
     "city": "Kyoto",
     "must": true,
-    "summary": "Traditional flat-bottomed wooden boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before.",
+    "summary": "Traditional flat-bottomed boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before.",
     "cost": "¥6,000/adult (¥12,000/2)",
     "hours": "10:00, 11:30, 13:00, 14:30",
     "alert": "Closed Feb 1 & 10 · open winter boats",
@@ -352,7 +352,7 @@
     "id": "jp-osaka-castle-illuminage",
     "name": "Osaka Castle Illuminage",
     "city": "Osaka",
-    "summary": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on during any Osaka night.",
+    "summary": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on until February 14.",
     "cost": "¥2,000/adult",
     "hours": "Evening · book online",
     "links": [
@@ -376,7 +376,7 @@
     "name": "Nabana no Sato",
     "city": "Nagoya",
     "summary": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
-    "cost": "Free / ¥2,500",
+    "cost": "¥3,200 until Feb 28",
     "hours": "Evening · book online",
     "links": [
       {
@@ -425,7 +425,7 @@
     "id": "jp-teamlab-osaka",
     "name": "teamLab Botanical Garden",
     "city": "Osaka",
-    "summary": "Glowing lanterns on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3.",
+    "summary": "Glowing lamps on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3.",
     "cost": "Check ticket price",
     "hours": "18:00 (Jan 31) / 18:30 (Feb 9)",
     "alert": "Closed Feb 1–8",
@@ -480,7 +480,7 @@
     "id": "jp-kyoto-winter-openings",
     "name": "Kyoto Winter Openings",
     "city": "Kyoto",
-    "summary": "Special winter access to 15 normally closed temple areas (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates.",
+    "summary": "Special winter access to 15 normally closed temple and shrine sites (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates.",
     "cost": "¥800–¥1,200/site",
     "hours": "10:00–16:30 JST",
     "links": [
@@ -652,7 +652,7 @@
     "id": "jp-nagoya-castle",
     "name": "Nagoya Castle",
     "city": "Nagoya",
-    "summary": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
+    "summary": "Feb 2027 trial waives admission for the outer castle grounds; only the inner Honmaru area needs a ticket. Handy morning stop before flying home.",
     "cost": "Outer grounds free in Feb, inner area ¥1,000",
     "hours": "9:00–16:30, last entry 16:00",
     "alert": "Keep closed for rebuild",
@@ -672,15 +672,15 @@
     "id": "jp-ryozen",
     "name": "Ryozen Gokoku Shrine",
     "city": "Kyoto",
-    "summary": "Quiet Higashiyama coin-gate climb with an uncrowded sunset panorama framing Yasaka Pagoda over the Kyoto skyline.",
+    "summary": "Quiet Higashiyama coin-gate climb with an uncrowded view of Yasaka Pagoda over the Kyoto skyline. Closes at 17:00.",
     "cost": "¥300 (3× ¥100 coins)",
-    "hours": "Sunset / blue hour",
+    "hours": "9:00–17:00",
     "access": "Higashiyama (15 min walk from Gion-Shijo Sta, uphill past Yasaka Pagoda)",
     "alert": "Bring exact ¥100 coins",
     "bullets": [
       "Coin-operated gate requires three ¥100 coins per adult",
       "Quiet stone-stair climb away from crowded Ninenzaka",
-      "Best timed for sunset & blue hour over Yasaka Pagoda"
+      "Best in the late afternoon light, before it closes at 17:00"
     ],
     "links": [],
     "reels": [
@@ -1660,7 +1660,7 @@
     "id": "kyoto-sagano-romantic-train",
     "name": "Sagano Romantic Train",
     "city": "Kyoto",
-    "alert": "May not run until March 1, 2027",
+    "alert": "No trains from January until March 1, 2027",
     "links": [
       {
         "label": "Official site",

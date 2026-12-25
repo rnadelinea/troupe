@@ -5,12 +5,12 @@
   "currency": "VND",
   "lat": 16.0544,
   "lng": 108.2022,
-  "updatedAt": "2026-12-23T00:39:43.587Z",
+  "updatedAt": "2026-12-25T23:56:43.700Z",
   "places": [
     {
       "id": "vn-bana-hills",
       "name": "Sun World Ba Na Hills & Golden Bridge",
-      "address": "Hoa Ninh, Hoa Vang, Da Nang, Vietnam",
+      "address": "Ba Na Commune, Da Nang City, Vietnam",
       "city": "Da Nang",
       "country": "Vietnam",
       "lat": 15.9977,
@@ -23,7 +23,7 @@
         "currency": "VND"
       },
       "klookUrl": "https://www.klook.com/activity/13283-ba-na-hills-ticket-da-nang/",
-      "notes": "Take the first cable car (~7:30 AM) for crowd-free Golden Hand Bridge photos.",
+      "notes": "Take the first cable car, around 8 AM, for crowd-free Golden Hand Bridge photos. The last cars run around 7 PM, depending on the weather.",
       "source": "curated"
     },
     {
@@ -287,7 +287,7 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 60,
       "estimatedPrice": {
-        "amount": 20000,
+        "amount": 40000,
         "currency": "VND"
       },
       "source": "curated"
@@ -427,7 +427,7 @@
     {
       "id": "da-nang-than-tai-hot-springs",
       "name": "Than Tai Hot Spring Park",
-      "address": "National Route 14G, Ba Na, Da Nang, Vietnam",
+      "address": "Phu Tuc Village, Hoa Vang Commune, Da Nang, Vietnam",
       "city": "Da Nang",
       "country": "Vietnam",
       "lat": 15.96813,
@@ -444,7 +444,7 @@
     {
       "id": "da-nang-mikazuki-water-park",
       "name": "Mikazuki 365 Water Park",
-      "address": "Nguyen Tat Thanh, Lien Chieu, Da Nang, Vietnam",
+      "address": "Xuan Thieu Tourism Area, Nguyen Tat Thanh Street, Hai Van Ward, Da Nang",
       "city": "Da Nang",
       "country": "Vietnam",
       "lat": 16.09265,

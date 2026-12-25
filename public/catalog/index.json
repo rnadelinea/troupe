@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T09:49:39.631Z",
+  "updatedAt": "2026-12-25T23:56:43.700Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -13,7 +13,7 @@
       "city": "Da Nang",
       "country": "Vietnam",
       "count": 34,
-      "updatedAt": "2026-12-23T00:39:43.587Z"
+      "updatedAt": "2026-12-25T23:56:43.700Z"
     },
     {
       "slug": "hoi-an",
@@ -83,14 +83,14 @@
       "city": "Kyoto",
       "country": "Japan",
       "count": 114,
-      "updatedAt": "2026-12-23T12:23:55.348Z"
+      "updatedAt": "2026-12-25T23:56:43.700Z"
     },
     {
       "slug": "osaka",
       "city": "Osaka",
       "country": "Japan",
       "count": 87,
-      "updatedAt": "2026-12-24T13:12:08.827Z"
+      "updatedAt": "2026-12-25T23:56:43.700Z"
     },
     {
       "slug": "seoul",
@@ -237,14 +237,14 @@
       "city": "Nagoya",
       "country": "Japan",
       "count": 15,
-      "updatedAt": "2026-12-23T12:23:55.348Z"
+      "updatedAt": "2026-12-25T23:56:43.700Z"
     },
     {
       "slug": "takayama",
       "city": "Takayama",
       "country": "Japan",
       "count": 15,
-      "updatedAt": "2026-12-23T12:23:55.348Z"
+      "updatedAt": "2026-12-25T23:56:43.700Z"
     },
     {
       "slug": "shiga",

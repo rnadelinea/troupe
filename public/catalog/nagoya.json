@@ -5,12 +5,12 @@
   "currency": "JPY",
   "lat": 35.1709,
   "lng": 136.8815,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-25T23:56:43.700Z",
   "places": [
     {
       "id": "jp-nabana-no-sato",
       "name": "Nabana no Sato",
-      "address": "Nabana no Sato, Nagoya, Japan",
+      "address": "270 Urushibata, Komae, Nagashima-cho, Kuwana, Mie, Japan",
       "city": "Nagoya",
       "country": "Japan",
       "lat": 35.07991,
@@ -19,7 +19,7 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 150,
       "estimatedPrice": {
-        "amount": 2500,
+        "amount": 3200,
         "currency": "JPY"
       },
       "notes": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
@@ -29,7 +29,7 @@
     {
       "id": "jp-nagoya-mirai-tower",
       "name": "MIRAI TOWER Starry Lights",
-      "address": "MIRAI TOWER Starry Lights, Nagoya, Japan",
+      "address": "3-6-15 Nishiki, Naka-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
       "lat": 35.1723,
@@ -47,7 +47,7 @@
     {
       "id": "jp-nagoya-washi-illusion",
       "name": "Washi \"ILLUSION\" Lamps",
-      "address": "Washi \"ILLUSION\" Lamps, Nagoya, Japan",
+      "address": "1-19-30 Aoi, Higashi-ku, Nagoya, Aichi 461-0004, Japan",
       "city": "Nagoya",
       "country": "Japan",
       "lat": 35.17106,
@@ -65,7 +65,7 @@
     {
       "id": "jp-nagoya-castle",
       "name": "Nagoya Castle",
-      "address": "Nagoya Castle, Nagoya, Japan",
+      "address": "1-1 Honmaru, Naka-ku, Nagoya, Japan",
       "city": "Nagoya",
       "country": "Japan",
       "lat": 35.18532,
@@ -77,7 +77,7 @@
         "amount": 1000,
         "currency": "JPY"
       },
-      "notes": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home.",
+      "notes": "Feb 2027 trial waives admission for the outer castle grounds; only the inner Honmaru area needs a ticket. Handy morning stop before flying home.",
       "source": "curated"
     },
     {

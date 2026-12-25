@@ -5,12 +5,12 @@
   "currency": "JPY",
   "lat": 36.1408,
   "lng": 137.2521,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-25T23:56:43.700Z",
   "places": [
     {
       "id": "jp-shirakawago",
       "name": "Shirakawa-go",
-      "address": "Shirakawa-go, Takayama, Japan",
+      "address": "Ogimachi, Shirakawa-mura, Ono-gun, Gifu 501-5627, Japan",
       "city": "Takayama",
       "country": "Japan",
       "lat": 36.26202,
@@ -47,7 +47,7 @@
     {
       "id": "jp-hida-ice-gorge",
       "name": "Hida Ice Gorge",
-      "address": "Hida Ice Gorge, Takayama, Japan",
+      "address": "1147 Hiyomo, Nyukawacho, Takayama, Gifu Prefecture 506-2256, Japan",
       "city": "Takayama",
       "country": "Japan",
       "lat": 36.18436,
@@ -83,7 +83,7 @@
     {
       "id": "jp-akigami-ice-forest",
       "name": "Akigami Ice Forest",
-      "address": "Akigami Ice Forest, Takayama, Japan",
+      "address": "355 Kurumijima, Asahi-cho, Takayama, Gifu 509-3313, Japan",
       "city": "Takayama",
       "country": "Japan",
       "lat": 35.96431,
@@ -101,7 +101,7 @@
     {
       "id": "jp-shinhotaka-snowshoe",
       "name": "Shinhotaka Snowshoe",
-      "address": "Shinhotaka Snowshoe, Takayama, Japan",
+      "address": "Shinhotaka Onsen, Okuhida Onsenkyo, Takayama City, Gifu 506-1421, Japan",
       "city": "Takayama",
       "country": "Japan",
       "lat": 36.28211,

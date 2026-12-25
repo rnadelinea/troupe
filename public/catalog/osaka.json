@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6937,
   "lng": 135.5023,
-  "updatedAt": "2026-12-24T13:12:08.827Z",
+  "updatedAt": "2026-12-25T23:56:43.700Z",
   "places": [
     {
       "id": "jp-osaka-castle",
@@ -62,7 +62,7 @@
     {
       "id": "jp-osaka-castle-illuminage",
       "name": "Osaka Castle Illuminage",
-      "address": "Osaka Castle Illuminage, Osaka, Japan",
+      "address": "Nishinomaru Garden, Osaka Castle Park, Chuo-ku, Osaka, Japan",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.68574,
@@ -74,13 +74,13 @@
         "amount": 2000,
         "currency": "JPY"
       },
-      "notes": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on during any Osaka night.",
+      "notes": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on until February 14.",
       "source": "curated"
     },
     {
       "id": "jp-teamlab-osaka",
       "name": "teamLab Botanical Garden",
-      "address": "teamLab Botanical Garden, Osaka, Japan",
+      "address": "Nagai Botanical Garden, 1-23 Nagaikoen, Higashisumiyoshi-ku, Osaka 546-0034, Japan",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.61235,
@@ -88,7 +88,7 @@
       "category": "activity",
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 90,
-      "notes": "Glowing lanterns on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3.",
+      "notes": "Glowing lamps on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3.",
       "source": "curated"
     },
     {
@@ -282,7 +282,7 @@
     {
       "id": "osaka-abeno-harukas",
       "name": "Abeno Harukas",
-      "address": "Abeno Harukas, Osaka, Japan",
+      "address": "1-1-43 Abenosuji, Abeno-ku, Osaka, Japan",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.64595,
@@ -450,7 +450,7 @@
     {
       "id": "osaka-nifrel",
       "name": "NIFREL",
-      "address": "NIFREL, Osaka, Japan",
+      "address": "EXPOCITY, 2-1 Senri bampaku koen, Suita-shi, Osaka 565-0826, Japan",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.80642,
@@ -520,7 +520,7 @@
     {
       "id": "osaka-legoland-discovery-center-osaka",
       "name": "LEGOLAND Discovery Center Osaka",
-      "address": "LEGOLAND Discovery Center Osaka, Osaka, Japan",
+      "address": "Tempozan Marketplace 3F, 1-1-10 Kaigandori, Minato-ku, Osaka 552-0022, Japan",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.65581,
@@ -800,7 +800,7 @@
     {
       "id": "osaka-kids-plaza-osaka",
       "name": "Kids Plaza Osaka",
-      "address": "Kids Plaza Osaka, Osaka, Japan",
+      "address": "2-1-7 Ogimachi, Kita-ku, Osaka 530-0025, Japan",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.7047,
@@ -1178,7 +1178,7 @@
     {
       "id": "osaka-solaniwa-onsen",
       "name": "Solaniwa Onsen",
-      "address": "Solaniwa Onsen, Osaka, Japan",
+      "address": "1-2-3 Benten, Minato-ku, Osaka",
       "city": "Osaka",
       "country": "Japan",
       "lat": 34.67022,

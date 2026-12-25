@@ -224,7 +224,7 @@
       "currency": "VND"
     },
     "klookUrl": "https://www.klook.com/activity/13283-ba-na-hills-ticket-da-nang/",
-    "notes": "Take the first cable car (~7:30 AM) for crowd-free Golden Hand Bridge photos."
+    "notes": "Take the first cable car, around 8 AM, for crowd-free Golden Hand Bridge photos. The last cars run around 7 PM, depending on the weather."
   },
   {
     "id": "vn-marble-mountains",
@@ -2200,7 +2200,7 @@
       "amount": 6000,
       "currency": "JPY"
     },
-    "notes": "Traditional flat-bottomed wooden boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before."
+    "notes": "Traditional flat-bottomed boats poled 16 km down rocky rapids from Kameoka to Arashiyama. Dress warmly for open winter boats and book online up to the day before."
   },
   {
     "id": "jp-arashiyama-bamboo",
@@ -2334,7 +2334,7 @@
       "amount": 2000,
       "currency": "JPY"
     },
-    "notes": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on during any Osaka night."
+    "notes": "Winter light displays across Osaka Castle Park's Nishinomaru Garden. Easy evening add-on until February 14."
   },
   {
     "id": "jp-nabana-no-sato",
@@ -2348,7 +2348,7 @@
     "listCategoryKey": "activities",
     "defaultDurationMinutes": 150,
     "estimatedPrice": {
-      "amount": 2500,
+      "amount": 3200,
       "currency": "JPY"
     },
     "notes": "Famous large-scale winter light park in Kuwana, Mie. Easy evening side trip when based in Nagoya.",
@@ -2383,7 +2383,7 @@
     "category": "activity",
     "listCategoryKey": "activities",
     "defaultDurationMinutes": 90,
-    "notes": "Glowing lanterns on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3."
+    "notes": "Glowing lamps on the lake and interactive light across Nagai Botanical Garden. 10-min walk from Nagai Station Exit 3."
   },
   {
     "id": "jp-biwako-hakodateyama",
@@ -2415,10 +2415,10 @@
     "listCategoryKey": "sights",
     "defaultDurationMinutes": 90,
     "estimatedPrice": {
-      "amount": 1000,
+      "amount": 800,
       "currency": "JPY"
     },
-    "notes": "Special winter access to 15 normally closed temple areas (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates.",
+    "notes": "Special winter access to 15 normally closed temple and shrine sites (Chion-in, To-ji pagoda, Ninna-ji, Higashi Hongan-ji). No booking needed; check site dates.",
     "theme": "temple"
   },
   {
@@ -2536,7 +2536,7 @@
       "amount": 1000,
       "currency": "JPY"
     },
-    "notes": "Feb 2027 trial waives admission for the outer castle grounds; only Honmaru Palace needs a ticket. Handy morning stop before flying home."
+    "notes": "Feb 2027 trial waives admission for the outer castle grounds; only the inner Honmaru area needs a ticket. Handy morning stop before flying home."
   },
   {
     "id": "jp-ryozen",
@@ -2553,7 +2553,7 @@
       "amount": 300,
       "currency": "JPY"
     },
-    "notes": "Quiet Higashiyama coin-gate climb with an uncrowded sunset panorama framing Yasaka Pagoda over the Kyoto skyline."
+    "notes": "Quiet Higashiyama coin-gate climb with an uncrowded view of Yasaka Pagoda over the Kyoto skyline. Closes at 17:00."
   },
   {
     "id": "jp-hiei",
@@ -2566,7 +2566,7 @@
     "category": "sight",
     "listCategoryKey": "sights",
     "defaultDurationMinutes": 240,
-    "notes": "Ride the futuristic HIEI Train from Demachiyanagi plus cableway and ropeway up to uncrowded mountain temples overlooking Lake Biwa.",
+    "notes": "Uncrowded mountain temples overlooking Lake Biwa. The cable car on the Kyoto side is closed in winter, so go up from Sakamoto.",
     "estimatedPrice": {
       "amount": 1000,
       "currency": "JPY"
@@ -3285,7 +3285,7 @@
     "listCategoryKey": "sights",
     "defaultDurationMinutes": 60,
     "estimatedPrice": {
-      "amount": 20000,
+      "amount": 40000,
       "currency": "VND"
     }
   },
