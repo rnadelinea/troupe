@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 36.5684,
   "lng": 128.7294,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "places": [
     {
       "id": "andong-hahoe-folk-village",
@@ -104,6 +104,20 @@
       "theme": "castle",
       "defaultDurationMinutes": 45,
       "source": "curated"
+    },
+    {
+      "id": "wk-andong-seven-story-brick-pagoda-at-beopheungsa-temple-site-andong",
+      "name": "Seven-story Brick Pagoda at Beopheungsa Temple Site, Andong",
+      "address": "Seven-story Brick Pagoda at Beopheungsa Temple Site, Andong, Andong, South Korea",
+      "city": "Andong",
+      "country": "South Korea",
+      "lat": 36.56601,
+      "lng": 128.74636,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Seven-story Brick Pagoda at Beopheungsa Temple Site, Andong (Korean: 안동 법흥사지 칠층전탑} is a brick pagoda located at the Beopheungsa Temple Site in Beopheung- dong, Andong- si, N…",
+      "source": "wikipedia"
     }
   ]
 }

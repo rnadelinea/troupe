@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 10.7769,
   "lng": 106.7009,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "places": [
     {
       "id": "vn-cu-chi",
@@ -374,6 +374,34 @@
       "source": "overpass"
     },
     {
+      "id": "ov-ho-chi-minh-city-n4275134192",
+      "name": "Bookworm's Coffee",
+      "address": "4 Ðỗ Quang Ðẩu, Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.76632,
+      "lng": 106.69135,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Hours: Mo-Su 07:00-23:30",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-ho-chi-minh-city-n4385092389",
+      "name": "Cong Ca Phe",
+      "address": "129 Đường Bùi Viện, Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.76661,
+      "lng": 106.69208,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Cuisine: coffee_shop, vietnamese",
+      "source": "overpass"
+    },
+    {
       "id": "ov-ho-chi-minh-city-n4388478691",
       "name": "Suzuki Ramen Bar",
       "address": "Vietnam, Ho Chi Minh, District 1, Bến Nghé, 8/5 Le Thanh Ton Street Ben Nghe Ward, Ho Chi Minh City, Vietnam",
@@ -388,6 +416,34 @@
       "source": "overpass"
     },
     {
+      "id": "ov-ho-chi-minh-city-n4417115790",
+      "name": "Song Tan",
+      "address": "108 Đường Lâm Văn Bền, Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.74555,
+      "lng": 106.71582,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "notes": "Hours: Mo-Su 06:00-22:00",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-ho-chi-minh-city-n3235666536",
+      "name": "Phuc Long",
+      "address": "Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.78977,
+      "lng": 106.68938,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Cuisine: tea, vietnamese · Hours: Mo-Su 07:00-22:30",
+      "source": "overpass"
+    },
+    {
       "id": "ov-ho-chi-minh-city-n4111509589",
       "name": "An Phu Hung River Park",
       "address": "Số 40 Tân Quy Đông, Ho Chi Minh City, Vietnam",
@@ -398,6 +454,19 @@
       "category": "sight",
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-ho-chi-minh-city-n4274875289",
+      "name": "TenRen Tea",
+      "address": "42 Trần Cao Vân, Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.78311,
+      "lng": 106.69626,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
       "source": "overpass"
     },
     {
@@ -434,6 +503,32 @@
       "country": "Vietnam",
       "lat": 10.76337,
       "lng": 106.6776,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-ho-chi-minh-city-n2817112818",
+      "name": "Chợ Bình Khánh",
+      "address": "Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.78662,
+      "lng": 106.73837,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-ho-chi-minh-city-n4593843138",
+      "name": "Chợ Nancy",
+      "address": "Ho Chi Minh City, Vietnam",
+      "city": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lat": 10.75579,
+      "lng": 106.68586,
       "category": "other",
       "listCategoryKey": "shopping",
       "defaultDurationMinutes": 90,

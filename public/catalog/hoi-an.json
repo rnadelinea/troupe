@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 15.8801,
   "lng": 108.338,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "places": [
     {
       "id": "vn-hoian-old-town",
@@ -527,6 +527,32 @@
       "country": "Vietnam",
       "lat": 15.88326,
       "lng": 108.33147,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-hoi-an-n4171925609",
+      "name": "Thuan Tinh Island",
+      "address": "Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.86442,
+      "lng": 108.36438,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-hoi-an-n4171971289",
+      "name": "Kim Bong Carpentry Village",
+      "address": "Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.86559,
+      "lng": 108.32562,
       "category": "sight",
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,

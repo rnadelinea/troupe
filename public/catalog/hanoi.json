@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 21.0285,
   "lng": 105.8542,
-  "updatedAt": "2026-12-24T15:50:23.433Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "places": [
     {
       "id": "vn-hanoi-old-quarter",
@@ -243,6 +243,20 @@
       "source": "wikipedia"
     },
     {
+      "id": "wk-hanoi-hanoi-opera-house",
+      "name": "Hanoi Opera House",
+      "address": "Hanoi Opera House, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.02417,
+      "lng": 105.85778,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "notes": "The Hanoi Opera House (French: Opéra de Hanoï), or the Grand Opera House (French: Grand Opéra, Vietnamese: Nhà hát Lớn Hà Nội) is an opera house in central Hanoi, Vietnam.",
+      "source": "wikipedia"
+    },
+    {
       "id": "ov-hanoi-n445345255",
       "name": "House number 48 Hang Ngang Street",
       "address": "48 Hàng Ngang, Hanoi, Vietnam",
@@ -353,6 +367,48 @@
       "source": "overpass"
     },
     {
+      "id": "ov-hanoi-n4381918992",
+      "name": "Loading T Cafe",
+      "address": "8 Phố Chân Cầm, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.03052,
+      "lng": 105.84859,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Hours: Mo-Su 08:00-23:00",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-hanoi-n4453120690",
+      "name": "Cong Caphe",
+      "address": "32 Đường Điện Biên Phủ, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.03364,
+      "lng": 105.83841,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Cuisine: coffee_shop, vietnamese",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-hanoi-n4458823390",
+      "name": "Cafe 68",
+      "address": "68 Phó Đức Chính, Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.04829,
+      "lng": 105.84192,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Cuisine: vietnamese, coffee_shop",
+      "source": "overpass"
+    },
+    {
       "id": "ov-hanoi-n4489385889",
       "name": "Hanoi Weekend Night Market",
       "address": "Hàng Đào, Hanoi, Vietnam",
@@ -447,6 +503,19 @@
       "category": "activity",
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-hanoi-n4706050689",
+      "name": "Phúc hưng",
+      "address": "Hanoi, Vietnam",
+      "city": "Hanoi",
+      "country": "Vietnam",
+      "lat": 21.04111,
+      "lng": 105.87462,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
       "source": "overpass"
     }
   ]

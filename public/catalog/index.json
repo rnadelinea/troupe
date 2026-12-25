@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-24T15:50:23.433Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "cities": [
     {
       "slug": "hanoi",
       "city": "Hanoi",
       "country": "Vietnam",
-      "count": 28,
-      "updatedAt": "2026-12-24T15:50:23.433Z"
+      "count": 33,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "da-nang",
@@ -19,29 +19,29 @@
       "slug": "hoi-an",
       "city": "Hoi An",
       "country": "Vietnam",
-      "count": 36,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 38,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "ho-chi-minh-city",
       "city": "Ho Chi Minh City",
       "country": "Vietnam",
-      "count": 28,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 35,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "sapa",
       "city": "Sapa",
       "country": "Vietnam",
-      "count": 25,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 33,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "ninh-binh",
       "city": "Ninh Binh",
       "country": "Vietnam",
-      "count": 24,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 34,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "phu-quoc",
@@ -54,8 +54,8 @@
       "slug": "hue",
       "city": "Hue",
       "country": "Vietnam",
-      "count": 3,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 31,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "da-lat",
@@ -215,8 +215,8 @@
       "slug": "sapporo",
       "city": "Sapporo",
       "country": "Japan",
-      "count": 3,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 4,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "fukuoka",
@@ -313,8 +313,8 @@
       "slug": "new-york",
       "city": "New York",
       "country": "United States",
-      "count": 0,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 1,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "kobe",
@@ -348,8 +348,8 @@
       "slug": "kinosaki",
       "city": "Kinosaki",
       "country": "Japan",
-      "count": 15,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 16,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     },
     {
       "slug": "jeju",
@@ -425,8 +425,8 @@
       "slug": "andong",
       "city": "Andong",
       "country": "South Korea",
-      "count": 7,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "count": 8,
+      "updatedAt": "2026-12-25T09:49:39.631Z"
     }
   ]
 }

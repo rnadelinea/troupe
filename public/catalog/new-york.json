@@ -5,6 +5,21 @@
   "currency": "USD",
   "lat": 40.7128,
   "lng": -74.006,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
-  "places": []
+  "updatedAt": "2026-12-25T09:49:39.631Z",
+  "places": [
+    {
+      "id": "wk-new-york-new-york-world-building",
+      "name": "New York World Building",
+      "address": "New York World Building, New York, United States",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.712,
+      "lng": -74.0053,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The New York World Building (also the Pulitzer Building) was a building in the Civic Center of Manhattan in New York City, United States, along Park Row between Frankfort Street…",
+      "source": "wikipedia"
+    }
+  ]
 }

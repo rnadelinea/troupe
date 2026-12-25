@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.626,
   "lng": 134.811,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "places": [
     {
       "id": "kinosaki-kinosaki-onsen",
@@ -215,6 +215,20 @@
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
       "notes": "The San'in Kaigan Geopark (山陰海岸ジオパーク) is a geopark in Japan.",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-kinosaki-maruyama-river",
+      "name": "Maruyama River",
+      "address": "Maruyama River, Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.6557,
+      "lng": 134.8435,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "The Maruyama River is a Class A river in Hyōgo Prefecture, Japan.",
       "source": "wikipedia"
     }
   ]

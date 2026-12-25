@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 43.0618,
   "lng": 141.3545,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-25T09:49:39.631Z",
   "places": [
     {
       "id": "wk-sapporo-sapporo-tv-tower",
@@ -33,6 +33,20 @@
       "listCategoryKey": "activities",
       "defaultDurationMinutes": 120,
       "notes": "The facilities of the former Hokkaidō Government Office (Japanese: 北海道庁旧本庁舎) in Sapporo, Japan, include a conference room, a museum shop, a tourist information office, and a few…",
+      "source": "wikipedia"
+    },
+    {
+      "id": "wk-sapporo-sapporo-clock-tower",
+      "name": "Sapporo Clock Tower",
+      "address": "Sapporo Clock Tower, Sapporo, Japan",
+      "city": "Sapporo",
+      "country": "Japan",
+      "lat": 43.0626,
+      "lng": 141.35368,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Sapporo Clock Tower (札幌時計台, Sapporo Tokeidai) is a wooden structure and tourist attraction located at North 1 West 2, Chūō-ku, Sapporo, the largest city on the island of Hokkaid…",
       "source": "wikipedia"
     },
     {
