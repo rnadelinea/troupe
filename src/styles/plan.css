@@ -702,17 +702,10 @@ a.play-surface {
 .lucide {
   stroke-width: 2.4;
 }
-/* Over the scene, an icon's lighter tone has to hold its own */
-.cover-band .tools svg [opacity] {
-  opacity: 0.6;
-}
 /* Days with a flight, or a hotel to check in to or out of, say so */
 .date-dots svg {
   width: 11px;
   height: 11px;
-}
-.date-dots svg [opacity] {
-  opacity: 0.65;
 }
 .date-dots:has(svg) {
   bottom: 3px;

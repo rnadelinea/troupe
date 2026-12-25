@@ -2,7 +2,8 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 import { RIDE_ART, type RideMode } from "@/lib/ride";
 
 /*
- * The app's own pictograms: solid shapes in two tones of the text colour, on a 24 grid.
+ * The app's own pictograms: solid shapes in the text colour, on a 24 grid.
+ * Details are real holes (evenodd), so whatever is behind shows through them.
  * Plain marks such as a tick, a cross or a chevron still come from lucide.
  */
 type IconProps = SVGProps<SVGSVGElement>;
@@ -28,61 +29,60 @@ function icon(name: string, shapes: ReactNode): Icon {
 }
 
 const Solid = ({ d }: { d: string }) => <path fill="currentColor" fillRule="evenodd" d={d} />;
-const Soft = ({ d }: { d: string }) => <path fill="currentColor" opacity={0.38} d={d} />;
+/** Solid, with its corners softened */
+const Rounded = ({ d }: { d: string }) => (
+  <path fill="currentColor" fillRule="evenodd" stroke="currentColor" strokeWidth={1.2} d={d} />
+);
+const Line = ({ d, width = 1.9 }: { d: string; width?: number }) => (
+  <path stroke="currentColor" strokeWidth={width} d={d} />
+);
 /** Shared with the exports, which draw them on a canvas */
 const Ride = ({ mode }: { mode: RideMode }) => {
-  const { soft, solid, turn } = RIDE_ART[mode];
-  return <g transform={turn ? `rotate(${turn} 12 12)` : undefined}><Soft d={soft} /><Solid d={solid} /></g>;
+  const { solid, turn } = RIDE_ART[mode];
+  return <g transform={turn ? `rotate(${turn} 12 12)` : undefined}><Solid d={solid} /></g>;
 };
-const Line = ({ d }: { d: string }) => <path stroke="currentColor" strokeWidth={2.4} d={d} />;
 
-const calendar = (
+const RIBBON =
+  "M8.3 3h7.4a2.5 2.5 0 0 1 2.5 2.5v14.3c0 .9-1 1.3-1.7.7L12 16.5l-4.5 4c-.7.6-1.7.2-1.7-.7V5.5A2.5 2.5 0 0 1 8.3 3z";
+
+export const CalendarDays = icon(
+  "CalendarDays",
   <>
-    <Soft d="M3 10h18v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" />
-    <Solid d="M6.5 2.8a1.2 1.2 0 0 1 2.4 0V4h6.2V2.8a1.2 1.2 0 0 1 2.4 0V4H18a3 3 0 0 1 3 3v2.5H3V7a3 3 0 0 1 3-3h.5z" />
+    <Solid d="M7.2 4h9.6A4.2 4.2 0 0 1 21 8.2v.4H3v-.4A4.2 4.2 0 0 1 7.2 4zM3 10.3h18v6.5a4.2 4.2 0 0 1-4.2 4.2H7.2A4.2 4.2 0 0 1 3 16.8zM8 12.55a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3zM12 12.55a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3zM16 12.55a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3zM8 16.15a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3zM12 16.15a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3zM16 16.15a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3z" />
+    <Line d="M7.8 2.9v2M16.2 2.9v2" />
   </>
 );
-const RIBBON = "M18 21l-6-4-6 4V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z";
-
-export const CalendarDays = icon("CalendarDays", <>{calendar}<Solid d="M13.5 13.5h4v4h-4z" /></>);
-export const CalendarPlus = icon("CalendarPlus", <>{calendar}<Line d="M12 12.5v6M9 15.5h6" /></>);
-export const CalendarCheck = icon("CalendarCheck", <>{calendar}<Line d="M8.8 15.5l2.3 2.3 4.2-4.4" /></>);
-
+export const CalendarPlus = icon(
+  "CalendarPlus",
+  <>
+    <Solid d="M7.2 4h9.6A4.2 4.2 0 0 1 21 8.2v.4H3v-.4A4.2 4.2 0 0 1 7.2 4zM3 10.3h18v6.5a4.2 4.2 0 0 1-4.2 4.2H7.2A4.2 4.2 0 0 1 3 16.8zM11.05 12.7a0.95 0.95 0 0 1 1.9 0v1.95h1.95a0.95 0.95 0 0 1 0 1.9h-1.95v1.95a0.95 0.95 0 0 1-1.9 0v-1.95h-1.95a0.95 0.95 0 0 1 0-1.9h1.95z" />
+    <Line d="M7.8 2.9v2M16.2 2.9v2" />
+  </>
+);
+export const CalendarCheck = icon(
+  "CalendarCheck",
+  <>
+    <Solid d="M7.2 4h9.6A4.2 4.2 0 0 1 21 8.2v.4H3v-.4A4.2 4.2 0 0 1 7.2 4zM3 10.3h18v6.5a4.2 4.2 0 0 1-4.2 4.2H7.2A4.2 4.2 0 0 1 3 16.8zM9.47 15.03L11.07 16.63L14.6 12.76A.95 .95 0 0 1 16 14.04L11.8 18.64A.95 .95 0 0 1 10.43 18.67L8.13 16.37A.95 .95 0 0 1 9.47 15.03z" />
+    <Line d="M7.8 2.9v2M16.2 2.9v2" />
+  </>
+);
 export const Compass = icon(
   "Compass",
-  <>
-    <Soft d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z" />
-    <Solid d="M17.6 6.4l-3.5 7.7-7.7 3.5 3.5-7.7zM12 10.7a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" />
-  </>
+  <Solid d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM16.6 7.4l-2.9 6.3-6.3 2.9 2.9-6.3zM12 10.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" />
 );
+/** A play mark, for Reels */
 export const Clapperboard = icon(
   "Clapperboard",
-  <>
-    <Soft d="M3 11h18v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z" />
-    <Solid d="M2.6 6.9L19 2.5a1 1 0 0 1 1.2.7l.6 2.3L3.8 10a.6.6 0 0 1-.8-.4l-.7-1.5a1 1 0 0 1 .3-1.2zM10 13v6l5.2-3z" />
-  </>
+  <Solid d="M8 2.5h8a5.5 5.5 0 0 1 5.5 5.5v8a5.5 5.5 0 0 1-5.5 5.5h-8a5.5 5.5 0 0 1-5.5-5.5v-8a5.5 5.5 0 0 1 5.5-5.5zM10 9.3c0-.7.7-1.1 1.3-.8l4.3 2.7c.6.4.6 1.2 0 1.6l-4.3 2.7c-.6.3-1.3-.1-1.3-.8z" />
 );
 /** Filled in by its `fill` once a place is saved */
 export const Bookmark = icon("Bookmark", <path stroke="currentColor" strokeWidth={2.2} d={RIBBON} />);
-export const Ribbon = icon(
-  "Ribbon",
-  <>
-    <Soft d="M5 10h14v11.5l-7-4.4-7 4.4z" />
-    <Solid d="M8 2.5h8a3 3 0 0 1 3 3v4H5v-4a3 3 0 0 1 3-3z" />
-  </>
-);
+export const Ribbon = icon("Ribbon", <Rounded d={RIBBON} />);
 export const Luggage = icon(
   "Luggage",
   <>
-    <Soft d="M6 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" />
-    <Solid d="M8 7V5a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v2h1.4v14.5h-3V7h-.8V5a.6.6 0 0 0-.6-.6h-2a.6.6 0 0 0-.6.6v2h-.8v14.5h-3V7z" />
-  </>
-);
-export const Passport = icon(
-  "Passport",
-  <>
-    <Soft d="M7 2h10a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 17 22H7a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 7 2z" />
-    <Solid d="M12 5.6a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM8.6 16.6h6.8a1.1 1.1 0 0 1 0 2.2H8.6a1.1 1.1 0 0 1 0-2.2z" />
+    <Solid d="M8.3 6.5h7.4V21H8.3zM6.7 6.5V21h-.9A3.8 3.8 0 0 1 2 17.2v-6.9a3.8 3.8 0 0 1 3.8-3.8zM17.3 6.5V21h.9a3.8 3.8 0 0 0 3.8-3.8v-6.9a3.8 3.8 0 0 0-3.8-3.8z" />
+    <Line d="M8.6 7V5.6a2.1 2.1 0 0 1 2.1-2.1h2.6a2.1 2.1 0 0 1 2.1 2.1V7" />
   </>
 );
 export const Plane = icon("Plane", <Ride mode="fly" />);
@@ -91,124 +91,83 @@ export const Footprints = icon("Footprints", <Ride mode="walk" />);
 export const Car = icon("Car", <Ride mode="car" />);
 export const Bus = icon("Bus", <Ride mode="bus" />);
 export const Ferry = icon("Ferry", <Ride mode="ferry" />);
-export const Ticket = icon(
-  "Ticket",
-  <>
-    <Solid d="M4 5.500h10v13H4a2 2 0 0 1-2-2v-2a2.500 2.500 0 0 0 0-5v-2a2 2 0 0 1 2-2z" />
-    <Soft d="M15.500 5.500H20a2 2 0 0 1 2 2v2a2.500 2.500 0 0 0 0 5v2a2 2 0 0 1-2 2h-4.500z" />
-  </>
-);
-/** A bowl of noodles */
-export const Utensils = icon(
-  "Utensils",
-  <>
-    <Soft d="M4.500 11a7.500 5.500 0 0 1 15 0z" />
-    <Solid d="M2 12.200h20a10 10 0 0 1-5.500 7.900v1.400h-9v-1.400A10 10 0 0 1 2 12.200z" />
-    <path stroke="currentColor" strokeWidth={1.700} d="M12.500 10L17 2M15.500 10l5-7" />
-  </>
-);
-/** A temple */
-export const Landmark = icon(
-  "Landmark",
-  <>
-    <Soft d="M7.500 11.500h9V18h-9z" />
-    <Solid d="M9 3h6c1 2.800 3.600 4.800 7.500 5.200v2.300h-3.700V18H21v3H3v-3h2.200v-7.500H1.500V8.200C5.400 7.800 8 5.800 9 3zM7.600 10.500V18h2.200v-3a2.200 2.200 0 0 1 4.400 0v3h2.200v-7.500z" />
-  </>
-);
 export const BedDouble = icon(
   "BedDouble",
-  <>
-    <Soft d="M6 4h12a2.500 2.500 0 0 1 2.500 2.500V11h-17V6.500A2.500 2.500 0 0 1 6 4z" />
-    <Solid d="M7 7.500h3a1 1 0 0 1 1 1V11H6V8.500a1 1 0 0 1 1-1zM14 7.500h3a1 1 0 0 1 1 1V11h-5V8.500a1 1 0 0 1 1-1zM4 12h16a2.200 2.200 0 0 1 2.200 2.200V20h-2.600v-2H4.400v2H1.800v-5.800A2.200 2.200 0 0 1 4 12z" />
-  </>
+  <Solid d="M6 4h12a2.5 2.5 0 0 1 2.5 2.5V11h-17V6.5A2.5 2.5 0 0 1 6 4zM7 7.5a1 1 0 0 0-1 1V11h5V8.5a1 1 0 0 0-1-1zM14 7.5a1 1 0 0 0-1 1V11h5V8.5a1 1 0 0 0-1-1zM4 12.4h16a2.2 2.2 0 0 1 2.2 2.2V20h-2.6v-2H4.4v2H1.8v-5.4A2.2 2.2 0 0 1 4 12.4z" />
 );
 export const Heart = icon(
   "Heart",
-  <Solid d="M12 20.700C6.500 16.900 3 13.500 3 9.300A4.900 4.900 0 0 1 12 6.700a4.900 4.900 0 0 1 9 2.600c0 4.200-3.500 7.600-9 11.400z" />
+  <Rounded d="M12 20.5C6.3 16.6 3 13.3 3 9.1A4.8 4.8 0 0 1 12 6.7a4.8 4.8 0 0 1 9 2.4c0 4.2-3.3 7.5-9 11.4z" />
 );
 export const MapPin = icon(
   "MapPin",
-  <>
-    <Soft d="M12 2a7.800 7.800 0 0 1 7.800 7.800c0 5.200-5.200 9.700-7.800 12.400-2.600-2.700-7.800-7.200-7.800-12.400A7.800 7.800 0 0 1 12 2z" />
-    <Solid d="M12 6.300a3.400 3.400 0 1 1 0 6.800 3.400 3.400 0 0 1 0-6.800z" />
-  </>
+  <Solid d="M12 2.5a7.3 7.3 0 0 1 7.3 7.3c0 4.8-4.3 8.7-7.3 11.7-3-3-7.3-6.9-7.3-11.7A7.3 7.3 0 0 1 12 2.5zM12 7.1a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z" />
+);
+/** A folded map */
+export const MapFold = icon(
+  "MapFold",
+  <Rounded d="M9 4.2L4 6.3a1.5 1.5 0 0 0-.9 1.4v11c0 .8.8 1.3 1.5 1L9 17.8l6 2.2 5-2.1a1.5 1.5 0 0 0 .9-1.4v-11c0-.8-.8-1.3-1.5-1L15 6.4zM10.3 7.3v7.4a1.3 1.3 0 0 1-2.6 0V7.3a1.3 1.3 0 0 1 2.6 0zM16.3 9.3v7.4a1.3 1.3 0 0 1-2.6 0V9.3a1.3 1.3 0 0 1 2.6 0z" />
 );
 export const Pin = icon(
   "Pin",
   <>
-    <Solid d="M8 2h8v2.200l-1.300 1V10l3.500 3v2.300H5.800V13l3.500-3V5.200L8 4.200z" />
-    <Soft d="M11 16h2v6h-2z" />
+    <Solid d="M8 2h8v2.2l-1.3 1V10l3.5 3v2.3H5.8V13l3.5-3V5.2L8 4.2z" />
+    <Line d="M12 15v6" width={2} />
   </>
 );
 export const Search = icon(
   "Search",
-  <>
-    <Soft d="M10.500 3a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15z" />
-    <Line d="M10.500 3.700a6.800 6.800 0 1 1 0 13.600 6.800 6.800 0 0 1 0-13.600zM15.600 15.600l5 5" />
-  </>
+  <Line d="M10.4 3.7a6.7 6.7 0 1 1 0 13.4 6.7 6.7 0 0 1 0-13.4zM15.5 15.5l4.9 4.9" width={2.6} />
 );
 export const SlidersHorizontal = icon(
   "SlidersHorizontal",
-  <>
-    <Soft d="M3 6h18v2.600H3zM3 15.400h18V18H3z" />
-    <Solid d="M8.500 4a3.300 3.300 0 1 1 0 6.600 3.300 3.300 0 0 1 0-6.600zM15.500 13.400a3.300 3.300 0 1 1 0 6.600 3.300 3.300 0 0 1 0-6.600z" />
-  </>
+  <Solid d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM6.8 8.05L17.2 8.05A.95 .95 0 0 1 17.2 9.95L6.8 9.95A.95 .95 0 0 1 6.8 8.05zM8.7 11.45L15.3 11.45A.95 .95 0 0 1 15.3 13.35L8.7 13.35A.95 .95 0 0 1 8.7 11.45zM10.6 14.85L13.4 14.85A.95 .95 0 0 1 13.4 16.75L10.6 16.75A.95 .95 0 0 1 10.6 14.85z" />
 );
 export const Download = icon(
   "Download",
-  <>
-    <Soft d="M3 14h3.200v3.800h11.600V14H21v4.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 18.500z" />
-    <Solid d="M10.500 2.500h3v7h3.700L12 15.500 6.800 9.500h3.700z" />
-  </>
+  <Solid d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM11.05 7.2a.95.95 0 0 1 1.9 0v7.1l2.38-2.37a.95.95 0 0 1 1.34 1.34l-4 4a.95.95 0 0 1-1.34 0l-4-4a.95.95 0 0 1 1.34-1.34l2.38 2.37z" />
 );
 export const Clock = icon(
   "Clock",
-  <>
-    <Soft d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z" />
-    <Line d="M12 6.500V12l3.800 2.300" />
-  </>
+  <Solid d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM12.95 6.5L12.95 11.45L16.08 13.28A.95 .95 0 0 1 15.12 14.92L11.52 12.82A.95 .95 0 0 1 11.05 12L11.05 6.5A.95 .95 0 0 1 12.95 6.5z" />
 );
 export const Timer = icon(
   "Timer",
   <>
-    <Soft d="M12 5a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17z" />
-    <Solid d="M9 1.500h6V4H9z" />
-    <Line d="M12 9v4.800" />
+    <Solid d="M12 5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM13 9.7L13 13.8A1 1 0 0 1 11 13.8L11 9.7A1 1 0 0 1 13 9.7z" />
+    <Line d="M9.8 2.6h4.4" width={2.4} />
   </>
 );
 export const ListTree = icon(
   "ListTree",
   <>
-    <Solid d="M5 3.800a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zM5 9.800a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zM5 15.800a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400z" />
-    <Soft d="M9.500 4.600H21v2.800H9.500zM9.500 10.600H21v2.800H9.500zM9.500 16.600H21v2.800H9.500z" />
+    <Solid d="M4.6 4.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zM4.6 10.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zM4.6 16.2a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z" />
+    <Line d="M9.4 6.2h10.8M9.4 12h10.8M9.4 17.8h10.8" width={2.6} />
   </>
 );
 export const Columns3 = icon(
   "Columns3",
-  <>
-    <Solid d="M3 5h5v14H3zM16 5h5v14h-5z" />
-    <Soft d="M9.500 5h5v14h-5z" />
-  </>
+  <Solid d="M4 4h1.7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-1.7a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM11.15 4h1.7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-1.7a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM18.3 4h1.7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-1.7a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z" />
 );
 export const Trash2 = icon(
   "Trash2",
   <>
-    <Soft d="M5 8.500h14l-1 11.200a2.500 2.500 0 0 1-2.500 2.300h-7A2.500 2.500 0 0 1 6 19.700z" />
-    <Solid d="M9 2h6l1 2h4.500v3h-17V4H8z" />
+    <Solid d="M5.5 8.4h13l-.8 10.2a2.6 2.6 0 0 1-2.6 2.4H8.9a2.6 2.6 0 0 1-2.6-2.4zM10.85 11.67L11.05 17.47A.85 .85 0 0 1 9.35 17.53L9.15 11.73A.85 .85 0 0 1 10.85 11.67zM14.85 11.73L14.65 17.53A.85 .85 0 0 1 12.95 17.47L13.15 11.67A.85 .85 0 0 1 14.85 11.73z" />
+    <Line d="M4.4 5.7h15.2" width={2.4} />
+    <Line d="M9.2 5.2c0-3.2 5.6-3.2 5.6 0" />
   </>
 );
 export const Pencil = icon(
   "Pencil",
   <>
-    <Soft d="M13 6l5 5-9 9-6 1 1-6z" />
-    <Solid d="M14.300 4.700l2-2a2.400 2.400 0 0 1 3.400 0l1.600 1.600a2.400 2.400 0 0 1 0 3.400l-2 2zM3.700 16.700l3.600 3.600L3 21z" />
+    <Solid d="M7 4h6.5l-6 6-1.3 7.8 7.8-1.3 6-6V17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" />
+    <Solid d="M9.3 14.7l.8-3.4 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8z" />
   </>
 );
 export const ImagePlus = icon(
   "ImagePlus",
   <>
-    <Soft d="M5.500 4H13v7h8v7.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 18.500v-12A2.500 2.500 0 0 1 5.500 4z" />
-    <Solid d="M5 18.500l4.500-6 3 3.700 2-2.200 4 4.500z" />
-    <Line d="M18.500 2.500v6M15.500 5.500h6" />
+    <Solid d="M7 4.5h5.5v3.2a3 3 0 0 0 3 3h4V17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8.5a4 4 0 0 1 4-4zM5.33 16.78L8.33 12.88A.85 .85 0 0 1 9.62 12.82L11.76 15.12L12.74 14.26A.85 .85 0 0 1 13.86 14.26L16.86 16.86A.85 .85 0 0 1 15.74 18.14L13.3 16.03L12.26 16.94A.85 .85 0 0 1 11.08 16.88L9.06 14.71L6.67 17.82A.85 .85 0 0 1 5.33 16.78z" />
+    <Line d="M18.8 2.2v6M15.8 5.2h6" width={2.2} />
   </>
 );

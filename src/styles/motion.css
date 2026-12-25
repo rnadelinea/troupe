@@ -116,10 +116,10 @@ button.play-surface:not([data-paused]) > span {
       color 0.22s,
       text-decoration-color 0.22s;
   }
-  /* The chosen tab answers the tap once. */
+  /* The chosen tab hops once. Its wobble is in navigation.css */
   @keyframes tap-icon {
     40% {
-      transform: translateY(-3px) scale(1.08);
+      transform: translateY(-2px);
     }
   }
   .navigation button[aria-current="page"] svg {
@@ -200,6 +200,14 @@ button.play-surface:not([data-paused]) > span {
     transform: translateY(6px);
   }
 
+  /* An icon squashes under the finger and wobbles back, like jelly */
+  :is(.icon-button, .view-item) svg {
+    transition: scale 0.55s var(--jelly);
+  }
+  :is(.icon-button:not(:disabled), .view-item):active svg {
+    scale: 1.1 0.86;
+    transition: scale 0.08s ease-out;
+  }
   /* The bookmark gives under the finger and springs back. */
   .save-button svg {
     transition: scale 0.28s cubic-bezier(0.3, 1.7, 0.5, 1);

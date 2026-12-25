@@ -102,15 +102,12 @@ export function FlightTicket({
           <b>{flight.toCode}</b>
           <time>
             {flight.arriveTime}
-            {air.nextDay && <small> +1 day</small>}
+            {air.nextDay && <small aria-label="the next day">+1</small>}
           </time>
         </div>
       </div>
-      {(flight.terminal || flight.notes) && (
-        <p className="booking-note">
-          {[flight.terminal, flight.notes].filter(Boolean).join("\n")}
-        </p>
-      )}
+      {/* Two lines of it. The rest is in the sheet the ticket opens */}
+      {flight.notes && <p className="booking-note">{flight.notes}</p>}
       {Boolean(flight.attachments?.length) && (
         <div className="mt-3">
           <ImageAttachmentsPanel
@@ -124,10 +121,11 @@ export function FlightTicket({
           />
         </div>
       )}
-      {flight.bookingRef && (
-      <footer>
-        <BookingCode value={flight.bookingRef} />
-      </footer>
+      {(flight.terminal || flight.bookingRef) && (
+        <footer>
+          <span className="ticket-gate">{flight.terminal}</span>
+          {flight.bookingRef && <BookingCode value={flight.bookingRef} />}
+        </footer>
       )}
     </article>
   );

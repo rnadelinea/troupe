@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
 import { fadePopover } from "@/lib/motion";
-import { CalendarDays, Clock, Columns3, ListTree, MapPin, type Icon } from "@/components/icons";
+import { CalendarDays, Clock, Columns3, ListTree, MapFold, type Icon } from "@/components/icons";
 
 export type PlanView = "day" | "schedule" | "agenda" | "map" | "grid";
 
@@ -12,7 +12,7 @@ const VIEWS: Array<{ id: PlanView; label: string; icon: Icon }> = [
   { id: "day", label: "Day", icon: CalendarDays },
   { id: "schedule", label: "Schedule", icon: Clock },
   { id: "agenda", label: "Agenda", icon: ListTree },
-  { id: "map", label: "Map", icon: MapPin },
+  { id: "map", label: "Map", icon: MapFold },
   { id: "grid", label: "All days", icon: Columns3 },
 ];
 

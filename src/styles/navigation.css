@@ -68,9 +68,6 @@
   height: 22px;
   stroke-width: 1.75;
 }
-.navigation svg [opacity] {
-  opacity: 0.55;
-}
 .navigation button[aria-current="page"] {
   color: var(--accent);
   font-weight: 700;
@@ -81,7 +78,15 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .navigation button svg {
-    transition: translate 0.5s var(--spring);
+    transition:
+      translate 0.5s var(--spring),
+      scale 0.55s var(--jelly);
+  }
+  .navigation button:active:not(:disabled) svg {
+    scale: 1.1 0.86;
+    transition:
+      translate 0.5s var(--spring),
+      scale 0.08s ease-out;
   }
 }
 .page-title {

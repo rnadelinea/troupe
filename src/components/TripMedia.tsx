@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronRight, Download } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
+import { Download } from "@/components/icons";
 import { cloudFetch } from "@/lib/cloud-storage";
 import { normalizeDestinationToken, resolveCityMeta } from "@/lib/city-catalog";
 import { ModalSheet } from "./ModalSheet";
@@ -81,7 +82,7 @@ export function TripDownloadRow() {
   const status = useContext(DownloadStatus);
   return (
     <button type="button" onClick={manage} className="flex min-h-12 w-full items-center gap-2 text-left" aria-haspopup="dialog">
-      <Download size={18} aria-hidden="true" /> Trip downloads
+      <Download width={18} height={18} aria-hidden="true" /> Trip downloads
       <span className="ml-auto text-sm text-muted">{status}</span>
       <ChevronRight size={16} className="text-muted" aria-hidden="true" />
     </button>

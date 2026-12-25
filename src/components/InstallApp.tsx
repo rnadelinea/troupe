@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 import { More } from "./More";
 
 type InstallEvent = Event & { prompt: () => Promise<unknown> };
@@ -75,7 +75,7 @@ export function InstallApp() {
   }
   return (
     <button type="button" className="sheet-row text-accent" onClick={action}>
-      <Download size={18} aria-hidden="true" /> Install Troupe
+      <Download width={18} height={18} aria-hidden="true" /> Install Troupe
     </button>
   );
 }

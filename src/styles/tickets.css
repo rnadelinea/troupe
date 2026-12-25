@@ -1,6 +1,6 @@
 /* Flights, drawn as tickets. */
 .booking {
-  padding: 16px 16px 4px;
+  padding: 12px 16px 0;
   border-radius: var(--radius);
 }
 .booking:not(.cover-band) {
@@ -21,11 +21,15 @@
   text-wrap: balance;
 }
 .booking-note {
-  margin-top: 14px;
-  font-size: var(--size-text);
-  line-height: 1.45;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 1.4;
   overflow-wrap: anywhere;
-  white-space: pre-line;
 }
 .booking > footer {
   display: flex;
@@ -35,10 +39,9 @@
   margin-top: 8px;
 }
 .booking-ref {
-  display: block;
-  min-height: 48px;
+  flex: none;
+  min-height: 44px;
   max-width: 100%;
-  text-align: left;
 }
 .booking-ref small {
   display: block;
@@ -79,71 +82,59 @@
 /* A flight: the airline's logo is the only color. */
 .booking-flight > header {
   align-items: center;
-  min-height: 30px;
+  min-height: 24px;
 }
 .airline {
   width: auto;
-  height: 28px;
-}
-.airline-pal {
   height: 22px;
 }
+.airline-pal {
+  height: 18px;
+}
 .airline-airasia {
-  height: 40px;
+  height: 30px;
 }
 .dark :is(.airline-cebu, .airline-pal) {
   filter: brightness(0) invert(1);
 }
 .flight-date {
   flex: none;
-  font-size: var(--size-text);
-  line-height: 1.35;
-  text-align: right;
-}
-.flight-date :is(b, small) {
-  display: block;
+  font-size: var(--size-small);
 }
 .flight-date small {
+  margin-left: 8px;
   color: var(--muted);
-  font-size: var(--size-small);
+  font-size: inherit;
 }
 .route {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(72px, 96px) minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 18px;
+  grid-template-columns: auto minmax(48px, 1fr) auto;
+  gap: 12px;
+  margin-top: 10px;
 }
-.airport :is(b, span),
-.airport time {
-  display: block;
+.airport {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+/* Mirrored, so the codes stand at the ticket's two edges */
+.airport:last-child {
+  flex-direction: row-reverse;
 }
 .airport b {
-  font-size: var(--size-big);
+  font-size: var(--size-title);
   line-height: 1;
   letter-spacing: -0.03em;
 }
-.airport .long-name {
-  font-size: var(--size-heading);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.airport span {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: var(--size-small);
-}
 .airport time {
-  font-size: var(--size-input);
+  font-size: var(--size-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .airport time small {
-  white-space: nowrap;
+  margin-left: 2px;
   color: var(--muted);
   font-weight: 400;
-}
-.airport:last-child {
-  text-align: right;
 }
 .flight-path i {
   position: absolute;
@@ -161,7 +152,7 @@
 }
 .flight-path {
   position: relative;
-  height: 19px;
+  height: 17px;
   border-bottom: 1.5px solid var(--edge);
   color: var(--muted);
   font-size: var(--size-small);
@@ -195,8 +186,11 @@
 }
 .booking-flight > footer {
   position: relative;
-  margin: 16px -16px 0;
-  padding: 6px 16px 0;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 12px -16px 0;
+  padding: 0 16px;
   border-top: 1.5px dashed var(--edge);
 }
 .booking-flight > footer::before,
@@ -215,12 +209,19 @@
 .booking-flight > footer::after {
   right: -8px;
 }
+.ticket-gate {
+  min-width: 0;
+  padding: 8px 0;
+  font-size: var(--size-small);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
 /* The whole ticket is one button, under the booking code and photos */
 .booking-flight {
   position: relative;
 }
 .booking-flight:not(:has(> footer)) {
-  padding-bottom: 16px;
+  padding-bottom: 12px;
 }
 .ticket-open {
   position: absolute;

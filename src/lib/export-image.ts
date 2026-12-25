@@ -325,16 +325,13 @@ class Layout {
           const [w, h] = [(logo.naturalWidth || 1) * by, (logo.naturalHeight || 1) * by];
           ctx.drawImage(logo, column + 14 - w / 2, y + 15 - h / 2, w, h);
         } else {
-          const { soft, solid, turn } = RIDE_ART[ride.mode];
+          const { solid, turn } = RIDE_ART[ride.mode];
           ctx.save();
           ctx.translate(column + 14, y + 15);
           if (turn) ctx.rotate((turn * Math.PI) / 180);
           ctx.scale(28 / 24, 28 / 24);
           ctx.translate(-12, -12);
           ctx.fillStyle = RIDE_INK;
-          ctx.globalAlpha = 0.38;
-          ctx.fill(new Path2D(soft));
-          ctx.globalAlpha = 1;
           ctx.fill(new Path2D(solid), "evenodd");
           ctx.restore();
         }
