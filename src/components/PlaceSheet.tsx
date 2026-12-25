@@ -12,12 +12,12 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
-import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { convertToPhp, formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
 import { placeFacts } from "@/lib/place-facts";
 import { placeHours } from "@/lib/place-hours";
-import { klookOptions } from "@/lib/place-klook";
+import { klookEntry, klookOptions } from "@/lib/place-klook";
 import { checkedPhoto } from "@/lib/place-photos";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
@@ -168,9 +168,13 @@ function PlaceBody({
       return p.covers && p.covers !== "Adult" ? `${amount} (${p.covers})` : amount;
     })
     .join(", ");
+  const bookable = klookOptions([place.name], place.klookUrl);
+  // Without an official price, a ticket on sale says more than our estimate. An amount someone typed in stays
+  const entry = place.budget.isOverridden ? undefined : klookEntry(bookable);
+  const onKlook = entry?.usd && `From ${formatHome(convertToPhp(entry.usd, "USD", rates.toPhp), rates)} on Klook`;
   const facts = [
     ["When", inSeason ? guide?.datesLabel : undefined],
-    ["Price", guide?.cost ?? (ticket || price)],
+    ["Price", guide?.cost ?? (ticket || onKlook || price)],
     // An event's hours are for its own dates
     ["Hours", (guide?.dates && !inSeason ? undefined : guide?.hours) ?? official?.hours ?? placeHours(place.name, location?.city)],
     ["Last entry", official?.lastEntry],
@@ -179,7 +183,6 @@ function PlaceBody({
   ].filter(([, value]) => value);
   const { paths } = useTripMedia();
   const reel = guide?.reels?.[0];
-  const bookable = klookOptions([place.name], place.klookUrl);
   const hasLinks = Boolean(reel || guide?.links.length);
 
   return (

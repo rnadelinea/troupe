@@ -31,3 +31,8 @@ export function klookOptions(names: Array<string | undefined>, url?: string): Kl
   }
   return url && /^https:\/\/(?:[\w-]+\.)*klook\.com\//i.test(url) ? [{ label: "Booking page", url }] : NONE;
 }
+
+/** The ticket that gets you in. A tour or a table costs more than the place does, so those don't count. */
+export function klookEntry(options: KlookOption[]): KlookOption | undefined {
+  return options.find((o) => o.usd && /^(entry|admission|observatory|one-day) ticket$/i.test(o.label));
+}
