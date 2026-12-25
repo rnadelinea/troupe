@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, Copy, Loader2 } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { Plane } from "@/components/icons";
 import { Field, FIELD } from "@/components/Field";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
@@ -450,7 +451,7 @@ export function FlightSheet({
                 role="status"
                 className={`flex items-center gap-2 py-2 text-sm ${pass.isProblem ? "text-danger" : "text-muted"}`}
               >
-                {!pass.text && <Loader2 className="h-3.5 w-3.5 flex-none animate-spin" aria-hidden="true" />}
+                {!pass.text && <Dots />}
                 {pass.text ?? "Reading your boarding pass…"}
               </p>
             )}

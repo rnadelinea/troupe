@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { ExploreTiers } from "./ExploreTiers";
 import { TierMap } from "./TierMap";
 import { Search, SlidersHorizontal } from "@/components/icons";
@@ -263,7 +263,7 @@ export const ExploreTab = memo(function ExploreTab({
             disabled={searching}
             onClick={() => void findMore()}
           >
-            {searching && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {searching && <Dots />}
             {searching ? "Searching…" : `Find more in ${targetCity}`}
           </button>
         )

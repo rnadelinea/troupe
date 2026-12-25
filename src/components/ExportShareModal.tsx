@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Loader2 } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { Download } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
 import { FilterBar } from "@/components/Shell";
@@ -324,7 +325,7 @@ export function ExportShareModal({
               className="primary flex-1"
             >
               {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Dots />
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}
@@ -352,7 +353,7 @@ export function ExportShareModal({
               className="primary flex-1"
             >
               {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Dots />
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}

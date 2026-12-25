@@ -4,9 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  Loader2,
   LogOut,
 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { CurrencySelect } from "@/components/CurrencySelect";
 import { InstallApp } from "@/components/InstallApp";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -156,10 +156,7 @@ export function IdentityModal({
           <>
             {inviteLookupPending && (
               <div className="flex items-center gap-2.5 rounded-lg border border-line bg-selected p-3.5 text-sm text-accent">
-                <Loader2
-                  className="h-4 w-4 shrink-0 animate-spin text-accent"
-                  aria-hidden="true"
-                />
+                <Dots />
                 <div>
                   <p className="font-medium">
                     Checking the invite…
@@ -290,10 +287,7 @@ export function IdentityModal({
                   className="inline-flex shrink-0 items-center gap-1 px-1 py-2 text-sm font-medium text-accent disabled:opacity-60"
                 >
                   {signingOut ? (
-                    <Loader2
-                      className="h-3.5 w-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
+                    <Dots />
                   ) : (
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   )}

@@ -23,6 +23,7 @@ The tests don't draw components. After changing one, open the app with a saved t
 | Explore | `ExploreTab.tsx`, `ExploreBrowse.tsx`, `src/lib/use-catalog.ts` |
 | Live sharing | `src/lib/sync/` |
 | Trip types | `src/types/trip.ts` |
+| The startup characters and loading dots | `Opening.tsx`, `Dots.tsx`, and `scripts/opening-scenes.mjs`, which writes `opening-scenes.css` |
 | Shared motion | `src/lib/motion.ts`, `src/styles/motion.css` |
 
 ## Read these in parts, never whole

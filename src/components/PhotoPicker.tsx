@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { ImagePlus } from "@/components/icons";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import {
@@ -110,7 +110,7 @@ export function PhotoPicker({
             onClick={() => fileRef.current?.click()}
           >
             {busy === "upload" ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
+              <Dots />
             ) : (
               <ImagePlus aria-hidden="true" />
             )}
@@ -130,7 +130,7 @@ export function PhotoPicker({
               <PlacePhoto tripId={tripId} name={photo.label} category={category} attachment={photo} />
             </button>
           ))}
-          {!found && <Loader2 className="animate-spin" aria-label="Finding photos" />}
+          {!found && <Dots label="Finding photos" />}
           {found?.map((photo) => (
             <button
               key={photo.id}
@@ -154,7 +154,7 @@ export function PhotoPicker({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.thumbUrl} alt="" loading="lazy" />
-              {busy === photo.id && <Loader2 className="animate-spin" aria-hidden="true" />}
+              {busy === photo.id && <Dots />}
             </button>
           ))}
         </div>

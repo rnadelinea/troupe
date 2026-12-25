@@ -3,7 +3,8 @@
 import { newInviteCode } from "@/lib/members";
 import { addCity, namedCities, spreadCities, suggestCities } from "@/lib/city-suggest";
 import { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { ModalSheet } from "@/components/ModalSheet";
 import { suggestPlacesForTripClient } from "@/lib/client-services";
 import {
@@ -253,7 +254,7 @@ export function NewTripModal({
           >
             {creating ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Dots />
                 <span className="sr-only">Finding places…</span>
               </>
             ) : (

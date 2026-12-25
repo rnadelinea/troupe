@@ -14,14 +14,13 @@ import { ExploreTab } from "@/components/ExploreTab";
 import type { ExportShareModal } from "@/components/ExportShareModal";
 import { IdentityModal } from "@/components/IdentityModal";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
-import { PlaceIcon } from "@/components/PlaceIcon";
+import { Opening } from "@/components/Opening";
 import { SignIn } from "@/components/SignIn";
 import { Welcome } from "@/components/Welcome";
 import { NewTripModal } from "@/components/NewTripModal";
 import { OverviewTab } from "@/components/OverviewTab";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlanTab } from "@/components/PlanTab";
-import { plainArt } from "@/lib/place-art";
 import { withRanksFromPhone } from "@/lib/place-tiers";
 import { nextStart, nightsOf, withFlightStops, withTimedStays } from "@/lib/bookings";
 import { FlightSheet } from "@/components/Flights";
@@ -1146,12 +1145,7 @@ export function TroupeApp() {
 
   // Nothing of anyone's until this phone's own trips are read
   if (!hydrated || (!allowedIn && !authKnown)) {
-    return (
-      <div className="opening" role="status">
-        <span className="sr-only">Opening Troupe</span>
-        <PlaceIcon art={plainArt("in")} />
-      </div>
-    );
+    return <Opening />;
   }
 
   if (!allowedIn) {

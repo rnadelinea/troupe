@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SHARE_VERSION } from "@/lib/invite";
+import { SEASON_SCRIPT } from "@/lib/season";
 import { THEME_KEY } from "@/lib/theme";
 import { InstallProvider } from "@/components/InstallApp";
 import "./globals.css";
@@ -49,7 +50,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Before the first paint, so a dark phone never flashes white */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${SEASON_SCRIPT}` }} />
       </head>
       <body>
         <InstallProvider>{children}</InstallProvider>

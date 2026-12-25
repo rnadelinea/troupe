@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { legalHref } from "@/components/Legal";
 import { Welcome } from "@/components/Welcome";
 import {
@@ -85,7 +85,7 @@ export function SignIn({ invited, onSignedIn }: {
         </>
       )}
       <button type="button" className="secondary w-full" disabled={busy} onClick={() => void signIn()}>
-        {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <GoogleIcon />}
+        {busy ? <Dots /> : <GoogleIcon />}
         <span>Continue with Google</span>
       </button>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}

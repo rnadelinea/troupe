@@ -2,7 +2,8 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import type { LngLatBoundsLike, Map as LiveMap, Marker } from "maplibre-gl";
 import { Footprints, TrainFront } from "@/components/icons";
 import { StopPhoto } from "@/components/plan/StopPhoto";
@@ -284,7 +285,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
                     <button type="button" className="route-find" onClick={() => onSelectItem(item)}>Add address</button>
                   ) : (
                     <button type="button" className="route-find" disabled={finding?.id === item.id} onClick={() => void find(item)}>
-                      {finding?.id === item.id ? <Loader2 className="animate-spin" aria-label="Looking" /> : "Find it"}
+                      {finding?.id === item.id ? <Dots label="Looking" /> : "Find it"}
                     </button>
                   )
                 )}

@@ -1,7 +1,8 @@
 "use client";
 
 import { startTransition, useEffect, useRef, useState } from "react";
-import { ExternalLink, MapPinned, Loader2 } from "lucide-react";
+import { ExternalLink, MapPinned } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { Bookmark, TrainFront } from "@/components/icons";
 import { KlookMark } from "@/components/KlookMark";
 import { FilterBar, IconButton } from "@/components/Shell";
@@ -516,7 +517,7 @@ export function AddPlaceModal({
               disabled={placeLoading}
             >
               {placeLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Dots />
               ) : (
                 "Search"
               )}
@@ -639,7 +640,7 @@ export function AddPlaceModal({
               disabled={klookLoading}
             >
               {klookLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Dots />
               ) : (
                 "Search"
               )}

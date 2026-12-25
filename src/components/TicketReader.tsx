@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ClipboardPaste, Loader2, ScanLine } from "lucide-react";
+import { ClipboardPaste, ScanLine } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { ScanError, scanTicket } from "@/lib/scan";
 import { readTicket, type FoundFlight } from "@/lib/ticket";
 
@@ -82,7 +83,7 @@ export function TicketReader({
           onClick={() => fileRef.current?.click()}
         >
           {reading ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
+            <Dots />
           ) : (
             <ScanLine aria-hidden="true" />
           )}

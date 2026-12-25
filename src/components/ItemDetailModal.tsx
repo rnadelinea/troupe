@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { safeUrl } from "@/lib/safe-url";
 import {
   ExternalLink,
-  Loader2,
   RefreshCw,
   X,
 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { DayStrip } from "@/components/DayStrip";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { KlookMark } from "@/components/KlookMark";
@@ -762,10 +762,7 @@ export function ItemDetailModal({
                     className="text-action"
                   >
                     {budgetRefetching ? (
-                      <Loader2
-                        className="h-3 w-3 animate-spin"
-                        aria-hidden="true"
-                      />
+                      <Dots />
                     ) : (
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     )}
@@ -872,7 +869,7 @@ export function ItemDetailModal({
                 className="text-action"
               >
                 {locationRefetching ? (
-                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  <Dots />
                 ) : (
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 )}

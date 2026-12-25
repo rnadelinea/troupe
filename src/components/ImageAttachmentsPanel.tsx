@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Globe, Loader2, ZoomIn } from "lucide-react";
+import { Globe, ZoomIn } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import { Download, ImagePlus, Search, Trash2 } from "@/components/icons";
 import {
   deleteTripImage,
@@ -285,7 +286,7 @@ export function ImageAttachmentsPanel({
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-hint">
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <Dots />
                     </div>
                   )}
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent px-2 py-1.5">
@@ -332,7 +333,7 @@ export function ImageAttachmentsPanel({
             className="text-action"
           >
             {uploading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <Dots />
             ) : (
               <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
             )}
@@ -365,7 +366,7 @@ export function ImageAttachmentsPanel({
               className="primary disabled:opacity-60"
             >
               {webSearching ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <Dots />
               ) : (
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
               )}
@@ -375,7 +376,7 @@ export function ImageAttachmentsPanel({
 
           {webSearching ? (
             <div className="flex items-center justify-center gap-2 py-5 text-sm text-accent">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <Dots />
               <span>Searching…</span>
             </div>
           ) : webResults.length > 0 ? (
@@ -406,7 +407,7 @@ export function ImageAttachmentsPanel({
                     </div>
                     {isImporting && (
                       <div className="absolute inset-0 flex items-center justify-center bg-slate-950/40 text-white">
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        <Dots />
                       </div>
                     )}
                   </button>
@@ -466,7 +467,7 @@ export function ImageAttachmentsPanel({
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 py-16 text-muted">
-                  <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+                  <Dots />
                   <span className="text-sm">Loading…</span>
                 </div>
               )}

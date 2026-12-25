@@ -23,6 +23,8 @@
 @import "../styles/browse.css";
 @import "../styles/browse-motion.css";
 @import "../styles/photo-cards.css";
+@import "../styles/opening.css";
+@import "../styles/opening-scenes.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

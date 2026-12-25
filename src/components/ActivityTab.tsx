@@ -7,12 +7,12 @@ import {
   ChevronRight,
   Copy,
   Link2,
-  Loader2,
   Lock,
   Mail,
   Send,
   Share2,
 } from "lucide-react";
+import { Dots } from "@/components/Dots";
 import {
   buildEmailInviteMessage,
   buildInviteMessage,
@@ -484,10 +484,7 @@ export const ActivityTab = memo(function ActivityTab({
                 >
                   {sendingEmail ? (
                     <>
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin"
-                        aria-hidden="true"
-                      />
+                      <Dots />
                       <span>Sending…</span>
                     </>
                   ) : (
