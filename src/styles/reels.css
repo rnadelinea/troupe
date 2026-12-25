@@ -105,7 +105,7 @@ html:has(.view-reels) {
   text-shadow:
     0 1px 4px #000b,
     0 0 12px #0004;
-  font-size: 15px;
+  font-size: var(--size-text);
 }
 .reel-filters .filter-mark {
   bottom: 3px;
@@ -198,7 +198,7 @@ html:has(.view-reels) {
 .reel-caption span {
   display: block;
   margin-bottom: 5px;
-  font-size: 14px;
+  font-size: var(--size-small);
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -206,7 +206,7 @@ html:has(.view-reels) {
 }
 .reel-caption strong {
   display: block;
-  font-size: clamp(20px, 5.7vw, 25px);
+  font-size: var(--size-title);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -219,7 +219,7 @@ html:has(.view-reels) {
   gap: 9px;
   min-height: 44px;
   width: 100%;
-  font-size: 16px;
+  font-size: var(--size-input);
   text-shadow: 0 1px 5px #000b;
   text-align: left;
   opacity: 0.86;
@@ -261,7 +261,7 @@ html:has(.view-reels) {
   text-decoration: none;
   color: #fff;
   line-height: 1.15;
-  font-size: 12px;
+  font-size: var(--size-tiny);
   font-weight: 600;
   text-shadow:
     0 1px 3px #000d,
@@ -363,7 +363,7 @@ html:has(.view-reels) {
   }
   .reel-progress span,
   .reel-progress i {
-    border-radius: 3px;
+    border-radius: 99px;
   }
   .reel-frame .sound-toggle:hover {
     background: #0003;
@@ -382,7 +382,7 @@ html:has(.view-reels) {
   .reel-actions button {
     min-height: 50px;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--size-tiny);
   }
   .reel-actions svg {
     width: 23px;
@@ -394,10 +394,10 @@ html:has(.view-reels) {
     bottom: 16px;
   }
   .reel-caption strong {
-    font-size: 18px;
+    font-size: var(--size-heading);
   }
   .reel-caption span {
-    font-size: 12px;
+    font-size: var(--size-tiny);
   }
 }
 @media (max-height: 579px) and (max-aspect-ratio: 3/4) {

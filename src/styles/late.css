@@ -13,7 +13,7 @@
   justify-content: center;
   border-radius: var(--radius);
   background: var(--wash);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 .late-steps [aria-pressed="true"] {
@@ -23,7 +23,7 @@
 .late-hint {
   margin: 12px 0 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-text);
 }
 .late-row {
   display: flex;
@@ -64,7 +64,7 @@
 .late-text b {
   display: block;
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -72,7 +72,7 @@
 }
 .late-text small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
 [data-state="move"] .late-text small:not(.stop-warning) {
@@ -92,7 +92,7 @@
   min-height: 44px;
   padding: 0 8px;
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 .late-row .icon-button {

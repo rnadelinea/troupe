@@ -88,8 +88,10 @@ export function TripDownloadRow() {
   );
 }
 
-export function TripMedia({ id, title, cities, children }: {
+export function TripMedia({ id, title, cities, onVideos, children }: {
   id: string; title: string; cities: string[]; children: ReactNode;
+  /** Whether the videos can be watched: they're downloaded, or there are none to download */
+  onVideos: (ready: boolean) => void;
 }) {
   const cache = "troupe-pack-v1:" + base + ":" + id;
   const [index, setIndex] = useState<Asset[]>([]);
@@ -160,6 +162,8 @@ export function TripMedia({ id, title, cities, children }: {
   const reels = Boolean(pack?.files.some(file => file.quality !== "photos"));
   const clips = options.find(o => o.quality !== "photos");
   const reelBytes = !index.length ? null : clips ? total(clips.files.filter(f => !stored.has(url(f)))) : 0;
+  const videosReady = reels || reelBytes === 0;
+  useEffect(() => onVideos(videosReady), [onVideos, videosReady]);
   function dismiss() {
     setOpen(false);
   }

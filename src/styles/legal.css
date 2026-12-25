@@ -10,14 +10,14 @@
 }
 .legal h1 {
   margin-top: 24px;
-  font-size: 28px;
+  font-size: var(--size-big);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.03em;
 }
 .legal h2 {
   margin-top: 28px;
-  font-size: 18px;
+  font-size: var(--size-heading);
   font-weight: 700;
 }
 .legal p,
@@ -35,7 +35,7 @@
   color: var(--muted);
 }
 .legal-links {
-  font-size: 13px;
+  font-size: var(--size-small);
   color: var(--muted);
 }
 .legal-links a {

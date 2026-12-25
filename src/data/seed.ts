@@ -4,7 +4,7 @@ import type { Trip } from "@/types/trip";
 const SAMPLES: Trip[] = [
   {
     id: "trip-japan-26",
-    title: "Japan Autumn '26",
+    title: "Japan in 4 days",
     subtitle: "Tokyo → Kyoto → Osaka",
     startDate: "2026-11-12",
     endDate: "2026-11-15",
@@ -835,7 +835,7 @@ const SAMPLES: Trip[] = [
         tripId: "trip-japan-26",
         actorId: "u-you",
         actionType: "trip_created",
-        summary: "Created trip Japan Autumn '26 (Tokyo → Kyoto → Osaka)",
+        summary: "Created trip Japan in 4 days (Tokyo → Kyoto → Osaka)",
         createdAt: "2026-12-20T09:05:00Z",
       },
       {
@@ -874,3 +874,30 @@ const SAMPLES: Trip[] = [
 ];
 
 export const SEED_TRIPS = SAMPLES.map(withTimedStays);
+
+const DAY_MS = 86_400_000;
+const shift = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * The sample as if it were planned this week, for a trip two to three weeks away. It keeps its weekdays,
+ * since places close on some of them, and its last change was yesterday.
+ */
+export function sampleTrips(now = new Date()): Trip[] {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const away = (date: string) => Math.round((today - Date.parse(date)) / DAY_MS);
+  return SEED_TRIPS.map((trip) => {
+    const later = Math.ceil((away(trip.startDate) + 14) / 7) * 7;
+    const since = away(trip.activityLog.at(-1)!.createdAt.slice(0, 10)) - 1;
+    const moved = JSON.stringify(trip)
+      .replace(/"(\d{4}-\d\d-\d\d)"/g, (_, date: string) => `"${shift(date, later)}"`)
+      .replace(/"(\d{4}-\d\d-\d\d)T/g, (_, date: string) => `"${shift(date, since)}T`);
+    return JSON.parse(moved) as Trip;
+  });
+}
+
+/** Every edit adds to the history, so the sample is untouched while it has only its own */
+export function isUntouchedSample(trip: Trip): boolean {
+  const ids = (t: Trip) => t.activityLog.map((entry) => entry.id).join();
+  return SEED_TRIPS.some((sample) => sample.id === trip.id && ids(sample) === ids(trip));
+}

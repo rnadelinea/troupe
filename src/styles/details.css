@@ -26,14 +26,14 @@
   padding-top: 18px;
 }
 .description h2 {
-  font-size: 22px;
+  font-size: var(--size-title);
   line-height: 1.13;
   letter-spacing: -0.02em;
 }
 .creator,
 .tagline {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-small);
   margin-top: 3px;
 }
 .creator {
@@ -41,7 +41,7 @@
 }
 .story {
   line-height: 1.45;
-  font-size: 15px;
+  font-size: var(--size-text);
   margin-top: 8px;
   text-wrap: pretty;
 }
@@ -56,7 +56,7 @@
   grid-template-columns: 81px minmax(0, 1fr);
   gap: 13px;
   padding: 6px 0;
-  font-size: 14px;
+  font-size: var(--size-text);
   line-height: 1.45;
 }
 .facts dt {
@@ -71,7 +71,7 @@
 .fact-source {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
 }
 .fact-source a {
   text-decoration: underline;
@@ -85,7 +85,7 @@
   width: 20px;
   height: 20px;
   min-height: 0;
-  border-radius: 6px;
+  border-radius: 25%;
   box-shadow: 0 0 0 1.5px #fff;
   pointer-events: none;
 }
@@ -96,7 +96,7 @@
   inset: auto auto 4px 4px;
   width: 15px;
   height: 15px;
-  border-radius: 4.5px;
+  border-radius: 25%;
 }
 .klook-book {
   margin-top: 18px;
@@ -106,7 +106,7 @@
   align-items: center;
   gap: 7px;
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 .klook-options li + li {
@@ -120,14 +120,14 @@
   min-height: 52px;
   padding: 7px 0;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--size-text);
   line-height: 20px;
   text-decoration: none;
 }
 .klook-options small {
   display: block;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
   line-height: 17px;
 }
 .klook-options b {
@@ -139,21 +139,21 @@
 .klook-checked {
   padding: 8px 0 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
   line-height: 17px;
 }
 .klook-options + .klook-checked {
   border-top: 1px solid var(--line);
 }
 .access {
-  font-size: 15px;
+  font-size: var(--size-text);
 }
 .description .more {
   margin-top: 8px;
 }
 .tips {
   margin-top: 12px;
-  font-size: 15px;
+  font-size: var(--size-text);
   line-height: 1.5;
   padding-left: 18px;
 }
@@ -178,7 +178,7 @@
   align-items: center;
   min-height: 43px;
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--size-text);
   font-weight: 600;
   text-decoration-thickness: 1px;
 }
@@ -191,7 +191,7 @@
   align-items: center;
   min-height: 58px;
   gap: 12px;
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 .preference > span {
@@ -211,7 +211,7 @@
   justify-content: flex-start;
   padding: 3px;
   background: var(--selected);
-  border-radius: 14px;
+  border-radius: 99px;
 }
 .theme-switch::after {
   content: "";
@@ -251,7 +251,7 @@
   padding-left: 14px;
   padding-right: 4px;
   min-height: 46px;
-  border-radius: 15px;
+  border-radius: var(--radius-large);
   background: color-mix(in srgb, var(--ink) 6%, var(--surface));
   color: var(--muted);
   transition: background-color 160ms ease, box-shadow 160ms ease;
@@ -264,7 +264,7 @@
   height: 46px;
   flex: 1;
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--size-input);
   outline: 0;
 }
 .field-search svg {

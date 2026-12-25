@@ -46,15 +46,15 @@
   --color-danger: var(--danger);
   --font-sans: var(--family);
   --font-mono: var(--family);
-  --radius-sm: 4px;
+  --radius-sm: var(--radius-small);
   --radius-md: var(--radius-small);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
   --radius-2xl: var(--radius);
   --radius-3xl: var(--radius);
-  --text-xs: 0.8125rem;
+  --text-xs: var(--size-small);
   --text-xs--line-height: 1.4;
-  --text-sm: 0.9375rem;
+  --text-sm: var(--size-text);
   --text-sm--line-height: 1.4;
 }
 
@@ -150,7 +150,7 @@ select:not([multiple]):disabled {
   select:not([multiple])::picker(select) {
     margin-block: 0.35rem;
     padding: 0.35rem;
-    border-radius: 16px;
+    border-radius: var(--radius-large);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
@@ -165,8 +165,8 @@ select:not([multiple]):disabled {
     align-items: center;
     gap: 0.45rem;
     padding: 0.625rem 0.75rem;
-    border-radius: 11px;
-    font-size: 0.9375rem;
+    border-radius: var(--radius);
+    font-size: var(--size-text);
     font-weight: 400;
     color: var(--ink);
     background: transparent;
@@ -190,7 +190,7 @@ select:not([multiple]):disabled {
 
   select:not([multiple]) option::checkmark {
     color: var(--accent);
-    font-size: 0.75rem;
+    font-size: var(--size-tiny);
     font-weight: 800;
   }
 }
@@ -205,7 +205,7 @@ select:not([multiple]):disabled {
   position: absolute;
   inset: auto 0.5rem 0;
   border-block-end: 2.5px solid var(--accent);
-  border-radius: 999px;
+  border-radius: 99px;
 }
 
 /* Post-interaction form validation styling (shows only after blur/submit) */
@@ -222,7 +222,7 @@ select:not([multiple]):disabled {
 /* iPhones zoom the page into any field with text smaller than this */
 @media (pointer: coarse) {
   :is(input, textarea, select).text-sm {
-    font-size: 16px;
+    font-size: var(--size-input);
   }
 }
 

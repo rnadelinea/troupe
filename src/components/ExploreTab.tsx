@@ -12,7 +12,7 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
 import { PlacesToCome } from "@/components/Postcards";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
-import { doesPlaceMatchCityToken, normalizeDestinationToken } from "@/lib/city-catalog";
+import { cityFirst, doesPlaceMatchCityToken, normalizeDestinationToken } from "@/lib/city-catalog";
 import {
   discoverLivePlacesForCity,
   placeResultToSavedPlace,
@@ -63,6 +63,8 @@ const isIn = (item: PlaceSearchResult, city: string) =>
 interface ExploreTabProps {
   trip: Trip;
   tripCities: string[];
+  /** Where the open day is */
+  dayCity: string;
   currentUserId: string;
   rates: ExchangeRatesState;
   tools: ReactNode;
@@ -75,6 +77,7 @@ interface ExploreTabProps {
 export const ExploreTab = memo(function ExploreTab({
   trip,
   tripCities: visited,
+  dayCity,
   currentUserId,
   rates,
   tools,
@@ -83,11 +86,8 @@ export const ExploreTab = memo(function ExploreTab({
   onRank,
   onSearch,
 }: ExploreTabProps) {
-  // Tokyo goes last, in the chips and in the list
-  const tripCities = useMemo(() => {
-    const isTokyo = (name: string) => keyOf(name) === "tokyo";
-    return [...visited.filter((name) => !isTokyo(name)), ...visited.filter(isTokyo)];
-  }, [visited]);
+  // The open day's city goes first, in the chips and in the list
+  const tripCities = useMemo(() => cityFirst(visited, dayCity), [visited, dayCity]);
   const [filter, setFilter] = useState("all");
   /** The city the map opens on: the one being looked at before it. Otherwise it's where the trip goes */
   const [nearCity, setNearCity] = useState<string | null>(null);

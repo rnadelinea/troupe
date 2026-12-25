@@ -14,7 +14,7 @@
 }
 .day-title h2 {
   margin-right: auto;
-  font-size: 22px;
+  font-size: var(--size-title);
 }
 .day-title h2 button {
   font: inherit;
@@ -28,10 +28,10 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 16px 0 13px;
-  border-radius: 999px;
+  border-radius: 99px;
   background: var(--accent);
   color: var(--paper);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
   box-shadow: 0 2px 5px #07142518;
   transition: background-color 150ms, transform 340ms var(--spring);
@@ -54,7 +54,7 @@
 }
 .day-header h2 {
   min-width: 0;
-  font-size: 22px;
+  font-size: var(--size-title);
 }
 .day-header h2 button {
   display: block;
@@ -66,7 +66,7 @@
 :is(.day-header, .agenda-block) h2 small {
   display: block;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 400;
   letter-spacing: 0;
   line-height: 20px;
@@ -82,7 +82,7 @@
   text-align: left;
   gap: 7px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-text);
   line-height: 1.43;
   font-weight: 400;
 }
@@ -104,7 +104,7 @@
   max-width: 100%;
   min-height: 44px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-text);
   font-weight: 400;
   line-height: 1.45;
   text-align: left;
@@ -126,7 +126,7 @@ p.own-note {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  font-size: 16px;
+  font-size: var(--size-input);
   line-height: 1.4;
   resize: vertical;
 }
@@ -148,7 +148,7 @@ p.own-note {
   gap: 12px;
   padding: 16px 0 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-text);
 }
 .agenda-heading {
   justify-content: space-between;
@@ -157,12 +157,12 @@ p.own-note {
 }
 .agenda-heading strong {
   font-weight: 700;
-  font-size: 21px;
+  font-size: var(--size-title);
   letter-spacing: -0.02em;
 }
 .agenda-heading .export {
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--size-text);
   min-height: 44px;
 }
 .agenda-heading svg {
@@ -174,7 +174,7 @@ p.own-note {
   padding: 10px 0 16px;
 }
 .agenda-block h2 {
-  font-size: 18px;
+  font-size: var(--size-heading);
 }
 .agenda-block h2 button {
   min-height: 44px;
@@ -225,13 +225,13 @@ p.own-note {
 .stop-label time {
   display: block;
   margin-bottom: 2px;
-  font-size: 13px;
+  font-size: var(--size-small);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .stop-label b {
   display: block;
-  font-size: 16px;
+  font-size: var(--size-input);
   letter-spacing: -0.018em;
   text-wrap: pretty;
 }
@@ -243,14 +243,14 @@ p.own-note {
   font-weight: 400;
   color: var(--muted);
   line-height: 1.36;
-  font-size: 13px;
+  font-size: var(--size-small);
   margin-top: 3px;
 }
 .stop-warning {
   display: flex;
   align-items: start;
   gap: 5px;
-  font-size: 13px;
+  font-size: var(--size-small);
   margin-top: 5px;
   color: var(--warning);
 }
@@ -274,18 +274,18 @@ p.own-note {
 }
 @media (max-width: 359px) {
   .day-title h2 {
-    font-size: 20px;
+    font-size: var(--size-title);
   }
   .planned-stop {
     grid-template-columns: 46px minmax(0, 1fr) 35px 32px;
     gap: 7px;
   }
   .stop-label b {
-    font-size: 15px;
+    font-size: var(--size-text);
   }
   .add-stop {
     padding-inline: 10px;
-    font-size: 14px;
+    font-size: var(--size-small);
   }
 }
 @media (min-width: 900px) {
@@ -297,10 +297,10 @@ p.own-note {
     padding-top: 21px;
   }
   .day-title h2 {
-    font-size: clamp(20px, 1.7vw, 23px);
+    font-size: var(--size-title);
   }
   .agenda-block h2 {
-    font-size: 18px;
+    font-size: var(--size-heading);
   }
   .agenda-block {
     padding-top: 10px;

@@ -42,7 +42,7 @@ import {
   type SyncStatus,
 } from "@/components/Shell";
 import { Toast } from "@/components/Toast";
-import { SEED_TRIPS } from "@/data/seed";
+import { SEED_TRIPS, isUntouchedSample, sampleTrips } from "@/data/seed";
 import { fetchExchangeRatesClient } from "@/lib/client-services";
 import { guessCurrency, INITIAL_EXCHANGE_RATES, saveCurrency, savedCurrency } from "@/lib/currency";
 import {
@@ -292,7 +292,8 @@ export function TroupeApp() {
     useState<Exclude<MemberRole, "owner">>("editor");
   const [confirmTripAction, setConfirmTripAction] = useState<TripAction | null>(null);
   const reelId = useRef<string | null>(null);
-  const [reelsView, setReelsView] = useReelsView();
+  const [videosReady, setVideosReady] = useState(false);
+  const [reelsView, setReelsView] = useReelsView(activeTab !== "reels", videosReady);
   const [openedPlace, setOpenedPlace] = useState<SavedPlace | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   // Few open it, so its code comes in once the app has settled
@@ -1182,7 +1183,7 @@ export function TroupeApp() {
           <button
             type="button"
             onClick={() => {
-              updateTripsState(SEED_TRIPS);
+              updateTripsState(sampleTrips());
               setActiveTripId(SEED_TRIPS[0].id);
               setActiveDayId(
                 SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
@@ -1489,11 +1490,9 @@ export function TroupeApp() {
     saveUserProfile({ name, email: loadSavedUserProfile()?.email ?? "" });
     setMemberIds((all) => ({ ...all, [trip.id]: id }));
     // The sample has done its job, unless it's been edited
-    const untouched = JSON.stringify(SEED_TRIPS.map((t) => t.activityLog));
     updateTripsState([
       trip,
-      ...tripsRef.current.filter((t) => !SEED_TRIPS.some((s) => s.id === t.id) || t.syncKey ||
-        !untouched.includes(JSON.stringify(t.activityLog)) || t.activityLog.length === 0),
+      ...tripsRef.current.filter((t) => t.syncKey || !isUntouchedSample(t)),
     ]);
     setActiveTripId(trip.id);
     setActiveDayId((trip.days.find((d) => minutesIfToday(d) !== null) ?? trip.days[0]).id);
@@ -1840,7 +1839,7 @@ export function TroupeApp() {
 
   return (
     <TripMedia key={activeTrip.id} id={activeTrip.id} title={activeTrip.title}
-      cities={discoveryCities}>
+      cities={discoveryCities} onVideos={setVideosReady}>
     <CanEdit.Provider value={!viewOnly}>
     <div className={`app view-${activeTab === "reels" && reelsView === "photos" ? "photos" : activeTab}`}>
       <a className="skip" href="#content">
@@ -1891,6 +1890,7 @@ export function TroupeApp() {
               key={activeTrip.id}
               trip={activeTrip}
               tripCities={discoveryCities}
+              dayCity={activeDay.city}
               currentUserId={currentUser.id}
               rates={rates}
               tools={accountButton}

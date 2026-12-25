@@ -50,8 +50,18 @@
   --warning: #8a4612;
   --warning-fill: #fbeedd;
   --shade: #08142166;
+  /* The only text sizes. Fields use the 16px one, since iPhones zoom in on anything smaller */
+  --size-tiny: 12px;
+  --size-small: 13px;
+  --size-text: 15px;
+  --size-input: 16px;
+  --size-heading: 18px;
+  --size-title: 22px;
+  --size-big: 28px;
+  /* The only corners, besides circles, pills (99px) and app-icon shapes (25%) */
   --radius: 8px;
   --radius-small: 6px;
+  --radius-large: 16px;
   --gutter: clamp(16px, 4.5vw, 28px);
   --top: env(safe-area-inset-top, 0px);
   --safe: env(safe-area-inset-bottom, 0px);
@@ -172,20 +182,20 @@
     text-wrap: balance;
   }
   h1 {
-    font-size: 25px;
+    font-size: var(--size-big);
   }
   h2 {
-    font-size: 21px;
+    font-size: var(--size-title);
   }
   h3 {
-    font-size: 18px;
+    font-size: var(--size-heading);
   }
   b,
   strong {
     font-weight: 600;
   }
   small {
-    font-size: 13px;
+    font-size: var(--size-small);
   }
   button,
   input,
@@ -330,7 +340,7 @@ main:focus {
   justify-content: center;
   gap: 8px;
   min-height: 46px;
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
   border-radius: var(--radius);
   line-height: 1.2;
@@ -356,7 +366,7 @@ main:focus {
 .meta {
   display: block;
   font-weight: 400;
-  font-size: 14px;
+  font-size: var(--size-small);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -390,7 +400,7 @@ main:focus {
   padding: 0 10px;
   border-radius: var(--radius-small);
   gap: 5px;
-  font-size: 14px;
+  font-size: var(--size-small);
   color: var(--muted);
 }
 .options button[data-pressed] {
@@ -416,10 +426,10 @@ main:focus {
     --gutter: 12px;
   }
   h1 {
-    font-size: 22px;
+    font-size: var(--size-title);
   }
   h2 {
-    font-size: 19px;
+    font-size: var(--size-heading);
   }
 }
 @media (min-width: 900px) {

@@ -7,7 +7,8 @@ import { buildTripCalendar } from "@/lib/export-calendar";
 import { buildReelFeed, parseReel } from "@/lib/reels";
 import { dayRoute, directionsUrl, formatKm, matchByName, rideEnds, spotOf } from "@/lib/day-route";
 import { sharedLoves, withRank } from "@/lib/place-tiers";
-import { resolveCityMeta } from "@/lib/city-catalog";
+import { cityFirst, resolveCityMeta } from "@/lib/city-catalog";
+import { SEED_TRIPS, isUntouchedSample, sampleTrips } from "@/data/seed";
 import { withFlightStops } from "@/lib/bookings";
 import { rideFacts, rideRoute } from "@/lib/ride";
 import { placeInOrder } from "@/lib/reorder";
@@ -300,4 +301,25 @@ test("a ride leaves the app as a ride", () => {
   assert.match(ics, /SUMMARY:Train: Kyoto \u2192 Kansai Airport\r\nLOCATION:Kyoto\r\nDESCRIPTION:JR West Haruka 15/);
   assert.match(ics, /maps\/dir\/\?api=1&hl=en&origin=Kyoto%2C\+Japan&destination=Kansai\+Airport%2C\+Japan&travelmode=transit/);
   assert.match(ics, /SUMMARY:Bus: Night bus/);
+});
+
+test("Explore starts with the open day's city and keeps the rest in order", () => {
+  assert.deepEqual(cityFirst(["Kyoto", "Osaka", "Tokyo", "Nara"], "tokyo"), ["Tokyo", "Kyoto", "Osaka", "Nara"]);
+  assert.deepEqual(cityFirst(["Kyoto", "Osaka"], "Destination"), ["Kyoto", "Osaka"]);
+});
+
+test("the sample trip is always two to three weeks away, on the same weekdays", () => {
+  for (const now of [new Date(2026, 9, 1), new Date(2026, 11, 25, 23, 30), new Date(2028, 1, 29)]) {
+    const [trip] = sampleTrips(now);
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const wait = (Date.parse(trip.startDate) - today) / 86_400_000;
+    assert.ok(wait >= 14 && wait < 21, `${wait} days`);
+    assert.equal(new Date(trip.startDate).getUTCDay(), new Date(SEED_TRIPS[0].startDate).getUTCDay());
+    assert.equal(trip.days[0].date, trip.startDate);
+    assert.equal(trip.days.at(-1)!.date, trip.endDate);
+    assert.deepEqual(trip.details!.flights!.map((f) => f.date), [trip.startDate, trip.endDate]);
+    assert.equal((today - Date.parse(trip.activityLog.at(-1)!.createdAt.slice(0, 10))) / 86_400_000, 1);
+    assert.ok(isUntouchedSample(trip));
+    assert.ok(!isUntouchedSample({ ...trip, activityLog: [{ ...trip.activityLog[0], id: "new" }, ...trip.activityLog] }));
+  }
 });

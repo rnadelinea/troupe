@@ -80,7 +80,7 @@
   padding-inline: 13px;
   border-radius: 99px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 .drag-ghost[data-out] > .drag-card {
@@ -106,7 +106,7 @@
   border-radius: var(--radius-small);
   background: var(--accent);
   color: var(--paper);
-  font-size: 14px;
+  font-size: var(--size-small);
   font-weight: 700;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -145,7 +145,7 @@
   border-radius: var(--radius);
   background: var(--selected);
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--size-small);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -162,7 +162,7 @@
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--paper);
-  font-size: 12px;
+  font-size: var(--size-tiny);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -188,7 +188,7 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
   color: var(--danger);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
   transition:
     background-color 0.16s,

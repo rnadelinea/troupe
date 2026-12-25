@@ -27,7 +27,7 @@ dialog.troupe-sheet[open] {
   max-block-size: calc(100dvh - var(--top) - 12px);
   overflow: hidden;
   background: var(--paper);
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--radius-large) var(--radius-large) 0 0;
   --segment: var(--surface);
   --sheet-entry: translateY(103%);
   --pad: 16px;
@@ -136,7 +136,7 @@ dialog::backdrop {
 .sheet-cover .pull i {
   width: 36px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 99px;
   background: color-mix(in srgb, var(--ink) 26%, transparent);
 }
 
@@ -170,7 +170,7 @@ dialog::backdrop {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 16px;
+  font-size: var(--size-input);
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -179,7 +179,7 @@ dialog::backdrop {
 .cover-title p {
   overflow: hidden;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--size-tiny);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -189,7 +189,7 @@ dialog::backdrop {
 .sheet-done {
   min-height: 44px;
   color: var(--accent);
-  font-size: 16px;
+  font-size: var(--size-input);
 }
 
 .sheet-cancel {
@@ -223,7 +223,7 @@ dialog::backdrop {
   width: 44px;
   height: 44px;
   gap: 0;
-  font-size: 16px;
+  font-size: var(--size-input);
 }
 
 .sheet-cover .filter-bar {
@@ -245,7 +245,7 @@ dialog::backdrop {
   padding-inline: 8px;
   border-radius: var(--radius-small);
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--size-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -331,7 +331,7 @@ dialog::backdrop {
 
 .sheet-footer :is(.primary, .secondary) {
   min-height: 44px;
-  font-size: 15px;
+  font-size: var(--size-text);
   text-align: center;
 }
 
@@ -344,7 +344,7 @@ dialog::backdrop {
   width: 100%;
   min-height: 42px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--size-text);
   text-align: left;
 }
 
@@ -363,7 +363,7 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding-inline: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -390,7 +390,7 @@ dialog::backdrop {
   flex: none;
   margin: 0;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 400;
   line-height: 20px;
 }
@@ -398,7 +398,7 @@ dialog::backdrop {
 .cell-label output {
   margin-left: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -416,7 +416,7 @@ dialog::backdrop {
   box-shadow: none;
   color: var(--muted);
   caret-color: var(--accent);
-  font-size: 16px;
+  font-size: var(--size-input);
   font-weight: 400;
   line-height: 22px;
   text-align: right;
@@ -513,7 +513,7 @@ dialog::backdrop {
   min-width: 0;
   height: 42px;
   outline: 0;
-  font-size: 16px;
+  font-size: var(--size-input);
   font-weight: 600;
 }
 
@@ -560,7 +560,7 @@ dialog::backdrop {
   height: 64px;
   background: var(--wash);
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--size-tiny);
   font-weight: 600;
 }
 
@@ -633,7 +633,7 @@ dialog::backdrop {
   gap: 0 20px;
   padding-inline: 14px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-text);
 }
 
 .sheet-notes > span {
@@ -642,7 +642,7 @@ dialog::backdrop {
 
 .slip-text {
   padding: 8px 0;
-  font-size: 14px;
+  font-size: var(--size-text);
   line-height: 1.4;
 }
 
@@ -654,7 +654,7 @@ dialog::backdrop {
   justify-content: space-between;
   gap: 12px;
   min-height: 42px;
-  font-size: 15px;
+  font-size: var(--size-text);
 }
 
 .sheet-setting {
@@ -686,7 +686,7 @@ dialog::backdrop {
   height: 42px;
   padding: 0;
   outline: 0;
-  font-size: 16px;
+  font-size: var(--size-input);
 }
 
 .slip-search input::placeholder {
@@ -697,7 +697,7 @@ dialog::backdrop {
   flex: none;
   padding-left: 14px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 
@@ -714,7 +714,7 @@ dialog::backdrop {
   padding-left: 0;
   background-position: right 0 center;
   outline-offset: -2px;
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 500;
 }
 
@@ -746,7 +746,7 @@ dialog::backdrop {
 
 .slip > .more > summary span {
   flex: 1;
-  font-size: 16px;
+  font-size: var(--size-input);
   text-align: right;
 }
 
@@ -771,7 +771,7 @@ dialog::backdrop {
   gap: 6px;
   min-height: 36px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 500;
 }
 
@@ -795,7 +795,7 @@ dialog::backdrop {
     background-color: var(--surface);
     caret-color: var(--accent);
     color: var(--ink);
-    font-size: 16px;
+    font-size: var(--size-input);
     font-weight: 400;
     line-height: 1.4;
   }
@@ -819,7 +819,7 @@ dialog::backdrop {
     width: 47px;
     height: 28px;
     padding: 3px;
-    border-radius: 14px;
+    border-radius: 99px;
     background: color-mix(in srgb, var(--ink) 24%, var(--surface));
     cursor: pointer;
     transition: background-color 180ms ease;
@@ -899,7 +899,7 @@ dialog::backdrop {
   gap: 7px;
   min-height: 40px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 400;
 }
 .type-options button[aria-pressed="true"] {
@@ -925,7 +925,7 @@ dialog::backdrop {
 }
 .ticket-note {
   padding: 8px 14px 0;
-  font-size: 13px;
+  font-size: var(--size-small);
 }
 
 /* A search keeps its height, so its box stays put while the results change */

@@ -18,7 +18,7 @@
   transform: translateX(var(--active-tab-left));
   height: 2px;
   background: var(--accent);
-  border-radius: 2px;
+  border-radius: 99px;
   transition:
     transform 0.27s var(--ease),
     width 0.2s var(--ease);
@@ -64,7 +64,7 @@
   inset: 0;
 }
 .place-open strong {
-  font-size: 16px;
+  font-size: var(--size-input);
   display: block;
   margin: 10px 0 3px;
   letter-spacing: -0.02em;
@@ -73,7 +73,7 @@
   text-wrap: pretty;
 }
 .place-open .meta {
-  font-size: 14px;
+  font-size: var(--size-small);
 }
 .place-tile .place-add {
   width: 47px;
@@ -148,7 +148,7 @@
     gap: 18px 10px;
   }
   .place-open strong {
-    font-size: 15px;
+    font-size: var(--size-text);
   }
 }
 @media (min-width: 590px) and (max-width: 899px) {
@@ -179,10 +179,10 @@
     right: 3px;
   }
   .place-open strong {
-    font-size: 18px;
+    font-size: var(--size-heading);
   }
   .place-open .meta {
-    font-size: 14px;
+    font-size: var(--size-small);
   }
 }
 @media (min-width: 1300px) {

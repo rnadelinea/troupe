@@ -51,7 +51,7 @@ html:has(.view-plan) {
   text-align: center;
   line-height: 1;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
   font-weight: 500;
 }
 .date-button {
@@ -61,7 +61,7 @@ html:has(.view-plan) {
   place-items: center;
   height: 100%;
   border-radius: var(--radius-small);
-  font-size: 17px;
+  font-size: var(--size-input);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -103,7 +103,7 @@ html:has(.view-plan) {
   width: 5px;
   height: 2px;
   background: currentColor;
-  border-radius: 1px;
+  border-radius: 99px;
 }
 .date-button[aria-pressed="true"] .date-dots {
   color: var(--mark-ink);
@@ -141,7 +141,7 @@ html:has(.view-plan) {
     border-radius: var(--radius);
   }
   .calendar-top .page-title h1 {
-    font-size: clamp(20px, 1.85vw, 25px);
+    font-size: var(--size-title);
   }
   .date-grid {
     grid-template-rows: 25px repeat(var(--rows, 2), 50px);
@@ -154,10 +154,10 @@ html:has(.view-plan) {
     bottom: 10px;
   }
   .date-button {
-    font-size: 18px;
+    font-size: var(--size-heading);
   }
   .weekday {
-    font-size: 13px;
+    font-size: var(--size-small);
   }
   .calendar-top .date-grid {
     margin-top: 6px;
@@ -171,7 +171,7 @@ html:has(.view-plan) {
 }
 @media (max-width: 355px) {
   .date-button {
-    font-size: 16px;
+    font-size: var(--size-input);
   }
   .date-mark {
     width: 33px;
@@ -246,7 +246,7 @@ html:has(.view-plan) {
   min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-small);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 500;
   cursor: pointer;
   user-select: none;

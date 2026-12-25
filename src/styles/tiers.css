@@ -12,10 +12,10 @@
   height: 15px;
   margin-inline-end: 5px;
   vertical-align: 1px;
-  border-radius: 4px;
+  border-radius: 25%;
   color: var(--ink);
   background: color-mix(in srgb, var(--tier) 32%, transparent);
-  font-size: 10px;
+  font-size: var(--size-tiny);
   font-weight: 650;
   line-height: 1;
 }
@@ -23,7 +23,7 @@
   content: "";
   width: 2px;
   height: 9px;
-  border-radius: 1px;
+  border-radius: 99px;
   background: var(--tier);
   margin-right: 2px;
 }
@@ -35,10 +35,10 @@
   align-items: center;
   justify-content: space-between;
 }
-.tier-board :is(h2, h3) { font-size: 18px; font-weight: 650; letter-spacing: -.025em; }
+.tier-board :is(h2, h3) { font-size: var(--size-heading); font-weight: 650; letter-spacing: -.025em; }
 .tier-board header span, .tier-board p, .tier-strip > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
 }
 .tier-board p { margin: 3px 0 14px; }
 .tier-row {
@@ -52,7 +52,7 @@
   position: relative;
   padding-left: 6px;
   text-align: center;
-  font-size: 17px;
+  font-size: var(--size-input);
   font-weight: 650;
 }
 .tier-row > strong::before {
@@ -62,7 +62,7 @@
   transform: translateY(-50%);
   width: 3px;
   height: 24px;
-  border-radius: 3px;
+  border-radius: 99px;
   background: var(--tier);
 }
 .tier-strip {
@@ -115,14 +115,14 @@
 .tier-caption {
   width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--size-tiny);
   line-height: 15px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tier-pool { padding-top: 14px; border-radius: 12px; }
+.tier-pool { padding-top: 14px; border-radius: var(--radius); }
 .tier-pool > div {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(70px, 22%), 1fr));
@@ -148,7 +148,7 @@
   padding: 0 7px 7px;
   width: min(286px, calc(100vw - 20px));
   border: 1px solid var(--line);
-  border-radius: 19px;
+  border-radius: var(--radius-large);
   color: var(--ink);
   background: var(--surface);
   box-shadow: 0 5px 28px #0002, 0 1px 5px #0001;
@@ -161,7 +161,7 @@
   min-width: 0;
   min-height: 44px;
   padding-left: 9px;
-  font-size: 14px;
+  font-size: var(--size-small);
   font-weight: 600;
 }
 .tier-details span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -171,7 +171,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  border-radius: 13px;
+  border-radius: var(--radius);
   background: var(--wash);
 }
 .tier-choices button {
@@ -179,8 +179,8 @@
   place-items: center;
   position: relative;
   min-height: 44px;
-  border-radius: 12px;
-  font-size: 16px;
+  border-radius: var(--radius);
+  font-size: var(--size-input);
   font-weight: 600;
 }
 .tier-choices [data-tier]::after {
@@ -189,7 +189,7 @@
   bottom: 6px;
   width: 14px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: 99px;
   background: var(--tier);
 }
 .tier-choices [aria-pressed="true"] {
@@ -209,7 +209,7 @@
 .tier-map-box {
   height: calc(100dvh - 220px - env(safe-area-inset-bottom));
   min-height: 320px;
-  border-radius: 16px;
+  border-radius: var(--radius-large);
   overflow: hidden;
   background: var(--wash);
 }
@@ -239,7 +239,7 @@
   height: 32px;
   overflow: hidden;
   border: 2px solid var(--surface);
-  border-radius: 30%;
+  border-radius: 25%;
   background: var(--wash);
   box-shadow: 0 0 0 1px #08142126, 0 3px 8px #08142133;
   transition: scale .18s var(--ease);
@@ -258,8 +258,8 @@
   min-width: 18px;
   height: 18px;
   border: 2px solid var(--surface);
-  border-radius: 9px;
-  font-size: 11px;
+  border-radius: 99px;
+  font-size: var(--size-tiny);
   font-weight: 700;
   line-height: 1;
 }
@@ -284,13 +284,13 @@
 .maplibregl-map { font: inherit; }
 .maplibregl-ctrl-group:not(:empty) {
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 2px 9px #08142129;
 }
 .maplibregl-ctrl-group button { width: 40px; height: 40px; }
 :root.dark .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
-.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); color: var(--muted); font-size: 11px; }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); color: var(--muted); font-size: var(--size-tiny); }
 .maplibregl-ctrl-attrib a { color: inherit; }
 :root.dark .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
@@ -308,13 +308,13 @@
   min-width: 18px;
   height: 18px;
   border: 2px solid var(--surface);
-  border-radius: 9px;
+  border-radius: 99px;
   background: color-mix(in srgb, var(--member) 80%, #000);
   color: #fff;
-  font-size: 11px;
+  font-size: var(--size-tiny);
   font-style: normal;
   font-weight: 700;
   line-height: 1;
 }
 .others-rank i + i { margin-left: -6px; }
-.tier-others { padding: 7px 9px 2px; color: var(--muted); font-size: 13px; }
+.tier-others { padding: 7px 9px 2px; color: var(--muted); font-size: var(--size-small); }

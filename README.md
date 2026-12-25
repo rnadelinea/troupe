@@ -142,7 +142,7 @@ src/
 │   ├── NewTripModal.tsx     # Multi-city trip creator with starter category lists
 │   └── ModalSheet.tsx       # Accessible native <dialog> bottom-sheet wrapper
 ├── styles/                  # Design tokens, fonts and per-screen styles
-├── data/seed.ts             # Sample Japan Autumn '26 multi-city trip
+├── data/seed.ts             # Sample multi-city Japan trip, dated from today
 ├── lib/                     # Currency (PHP), travel heuristics, Google Maps/KML & templates
 └── types/trip.ts            # TypeScript domain models & OverridableField provenance type
 data/guide.json              # Winter guide entries, matched to catalog places by id

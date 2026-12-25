@@ -6,7 +6,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--wash);
-  font-size: 12px;
+  font-size: var(--size-tiny);
   font-weight: 700;
 }
 .account-mark::after {
@@ -75,7 +75,7 @@
 }
 .booking-lines b {
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--size-text);
   overflow-wrap: anywhere;
 }
 .booking-lines small {
@@ -180,7 +180,7 @@ a.play-surface {
   border-radius: inherit;
 }
 .reel-foot .filter-bar button {
-  font-size: 17px;
+  font-size: var(--size-input);
 }
 .reel-blank {
   height: 100%;
@@ -194,7 +194,7 @@ a.play-surface {
   gap: 16px;
   padding-top: 8px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--size-text);
 }
 .result-tools select {
   min-height: 44px;
@@ -241,7 +241,7 @@ a.play-surface {
   gap: 4px;
   padding-top: 10px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--size-text);
 }
 .list-choices {
   list-style: none;
@@ -252,7 +252,7 @@ a.play-surface {
   gap: 10px;
   width: 100%;
   min-height: 44px;
-  font-size: 15px;
+  font-size: var(--size-text);
 }
 .list-choices i,
 .list-dot {
@@ -268,7 +268,7 @@ a.play-surface {
 .resources .resource {
   min-height: 43px;
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--size-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -278,7 +278,7 @@ a.play-surface {
   align-items: center;
   gap: 10px;
   min-height: 52px;
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -290,7 +290,7 @@ a.play-surface {
   min-width: 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--size-small);
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -319,7 +319,7 @@ a.play-surface {
   display: flex;
   gap: 2px;
   height: 8px;
-  border-radius: 4px;
+  border-radius: 99px;
   overflow: hidden;
 }
 .budget-bar i {
@@ -368,7 +368,7 @@ a.play-surface {
   border-radius: var(--radius) var(--radius) 0 0;
   border-bottom: 1px solid var(--line);
   background: var(--paper);
-  font-size: 14px;
+  font-size: var(--size-small);
   line-height: 1.4;
 }
 .budget-day h3 {
@@ -383,7 +383,7 @@ a.play-surface {
 }
 .budget-day b {
   display: block;
-  font-size: 16px;
+  font-size: var(--size-input);
   font-weight: 700;
 }
 .budget-day span {
@@ -417,7 +417,7 @@ a.play-surface {
 .stop-label b,
 .booking-lines b,
 .place-open strong {
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 500;
   letter-spacing: 0;
   line-height: 20px;
@@ -428,7 +428,7 @@ a.play-surface {
 .day-block .own-note {
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 400;
   line-height: 20px;
 }
@@ -512,7 +512,7 @@ a.play-surface {
 }
 .block-text b,
 .loose-stop b {
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -533,7 +533,7 @@ a.play-surface {
   align-items: center;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
 .rates select {
@@ -544,7 +544,7 @@ a.play-surface {
   background-color: transparent;
   background-position: right 0 center;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--size-small);
 }
 .rates .icon-button {
   width: 32px;
@@ -590,7 +590,7 @@ a.play-surface {
 }
 .day-menu small {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 400;
 }
 /* The emblem of the country's flag, huge and cut off by the edge. It is solid behind the
@@ -746,10 +746,10 @@ a.play-surface {
 .no-trips > .place-icon {
   width: 96px;
   height: 96px;
-  border-radius: 24px;
+  border-radius: var(--radius-large);
 }
 .no-trips h1 {
-  font-size: 26px;
+  font-size: var(--size-big);
   letter-spacing: -0.03em;
 }
 .no-trips > p {
@@ -767,14 +767,14 @@ a.play-surface {
   aspect-ratio: 1;
   overflow: hidden;
   border: 3px solid var(--surface);
-  border-radius: 20px;
+  border-radius: var(--radius-large);
   box-shadow: 0 6px 18px -8px rgb(9 22 45 / 35%);
 }
 .postcards > span:first-child { --in: 80%; rotate: -7deg; margin-right: -14px; }
 .postcards > span:nth-child(2) { --in: 0%; z-index: 1; translate: 0 -8px; }
 .postcards > span:last-child { --in: -80%; rotate: 7deg; margin-left: -14px; }
 .postcards[data-small] { margin: 8px 0 4px; }
-.postcards[data-small] > span { width: 62px; border-width: 2px; border-radius: 13px; }
+.postcards[data-small] > span { width: 62px; border-width: 2px; border-radius: var(--radius); }
 .postcards[data-small] > span:first-child { margin-right: -9px; }
 .postcards[data-small] > span:nth-child(2) { translate: 0 -5px; }
 .postcards[data-small] > span:last-child { margin-left: -9px; }
@@ -788,7 +788,7 @@ a.play-surface {
 .opening > .place-icon {
   width: 72px;
   height: 72px;
-  border-radius: 18px;
+  border-radius: var(--radius-large);
   animation: late 0.3s 0.5s both;
 }
 @keyframes late { from { opacity: 0; } }
@@ -805,10 +805,10 @@ a.play-surface {
   flex: none;
   min-height: 36px;
   padding-inline: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--wash);
-  font-size: 14px;
+  font-size: var(--size-text);
 }
 .reel-blank h1 {
-  font-size: 20px;
+  font-size: var(--size-title);
 }

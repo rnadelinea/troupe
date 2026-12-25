@@ -11,12 +11,15 @@ const VIEWS: Array<{ id: ReelsView; label: string }> = [
 ];
 const VIEW_KEY = "troupe_reels_view_v1";
 
-/** Which half of the Reels tab is showing, as it was left on this device */
-export function useReelsView(): [ReelsView, (view: ReelsView) => void] {
-  const [view, setView] = useState<ReelsView>("videos");
+/**
+ * Which half of the Reels tab is showing. It opens as it was left on this device, but on the photos
+ * while there are no videos to watch. That's settled while the tab is away, so it never turns by itself.
+ */
+export function useReelsView(away: boolean, hasVideos: boolean): [ReelsView, (view: ReelsView) => void] {
+  const [view, setView] = useState<ReelsView>("photos");
   useEffect(() => {
-    if (localStorage.getItem(VIEW_KEY) === "photos") setView("photos");
-  }, []);
+    if (away) setView(hasVideos && localStorage.getItem(VIEW_KEY) !== "photos" ? "videos" : "photos");
+  }, [away, hasVideos]);
   function change(next: ReelsView) {
     setView(next);
     try {
@@ -78,7 +81,7 @@ export function ReelsSwitch({
     const y = SPILL + (h - tall) / 2;
     const left = SPILL + middle - (half * longer) / 2;
     const right = SPILL + w - middle - (half * longer) / 2;
-    ink.style.clipPath = `inset(${y}px ${right}px ${y}px ${left}px round ${7 + 9 * Math.tanh(Math.abs(speed) * 0.12)}px)`;
+    ink.style.clipPath = `inset(${y}px ${right}px ${y}px ${left}px round ${5 + 9 * Math.tanh(Math.abs(speed) * 0.12)}px)`;
     // Pulled past its end, the whole switch gives a little
     bar.style.translate = `${(at - Math.max(0, Math.min(1, at))) * 26}px`;
   }

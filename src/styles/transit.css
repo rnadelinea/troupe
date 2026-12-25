@@ -2,7 +2,7 @@
   min-height: 44px;
   min-width: 42px;
   gap: 5px;
-  font-size: 14px;
+  font-size: var(--size-small);
 }
 .ride-add svg { width: 21px; height: 21px; }
 /* On the emblem there's only room for its icon */
@@ -15,7 +15,7 @@
   margin-left: auto;
   padding-inline: 8px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--size-text);
   font-weight: 600;
 }
 .ride-shortcut {
@@ -26,13 +26,13 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--accent);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--size-text);
 }
-.ride-shortcut span { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 400; }
+.ride-shortcut span { margin-left: auto; color: var(--muted); font-size: var(--size-small); font-weight: 400; }
 .ride-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,7 +44,7 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--wash);
   padding: 3px;
-  border-radius: 16px;
+  border-radius: var(--radius-large);
 }
 .ride-modes button, .ride-operators button {
   position: relative;
@@ -54,10 +54,10 @@
   justify-content: center;
   min-height: 56px;
   gap: 3px;
-  border-radius: 13px;
+  border-radius: calc(var(--radius-large) - 3px);
   color: var(--muted);
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--size-small);
   transition: background-color 160ms, scale 140ms var(--ease);
 }
 .ride-modes button[aria-pressed="true"] {
@@ -69,7 +69,7 @@
 .ride-form button:active { scale: .97; }
 .ride-ticket {
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: var(--radius-large);
   overflow: hidden;
   box-shadow: 0 2px 9px #08142109;
 }
@@ -85,17 +85,17 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 17px;
+  font-size: var(--size-input);
   letter-spacing: -.02em;
 }
 .ride-service output {
   margin-left: auto;
   flex: none;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 99px;
   background: #ffffff24;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--size-small);
 }
 .ride-route {
   position: relative;
@@ -123,13 +123,13 @@
   border-radius: 50%;
 }
 .ride-route > div:first-child::before { background: var(--surface); }
-.ride-route input { min-height: 42px; width: 0; flex: 1; font-size: 16px; font-weight: 500; }
+.ride-route input { min-height: 42px; width: 0; flex: 1; font-size: var(--size-input); font-weight: 500; }
 .ride-route input[type="time"] {
   flex: none;
   width: 7.2em;
   color: var(--rail);
   background: var(--sheet-fill, var(--wash));
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding-inline: 7px;
   font-variant-numeric: tabular-nums;
 }
@@ -149,8 +149,8 @@
   color: var(--rail);
   box-shadow: 0 1px 4px #0814210d;
 }
-.ride-ticket p { margin: 0; padding: 0 16px 12px; font-size: 14px; color: var(--warning); }
-.ride-form legend { font-size: 15px; font-weight: 600; margin: 0 0 8px 4px; }
+.ride-ticket p { margin: 0; padding: 0 16px 12px; font-size: var(--size-text); color: var(--warning); }
+.ride-form legend { font-size: var(--size-text); font-weight: 600; margin: 0 0 8px 4px; }
 .ride-operators {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -159,7 +159,7 @@
 .ride-operators button {
   min-height: 72px;
   padding: 6px 2px;
-  font-size: 12px;
+  font-size: var(--size-tiny);
   line-height: 1.2;
   color: var(--ink);
   background: var(--surface);
@@ -177,7 +177,7 @@
   height: 32px;
   flex: none;
   color: inherit;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .ride-mark[data-logo] { background: white; }
 .ride-mark img, .stop-photo .ride-mark img, .ride-mark svg {
@@ -235,7 +235,7 @@
   gap: 7px;
   width: 100%;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--size-small);
   font-weight: 400;
   line-height: 18px;
   white-space: nowrap;
@@ -248,10 +248,10 @@
   place-items: center;
   width: 19px;
   height: 19px;
-  border-radius: 4px;
+  border-radius: 25%;
 }
 .transit-symbol :is(img, svg) { width: 17px; height: 17px; object-fit: contain; }
-.transit-symbol > img { background: white; border-radius: 3px; }
+.transit-symbol > img { background: white; border-radius: 25%; }
 .transit-duration, .transit-alert { flex: none; }
 .transit-route {
   min-width: 0;
@@ -259,7 +259,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.transit-line time { margin-left: auto; font-size: 12px; }
+.transit-line time { margin-left: auto; font-size: var(--size-tiny); }
 .transit-alert { color: var(--warning); }
 .timed-transit.grid-stop,
 .timed-transit.stop-block > .block-stop {
@@ -281,7 +281,7 @@
   background: linear-gradient(var(--accent), var(--accent)) top / 100% 5px no-repeat,
     linear-gradient(var(--accent), var(--accent)) bottom / 100% 5px no-repeat,
     repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 6px) center / 1px 100% no-repeat;
-  border-radius: 4px;
+  border-radius: 99px;
   pointer-events: none;
 }
 /* Runs from the foot of one ride to the head of the next, on the same line as both */
@@ -315,13 +315,13 @@
 .all-days .transfer > span { box-shadow: 0 0 0 2px var(--surface); }
 .transfer svg { width: 12px; height: 12px; stroke-width: 2.5; }
 :is(.lanes, .all-days):has([data-resizing], [data-lifting]) .transfer { display: none; }
-.timed-transit .transit-line { gap: 5px; background: var(--paper); border-radius: 6px; padding: 2px 4px; }
+.timed-transit .transit-line { gap: 5px; background: var(--paper); border-radius: var(--radius-small); padding: 2px 4px; }
 .grid-stop .transit-line { background: var(--surface); }
 .timed-transit .transit-line time { display: none; }
 .timed-transit > .stretch { height: 10px; }
 @container event (width < 136px) {
   .timed-transit .transit-route { display: none; }
-  .timed-transit .transit-line { font-size: 12px; gap: 3px; overflow: hidden; }
+  .timed-transit .transit-line { font-size: var(--size-tiny); gap: 3px; overflow: hidden; }
 }
 @media (max-width: 374px) {
   .day-transit .transit-line time { display: none; }

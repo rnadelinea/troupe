@@ -92,6 +92,12 @@ function hasWholePhrase(haystack: string, phrase: string): boolean {
   return ` ${haystack} `.includes(` ${phrase} `);
 }
 
+/** The same cities with one of them moved to the front, if it's there */
+export function cityFirst(cities: string[], first: string): string[] {
+  const isFirst = (city: string) => normalizeDestinationToken(city) === normalizeDestinationToken(first);
+  return [...cities.filter(isFirst), ...cities.filter((city) => !isFirst(city))];
+}
+
 /** The city whose name was typed, and nothing else with it */
 export function cityByName(typed: string): CityMeta | null {
   const norm = normalizeDestinationToken(typed);
