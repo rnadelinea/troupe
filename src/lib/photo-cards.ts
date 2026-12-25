@@ -7,7 +7,8 @@ import {
 } from "@/lib/city-catalog";
 import type { PlaceSearchResult } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
-import { placeArt, plainArt, type PlaceArt } from "@/lib/place-art";
+import { placeArt } from "@/lib/place-art";
+import { plainArt, type PlaceArt } from "@/lib/plain-art";
 import { checkedPhoto } from "@/lib/place-photos";
 import { themeOf, themesFor } from "@/lib/themes";
 import type { SavedPlace } from "@/types/trip";

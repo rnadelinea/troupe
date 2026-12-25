@@ -2,14 +2,14 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PlaceSearchResult as Result } from "@/lib/client-services";
-import type { Rank, SavedPlace, Trip } from "@/types/trip";
+import type { Rank, SavedPlace, Trip, TripMember } from "@/types/trip";
 import { calm, ease } from "@/lib/motion";
 import { PlacePhoto } from "./PlacePhoto";
 import { FilterBar } from "./Shell";
 import { OthersMark, sayOthers, TierPicker, useRanks } from "./TierPicker";
 import { startPress, usePressGuard } from "./plan/drag";
 
-import { placeKey, tiers } from "@/lib/place-tiers";
+import { placeKey, tiers, unclaimedRankers } from "@/lib/place-tiers";
 
 const SCOPE_KEY = "troupe_tier_scope_v1";
 type Scope = "everyone" | "mine";
@@ -19,11 +19,12 @@ const SCOPES: Array<{ id: Scope; label: string }> = [
 ];
 
 export function ExploreTiers({
-  trip, userId, onRank, results, shown, more, toPlace, isSaved, onOpen, onSave,
+  trip, userId, onRank, onTakeRanks, results, shown, more, toPlace, isSaved, onOpen, onSave,
 }: {
   trip: Trip;
   userId: string;
   onRank: (place: string, rank?: Rank) => void;
+  onTakeRanks: (member: TripMember) => void;
   results: Result[];
   shown: number;
   more: (hidden: boolean) => ReactNode;
@@ -38,6 +39,8 @@ export function ExploreTiers({
   );
   const together = trip.members.length > 1 && scope === "everyone";
   const rankOf = (key: string) => (together ? group.get(key)?.rank : ranks[key]);
+  // Someone with no ranks yet may have ranked under another name, before signing in
+  const former = scope === "mine" && !Object.keys(ranks).length ? unclaimedRankers(trip, userId) : [];
   const [selected, setSelected] = useState<Result | null>(null);
   usePressGuard();
   const unranked = results.filter(item => !rankOf(placeKey(item)));
@@ -110,6 +113,16 @@ export function ExploreTiers({
               setScope(next);
             }} />
           </div>
+        )}
+        {former.length > 0 && (
+          <p>
+            Ranked before you signed in?{" "}
+            {former.map((member) => (
+              <button key={member.id} type="button" className="min-h-11 px-2 text-accent" onClick={() => onTakeRanks(member)}>
+                I’m {member.name}
+              </button>
+            ))}
+          </p>
         )}
         {tiers.map(([rank, label]) => {
           const items = results.filter(item => rankOf(placeKey(item)) === rank);

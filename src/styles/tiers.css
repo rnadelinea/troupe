@@ -78,6 +78,8 @@
 .tier-strip > span { padding-left: 8px; }
 .tier-tile {
   display: grid;
+  /* Buttons center their content, so without this a short name shrinks the photo */
+  grid-template-columns: 100%;
   justify-items: center;
   gap: 3px;
   min-width: 0;

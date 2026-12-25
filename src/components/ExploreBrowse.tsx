@@ -10,7 +10,8 @@ import { normalizeDestinationToken } from "@/lib/city-catalog";
 import type { PlaceSearchResult } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
 import { rememberPicture } from "@/lib/flight";
-import { placeArt, plainArt } from "@/lib/place-art";
+import { plainArt } from "@/lib/plain-art";
+import { usePlaceArt } from "@/lib/use-place-art";
 import { klookOptions, type KlookOption } from "@/lib/place-klook";
 import { checkedPhoto } from "@/lib/place-photos";
 import { themeOf, themesFor, type Theme } from "@/lib/themes";
@@ -64,6 +65,7 @@ export const ThemeTiles = memo(function ThemeTiles({
     if (kept) kept.focus();
   }, [value, tiles.length]);
 
+  const placeArt = usePlaceArt();
   if (tiles.length < 2) return null;
   return (
     <div ref={rowRef} className="kinds no-scrollbar" role="group" aria-label="Kinds of places">

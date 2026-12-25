@@ -1,13 +1,17 @@
 "use client";
 
+import { Dots } from "@/components/Dots";
 import { size, useTripMedia } from "@/components/TripMedia";
 import { Clapperboard } from "@/components/icons";
-import { PhotoCards } from "@/components/PhotoCards";
 import { ReelsSides } from "@/components/ReelsSides";
 import { ReelsSwitchSpace, type ReelsView } from "@/components/ReelsSwitch";
 import { ReelsTab } from "@/components/ReelsTab";
 import type { MainTab } from "@/components/Shell";
+import dynamic from "next/dynamic";
 import { memo } from "react";
+
+// Brings the drawings of every known place, so it isn't part of opening the app
+const PhotoCards = dynamic(() => import("@/components/PhotoCards").then((m) => m.PhotoCards), { ssr: false, loading: () => <Dots /> });
 
 export const DownloadedReels = memo(function DownloadedReels({ view, onView, stops, onShowTab, ...rest }: Omit<React.ComponentProps<typeof ReelsTab>, "toggle"> & {
   view: ReelsView;

@@ -3,9 +3,7 @@ name: Deploy Troupe to GitHub Pages
 on:
   push:
     branches: ["main"]
-  workflow_run:
-    workflows: ["Refresh Places Catalog"]
-    types: [completed]
+  # Also how the catalog refresh publishes, when it changed something
   workflow_dispatch:
 
 permissions:
@@ -17,7 +15,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import type { PlaceArt } from "@/lib/place-art";
+import type { PlaceArt } from "@/lib/plain-art";
 
 export function PlaceIcon({ art }: { art: PlaceArt }) {
   const id = useId().replace(/\W/g, "");

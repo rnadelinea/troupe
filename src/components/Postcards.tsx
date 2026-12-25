@@ -1,5 +1,5 @@
 import { PlaceIcon } from "@/components/PlaceIcon";
-import { plainArt, type PlaceArt } from "@/lib/place-art";
+import { plainArt, type PlaceArt } from "@/lib/plain-art";
 import type { FlightPart, PlaceCategory } from "@/types/trip";
 
 /** A few drawings held like a hand of cards. They fan out once, when they come into view */

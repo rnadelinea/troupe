@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SEED_TRIPS } from "@/data/seed";
 import { hasAccess, newInviteCode, nextOwner, withoutMember, withOwner, withRole } from "@/lib/members";
+import { unclaimedRankers, withFormerRanks } from "@/lib/place-tiers";
 import type { Trip, TripMember } from "@/types/trip";
 
 const person = (id: string, role: TripMember["role"], uid?: string): TripMember =>
@@ -54,4 +55,23 @@ test("only someone who can open the trip takes it over, editors first", () => {
 test("invite codes fit the database's limits and don't repeat", () => {
   assert.match(newInviteCode(), /^TROUPE-[A-Z2-7]{12}$/);
   assert.notEqual(newInviteCode(), newInviteCode());
+});
+
+test("ranks from before signing in follow the same person, and nobody else", () => {
+  const named = (id: string, name: string, uid?: string) => ({ ...person(id, "editor", uid), name });
+  const before = {
+    ...trip,
+    members: [named("new", "Dee", "u1"), named("old", " dee "), named("bo", "Bo")],
+    tiers: { "old [x]": "S", "old [y]": "A", "new [y]": "D", "bo [x]": "C" },
+  } as Trip;
+  assert.deepEqual(withFormerRanks(before, "new").tiers, { "new [x]": "S", "new [y]": "D", "bo [x]": "C" });
+  // Under another name they're offered, not taken
+  assert.deepEqual(unclaimedRankers(before, "new").map((m) => m.id), ["old", "bo"]);
+  // Two people signed in with that name, or not signed in at all: left alone
+  const two = { ...before, members: [...before.members, named("other", "Dee", "u2")] };
+  assert.equal(withFormerRanks(two, "new"), two);
+  assert.equal(withFormerRanks(before, "bo"), before);
+  // Once moved, opening the trip again changes nothing
+  const after = withFormerRanks(before, "new");
+  assert.equal(withFormerRanks(after, "new"), after);
 });

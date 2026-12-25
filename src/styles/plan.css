@@ -769,6 +769,8 @@ a.play-surface {
   justify-content: center;
   margin-bottom: 10px;
 }
+/* Holds their place until the drawings have loaded */
+.postcards:empty { height: min(104px, 32.5vw); }
 .postcards > span {
   /* Smaller only below 320px */
   width: min(104px, 32.5vw);

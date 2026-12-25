@@ -21,7 +21,7 @@ import { NewTripModal } from "@/components/NewTripModal";
 import { OverviewTab } from "@/components/OverviewTab";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlanTab } from "@/components/PlanTab";
-import { withRanksFromPhone } from "@/lib/place-tiers";
+import { withFormerRanks, withRanksFromPhone } from "@/lib/place-tiers";
 import { nextStart, nightsOf, withFlightStops, withTimedStays } from "@/lib/bookings";
 import { FlightSheet } from "@/components/Flights";
 import type { PlanView } from "@/components/plan/ViewMenu";
@@ -592,6 +592,7 @@ export function TroupeApp() {
     const timer = setTimeout(() => {
       // If it fails, opening the sheet tries again
       void loadExport().then((sheet) => setExportSheet(() => sheet)).catch(() => {});
+      void import("@/components/PhotoCards").catch(() => {});
     }, 4000);
     return () => clearTimeout(timer);
   }, [hydrated]);
@@ -1138,7 +1139,11 @@ export function TroupeApp() {
   const memberId = resolvedUser?.id;
   useEffect(() => {
     if (!hydrated || !allowedIn || !memberId) return;
-    mutateActiveTrip((t) => withRanksFromPhone(t, memberId), false, true);
+    const mine = (t: Trip) => withFormerRanks(withRanksFromPhone(t, memberId), memberId);
+    // Reading the old ranks marks them as moved, so this only runs once. Unchanged, it isn't sent
+    const current = tripsRef.current.find((t) => t.id === resolvedTrip?.id);
+    const next = current && mine(current);
+    if (next && next !== current) mutateActiveTrip((t) => (t === current ? next : mine(t)), false, true);
     // Once for each trip as it opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, allowedIn, resolvedTrip?.id, memberId]);
@@ -1236,6 +1241,7 @@ export function TroupeApp() {
   } = planEdits(edit);
   const {
     handleRank,
+    handleTakeRanks,
     handleSavePlace,
     findSaved,
     handleToggleSave,
@@ -1799,6 +1805,7 @@ export function TroupeApp() {
     moveItem: handleMoveItemTime,
     openStop,
     rank: handleRank,
+    takeRanks: handleTakeRanks,
     refreshRates: () => void fetchRates(),
     removeFlight: handleRemoveFlight,
     removeItem: handleDeleteItem,
@@ -1891,6 +1898,7 @@ export function TroupeApp() {
               onOpenPlace={setOpenedPlace}
               onToggleSave={on.toggleSave}
               onRank={on.rank}
+              onTakeRanks={on.takeRanks}
               onSearch={on.searchPlaces}
             />
           </RetainedTab>

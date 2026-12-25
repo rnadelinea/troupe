@@ -36,6 +36,7 @@ import {
   type Rank,
   type SavedPlace,
   type Trip,
+  type TripMember,
 } from "@/types/trip";
 
 const KINDS: Array<{ id: DiscoverCategoryFilter; label: string }> = [
@@ -76,6 +77,7 @@ interface ExploreTabProps {
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
   onRank: (place: string, rank?: Rank) => void;
+  onTakeRanks: (member: TripMember) => void;
   onSearch: () => void;
 }
 
@@ -89,6 +91,7 @@ export const ExploreTab = memo(function ExploreTab({
   onOpenPlace,
   onToggleSave,
   onRank,
+  onTakeRanks,
   onSearch,
 }: ExploreTabProps) {
   // The open day's city goes first, in the chips and in the list
@@ -331,6 +334,7 @@ export const ExploreTab = memo(function ExploreTab({
             trip={trip}
             userId={currentUserId}
             onRank={onRank}
+            onTakeRanks={onTakeRanks}
             results={results}
             shown={shown}
             more={more}

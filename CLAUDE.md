@@ -29,7 +29,7 @@ The tests don't draw components. After changing one, open the app with a saved t
 ## Read these in parts, never whole
 
 - `src/components/TroupeApp.tsx`: search for `function handle` and read the one you need
-- `src/lib/place-art.ts`: 200 KB of drawings
+- `src/lib/place-art.ts`: 190 KB of drawings. Components get them from `use-place-art.ts`, so they stay out of the first load
 - `data/*.json`, `public/catalog/*.json`, `public/rail/*`: query them with a short Node script
 
 ## How edits work

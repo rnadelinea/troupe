@@ -6,7 +6,8 @@ import { railwayLogo } from "@/lib/brands";
 import { findGuide, guidePhotoUrl } from "@/lib/guide";
 import { usePhoto } from "./TripMedia";
 import { getTripImageDataUrl } from "@/lib/image-store";
-import { placeArt, plainArt } from "@/lib/place-art";
+import { plainArt } from "@/lib/plain-art";
+import { usePlaceArt } from "@/lib/use-place-art";
 import { checkedPhoto } from "@/lib/place-photos";
 import type { ImageAttachment, PlaceCategory } from "@/types/trip";
 
@@ -54,6 +55,7 @@ export const PlacePhoto = memo(function PlacePhoto({
   /** The guide photo that has been drawn, or that turned out not to load */
   const [shown, setShown] = useState<string>();
   const [broken, setBroken] = useState<string>();
+  const placeArt = usePlaceArt();
 
   useEffect(() => {
     setFound(attachment?.localDataUrl ?? null);

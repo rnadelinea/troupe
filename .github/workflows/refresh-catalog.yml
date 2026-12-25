@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   refresh:
@@ -23,7 +24,9 @@ jobs:
       - name: Refresh per-city places catalog
         run: npm run catalog:refresh
 
-      - name: Commit & push if catalog changed
+      - name: Commit, push & publish if catalog changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet public/catalog && [ -z "$(git ls-files --others --exclude-standard public/catalog)" ]; then
             echo "Catalog unchanged; skipping commit."
@@ -34,3 +37,5 @@ jobs:
           git add public/catalog
           git commit -m "chore(catalog): refresh per-city places catalog"
           git push
+          # A push made with this token doesn't start the deploy by itself
+          gh workflow run deploy-pages.yml --ref main

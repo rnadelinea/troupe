@@ -1,7 +1,7 @@
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { RideMark } from "./TransitSheet";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import { plainArt } from "@/lib/place-art";
+import { plainArt } from "@/lib/plain-art";
 import { getEffectiveField, type ItineraryItem, type Trip, type TripDay } from "@/types/trip";
 
 export function StopPhoto({ trip, day, item }: { trip: Trip; day: TripDay; item: ItineraryItem }) {

@@ -1,15 +1,21 @@
 import { nextStart, usualNights, withNights } from "@/lib/bookings";
 import { minutesIfToday } from "@/lib/day-plan";
-import { withRank } from "@/lib/place-tiers";
+import { withRank, withRanksOf } from "@/lib/place-tiers";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
-import { type ImageAttachment, type ItineraryItem, type PlaceList, type Rank, type SavedPlace, type Trip, getEffectiveField } from "@/types/trip";
+import { type ImageAttachment, type ItineraryItem, type PlaceList, type Rank, type SavedPlace, type Trip, type TripMember, getEffectiveField } from "@/types/trip";
 import type { EditContext } from "./context";
 
 /** Saved places, their tiers and their lists */
 export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip, showToast }: EditContext) {
   function handleRank(place: string, rank?: Rank) {
     mutateActiveTrip((t) => withRank(t, currentUser.id, place, rank), false, true);
+  }
+
+  /** They ranked places under this name before they signed in */
+  function handleTakeRanks(member: TripMember) {
+    mutateActiveTrip((t) => withRanksOf(t, member.id, currentUser.id), true, true);
+    showToast(`${member.name}’s ranks are yours now`, true);
   }
 
   function handleSavePlace(
@@ -328,6 +334,7 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
 
   return {
     handleRank,
+    handleTakeRanks,
     handleSavePlace,
     findSaved,
     handleToggleSave,
