@@ -16,9 +16,9 @@ import type { SavedPlace } from "@/types/trip";
 const COLORS = colorsJson as Record<string, string>;
 const keyOf = normalizeDestinationToken;
 
-/** The photo PlacePhoto shows for a place, as "places/<id>", or null when it has no clean one */
+/** The photo PlacePhoto shows for a place, as "<folder>/<id>", or null when it has no clean one */
 export function photoOf(item: Pick<PlaceSearchResult, "name" | "city" | "guideId">): string | null {
-  const checked = checkedPhoto(item.name, item.city)?.url?.match(/places\/[^/]+(?=\.webp$)/)?.[0];
+  const checked = checkedPhoto(item.name, item.city)?.url?.match(/(?:places|non-commercial-photos)\/[^/]+(?=\.webp$)/)?.[0];
   if (checked) return checked;
   const guide = findGuide(item);
   const cover = guide?.photos?.[0];

@@ -59,6 +59,7 @@ function folder(t: TestContext) {
   write("cities", [{ slug: "kyoto", city: "Kyoto", country: "Japan", lat: 35.0116, lng: 135.7681, currency: "JPY" }]);
   write("guide", [{ id: "kyoto-shrine", name: "Old Shrine", city: "Kyoto", must: true, links: [], photos: [] }]);
   write("place-photos", {});
+  write("non-commercial-photos", {});
   return dir;
 }
 const read = (dir: string, name: string): Json => JSON.parse(readFileSync(join(dir, name + ".json"), "utf8"));

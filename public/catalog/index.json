@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T23:56:43.700Z",
+  "updatedAt": "2026-12-26T00:32:21.344Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -12,8 +12,8 @@
       "slug": "da-nang",
       "city": "Da Nang",
       "country": "Vietnam",
-      "count": 34,
-      "updatedAt": "2026-12-25T23:56:43.700Z"
+      "count": 30,
+      "updatedAt": "2026-12-26T00:32:21.344Z"
     },
     {
       "slug": "hoi-an",

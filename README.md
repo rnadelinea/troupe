@@ -149,6 +149,8 @@ data/guide.json              # Winter guide entries, matched to catalog places b
 public/guide/                # Guide photos
 data/place-photos.json       # Checked Wikimedia Commons photos for catalog places, with credits
 public/places/               # Those photos, named by catalog id
+data/non-commercial-photos.json # Photos from other sites, with their pages. No free license: remove them before any commercial use
+public/non-commercial-photos/   # Those photos
 tests/                       # Unit tests
 ```
 

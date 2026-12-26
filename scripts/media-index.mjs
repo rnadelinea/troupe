@@ -37,4 +37,7 @@ for (const entry of json("guide")) {
 for (const [id, place] of Object.entries(json("place-photos"))) {
   if (place.page) photo("places/" + id + ".webp", countries.get(place.city), true, place.city);
 }
+for (const place of Object.values(json("non-commercial-photos"))) {
+  photo("non-commercial-photos/" + place.file, countries.get(place.city), true, place.city);
+}
 writeFileSync("public/media-index.json", JSON.stringify([...files.values()]));

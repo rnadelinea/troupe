@@ -1,0 +1,147 @@
+{
+  "vn-my-khe-son-tra": {
+    "name": "Lady Buddha & Linh Ung Pagoda",
+    "city": "Da Nang",
+    "file": "vn-my-khe-son-tra.webp",
+    "source": "Da Nang Fantasticity",
+    "page": "https://danangfantasticity.com/en/linh-ung-pagoda",
+    "original": "https://danangfantasticity.com/wp-content/uploads/2015/09/chua-linh-ung-01.jpg",
+    "formerly": "My Khe Beach & Son Tra Peninsula (Lady Buddha)"
+  },
+  "vn-marble-mountains": {
+    "name": "Marble Mountains (Ngu Hanh Son) & Am Phu Cave",
+    "city": "Da Nang",
+    "file": "vn-marble-mountains.webp",
+    "source": "Da Nang Fantasticity",
+    "page": "https://danangfantasticity.com/en/places-to-go/marble-mountains",
+    "original": "https://danangfantasticity.com/wp-content/uploads/2015/09/di-tich-cap-quoc-gia-dac-biet-danh-thang-ngu-hanh-son.jpg"
+  },
+  "da-nang-my-khe-beach": {
+    "name": "My Khe Beach",
+    "city": "Da Nang",
+    "file": "da-nang-my-khe-beach.webp",
+    "source": "Local Vietnam",
+    "page": "https://localvietnam.com/da-nang/beaches-da-nang/",
+    "original": "https://localvietnam.com/wp-content/uploads/2019/08/my-khe-beach-da-nang-3.jpg"
+  },
+  "vn-mi-quang-ba-mua": {
+    "name": "Mi Quang Ba Mua (Local Da Nang Noodles)",
+    "city": "Da Nang",
+    "file": "vn-mi-quang-ba-mua.webp",
+    "source": "Visit Da Nang",
+    "page": "https://visitdanang.travel/en/mi-quang-ba-mua-2186",
+    "original": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/ff/29/5e/my-quang-ba-mua.jpg?w=900&h=500&s=1"
+  },
+  "vn-be-man-seafood": {
+    "name": "Hai San Be Man (My Khe Beachfront Seafood)",
+    "city": "Da Nang",
+    "file": "vn-be-man-seafood.webp",
+    "source": "MICHELIN Guide",
+    "page": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/be-man",
+    "original": "https://prod-pics.guide.michelin.com/api/public/content/70695ae344e74b7ba42c132cca61ca84.jpeg?format=jpeg&w=1000&h=1000"
+  },
+  "da-nang-banh-xeo-ba-duong": {
+    "name": "Banh Xeo Ba Duong",
+    "city": "Da Nang",
+    "file": "da-nang-banh-xeo-ba-duong.webp",
+    "source": "MICHELIN Guide",
+    "page": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/banh-xeo-ba-duong",
+    "original": "https://prod-pics.guide.michelin.com/api/public/content/4a6360958af84e40a16e3c4b1c6fdc25.jpeg?format=jpeg&w=1000&h=1000"
+  },
+  "da-nang-ban-co-peak": {
+    "name": "Ban Co Peak",
+    "city": "Da Nang",
+    "file": "da-nang-ban-co-peak.webp",
+    "source": "Your Vietnam Travel",
+    "page": "https://www.yourvietnamtravel.com/ban-co-peak-da-nang",
+    "original": "https://www.yourvietnamtravel.com/data/images/News/ban-co-peak-da-nang/ban-co-peak-da-nang-2.jpg"
+  },
+  "da-nang-than-tai-hot-springs": {
+    "name": "Than Tai Hot Spring Park",
+    "city": "Da Nang",
+    "file": "da-nang-than-tai-hot-springs.webp",
+    "source": "Da Nang Fantasticity",
+    "page": "https://danangfantasticity.com/en/sight-seeing-en/nui-than-tai-hot-springs-park",
+    "original": "https://danangfantasticity.com/wp-content/uploads/2016/11/cong-vien-suoi-khoang-nong-nui-than-tai-danang-hot-spring-park.jpg"
+  },
+  "da-nang-mikazuki-water-park": {
+    "name": "Mikazuki 365 Water Park",
+    "city": "Da Nang",
+    "file": "da-nang-mikazuki-water-park.webp",
+    "source": "Da Nang Mikazuki",
+    "page": "https://mikazuki.com.vn/en/indoor-water-park.html",
+    "original": "https://mikazuki.com.vn/vnt_upload/water/12_2026/1920_x_900.jpg"
+  },
+  "da-nang-madame-lan": {
+    "name": "Madame Lan",
+    "city": "Da Nang",
+    "file": "da-nang-madame-lan.webp",
+    "source": "MICHELIN Guide",
+    "page": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/madame-lan",
+    "original": "https://prod-pics.guide.michelin.com/api/public/content/81718ce3068c4de284235e8c453929eb.jpeg?format=jpeg&w=1000&h=1000"
+  },
+  "da-nang-mi-quang-1a": {
+    "name": "Mi Quang 1A",
+    "city": "Da Nang",
+    "file": "da-nang-mi-quang-1a.webp",
+    "source": "MICHELIN Guide",
+    "page": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/mi-quang-1a",
+    "original": "https://prod-pics.guide.michelin.com/api/public/content/c03a7bef0dbb47fe8381d1fd4bc5f813.jpeg?format=jpeg&w=1000&h=1000"
+  },
+  "da-nang-bun-cha-ca-109": {
+    "name": "Bun Cha Ca 109",
+    "city": "Da Nang",
+    "file": "da-nang-bun-cha-ca-109.webp",
+    "source": "MIA.vn",
+    "page": "https://mia.vn/cam-nang-du-lich/thuong-thuc-bun-cha-ca-109-nguyen-chi-thanh-ngon-noi-tieng-da-nang-1892",
+    "original": "https://mia.vn/media/uploads/blog-du-lich/thuong-thuc-bun-cha-ca-109-nguyen-chi-thanh-ngon-noi-tieng-da-nang-03-1636959948.jpg"
+  },
+  "da-nang-banh-trang-di-hoa": {
+    "name": "Banh Trang Kep Di Hoa",
+    "city": "Da Nang",
+    "file": "da-nang-banh-trang-di-hoa.webp",
+    "source": "Visit Da Nang",
+    "page": "https://visitdanang.travel/vi/diem-danh-top-6-quan-banh-kep-da-nang-ngon-re-ai-cung-me-10440",
+    "original": "https://visitdanang.travel/google_docs_media/post/post-10440/AD_4nXeL1su6zudZlLPCQGNxcr0vR7qf6YQYF6SZLuwue3xAQ63XM_757qwn50Qc24tNY7wYJQjo3_HO5iwj6kwGWYuzCLgVW5KyyfSHM5O-9G707SVCm3eqClfWDQWuTECjRj0Ajcad-C_8nqAQPTNIwi-fvr6yAGja-ZpFgvBWMA5PeNjmQTc7DQ4%3Ds2048.jpg"
+  },
+  "da-nang-la-maison-1888": {
+    "name": "La Maison 1888",
+    "city": "Da Nang",
+    "file": "da-nang-la-maison-1888.webp",
+    "source": "MICHELIN Guide",
+    "page": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/la-maison-1888?millesime=prioritizedtocompletedata",
+    "original": "https://prod-pics.guide.michelin.com/api/public/content/a618abad7df7432284735395bd42aedd.jpeg?format=jpeg&w=1000&h=1000"
+  },
+  "da-nang-museum": {
+    "name": "Da Nang Museum",
+    "city": "Da Nang",
+    "file": "da-nang-museum.webp",
+    "source": "Da Nang Fantasticity",
+    "page": "https://danangfantasticity.com/en/discovery/the-da-nang-museum",
+    "original": "https://danangfantasticity.com/wp-content/uploads/2025/03/bao-tang-da-nang-42-44-bach-dang-31-tran-phu-scaled.jpg"
+  },
+  "da-nang-apec-park": {
+    "name": "APEC Park",
+    "city": "Da Nang",
+    "file": "da-nang-apec-park.webp",
+    "source": "Da Nang Fantasticity",
+    "page": "https://danangfantasticity.com/en/places-to-go/apec-park",
+    "original": "https://danangfantasticity.com/wp-content/uploads/2017/11/cong-vien-apec-03.jpg"
+  },
+  "da-nang-art-in-paradise": {
+    "name": "3D Museum Art in Paradise",
+    "city": "Da Nang",
+    "file": "da-nang-art-in-paradise.webp",
+    "source": "Art in Paradise Da Nang",
+    "page": "https://artinparadise.com.vn/",
+    "original": "https://artinparadise.com.vn/uploads/gallery/slider-usmgx81qrxaw9l9-597-.jpg"
+  },
+  "da-nang-fine-arts-museum": {
+    "name": "Da Nang Fine Arts Museum",
+    "city": "Da Nang",
+    "file": "da-nang-fine-arts-museum.webp",
+    "source": "Da Nang Fantasticity",
+    "page": "https://danangfantasticity.com/en/tag/danang-fine-arts-museum",
+    "original": "https://danangfantasticity.com/wp-content/uploads/2019/08/tang-2-bao-tang-my-thuat-da-nang-78-le-duan-danang-fantasticity-com-01.jpg"
+  }
+}

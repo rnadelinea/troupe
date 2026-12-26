@@ -9,16 +9,6 @@
     "city": "Da Nang",
     "hours": "8:00–17:00"
   },
-  "da-nang-military-zone-5-museum": {
-    "name": "Military Zone 5 Museum",
-    "city": "Da Nang",
-    "hours": "8:00–16:30"
-  },
-  "da-nang-dong-dinh-museum": {
-    "name": "Dong Dinh Museum",
-    "city": "Da Nang",
-    "hours": "7:00–17:00"
-  },
   "da-nang-than-tai-hot-springs": {
     "name": "Than Tai Hot Spring Park",
     "city": "Da Nang",
@@ -63,5 +53,20 @@
     "name": "My Son Sanctuary",
     "city": "Da Nang",
     "hours": "6:00–18:00"
+  },
+  "da-nang-mi-quang-1a": {
+    "name": "Mi Quang 1A",
+    "city": "Da Nang",
+    "hours": "6:00–21:00"
+  },
+  "vn-be-man-seafood": {
+    "name": "Hai San Be Man (My Khe Beachfront Seafood)",
+    "city": "Da Nang",
+    "hours": "9:00–24:00"
+  },
+  "vn-mi-quang-ba-mua": {
+    "name": "Mi Quang Ba Mua (Local Da Nang Noodles)",
+    "city": "Da Nang",
+    "hours": "6:30–21:00"
   }
 }

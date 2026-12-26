@@ -174,20 +174,6 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Chozuya_of_Sakurayama_Hachiman_Shrine.JPG"
   },
-  "vn-my-khe-son-tra": {
-    "name": "My Khe Beach & Son Tra Peninsula (Lady Buddha)",
-    "city": "Da Nang",
-    "author": "CEphoto, Uwe Aranas",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Son-Tra-Peninsula_Da-Nang_Vietnam_Statue-of-the-Bodhisattva-of-Mercy-01.jpg"
-  },
-  "vn-marble-mountains": {
-    "name": "Marble Mountains (Ngu Hanh Son) & Am Phu Cave",
-    "city": "Da Nang",
-    "author": "Dragfyre",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Marble_Mountains_View_3.JPG"
-  },
   "vn-dragon-bridge-night-market": {
     "name": "Dragon Bridge Fire Show & Son Tra Night Market",
     "city": "Da Nang",
@@ -321,14 +307,6 @@
     "license": "CC BY 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Han_River_Bridge,_Da_Nang_-_not_so_wide_-_dove.jpg"
   },
-  "vn-mi-quang-ba-mua": {
-    "name": "Mi Quang Ba Mua (Local Da Nang Noodles)",
-    "city": "Da Nang"
-  },
-  "vn-be-man-seafood": {
-    "name": "Hai San Be Man (My Khe Beachfront Seafood)",
-    "city": "Da Nang"
-  },
   "vn-cong-caphe-danang": {
     "name": "Cong Caphe (Bach Dang Riverfront Coconut Coffee)",
     "city": "Da Nang",
@@ -371,87 +349,12 @@
     "license": "CC BY 3.0",
     "page": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E6%A9%8B_Nakabashi_Bridge_-_panoramio_(1).jpg"
   },
-  "da-nang-museum": {
-    "name": "Da Nang Museum",
-    "city": "Da Nang",
-    "author": "Linhcandng ( thảo luận )",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:B%E1%BA%A3o_t%C3%A0ng_%C4%90%C3%A0_N%E1%BA%B5ng.jpeg"
-  },
-  "da-nang-fine-arts-museum": {
-    "name": "Da Nang Fine Arts Museum",
-    "city": "Da Nang"
-  },
-  "da-nang-military-zone-5-museum": {
-    "name": "Military Zone 5 Museum",
-    "city": "Da Nang"
-  },
-  "da-nang-dong-dinh-museum": {
-    "name": "Dong Dinh Museum",
-    "city": "Da Nang"
-  },
-  "da-nang-art-in-paradise": {
-    "name": "3D Museum Art in Paradise",
-    "city": "Da Nang"
-  },
-  "da-nang-ban-co-peak": {
-    "name": "Ban Co Peak",
-    "city": "Da Nang"
-  },
   "da-nang-non-nuoc-beach": {
     "name": "Non Nuoc Beach",
     "city": "Da Nang",
     "author": "Vyacheslav Argenberg",
     "license": "CC BY 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Non_nuoc_Basket_boats.jpg"
-  },
-  "da-nang-non-nuoc-stone-village": {
-    "name": "Non Nuoc Stone Carving Village",
-    "city": "Da Nang"
-  },
-  "da-nang-nam-o-village": {
-    "name": "Nam O Fish Sauce Village",
-    "city": "Da Nang"
-  },
-  "da-nang-apec-park": {
-    "name": "APEC Park",
-    "city": "Da Nang"
-  },
-  "da-nang-than-tai-hot-springs": {
-    "name": "Than Tai Hot Spring Park",
-    "city": "Da Nang"
-  },
-  "da-nang-mikazuki-water-park": {
-    "name": "Mikazuki 365 Water Park",
-    "city": "Da Nang"
-  },
-  "da-nang-helio-night-market": {
-    "name": "Helio Night Market",
-    "city": "Da Nang"
-  },
-  "da-nang-banh-xeo-ba-duong": {
-    "name": "Banh Xeo Ba Duong",
-    "city": "Da Nang"
-  },
-  "da-nang-bun-cha-ca-109": {
-    "name": "Bun Cha Ca 109",
-    "city": "Da Nang"
-  },
-  "da-nang-mi-quang-1a": {
-    "name": "Mi Quang 1A",
-    "city": "Da Nang"
-  },
-  "da-nang-banh-trang-di-hoa": {
-    "name": "Banh Trang Kep Di Hoa",
-    "city": "Da Nang"
-  },
-  "da-nang-madame-lan": {
-    "name": "Madame Lan",
-    "city": "Da Nang"
-  },
-  "da-nang-la-maison-1888": {
-    "name": "La Maison 1888",
-    "city": "Da Nang"
   },
   "nara-shin-yakushi-ji": {
     "name": "Shin-Yakushi-ji",

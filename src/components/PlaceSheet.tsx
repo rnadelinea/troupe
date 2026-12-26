@@ -350,7 +350,7 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
       </div>
       {credit?.page && credit.url && (paths.has(credit.url) || canLoad()) && (
         <a className="photo-credit" href={credit.page} target="_blank" rel="noreferrer">
-          {credit.author}, {credit.license}
+          {credit.license ? `${credit.author}, ${credit.license}` : `From ${credit.author}`}
         </a>
       )}
       {frames.length > 1 && (

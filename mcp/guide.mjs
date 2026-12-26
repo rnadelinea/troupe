@@ -34,7 +34,7 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
   const need = (places, id) => places.find((p) => p.id === id) ?? fail(`There's no place with the id "${id}". Use search_places to find it.`);
   const factsOf = (docs, id) => docs.facts.places[id]?.facts ?? {};
   const isKnown = (facts, field) => !!facts[field]?.length || ((field === "open" || field === "close") && !!facts.always_open?.length);
-  const hasPhoto = (place, docs) => !!(docs.overlay.places[place.id]?.photo || data("place-photos")[place.id]?.page || guideOf(place.id, docs).photos?.length);
+  const hasPhoto = (place, docs) => !!(docs.overlay.places[place.id]?.photo || data("place-photos")[place.id]?.page || data("non-commercial-photos")[place.id] || guideOf(place.id, docs).photos?.length);
   const pageOf = (list, offset = 0, limit = 20) => ({
     total: list.length,
     items: list.slice(offset, offset + limit),

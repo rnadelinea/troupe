@@ -1,3 +1,4 @@
+import extraJson from "../../data/non-commercial-photos.json";
 import photosJson from "../../data/place-photos.json";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 
@@ -19,7 +20,23 @@ interface PlacePhotoCredit {
 
 const PHOTOS = photosJson as Record<string, PlacePhotoCredit>;
 const key = (name: string) => normalizeDestinationToken(name);
-const byName = new Map(Object.entries(PHOTOS).map(([id, p]) => [key(p.name), { id, ...p }]));
+const byName = new Map(Object.entries(PHOTOS).map(([id, p]) => [key(p.name), { ...p, path: `places/${id}.webp` }]));
+
+/** Photos from other sites. They have no free license, so the app can't be sold or carry ads with them in it. */
+interface ExtraPhoto {
+  name: string;
+  city: string;
+  file: string;
+  /** The site it's from, and its page there */
+  source: string;
+  page: string;
+  /** The place's name before it changed, which saved trips still have */
+  formerly?: string;
+}
+for (const p of Object.values(extraJson as Record<string, ExtraPhoto>)) {
+  const photo = { name: p.name, city: p.city, author: p.source, page: p.page, path: `non-commercial-photos/${p.file}` };
+  for (const name of [p.name, p.formerly]) if (name) byName.set(key(name), photo);
+}
 
 export interface CheckedPhoto {
   /** Null when the place was checked and has no good photo */
@@ -36,5 +53,5 @@ export function checkedPhoto(name: string, city?: string): CheckedPhoto | null {
   if (!photo || (city && key(city) !== key(photo.city))) return null;
   const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
   const { author, license, page, focus } = photo;
-  return { url: page ? `${base}/places/${photo.id}.webp` : null, author, license, page, focus };
+  return { url: page ? `${base}/${photo.path}` : null, author, license, page, focus };
 }

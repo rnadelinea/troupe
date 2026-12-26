@@ -38,6 +38,21 @@ test("catalog photos exist, are credited and belong to a catalog place", () => {
   }
 });
 
+test("photos from other sites exist, name their page and don't repeat a credited one", () => {
+  const extra = JSON.parse(readFileSync("data/non-commercial-photos.json", "utf8")) as Record<
+    string,
+    { name: string; city: string; file: string; source: string; page: string }
+  >;
+  for (const [id, photo] of Object.entries(extra)) {
+    const place = curated.find((p) => p.id === id);
+    assert.equal(place?.name, photo.name, id);
+    assert.equal(place?.city, photo.city, id);
+    assert.ok(photo.source && photo.page.startsWith("https://"), id);
+    assert.ok(existsSync(`public/non-commercial-photos/${photo.file}`), id);
+    assert.ok(!photos[id], id);
+  }
+});
+
 test("catalog coordinates are within a day trip of their city", () => {
   for (const p of curated.filter((p) => findGuide({ guideId: p.id }) || photos[p.id])) {
     const c = resolveCityMeta(p.city)!;

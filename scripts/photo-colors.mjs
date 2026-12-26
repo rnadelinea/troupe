@@ -7,6 +7,7 @@ const OUT = "data/photo-colors.json";
 const guide = JSON.parse(readFileSync("data/guide.json", "utf8"));
 const files = [
   ...new Set(guide.map((entry) => entry.photos?.[0]).filter(Boolean).map((name) => "guide/" + name)),
+  ...readdirSync("public/non-commercial-photos").filter((name) => name.endsWith(".webp")).map((name) => "non-commercial-photos/" + name),
   ...readdirSync("public/places").filter((name) => name.endsWith(".webp")).map((name) => "places/" + name),
 ].sort();
 
