@@ -1,6 +1,173 @@
 {
  "version": 1,
  "places": {
+  "awaji-akashi-kaikyo-national-government-park": {
+   "official": "awaji-kaikyopark.kkr.mlit.go.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:30",
+      "from": "2026-11-16",
+      "to": "2027-03-31",
+      "url": "https://awaji-kaikyopark.kkr.mlit.go.jp/about",
+      "quote": "9:30～16:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "16:00",
+      "from": "2026-11-16",
+      "to": "2027-03-31",
+      "url": "https://awaji-kaikyopark.kkr.mlit.go.jp/about",
+      "quote": "9:30～16:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Closed 31 Dec, 1 Jan and 8 to 12 Feb 2027.",
+      "from": "2026-12-26",
+      "to": "2027-02-12",
+      "url": "https://awaji-kaikyopark.kkr.mlit.go.jp/about",
+      "quote": "2月の第2月曜～金曜",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "awaji-awaji-farm-park-england-hill": {
+   "official": "england-hill.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1500,
+       "currency": "JPY",
+       "covers": "Adult (high school and up)"
+      },
+      "url": "https://www.england-hill.com/price/",
+      "quote": "大人 （高校生以上） 小人 （4歳〜中学生） 3歳以下 お一人様 1500円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "awaji-awaji-yumebutai": {
+   "official": "yumebutai.co.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "The Hyakudanen terraced gardens are free, open 7:00-22:00.",
+      "url": "https://www.yumebutai.co.jp/yumebutai_guide",
+      "quote": "7:00～22:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "awaji-nijigen-no-mori": {
+   "official": "nijigennomori.com",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Naruto ninja area closed 12-14 Jan 2027.",
+      "from": "2027-01-12",
+      "to": "2027-01-14",
+      "url": "https://nijigennomori.com/2026/11/29/news-228/",
+      "quote": "2027年1月12日(火)～1月14日(木) 計3日間",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "Dragon Quest Island closed 1-5 Feb 2027.",
+      "from": "2027-02-01",
+      "to": "2027-02-05",
+      "url": "https://nijigennomori.com/2026/11/29/news-228/",
+      "quote": "2027年2月1日(月)～2月5日(金) 計5日間",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "awaji-nojima-fault-preservation-museum": {
+   "official": "nojima-danso.co.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Closed for maintenance 20 to 29 Dec.",
+      "from": "2026-12-20",
+      "to": "2026-12-29",
+      "url": "https://www.nojima-danso.co.jp/",
+      "quote": "２０２６年１２月２０日（日）～２９日（火）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
   "da-nang-art-in-paradise": {
    "official": "artinparadise.com.vn",
    "facts": {
@@ -514,6 +681,470 @@
     ]
    }
   },
+  "himeji-engyo-ji-mount-shosha": {
+   "official": "shosha.or.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Ropeway closed 5 Feb to 28 Oct 2027; hike up (30-60 min). Summit shuttle also stops.",
+      "from": "2027-02-05",
+      "to": "2027-10-28",
+      "url": "https://www.shosha.or.jp/",
+      "quote": "運休期間：令和9年（2027年）2月5日（金）～10月28日（木）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult (junior high and up) entry"
+      },
+      "url": "https://www.shosha.or.jp/access/",
+      "quote": "志納金として800円（中学生以上）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "himeji-himeji-castle": {
+   "official": "city.himeji.lg.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+      "quote": "午前9時から午後5時まで （最終入城：午後4時）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+      "quote": "午前9時から午後5時まで （最終入城：午後4時）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:00",
+      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+      "quote": "午前9時から午後5時まで （最終入城：午後4時）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 2500,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+      "quote": "一般（18歳以上） 2,500円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Repairs near the main keep until late Jul 2027: scaffolding, some narrower routes.",
+      "from": "2026-07-01",
+      "to": "2027-07-31",
+      "url": "https://www.city.himeji.lg.jp/castle/0000033820.html",
+      "quote": "令和8年7月上旬から令和9年7月下旬頃まで",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "closed_dates": [
+     {
+      "value": [
+       "2026-12-29",
+       "2026-12-30"
+      ],
+      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+      "quote": "休城日 12月29日・30日",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "himeji-himeji-central-park": {
+   "official": "central-park.co.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Parking costs 1,200 yen per car, even for a safari-only visit.",
+      "url": "https://www.central-park.co.jp/ticket/",
+      "quote": "サファリのみのご利用の場合でも、通行駐車料金は必要です。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "himeji-himeji-city-zoo": {
+   "official": "city.himeji.lg.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.city.himeji.lg.jp/dobutuen/0000007495.html",
+      "quote": "午前9時から午後5時まで",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://www.city.himeji.lg.jp/dobutuen/0000007495.html",
+      "quote": "午前9時から午後5時まで",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://www.city.himeji.lg.jp/dobutuen/0000007495.html",
+      "quote": "入園受付は午後4時30分まで",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 250,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.city.himeji.lg.jp/dobutuen/0000007495.html",
+      "quote": "入園料は、大人250円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Closed 29 Dec to 1 Jan.",
+      "from": "2026-12-29",
+      "to": "2027-01-01",
+      "url": "https://www.city.himeji.lg.jp/dobutuen/0000035030.html",
+      "quote": "12月29日(火曜日)から1月1日(金曜日)は、休園いたします",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "himeji-hyogo-prefectural-museum-of-history": {
+   "official": "rekihaku.pref.hyogo.lg.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "10:00",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/guide/information/",
+      "quote": "午前10時～午後5時",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/guide/information/",
+      "quote": "午前10時～午後5時",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/guide/information/",
+      "quote": "入館は午後4時30分まで",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [
+       1
+      ],
+      "url": "https://rekihaku.pref.hyogo.lg.jp/guide/information/",
+      "quote": "休館日 毎週月曜日",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Closed 21 Dec to 4 Jan.",
+      "from": "2026-12-21",
+      "to": "2027-01-04",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/",
+      "quote": "令和８年12月21日(月)～令和９年１月４日(月)は休館します",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "himeji-koko-en-garden": {
+   "official": "himeji-machishin.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
+      "quote": "午前9時から午後5時まで（入園は午後4時30分まで）",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
+      "quote": "午前9時から午後5時まで（入園は午後4時30分まで）",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
+      "quote": "入園は午後4時30分まで",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 400,
+       "currency": "JPY",
+       "covers": "Adult (18 and over)"
+      },
+      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
+      "quote": "400円",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "closed_dates": [
+     {
+      "value": [
+       "2026-12-29",
+       "2026-12-30"
+      ],
+      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/info_detail.php?eid=00307",
+      "quote": "休園日：2026年12月29日（火）・30日（水）",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Soju-an teahouse closed for winter until 5 January.",
+      "from": "2026-12-21",
+      "to": "2027-01-05",
+      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/info_detail.php?eid=00306",
+      "quote": "2026年12月21日（月）～2027年1月5日（火）",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
   "jp-akigami-ice-forest": {
    "official": "hyotenkanomori.net",
    "facts": {
@@ -629,6 +1260,162 @@
     ]
    }
   },
+  "jp-biwako-hakodateyama": {
+   "official": "hakodateyama.com",
+   "facts": {
+    "open": [
+     {
+      "value": "08:30",
+      "from": "2026-12-25",
+      "to": "2027-03-22",
+      "url": "https://www.hakodateyama.com/winter/access/",
+      "quote": "8:30 — 17:00 日により変動します",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "from": "2026-12-25",
+      "to": "2027-03-22",
+      "url": "https://www.hakodateyama.com/winter/access/",
+      "quote": "8:30 — 17:00 日により変動します",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 2800,
+       "currency": "JPY",
+       "covers": "Adult gondola round trip"
+      },
+      "from": "2026-12-25",
+      "to": "2027-03-22",
+      "url": "https://www.hakodateyama.com/winter/price/",
+      "quote": "おとな・シニア ¥2,800",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Winter season 25 Dec to 22 Mar, subject to snow. Play zone at the top is free.",
+      "from": "2026-12-25",
+      "to": "2027-03-22",
+      "url": "https://www.hakodateyama.com/winter/access/",
+      "quote": "2026-27シーズンは 12/25〜3/22。積雪状況により変動します。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "jp-biwako-valley": {
+   "official": "biwako-valley.com",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "from": "2027-01-01",
+      "to": "2027-02-28",
+      "url": "https://www.biwako-valley.com/w_season/hours_fare_winter/",
+      "quote": "時間：9：00～16：30（ロープウエイ上り最終16：00）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "16:30",
+      "from": "2027-01-01",
+      "to": "2027-02-28",
+      "url": "https://www.biwako-valley.com/w_season/hours_fare_winter/",
+      "quote": "時間：9：00～16：30（ロープウエイ上り最終16：00）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:00",
+      "from": "2027-01-01",
+      "to": "2027-02-28",
+      "url": "https://www.biwako-valley.com/w_season/hours_fare_winter/",
+      "quote": "時間：9：00～16：30（ロープウエイ上り最終16：00）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Weekends and holidays, mid-Jan to Feb, get very crowded, especially 11:00-14:00.",
+      "url": "https://www.biwako-valley.com/w_season/snow_land/",
+      "quote": "１月中旬～2月下旬の土日祝（特に11時頃～14時頃）は大変混み合います",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
   "jp-fushimi": {
    "official": "inari.jp",
    "facts": {
@@ -661,6 +1448,29 @@
       "checked_by": {
        "agent": "neon-check",
        "model": "gemini-pro-orchestrator-neon"
+      }
+     }
+    ]
+   }
+  },
+  "jp-godaimatsu": {
+   "official": "vill.tenkawa.nara.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Closed for winter 15 Dec to 15 Mar; reopens 16 Mar.",
+      "from": "2026-12-15",
+      "to": "2027-03-15",
+      "url": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
+      "quote": "冬期(12月15日〜3月15日)",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
       }
      }
     ]
@@ -1213,6 +2023,177 @@
       "checked_by": {
        "agent": "neon-check",
        "model": "gemini-pro-orchestrator-neon"
+      }
+     }
+    ]
+   }
+  },
+  "jp-meiji": {
+   "official": "meijijingu.or.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "06:40",
+      "from": "2027-01-05",
+      "to": "2027-01-31",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "5日～ 6:40 ～ 16:20",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "06:20",
+      "from": "2027-02-01",
+      "to": "2027-02-28",
+      "url": "https://www.meijijingu.or.jp/en/visit/",
+      "quote": "February 6:20 am 4:50 pm",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "16:20",
+      "from": "2027-01-05",
+      "to": "2027-01-31",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "5日～ 6:40 ～ 16:20",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "16:50",
+      "from": "2027-02-01",
+      "to": "2027-02-28",
+      "url": "https://www.meijijingu.or.jp/en/visit/",
+      "quote": "February 6:20 am 4:50 pm",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "18:30",
+      "from": "2027-01-01",
+      "to": "2027-01-01",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "元日 0:00 ～ 18:30",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "18:00",
+      "from": "2027-01-02",
+      "to": "2027-01-02",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "2日 6:40 ～ 18:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "18:00",
+      "from": "2027-01-03",
+      "to": "2027-01-03",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "3日 6:40 ～ 18:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "17:30",
+      "from": "2027-01-04",
+      "to": "2027-01-04",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "4日 6:40 ～ 17:30",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [],
+      "url": "https://www.meijijingu.or.jp/en/visit/",
+      "quote": "open every day throughout the year",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Very crowded from 10:00 on 1–3 January.",
+      "from": "2027-01-01",
+      "to": "2027-01-03",
+      "url": "https://www.meijijingu.or.jp/hatsumoude/",
+      "quote": "三が日の10:00以降の時間帯は混みあいます",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
       }
      }
     ]
@@ -1828,6 +2809,80 @@
     ]
    }
   },
+  "jp-nara-rurie": {
+   "official": "rurie.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Runs 8–14 Feb 2027; 2027 hours, event details and prices are not yet published.",
+      "from": "2027-02-08",
+      "to": "2027-02-14",
+      "url": "https://rurie.jp/volunteer/",
+      "quote": "2027年2月8日（月）～2月14日（日）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "No dedicated parking; use public transit (~5-min walk from Kintetsu-Nara Station).",
+      "url": "https://rurie.jp/access/",
+      "quote": "専用の駐車場はございません。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "jp-nara-strawberry": {
+   "official": "narashikanko.or.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Seasonal event: runs 4 Jan to 28 Feb 2027 across 22 shops in Nara City.",
+      "from": "2027-01-04",
+      "to": "2027-02-28",
+      "url": "https://narashikanko.or.jp/fuyunara/food/",
+      "quote": "2027年 1 月 4 日（月）～ 2 月 28 日（日）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "Serving dates and hours vary by participating shop.",
+      "url": "https://narashikanko.or.jp/fuyunara/food/",
+      "quote": "※提供日時は店舗により異なります",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
   "jp-osaka-castle": {
    "official": "city.osaka.lg.jp",
    "facts": {
@@ -2104,6 +3159,102 @@
       "checked_by": {
        "agent": "neon-check",
        "model": "gemini-pro-orchestrator-neon"
+      }
+     }
+    ]
+   }
+  },
+  "jp-setsubun-mantoro": {
+   "official": "kasugataisha.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 700,
+       "currency": "JPY",
+       "covers": "Inner corridor special viewing"
+      },
+      "url": "https://www.kasugataisha.or.jp/calendar/winter02/",
+      "quote": "拝観： 回廊内特別参拝は700円。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Next date: 2027-02-03 (Wed). Optional 70-min guided tour 19:30, JPY 3,000.",
+      "from": "2027-02-03",
+      "to": "2027-02-03",
+      "url": "https://www.kasugataisha.or.jp/events/2026/16853/",
+      "quote": "【開催日】令和９年２月３日（水）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "helium-research",
+       "model": "gemini-helium-high"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "jp-shibuya-sky": {
+   "official": "shibuya-scramble-square.com",
+   "facts": {
+    "open": [
+     {
+      "value": "10:00",
+      "url": "https://www.shibuya-scramble-square.com/en/",
+      "quote": "10:00 - 22:30",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "22:30",
+      "url": "https://www.shibuya-scramble-square.com/en/",
+      "quote": "10:00 - 22:30",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "21:20",
+      "url": "https://www.shibuya-scramble-square.com/en/",
+      "quote": "（Final admission: 21:20）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
       }
      }
     ]
@@ -2460,6 +3611,29 @@
     ]
    }
   },
+  "jp-tsukiji": {
+   "official": "tsukiji.or.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Most shops stay shut over New Year, until 4 January.",
+      "from": "2027-01-01",
+      "to": "2027-01-04",
+      "url": "https://www.tsukiji.or.jp/ordinary/faq/",
+      "quote": "ほとんどの店舗が１月４日までお休みです。",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
   "jp-uji": {
    "official": "byodoin.or.jp",
    "facts": {
@@ -2560,6 +3734,536 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "kinosaki-genbudo-cave": {
+   "official": "genbudo-park.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Partly closed after rockfall: North and South Suzaku and Byakko caves.",
+      "from": "2026-12-10",
+      "url": "https://genbudo-park.jp/",
+      "quote": "落石による一部閉鎖について（北朱雀洞・南朱雀洞・白虎洞）",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://genbudo-park.jp/",
+      "quote": "9:00−17:00",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://genbudo-park.jp/",
+      "quote": "9:00−17:00",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://genbudo-park.jp/",
+      "quote": "16:30以降の入園不可",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://genbudo-park.jp/",
+      "quote": "¥ 500",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "closed_dates": [
+     {
+      "value": [
+       "2026-12-31",
+       "2027-01-01",
+       "2027-01-13",
+       "2027-01-20",
+       "2027-01-27",
+       "2027-02-03"
+      ],
+      "url": "https://genbudo-park.jp/information/%e4%bc%91%e5%9c%92%e6%97%a5%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b%ef%bc%88%e4%bb%a4%e5%92%8c8%e5%b9%b4%e5%ba%a612%e6%9c%88%ef%bd%9e2%e6%9c%88%ef%bc%89/",
+      "quote": "【12月の休園日】 12/31（木） 【1月の休園日】 1/1（金）、1/13（水）、1/20（水）、1/27（水） 【2月の休園日】 2/3（水）",
+      "checked": "2026-12-25",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "kinosaki-kinosaki-onsen": {
+   "official": "kinosaki-spa.gr.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Satono-yu bath is closed long term; the other baths close on different weekdays.",
+      "url": "https://kinosaki-spa.gr.jp/news/30832/",
+      "quote": "さとの湯 長期休館中",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1500,
+       "currency": "JPY",
+       "covers": "Adult 1-day pass, all public baths"
+      },
+      "url": "https://kinosaki-spa.gr.jp/about/spa/",
+      "quote": "大人1,500円、小人750円で城崎の外湯に入り放題",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "kinosaki-oriental-white-stork-park": {
+   "official": "satokouen.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://satokouen.jp/access/opening_days_hours",
+      "quote": "午前9:00～午後5:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://satokouen.jp/access/opening_days_hours",
+      "quote": "午前9:00～午後5:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [
+       1
+      ],
+      "url": "https://satokouen.jp/access/opening_days_hours",
+      "quote": "休園日 月曜日",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Entry"
+      },
+      "url": "https://satokouen.jp/access/opening_days_hours",
+      "quote": "入園無料",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Usually closed 28 Dec to 4 Jan.",
+      "from": "2026-12-28",
+      "to": "2027-01-04",
+      "url": "https://satokouen.jp/access/opening_days_hours",
+      "quote": "12月28日～1月4日",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "kinosaki-takeda-castle-ruins": {
+   "official": "city.asago.hyogo.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Closed for winter 4 Jan to end of Feb; no entry.",
+      "from": "2027-01-04",
+      "to": "2027-02-28",
+      "url": "https://www.city.asago.hyogo.jp/site/takeda/3090.html",
+      "quote": "1月4日～2月末は、冬季閉山のため入城できません。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "open": [
+     {
+      "value": "10:00",
+      "from": "2027-01-02",
+      "to": "2027-01-03",
+      "url": "https://www.city.asago.hyogo.jp/site/takeda/27863.html",
+      "quote": "午前10時～午後3時",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "15:00",
+      "from": "2027-01-02",
+      "to": "2027-01-03",
+      "url": "https://www.city.asago.hyogo.jp/site/takeda/27863.html",
+      "quote": "午前10時～午後3時",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "14:30",
+      "from": "2027-01-02",
+      "to": "2027-01-03",
+      "url": "https://www.city.asago.hyogo.jp/site/takeda/3090.html",
+      "quote": "午前10時～午後3時（最終登城 午後2時30分",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult (high school and up)"
+      },
+      "url": "https://www.city.asago.hyogo.jp/site/takeda/3102.html",
+      "quote": "大人（高校生以上） 1名 500円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "booking": [
+     {
+      "value": "none",
+      "url": "https://www.city.asago.hyogo.jp/site/takeda/3095.html",
+      "quote": "城跡を見学するのに、予約は必要ありません。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "kobe-kobe-animal-kingdom": {
+   "official": "kobe-oukoku.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 2400,
+       "currency": "JPY",
+       "covers": "Adult (junior high and up)"
+      },
+      "url": "https://www.kobe-oukoku.com/information/fees",
+      "quote": "2,400 円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "kobe-kobe-suma-sea-world": {
+   "official": "kobesuma-seaworld.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Hours change by day; last entry is one hour before closing.",
+      "url": "https://www.kobesuma-seaworld.jp/guide/time/",
+      "quote": "最終入館は閉館時間の1時間前です",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "kobe-nunobiki-herb-gardens": {
+   "official": "kobeherb.com",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Closed 22 Jan to 19 Feb 2027 for ropeway inspection (garden too).",
+      "from": "2027-01-22",
+      "to": "2027-02-19",
+      "url": "https://www.kobeherb.com/view/ropeway/",
+      "quote": "冬季1～2月に約3週間（2027年は1月22日(金)～2月19日(金)）運休・休園",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "open": [
+     {
+      "value": "09:30",
+      "from": "2026-12-29",
+      "to": "2027-03-12",
+      "url": "https://www.kobeherb.com/infomation/hours_fare/",
+      "quote": "12/29～3/12 全日 9:30 16:45 17:15 10:00 17:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:15",
+      "from": "2026-12-29",
+      "to": "2027-03-12",
+      "url": "https://www.kobeherb.com/infomation/hours_fare/",
+      "quote": "12/29～3/12 全日 9:30 16:45 17:15 10:00 17:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:45",
+      "from": "2026-12-29",
+      "to": "2027-03-12",
+      "url": "https://www.kobeherb.com/infomation/hours_fare/",
+      "quote": "12/29～3/12 全日 9:30 16:45 17:15 10:00 17:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 2500,
+       "currency": "JPY",
+       "covers": "Adult ropeway round trip + garden"
+      },
+      "from": "2026-12-29",
+      "to": "2027-03-12",
+      "url": "https://www.kobeherb.com/infomation/hours_fare/",
+      "quote": "往復 片道 備考 通常営業 大人 2,500円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "kobe-rokkosan-snow-park": {
+   "official": "rokkosan.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 2800,
+       "currency": "JPY",
+       "covers": "Adult (junior high and up) entry"
+      },
+      "url": "https://www.rokkosan.com/ski/fee/",
+      "quote": "2,800 円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
       }
      }
     ]
@@ -6428,6 +8132,349 @@
     ]
    }
   },
+  "shiga-hikone-castle": {
+   "official": "hikonecastle.com",
+   "facts": {
+    "open": [
+     {
+      "value": "08:30",
+      "url": "https://hikonecastle.com/information.html",
+      "quote": "8:30 AM–5:00 PM",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://hikonecastle.com/information.html",
+      "quote": "8:30 AM–5:00 PM",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://hikonecastle.com/information.html",
+      "quote": "Last entry: 4:30 PM for Hikone Castle",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, castle and Genkyuen Garden"
+      },
+      "url": "https://hikonecastle.com/information.html",
+      "quote": "1,000 yen",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [],
+      "url": "https://hikonecastle.com/information.html",
+      "quote": "年中無休",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "shiga-la-collina-omihachiman": {
+   "official": "taneya.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://taneya.jp/la_collina/info/access/",
+      "quote": "9:00 ～ 18:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "18:00",
+      "url": "https://taneya.jp/la_collina/info/access/",
+      "quote": "9:00 ～ 18:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "shiga-miho-museum": {
+   "official": "miho.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Closed for exhibit changes; reopens 13 Mar 2027.",
+      "from": "2026-12-25",
+      "to": "2027-03-12",
+      "url": "https://www.miho.jp/",
+      "quote": "次回開館は2027年3月13日（土）～6月13日（日）です。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "open": [
+     {
+      "value": "10:00",
+      "url": "https://www.miho.jp/information",
+      "quote": "午前10時～午後5時（最終入館午後4時)",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://www.miho.jp/information",
+      "quote": "午前10時～午後5時（最終入館午後4時)",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:00",
+      "url": "https://www.miho.jp/information",
+      "quote": "午前10時～午後5時（最終入館午後4時)",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1300,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.miho.jp/faq",
+      "quote": "大人1,300円、高・大生1,000円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "booking": [
+     {
+      "value": "none",
+      "url": "https://www.miho.jp/faq",
+      "quote": "個人でご来館の場合はご予約は不要ですが",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "shiga-nagahama-castle": {
+   "official": "nagahama-rekihaku.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://nagahama-rekihaku.jp/info/open",
+      "quote": "午前9時～午後5時",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://nagahama-rekihaku.jp/info/open",
+      "quote": "午前9時～午後5時",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://nagahama-rekihaku.jp/info/open",
+      "quote": "入館受付時間は午後4時30分まで",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [
+       1
+      ],
+      "url": "https://nagahama-rekihaku.jp/info/open",
+      "quote": "休館日 ・毎週月曜日",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "Closed 27 Dec to 2 Jan.",
+      "from": "2026-12-27",
+      "to": "2027-01-02",
+      "url": "https://nagahama-rekihaku.jp/info/open",
+      "quote": "年末年始（12月27日から１月２日まで）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "shiga-shirahige-shrine": {
+   "official": "shirahigejinja.com",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "View the lake torii from the Omi Shirahigedai viewing deck.",
+      "url": "https://shirahigejinja.com/%e6%b9%96%e4%b8%ad%e9%b3%a5%e5%b1%85%e3%83%bb%e5%a2%83%e5%86%85/%e8%97%8d%e6%b9%96%e7%99%bd%e9%ac%9a%e5%8f%b0/",
+      "quote": "湖中大鳥居は、藍湖白鬚台よりご覧下さい。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
   "takayama-hida-kokubunji-temple": {
    "official": "hidakokubunji.jp",
    "facts": {
@@ -6694,6 +8741,157 @@
     ]
    }
   },
+  "tokyo-senso-ji": {
+   "official": "senso-ji.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "06:30",
+      "from": "2027-01-01",
+      "to": "2027-02-28",
+      "url": "https://www.senso-ji.jp/",
+      "quote": "（10月～3月の開堂時間は午前6時30分）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "from": "2027-01-01",
+      "to": "2027-02-28",
+      "url": "https://www.senso-ji.jp/",
+      "quote": "本堂の開堂時間は、午前6時～午後5時となっております。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "good_to_know": [
+     {
+      "value": "The temple has no parking; about 5 minutes on foot from Asakusa Station.",
+      "url": "https://www.senso-ji.jp/",
+      "quote": "※浅草寺に駐車場はございません。",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "sonnet-research",
+       "model": "claude-sonnet"
+      },
+      "checked_by": {
+       "agent": "helium-check",
+       "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "tokyo-skytree": {
+   "official": "tokyo-skytree.jp",
+   "facts": {
+    "good_to_know": [
+     {
+      "value": "Tickets bought at the counter cost 500 yen more than online.",
+      "url": "https://en.tokyo-skytree.jp/ticket/",
+      "quote": "A 500-yen service fee per ticket will be added",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
+  "tokyo-tower": {
+   "official": "tokyotower.co.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.tokyotower.co.jp/fee/",
+      "quote": "9:00 ～ 23:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "23:00",
+      "url": "https://www.tokyotower.co.jp/fee/",
+      "quote": "9:00 ～ 23:00",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "22:30",
+      "url": "https://www.tokyotower.co.jp/fee/",
+      "quote": "最終入場 / 22:30",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1500,
+       "currency": "JPY",
+       "covers": "Adult, main deck (150 m)"
+      },
+      "url": "https://www.tokyotower.co.jp/fee/",
+      "quote": "1,500円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ]
+   }
+  },
   "vn-bana-hills": {
    "official": "sunworld.vn",
    "facts": {
@@ -6777,1448 +8975,6 @@
       "url": "https://nguhanhson.org/news/tin-tuc-su-kien/ngu-hanh-son-doi-moi-diem-ban-ve-nang-cao-chat-luong-phuc-vu-du-khach/",
       "quote": "đưa điểm bán vé tập trung tại khu vực Bãi xe Động Âm Phủ vào hoạt động",
       "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "awaji-awaji-farm-park-england-hill": {
-   "official": "england-hill.com",
-   "facts": {
-    "price": [
-     {
-      "value": {
-       "amount": 1500,
-       "currency": "JPY",
-       "covers": "Adult (high school and up)"
-      },
-      "url": "https://www.england-hill.com/price/",
-      "quote": "大人 （高校生以上） 小人 （4歳〜中学生） 3歳以下 お一人様 1500円",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "awaji-nijigen-no-mori": {
-   "official": "nijigennomori.com",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Naruto ninja area closed 12-14 Jan 2027.",
-      "from": "2027-01-12",
-      "to": "2027-01-14",
-      "url": "https://nijigennomori.com/2026/11/29/news-228/",
-      "quote": "2027年1月12日(火)～1月14日(木) 計3日間",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "Dragon Quest Island closed 1-5 Feb 2027.",
-      "from": "2027-02-01",
-      "to": "2027-02-05",
-      "url": "https://nijigennomori.com/2026/11/29/news-228/",
-      "quote": "2027年2月1日(月)～2月5日(金) 計5日間",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "himeji-engyo-ji-mount-shosha": {
-   "official": "shosha.or.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Ropeway closed 5 Feb to 28 Oct 2027; hike up (30-60 min). Summit shuttle also stops.",
-      "from": "2027-02-05",
-      "to": "2027-10-28",
-      "url": "https://www.shosha.or.jp/",
-      "quote": "運休期間：令和9年（2027年）2月5日（金）～10月28日（木）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 800,
-       "currency": "JPY",
-       "covers": "Adult (junior high and up) entry"
-      },
-      "url": "https://www.shosha.or.jp/access/",
-      "quote": "志納金として800円（中学生以上）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "himeji-himeji-castle": {
-   "official": "city.himeji.lg.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-      "quote": "午前9時から午後5時まで （最終入城：午後4時）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-      "quote": "午前9時から午後5時まで （最終入城：午後4時）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:00",
-      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-      "quote": "午前9時から午後5時まで （最終入城：午後4時）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 2500,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-      "quote": "一般（18歳以上） 2,500円",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Repairs near the main keep until late Jul 2027: scaffolding, some narrower routes.",
-      "from": "2026-07-01",
-      "to": "2027-07-31",
-      "url": "https://www.city.himeji.lg.jp/castle/0000033820.html",
-      "quote": "令和8年7月上旬から令和9年7月下旬頃まで",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "closed_dates": [
-     {
-      "value": [
-       "2026-12-29",
-       "2026-12-30"
-      ],
-      "url": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-      "quote": "休城日 12月29日・30日",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "himeji-himeji-central-park": {
-   "official": "central-park.co.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Parking costs 1,200 yen per car, even for a safari-only visit.",
-      "url": "https://www.central-park.co.jp/ticket/",
-      "quote": "サファリのみのご利用の場合でも、通行駐車料金は必要です。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "himeji-koko-en-garden": {
-   "official": "himeji-machishin.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
-      "quote": "午前9時から午後5時まで（入園は午後4時30分まで）",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
-      "quote": "午前9時から午後5時まで（入園は午後4時30分まで）",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:30",
-      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
-      "quote": "入園は午後4時30分まで",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 400,
-       "currency": "JPY",
-       "covers": "Adult (18 and over)"
-      },
-      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
-      "quote": "400円",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "closed_dates": [
-     {
-      "value": [
-       "2026-12-29",
-       "2026-12-30"
-      ],
-      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/info_detail.php?eid=00307",
-      "quote": "休園日：2026年12月29日（火）・30日（水）",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Soju-an teahouse closed for winter until 5 January.",
-      "from": "2026-12-21",
-      "to": "2027-01-05",
-      "url": "https://www.himeji-machishin.jp/ryokka/kokoen/info_detail.php?eid=00306",
-      "quote": "2026年12月21日（月）～2027年1月5日（火）",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-biwako-hakodateyama": {
-   "official": "hakodateyama.com",
-   "facts": {
-    "open": [
-     {
-      "value": "08:30",
-      "from": "2026-12-25",
-      "to": "2027-03-22",
-      "url": "https://www.hakodateyama.com/winter/access/",
-      "quote": "8:30 — 17:00 日により変動します",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "from": "2026-12-25",
-      "to": "2027-03-22",
-      "url": "https://www.hakodateyama.com/winter/access/",
-      "quote": "8:30 — 17:00 日により変動します",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 2800,
-       "currency": "JPY",
-       "covers": "Adult gondola round trip"
-      },
-      "from": "2026-12-25",
-      "to": "2027-03-22",
-      "url": "https://www.hakodateyama.com/winter/price/",
-      "quote": "おとな・シニア ¥2,800",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Winter season 25 Dec to 22 Mar, subject to snow. Play zone at the top is free.",
-      "from": "2026-12-25",
-      "to": "2027-03-22",
-      "url": "https://www.hakodateyama.com/winter/access/",
-      "quote": "2026-27シーズンは 12/25〜3/22。積雪状況により変動します。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-biwako-valley": {
-   "official": "biwako-valley.com",
-   "facts": {
-    "open": [
-     {
-      "value": "09:00",
-      "from": "2027-01-01",
-      "to": "2027-02-28",
-      "url": "https://www.biwako-valley.com/w_season/hours_fare_winter/",
-      "quote": "時間：9：00～16：30（ロープウエイ上り最終16：00）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:30",
-      "from": "2027-01-01",
-      "to": "2027-02-28",
-      "url": "https://www.biwako-valley.com/w_season/hours_fare_winter/",
-      "quote": "時間：9：00～16：30（ロープウエイ上り最終16：00）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:00",
-      "from": "2027-01-01",
-      "to": "2027-02-28",
-      "url": "https://www.biwako-valley.com/w_season/hours_fare_winter/",
-      "quote": "時間：9：00～16：30（ロープウエイ上り最終16：00）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Weekends and holidays, mid-Jan to Feb, get very crowded, especially 11:00-14:00.",
-      "url": "https://www.biwako-valley.com/w_season/snow_land/",
-      "quote": "１月中旬～2月下旬の土日祝（特に11時頃～14時頃）は大変混み合います",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-godaimatsu": {
-   "official": "vill.tenkawa.nara.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Closed for winter 15 Dec to 15 Mar; reopens 16 Mar.",
-      "from": "2026-12-15",
-      "to": "2027-03-15",
-      "url": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
-      "quote": "冬期(12月15日〜3月15日)",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-meiji": {
-   "official": "meijijingu.or.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "06:40",
-      "from": "2027-01-05",
-      "to": "2027-01-31",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "5日～ 6:40 ～ 16:20",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "06:20",
-      "from": "2027-02-01",
-      "to": "2027-02-28",
-      "url": "https://www.meijijingu.or.jp/en/visit/",
-      "quote": "February 6:20 am 4:50 pm",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "16:20",
-      "from": "2027-01-05",
-      "to": "2027-01-31",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "5日～ 6:40 ～ 16:20",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "16:50",
-      "from": "2027-02-01",
-      "to": "2027-02-28",
-      "url": "https://www.meijijingu.or.jp/en/visit/",
-      "quote": "February 6:20 am 4:50 pm",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "18:30",
-      "from": "2027-01-01",
-      "to": "2027-01-01",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "元日 0:00 ～ 18:30",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "18:00",
-      "from": "2027-01-02",
-      "to": "2027-01-02",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "2日 6:40 ～ 18:00",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "18:00",
-      "from": "2027-01-03",
-      "to": "2027-01-03",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "3日 6:40 ～ 18:00",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "17:30",
-      "from": "2027-01-04",
-      "to": "2027-01-04",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "4日 6:40 ～ 17:30",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "closed_days": [
-     {
-      "value": [],
-      "url": "https://www.meijijingu.or.jp/en/visit/",
-      "quote": "open every day throughout the year",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Very crowded from 10:00 on 1–3 January.",
-      "from": "2027-01-01",
-      "to": "2027-01-03",
-      "url": "https://www.meijijingu.or.jp/hatsumoude/",
-      "quote": "三が日の10:00以降の時間帯は混みあいます",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-nara-rurie": {
-   "official": "rurie.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Runs 8–14 Feb 2027; 2027 hours, event details and prices are not yet published.",
-      "from": "2027-02-08",
-      "to": "2027-02-14",
-      "url": "https://rurie.jp/volunteer/",
-      "quote": "2027年2月8日（月）～2月14日（日）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "No dedicated parking; use public transit (~5-min walk from Kintetsu-Nara Station).",
-      "url": "https://rurie.jp/access/",
-      "quote": "専用の駐車場はございません。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-nara-strawberry": {
-   "official": "narashikanko.or.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Seasonal event: runs 4 Jan to 28 Feb 2027 across 22 shops in Nara City.",
-      "from": "2027-01-04",
-      "to": "2027-02-28",
-      "url": "https://narashikanko.or.jp/fuyunara/food/",
-      "quote": "2027年 1 月 4 日（月）～ 2 月 28 日（日）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
-     {
-      "value": "Serving dates and hours vary by participating shop.",
-      "url": "https://narashikanko.or.jp/fuyunara/food/",
-      "quote": "※提供日時は店舗により異なります",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-setsubun-mantoro": {
-   "official": "kasugataisha.or.jp",
-   "facts": {
-    "price": [
-     {
-      "value": {
-       "amount": 700,
-       "currency": "JPY",
-       "covers": "Inner corridor special viewing"
-      },
-      "url": "https://www.kasugataisha.or.jp/calendar/winter02/",
-      "quote": "拝観： 回廊内特別参拝は700円。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "Next date: 2027-02-03 (Wed). Optional 70-min guided tour 19:30, JPY 3,000.",
-      "from": "2027-02-03",
-      "to": "2027-02-03",
-      "url": "https://www.kasugataisha.or.jp/events/2026/16853/",
-      "quote": "【開催日】令和９年２月３日（水）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-shibuya-sky": {
-   "official": "shibuya-scramble-square.com",
-   "facts": {
-    "open": [
-     {
-      "value": "10:00",
-      "url": "https://www.shibuya-scramble-square.com/en/",
-      "quote": "10:00 - 22:30",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "22:30",
-      "url": "https://www.shibuya-scramble-square.com/en/",
-      "quote": "10:00 - 22:30",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "21:20",
-      "url": "https://www.shibuya-scramble-square.com/en/",
-      "quote": "（Final admission: 21:20）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "jp-tsukiji": {
-   "official": "tsukiji.or.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Most shops stay shut over New Year, until 4 January.",
-      "from": "2027-01-01",
-      "to": "2027-01-04",
-      "url": "https://www.tsukiji.or.jp/ordinary/faq/",
-      "quote": "ほとんどの店舗が１月４日までお休みです。",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "kinosaki-genbudo-cave": {
-   "official": "genbudo-park.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Partly closed after rockfall: North and South Suzaku and Byakko caves.",
-      "from": "2026-12-10",
-      "url": "https://genbudo-park.jp/",
-      "quote": "落石による一部閉鎖について（北朱雀洞・南朱雀洞・白虎洞）",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "open": [
-     {
-      "value": "09:00",
-      "url": "https://genbudo-park.jp/",
-      "quote": "9:00−17:00",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://genbudo-park.jp/",
-      "quote": "9:00−17:00",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:30",
-      "url": "https://genbudo-park.jp/",
-      "quote": "16:30以降の入園不可",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 500,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://genbudo-park.jp/",
-      "quote": "¥ 500",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "closed_dates": [
-     {
-      "value": [
-       "2026-12-31",
-       "2027-01-01",
-       "2027-01-13",
-       "2027-01-20",
-       "2027-01-27",
-       "2027-02-03"
-      ],
-      "url": "https://genbudo-park.jp/information/%e4%bc%91%e5%9c%92%e6%97%a5%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b%ef%bc%88%e4%bb%a4%e5%92%8c8%e5%b9%b4%e5%ba%a612%e6%9c%88%ef%bd%9e2%e6%9c%88%ef%bc%89/",
-      "quote": "【12月の休園日】 12/31（木） 【1月の休園日】 1/1（金）、1/13（水）、1/20（水）、1/27（水） 【2月の休園日】 2/3（水）",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "kinosaki-kinosaki-onsen": {
-   "official": "kinosaki-spa.gr.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Satono-yu bath is closed long term; the other baths close on different weekdays.",
-      "url": "https://kinosaki-spa.gr.jp/news/30832/",
-      "quote": "さとの湯 長期休館中",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 1500,
-       "currency": "JPY",
-       "covers": "Adult 1-day pass, all public baths"
-      },
-      "url": "https://kinosaki-spa.gr.jp/about/spa/",
-      "quote": "大人1,500円、小人750円で城崎の外湯に入り放題",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "kinosaki-takeda-castle-ruins": {
-   "official": "city.asago.hyogo.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Closed for winter 4 Jan to end of Feb; no entry.",
-      "from": "2027-01-04",
-      "to": "2027-02-28",
-      "url": "https://www.city.asago.hyogo.jp/site/takeda/3090.html",
-      "quote": "1月4日～2月末は、冬季閉山のため入城できません。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "open": [
-     {
-      "value": "10:00",
-      "from": "2027-01-02",
-      "to": "2027-01-03",
-      "url": "https://www.city.asago.hyogo.jp/site/takeda/27863.html",
-      "quote": "午前10時～午後3時",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "15:00",
-      "from": "2027-01-02",
-      "to": "2027-01-03",
-      "url": "https://www.city.asago.hyogo.jp/site/takeda/27863.html",
-      "quote": "午前10時～午後3時",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "14:30",
-      "from": "2027-01-02",
-      "to": "2027-01-03",
-      "url": "https://www.city.asago.hyogo.jp/site/takeda/3090.html",
-      "quote": "午前10時～午後3時（最終登城 午後2時30分",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 500,
-       "currency": "JPY",
-       "covers": "Adult (high school and up)"
-      },
-      "url": "https://www.city.asago.hyogo.jp/site/takeda/3102.html",
-      "quote": "大人（高校生以上） 1名 500円",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "booking": [
-     {
-      "value": "none",
-      "url": "https://www.city.asago.hyogo.jp/site/takeda/3095.html",
-      "quote": "城跡を見学するのに、予約は必要ありません。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "kobe-nunobiki-herb-gardens": {
-   "official": "kobeherb.com",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Closed 22 Jan to 19 Feb 2027 for ropeway inspection (garden too).",
-      "from": "2027-01-22",
-      "to": "2027-02-19",
-      "url": "https://www.kobeherb.com/view/ropeway/",
-      "quote": "冬季1～2月に約3週間（2027年は1月22日(金)～2月19日(金)）運休・休園",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "open": [
-     {
-      "value": "09:30",
-      "from": "2026-12-29",
-      "to": "2027-03-12",
-      "url": "https://www.kobeherb.com/infomation/hours_fare/",
-      "quote": "12/29～3/12 全日 9:30 16:45 17:15 10:00 17:00",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:15",
-      "from": "2026-12-29",
-      "to": "2027-03-12",
-      "url": "https://www.kobeherb.com/infomation/hours_fare/",
-      "quote": "12/29～3/12 全日 9:30 16:45 17:15 10:00 17:00",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:45",
-      "from": "2026-12-29",
-      "to": "2027-03-12",
-      "url": "https://www.kobeherb.com/infomation/hours_fare/",
-      "quote": "12/29～3/12 全日 9:30 16:45 17:15 10:00 17:00",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 2500,
-       "currency": "JPY",
-       "covers": "Adult ropeway round trip + garden"
-      },
-      "from": "2026-12-29",
-      "to": "2027-03-12",
-      "url": "https://www.kobeherb.com/infomation/hours_fare/",
-      "quote": "往復 片道 備考 通常営業 大人 2,500円",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "shiga-miho-museum": {
-   "official": "miho.jp",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "Closed for exhibit changes; reopens 13 Mar 2027.",
-      "from": "2026-12-25",
-      "to": "2027-03-12",
-      "url": "https://www.miho.jp/",
-      "quote": "次回開館は2027年3月13日（土）～6月13日（日）です。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "open": [
-     {
-      "value": "10:00",
-      "url": "https://www.miho.jp/information",
-      "quote": "午前10時～午後5時（最終入館午後4時)",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "url": "https://www.miho.jp/information",
-      "quote": "午前10時～午後5時（最終入館午後4時)",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "last_entry": [
-     {
-      "value": "16:00",
-      "url": "https://www.miho.jp/information",
-      "quote": "午前10時～午後5時（最終入館午後4時)",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "price": [
-     {
-      "value": {
-       "amount": 1300,
-       "currency": "JPY",
-       "covers": "Adult"
-      },
-      "url": "https://www.miho.jp/faq",
-      "quote": "大人1,300円、高・大生1,000円",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "booking": [
-     {
-      "value": "none",
-      "url": "https://www.miho.jp/faq",
-      "quote": "個人でご来館の場合はご予約は不要ですが",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "shiga-shirahige-shrine": {
-   "official": "shirahigejinja.com",
-   "facts": {
-    "good_to_know": [
-     {
-      "value": "View the lake torii from the Omi Shirahigedai viewing deck.",
-      "url": "https://shirahigejinja.com/%e6%b9%96%e4%b8%ad%e9%b3%a5%e5%b1%85%e3%83%bb%e5%a2%83%e5%86%85/%e8%97%8d%e6%b9%96%e7%99%bd%e9%ac%9a%e5%8f%b0/",
-      "quote": "湖中大鳥居は、藍湖白鬚台よりご覧下さい。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ]
-   }
-  },
-  "tokyo-senso-ji": {
-   "official": "senso-ji.jp",
-   "facts": {
-    "open": [
-     {
-      "value": "06:30",
-      "from": "2027-01-01",
-      "to": "2027-02-28",
-      "url": "https://www.senso-ji.jp/",
-      "quote": "（10月～3月の開堂時間は午前6時30分）",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "close": [
-     {
-      "value": "17:00",
-      "from": "2027-01-01",
-      "to": "2027-02-28",
-      "url": "https://www.senso-ji.jp/",
-      "quote": "本堂の開堂時間は、午前6時～午後5時となっております。",
-      "checked": "2026-12-26",
-      "researched_by": {
-       "agent": "sonnet-research",
-       "model": "claude-sonnet"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     }
-    ],
-    "good_to_know": [
-     {
-      "value": "The temple has no parking; about 5 minutes on foot from Asakusa Station.",
-      "url": "https://www.senso-ji.jp/",
-      "quote": "※浅草寺に駐車場はございません。",
-      "checked": "2026-12-26",
       "researched_by": {
        "agent": "sonnet-research",
        "model": "claude-sonnet"
@@ -8379,6 +9135,99 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "wakayama-wakayama-castle": {
+   "official": "wakayamajo.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://wakayamajo.jp/riyou/",
+      "quote": "9：00〜17：30（入場は17：00まで）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:30",
+      "url": "https://wakayamajo.jp/riyou/",
+      "quote": "9：00〜17：30（入場は17：00まで）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "17:00",
+      "url": "https://wakayamajo.jp/riyou/",
+      "quote": "9：00〜17：30（入場は17：00まで）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 410,
+       "currency": "JPY",
+       "covers": "Adult, castle tower"
+      },
+      "url": "https://wakayamajo.jp/riyou/",
+      "quote": "大人（一般） 410円",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     }
+    ],
+    "closed_dates": [
+     {
+      "value": [
+       "2026-12-29",
+       "2026-12-30",
+       "2026-12-31"
+      ],
+      "url": "https://wakayamajo.jp/riyou/",
+      "quote": "休み 12月29日から12月31日",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
       }
      }
     ]
