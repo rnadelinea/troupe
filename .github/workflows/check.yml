@@ -2,6 +2,10 @@ name: Check
 
 on:
   pull_request:
+  # The deploy checks the app itself. This adds the storage Worker, which isn't deployed from here
+  push:
+    branches: ["main"]
+    paths: ["cloudflare/**", ".github/workflows/check.yml"]
 
 permissions:
   contents: read
@@ -20,6 +24,9 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            cloudflare/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -29,3 +36,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Install the storage Worker's dependencies
+        run: npm ci --prefix cloudflare
+
+      - name: Check the storage Worker
+        run: npm run typecheck --prefix cloudflare && npm test --prefix cloudflare

@@ -6,6 +6,7 @@ import {
   deleteField,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   query,
   runTransaction,
@@ -181,7 +182,12 @@ export async function deleteTripFromFirestore(
 ): Promise<void> {
   const db = getFirestoreDb();
   if (!db) return;
-  await deleteCloudTrip(tripId);
+  // Photos kept here because Cloudflare couldn't take them. Deleting a trip leaves them behind, and
+  // only its members may remove them, so they go while it still exists
+  const images = getDocs(collection(db, "trips", tripId, "images"))
+    .then((found) => Promise.all(found.docs.map((image) => deleteDoc(image.ref))))
+    .catch(() => null);
+  await Promise.all([deleteCloudTrip(tripId), images]);
   await deleteDoc(doc(db, "trips", tripId));
   if (inviteCode) {
     try {
