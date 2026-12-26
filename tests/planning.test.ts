@@ -103,6 +103,18 @@ test("only real video links count as reels", () => {
   assert.equal(parseReel("https://www.tiktok.com/@a/video/7234567890123456789")?.id, "tt-7234567890123456789");
   assert.equal(parseReel("https://youtu.be/zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
   assert.equal(parseReel("https://www.youtube.com/watch?v=zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
+  const facebook = {
+    "https://www.facebook.com/reel/3786848554824562?mibextid=x": "fb-3786848554824562",
+    "https://m.facebook.com/watch/?v=10153231379946729": "fb-10153231379946729",
+    "https://www.facebook.com/facebook/videos/10153231379946729/": "fb-10153231379946729",
+    "https://www.facebook.com/facebook/videos/a-title/10153231379946729/": "fb-10153231379946729",
+    "https://www.facebook.com/share/r/1ABCdefGhi/?mibextid=x": "fb-1ABCdefGhi",
+    "https://www.facebook.com/share/v/1ABCdefGhi/": "fb-1ABCdefGhi",
+    "https://fb.watch/abcDEF1234/": "fb-abcDEF1234",
+  };
+  for (const [url, id] of Object.entries(facebook)) assert.equal(parseReel(url)?.id, id, url);
+  for (const bad of ["https://www.facebook.com/visitkyoto/", "https://www.facebook.com/share/p/1ABCdefGhi/", "https://www.facebook.com/watch/", "https://evil.com/facebook.com/reel/3786848554824562"])
+    assert.equal(parseReel(bad), null, bad);
   for (const bad of ["javascript:alert(1)", "https://evil.com/instagram.com/p/DgutbPQh4d3", "https://www.instagram.com/reel/japan-autumn-kyoto-hidden-cafes/", "nope"])
     assert.equal(parseReel(bad), null, bad);
 });
@@ -111,10 +123,15 @@ test("a reel's cover comes from the app it's on", () => {
   assert.equal(parseReel("https://youtu.be/zKqlAPLrpx0")?.coverUrl, "https://i.ytimg.com/vi/zKqlAPLrpx0/hqdefault.jpg");
   assert.equal(parseReel("https://www.instagram.com/reel/DgutbPQh4d3/?igsh=x")?.embedUrl, "https://www.instagram.com/p/DgutbPQh4d3/embed/");
   assert.match(parseReel("https://www.tiktok.com/@a/video/7234567890123456789")?.embedUrl ?? "", /^https:\/\/www\.tiktok\.com\/player\/v1\/7234567890123456789\?/);
+  assert.equal(
+    parseReel("https://www.facebook.com/reel/3786848554824562?mibextid=x")?.embedUrl,
+    "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F3786848554824562&show_text=false"
+  );
   // Instagram has only an error for this one
   assert.equal(parseReel("https://www.instagram.com/p/Dg9zymbvg5u/")?.embedUrl, undefined);
   // A shortened link doesn't say which video it is
   assert.equal(parseReel("https://vm.tiktok.com/ZMabc1234/")?.embedUrl, undefined);
+  assert.equal(parseReel("https://www.facebook.com/share/r/1ABCdefGhi/")?.embedUrl, undefined);
 });
 
 test("the group's links lead the feed and guide reels follow the route", () => {

@@ -123,8 +123,8 @@ html:has(.view-reels) {
 .reel-cover .reel-embed[data-shown] {
   opacity: 1;
 }
-/* TikTok fits an upright video in the middle, with its marks within 75px of the edges */
-.tiktok .reel-embed {
+/* TikTok and Facebook show an upright video, with their marks within 75px of the edges */
+.upright .reel-embed {
   top: -75px;
   width: max(100cqw + 130px, (100cqh + 150px) * 0.5625);
   height: calc(100cqh + 150px);

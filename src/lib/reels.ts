@@ -20,7 +20,7 @@ export interface ReelClip {
 /** Instagram shows an error in place of these, so the place's photo stays. Checked 2026-12-26 */
 const NO_COVER = new Set(["Dg9zymbvg5u"]);
 
-/** Which video a link points to, or null when it isn't an Instagram, TikTok or YouTube video. */
+/** Which video a link points to, or null when it isn't an Instagram, TikTok, YouTube or Facebook video. */
 export function parseReel(
   raw: string
 ): Pick<ReelClip, "id" | "coverUrl" | "embedUrl"> | null {
@@ -32,7 +32,7 @@ export function parseReel(
   }
   // It becomes a link, so "javascript://instagram.com/…" must not pass for one
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-  const host = url.hostname.replace(/^(www|m)\./, "");
+  const host = url.hostname.replace(/^(www|m|web)\./, "");
   if (host === "instagram.com") {
     const code = url.pathname.match(
       /^\/(?:(?!share\/)[\w.]+\/)?(?:p|reels?|tv)\/([\w-]{8,15})\/?$/
@@ -63,6 +63,25 @@ export function parseReel(
     return id && /^[\w-]{11}$/.test(id)
       ? { id: `yt-${id}`, coverUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }
       : null;
+  }
+  if (host === "fb.watch") {
+    const code = url.pathname.match(/^\/([\w-]{6,20})\/?$/)?.[1];
+    return code ? { id: `fb-${code}` } : null;
+  }
+  if (host === "facebook.com") {
+    // What Facebook's Share button copies. It doesn't say which video, so there is no embed
+    const short = url.pathname.match(/^\/share\/[rv]\/([\w-]{6,20})\/?$/)?.[1];
+    if (short) return { id: `fb-${short}` };
+    const reel = url.pathname.match(/^\/reels?\/(\d{8,20})\/?$/)?.[1];
+    if (reel) {
+      const href = encodeURIComponent(`https://www.facebook.com/reel/${reel}`);
+      return { id: `fb-${reel}`, embedUrl: `https://www.facebook.com/plugins/video.php?href=${href}&show_text=false` };
+    }
+    // Often wider than tall, which leaves most of the embed empty
+    const id = /^\/(?:watch(?:\/live)?\/?|video\.php)$/.test(url.pathname)
+      ? url.searchParams.get("v")
+      : url.pathname.match(/^\/[^/]+\/videos\/(?:[^/]+\/)?(\d+)\/?$/)?.[1];
+    return id && /^\d{8,20}$/.test(id) ? { id: `fb-${id}` } : null;
   }
   return null;
 }

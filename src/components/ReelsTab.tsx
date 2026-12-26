@@ -246,7 +246,7 @@ function Slide({
             <Play fill="currentColor" aria-hidden="true" />
           </span>
         </a>
-        {active && embed && <ReelCover src={embed} tiktok={clip.id.startsWith("tt-")} />}
+        {active && embed && <ReelCover src={embed} upright={!clip.id.startsWith("ig-")} />}
 
         <div className="reel-actions" role="group" aria-label="Reel actions">
           {found && (
@@ -340,11 +340,11 @@ function useFramesTooSmall() {
 }
 
 /** Only a picture here: taps and swipes go through to the link behind it, which opens the video in its own app. */
-function ReelCover({ src, tiktok }: { src: string; tiktok: boolean }) {
+function ReelCover({ src, upright }: { src: string; upright: boolean }) {
   const { probe, tooSmall } = useFramesTooSmall();
   const [shown, setShown] = useState(false);
   return (
-    <div className={`reel-cover${tiktok ? " tiktok" : ""}`} aria-hidden="true">
+    <div className={`reel-cover${upright ? " upright" : ""}`} aria-hidden="true">
       <iframe ref={probe} title="" tabIndex={-1} className="reel-probe" sandbox="allow-scripts" srcDoc={PROBE} style={{ width: PROBE_WIDE }} />
       <iframe
         src={src}
@@ -402,7 +402,7 @@ function AddReelSheet({
     e.preventDefault();
     const full = linkIn(url);
     if (!parseReel(full)) {
-      setError("Use the full link to an Instagram, TikTok or YouTube video.");
+      setError("Use the full link to an Instagram, TikTok, YouTube or Facebook video.");
       return;
     }
     onAdd({

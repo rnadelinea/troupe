@@ -22,7 +22,7 @@
 
 ### Trip Details (Flights, Shared Reels/Links & Notes)
 - **Flight Details:** Log outbound, return, or connecting flights with airline, flight number, route (`MNL → NRT`), times, terminal, baggage notes, and 1-tap **PNR copy**.
-- **Shared Links & Reels Dump:** Drop Instagram Reels, TikToks, YouTube vlogs, Klook links, or travel guides with category tags and notes.
+- **Shared Links & Reels Dump:** Drop Instagram and Facebook Reels, TikToks, YouTube vlogs, Klook links, or travel guides with category tags and notes.
 - **Shared Trip Notes & Multi-Assignee Checklists:** Keep group-wide reminders (visa, eSIM, cash, luggage forwarding) and assign pre-trip or per-itinerary checklist items to multiple companions with per-person completion tracking (`2/4` done).
 
 ### Klook Activity Pricing & Multi-Currency PHP (`₱`) Summary
@@ -46,7 +46,7 @@
 - **Place Guide:** Checked hours, access, closures, photos and links for winter spots around Kyoto, Nara, Osaka, Takayama, Shiga and Nagoya, shown on matching saved places, suggestions and stops.
 - **Tickets:** Flights fill in from a boarding pass photo, screenshot, PDF or pasted email. Reading happens on the device (`src/lib/scan.ts`): the barcode first, then the printed text. The readers are copied into `public/scan/` before `dev` and `build`.
 - **Trip downloads** — In Trip → Details, each traveler can save the guide photos for offline use. Packs cover the catalog countries for that trip and live in this browser’s Cache Storage. Reopening the app checks the media index. Updating reuses unchanged files. Removing a pack leaves trip records and personal attachments alone. This does not provide offline trip sync.
-- **Reels** — Links only; no videos are stored. List an Instagram code under `reels` in `data/guide.json`. The page shows YouTube’s cover picture, or Instagram’s or TikTok’s own embed enlarged to fill the screen, over the place’s photo. Tapping opens the original.
+- **Reels** — Links only; no videos are stored. List an Instagram code under `reels` in `data/guide.json`. The page shows YouTube’s cover picture, or Instagram’s, TikTok’s or Facebook’s own embed enlarged to fill the screen, over the place’s photo. Tapping opens the original.
 - **Admin media updates** — Rebuild and redeploy after changing the guide or photos. The build regenerates thumbnails and the media index.
 - **Cloudflare storage (optional)** — Trip photos can live in a private R2 bucket, capped to stay inside the free allowance. Set it up with [cloudflare/README.md](cloudflare/README.md). Without `NEXT_PUBLIC_STORAGE_URL`, photos stay in Firestore.
 - **Trip backups** — `npm run trips:backup` copies every trip in Firestore, with its photos, to a private folder on this computer, and keeps the last 14 days. `npm run trips:restore` lists them; adding a day and a trip's id makes a file for *Import a trip file*, which opens it as a new trip. It needs `TROUPE_BACKUP_DIR` in `.env.local`, a read-only service account key (role: Cloud Datastore Viewer) at `~/.config/troupe/firebase-backup-key.json`, and `npx wrangler login` in `cloudflare/`. Neither the key nor the folder may be inside a git repository.
