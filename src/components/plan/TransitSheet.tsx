@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCanEdit } from "@/lib/can-edit";
 import { useDraftField } from "@/lib/use-draft";
-import { ArrowDownUp, ChevronDown, Plus } from "lucide-react";
+import { ArrowDownUp, ChevronDown, ChevronLeft, Plus } from "lucide-react";
 import { Bus, Car, Ferry, Footprints, TrainFront } from "@/components/icons";
 import { Field } from "@/components/Field";
 import { LockSetting } from "@/components/Lock";
@@ -75,6 +75,24 @@ function minutes(time: string) {
   return h * 60 + m;
 }
 
+/** What was changed in a ride but not saved yet */
+export interface RideEdits {
+  dayId?: string;
+  mode?: TransitRide["mode"];
+  operator?: string;
+  line?: string;
+  route?: string;
+  walk?: number;
+  locked?: boolean;
+  from?: string;
+  to?: string;
+  depart?: string;
+  arrive?: string;
+  fare?: string;
+  currency?: CurrencyCode;
+  notes?: string;
+}
+
 export interface RideDraft {
   dayId: string;
   start: number;
@@ -84,15 +102,22 @@ export interface RideDraft {
   to?: string;
   /** The ride it carries on from. The sheet stays open, so this is what tells the two apart */
   after?: string;
+  /** The saved ride to step back to */
+  previous?: RideDraft;
+  /** The ride stepped back from, to go on to again */
+  next?: RideDraft;
+  /** Typed before stepping away from it */
+  edits?: RideEdits;
 }
 
-export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, onClose }: {
+export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRemove, onClose }: {
   trip: Trip;
   draft: RideDraft;
   userId: string;
   onSave: (item: ItineraryItem) => void;
   /** Starts the next ride where this one ends */
-  onNext: (ride: { id: string; dayId: string; end: number; to: string }) => void;
+  onNext: (saved: ItineraryItem) => void;
+  onBack: (edits: RideEdits) => void;
   onRemove: (item: ItineraryItem) => void;
   onClose: () => void;
 }) {
@@ -125,6 +150,27 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, on
   const [notes, setNotes, notesChanged] = useDraftField(key, item?.notes ?? "");
   const routeChanged = modeChanged || operatorChanged || lineChanged || busRouteChanged || fromChanged || toChanged;
   const dirty = routeChanged || walkChanged || lockChanged || moved || departChanged || arriveChanged || fareChanged || currencyChanged || notesChanged;
+  // Puts back what was typed here before stepping to another ride
+  useLayoutEffect(() => {
+    const e = draft.edits;
+    if (!e) return;
+    if (e.dayId !== undefined) setDayId(e.dayId);
+    if (e.mode !== undefined) setMode(e.mode);
+    if (e.operator !== undefined) setOperator(e.operator);
+    if (e.line !== undefined) setLine(e.line);
+    if (e.route !== undefined) setRoute(e.route);
+    if (e.walk !== undefined) setWalk(e.walk);
+    if (e.locked !== undefined) setLocked(e.locked);
+    if (e.from !== undefined) setFrom(e.from);
+    if (e.to !== undefined) setTo(e.to);
+    if (e.depart !== undefined) setDepart(e.depart);
+    if (e.arrive !== undefined) setArrive(e.arrive);
+    if (e.fare !== undefined) setFare(e.fare);
+    if (e.currency !== undefined) setCurrency(e.currency);
+    if (e.notes !== undefined) setNotes(e.notes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
+  const before = draft.previous?.item && trip.items.find(i => i.id === draft.previous?.item?.id);
   const start = minutes(depart);
   const end = arrive === "00:00" && start > 0 ? 1440 : minutes(arrive);
   const duration = end - start;
@@ -152,26 +198,53 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, on
     ? [["Bus", ride.line].filter(Boolean).join(" "), ride.route].filter(Boolean).join(" · ")
     : [ride.operator || modes[mode].label, ride.line].filter(Boolean).join(" · ");
 
+  /** Swaps in another ride, with the ticket sliding the way it was asked to go */
+  function step(form: Element, change: () => void, back = false) {
+    passOn(form.querySelector<HTMLElement>(".ride-ticket")!, () => {
+      setWalkOpen(false);
+      change();
+    }, back);
+    const behavior = calm() ? "auto" : "smooth";
+    form.closest(".sheet-body")?.scrollTo({ top: 0, behavior });
+    form.querySelector(".ride-operators")?.scrollTo({ left: 0, behavior });
+    // Only a new ride has something to type first. Anywhere else the keyboard would be in the way
+    const focus = back || draft.next ? form.querySelector<HTMLElement>(".ride-next") : toRef.current;
+    focus?.focus({ preventScroll: true });
+  }
+
+  function goBack(e: React.MouseEvent) {
+    const edits: RideEdits = {
+      dayId: moved ? dayId : undefined,
+      mode: modeChanged ? mode : undefined,
+      operator: operatorChanged ? operator : undefined,
+      line: lineChanged ? line : undefined,
+      route: busRouteChanged ? route : undefined,
+      walk: walkChanged ? walk : undefined,
+      locked: lockChanged ? locked : undefined,
+      from: fromChanged ? from : undefined,
+      to: toChanged ? to : undefined,
+      depart: departChanged ? depart : undefined,
+      arrive: arriveChanged ? arrive : undefined,
+      fare: fareChanged ? fare : undefined,
+      currency: currencyChanged ? currency : undefined,
+      notes: notesChanged ? notes : undefined,
+    };
+    step(e.currentTarget.closest("form")!, () => onBack(edits), true);
+  }
+
+  // What was typed in the ride after this one isn't saved yet, so Save goes on to it rather than closing
+  const waiting = Object.values(draft.next?.edits ?? {}).some(value => value !== undefined);
+
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!valid) return;
     const form = e.currentTarget as Element;
-    const next = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "next";
+    const next = waiting || ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "next";
     const id = item?.id ?? `it-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const finish = () => {
-      if (!next) return dismissSheet(form);
-      passOn(form.querySelector<HTMLElement>(".ride-ticket")!, () => {
-        setWalkOpen(false);
-        onNext({ id, dayId, end, to: ride.to });
-      });
-      const behavior = calm() ? "auto" : "smooth";
-      form.closest(".sheet-body")?.scrollTo({ top: 0, behavior });
-      form.querySelector(".ride-operators")?.scrollTo({ left: 0, behavior });
-      toRef.current?.focus({ preventScroll: true });
-    };
-    if (item && !dirty) return finish();
+    const finish = (done: ItineraryItem) => next ? step(form, () => onNext(done)) : dismissSheet(form);
+    if (item && !dirty) return finish(item);
     const title = ride.line || ride.operator || ride.route ? service : modes[mode].label + " · " + ride.from + " → " + ride.to;
-    onSave({
+    const done: ItineraryItem = {
       ...item, id, dayId,
       title: item && !routeChanged ? item.title : title,
       ride: saved && !routeChanged ? { ...saved, walkMinutes: ride.walkMinutes } : ride,
@@ -184,13 +257,14 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, on
         auto: null, isOverridden: fare !== "", source: "manual",
         manual: fare === "" ? null : { amount: Number(fare), currency, unit: "per_person" },
       },
-    });
-    finish();
+    };
+    onSave(done);
+    finish(done);
   }
 
   return (
     <ModalSheet open onClose={onClose} title={!canEdit ? "Transit" : item ? "Edit transit" : "Add transit"}
-      dirty={dirty}
+      dirty={dirty || waiting}
       notice={removed ? "This ride was removed. You can still copy your notes." : !day && "This day was removed. Choose another day."}
       done={canEdit && <button form="ride-form" type="submit" className="sheet-done" disabled={!valid}>{item ? "Save" : "Add"}</button>}>
       <form id="ride-form" onSubmit={save}>
@@ -208,6 +282,14 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, on
           <div className="ride-service"><RideMark ride={ride} /><b>{service}</b>
             <output>{duration > 0 ? formatDuration(duration) : "—"}</output>
           </div>
+          {before?.ride && (
+            <button type="button" className="ride-back" onClick={goBack}
+              aria-label={`Back to ${before.ride.from} → ${before.ride.to}, ${formatMinutesToTime(before.startMinutes)}`}>
+              <ChevronLeft size={16} aria-hidden="true" />
+              <span>{before.ride.from} → {before.ride.to}</span>
+              <time>{formatMinutesToTime(before.startMinutes)}</time>
+            </button>
+          )}
           {!change && (mode === "rail" || mode === "bus") && (canEdit || walk > 0) && (
             <div className="ride-walk">
               <button type="button" aria-expanded={walkOpen} onClick={() => setWalkOpen(!walkOpen)}>
@@ -243,7 +325,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, on
             walkConflict ? <p role="status">The walk overlaps with {walkConflict.title}</p> :
             transfer !== null && <p role="status">Only {transfer} min to transfer</p>}
           {canEdit && !removed && !dayLocked && <button type="submit" name="then" value="next" className="ride-next" disabled={!valid || end >= 1440}>
-            <Plus size={17} aria-hidden="true" />Add next ride
+            {draft.next ? "Next ride" : <><Plus size={17} aria-hidden="true" />Add next ride</>}
           </button>}
         </div>
         {mode === "rail" && railways.length > 0 && <RailwayPicker key={`${key} ${dayId}`} names={railways} operator={operator} setOperator={setOperator} />}
@@ -273,7 +355,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onRemove, on
             <textarea rows={2} placeholder="Platform, seat or transfer details" value={notes} onChange={e => setNotes(e.target.value)} />
           </Field>
         </div>
-        {item && canEdit && !removed && <div className="slip"><LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} /></div>}
+        {canEdit && !removed && <div className="slip"><LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} /></div>}
         {item && canEdit && !removed && !locked && !dayLocked && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove({ ...item, locked }); dismissSheet(e.currentTarget); }}>Remove transit</button>}
         </fieldset>
       </form>

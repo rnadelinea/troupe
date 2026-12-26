@@ -126,6 +126,21 @@
 .ride-walk > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding-bottom: 12px; }
 .ride-walk > div button { min-height: 44px; border-radius: var(--radius); background: var(--wash); font-size: var(--size-small); }
 .ride-walk > div button[aria-pressed="true"] { background: var(--rail); color: var(--surface); font-weight: 600; }
+.ride-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  /* As tall as the walk row it stands in for, so nothing below it moves between rides */
+  min-height: 49px;
+  padding: 0 14px 0 13px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.ride-back svg { flex: none; }
+.ride-back span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ride-back time { margin-left: auto; font-variant-numeric: tabular-nums; }
 .ride-next {
   display: flex;
   align-items: center;
@@ -191,7 +206,7 @@
   color: var(--rail);
   box-shadow: 0 1px 4px #0814210d;
 }
-.ride-ticket > p { margin: 0; padding: 0 16px 12px; font-size: var(--size-text); color: var(--warning); }
+.ride-ticket > p { margin: 0; padding: 0 14px 8px 38px; font-size: var(--size-small); line-height: 16px; color: var(--warning); }
 .ride-form legend { font-size: var(--size-text); font-weight: 600; margin: 0 0 8px 4px; }
 .ride-form fieldset { min-width: 0; }
 /* One line, on to the side. The cut-off one shows there is more */
@@ -351,8 +366,6 @@
   position: absolute;
   z-index: 3;
   left: 10px;
-  display: grid;
-  place-items: center;
   width: 0;
   pointer-events: none;
 }
@@ -363,19 +376,6 @@
   inset-block: -8px;
   border-left: 1px dashed var(--accent);
 }
-.transfer > span {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--paper);
-  box-shadow: 0 0 0 2px var(--paper);
-}
-.all-days .transfer > span { box-shadow: 0 0 0 2px var(--surface); }
-.transfer svg { width: 12px; height: 12px; stroke-width: 2.5; }
 :is(.lanes, .all-days):has([data-resizing], [data-lifting]) .transfer { display: none; }
 .timed-transit .transit-line { gap: 5px; background: var(--paper); border-radius: var(--radius-small); padding: 2px 4px; }
 .grid-stop .transit-line { background: var(--surface); }

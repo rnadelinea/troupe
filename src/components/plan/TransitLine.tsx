@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRightLeft } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Footprints, TrainFront } from "@/components/icons";
 import { railwayLogo } from "@/lib/brands";
 import { LockMark } from "@/components/Lock";
@@ -22,20 +22,13 @@ export function transfersOf(stops: ItineraryItem[]) {
   });
 }
 
-/** Joins two rides into one journey. A walk is on the way already, so it only gets the line. */
-export function Transfer({ from, to, wait, top, height }: ReturnType<typeof transfersOf>[number] & {
+/** The line that joins two rides into one journey */
+export function Transfer({ wait, top, height }: ReturnType<typeof transfersOf>[number] & {
   top: number;
   height: number;
 }) {
-  const walks = from.ride?.mode === "walk" || to.ride?.mode === "walk";
   return (
-    <span className="transfer" style={{ top, height }}>
-      {!walks && (
-        <span role="img" aria-label={wait ? `Transfer, ${formatDuration(wait)}` : "Transfer"}>
-          <ArrowRightLeft aria-hidden="true" />
-        </span>
-      )}
-    </span>
+    <span className="transfer" style={{ top, height }} role="img" aria-label={wait ? `Transfer, ${formatDuration(wait)}` : "Transfer"} />
   );
 }
 

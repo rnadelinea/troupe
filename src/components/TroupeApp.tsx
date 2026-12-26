@@ -2,7 +2,7 @@
 
 import { memo, useMemo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, Plus } from "lucide-react";
-import { TransitSheet, type RideDraft } from "@/components/plan/TransitSheet";
+import { TransitSheet, type RideDraft, type RideEdits } from "@/components/plan/TransitSheet";
 import { Download } from "@/components/icons";
 import { ActivityTab } from "@/components/ActivityTab";
 import { AddPlaceModal } from "@/components/AddPlaceModal";
@@ -1804,9 +1804,23 @@ export function TroupeApp() {
     setRideDraft({ dayId, start: at, ...rideEnds(withFlightStops(activeTrip), dayId, at) });
   }
   /** The sheet stays open for the ride after the one just saved */
-  function nextRide({ id, dayId, end, to: from }: { id: string; dayId: string; end: number; to: string }) {
+  function nextRide(saved: ItineraryItem) {
+    const { id, dayId, startMinutes, durationMinutes } = saved;
+    const previous: RideDraft = { dayId, start: startMinutes, item: saved, previous: rideDraft?.previous };
+    const waiting = rideDraft?.next;
+    if (waiting?.item) return setRideDraft({ ...waiting, previous });
+    const end = startMinutes + durationMinutes;
+    const from = saved.ride?.to;
     const { to } = rideEnds(withFlightStops(activeTrip), dayId, end);
-    setRideDraft({ dayId, start: nextRideStart(end), after: id, from, to: to === from ? undefined : to });
+    // Follows a change to the ride before it, but never moves a time that was typed
+    const timed = waiting?.edits?.depart ?? waiting?.edits?.arrive;
+    setRideDraft({
+      dayId, start: waiting && timed ? waiting.start : nextRideStart(end), after: id,
+      from, to: to === from ? undefined : to, edits: waiting?.edits, previous,
+    });
+  }
+  function previousRide(edits: RideEdits) {
+    if (rideDraft?.previous) setRideDraft({ ...rideDraft.previous, next: { ...rideDraft, previous: undefined, edits } });
   }
   function openStop(item: ItineraryItem) {
     if (item.ride) setRideDraft({ dayId: item.dayId, start: item.startMinutes, item });
@@ -2110,6 +2124,7 @@ export function TroupeApp() {
           userId={currentUser.id}
           onClose={() => setRideDraft(null)}
           onNext={nextRide}
+          onBack={previousRide}
           onRemove={handleDeleteItem}
           onSave={(item) => {
             if (rideDraft.item) {

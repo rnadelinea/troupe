@@ -60,9 +60,10 @@ export function turnPage(change: () => void) {
 const PASS = 420;
 /**
  * Moves a card on to the next one like it: what it showed slides out to the left as what `change`
- * makes of it follows from the right. The card itself stays, and grows or shrinks to fit.
+ * makes of it follows from the right, or the other way round to go back. The card itself stays,
+ * and grows or shrinks to fit.
  */
-export function passOn(card: HTMLElement, change: () => void) {
+export function passOn(card: HTMLElement, change: () => void, back = false) {
   if (calm()) return flushSync(change);
   card.querySelector(":scope > [data-passing]")?.remove();
   const before = card.offsetHeight;
@@ -77,13 +78,14 @@ export function passOn(card: HTMLElement, change: () => void) {
   old.inert = true;
   flushSync(change);
 
+  const way = back ? -1 : 1;
   const timing = { duration: PASS, easing: ease };
   const after = card.offsetHeight;
   if (after !== before) card.animate([{ height: `${before}px` }, { height: `${after}px` }], timing);
-  for (const part of card.children) part.animate([{ translate: `${card.offsetWidth}px 0` }, { translate: "0 0" }], timing);
+  for (const part of card.children) part.animate([{ translate: `${way * card.offsetWidth}px 0` }, { translate: "0 0" }], timing);
   for (let el = card.nextElementSibling; el; el = el.nextElementSibling) el.animate([{ opacity: 0.25 }, { opacity: 1 }], timing);
   card.append(old);
-  old.animate([{ translate: "0 0" }, { translate: "-100% 0" }], { ...timing, fill: "forwards" });
+  old.animate([{ translate: "0 0" }, { translate: `${way * -100}% 0` }], { ...timing, fill: "forwards" });
   // A timer, because animations stand still while the page is in the background
   setTimeout(() => old.remove(), PASS);
 }
