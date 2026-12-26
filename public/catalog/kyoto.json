@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.0116,
   "lng": 135.7681,
-  "updatedAt": "2026-12-26T00:32:43.053Z",
+  "updatedAt": "2026-12-26T00:48:09.735Z",
   "places": [
     {
       "id": "jp-fushimi",
@@ -994,7 +994,7 @@
     {
       "id": "kyoto-ine-boathouses",
       "name": "Ine Boathouses",
-      "address": "Parts of Hide, Hirata, and Kameshima, Ine-cho, Yosa-gun, Kyoto Prefecture, Japan",
+      "address": "Ine Boathouses, Kyoto, Japan",
       "city": "Kyoto",
       "country": "Japan",
       "lat": 35.6749,

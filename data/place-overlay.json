@@ -671,21 +671,6 @@
     "model": "gemini-helium-high"
    }
   },
-  "kyoto-ine-boathouses": {
-   "fields": {
-    "address": "Parts of Hide, Hirata, and Kameshima, Ine-cho, Yosa-gun, Kyoto Prefecture, Japan"
-   },
-   "source": "https://www.town.ine.kyoto.jp/soshiki/kyoikuiinkai/2/2/119.html",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
   "shiga-miho-museum": {
    "fields": {
     "address": "300 Momodani, Tashiro, Shigaraki, Koka, Shiga 529-1814, Japan"

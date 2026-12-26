@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T00:36:36.219Z",
+  "updatedAt": "2026-12-26T00:48:09.735Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -83,7 +83,7 @@
       "city": "Kyoto",
       "country": "Japan",
       "count": 114,
-      "updatedAt": "2026-12-26T00:32:43.053Z"
+      "updatedAt": "2026-12-26T00:48:09.735Z"
     },
     {
       "slug": "osaka",

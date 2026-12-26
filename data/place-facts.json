@@ -1031,6 +1031,22 @@
        "agent": "tier-list-session",
        "model": "claude"
       }
+     },
+     {
+      "value": "Permanent exhibition closed 13 Jan to 5 Feb 2027.",
+      "from": "2027-01-13",
+      "to": "2027-02-05",
+      "url": "https://rekihaku.pref.hyogo.lg.jp/topics/21895/",
+      "quote": "R9.1/13（水）〜 R9.2/5（金）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
      }
     ]
    }
@@ -4132,6 +4148,22 @@
       "value": "Hours change by day; last entry is one hour before closing.",
       "url": "https://www.kobesuma-seaworld.jp/guide/time/",
       "quote": "最終入館は閉館時間の1時間前です",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "da-nang-session",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "tier-list-session",
+       "model": "claude"
+      }
+     },
+     {
+      "value": "Closed 19 to 21 January 2027.",
+      "from": "2027-01-19",
+      "to": "2027-01-21",
+      "url": "https://www.kobesuma-seaworld.jp/guide/time/",
+      "quote": "19 休館日 20 休館日 21 休館日",
       "checked": "2026-12-26",
       "researched_by": {
        "agent": "da-nang-session",
@@ -8803,7 +8835,7 @@
    "facts": {
     "good_to_know": [
      {
-      "value": "Tickets bought at the counter cost 500 yen more than online.",
+      "value": "Admission tickets cost 500 yen more at the counter than online.",
       "url": "https://en.tokyo-skytree.jp/ticket/",
       "quote": "A 500-yen service fee per ticket will be added",
       "checked": "2026-12-26",
