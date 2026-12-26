@@ -5,7 +5,7 @@
   "currency": "KRW",
   "lat": 35.8714,
   "lng": 128.6014,
-  "updatedAt": "2026-12-23T13:11:13.493Z",
+  "updatedAt": "2026-12-24T13:51:06.667Z",
   "places": [
     {
       "id": "daegu-83-tower",
@@ -115,7 +115,7 @@
       "lng": 128.58784,
       "category": "sight",
       "listCategoryKey": "sights",
-      "theme": "temple",
+      "theme": "church",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },

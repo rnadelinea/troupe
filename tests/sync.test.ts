@@ -246,3 +246,9 @@ test("the group's tier is the average of those who ranked a place", () => {
   // A rank left by someone no longer in the trip doesn't count
   assert.equal(of(["gone", "D"]), undefined);
 });
+
+test("A place keeps its ranks when the catalog renames it", () => {
+  const before = placeKey({ city: "Da Nang", name: "My Khe Beach & Son Tra Peninsula (Lady Buddha)" });
+  assert.equal(placeKey({ city: "Da Nang", name: "Lady Buddha & Linh Ung Pagoda" }), before);
+  assert.notEqual(placeKey({ city: "Da Nang", name: "My Khe Beach" }), before);
+});

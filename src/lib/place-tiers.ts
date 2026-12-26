@@ -15,11 +15,18 @@ export interface TierPlace {
   lat: number;
   lng: number;
 }
+/** Ranks stay under a place's first name, so renaming it in the catalog loses nobody's */
+const FIRST_NAMES: Record<string, string> = {
+  '["da nang","lady buddha & linh ung pagoda"]': '["da nang","my khe beach & son tra peninsula (lady buddha)"]',
+};
 const keys = new WeakMap<object, string>();
 /** Kept per place, because the tier list asks for each one's many times over. Places are replaced, never changed. */
 export function placeKey(item: { city: string; name: string }): string {
   let key = keys.get(item);
-  if (key === undefined) keys.set(item, (key = JSON.stringify([item.city, item.name]).normalize().toLowerCase()));
+  if (key === undefined) {
+    key = JSON.stringify([item.city, item.name]).normalize().toLowerCase();
+    keys.set(item, (key = FIRST_NAMES[key] ?? key));
+  }
   return key;
 }
 

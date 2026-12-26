@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6937,
   "lng": 135.5023,
-  "updatedAt": "2026-12-25T23:56:43.700Z",
+  "updatedAt": "2026-12-26T00:36:36.219Z",
   "places": [
     {
       "id": "jp-osaka-castle",
@@ -248,6 +248,7 @@
       "lng": 135.50318,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "street",
       "defaultDurationMinutes": 90,
       "source": "curated"
     },

@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 36.1408,
   "lng": 137.2521,
-  "updatedAt": "2026-12-25T23:56:43.700Z",
+  "updatedAt": "2026-12-26T00:36:36.219Z",
   "places": [
     {
       "id": "jp-shirakawago",
@@ -17,6 +17,7 @@
       "lng": 136.90687,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "street",
       "defaultDurationMinutes": 320,
       "estimatedPrice": {
         "amount": 5800,
@@ -127,6 +128,7 @@
       "lng": 137.25785,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "street",
       "defaultDurationMinutes": 360,
       "estimatedPrice": {
         "amount": 0,
@@ -162,6 +164,7 @@
       "lng": 136.90763,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "street",
       "defaultDurationMinutes": 45,
       "source": "curated"
     },
@@ -214,6 +217,7 @@
       "lng": 137.25966,
       "category": "sight",
       "listCategoryKey": "sights",
+      "theme": "street",
       "defaultDurationMinutes": 90,
       "source": "curated"
     },

@@ -5,6 +5,7 @@ import type { PlaceSearchResult } from "@/lib/client-services";
 export const THEMES = [
   { id: "food", label: "Food", art: "Ramen" },
   { id: "temple", label: "Temples", art: "Temple" },
+  { id: "church", label: "Churches", art: "Church" },
   { id: "fun", label: "Theme parks", art: "Ferris wheel" },
   { id: "cafe", label: "Cafes", art: "Coffee" },
   { id: "onsen", label: "Hot springs", art: "Hot spring" },
@@ -13,10 +14,12 @@ export const THEMES = [
   { id: "nature", label: "Nature", art: "Bamboo" },
   { id: "shops", label: "Shopping", art: "Shopping street" },
   { id: "shrine", label: "Shrines", art: "Torii shrine" },
+  { id: "landmark", label: "Landmarks", art: "Arc de Triomphe" },
   { id: "view", label: "Views", art: "Tower" },
   { id: "street", label: "Old streets", art: "Sanmachi" },
   { id: "museum", label: "Museums", art: "Museum" },
   { id: "show", label: "Shows", art: "Water puppet" },
+  { id: "mosque", label: "Mosques", art: "Mosque" },
 ] as const;
 export type Theme = (typeof THEMES)[number]["id"];
 
@@ -56,7 +59,9 @@ const BY_NAME: Array<[RegExp, Theme]> = [
   [/show|theat|puppet|cruise|\bride\b|\bboat|cable car|dances/i, "show"],
   [/castle|citadel|palace|fort\b|jinya|imperial/i, "castle"],
   [/taisha|shrine|jingu/i, "shrine"],
-  [/temple|pagoda|-ji\b|-dera\b|-in\b|kannon|cathedral|church|mosque|basilica|sanctuary/i, "temple"],
+  [/cathedral|church|basilica|chapel|abbey/i, "church"],
+  [/mosque|masjid/i, "mosque"],
+  [/temple|pagoda|-ji\b|-dera\b|-in\b|kannon|sanctuary/i, "temple"],
   [/tower|observ|sky\b|skytree|viewpoint|\bpeak\b|\bbridge\b|\bwheel\b|lotte center/i, "view"],
   [/market|mall|shopping|outlet/i, "shops"],
   [/beach|island|bay\b|falls|waterfall|mountain|mount\b|\bmt\b|cave|gorge|forest|garden|park\b|lake|river|bamboo|valley|pass\b|hill/i, "nature"],
@@ -72,5 +77,5 @@ export function themeOf(item: Pick<PlaceSearchResult, "name" | "listCategoryKey"
   if (item.listCategoryKey === "cafes") return "cafe";
   if (item.listCategoryKey === "shopping") return "shops";
   return BY_NAME.find(([test]) => test.test(item.name))?.[1] ??
-    (item.listCategoryKey === "activities" ? "show" : "street");
+    (item.listCategoryKey === "activities" ? "show" : "landmark");
 }
