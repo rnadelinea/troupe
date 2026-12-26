@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.626,
   "lng": 134.811,
-  "updatedAt": "2026-12-26T00:32:43.053Z",
+  "updatedAt": "2026-12-26T09:22:03.397Z",
   "places": [
     {
       "id": "kinosaki-kinosaki-onsen",
@@ -230,6 +230,113 @@
       "defaultDurationMinutes": 75,
       "notes": "The Maruyama River is a Class A river in Hyōgo Prefecture, Japan.",
       "source": "wikipedia"
+    },
+    {
+      "id": "ov-kinosaki-w1175390460",
+      "name": "Kinosaki Coffee Miharashi Terrace Cafe",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62263,
+      "lng": 134.79725,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "notes": "Hours: Mo-Su 10:00-16:00; Th[2,4] off; PH 10:00-16:00",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n6534563700",
+      "name": "Fukutomi",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62531,
+      "lng": 134.81031,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "notes": "Cuisine: oden, japanese · Hours: Tu-Su 17:00-22:00; Mo off",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n7878227723",
+      "name": "Okotsu Ramen Tanuki",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62532,
+      "lng": 134.80798,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "notes": "Cuisine: japanese, noodle",
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n7573384393",
+      "name": "Off",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62506,
+      "lng": 134.80787,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n9337829160",
+      "name": "Genbudo-Park",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.58798,
+      "lng": 134.80426,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n12752036555",
+      "name": "Kinosaki Cafe & Zakka Komorebi",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62584,
+      "lng": 134.80891,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n12752066594",
+      "name": "Paradi",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.62495,
+      "lng": 134.80754,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-kinosaki-n12752086314",
+      "name": "D-necca",
+      "address": "Kinosaki, Japan",
+      "city": "Kinosaki",
+      "country": "Japan",
+      "lat": 35.6265,
+      "lng": 134.81341,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "source": "overpass"
     }
   ]
 }
