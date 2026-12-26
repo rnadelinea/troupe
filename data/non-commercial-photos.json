@@ -143,5 +143,137 @@
     "source": "Da Nang Fantasticity",
     "page": "https://danangfantasticity.com/en/tag/danang-fine-arts-museum",
     "original": "https://danangfantasticity.com/wp-content/uploads/2019/08/tang-2-bao-tang-my-thuat-da-nang-78-le-duan-danang-fantasticity-com-01.jpg"
+  },
+  "tokyo-hachiko-statue": {
+    "name": "Hachiko Statue",
+    "city": "Tokyo",
+    "file": "tokyo-hachiko-statue.webp",
+    "width": 1200,
+    "height": 525,
+    "source": "GO TOKYO",
+    "page": "https://www.gotokyo.org/en/spot/86/",
+    "original": "https://www.gotokyo.org/en/spot/86/images/main.webp",
+    "rights": "Reuse permission unverified"
+  },
+  "osaka-tower-of-the-sun": {
+    "name": "Tower of the Sun",
+    "city": "Osaka",
+    "file": "osaka-tower-of-the-sun.webp",
+    "width": 1600,
+    "height": 900,
+    "source": "Osaka Prefecture via Osaka Info",
+    "page": "https://osaka-info.jp/en/special/universal/course05/spot1/",
+    "original": "https://osaka-info.jp/special/universal/wp-content/uploads/2024/01/de6488d98ad91d0904a02e48911eeb35-1-scaled.jpg",
+    "rights": "Reuse permission unverified"
+  },
+  "kyoto-teramachi-shopping-street": {
+    "name": "Teramachi Shopping Street",
+    "city": "Kyoto",
+    "file": "kyoto-teramachi-shopping-street.webp",
+    "width": 800,
+    "height": 534,
+    "source": "Inside Kyoto",
+    "page": "https://www.insidekyoto.com/teramachi-shinkyogoku-shopping-arcades-kyoto",
+    "original": "https://photos.smugmug.com/photos/i-LhxM7x2/0/51397efc/L/i-LhxM7x2-L.jpg",
+    "rights": "Reuse permission unverified"
+  },
+  "shiga-shirahige-shrine": {
+    "name": "Shirahige Shrine",
+    "city": "Shiga",
+    "file": "shiga-shirahige-shrine.webp",
+    "width": 1600,
+    "height": 1067,
+    "source": "Lake Biwa Takashima Tourism",
+    "page": "https://takashima-kanko.jp/en/spot/2018/06/post_89.html",
+    "original": "https://takashima-kanko.jp/spot/uploads/21601-2_2.jpg",
+    "rights": "Reuse permission unverified"
+  },
+  "nara-mizuya-chaya": {
+    "name": "Mizuya Chaya",
+    "city": "Nara",
+    "file": "nara-mizuya-chaya.webp",
+    "width": 1600,
+    "height": 1067,
+    "source": "Visit Nara",
+    "page": "https://www.visitnara.jp/venues/D01057/",
+    "original": "https://vna-media-prod.s3.ap-northeast-1.amazonaws.com/media/PMH_160808_124444_0104.jpg",
+    "rights": "Reuse permission unverified"
+  },
+  "shiga-la-collina-omihachiman": {
+    "name": "La Collina Omihachiman",
+    "city": "Shiga",
+    "file": "shiga-la-collina-omihachiman.webp",
+    "width": 1280,
+    "height": 853,
+    "source": "HAKKO UMAMI",
+    "page": "https://hakko-umami.com/en/spot/3180",
+    "original": "https://place.matcha-jp.com/resize/1280x2000/2025/10/28-09-40-50-1636b15ae41398ffa35aabc0c63ed5855ac.webp?w=656",
+    "rights": "Reuse permission unverified"
+  },
+  "vn-cam-thanh-basket-boat": {
+    "name": "Cam Thanh Coconut Basket Boat & Cooking Class",
+    "city": "Hoi An",
+    "file": "vn-cam-thanh-basket-boat.webp",
+    "width": 1600,
+    "height": 901,
+    "source": "Tin Basket Boat Tour",
+    "page": "https://tinbasketboattour.com/",
+    "original": "https://tinbasketboattour.com/sample_(2).webp",
+    "rights": "Reuse permission unverified"
+  },
+  "vn-hoian-memories-show": {
+    "name": "Hoi An Memories Show & Impression Theme Park",
+    "city": "Hoi An",
+    "file": "vn-hoian-memories-show.webp",
+    "width": 1024,
+    "height": 683,
+    "source": "Hoi An Memories Show",
+    "page": "https://hoianmemoriesshow.com/",
+    "original": "https://hoianmemoriesshow.com/wp-content/uploads/2024/01/sinh-menh-ky-uc-hoi-an-min-1024x683.jpg.webp",
+    "rights": "Reuse permission unverified"
+  },
+  "vn-banh-mi-phuong": {
+    "name": "Banh Mi Phuong",
+    "city": "Hoi An",
+    "file": "vn-banh-mi-phuong.webp",
+    "width": 800,
+    "height": 499,
+    "source": "Go Vietnam",
+    "page": "https://govietnam.travel/food/banh-mi-2/banh-mi-hoi-an-phuong/",
+    "original": "https://cdn.govietnam.travel/wp-content/uploads/2026/04/banh-mi-phuong-hoi-an.jpg",
+    "rights": "Reuse permission unverified"
+  },
+  "vn-morning-glory": {
+    "name": "Morning Glory Original (Cao Lau & White Rose)",
+    "city": "Hoi An",
+    "file": "vn-morning-glory.webp",
+    "width": 1600,
+    "height": 1200,
+    "source": "Taste Vietnam",
+    "page": "https://tastevietnam.maisonvy.com/morning-glory-restaurant-hoi-an",
+    "original": "https://tastevietnam.maisonvy.com/images/morning_glory/dsc_2554.jpg",
+    "rights": "Reuse permission unverified"
+  },
+  "vn-mot-faifo-coffee": {
+    "name": "Mot Hoi An Herbal Tea & Faifo Coffee Rooftop",
+    "city": "Hoi An",
+    "file": "vn-mot-faifo-coffee.webp",
+    "width": 784,
+    "height": 960,
+    "source": "Faifo Coffee",
+    "page": "https://faifocoffee.vn/",
+    "original": "https://faifocoffee.vn/img/rooftop-hero-800.webp",
+    "rights": "Reuse permission unverified"
+  },
+  "vn-hoian-night-market": {
+    "name": "Hoi An Night Market & Custom Tailors",
+    "city": "Hoi An",
+    "file": "vn-hoian-night-market.webp",
+    "width": 800,
+    "height": 450,
+    "source": "Hoi An Now",
+    "page": "https://hoiannow.com/hoi-an-shopping/hoi-an-markets/hoi-an-night-market/",
+    "original": "https://hoiannow.com/wp-content/uploads/2023/03/Resized-Tony-Photo-Old-Town-Night-2023-x-20.jpg",
+    "rights": "Reuse permission unverified"
   }
 }
