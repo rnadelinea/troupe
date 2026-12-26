@@ -63,6 +63,8 @@ export function ReelsTab({
   const [filter, setFilter] = useState("all");
   const [index, setIndex] = useState(0);
   const [adding, setAdding] = useState(false);
+  /** A reel just shared, to show once it's in the feed */
+  const [goal, setGoal] = useState<string | null>(null);
   const catalog = useCatalog(tripCities);
 
   const links = trip.details?.links;
@@ -87,6 +89,13 @@ export function ReelsTab({
     // Only when the feed opens. Saving a place mustn't move it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useLayoutEffect(() => {
+    const at = goal ? visible.findIndex((c) => c.id === goal) : -1;
+    if (at < 0) return;
+    setGoal(null);
+    jump(at);
+  }, [goal, visible]);
 
   function goTo(next: number) {
     const feed = feedRef.current;
@@ -171,11 +180,12 @@ export function ReelsTab({
         currentUserId={currentUserId}
         onClose={() => setAdding(false)}
         onAdd={(link) => {
-          onAddLink(link);
+          const id = parseReel(link.url)?.id ?? null;
+          // One that's already shared is shown instead of added again
+          if (!clips.some((c) => c.shared && c.id === id)) onAddLink(link);
           setAdding(false);
           setFilter("all");
-          // Shared reels lead the feed, newest first
-          requestAnimationFrame(() => jump(0));
+          setGoal(id);
         }}
       />
     </section>
