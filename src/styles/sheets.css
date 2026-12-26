@@ -439,10 +439,15 @@ dialog::backdrop {
 }
 
 /* These keep to their own width, at the right */
-.cell :is(select, [type="date"], [type="time"]) {
+.cell :is(select, [type="date"], [type="time"], [type="datetime-local"]) {
   flex: 0 1 auto;
   width: auto;
   margin-left: auto;
+}
+
+/* A second value on the same row follows the first */
+.cell > .cell-second {
+  margin-left: 0;
 }
 
 .cell input::-webkit-date-and-time-value {

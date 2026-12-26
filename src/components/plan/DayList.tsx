@@ -188,7 +188,7 @@ export const DayList = memo(function DayList({
                 ) : (
                   <Pin aria-hidden="true" />
                 )}
-                <b><TierMark item={item} /><LockMark item={item} />{item.title}</b>
+                <b><TierMark item={item} />{item.title}{item.locked && "\u00a0"}<LockMark item={item} /></b>
               </button>
             </li>
           ))}
@@ -304,7 +304,7 @@ const Stop = memo(function Stop({
           aria-haspopup="dialog"
           onClick={() => onSelect(item)}
         >
-          <b><TierMark item={item} /><LockMark item={item} />{item.title}</b>
+          <b><TierMark item={item} />{item.title}{item.locked && "\u00a0"}<LockMark item={item} /></b>
           <time dateTime={`${day.date}T${formatMinutesToTime(item.startMinutes)}`}>
             {formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(end)}
           </time>

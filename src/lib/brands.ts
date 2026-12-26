@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import { CARRIERS } from "@/lib/carriers";
+import { RAILWAY_NAMES } from "@/lib/railways";
 import airasia from "@/assets/brands/airasia.svg";
 import cebu from "@/assets/brands/ceb.svg";
 import pal from "@/assets/brands/pal.svg";
@@ -9,6 +10,10 @@ import eizan from "@/assets/rail/eizan.webp";
 import hankyu from "@/assets/rail/hankyu.svg";
 import hanshin from "@/assets/rail/hanshin.webp";
 import jrcentral from "@/assets/rail/jrcentral.svg";
+import jreast from "@/assets/rail/jreast.svg";
+import jrhokkaido from "@/assets/rail/jrhokkaido.svg";
+import jrkyushu from "@/assets/rail/jrkyushu.svg";
+import jrshikoku from "@/assets/rail/jrshikoku.svg";
 import jrwest from "@/assets/rail/jrwest.svg";
 import keihan from "@/assets/rail/keihan.svg";
 import kintetsu from "@/assets/rail/kintetsu.webp";
@@ -51,13 +56,6 @@ export function airlineOf(flightNumber: string, name: string): Airline {
   );
 }
 
-export const RAIL_OPERATORS = [
-  "JR West", "JR Central", "Osaka Metro", "Hankyu", "Keihan", "Kintetsu",
-  "Nankai", "Hanshin", "Kyoto Subway", "Kobe Subway", "Randen", "Eizan",
-  "Osaka Monorail", "Hankai Tramway", "Sagano Scenic Railway",
-  "Nagoya Subway", "Meitetsu", "Aonami Line", "Linimo",
-];
-
 // The first match wins, so the narrower names come first
 const RAILWAYS: Array<[RegExp, StaticImageData | string, string?]> = [
   [/nozomi|hikari|kodama|tokaido shinkansen|jr central|wide view hida/i, jrcentral],
@@ -79,11 +77,17 @@ const RAILWAYS: Array<[RegExp, StaticImageData | string, string?]> = [
   [/randen/i, randen, "randen"],
   [/eizan/i, eizan, "eizan"],
   [/jr west|haruka|special rapid|thunderbird|sanyo shinkansen/i, jrwest],
+  [/jr east|narita express|yamanote|tohoku shinkansen|hokuriku shinkansen/i, jreast],
+  [/jr kyushu|kyushu shinkansen|yufuin no mori/i, jrkyushu],
+  [/jr hokkaido/i, jrhokkaido],
+  [/jr shikoku/i, jrshikoku],
 ];
 
 /** The logo of the railway a ride names, when it is one we know. */
 export function railwayLogo(title: string, small = false): string | undefined {
-  const found = RAILWAYS.find(([match]) => match.test(title));
+  // A line's name can belong to several cities: Tokyo Metro has a Tozai Line, and so does Kyoto
+  const railway = RAILWAY_NAMES.find((name) => title.startsWith(name)) ?? title;
+  const found = RAILWAYS.find(([match]) => match.test(railway));
   if (!found) return undefined;
   const [, original, thumbnail] = found;
   return small && thumbnail ? thumbs + "/rail/" + thumbnail + ".webp" : src(original);

@@ -101,7 +101,7 @@ export const DaySchedule = memo(function DaySchedule({
               }
               onClick={() => onSelectItem(item)}
             >
-              <b><TierMark item={item} /><LockMark item={item} />{item.title}</b>
+              <b><TierMark item={item} />{item.title}<LockMark item={item} /></b>
               <span className="block-photo">
                 <StopPhoto trip={trip} day={day} item={item} />
               </span>
@@ -234,7 +234,7 @@ const Block = memo(function Block({
       >
         {transit ? <TransitLine item={item} minutes={minutes} warning={warning} /> : <>
         <span className="block-text">
-          <b><TierMark rank={rank} /><LockMark item={item} />{item.title}</b>
+          <b><TierMark rank={rank} />{item.title}<LockMark item={item} /></b>
           <small className="block-time">
             {start}<span>–{end}</span>
           </small>

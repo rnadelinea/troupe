@@ -157,7 +157,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                         onClick={() => onSelectItem(item)}
                         className="w-full truncate rounded-lg border border-line bg-wash px-2 py-1 text-left text-xs font-bold text-accent hover:bg-selected"
                       >
-                        <TierMark item={item} /><LockMark item={item} />{item.title}
+                        <b className="block truncate"><TierMark item={item} />{item.title}<LockMark item={item} /></b>
                       </button>
                     ))}
                   </div>
@@ -381,7 +381,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
       <p
         className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
       >
-        <TierMark item={item} /><LockMark item={item} />{item.title}
+        <TierMark item={item} />{item.title}<LockMark item={item} />
       </p>
 
       </>}

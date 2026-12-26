@@ -234,6 +234,12 @@ export function nightsOf(trip: Trip, item: ItineraryItem): number {
   return Math.max(0, at(out.dayId) - at(item.dayId));
 }
 
+/** Nights from a check-in to a date, kept to at least one and to the end of the trip. */
+export function nightsUntil(days: TripDay[], checkIn: number, date: string): number {
+  const at = days.findIndex((d) => d.date >= date);
+  return Math.max(1, (at < 0 ? days.length - 1 : at) - checkIn);
+}
+
 /** Paired stays always need room for a night between the two stops. */
 export function stayDayBounds(trip: Trip, item: ItineraryItem) {
   const last = trip.days.length - 1;

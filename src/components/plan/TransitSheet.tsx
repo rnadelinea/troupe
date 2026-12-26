@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useCanEdit } from "@/lib/can-edit";
 import { useDraftField } from "@/lib/use-draft";
 import { ArrowDownUp, Check } from "lucide-react";
@@ -8,10 +8,11 @@ import { Bus, Car, Ferry, Footprints, TrainFront } from "@/components/icons";
 import { Field } from "@/components/Field";
 import { LockSetting } from "@/components/Lock";
 import { ModalSheet, dismissSheet } from "@/components/ModalSheet";
-import { railwayLogo, RAIL_OPERATORS } from "@/lib/brands";
+import { railwayLogo } from "@/lib/brands";
+import { railwaysOn } from "@/lib/railways";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
-import { formatDuration, formatMinutesToTime, haversineKm } from "@/lib/travel";
+import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { getEffectiveField, type CurrencyCode, type ItineraryItem, type TransitRide, type Trip } from "@/types/trip";
 
@@ -33,13 +34,8 @@ export function RideMark({ ride }: { ride: Pick<TransitRide, "mode" | "operator"
   );
 }
 
-/** The railways on offer are Kansai's and Nagoya's. Elsewhere the line is typed in below. */
-function nearRailways(city?: string) {
-  const at = city ? resolveCityMeta(city) : null;
-  return Boolean(at && haversineKm(34.69, 135.5, at.lat, at.lng) < 150);
-}
-
-function RailwayPicker({ operator, setOperator }: {
+function RailwayPicker({ names, operator, setOperator }: {
+  names: string[];
   operator: string;
   setOperator: (name: string) => void;
 }) {
@@ -56,7 +52,7 @@ function RailwayPicker({ operator, setOperator }: {
     <fieldset>
           <legend>Railway</legend>
           <div className="ride-operators no-scrollbar" ref={rowRef}>
-            {RAIL_OPERATORS.map(name => (
+            {names.map(name => (
               <button type="button" key={name} aria-pressed={operator === name}
                 onClick={() => setOperator(operator === name ? "" : name)}>
                 <RideMark ride={{ mode: "rail", operator: name }} />
@@ -121,6 +117,9 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
   const valid = Boolean(day && !removed && canEdit && from.trim() && to.trim() && duration > 0);
   const conflict = trip.items.find(i => i.dayId === dayId && i.id !== item?.id && !i.isAllDay &&
     i.startMinutes < end && i.startMinutes + i.durationMinutes > start);
+  // A chosen railway stays on offer when the day moves somewhere else
+  const nearby = useMemo(() => railwaysOn(trip, dayId), [trip, dayId]);
+  const railways = operator && !nearby.includes(operator) ? [operator, ...nearby] : nearby;
   const ride: TransitRide = {
     mode, from: from.trim(), to: to.trim(),
     operator: mode === "rail" ? operator || undefined : undefined,
@@ -189,7 +188,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
           {duration <= 0 ? <p role="alert">Choose a later arrival on the same day.</p> :
             conflict && <p role="status">Overlaps with {conflict.title}</p>}
         </div>
-        {mode === "rail" && (operator || nearRailways(trip.days.find(d => d.id === dayId)?.city)) && <RailwayPicker operator={operator} setOperator={setOperator} />}
+        {mode === "rail" && railways.length > 0 && <RailwayPicker key={dayId} names={railways} operator={operator} setOperator={setOperator} />}
         <div className="slip">
           <Field label="Day">
             <select disabled={locked} value={dayId} onChange={e => setDayId(e.target.value)}>
@@ -197,11 +196,11 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
               {trip.days.map(d => <option key={d.id} value={d.id}>{formatDayShortDate(d.date)} · {d.city}</option>)}
             </select>
           </Field>
-          <Field label={mode === "rail" ? "Line or train" : mode === "bus" ? "Bus number" : "Route"}>
+          <Field label={mode === "rail" ? "Line or train" : mode === "bus" ? "Bus" : "Route"}>
             <input value={line} onChange={e => setLine(e.target.value)}
               placeholder={mode === "rail" ? "e.g. Haruka 15" : mode === "bus" ? "e.g. 205" : "Optional"} />
           </Field>
-          {mode === "bus" && <Field label="Bus route">
+          {mode === "bus" && <Field label="Route">
             <input value={route} onChange={e => setRoute(e.target.value)} placeholder="Last stop or via" />
           </Field>}
           <Field label="Fare per person">

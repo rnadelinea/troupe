@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, usualCheckIn, withDates, withNights, withTimedStays } from "@/lib/bookings";
+import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, nightsUntil, usualCheckIn, withDates, withNights, withTimedStays } from "@/lib/bookings";
 import { formatMinutesToTime as clock } from "@/lib/travel";
 import { getItemIssues, lastTrainTimes, planDelay } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
@@ -187,6 +187,13 @@ test("a hotel is a check-in and a check-out that move together", () => {
   const chosen = withNights(t, "h", 2, 690);
   assert.deepEqual([outOf(chosen).dayId, outOf(chosen).startMinutes], ["c", 690]);
   assert.deepEqual([outOf(withNights(chosen, "h", 3)).dayId, outOf(withNights(chosen, "h", 3)).startMinutes], ["d", 690]);
+});
+
+test("a check-out date becomes nights within the trip", () => {
+  const days = [day("a", "2027-01-30"), day("b", "2027-01-31"), day("c", "2027-02-01")];
+  assert.deepEqual(["2027-01-31", "2027-02-01"].map((date) => nightsUntil(days, 0, date)), [1, 2]);
+  assert.deepEqual(["2027-01-29", "2027-03-01"].map((date) => nightsUntil(days, 0, date)), [1, 2]);
+  assert.equal(nightsUntil(days, 1, "2027-01-30"), 1);
 });
 
 test("flight stops move, stretch and go like any other", () => {
