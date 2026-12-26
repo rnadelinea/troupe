@@ -72,7 +72,7 @@ import { CanEdit } from "@/lib/can-edit";
 import { newInviteCode, nextOwner, withoutMember, withOwner } from "@/lib/members";
 import { movePhotosOut, storeImportedImage } from "@/lib/image-store";
 import { readTripFile } from "@/lib/trip-import";
-import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
+import { getItemIssues, minutesIfToday, nextRideStart } from "@/lib/day-plan";
 import { rideEnds } from "@/lib/day-route";
 import { inGuideSeason } from "@/lib/guide";
 import { parseReel } from "@/lib/reels";
@@ -1803,6 +1803,11 @@ export function TroupeApp() {
     const at = start ?? nextStart(activeTrip, day, minutesIfToday(day));
     setRideDraft({ dayId, start: at, ...rideEnds(withFlightStops(activeTrip), dayId, at) });
   }
+  /** The sheet stays open for the ride after the one just saved */
+  function nextRide({ id, dayId, end, to: from }: { id: string; dayId: string; end: number; to: string }) {
+    const { to } = rideEnds(withFlightStops(activeTrip), dayId, end);
+    setRideDraft({ dayId, start: nextRideStart(end), after: id, from, to: to === from ? undefined : to });
+  }
   function openStop(item: ItineraryItem) {
     if (item.ride) setRideDraft({ dayId: item.dayId, start: item.startMinutes, item });
     else setSelectedItemId(item.id);
@@ -2104,6 +2109,7 @@ export function TroupeApp() {
           draft={rideDraft}
           userId={currentUser.id}
           onClose={() => setRideDraft(null)}
+          onNext={nextRide}
           onRemove={handleDeleteItem}
           onSave={(item) => {
             if (rideDraft.item) {

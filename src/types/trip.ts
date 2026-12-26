@@ -159,6 +159,8 @@ export interface TransitRide {
   line?: string;
   /** Where a bus is headed, as its sign says */
   route?: string;
+  /** Getting to the station or stop, before it departs */
+  walkMinutes?: number;
   from: string;
   to: string;
 }

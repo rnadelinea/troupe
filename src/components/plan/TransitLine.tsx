@@ -1,18 +1,16 @@
 import { AlertTriangle, ArrowRightLeft } from "lucide-react";
-import { TrainFront } from "@/components/icons";
+import { Footprints, TrainFront } from "@/components/icons";
 import { railwayLogo } from "@/lib/brands";
 import { LockMark } from "@/components/Lock";
+import { CHANGE_WITHIN, leaveLabel, walkTo } from "@/lib/day-plan";
 import { rideName } from "@/lib/ride";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import type { ItineraryItem } from "@/types/trip";
-import { RideMark } from "./TransitSheet";
+import { RideMark, walkLabel } from "./TransitSheet";
 
 export function isTransit(item: ItineraryItem) {
   return item.category === "transit" && !item.flightPart;
 }
-
-/** The longest wait that still reads as changing from one ride to the next */
-const CHANGE_WITHIN = 90;
 
 /** Rides that follow straight on from each other, out of a day's stops in order. */
 export function transfersOf(stops: ItineraryItem[]) {
@@ -41,6 +39,18 @@ export function Transfer({ from, to, wait, top, height }: ReturnType<typeof tran
   );
 }
 
+/** When to set off, above the ride it's for */
+export function WalkLine({ item }: { item: ItineraryItem }) {
+  return (
+    <span className="transit-line" aria-hidden="true">
+      <span className="transit-symbol"><Footprints /></span>
+      <span className="transit-duration">{formatDuration(walkTo(item))}</span>
+      <span className="transit-route">{walkLabel(item.ride?.mode)}</span>
+      <time>{leaveLabel(item)}</time>
+    </span>
+  );
+}
+
 /** A scheduled ride keeps its own times even when the adjacent stops change. */
 export function TransitLine({ item, minutes = item.durationMinutes, warning }: {
   item: ItineraryItem;
@@ -53,10 +63,12 @@ export function TransitLine({ item, minutes = item.durationMinutes, warning }: {
   const name = ride?.mode === "bus" ? rideName(ride) : ride?.line;
   const departs = formatMinutesToTime(startMinutes);
   const arrives = "–" + formatMinutesToTime(startMinutes + minutes);
-  const detail = [title, ride && route, departs + arrives, formatDuration(minutes), warning].filter(Boolean).join(" · ");
+  const walk = walkTo(item);
+  const detail = [walk > 0 && `Leave ${leaveLabel(item)}, ${formatDuration(walk)} walk`, title, ride && route, departs + arrives, formatDuration(minutes), warning].filter(Boolean).join(" · ");
   return (
     <span className="transit-line" title={detail}>
       <span className="sr-only">{detail}</span>
+      {walk > 0 && <span className="transit-walk" aria-hidden="true"><Footprints />{walk}</span>}
       <span className="transit-symbol" aria-hidden="true">
         {ride ? <RideMark ride={ride} /> : logo ? <img alt="" src={logo} /> : <TrainFront />}
       </span>

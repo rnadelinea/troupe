@@ -68,11 +68,14 @@
 }
 .ride-form button:active { scale: .97; }
 .ride-ticket {
+  position: relative;
   background: var(--surface);
   border-radius: var(--radius-large);
   overflow: hidden;
   box-shadow: 0 2px 9px #08142109;
 }
+/* The ride before, on its way out as the next one comes in */
+.ride-ticket[data-passing] { position: absolute; inset: 0 0 auto; border-radius: 0; box-shadow: none; }
 .ride-service {
   display: flex;
   gap: 10px;
@@ -97,6 +100,45 @@
   font-variant-numeric: tabular-nums;
   font-size: var(--size-small);
 }
+/* Runs dashed down to the station it's a walk to */
+.ride-walk { position: relative; padding: 0 14px 0 38px; border-bottom: 1px solid var(--line); }
+.ride-walk::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 24px;
+  bottom: -27px;
+  border-left: 2px dashed var(--edge);
+}
+.ride-walk > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  font-size: var(--size-text);
+}
+.ride-walk > button > svg:first-child { width: 18px; height: 18px; color: var(--muted); }
+.ride-walk > button span { margin-left: auto; color: var(--rail); font-variant-numeric: tabular-nums; }
+.ride-walk > button > svg:last-child { color: var(--muted); transition: rotate 160ms var(--ease); }
+.ride-walk > button[aria-expanded="true"] > svg:last-child { rotate: 180deg; }
+.ride-walk > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding-bottom: 12px; }
+.ride-walk > div button { min-height: 44px; border-radius: var(--radius); background: var(--wash); font-size: var(--size-small); }
+.ride-walk > div button[aria-pressed="true"] { background: var(--rail); color: var(--surface); font-weight: 600; }
+.ride-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  color: var(--rail);
+  font-size: var(--size-text);
+  font-weight: 600;
+}
+.ride-next:disabled { color: var(--hint); }
 .ride-route {
   position: relative;
   padding: 4px 14px 4px 38px;
@@ -149,33 +191,35 @@
   color: var(--rail);
   box-shadow: 0 1px 4px #0814210d;
 }
-.ride-ticket p { margin: 0; padding: 0 16px 12px; font-size: var(--size-text); color: var(--warning); }
+.ride-ticket > p { margin: 0; padding: 0 16px 12px; font-size: var(--size-text); color: var(--warning); }
 .ride-form legend { font-size: var(--size-text); font-weight: 600; margin: 0 0 8px 4px; }
 .ride-form fieldset { min-width: 0; }
-/* Three rows, then on to the side. The cut-off column shows there is more */
+/* One line, on to the side. The cut-off one shows there is more */
 .ride-operators {
-  display: grid;
-  grid-template-rows: repeat(3, minmax(72px, 1fr));
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 28px) / 4.4);
+  display: flex;
   gap: 7px;
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline: var(--pad);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
 .ride-operators button {
-  min-height: 72px;
-  padding: 6px 2px;
-  font-size: var(--size-tiny);
-  line-height: 1.2;
+  flex: none;
+  flex-direction: row;
+  min-height: 44px;
+  gap: 6px;
+  padding: 0 13px 0 9px;
+  border-radius: 99px;
   color: var(--ink);
   background: var(--surface);
+  white-space: nowrap;
 }
+.ride-operators .ride-mark { width: 24px; height: 24px; }
 .ride-operators button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px var(--rail);
   color: var(--rail);
   background: var(--selected);
 }
-.ride-operators button > svg { position: absolute; right: 5px; top: 5px; }
 .ride-mark {
   display: inline-grid;
   place-items: center;
@@ -234,6 +278,13 @@
   border-radius: 50%;
   pointer-events: none;
 }
+/* With the walk above it, the line starts at the walk and ends at the ride */
+.day-transit[data-walk] .transit-action { flex-direction: column; }
+.day-transit[data-walk] .transit-line { min-height: 28px; }
+.day-transit[data-walk][data-starts]::before { top: 19px; }
+.day-transit[data-walk][data-ends]::before { bottom: 19px; }
+.day-transit[data-walk][data-starts]::after { top: 9px; }
+.day-transit[data-walk][data-ends]::after { top: auto; bottom: 9px; }
 /* The only thing that day: the ring stands alone */
 .day-transit[data-starts][data-ends]::before { content: none; }
 .transit-line {
@@ -260,6 +311,10 @@
 .transit-symbol :is(img, svg) { width: 17px; height: 17px; object-fit: contain; }
 .transit-symbol > img { background: white; border-radius: 25%; }
 .transit-duration, .transit-alert { flex: none; }
+/* The list gives the walk its own line. The calendars only have room for this */
+.transit-walk { display: none; flex: none; align-items: center; gap: 2px; }
+.transit-walk svg { width: 14px; height: 14px; }
+.timed-transit .transit-walk { display: flex; }
 .transit-route {
   min-width: 0;
   text-align: left;
@@ -327,7 +382,7 @@
 .timed-transit .transit-line time { display: none; }
 .timed-transit.grid-stop > .stretch { height: 10px; }
 @container event (width < 136px) {
-  .timed-transit .transit-route { display: none; }
+  .timed-transit :is(.transit-route, .transit-walk) { display: none; }
   .timed-transit .transit-line { font-size: var(--size-tiny); gap: 3px; overflow: hidden; }
 }
 /* Short of room, a ride keeps when it leaves and its route gives way */
@@ -335,7 +390,6 @@
   .transit-line time span { display: none; }
 }
 @media (max-width: 390px) {
-  .ride-operators { grid-auto-columns: calc((100% - 21px) / 3.4); }
   .ride-shortcut span { display: none; }
 }
 @media (hover: hover) {

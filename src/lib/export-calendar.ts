@@ -1,4 +1,4 @@
-import { lastTrainTimes, toMinutes } from "@/lib/day-plan";
+import { lastTrainTimes, leaveLabel, toMinutes, walkTo } from "@/lib/day-plan";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { rideDirectionsUrl, rideFacts, rideRoute } from "@/lib/ride";
 import { zonedInstant, zoneForAirport, zoneForCity } from "@/lib/timezones";
@@ -118,7 +118,7 @@ export function buildTripCalendar(
           title: `${ride.label}: ${rideRoute(ride)}`,
           location: ride.from || loc?.address,
           details: [
-            [known ? ride.service : "", `${ride.departs}–${ride.arrives}, ${ride.duration}`].filter(Boolean).join("\n"),
+            [known ? ride.service : "", walkTo(item) ? `Leave ${leaveLabel(item)}, ${walkTo(item)} min walk` : "", `${ride.departs}–${ride.arrives}, ${ride.duration}`].filter(Boolean).join("\n"),
             opts.includeNotes ? item.notes : undefined,
             known ? rideDirectionsUrl(ride, day.city) : undefined,
           ],

@@ -8,11 +8,11 @@ import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag"
 import { KlookBadge } from "@/components/KlookOptions";
 import { DayLockMark, LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
-import { TransitLine, isTransit } from "./TransitLine";
+import { TransitLine, WalkLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import { useGlide } from "@/lib/motion";
-import { getItemIssues, lastTrainTimes, minutesIfToday } from "@/lib/day-plan";
+import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
 import { placeInOrder } from "@/lib/reorder";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
@@ -263,6 +263,7 @@ const Stop = memo(function Stop({
 }) {
   const issues = getItemIssues(trip, day, item);
   const end = item.startMinutes + item.durationMinutes;
+  const walk = compactTransit && walkTo(item) > 0;
 
   return (
     <li
@@ -271,6 +272,7 @@ const Stop = memo(function Stop({
       // A ride with nothing before or after it is where the line starts or stops
       data-starts={compactTransit && first ? "" : undefined}
       data-ends={compactTransit && last ? "" : undefined}
+      data-walk={walk ? "" : undefined}
       data-when={when}
       aria-current={when === "now" ? "time" : undefined}
       data-lifting={lifting ? "" : undefined}
@@ -281,6 +283,7 @@ const Stop = memo(function Stop({
     >
       {compactTransit ? (
         <button type="button" className="transit-action" aria-haspopup="dialog" onClick={() => onSelect(item)}>
+          {walk && <WalkLine item={item} />}
           <TransitLine item={item} warning={issues.join(". ")} />
         </button>
       ) : <>

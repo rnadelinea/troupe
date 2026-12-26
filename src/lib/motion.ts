@@ -57,6 +57,37 @@ export function turnPage(change: () => void) {
   document.addEventListener("pointerdown", finish, true);
 }
 
+const PASS = 420;
+/**
+ * Moves a card on to the next one like it: what it showed slides out to the left as what `change`
+ * makes of it follows from the right. The card itself stays, and grows or shrinks to fit.
+ */
+export function passOn(card: HTMLElement, change: () => void) {
+  if (calm()) return flushSync(change);
+  card.querySelector(":scope > [data-passing]")?.remove();
+  const before = card.offsetHeight;
+  const old = card.cloneNode(true) as HTMLElement;
+  // A copy keeps what fields started with, not what was typed. It's only a picture, so it can't hold up the form
+  const typed = card.querySelectorAll("input");
+  old.querySelectorAll("input").forEach((field, i) => {
+    field.value = typed[i].value;
+    field.required = false;
+  });
+  old.dataset.passing = "";
+  old.inert = true;
+  flushSync(change);
+
+  const timing = { duration: PASS, easing: ease };
+  const after = card.offsetHeight;
+  if (after !== before) card.animate([{ height: `${before}px` }, { height: `${after}px` }], timing);
+  for (const part of card.children) part.animate([{ translate: `${card.offsetWidth}px 0` }, { translate: "0 0" }], timing);
+  for (let el = card.nextElementSibling; el; el = el.nextElementSibling) el.animate([{ opacity: 0.25 }, { opacity: 1 }], timing);
+  card.append(old);
+  old.animate([{ translate: "0 0" }, { translate: "-100% 0" }], { ...timing, fill: "forwards" });
+  // A timer, because animations stand still while the page is in the background
+  setTimeout(() => old.remove(), PASS);
+}
+
 let held = false;
 /** Runs a change whose rows are moved by something else, such as a drop */
 export function withoutGlide(change: () => void) {

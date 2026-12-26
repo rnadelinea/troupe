@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, nightsUntil, usualCheckIn, withDates, withNights, withTimedStays } from "@/lib/bookings";
 import { formatMinutesToTime as clock } from "@/lib/travel";
-import { getItemIssues, lastTrainTimes, planDelay } from "@/lib/day-plan";
+import { getItemIssues, lastTrainTimes, planDelay, changeWait, leaveAt, leaveLabel, nextRideStart, tightTransfer, walkTo } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
 import { buildReelFeed, parseReel } from "@/lib/reels";
 import { dayRoute, directionsUrl, formatKm, matchByName, rideEnds, spotOf } from "@/lib/day-route";
@@ -349,4 +349,37 @@ test("the sample trip is always two to three weeks away, on the same weekdays", 
     assert.ok(isUntouchedSample(trip));
     assert.ok(!isUntouchedSample({ ...trip, activityLog: [{ ...trip.activityLog[0], id: "new" }, ...trip.activityLog] }));
   }
+});
+
+test("a walk to the train or bus says when to leave", () => {
+  const ride = (mode: "rail" | "bus" | "car", walkMinutes?: number) =>
+    ({ category: "transit" as const, ride: { mode, walkMinutes, from: "Kyoto", to: "Himeji" } });
+  const train = stop("train", "a", 556, ride("rail", 10));
+  assert.deepEqual([walkTo(train), leaveAt(train), leaveLabel(train)], [10, 546, "09:06"]);
+  assert.equal(leaveLabel(stop("late", "a", 5, ride("rail", 10))), "23:55");
+  assert.equal(leaveAt(stop("bus", "a", 556, ride("bus"))), 556);
+  assert.equal(leaveAt(stop("car", "a", 556, ride("car", 10))), 556);
+
+  const d = day("a", "2027-02-03");
+  const pinned = { ...train, startMinutes: 665, locked: true };
+  const t = trip({ days: [d], items: [stop("breakfast", "a", 555), pinned] });
+  assert.equal(planDelay(t, d, 40, new Set(), null)[0].issue, "");
+  assert.equal(planDelay(t, d, 45, new Set(), null)[0].issue, "Overlaps train");
+  assert.match(buildTripCalendar(t, { includeNotes: true, includeFlights: false }).replace(/\r\n /g, ""), /Leave 10:55\\, 10 min walk/);
+});
+
+test("a ride from where the last one ended is a change", () => {
+  const ride = (from: string, to: string, startMinutes: number, mode: "rail" | "walk" = "rail") =>
+    stop("r", "a", startMinutes, { category: "transit", durationMinutes: 24, ride: { mode, from, to } });
+  const first = ride("Kyoto", "Shin-Osaka", 556);
+  assert.equal(changeWait(first, ride("shin-osaka ", "Himeji", 595)), 15);
+  assert.equal(changeWait(first, ride("Shin-Osaka", "Himeji", 580)), 0);
+  assert.equal(changeWait(first, ride("Shin-Osaka", "Himeji", 575)), null);
+  assert.equal(changeWait(first, ride("Shin-Osaka", "Himeji", 700)), null);
+  assert.equal(changeWait(first, ride("Umeda", "Himeji", 595)), null);
+  assert.equal(changeWait(first, ride("Shin-Osaka", "Hotel", 595, "walk")), null);
+  assert.equal(changeWait(undefined, first), null);
+  // Only one that's easy to miss is worth saying
+  assert.deepEqual([580, 584, 585].map((at) => tightTransfer(first, ride("Shin-Osaka", "Himeji", at))), [0, 4, null]);
+  assert.deepEqual([nextRideStart(580), nextRideStart(1435)], [590, 1439]);
 });

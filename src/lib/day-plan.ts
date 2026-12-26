@@ -43,6 +43,46 @@ export function lastTrainTimes({ time, walkMinutes }: LastTrain): {
   return { train, leave, leaveLabel: formatMinutesToTime(leave % 1440) };
 }
 
+/** How long the walk to a train or bus is. Nothing else has one. */
+export const walkTo = ({ ride }: Pick<ItineraryItem, "ride">) =>
+  ride?.mode === "rail" || ride?.mode === "bus" ? ride.walkMinutes ?? 0 : 0;
+
+/** When to set off for a stop: earlier than it starts if there's a walk to its train or bus. */
+export const leaveAt = (item: Pick<ItineraryItem, "ride" | "startMinutes">) =>
+  item.startMinutes - walkTo(item);
+
+/** "09:06". The walk to a train just after midnight starts the evening before. */
+export const leaveLabel = (item: Pick<ItineraryItem, "ride" | "startMinutes">) =>
+  formatMinutesToTime((leaveAt(item) + 1440) % 1440);
+
+/** The longest wait that still reads as changing from one ride to the next */
+export const CHANGE_WITHIN = 90;
+/** Any less than this and a transfer is easy to miss */
+const TIGHT_CHANGE = 5;
+/** Offered between a ride and the next, until its real time is typed in */
+const USUAL_CHANGE = 10;
+
+type Ride = Pick<ItineraryItem, "ride" | "startMinutes" | "durationMinutes">;
+
+const samePlace = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Minutes to change between two rides at the same station, or null when it isn't a change. */
+export function changeWait(before: Ride | undefined, after: Pick<Ride, "ride" | "startMinutes">): number | null {
+  if (!before?.ride || !after.ride || before.ride.mode === "walk" || after.ride.mode === "walk") return null;
+  if (!after.ride.from.trim() || !samePlace(before.ride.to, after.ride.from)) return null;
+  const wait = after.startMinutes - (before.startMinutes + before.durationMinutes);
+  return wait >= 0 && wait <= CHANGE_WITHIN ? wait : null;
+}
+
+/** The minutes to transfer, only when there are too few of them to go unsaid. */
+export function tightTransfer(...rides: Parameters<typeof changeWait>): number | null {
+  const wait = changeWait(...rides);
+  return wait !== null && wait < TIGHT_CHANGE ? wait : null;
+}
+
+/** When the next ride starts out, straight after one that ends then. */
+export const nextRideStart = (end: number) => Math.min(end + USUAL_CHANGE, 1439);
+
 function flightIssue(
   trip: Trip,
   day: TripDay,
@@ -165,8 +205,8 @@ export function planDelay(
       ? rows.find(
           (o) =>
             !o.moved &&
-            o.startMinutes < end &&
-            o.startMinutes + o.item.durationMinutes > row.startMinutes
+            o.startMinutes - walkTo(o.item) < end &&
+            o.startMinutes + o.item.durationMinutes > row.startMinutes - walkTo(row.item)
         )
       : undefined;
     const issue = clash
