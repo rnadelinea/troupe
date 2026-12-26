@@ -155,9 +155,10 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                           startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
                         }
                         onClick={() => onSelectItem(item)}
-                        className="w-full truncate rounded-lg border border-line bg-wash px-2 py-1 text-left text-xs font-bold text-accent hover:bg-selected"
+                        className="flex w-full items-center rounded-lg border border-line bg-wash px-2 py-1 text-left text-xs font-bold text-accent hover:bg-selected"
                       >
-                        <b className="block truncate"><TierMark item={item} />{item.title}<LockMark item={item} /></b>
+                        <LockMark item={item} day={day} />
+                        <b className="min-w-0 truncate"><TierMark item={item} />{item.title}</b>
                       </button>
                     ))}
                   </div>
@@ -357,10 +358,10 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
         pulling !== null ? "z-20 border-accent" : ""
       } ${carried ? "opacity-30" : ""}`}
     >
-      {transit ? <TransitLine item={item} minutes={minutes} warning={issues.join(". ")} /> : <>
+      {transit ? <TransitLine item={item} day={day} minutes={minutes} warning={issues.join(". ")} /> : <>
       <div className="flex items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums">
         <span className="truncate">
-          {formatMinutesToTime(item.startMinutes)}
+          {formatMinutesToTime(item.startMinutes)}<LockMark item={item} day={day} />
         </span>
         <div className="flex items-center gap-1 shrink-0">
           {issues.length > 0 && (
@@ -381,7 +382,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
       <p
         className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
       >
-        <TierMark item={item} />{item.title}<LockMark item={item} />
+        <TierMark item={item} />{item.title}
       </p>
 
       </>}

@@ -1,13 +1,16 @@
 import { Lock } from "@/components/icons";
 import type { ItineraryItem, TripDay } from "@/types/trip";
 
-/** Beside the name of a stop that is settled */
-export const LockMark = ({ item }: { item: ItineraryItem }) =>
-  item.locked ? <Lock className="lock-mark" role="img" aria-label="Locked" /> : null;
+/** On its own lock. A locked day has one by its name, which covers its stops */
+export const ownLock = (item: ItineraryItem, day: TripDay) => Boolean(item.locked && !day.locked);
+
+/** After the time of a stop that is settled */
+export const LockMark = ({ item, day }: { item: ItineraryItem; day: TripDay }) =>
+  ownLock(item, day) ? <Lock className="lock-mark" role="img" aria-label="Locked" /> : null;
 
 /** Beside the name of a locked day */
 export const DayLockMark = ({ day }: { day: TripDay }) =>
-  day.locked ? <>{"\u00a0"}<Lock className="lock-mark" role="img" aria-label="Locked" /></> : null;
+  day.locked ? <Lock className="lock-mark" role="img" aria-label="Locked" /> : null;
 
 export function LockSetting({ locked, label = "Lock day and time", withDay, onChange }: {
   locked: boolean;

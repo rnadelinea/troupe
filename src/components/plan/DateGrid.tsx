@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject, type PointerEvent as ReactPointerEvent } from "react";
-import { BedDouble, Plane } from "@/components/icons";
+import { BedDouble, Lock, Plane } from "@/components/icons";
 import { useDropZone } from "@/components/plan/drag";
 import { slideMark, sliding, type Mark, type Slide, type Slip } from "@/lib/jelly";
 import type { Trip } from "@/types/trip";
@@ -195,7 +195,7 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
         const hotel = stops.some((s) => s.stay);
         const name = `${spoken.format(at(day.date))}, ${day.city}${
           count ? `, ${count} ${count === 1 ? "stop" : "stops"}` : ""
-        }${flies ? ", flight" : ""}${hotel ? ", hotel check-in or check-out" : ""}`;
+        }${flies ? ", flight" : ""}${hotel ? ", hotel check-in or check-out" : ""}${day.locked ? ", locked" : ""}`;
         return (
           <DateButton
             key={day.id}
@@ -207,11 +207,12 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
             onClick={() => onSelect(day.id)}
           >
             <span className="date-number">{at(day.date).getUTCDate()}</span>
-            {count > 0 && (
+            {(count > 0 || day.locked) && (
               <span className="date-dots" aria-hidden="true">
                 {flies && <Plane />}
                 {hotel && <BedDouble />}
-                {!flies && !hotel && <Dot tripId={trip.id} dotted={dottedRef} />}
+                {day.locked && <Lock />}
+                {!flies && !hotel && !day.locked && <Dot tripId={trip.id} dotted={dottedRef} />}
               </span>
             )}
           </DateButton>

@@ -5,7 +5,7 @@ import { LockMark } from "@/components/Lock";
 import { CHANGE_WITHIN, leaveLabel, walkTo } from "@/lib/day-plan";
 import { rideName } from "@/lib/ride";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
-import type { ItineraryItem } from "@/types/trip";
+import type { ItineraryItem, TripDay } from "@/types/trip";
 import { RideMark, walkLabel } from "./TransitSheet";
 
 export function isTransit(item: ItineraryItem) {
@@ -45,8 +45,9 @@ export function WalkLine({ item }: { item: ItineraryItem }) {
 }
 
 /** A scheduled ride keeps its own times even when the adjacent stops change. */
-export function TransitLine({ item, minutes = item.durationMinutes, warning }: {
+export function TransitLine({ item, day, minutes = item.durationMinutes, warning }: {
   item: ItineraryItem;
+  day: TripDay;
   minutes?: number;
   warning?: string;
 }) {
@@ -67,8 +68,8 @@ export function TransitLine({ item, minutes = item.durationMinutes, warning }: {
       </span>
       <span className="transit-duration" aria-hidden="true">{formatDuration(minutes)}</span>
       <span className="transit-route" aria-hidden="true">{name && <strong>{name} · </strong>}{route}</span>
-      <LockMark item={item} />
       <time aria-hidden="true">{departs}<span>{arrives}</span></time>
+      <LockMark item={item} day={day} />
       {warning && <AlertTriangle className="transit-alert" size={14} aria-hidden="true" />}
     </span>
   );

@@ -109,6 +109,9 @@ html:has(.view-plan) {
   display: flex;
   gap: 3px;
 }
+/* A flight, a hotel and a lock all fit inside the mark */
+.date-dots:has(svg:nth-child(3)) { gap: 2px; }
+.date-dots:has(svg:nth-child(3)) svg { width: 9px; height: 9px; }
 .date-dots i {
   width: 5px;
   height: 2px;

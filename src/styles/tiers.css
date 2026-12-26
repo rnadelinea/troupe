@@ -28,34 +28,25 @@
   margin-right: 2px;
 }
 
+/* Follows a time, or a day's name, in the same color */
 .lock-mark {
   display: inline-block;
   flex: none;
-  width: 13px;
-  height: 13px;
-  margin-inline-end: 5px;
+  width: 11px;
+  height: 11px;
+  margin-inline-start: 5px;
   vertical-align: -1px;
+}
+.loose-stop .lock-mark { color: var(--muted); }
+/* An all-day stop has no time, so it leads the name */
+.lock-mark:has(+ b) { margin-inline: 0 5px; color: var(--muted); }
+/* The line already spaces its parts */
+.transit-line .lock-mark { margin-inline-start: -2px; }
+.timed-transit .lock-mark { margin-inline-start: 0; }
+h2 .lock-mark {
+  width: 14px;
+  height: 14px;
   color: var(--muted);
-}
-/* After a stop's name, and still there when the name is cut off */
-:is(b, p):has(> .lock-mark) {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  padding-inline-end: 18px;
-}
-:is(b, p) > .lock-mark {
-  position: absolute;
-  top: .15em;
-  right: 0;
-  margin: 0;
-}
-/* The day list shows whole names, so it follows the last word */
-:is(.stop-label, .booking-lines) b:has(> .lock-mark) { padding: 0; }
-:is(.stop-label, .booking-lines) b > .lock-mark { position: static; }
-.slim .block-text b:has(> .lock-mark) {
-  flex: 0 1 auto;
-  margin-right: auto;
 }
 
 .tier-board { padding-top: 16px; }

@@ -3,10 +3,10 @@
 import { TierMark } from "./PlanTiers";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Plus } from "lucide-react";
-import { BedDouble, Pin, Timer, TrainFront } from "@/components/icons";
+import { BedDouble, Lock, Pin, Timer, TrainFront } from "@/components/icons";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { KlookBadge } from "@/components/KlookOptions";
-import { DayLockMark, LockMark } from "@/components/Lock";
+import { DayLockMark, LockMark, ownLock } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { TransitLine, WalkLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
@@ -183,12 +183,14 @@ export const DayList = memo(function DayList({
               }
             >
               <button type="button" onClick={() => onSelectItem(item)}>
-                {item.category === "stay" ? (
+                {ownLock(item, day) ? (
+                  <Lock role="img" aria-label="Locked" />
+                ) : item.category === "stay" ? (
                   <BedDouble aria-hidden="true" />
                 ) : (
                   <Pin aria-hidden="true" />
                 )}
-                <b><TierMark item={item} />{item.title}{item.locked && "\u00a0"}<LockMark item={item} /></b>
+                <b><TierMark item={item} />{item.title}</b>
               </button>
             </li>
           ))}
@@ -284,7 +286,7 @@ const Stop = memo(function Stop({
       {compactTransit ? (
         <button type="button" className="transit-action" aria-haspopup="dialog" onClick={() => onSelect(item)}>
           {walk && <WalkLine item={item} />}
-          <TransitLine item={item} warning={issues.join(". ")} />
+          <TransitLine item={item} day={day} warning={issues.join(". ")} />
         </button>
       ) : <>
       <button
@@ -307,9 +309,9 @@ const Stop = memo(function Stop({
           aria-haspopup="dialog"
           onClick={() => onSelect(item)}
         >
-          <b><TierMark item={item} />{item.title}{item.locked && "\u00a0"}<LockMark item={item} /></b>
+          <b><TierMark item={item} />{item.title}</b>
           <time dateTime={`${day.date}T${formatMinutesToTime(item.startMinutes)}`}>
-            {formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(end)}
+            {formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(end)}<LockMark item={item} day={day} />
           </time>
         </button>
         {issues.map((issue) => (
