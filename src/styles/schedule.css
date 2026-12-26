@@ -178,6 +178,8 @@
 }
 @container event (width < 145px) {
   .slim .block-time, .block-time span { display: none; }
+  /* No room for the time, but its lock still shows */
+  .slim .block-time:has(.lock-mark) { display: block; font-size: 0; }
 }
 
 .stop-block > .stretch::before {
