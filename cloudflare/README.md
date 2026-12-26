@@ -51,8 +51,10 @@ A site at a new address has to be added to `ALLOWED_ORIGINS`.
 
 ## The guide's photos
 
-`data/photos.json` lists every photo and thumbnail with its size and version. To add or change some, put them in
-`public/places/` (or `public/guide/`, `public/non-commercial-photos/`), then:
+`data/photos.json` lists every photo and thumbnail with its size and version. The files are in
+`photos/`, which git ignores. On a new computer, `npm run photos:download` fills it.
+
+To add or change some, put them in `photos/places/` (or `photos/guide/`, `photos/non-commercial-photos/`), then:
 
 1. `node scripts/thumbnail-assets.mjs` and `npm run photos:colors`
 2. `npm run photos:index`, which updates the list
@@ -61,6 +63,6 @@ A site at a new address has to be added to `ALLOWED_ORIGINS`.
 The upload reads the admin password from `~/.config/troupe/admin-token`. It belongs there and in the Worker's
 `ADMIN_TOKEN`, never in this repository. Phones may show a changed photo's old version for up to a week.
 
-The app gets its photos here. `NEXT_PUBLIC_PHOTOS_URL` changes the address; set to nothing, it uses the site's own copies.
+The app gets its photos here. `NEXT_PUBLIC_PHOTOS_URL` changes the address.
 
 `npm test` runs the Worker locally against stand-ins for Google and Firestore.

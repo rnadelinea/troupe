@@ -5,7 +5,7 @@ import { photoUrl } from "@/lib/photo-url";
 
 /**
  * Photos checked by eye for catalog places, from Wikimedia Commons.
- * The picture is public/places/<catalog id>.webp. An entry with no author was
+ * The picture is photos/places/<catalog id>.webp. An entry with no author was
  * checked too, but no good photo exists, so none is guessed from the web.
  */
 interface PlacePhotoCredit {

@@ -30,7 +30,7 @@ export interface GuideEntry {
   /** Instagram post codes */
   reels?: string[];
   creator?: string;
-  /** File names in public/guide */
+  /** File names in photos/guide */
   photos: string[];
 }
 

@@ -13,6 +13,7 @@
     "test": "node --import ./tests/hooks.mjs --test \"tests/*.test.ts\"",
     "trips:backup": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs backup",
     "trips:restore": "node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs restore",
+    "photos:download": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node scripts/photos.mjs download",
     "photos:index": "node scripts/photos.mjs index",
     "photos:upload": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node scripts/photos.mjs upload",
     "photos:colors": "node scripts/photo-colors.mjs",

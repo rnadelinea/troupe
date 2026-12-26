@@ -1,14 +1,16 @@
 // One color for each place photo, for the photo cards in Reels. Worked out here so phones don't have to.
 // Runs before dev and build, so a new photo gets its color by itself: npm run photos:colors
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
 const OUT = "data/photo-colors.json";
+// The site is built without the photos. The saved colors stand
+if (!existsSync("photos")) process.exit();
 const guide = JSON.parse(readFileSync("data/guide.json", "utf8"));
 const files = [
   ...new Set(guide.map((entry) => entry.photos?.[0]).filter(Boolean).map((name) => "guide/" + name)),
-  ...readdirSync("public/non-commercial-photos").filter((name) => name.endsWith(".webp")).map((name) => "non-commercial-photos/" + name),
-  ...readdirSync("public/places").filter((name) => name.endsWith(".webp")).map((name) => "places/" + name),
+  ...readdirSync("photos/non-commercial-photos").filter((name) => name.endsWith(".webp")).map((name) => "non-commercial-photos/" + name),
+  ...readdirSync("photos/places").filter((name) => name.endsWith(".webp")).map((name) => "places/" + name),
 ].sort();
 
 const linear = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -50,7 +52,7 @@ function warm([L, a, b]) {
 const isSky = (row, L, a, b) => row < SIDE * 0.6 && L > 0.45 && b < -0.02 && Math.abs(a) < -b;
 /** The hue that makes the picture: the one with the most colorful area, not the largest gray one */
 async function colorOf(file) {
-  const { data } = await sharp("public/" + file).resize(SIDE, SIDE, { fit: "cover" })
+  const { data } = await sharp("photos/" + file).resize(SIDE, SIDE, { fit: "cover" })
     .flatten({ background: "#fff" }).toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
   const bins = Array.from({ length: HUES }, () => [0, 0, 0, 0]);
   for (let i = 0; i < data.length; i += 3) {

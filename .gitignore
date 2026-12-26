@@ -30,4 +30,7 @@ pnpm-debug.log*
 # Ticket readers, copied from node_modules by scripts/copy-scan.mjs
 /public/scan/
 /public/thumbs/
+
+# The guide's photos. Cloudflare serves them (cloudflare/README.md)
+/photos/
 /public/media-index.json

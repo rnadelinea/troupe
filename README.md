@@ -148,11 +148,11 @@ src/
 ├── lib/                     # Currency (PHP), travel heuristics, Google Maps/KML & templates
 └── types/trip.ts            # TypeScript domain models & OverridableField provenance type
 data/guide.json              # Winter guide entries, matched to catalog places by id
-public/guide/                # Guide photos. The app loads them from Cloudflare (cloudflare/README.md)
+photos/guide/                # Guide photos. All of photos/ is in Cloudflare, not in git (cloudflare/README.md)
 data/place-photos.json       # Checked Wikimedia Commons photos for catalog places, with credits
-public/places/               # Those photos, named by catalog id
+photos/places/               # Those photos, named by catalog id
 data/non-commercial-photos.json # Photos from other sites, with their pages. No free license: remove them before any commercial use
-public/non-commercial-photos/   # Those photos
+photos/non-commercial-photos/   # Those photos
 tests/                       # Unit tests
 ```
 

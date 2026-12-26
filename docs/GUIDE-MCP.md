@@ -34,7 +34,7 @@ A different value already there comes back as old and new, and needs `replace: t
 | --- | --- |
 | `place-facts.json` | Published facts. The app reads this |
 | `place-overlay.json` | Added, edited and retired places, their text and photo credits. Appears with the first change |
-| `place-photos-new/` | New photos as downloaded, waiting to become `public/places/<id>.webp` |
+| `place-photos-new/` | New photos as downloaded, waiting to become `photos/places/<id>.webp` |
 | `place-review.json` | Unverified, stale and hacked. Never shown in the app |
 | `.guide-mcp/` | Lock, undo history, unfinished saves. Ignored by git |
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CatalogPlace } from "@/lib/city-catalog";
 import { catalogPlaceToSearchResult, placeResultToSavedPlace } from "@/lib/client-services";
@@ -21,6 +21,7 @@ const catalog = readdirSync("public/catalog")
   .filter((file) => file !== "index.json")
   .flatMap((file) => JSON.parse(readFileSync(`public/catalog/${file}`, "utf8")).places as CatalogPlace[])
   .map(catalogPlaceToSearchResult);
+const stored = JSON.parse(readFileSync("data/photos.json", "utf8"));
 const none = { saved: [], skipped: [], city: null };
 const save = (item: (typeof catalog)[number]) => placeResultToSavedPlace(item, { memberId: "u" });
 function memory() {
@@ -34,7 +35,7 @@ test("only places in the trip's cities, each with a photo that exists", () => {
   assert.deepEqual([...new Set(deck.map((i) => i.city))].sort(), ["Kyoto", "Nara"]);
   for (const item of photoDeck(catalog, ["Japan", "South Korea", "Vietnam"])) {
     const photo = photoOf(item);
-    assert.ok(photo && existsSync(`public/${photo}.webp`), `${item.name} has no photo`);
+    assert.ok(photo && stored[`${photo}.webp`], `${item.name} has no photo`);
     assert.match(tintOf(item), /^#[0-9a-f]{6}$/);
   }
   assert.equal(new Set(deck.map((i) => i.id)).size, deck.length);
