@@ -6,13 +6,12 @@ import { Clapperboard, Trash2 } from "@/components/icons";
 import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
-import { ReelPlayer } from "@/components/ReelPlayer";
 import { FilterBar, IconButton } from "@/components/Shell";
 import {
   placeResultToSavedPlace,
   type PlaceSearchResult,
 } from "@/lib/client-services";
-import { useLocalMedia, usePhoto } from "./TripMedia";
+import { canLoad, usePhoto } from "./TripMedia";
 import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
 import { checkedPhoto } from "@/lib/place-photos";
 import { savedPlaceLookup } from "@/lib/place-match";
@@ -62,7 +61,6 @@ export function ReelsTab({
   const feedRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState("all");
   const [index, setIndex] = useState(0);
-  const [ready, setReady] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const catalog = useCatalog(tripCities);
 
@@ -75,14 +73,9 @@ export function ReelsTab({
   const filters = FILTERS.filter((f) => f.id === "all" || clips.some(f.test));
   const chosen = filters.find((f) => f.id === filter) ?? FILTERS[0];
   const visible = useMemo(() => clips.filter(chosen.test), [clips, chosen]);
-  const connection = typeof navigator === "undefined" ? undefined :
-    (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const ahead = ready === visible[index]?.id && !connection?.saveData &&
-    !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
 
   function jump(to: number) {
     const feed = feedRef.current;
-    setReady(null);
     setIndex(to);
     feed?.scrollTo({ top: to * feed.clientHeight, behavior: "instant" });
   }
@@ -150,7 +143,6 @@ export function ReelsTab({
             const { scrollTop, clientHeight } = e.currentTarget;
             const next = Math.round(scrollTop / clientHeight);
             if (next === index || !visible[next]) return;
-            setReady(null);
             setIndex(next);
             onWatch(visible[next].id);
           }}
@@ -160,9 +152,7 @@ export function ReelsTab({
               key={clip.id}
               clip={clip}
               active={i === index}
-              near={Math.abs(i - index) <= 1 || (ahead && i === index + 2)}
-              preloadNext={ahead && i === index + 1}
-              onReady={() => setReady(clip.id)}
+              near={Math.abs(i - index) <= 1}
               placeFor={(guide) => placeForGuide(trip, catalog, currentUserId, guide)}
               onOpenPlace={onOpenPlace}
               onToggleSave={onToggleSave}
@@ -216,8 +206,6 @@ function Slide({
   clip,
   active,
   near,
-  preloadNext,
-  onReady,
   placeFor,
   onOpenPlace,
   onToggleSave,
@@ -226,54 +214,37 @@ function Slide({
   clip: ReelClip;
   active: boolean;
   near: boolean;
-  preloadNext: boolean;
-  onReady: () => void;
   placeFor: (guide: GuideEntry) => { place: SavedPlace; saved: boolean } | null;
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
   onRemove: () => void;
 }) {
   const [choice, setChoice] = useState(0);
-  const [missing, setMissing] = useState(false);
+  const [noCover, setNoCover] = useState(false);
   const guide = clip.guides[choice];
-  const video = useLocalMedia(near ? clip.id : null);
-  // The reel's picture shows even when the reel isn't downloaded
-  const still = usePhoto(near ? checkedPhoto(guide?.name ?? "", guide?.city)?.url ?? guidePhotoUrl(guide ?? null) : null) ?? undefined;
+  // The place's photo stands in until the video's own cover is here, and without a connection
+  const photo = usePhoto(near ? checkedPhoto(guide?.name ?? "", guide?.city)?.url ?? guidePhotoUrl(guide ?? null) : null) ?? undefined;
   if (!near) return <article className="reel-slide" inert aria-label={clip.title} />;
   const found = guide ? placeFor(guide) : null;
-  const plays = video && !missing;
+  const embed = canLoad() ? clip.embedUrl : undefined;
+  const still = clip.coverUrl && !noCover && canLoad() ? clip.coverUrl : photo;
 
   return (
     <article className="reel-slide" inert={!active} aria-label={clip.title}>
       <div className="reel-frame">
-        {near && still && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={still} alt="" className="reel-still" />
-        )}
-        {near && plays && (
-          <ReelPlayer
-            src={video}
-            preloadNext={preloadNext}
-            onReady={onReady}
-            poster={still}
-            title={clip.title}
-            active={active}
-            onMissing={() => setMissing(true)}
-          />
-        )}
-        {!plays && (
-          <a
-            className="play-surface"
-            href={clip.url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Watch ${clip.title}`}
-          >
-            <span>
-              <Play fill="currentColor" aria-hidden="true" />
-            </span>
-          </a>
-        )}
+        {still && <ReelStill key={still} src={still} onMissing={() => setNoCover(true)} />}
+        <a
+          className="play-surface"
+          href={clip.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Watch ${clip.title}`}
+        >
+          <span>
+            <Play fill="currentColor" aria-hidden="true" />
+          </span>
+        </a>
+        {active && embed && <ReelCover src={embed} tiktok={clip.id.startsWith("tt-")} />}
 
         <div className="reel-actions" role="group" aria-label="Reel actions">
           {found && (
@@ -321,9 +292,69 @@ function Slide({
           ) : (
             <strong>{clip.title}</strong>
           )}
+          {/* The enlarged card leaves out whose video it is */}
+          {guide?.creator && <small>{guide.creator}</small>}
         </div>
       </div>
     </article>
+  );
+}
+
+/** Pictures narrower than this turn to mush when they fill a phone */
+const SHARP_WIDE = 400;
+
+/** Fills the screen. A small picture keeps its own shape instead, over a blurred copy that does the filling. */
+function ReelStill({ src, onMissing }: { src: string; onMissing: () => void }) {
+  const [small, setSmall] = useState(false);
+  return (
+    <div className="reel-still" data-small={small || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" onLoad={(e) => setSmall(e.currentTarget.naturalWidth <= SHARP_WIDE)} onError={onMissing} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {small && <img src={src} alt="" />}
+    </div>
+  );
+}
+
+const PROBE_WIDE = 300;
+const PROBE = `<script>onload=onresize=()=>requestAnimationFrame(()=>parent.postMessage(innerWidth,"*"))</script>`;
+
+/**
+ * Chrome's phone preview draws other sites' frames as a small box when it plays a sharper screen than
+ * the computer's. A frame of a known width shows it. This never happens on a real phone.
+ */
+function useFramesTooSmall() {
+  const probe = useRef<HTMLIFrameElement>(null);
+  const [tooSmall, setTooSmall] = useState(false);
+  useEffect(() => {
+    const hear = (e: MessageEvent) => {
+      if (e.source !== probe.current?.contentWindow || typeof e.data !== "number" || !(e.data > 0)) return;
+      setTooSmall(e.data < PROBE_WIDE * 0.95);
+    };
+    window.addEventListener("message", hear);
+    return () => window.removeEventListener("message", hear);
+  }, []);
+  return { probe, tooSmall };
+}
+
+/** Only a picture here: taps and swipes go through to the link behind it, which opens the video in its own app. */
+function ReelCover({ src, tiktok }: { src: string; tiktok: boolean }) {
+  const { probe, tooSmall } = useFramesTooSmall();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className={`reel-cover${tiktok ? " tiktok" : ""}`} aria-hidden="true">
+      <iframe ref={probe} title="" tabIndex={-1} className="reel-probe" sandbox="allow-scripts" srcDoc={PROBE} style={{ width: PROBE_WIDE }} />
+      <iframe
+        src={src}
+        title=""
+        className="reel-embed"
+        tabIndex={-1}
+        data-shown={(shown && !tooSmall) || undefined}
+        sandbox="allow-scripts allow-same-origin"
+        referrerPolicy="strict-origin-when-cross-origin"
+        onLoad={() => setShown(true)}
+      />
+    </div>
   );
 }
 

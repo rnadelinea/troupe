@@ -11,8 +11,6 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/hooks.mjs --test \"tests/*.test.ts\"",
-    "reels:prepare": "node scripts/prepare-reels.mjs && node scripts/media-index.mjs",
-    "reels:upload": "node scripts/upload-reels.mjs",
     "photos:colors": "node scripts/photo-colors.mjs",
     "catalog:build": "node scripts/refresh-catalog.mjs",
     "klook:refresh": "node scripts/refresh-klook.mjs",

@@ -162,26 +162,6 @@ a.play-surface {
   display: grid;
   place-items: center;
 }
-.reel-frame.with-embed {
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(var(--top) + 54px);
-}
-.with-embed .reel-embed {
-  position: relative;
-  inset: auto;
-  translate: none;
-  flex: 1;
-  min-height: 0;
-  margin-inline: auto;
-}
-.with-embed .reel-foot {
-  position: relative;
-  border-radius: inherit;
-}
-.reel-foot .filter-bar button {
-  font-size: var(--size-input);
-}
 .reel-blank {
   height: 100%;
   color: var(--muted);

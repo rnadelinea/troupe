@@ -1,10 +1,6 @@
 img[data-loading] {
   opacity: 0;
 }
-/* The play mark stays in the page, so it can fade out as well as in */
-button.play-surface:not([data-paused]) > span {
-  opacity: 0;
-}
 .check-text {
   text-decoration: line-through transparent;
 }
@@ -111,6 +107,9 @@ button.play-surface:not([data-paused]) > span {
   img.arrived {
     animation: appear 0.3s ease-out;
   }
+  .reel-embed {
+    transition: opacity 0.3s ease-out;
+  }
   .unfold {
     animation: settle 0.2s var(--ease);
   }
@@ -152,14 +151,6 @@ button.play-surface:not([data-paused]) > span {
   }
   :is(.view-menu, .tier-picker, .troupe-day-popover):popover-open {
     animation: open-menu 0.18s var(--ease);
-  }
-  button.play-surface > span {
-    transition:
-      opacity 0.16s ease-out,
-      scale 0.2s var(--ease);
-  }
-  button.play-surface:not([data-paused]) > span {
-    scale: 0.92;
   }
   /* Form sections and warnings arrive in reading order. */
   @keyframes settle {

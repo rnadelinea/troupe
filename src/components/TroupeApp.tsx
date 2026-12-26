@@ -84,7 +84,7 @@ import { memberEdits } from "@/lib/edits/members";
 import { placeEdits } from "@/lib/edits/places";
 import { planEdits } from "@/lib/edits/plan";
 import { isUserTripOwner, resolveMemberForTrip } from "@/lib/trip-access";
-import { DownloadedReels } from "@/components/DownloadedReels";
+import { ReelsPage } from "@/components/ReelsPage";
 import { ImportTripButton, JoinField } from "@/components/TripEntry";
 import { ConfirmTrip, TripSwitcher, type TripAction } from "@/components/TripSwitcher";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
@@ -297,8 +297,7 @@ export function TroupeApp() {
     useState<Exclude<MemberRole, "owner">>("editor");
   const [confirmTripAction, setConfirmTripAction] = useState<TripAction | null>(null);
   const reelId = useRef<string | null>(null);
-  const [videosReady, setVideosReady] = useState(false);
-  const [reelsView, setReelsView] = useReelsView(activeTab !== "reels", videosReady);
+  const [reelsView, setReelsView] = useReelsView(activeTab !== "reels");
   const [openedPlace, setOpenedPlace] = useState<SavedPlace | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   // Few open it, so its code comes in once the app has settled
@@ -1912,7 +1911,7 @@ export function TroupeApp() {
 
   return (
     <TripMedia key={activeTrip.id} id={activeTrip.id} title={activeTrip.title}
-      cities={discoveryCities} onVideos={setVideosReady}>
+      cities={discoveryCities}>
     <CanEdit.Provider value={!viewOnly}>
     <div className={`app view-${activeTab === "reels" && reelsView === "photos" ? "photos" : activeTab}`}>
       <a className="skip" href="#content">
@@ -1978,7 +1977,7 @@ export function TroupeApp() {
         )}
 
         {activeTab === "reels" && (
-          <DownloadedReels
+          <ReelsPage
             key={activeTrip.id}
             trip={activeTrip}
             tripCities={discoveryCities}

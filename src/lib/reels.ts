@@ -5,9 +5,10 @@ import type { SharedLink } from "@/types/trip";
 export interface ReelClip {
   id: string;
   url: string;
-  /** The video itself, where a copy is hosted. Otherwise the reel opens in its own app. */
-  videoUrl?: string;
+  /** The video's own cover, from the apps that give out a picture */
   coverUrl?: string;
+  /** The app's own embed, which shows the cover, from the apps that don't */
+  embedUrl?: string;
   title: string;
   subtitle: string;
   /** Links the group shared lead the feed */
@@ -16,15 +17,13 @@ export interface ReelClip {
   guides: GuideEntry[];
 }
 
-const REELS_URL = (
-  process.env.NEXT_PUBLIC_REELS_URL ||
-  `${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")}/reels`
-).replace(/\/+$/, "");
+/** Instagram shows an error in place of these, so the place's photo stays. Checked 2026-12-26 */
+const NO_COVER = new Set(["Dg9zymbvg5u"]);
 
 /** Which video a link points to, or null when it isn't an Instagram, TikTok or YouTube video. */
 export function parseReel(
   raw: string
-): Pick<ReelClip, "id" | "videoUrl" | "coverUrl"> | null {
+): Pick<ReelClip, "id" | "coverUrl" | "embedUrl"> | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -39,11 +38,11 @@ export function parseReel(
       /^\/(?:(?!share\/)[\w.]+\/)?(?:p|reels?|tv)\/([\w-]{8,15})\/?$/
     )?.[1];
     return code
-      ? { id: `ig-${code}`, videoUrl: `${REELS_URL}/${code}.mp4` }
+      ? { id: `ig-${code}`, ...(NO_COVER.has(code) ? {} : { embedUrl: `https://www.instagram.com/p/${code}/embed/` }) }
       : null;
   }
   if (host === "vm.tiktok.com" || host === "vt.tiktok.com") {
-    // What TikTok's Share button copies
+    // What TikTok's Share button copies. It doesn't say which video, so there is no embed
     const code = url.pathname.match(/^\/(\w{6,15})\/?$/)?.[1];
     return code ? { id: `tt-${code}` } : null;
   }
@@ -51,7 +50,9 @@ export function parseReel(
     const short = url.pathname.match(/^\/t\/(\w{6,15})\/?$/)?.[1];
     if (short) return { id: `tt-${short}` };
     const id = url.pathname.match(/\/video\/(\d{10,25})/)?.[1];
-    return id ? { id: `tt-${id}` } : null;
+    return id
+      ? { id: `tt-${id}`, embedUrl: `https://www.tiktok.com/player/v1/${id}?controls=0&description=0&music_info=0&rel=0` }
+      : null;
   }
   if (host === "youtube.com" || host === "youtu.be") {
     const id =

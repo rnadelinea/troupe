@@ -12,14 +12,14 @@ const VIEWS: Array<{ id: ReelsView; label: string }> = [
 const VIEW_KEY = "troupe_reels_view_v1";
 
 /**
- * Which half of the Reels tab is showing. It opens as it was left on this device, but on the photos
- * while there are no videos to watch. That's settled while the tab is away, so it never turns by itself.
+ * Which half of the Reels tab is showing. It opens as it was left on this device. That's settled
+ * while the tab is away, so it never turns by itself.
  */
-export function useReelsView(away: boolean, hasVideos: boolean): [ReelsView, (view: ReelsView) => void] {
+export function useReelsView(away: boolean): [ReelsView, (view: ReelsView) => void] {
   const [view, setView] = useState<ReelsView>("photos");
   useEffect(() => {
-    if (away) setView(hasVideos && localStorage.getItem(VIEW_KEY) !== "photos" ? "videos" : "photos");
-  }, [away, hasVideos]);
+    if (away) setView(localStorage.getItem(VIEW_KEY) !== "photos" ? "videos" : "photos");
+  }, [away]);
   function change(next: ReelsView) {
     setView(next);
     try {

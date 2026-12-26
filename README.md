@@ -45,9 +45,10 @@
 ### Japan Winter Guide & On-the-Day Tools
 - **Place Guide:** Checked hours, access, closures, photos and links for winter spots around Kyoto, Nara, Osaka, Takayama, Shiga and Nagoya, shown on matching saved places, suggestions and stops.
 - **Tickets:** Flights fill in from a boarding pass photo, screenshot, PDF or pasted email. Reading happens on the device (`src/lib/scan.ts`): the barcode first, then the printed text. The readers are copied into `public/scan/` before `dev` and `build`.
-- **Trip downloads** — In Trip → Details, each traveler can keep icons only, save guide photos, or include 240p or 480p reels. Packs cover the catalog countries for that trip and live in this browser’s Cache Storage. Reopening the app checks the media index. Updating reuses unchanged files. Removing a pack leaves trip records and personal attachments alone. This does not provide offline trip sync.
-- **Admin media updates** — Put authorized source clips in `public/reels/{instagram-code}.mp4` and reference their codes in `data/guide.json`. Run `npm run reels:prepare` with FFmpeg on PATH or set the `FFMPEG` environment variable to its executable. The command prepares both resolutions, skipping up-to-date files. Rebuild and redeploy after changing the guide, photos, or clips. The build regenerates thumbnails and the media index. The ignored reel files and both generated directories must be on the build machine. Shared external posts open at their original links.
-- **Cloudflare storage (optional)** — Reels and trip photos can live in a private R2 bucket, capped to stay inside the free allowance. Set it up with [cloudflare/README.md](cloudflare/README.md). Without `NEXT_PUBLIC_STORAGE_URL`, photos stay in Firestore and reels come from the build machine.
+- **Trip downloads** — In Trip → Details, each traveler can save the guide photos for offline use. Packs cover the catalog countries for that trip and live in this browser’s Cache Storage. Reopening the app checks the media index. Updating reuses unchanged files. Removing a pack leaves trip records and personal attachments alone. This does not provide offline trip sync.
+- **Reels** — Links only; no videos are stored. List an Instagram code under `reels` in `data/guide.json`. The page shows YouTube’s cover picture, or Instagram’s or TikTok’s own embed enlarged to fill the screen, over the place’s photo. Tapping opens the original.
+- **Admin media updates** — Rebuild and redeploy after changing the guide or photos. The build regenerates thumbnails and the media index.
+- **Cloudflare storage (optional)** — Trip photos can live in a private R2 bucket, capped to stay inside the free allowance. Set it up with [cloudflare/README.md](cloudflare/README.md). Without `NEXT_PUBLIC_STORAGE_URL`, photos stay in Firestore.
 - **Date Warnings:** Stops are flagged when a place is closed, or when they clash with a flight or the last train home.
 - **Running Late:** Push back the rest of a day in one step, keep fixed bookings in place, and undo it.
 - **Locked Stops:** Lock a stop you are sure of. Dragging, reordering and Running Late then leave its day and time alone. Lock a whole day by tapping its name: nothing can be added, moved or removed until it is unlocked.
@@ -136,7 +137,6 @@ src/
 │   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & Google Slides deck exporter
 │   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
 │   ├── GuideCard.tsx        # Hours, access, alerts and links from the place guide
-│   ├── ReelPlayer.tsx       # Full-screen video player for reels
 │   ├── ReelsTab.tsx         # Feed of shared and guide reels
 │   ├── RunningLateSheet.tsx # Push back the rest of a day
 │   ├── ItemDetailModal.tsx  # 4-card detail sheet (category-aware Klook/budget, pin, travel, notes)

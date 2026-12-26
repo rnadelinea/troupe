@@ -4,7 +4,7 @@ import { getFirebaseAuth } from "@/lib/firebase";
 const STORAGE_URL = (process.env.NEXT_PUBLIC_STORAGE_URL ?? "").replace(/\/+$/, "");
 
 /** Null when storage is off or nobody is signed in. */
-export async function cloudFetch(path: string, init: RequestInit = {}): Promise<Response | null> {
+async function cloudFetch(path: string, init: RequestInit = {}): Promise<Response | null> {
   const user = STORAGE_URL ? getFirebaseAuth()?.currentUser : null;
   if (!user) return null;
   const headers = new Headers(init.headers);

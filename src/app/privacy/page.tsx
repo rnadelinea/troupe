@@ -80,6 +80,7 @@ export default function PrivacyPage() {
         <li>OpenStreetMap, Photon and Overpass: the places and areas you search for.</li>
         <li>Wikipedia and Wikimedia Commons: the photos you search for.</li>
         <li>YouTube: links to its videos that you add, to get their titles and pictures.</li>
+        <li>Instagram and TikTok: the reels you look at, to show their covers. They may use cookies.</li>
         <li>ExchangeRate-API: a request for today’s exchange rates.</li>
         <li>
           EmailJS, only when you send an invite email: your name and email address, the other person’s email address,

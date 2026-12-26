@@ -4,7 +4,6 @@ A Cloudflare Worker in front of a private R2 bucket. It holds what the site and 
 
 | What | Before | Here |
 | --- | --- | --- |
-| Reels (240p and 480p) | Not in git, so the GitHub Pages build had none | Uploaded once, downloaded by signed-in travelers through Trip downloads |
 | Trip photos, tickets and screenshots | Base64 text inside Firestore documents, a third bigger, sharing its 1 GB | Real image files. Firestore is still used if an upload here fails |
 | Guide and place photos, catalog, thumbnails | Files on GitHub Pages (about 85 MB) | Not moved. They're already free there and work offline |
 | Trips, members, changes | Firestore | Not moved. They need its live updates and rules |
@@ -39,7 +38,7 @@ run them all in this folder.
 4. `npx wrangler d1 create troupe-storage-ledger`, and add the `database_id` it prints to `wrangler.jsonc`
 5. `npx wrangler d1 migrations apply troupe-storage-ledger --remote`
 6. `npx wrangler deploy`, which prints the Worker's address
-7. `npx wrangler secret put ADMIN_TOKEN`, with a long random password you keep. It allows reel uploads.
+7. `npx wrangler secret put ADMIN_TOKEN`, with a long random password you keep. It allows admin uploads.
 8. Set `NEXT_PUBLIC_STORAGE_URL` to the Worker's address, in `.env.local` and in the Actions variables of
    the repository that publishes the site (`rnadelinea/troupe`), then rebuild it.
 
@@ -49,12 +48,6 @@ To update it, run steps 5 and 6 again.
 
 A site at a new address has to be added to `ALLOWED_ORIGINS`.
 
-## Uploading reels
-
-Only upload clips you have permission to share. From the project folder, after `npm run reels:prepare`:
-
-    STORAGE_URL=https://… ADMIN_TOKEN=… npm run reels:upload
-
-Then commit `data/cloud-reels.json`, which tells the build what's stored.
+The Worker still has a route for reel videos, which nothing uses. The app only links to reels.
 
 `npm test` runs the Worker locally against stand-ins for Google and Firestore.
