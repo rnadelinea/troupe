@@ -23,6 +23,8 @@ export const metadata: Metadata = {
     DESCRIPTION,
   openGraph: { title: "Troupe: plan trips together", description: DESCRIPTION, siteName: "Troupe", type: "website", images: [SHARE_IMAGE] },
   twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
+  // Proves to Google Search Console who owns the site. Sign-in branding needs it to stay
+  verification: { google: "5VSU6X0LgyqoJ0vExMd_lqhjAn4eds_FRfWERsjtPuU" },
   manifest: `${basePath}/manifest.webmanifest`,
   applicationName: "Troupe",
   appleWebApp: { capable: true, title: "Troupe", statusBarStyle: "default" },
