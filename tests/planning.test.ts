@@ -13,6 +13,7 @@ import { withFlightStops } from "@/lib/bookings";
 import { rideFacts, rideRoute } from "@/lib/ride";
 import { placeInOrder } from "@/lib/reorder";
 import { computeTripMetrics } from "@/lib/trip-helpers";
+import { tripRoute, withRoute } from "@/lib/trip-route";
 import { wallClock, zonedInstant } from "@/lib/timezones";
 import type { ItineraryItem, Trip } from "@/types/trip";
 
@@ -409,4 +410,21 @@ test("a ride from where the last one ended is a change", () => {
   // Only one that's easy to miss is worth saying
   assert.deepEqual([580, 584, 585].map((at) => tightTransfer(first, ride("Shin-Osaka", "Himeji", at))), [0, 4, null]);
   assert.deepEqual([nextRideStart(580), nextRideStart(1435)], [590, 1439]);
+});
+
+test("the route follows the cities on the days", () => {
+  const before = trip({
+    subtitle: "Tokyo → Kyoto → Nara",
+    days: [day("a", "2027-01-31", { city: "Tokyo", transferToCity: "Kyoto" }), day("b", "2027-02-01")],
+  });
+  const change = (id: string, extra: object) =>
+    withRoute(before, { ...before, days: before.days.map((d) => (d.id === id ? { ...d, ...extra } : d)) });
+
+  assert.equal(tripRoute(before), "Tokyo → Kyoto");
+  const added = change("b", { transferToCity: "Osaka" });
+  assert.equal(tripRoute(added), "Tokyo → Kyoto → Osaka");
+  assert.equal(added.subtitle, "Tokyo → Kyoto → Osaka → Nara", "a city with no day yet stays");
+  assert.equal(change("a", { city: "Osaka" }).subtitle, "Osaka → Kyoto → Nara", "a replaced city goes");
+  assert.equal(change("b", { notes: "Pack" }).subtitle, before.subtitle);
+  assert.equal(tripRoute(trip({ days: [day("a", "2027-01-31", { city: "Destination" })] })), "");
 });

@@ -78,6 +78,7 @@ import { inGuideSeason } from "@/lib/guide";
 import { usePlaceDetails } from "@/lib/place-details";
 import { parseReel } from "@/lib/reels";
 import { sceneFor, THEME_KEY } from "@/lib/theme";
+import { tripRoute } from "@/lib/trip-route";
 import { attachmentEdits } from "@/lib/edits/attachments";
 import { detailEdits } from "@/lib/edits/details";
 import { latestEdit, rememberEdit, type UndoStep } from "@/lib/edits/history";
@@ -1681,6 +1682,8 @@ export function TroupeApp() {
       "";
 
     saveUserProfile({ name: trimmedName, email: resolvedEmail });
+    // Firebase doesn't announce a new name, so what was read at sign-in would stay
+    setAuthUser((user) => user && { ...user, displayName: trimmedName });
     void updateAuthDisplayName(trimmedName).catch(() => {
       // non-fatal if offline
     });
@@ -2046,6 +2049,7 @@ export function TroupeApp() {
                 </>
               }
             >
+              {tripRoute(activeTrip) && <p className="trip-route">{tripRoute(activeTrip)}</p>}
               <FilterBar
                 label="Trip sections"
                 options={TRIP_SECTIONS}

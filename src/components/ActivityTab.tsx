@@ -24,6 +24,7 @@ import {
   sendInviteEmailViaEmailJs,
 } from "@/lib/invite";
 import { formatRelativeTime } from "@/lib/trip-helpers";
+import { tripRoute } from "@/lib/trip-route";
 import { CoverCountry } from "@/components/CoverFlag";
 import { MemberSheet, type MemberActions } from "@/components/MemberSheet";
 import { ModalSheet } from "@/components/ModalSheet";
@@ -143,7 +144,7 @@ export const ActivityTab = memo(function ActivityTab({
     const finalUrl = buildInviteUrl(code, { country });
     const fixedMessage = buildInviteMessage({
       tripTitle: trip.title,
-      tripSubtitle: trip.subtitle,
+      tripSubtitle: tripRoute(trip),
       startDate: trip.startDate,
       endDate: trip.endDate,
       inviterName: currentUser?.name || "A companion",
@@ -159,7 +160,7 @@ export const ActivityTab = memo(function ActivityTab({
     const finalUrl = buildInviteUrl(code, { country });
     const fixedMessage = buildInviteMessage({
       tripTitle: trip.title,
-      tripSubtitle: trip.subtitle,
+      tripSubtitle: tripRoute(trip),
       startDate: trip.startDate,
       endDate: trip.endDate,
       inviterName: currentUser?.name || "A companion",
@@ -201,7 +202,7 @@ export const ActivityTab = memo(function ActivityTab({
     });
     const emailMsg = buildEmailInviteMessage({
       tripTitle: trip.title,
-      tripSubtitle: trip.subtitle,
+      tripSubtitle: tripRoute(trip),
       startDate: trip.startDate,
       endDate: trip.endDate,
       inviterName: currentUser?.name || "A companion",
@@ -233,7 +234,7 @@ export const ActivityTab = memo(function ActivityTab({
         inviterEmail: currentUser?.email || "",
         tripTitle: trip.title,
         tripDates: formatTripDateRange(trip.startDate, trip.endDate),
-        tripPlaces: trip.subtitle,
+        tripPlaces: tripRoute(trip),
         country,
         inviteUrl: payload.finalInviteUrl,
         inviteCode: payload.code,

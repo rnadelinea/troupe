@@ -5,6 +5,7 @@ import { Field, FIELD } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { MAX_DAYS, withDates } from "@/lib/bookings";
 import { formatDayShortDate } from "@/lib/trip-helpers";
+import { tripRoute } from "@/lib/trip-route";
 import type { Trip } from "@/types/trip";
 
 export function EditTripSheet({
@@ -78,7 +79,14 @@ export function EditTripSheet({
               />
             </Field>
           </div>
+          {trip && tripRoute(trip) && (
+            <div className="cell">
+              <span className="cell-label">Cities</span>
+              <span className="ml-auto min-w-0 py-2 text-right text-muted">{tripRoute(trip)}</span>
+            </div>
+          )}
         </div>
+        <p className="px-1 text-sm text-muted">To change a city, tap the day’s name in Plan.</p>
         {notes.length > 0 && (
           <p role="status" className="px-1 text-sm text-muted">
             {notes.join(" ")}

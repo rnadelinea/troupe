@@ -2,6 +2,7 @@
 
 import { ModalSheet } from "@/components/ModalSheet";
 import { Pencil, Trash2 } from "@/components/icons";
+import { tripRoute } from "@/lib/trip-route";
 import type { Trip, TripMember } from "@/types/trip";
 import { Check, LogOut, Plus } from "lucide-react";
 import { ImportTripButton, JoinField } from "@/components/TripEntry";
@@ -96,7 +97,7 @@ export function TripSwitcher({
                   )}
                 </div>
                 <p className="mt-0.5 text-sm text-muted">
-                  {t.subtitle || `${t.days.length} days`}
+                  {tripRoute(t) || `${t.days.length} days`}
                   {untilTrip(t.startDate)}
                 </p>
               </button>

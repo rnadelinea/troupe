@@ -620,6 +620,17 @@ a.play-surface {
 .cover-band .page-title {
   position: relative;
 }
+/* Tucked into the room under the title, then as far from the sections as a title is on other tabs */
+.trip-route {
+  position: relative;
+  margin-block: -11px 10px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: var(--size-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cover-band:has(.cover-flag) h1 span {
   display: none;
 }

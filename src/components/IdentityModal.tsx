@@ -78,7 +78,8 @@ export function IdentityModal({
             authUser?.email?.split("@")[0] ||
             loadSavedUserProfile()?.name ||
             ""
-        : authUser?.displayName || currentUser?.name || ""
+        // The name everyone on the trip sees, the same one a change here saves
+          : currentUser?.name || authUser?.displayName || ""
     );
   }, [open, isInviteMode, authUser?.displayName, authUser?.email, currentUser?.name]);
 

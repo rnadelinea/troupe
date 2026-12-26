@@ -1,4 +1,5 @@
 import { formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { tripRoute } from "@/lib/trip-route";
 import { collectTripChecklist, slugify } from "@/lib/export-helpers";
 import { EDGE, INK, MUTED, PAPER, type ExportOptions } from "@/lib/export-image";
 import { getBasePath } from "@/lib/firebase";
@@ -99,7 +100,7 @@ export async function downloadGoogleSlidesDeck(
   const { phpPerPerson: tripTotal } = computeTripMetrics(trip, rates.toPhp);
   const facts = [
     `${formatDayShortDate(trip.startDate)} – ${formatDayShortDate(trip.endDate)}`,
-    trip.subtitle,
+    tripRoute(trip),
     options.includeBudget && tripTotal > 0 ? `${formatHome(tripTotal, rates)} per person` : "",
   ]
     .filter(Boolean)

@@ -412,11 +412,15 @@ export function NewTripModal({
           </div>
 
           <label className="sheet-setting">
-            Suggest places
+            <span className="py-2">
+              Suggest places
+              <small id={`${idPrefix}-suggest`} className="block text-sm text-muted">Adds popular places to Saved</small>
+            </span>
             <input
               type="checkbox"
               role="switch"
               checked={autoSuggest}
+              aria-describedby={`${idPrefix}-suggest`}
               onChange={(e) => setAutoSuggest(e.target.checked)}
               className="sheet-switch"
             />

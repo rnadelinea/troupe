@@ -327,7 +327,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
             conflict ? <p role="status">Overlaps with {conflict.title}</p> :
             walkConflict ? <p role="status">The walk overlaps with {walkConflict.title}</p> :
             transfer !== null && <p role="status">Only {transfer} min to transfer</p>}
-          {canEdit && !removed && !dayLocked && <button type="submit" name="then" value="next" className="ride-next" disabled={!valid || end >= 1440}>
+          {/* A walk ends where you are going, and one to a station belongs to its train or bus */}
+          {canEdit && !removed && !dayLocked && (mode !== "walk" || draft.next) && <button type="submit" name="then" value="next" className="ride-next" disabled={!valid || end >= 1440}>
             {draft.next ? "Next ride" : <><Plus size={17} aria-hidden="true" />Add next ride</>}
           </button>}
         </div>

@@ -1,6 +1,7 @@
 import { withDates } from "@/lib/bookings";
 import { updateFromPass, type FoundFlight, type PassUpdate } from "@/lib/ticket";
 import { createActivityEvent } from "@/lib/trip-helpers";
+import { withRoute } from "@/lib/trip-route";
 import type { FlightDetail, ItemChecklistEntry, SharedLink, Trip } from "@/types/trip";
 import type { EditContext } from "./context";
 
@@ -17,7 +18,7 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
       summary: "edited the trip",
     });
     mutateActiveTrip((t) => ({
-      ...withDates(t, startDate, dayCount),
+      ...withRoute(t, withDates(t, startDate, dayCount)),
       title,
       activityLog: [event, ...t.activityLog],
     }));

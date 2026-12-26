@@ -89,7 +89,7 @@ img[data-loading] {
   .trip-body > * {
     animation: come-in 0.28s var(--ease);
   }
-  .cover-band :is(h1, .filter-bar),
+  .cover-band :is(h1, .trip-route, .filter-bar),
   .reels-page {
     animation: appear 0.24s ease-out;
   }

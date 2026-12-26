@@ -5,6 +5,7 @@ import { kmBetween, matchByName, spotOf, stopName } from "@/lib/day-route";
 import { withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
+import { withRoute } from "@/lib/trip-route";
 import { type ItineraryItem, type Trip, type TripDay, getEffectiveField } from "@/types/trip";
 import type { EditContext } from "./context";
 
@@ -285,7 +286,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       detail: moved ? [updatedDay.city, updatedDay.transferToCity].filter(Boolean).join(" to ") : undefined,
     });
 
-    mutateActiveTrip((t) => ({
+    mutateActiveTrip((t) => withRoute(t, {
       ...t,
       days: t.days.map((d) => (d.id === updatedDay.id ? updatedDay : d)),
       activityLog: [event, ...t.activityLog],

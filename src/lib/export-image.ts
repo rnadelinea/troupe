@@ -1,4 +1,5 @@
 import { railwayLogo } from "@/lib/brands";
+import { tripRoute } from "@/lib/trip-route";
 import { withFlightStops } from "@/lib/bookings";
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { collectTripChecklist, slugify, type ChecklistExportItem } from "@/lib/export-helpers";
@@ -480,7 +481,7 @@ function tripLines(trip: Trip, rates: ExchangeRatesState, options: ExportOptions
   const { phpPerPerson } = computeTripMetrics(trip, rates.toPhp);
   return [
     [dates(trip), people > 1 ? `${people} people` : ""].filter(Boolean).join(" · "),
-    trip.subtitle ?? "",
+    tripRoute(trip),
     options.includeBudget && phpPerPerson > 0 ? `${formatHome(phpPerPerson, rates)} per person` : "",
   ].filter(Boolean);
 }
