@@ -460,6 +460,306 @@
     "agent": "helium-check",
     "model": "gemini-helium-high"
    }
+  },
+  "awaji-awaji-farm-park-england-hill": {
+   "fields": {
+    "address": "1401 Yagiyogikami, Minamiawaji, Hyogo"
+   },
+   "source": "https://www.england-hill.com/price/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "awaji-nijigen-no-mori": {
+   "fields": {
+    "address": "2425-2 Kusumoto, Awaji, Hyogo"
+   },
+   "source": "https://nijigennomori.com/access/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-engyo-ji-mount-shosha": {
+   "fields": {
+    "address": "2968 Shosha, Himeji, Hyogo"
+   },
+   "source": "https://www.shosha.or.jp/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-himeji-castle": {
+   "fields": {
+    "address": "68 Honmachi, Himeji, Hyogo 670-0012"
+   },
+   "source": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-himeji-central-park": {
+   "fields": {
+    "address": "1434 Kodani, Toyotomi-cho, Himeji, Hyogo 679-2121, Japan"
+   },
+   "source": "https://www.central-park.co.jp/access-en/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-koko-en-garden": {
+   "fields": {
+    "address": "68 Honmachi, Himeji, Hyogo"
+   },
+   "source": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "jp-biwako-hakodateyama": {
+   "fields": {
+    "address": "Hiokimae, Imazu-cho, Takashima, Shiga 520-1655"
+   },
+   "source": "https://www.hakodateyama.com/winter/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "jp-biwako-valley": {
+   "fields": {
+    "address": "1547-1 Kido, Otsu, Shiga"
+   },
+   "source": "https://www.biwako-valley.com/w_season/openclose/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "jp-godaimatsu": {
+   "fields": {
+    "address": "686-131 Dorogawa, Tenkawa-mura, Yoshino-gun, Nara 638-0431, Japan"
+   },
+   "source": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "jp-setsubun-mantoro": {
+   "fields": {
+    "address": "160 Kasugano-cho Nara-shi 630-8212, Japan"
+   },
+   "source": "https://www.kasugataisha.or.jp/en/about_en/basic/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kinosaki-genbudo-cave": {
+   "fields": {
+    "address": "1347 Akaishi, Toyooka, Hyogo"
+   },
+   "source": "https://genbudo-park.jp/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kinosaki-takeda-castle-ruins": {
+   "fields": {
+    "address": "Takeda, Wadayama-cho, Asago, Hyogo"
+   },
+   "source": "https://kunishitei.bunka.go.jp/heritage/detail/401/1874",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kobe-nunobiki-herb-gardens": {
+   "fields": {
+    "address": "1-4-3 Kitano-cho, Chuo-ku, Kobe 650-0002"
+   },
+   "source": "https://www.kobeherb.com/infomation/hours_fare/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kobe-taiko-no-yu": {
+   "fields": {
+    "address": "292-2 Ikenojiri, Arima-cho, Kita-ku, Kobe, Hyogo 651-1401, Japan"
+   },
+   "source": "https://www.hankyu-hotel.com/en/hotel/ch/arima/access",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kyoto-ine-boathouses": {
+   "fields": {
+    "address": "Parts of Hide, Hirata, and Kameshima, Ine-cho, Yosa-gun, Kyoto Prefecture, Japan"
+   },
+   "source": "https://www.town.ine.kyoto.jp/soshiki/kyoikuiinkai/2/2/119.html",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "neon-check",
+    "model": "gemini-pro-orchestrator-neon"
+   }
+  },
+  "shiga-miho-museum": {
+   "fields": {
+    "address": "300 Momodani, Tashiro, Shigaraki, Koka, Shiga 529-1814, Japan"
+   },
+   "source": "https://www.miho.jp/en/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "shiga-shirahige-shrine": {
+   "fields": {
+    "address": "215 Ukawa, Takashima, Shiga"
+   },
+   "source": "https://shirahigejinja.com/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "tokyo-senso-ji": {
+   "fields": {
+    "address": "2-3-1 Asakusa, Taito City, Tokyo"
+   },
+   "source": "https://www.senso-ji.jp/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "wakayama-adventure-world": {
+   "fields": {
+    "address": "2399 Katata, Shirahama, Nishimuro District, Wakayama"
+   },
+   "source": "https://www.aws-s.com/guide/access/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "wakayama-kongobu-ji": {
+   "fields": {
+    "address": "132 Koyasan, Koya, Ito District, Wakayama"
+   },
+   "source": "https://www.koyasan.or.jp/access/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
   }
  }
 }

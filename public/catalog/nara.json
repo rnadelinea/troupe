@@ -5,12 +5,12 @@
   "currency": "JPY",
   "lat": 34.6851,
   "lng": 135.8048,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "jp-setsubun-mantoro",
       "name": "Setsubun Mantoro",
-      "address": "Setsubun Mantoro, Nara, Japan",
+      "address": "160 Kasugano-cho Nara-shi 630-8212, Japan",
       "city": "Nara",
       "country": "Japan",
       "lat": 34.68051,
@@ -73,7 +73,7 @@
     {
       "id": "jp-godaimatsu",
       "name": "Godaimatsu Cave",
-      "address": "Godaimatsu Cave, Nara, Japan",
+      "address": "686-131 Dorogawa, Tenkawa-mura, Yoshino-gun, Nara 638-0431, Japan",
       "city": "Nara",
       "country": "Japan",
       "lat": 34.26604,

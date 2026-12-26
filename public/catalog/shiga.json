@@ -5,12 +5,12 @@
   "currency": "JPY",
   "lat": 35.0179,
   "lng": 135.8546,
-  "updatedAt": "2026-12-23T12:23:55.348Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "jp-biwako-hakodateyama",
       "name": "Biwako Hakodateyama",
-      "address": "Biwako Hakodateyama, Shiga, Japan",
+      "address": "Hiokimae, Imazu-cho, Takashima, Shiga 520-1655",
       "city": "Shiga",
       "country": "Japan",
       "lat": 35.43854,
@@ -29,7 +29,7 @@
     {
       "id": "jp-biwako-valley",
       "name": "Biwako Valley",
-      "address": "Biwako Valley, Shiga, Japan",
+      "address": "1547-1 Kido, Otsu, Shiga",
       "city": "Shiga",
       "country": "Japan",
       "lat": 35.21356,
@@ -76,7 +76,7 @@
     {
       "id": "shiga-miho-museum",
       "name": "Miho Museum",
-      "address": "Miho Museum, Shiga, Japan",
+      "address": "300 Momodani, Tashiro, Shigaraki, Koka, Shiga 529-1814, Japan",
       "city": "Shiga",
       "country": "Japan",
       "lat": 34.91592,
@@ -258,7 +258,7 @@
     {
       "id": "shiga-shirahige-shrine",
       "name": "Shirahige Shrine",
-      "address": "Shirahige Shrine, Shiga, Japan",
+      "address": "215 Ukawa, Takashima, Shiga",
       "city": "Shiga",
       "country": "Japan",
       "lat": 35.27444,

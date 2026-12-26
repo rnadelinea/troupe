@@ -5,12 +5,12 @@
   "currency": "JPY",
   "lat": 34.8394,
   "lng": 134.6939,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "himeji-himeji-castle",
       "name": "Himeji Castle",
-      "address": "Himeji Castle, Himeji, Japan",
+      "address": "68 Honmachi, Himeji, Hyogo 670-0012",
       "city": "Himeji",
       "country": "Japan",
       "lat": 34.83944,
@@ -24,7 +24,7 @@
     {
       "id": "himeji-koko-en-garden",
       "name": "Koko-en Garden",
-      "address": "Koko-en Garden, Himeji, Japan",
+      "address": "68 Honmachi, Himeji, Hyogo",
       "city": "Himeji",
       "country": "Japan",
       "lat": 34.83806,
@@ -38,7 +38,7 @@
     {
       "id": "himeji-engyo-ji-mount-shosha",
       "name": "Engyo-ji (Mount Shosha)",
-      "address": "Engyo-ji (Mount Shosha), Himeji, Japan",
+      "address": "2968 Shosha, Himeji, Hyogo",
       "city": "Himeji",
       "country": "Japan",
       "lat": 34.89114,
@@ -66,7 +66,7 @@
     {
       "id": "himeji-himeji-central-park",
       "name": "Himeji Central Park",
-      "address": "Himeji Central Park, Himeji, Japan",
+      "address": "1434 Kodani, Toyotomi-cho, Himeji, Hyogo 679-2121, Japan",
       "city": "Himeji",
       "country": "Japan",
       "lat": 34.86775,

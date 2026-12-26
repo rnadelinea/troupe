@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.626,
   "lng": 134.811,
-  "updatedAt": "2026-12-25T09:49:39.631Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "kinosaki-kinosaki-onsen",
@@ -24,7 +24,7 @@
     {
       "id": "kinosaki-genbudo-cave",
       "name": "Genbudo Cave",
-      "address": "Genbudo Cave, Kinosaki, Japan",
+      "address": "1347 Akaishi, Toyooka, Hyogo",
       "city": "Kinosaki",
       "country": "Japan",
       "lat": 35.58843,
@@ -38,7 +38,7 @@
     {
       "id": "kinosaki-takeda-castle-ruins",
       "name": "Takeda Castle Ruins",
-      "address": "Takeda Castle Ruins, Kinosaki, Japan",
+      "address": "Takeda, Wadayama-cho, Asago, Hyogo",
       "city": "Kinosaki",
       "country": "Japan",
       "lat": 35.3005,

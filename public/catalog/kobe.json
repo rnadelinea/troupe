@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6901,
   "lng": 135.1955,
-  "updatedAt": "2026-12-23T12:17:56.546Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "kobe-kitano-ijinkan",
@@ -94,7 +94,7 @@
     {
       "id": "kobe-nunobiki-herb-gardens",
       "name": "Nunobiki Herb Gardens",
-      "address": "Nunobiki Herb Gardens, Kobe, Japan",
+      "address": "1-4-3 Kitano-cho, Chuo-ku, Kobe 650-0002",
       "city": "Kobe",
       "country": "Japan",
       "lat": 34.71528,
@@ -738,7 +738,7 @@
     {
       "id": "kobe-taiko-no-yu",
       "name": "Taiko no Yu",
-      "address": "Taiko no Yu, Kobe, Japan",
+      "address": "292-2 Ikenojiri, Arima-cho, Kita-ku, Kobe, Hyogo 651-1401, Japan",
       "city": "Kobe",
       "country": "Japan",
       "lat": 34.79781,

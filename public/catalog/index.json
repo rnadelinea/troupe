@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T00:32:21.344Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -76,14 +76,14 @@
       "city": "Tokyo",
       "country": "Japan",
       "count": 50,
-      "updatedAt": "2026-12-24T13:06:12.859Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "kyoto",
       "city": "Kyoto",
       "country": "Japan",
       "count": 114,
-      "updatedAt": "2026-12-25T23:56:43.700Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "osaka",
@@ -230,7 +230,7 @@
       "city": "Nara",
       "country": "Japan",
       "count": 51,
-      "updatedAt": "2026-12-23T12:23:55.348Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "nagoya",
@@ -251,7 +251,7 @@
       "city": "Shiga",
       "country": "Japan",
       "count": 34,
-      "updatedAt": "2026-12-23T12:23:55.348Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "kaohsiung",
@@ -321,35 +321,35 @@
       "city": "Kobe",
       "country": "Japan",
       "count": 56,
-      "updatedAt": "2026-12-23T12:17:56.546Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "himeji",
       "city": "Himeji",
       "country": "Japan",
       "count": 12,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "wakayama",
       "city": "Wakayama",
       "country": "Japan",
       "count": 37,
-      "updatedAt": "2026-12-23T12:17:56.546Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "awaji",
       "city": "Awaji",
       "country": "Japan",
       "count": 13,
-      "updatedAt": "2026-12-24T12:44:59.768Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "kinosaki",
       "city": "Kinosaki",
       "country": "Japan",
       "count": 16,
-      "updatedAt": "2026-12-25T09:49:39.631Z"
+      "updatedAt": "2026-12-26T00:32:43.053Z"
     },
     {
       "slug": "jeju",

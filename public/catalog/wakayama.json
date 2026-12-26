@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.2305,
   "lng": 135.1708,
-  "updatedAt": "2026-12-23T12:17:56.546Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "wakayama-wakayama-castle",
@@ -66,7 +66,7 @@
     {
       "id": "wakayama-kongobu-ji",
       "name": "Kongobu-ji",
-      "address": "Kongobu-ji, Wakayama, Japan",
+      "address": "132 Koyasan, Koya, Ito District, Wakayama",
       "city": "Wakayama",
       "country": "Japan",
       "lat": 34.21408,
@@ -108,7 +108,7 @@
     {
       "id": "wakayama-adventure-world",
       "name": "Adventure World",
-      "address": "Adventure World, Wakayama, Japan",
+      "address": "2399 Katata, Shirahama, Nishimuro District, Wakayama",
       "city": "Wakayama",
       "country": "Japan",
       "lat": 33.66775,

@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.6762,
   "lng": 139.6503,
-  "updatedAt": "2026-12-24T13:06:12.859Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "jp-meiji",
@@ -62,7 +62,7 @@
     {
       "id": "tokyo-senso-ji",
       "name": "Senso-ji",
-      "address": "Asakusa, Taito City, Tokyo, Japan",
+      "address": "2-3-1 Asakusa, Taito City, Tokyo",
       "city": "Tokyo",
       "country": "Japan",
       "lat": 35.71472,

@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.44,
   "lng": 134.87,
-  "updatedAt": "2026-12-24T12:44:59.768Z",
+  "updatedAt": "2026-12-26T00:32:43.053Z",
   "places": [
     {
       "id": "awaji-awaji-yumebutai",
@@ -52,7 +52,7 @@
     {
       "id": "awaji-awaji-farm-park-england-hill",
       "name": "Awaji Farm Park England Hill",
-      "address": "Awaji Farm Park England Hill, Awaji, Japan",
+      "address": "1401 Yagiyogikami, Minamiawaji, Hyogo",
       "city": "Awaji",
       "country": "Japan",
       "lat": 34.30764,
@@ -164,7 +164,7 @@
     {
       "id": "awaji-nijigen-no-mori",
       "name": "Nijigen no Mori",
-      "address": "Nijigen no Mori, Awaji, Japan",
+      "address": "2425-2 Kusumoto, Awaji, Hyogo",
       "city": "Awaji",
       "country": "Japan",
       "lat": 34.57484,
