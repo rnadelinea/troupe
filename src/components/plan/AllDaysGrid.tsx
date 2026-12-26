@@ -26,11 +26,15 @@ import {
 
 const USUAL_START_HOUR = 7;
 const END_HOUR = 24;
-const HOUR_HEIGHT_PX = 68;
+/** Tall enough for half an hour to hold a time with the name under it */
+const HOUR_HEIGHT_PX = 96;
 /** Half an hour, the least the overlap layout sets aside. Any taller and it would cover the next stop */
 const SHORTEST_PX = HOUR_HEIGHT_PX / 2 - 4;
 /** The hours down the left, in the same unit as the columns so they line up */
 const RAIL_PX = 52;
+const DAY_PX = 168;
+/** Beside another stop, a time, its lock and a warning still fit on one line */
+const LANE_PX = 88;
 
 interface AllDaysGridProps {
   trip: Trip;
@@ -74,6 +78,12 @@ export const AllDaysGrid = memo(function AllDaysGrid({
     const day = openedRef.current;
     if (day) scrollRef.current?.scrollTo({ left: day.offsetLeft - RAIL_PX });
   }, []);
+  // A day widens for the stops it has side by side. The others keep their width
+  const dayWidths = trip.days.map((day) => {
+    const lanes = [...computeOverlapLayout(getSortedDayTimedItems(trip, day.id)).values()].map((l) => l.totalLanes);
+    return Math.max(DAY_PX, ...lanes.map((n) => (n > 1 ? n * LANE_PX : 0)));
+  });
+  const columns = `${RAIL_PX}px ${dayWidths.map((px) => `minmax(${px}px, ${px}fr)`).join(" ")}`;
   const totalGridHeightPx = hours.length * HOUR_HEIGHT_PX;
 
   return (
@@ -91,14 +101,14 @@ export const AllDaysGrid = memo(function AllDaysGrid({
         <div
           className="min-w-max"
           style={{
-            width: `max(100%, ${RAIL_PX + trip.days.length * 172}px)`,
+            width: `max(100%, ${dayWidths.reduce((sum, px) => sum + px, RAIL_PX)}px)`,
           }}
         >
           {/* STICKY DAY HEADERS ROW */}
           <div
             className="sticky top-0 z-30 grid border-b border-line bg-surface"
             style={{
-              gridTemplateColumns: `${RAIL_PX}px repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
+              gridTemplateColumns: columns,
             }}
           >
             {/* Top-left corner spacer */}
@@ -132,7 +142,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
             <div
               className="grid border-b border-line bg-wash"
               style={{
-                gridTemplateColumns: `${RAIL_PX}px repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
+                gridTemplateColumns: columns,
               }}
             >
               <div className="sticky left-0 z-20 flex items-center justify-end border-r border-line bg-wash px-1.5 py-1.5 text-xs font-bold text-hint">
@@ -171,7 +181,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
           <div
             className="grid"
             style={{
-              gridTemplateColumns: `${RAIL_PX}px repeat(${trip.days.length}, minmax(10.5rem, 1fr))`,
+              gridTemplateColumns: columns,
             }}
           >
             {/* Sticky Left Time Gutter */}
@@ -324,8 +334,6 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
   const minutes = pulling ?? item.durationMinutes;
   const transit = isTransit(item);
   const heightPx = Math.max(transit ? 28 : SHORTEST_PX, (minutes / 60) * HOUR_HEIGHT_PX - 4);
-  // Too short for two lines above the handle, so the time and the name share one
-  const slim = heightPx < 56;
   const issues = getItemIssues(trip, day, item);
 
   return (
@@ -354,14 +362,14 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
         left: `calc(${left}% + 4px)`,
         width: `calc(${width}% - 8px)`,
       }}
-      className={`grid-stop ${transit ? "timed-transit" : slim ? "flex items-center gap-1.5" : ""} absolute z-10 cursor-pointer overflow-hidden rounded-lg px-2 py-1.5 transition hover:z-15 hover:border-accent ${
+      className={`grid-stop ${transit ? "timed-transit" : ""} absolute z-10 cursor-pointer overflow-hidden rounded-lg ${width < 100 ? "px-1" : "px-2"} ${heightPx < 56 ? "py-0.5" : "py-1.5"} transition hover:z-15 hover:border-accent ${
         pulling !== null ? "z-20 border-accent" : ""
       } ${carried ? "opacity-30" : ""}`}
     >
       {transit ? <TransitLine item={item} day={day} minutes={minutes} warning={issues.join(". ")} /> : <>
-      <div className={`${slim && width < 100 ? "order-last ml-auto" : ""} flex shrink-0 items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums`}>
+      <div className="flex items-center justify-between gap-1 text-xs leading-tight font-semibold text-muted tabular-nums">
         <span className="truncate">
-          <span className={slim && width < 100 ? "sr-only" : undefined}>{formatMinutesToTime(item.startMinutes)}</span><LockMark item={item} day={day} />
+          {formatMinutesToTime(item.startMinutes)}<LockMark item={item} day={day} />
         </span>
         <div className="flex items-center gap-1 shrink-0">
           {issues.length > 0 && (
@@ -380,7 +388,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
       </div>
 
       <p
-        className={`min-w-0 ${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
+        className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
       >
         <TierMark item={item} />{item.title}
       </p>
