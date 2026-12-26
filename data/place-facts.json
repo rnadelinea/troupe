@@ -1482,6 +1482,26 @@
        "agent": "sonnet-check",
        "model": "claude-sonnet"
       }
+     },
+     {
+      "value": [
+       "2026-12-29",
+       "2026-12-30",
+       "2026-12-31"
+      ],
+      "from": "2026-12-26",
+      "to": "2026-12-31",
+      "url": "https://www.nagoyajo.city.nagoya.jp/info/",
+      "quote": "休園日 12月29日～31日、1月1日(4日間)",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "claude-research",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "sonnet-check",
+       "model": "claude-sonnet"
+      }
      }
     ],
     "price": [
@@ -4301,6 +4321,28 @@
        "model": "gemini-helium-high"
       }
      }
+    ],
+    "closed_dates": [
+     {
+      "value": [
+       "2026-12-28",
+       "2026-12-29",
+       "2026-12-30",
+       "2026-12-31",
+       "2027-01-01"
+      ],
+      "url": "https://museum.jr-central.co.jp/en/facilities/",
+      "quote": "closed on the following day) Dec 28th - Jan 1st",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "claude-research",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "sonnet-check",
+       "model": "claude-sonnet"
+      }
+     }
     ]
    }
   },
@@ -4643,6 +4685,22 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "Also closed over the year-end and New Year holidays; check the exact dates.",
+      "from": "2026-12-26",
+      "to": "2027-01-05",
+      "url": "https://www.tcmit.org/english/visit/",
+      "quote": "and during the year-end and New Year holidays",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "claude-research",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "sonnet-check",
+       "model": "claude-sonnet"
       }
      }
     ]
@@ -5634,6 +5692,22 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     },
+     {
+      "value": "Weekends and holidays: open until 19:00, last entry 17:30.",
+      "from": "2026-12-26",
+      "to": "2027-03-31",
+      "url": "https://www.legolanddiscoverycenter.com/osaka/plan/information/faqs/facility/",
+      "quote": "土日祝 10:00～19:00（最終入場 17:30）",
+      "checked": "2026-12-26",
+      "researched_by": {
+       "agent": "claude-research",
+       "model": "claude-opus"
+      },
+      "checked_by": {
+       "agent": "sonnet-check",
+       "model": "claude-sonnet"
       }
      }
     ]
