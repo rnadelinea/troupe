@@ -9,7 +9,7 @@ import { Field } from "@/components/Field";
 import { LockSetting } from "@/components/Lock";
 import { ModalSheet, dismissSheet } from "@/components/ModalSheet";
 import { railwayLogo } from "@/lib/brands";
-import { railwaysOn } from "@/lib/railways";
+import { railwaysOn, usualMode } from "@/lib/railways";
 import { changeWait, leaveAt, leaveLabel, tightTransfer, walkTo } from "@/lib/day-plan";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
@@ -133,7 +133,10 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [dayId, setDayId, moved] = useDraftField(key, item?.dayId ?? draft.dayId);
   const day = trip.days.find(d => d.id === dayId);
   const dayLocked = Boolean(item && trip.days.find(d => d.id === item.dayId)?.locked);
-  const [mode, setMode, modeChanged] = useDraftField<TransitRide["mode"]>(key, saved?.mode ?? "rail");
+  // Settled per ride and day, so someone else's edit can't switch it while you type
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const usual = useMemo(() => usualMode(trip, dayId), [key, dayId]);
+  const [mode, setMode, modeChanged] = useDraftField<TransitRide["mode"]>(key, saved?.mode ?? usual);
   const [operator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
   const [line, setLine, lineChanged] = useDraftField(key, saved?.line ?? "");
   const [route, setRoute, busRouteChanged] = useDraftField(key, saved?.route ?? "");

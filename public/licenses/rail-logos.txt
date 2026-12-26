@@ -1,4 +1,5 @@
-Railway logos, from Wikimedia Commons. They are trademarks of their railways.
+Railway logos, from Wikimedia Commons, Wikipedia and Sentosa's site. They are trademarks of their railways,
+and are only used to say which railway a ride is on.
 
 Osaka Monorail: by 大阪高速鉄道株式会社, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
 https://commons.wikimedia.org/wiki/File:Osaka_monorail_logo.svg
@@ -9,3 +10,51 @@ Linimo: https://commons.wikimedia.org/wiki/File:LinimoLogo.svg
 Meitetsu: https://commons.wikimedia.org/wiki/File:Meitetsu_logomark_2.svg
 Nagoya Subway: https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_(black).svg
 Sagano Scenic Railway: https://commons.wikimedia.org/wiki/File:Sagano_Scenic_Railway_logo.svg
+
+The rest of Asia. Some are cropped to their emblem, so they can be read when small.
+
+AREX: by Chugun, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+https://commons.wikimedia.org/wiki/File:Seoul_Metro_Line_Arex.svg
+Busan-Gimhae Light Rail: by Tcfc2349, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+https://commons.wikimedia.org/wiki/File:Busan-Gimhae_Line.svg
+Shinbundang Line: by Chugun, CC0
+https://commons.wikimedia.org/wiki/File:Seoul_Metro_Line_Shinbundang.svg
+Hong Kong Tramways: CC0
+https://commons.wikimedia.org/wiki/File:Hong_Kong_Tramways_Logo_Without_Text.svg
+
+Public domain, too simple for copyright or released:
+Seoul Subway: https://commons.wikimedia.org/wiki/File:Seoul_Metro.svg
+KTX: https://commons.wikimedia.org/wiki/File:KTX_logo.svg
+Korail: https://commons.wikimedia.org/wiki/File:Korail_logo.svg
+Taipei Metro: https://en.wikipedia.org/wiki/File:Taipei_Metro_Logo(Logo_Only).svg
+New Taipei Metro: https://en.wikipedia.org/wiki/File:New_Taipei_Metro_logo_new_logo.svg
+Taoyuan Metro: https://en.wikipedia.org/wiki/File:Taoyuan_Metro_logo_plain.svg
+Taichung MRT: https://en.wikipedia.org/wiki/File:Taichung_Metro_logo_plain.svg
+Kaohsiung Metro: https://en.wikipedia.org/wiki/File:Kaohsiung_Mass_Rapid_Transit_Logo(Logo_Only).svg
+Taiwan High Speed Rail: https://en.wikipedia.org/wiki/File:Taiwan_High_Speed_Rail_Logo(Log_Only).svg
+Taiwan Railway: https://commons.wikimedia.org/wiki/File:ROC_Taiwan_Railways_Administration_Logo.svg
+Alishan Forest Railway: https://commons.wikimedia.org/wiki/File:Logo_of_alishan_forest_railway.svg
+Hanoi Metro: https://en.wikipedia.org/wiki/File:HanoiMetro.svg
+Ho Chi Minh City Metro: https://commons.wikimedia.org/wiki/File:HCMC_Metro_logo.svg
+BTS Skytrain: https://en.wikipedia.org/wiki/File:BTSbangkok.svg
+Bangkok MRT: https://commons.wikimedia.org/wiki/File:MRT_(Bangkok)_logo.svg
+Airport Rail Link: https://en.wikipedia.org/wiki/File:ARLbangkok.svg
+SRT Red Line: https://commons.wikimedia.org/wiki/File:SRTET_Logo.svg
+State Railway of Thailand: https://commons.wikimedia.org/wiki/File:State_Railway_of_Thailand_Seal_with_name.svg
+Rapid KL: https://commons.wikimedia.org/wiki/File:Rapid_KL_Logo.svg
+KLIA Ekspres: https://commons.wikimedia.org/wiki/File:Logo_Express_Rail_Link_03.svg
+KTM: https://commons.wikimedia.org/wiki/File:Keretapi_Tanah_Melayu_Berhad_Logo.svg
+MTR: https://en.wikipedia.org/wiki/File:HK_MTR_logo.svg
+Macau LRT: https://commons.wikimedia.org/wiki/File:Metro_Ligeiro_de_Macau_logo.svg
+LRT-1: https://commons.wikimedia.org/wiki/File:LRMC_logo.svg
+LRT-2: https://commons.wikimedia.org/wiki/File:Lrtalogo.svg
+MRT-3: https://commons.wikimedia.org/wiki/File:DOTr_MRT-3_Logo_(cropped).jpg
+
+Copyright of their railways, not freely licensed:
+Busan Metro: https://en.wikipedia.org/wiki/File:Busan_Subway_logo.svg
+Daegu Metro: https://en.wikipedia.org/wiki/File:Dtro-symbol-daegu.svg
+Vietnam Railways: https://en.wikipedia.org/wiki/File:Vietnam_Railways_logo.svg
+Singapore MRT: https://en.wikipedia.org/wiki/File:Logo_of_Singapore_MRT.svg
+Peak Tram: https://en.wikipedia.org/wiki/File:PeakTramLogo.png
+Incheon Subway: https://ko.wikipedia.org/wiki/파일:인천교통공사_로고.gif
+Sentosa Express: the island's own mark, from https://www.sentosa.com.sg/en/
