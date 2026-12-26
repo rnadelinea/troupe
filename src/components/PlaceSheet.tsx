@@ -14,6 +14,7 @@ import { PlacePhoto } from "@/components/PlacePhoto";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { convertToPhp, formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
+import type { PhotoChange } from "@/lib/edits/attachments";
 import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
 import { placeFacts } from "@/lib/place-facts";
 import { placeHours } from "@/lib/place-hours";
@@ -24,7 +25,6 @@ import {
   getEffectiveField,
   type CurrencyCode,
   type ExchangeRatesState,
-  type ImageAttachment,
   type SavedPlace,
   type Trip,
   type TripDay,
@@ -46,11 +46,7 @@ interface PlaceSheetProps {
   onRemoveStop: (itemId: string) => void;
   onOpenStop: (itemId: string) => void;
   onToggleList: (placeId: string, listId: string) => void;
-  onUpdateAttachments: (
-    placeId: string,
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) => void;
+  onUpdateAttachments: (placeId: string, edit: PhotoChange) => number;
   onWatchReel: (code: string) => void;
 }
 
@@ -283,15 +279,15 @@ function PlaceBody({
         {saved && (
           <More label="Photos">
             <ImageAttachmentsPanel
+              key={place.id}
               tripId={trip.id}
               firebaseUid={firebaseUid}
               currentUserId={currentUserId}
               attachments={place.attachments ?? []}
+              searchQuery={place.name}
               searchCity={location?.city}
               enableWebSearch
-              onChange={(next, addedLabel) =>
-                onUpdateAttachments(place.id, next, addedLabel)
-              }
+              onChange={(edit) => onUpdateAttachments(place.id, edit)}
             />
           </More>
         )}

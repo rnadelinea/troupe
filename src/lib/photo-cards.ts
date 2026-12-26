@@ -10,6 +10,7 @@ import { findGuide } from "@/lib/guide";
 import { placeArt } from "@/lib/place-art";
 import { plainArt, type PlaceArt } from "@/lib/plain-art";
 import { checkedPhoto } from "@/lib/place-photos";
+import { placeMatchKey, savedPlaceLookup } from "@/lib/place-match";
 import { themeOf, themesFor } from "@/lib/themes";
 import type { SavedPlace } from "@/types/trip";
 
@@ -54,7 +55,7 @@ function deal<T>(items: T[], pileOf: (item: T) => string): T[] {
 export function photoDeck(catalog: PlaceSearchResult[], cities: string[]): PlaceSearchResult[] {
   const seen = new Set<string>();
   const items = catalog.filter((item) => {
-    const id = `${keyOf(item.city)}|${keyOf(item.name) || item.name}`;
+    const id = placeMatchKey(item);
     if (seen.has(id) || !inArea(item, cities) || !photoOf(item)) return false;
     seen.add(id);
     return true;
@@ -71,8 +72,8 @@ export function citiesIn(deck: PlaceSearchResult[], cities: string[]): string[] 
   return [...new Set(deck.map((item) => item.city))].sort((a, b) => at(a) - at(b));
 }
 
-export const savedAs = (item: Pick<PlaceSearchResult, "name">, saved: SavedPlace[]) =>
-  saved.find((place) => keyOf(place.name) === keyOf(item.name));
+export const savedAs = (item: Pick<PlaceSearchResult, "name" | "city" | "guideId">, saved: SavedPlace[]) =>
+  savedPlaceLookup(saved)(item);
 
 /** What is still to look at */
 export function cardsLeft(
@@ -80,9 +81,9 @@ export function cardsLeft(
   { saved, skipped, city }: { saved: SavedPlace[]; skipped: string[]; city: string | null }
 ): PlaceSearchResult[] {
   const gone = new Set(skipped);
-  const names = new Set(saved.map((place) => keyOf(place.name)));
+  const findSaved = savedPlaceLookup(saved);
   return deck.filter(
-    (item) => (!city || item.city === city) && !gone.has(item.id) && !names.has(keyOf(item.name))
+    (item) => (!city || item.city === city) && !gone.has(item.id) && !findSaved(item)
   );
 }
 

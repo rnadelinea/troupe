@@ -266,12 +266,125 @@ export function merge(cells: Cells, incoming: Iterable<[string, Cell]>): string[
   return taken;
 }
 
-/** Takes back one edit and leaves everything that came after it, by anyone. */
+/** Undo is atomic. If someone changed the same field, none of this action goes back. */
 export function undoEdit(now: Trip, before: Trip, after: Trip): Trip {
-  const cells: Cells = new Map();
-  apply(cells, changesBetween(null, now, cells), "");
-  apply(cells, changesBetween(after, before, cells), "");
-  return toTrip(cells, now);
+  if (now.id !== after.id || before.id !== after.id) return now;
+  if (now === after) return before;
+
+  let conflict = false;
+  // A sync round trip drops undefined keys, can rearrange the others, and
+  // doesn't carry the local copy of a photo.
+  function equal(a: unknown, b: unknown): boolean {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) || Array.isArray(b)) {
+      return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => equal(v, b[i]));
+    }
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (!PRIVATE.has(key) && !UNSAFE.has(key) && !equal((a as Loose)[key], (b as Loose)[key])) return false;
+    }
+    return true;
+  }
+
+  function restore(current: Loose, was: Loose, mine: Loose, shape: Shape): Loose {
+    const next = { ...current };
+    for (const key of new Set([...Object.keys(was), ...Object.keys(mine)])) {
+      if (key === "id" || PRIVATE.has(key) || UNSAFE.has(key) || equal(was[key], mine[key])) continue;
+      const list = shape.lists?.[key];
+      const part = shape.parts?.[key];
+      if (list) {
+        next[key] = restoreRows(asList(current[key]), asList(was[key]), asList(mine[key]), list);
+      } else if (part) {
+        next[key] = restore((current[key] ?? {}) as Loose, (was[key] ?? {}) as Loose, (mine[key] ?? {}) as Loose, part);
+      } else if ((key === "updatedAt" || key === "updatedBy") && current.updatedAt !== mine.updatedAt) {
+        // Keep the author and time of a later edit to a different field.
+        continue;
+      } else if (!equal(current[key], mine[key])) {
+        conflict = true;
+      } else if (was[key] === undefined) {
+        delete next[key];
+      } else {
+        next[key] = was[key];
+      }
+    }
+    return next;
+  }
+
+  type Row = Loose & { id: string };
+  function restoreRows(current: Row[], was: Row[], mine: Row[], shape: Shape) {
+    const old = new Map(was.map((row) => [row.id, row]));
+    const edited = new Map(mine.map((row) => [row.id, row]));
+    const live = new Map(current.map((row) => [row.id, row]));
+    const next: Row[] = [];
+    for (const row of current) {
+      const original = old.get(row.id);
+      const change = edited.get(row.id);
+      if (!change) {
+        if (original && !equal(row, original)) conflict = true;
+        next.push(row);
+      } else if (!original) {
+        if (!equal(row, change)) conflict = true;
+      } else {
+        next.push(equal(original, change) ? row : restore(row, original, change, shape) as Row);
+      }
+    }
+    for (const row of mine) {
+      if (!live.has(row.id) && !equal(old.get(row.id), row)) conflict = true;
+    }
+    // Only undo a reorder if the same rows are still in the order we left them.
+    const shared = (row: Row) => old.has(row.id) && edited.has(row.id) && live.has(row.id);
+    const order = (rows: Row[]) => rows.filter(shared).map((row) => row.id);
+    const originalOrder = order(was);
+    const myOrder = order(mine);
+    if (!equal(originalOrder, myOrder)) {
+      if (!equal(order(current), myOrder)) conflict = true;
+      const byId = new Map(next.map((row) => [row.id, row]));
+      let at = 0;
+      next.forEach((row, i) => {
+        if (shared(row)) next[i] = byId.get(originalOrder[at++])!;
+      });
+    }
+    // Put deleted rows beside their surviving neighbors, including local-only photos.
+    const indices = new Map(next.map((row, i) => [row.id, i]));
+    let anchor = next.length;
+    for (let i = was.length - 1; i >= 0; i--) {
+      const row = was[i];
+      if (live.has(row.id)) anchor = indices.get(row.id)!;
+      else if (!edited.has(row.id)) next.splice(anchor, 0, row);
+    }
+    return next;
+  }
+
+  const next = restore(now as unknown as Loose, before as unknown as Loose, after as unknown as Loose, TRIP) as unknown as Trip;
+  if (conflict) return now;
+  // A companion may have started using a day, place or list that this edit added.
+  const removed = (from: { id: string }[], to: { id: string }[]) => {
+    const kept = new Set(to.map((r) => r.id));
+    return new Set(from.filter((r) => !kept.has(r.id)).map((r) => r.id));
+  };
+  const places = removed(now.savedPlaces, next.savedPlaces);
+  const lists = removed(now.placeLists ?? [], next.placeLists ?? []);
+  if (next.items.some((i) => i.savedPlaceId && places.has(i.savedPlaceId))) return now;
+  if (next.savedPlaces.some((p) => p.listIds?.some((id) => lists.has(id)))) return now;
+  // A problem already present in an older trip must not block unrelated edits.
+  function invalidStops(trip: Trip) {
+    const days = new Map(trip.days.map((day, i) => [day.id, i]));
+    const starts = new Map(trip.items.filter((i) => i.stayId && i.stay === "in").map((i) => [i.stayId, days.get(i.dayId)]));
+    const issues = new Set<string>();
+    for (const i of trip.items) {
+      const day = days.get(i.dayId);
+      const start = starts.get(i.stayId);
+      if (day === undefined) issues.add(`day/${i.id}/${i.dayId}`);
+      else if (i.stay === "out" && start !== undefined && start >= day) issues.add(`stay/${i.id}/${i.stayId}`);
+    }
+    return issues;
+  }
+  const problems = invalidStops(next);
+  if (problems.size) {
+    const existing = invalidStops(now);
+    for (const issue of problems) if (!existing.has(issue)) return now;
+  }
+  return keep(now, next) as Trip;
 }
 
 /** A stop added to a day somebody else just removed goes to the last day, so it isn't lost from view. */

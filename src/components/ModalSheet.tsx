@@ -17,6 +17,8 @@ interface ModalSheetProps {
   notice?: React.ReactNode;
   /** The button that finishes the job, top right. Close then reads Cancel */
   done?: React.ReactNode;
+  /** Forms with their own save controls can protect a draft explicitly. */
+  dirty?: boolean;
   /** Stays in reach below the scrolling content */
   footer?: React.ReactNode;
   /** The sheet's main choice, under the title */
@@ -32,7 +34,7 @@ const FLICK = 0.45;
 /** How far a sheet with something typed gives before it holds */
 const HOLD_PX = 28;
 /** Drags that start on these are theirs, not the sheet's */
-const OWN_DRAG = 'input, textarea, select, [role="slider"], .filter-bar, .maplibregl-map';
+const OWN_DRAG = 'input, textarea, select, [role="slider"], [role="menu"], .filter-bar, .maplibregl-map';
 
 /** On a wide screen it's a centred dialog, not a bottom sheet */
 const wide = () => matchMedia("(min-width: 640px)").matches;
@@ -68,7 +70,7 @@ export function ModalSheet(props: ModalSheetProps) {
   // A sheet on its way out keeps the words it had, though what it was about may already be gone
   const shownRef = useRef(props);
   if (open && !leavingRef.current) shownRef.current = props;
-  const { title, subtitle, actions, notice, done, footer, cover, photoCover = false, children } =
+  const { title, subtitle, actions, notice, done, dirty, footer, cover, photoCover = false, children } =
     open || exiting ? shownRef.current : props;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -80,6 +82,9 @@ export function ModalSheet(props: ModalSheetProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   /** Something was typed into a sheet with Cancel and Save, so only those two may close it */
   const typedRef = useRef(false);
+  if (dirty !== undefined) typedRef.current = dirty;
+  const [holdMessage, setHoldMessage] = useState(false);
+  const holdTimer = useRef<number | undefined>(undefined);
   const pullRef = useRef<{ from: number; by: number; at: number; speed: number } | null>(null);
 
   const tellParent = useCallback(() => {
@@ -137,11 +142,18 @@ export function ModalSheet(props: ModalSheetProps) {
     // A timer, because animations stand still while the page is in the background
     leavingRef.current = { motion, timer: window.setTimeout(() => dialog.close(), ms) };
   }, []);
-  useEffect(() => () => clearTimeout(leavingRef.current?.timer), []);
+  useEffect(() => () => {
+    clearTimeout(leavingRef.current?.timer);
+    clearTimeout(holdTimer.current);
+  }, []);
 
   /** Gives a little and comes back, so a stray tap outside doesn't lose what was typed */
   const nudge = useCallback(() => {
-    if (leavingRef.current || calm()) return;
+    if (leavingRef.current) return;
+    setHoldMessage(true);
+    clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => setHoldMessage(false), 3200);
+    if (calm()) return;
     panelRef.current?.animate(
       [{ transform: "none" }, { transform: "translateY(10px)", offset: 0.3 }, { transform: "none" }],
       { duration: 320, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
@@ -155,13 +167,14 @@ export function ModalSheet(props: ModalSheetProps) {
     if (open) {
       setExiting(true);
       toldRef.current = false;
+      setHoldMessage(false);
       const panel = panelRef.current;
       if (leavingRef.current) {
         const { transform, opacity } = panel ? getComputedStyle(panel) : { transform: "none", opacity: "1" };
         settle();
         redraw();
         // Opened again on its way out: it turns around where it is
-        if (dialog.open)
+        if (dialog.open && !calm())
           panel?.animate([{ transform, opacity }, { transform: "none", opacity: 1 }], {
             duration: 300,
             easing: "cubic-bezier(0.32, 0.72, 0, 1)",
@@ -169,7 +182,7 @@ export function ModalSheet(props: ModalSheetProps) {
       }
       if (dialog.open) return;
       delete dialog.dataset.tried;
-      typedRef.current = false;
+      typedRef.current = Boolean(dirty);
       rememberFocus(dialog);
       dialog.showModal();
       const picture = photoCover && dialog.querySelector<HTMLElement>(".photo-track");
@@ -288,7 +301,9 @@ export function ModalSheet(props: ModalSheetProps) {
   }, [leave]);
 
   function pull(e: React.PointerEvent) {
+    if (!e.isPrimary) return;
     if (e.type === "pointerdown") {
+      if (e.button !== 0) return;
       if (grab(e.clientY)) e.currentTarget.setPointerCapture(e.pointerId);
     } else if (e.type === "pointermove") drag(e.clientY);
     else letGo(e.type === "pointercancel");
@@ -296,12 +311,17 @@ export function ModalSheet(props: ModalSheetProps) {
 
   // A sheet that only shows something can be pulled down from anywhere, once it's scrolled
   // to the top. One with Cancel and Save can't, so a stray swipe never loses what was typed
-  const bodyPulls = open && !done;
+  const bodyPulls = open && !done && !dirty;
   useEffect(() => {
     const body = bodyRef.current;
     if (!body || !bodyPulls) return;
     let start: { x: number; y: number } | null = null;
     const down = (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        start = null;
+        letGo(true);
+        return;
+      }
       const target = e.target as Element;
       let free = e.touches.length === 1 && !target.closest(OWN_DRAG);
       for (let el: Element | null = target; free && el && el !== body.parentElement; el = el.parentElement) {
@@ -360,7 +380,10 @@ export function ModalSheet(props: ModalSheetProps) {
       {(open || exiting) && <div
         ref={panelRef}
         className="popup"
-        onInput={() => { typedRef.current = Boolean(done); }}
+        onInput={() => {
+          if (dirty === undefined) typedRef.current = Boolean(done);
+          setHoldMessage(false);
+        }}
       >
         <header
           className={`winter sheet-cover ${photoCover ? "on-photo" : ""}`}
@@ -369,7 +392,7 @@ export function ModalSheet(props: ModalSheetProps) {
             <i />
           </div>
           <div className="cover-bar">
-            {done ? (
+            {done || dirty ? (
               <button
                 type="button"
                 className="sheet-cancel"
@@ -402,9 +425,10 @@ export function ModalSheet(props: ModalSheetProps) {
         <div ref={bodyRef} className={photoCover ? "sheet-body sheet-flush" : "sheet-body"}>
           {children}
         </div>
-        {notice && (
+        {(notice || (holdMessage && typedRef.current)) && (
           <div className="form-alert" role="status">
             {notice}
+            {holdMessage && typedRef.current && <p>Use Cancel to discard your changes.</p>}
           </div>
         )}
         {footer && <footer className="winter sheet-footer">{footer}</footer>}

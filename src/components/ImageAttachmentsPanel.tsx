@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Globe, ZoomIn } from "lucide-react";
 import { Dots } from "@/components/Dots";
 import { Download, ImagePlus, Search, Trash2 } from "@/components/icons";
 import {
-  deleteTripImage,
   getTripImageDataUrl,
   importInternetPhotoToTrip,
   searchInternetPhotosClient,
@@ -14,6 +13,8 @@ import {
 } from "@/lib/image-store";
 import { Field } from "@/components/Field";
 import { useCanEdit } from "@/lib/can-edit";
+import type { PhotoChange } from "@/lib/edits/attachments";
+import { useDraftField } from "@/lib/use-draft";
 import { ModalSheet } from "@/components/ModalSheet";
 import { IconButton } from "@/components/Shell";
 import type { ImageAttachment } from "@/types/trip";
@@ -23,9 +24,9 @@ interface ImageAttachmentsPanelProps {
   firebaseUid: string | null;
   currentUserId: string;
   attachments: ImageAttachment[];
-  onChange: (next: ImageAttachment[], addedLabel?: string) => void;
+  onChange: (edit: PhotoChange) => number;
   /** The pictures just saved, at full size */
-  onAdded?: (files: File[]) => void;
+  onAdded?: (files: File[], ids: string[]) => void;
   uploadButtonLabel?: string;
   /** Enables 1-tap "Fetch from Internet" photo search pre-filled with this query */
   searchQuery?: string;
@@ -55,10 +56,12 @@ export function ImageAttachmentsPanel({
 
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [resolvedUrls, setResolvedUrls] = useState<Record<string, string>>({});
+  const [resolvedUrls, setResolvedUrls] = useState<Record<string, string | null>>({});
   const resolved = useRef(resolvedUrls);
   resolved.current = resolvedUrls;
-  const [lightboxImg, setLightboxImg] = useState<ImageAttachment | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const lightboxImg = attachments.find((a) => a.id === previewId);
+  const [label, setLabel, renamed, resetLabel] = useDraftField(lightboxImg?.id, lightboxImg?.label ?? "");
 
   // Internet photo search state
   const [webSearchOpen, setWebSearchOpen] = useState(false);
@@ -66,10 +69,16 @@ export function ImageAttachmentsPanel({
   const [webSearching, setWebSearching] = useState(false);
   const [webResults, setWebResults] = useState<InternetPhotoCandidate[]>([]);
   const [importingId, setImportingId] = useState<string | null>(null);
+  const saving = uploading || Boolean(importingId);
+  const canAdd = canEdit && attachments.length < maxImages;
+  const search = useRef(0);
 
-  useEffect(() => {
-    if (searchQuery) setWebQuery(searchQuery);
-  }, [searchQuery]);
+  useLayoutEffect(() => {
+    setWebQuery(searchQuery ?? "");
+    setWebResults([]);
+    setWebSearching(false);
+    return () => { search.current++; };
+  }, [searchQuery, searchCity, tripId]);
 
   // Lazily resolve thumbnails from memory / IndexedDB / Firestore subcollection
   useEffect(() => {
@@ -84,10 +93,10 @@ export function ImageAttachmentsPanel({
           att.id,
           att.localDataUrl,
           att.cloud
-        );
-        if (!cancelled && url) {
+        ).catch(() => null);
+        if (!cancelled) {
           setResolvedUrls((prev) =>
-            prev[att.id] ? prev : { ...prev, [att.id]: url }
+            prev[att.id] || prev[att.id] === url ? prev : { ...prev, [att.id]: url }
           );
         }
       }
@@ -103,25 +112,42 @@ export function ImageAttachmentsPanel({
     // Not again after each one arrives, which would ask for the next one twice
   }, [attachments, tripId]);
 
+  async function retry(att: ImageAttachment) {
+    setResolvedUrls((prev) => {
+      const copy = { ...prev };
+      delete copy[att.id];
+      return copy;
+    });
+    const url = await getTripImageDataUrl(tripId, att.id, att.localDataUrl, att.cloud, true).catch(() => null);
+    setResolvedUrls((prev) => ({ ...prev, [att.id]: url }));
+  }
+
   async function processFiles(files: File[]) {
-    if (files.length === 0 || !canEdit) return;
+    if (!files.length || !canAdd || saving) return;
     setUploading(true);
     setErrorMsg(null);
 
     try {
       const remaining = Math.max(0, maxImages - attachments.length);
-      const toUpload = files.slice(0, remaining);
       const newlyUploaded: ImageAttachment[] = [];
       const saved: File[] = [];
-
-      for (const file of toUpload) {
-        if (!file.type.startsWith("image/")) continue;
+      let failed = 0;
+      for (const file of files) {
+        if (newlyUploaded.length >= remaining) break;
+        if (!file.type.startsWith("image/")) {
+          failed++;
+          continue;
+        }
         const att = await uploadTripImage({
           tripId,
           firebaseUid,
           file,
           uploadedBy: currentUserId,
-        });
+        }).catch(() => null);
+        if (!att) {
+          failed++;
+          continue;
+        }
         newlyUploaded.push(att);
         saved.push(file);
         if (att.localDataUrl) {
@@ -129,17 +155,10 @@ export function ImageAttachmentsPanel({
         }
       }
 
-      if (newlyUploaded.length > 0) {
-        onChange(
-          [...attachments, ...newlyUploaded],
-          newlyUploaded.length === 1
-            ? newlyUploaded[0].label
-            : `${newlyUploaded.length} images`
-        );
-        onAdded?.(saved);
-      }
-    } catch {
-      setErrorMsg("Use a JPG, PNG or WebP image");
+      const count = saved.length ? onChange({ kind: "add", photos: newlyUploaded, limit: maxImages }) : 0;
+      if (count) onAdded?.(saved.slice(0, count), newlyUploaded.slice(0, count).map((a) => a.id));
+      if (failed) setErrorMsg(`${failed === 1 ? "One photo" : `${failed} photos`} couldn’t be saved. Try JPG, PNG or WebP.`);
+      else if (count < files.length) setErrorMsg(`You can add up to ${maxImages} photos here.`);
     } finally {
       setUploading(false);
     }
@@ -152,6 +171,7 @@ export function ImageAttachmentsPanel({
   }
 
   function handlePaste(e: React.ClipboardEvent) {
+    if (!canAdd || saving) return;
     const items = Array.from(e.clipboardData?.items ?? []);
     const imageFiles: File[] = [];
     for (const item of items) {
@@ -168,24 +188,34 @@ export function ImageAttachmentsPanel({
 
   async function runWebPhotoSearch(q: string) {
     const trimmed = q.trim();
-    if (!trimmed) return;
+    if (!trimmed || !canAdd || saving) return;
+    const request = ++search.current;
     setWebSearching(true);
     setErrorMsg(null);
     try {
       const results = await searchInternetPhotosClient(trimmed, searchCity);
+      if (request !== search.current) return;
       setWebResults(results);
       if (results.length === 0) {
         setErrorMsg("No photos found");
       }
     } catch {
-      setErrorMsg("Search isn’t working right now");
+      if (request === search.current) setErrorMsg("Search isn’t working right now");
     } finally {
-      setWebSearching(false);
+      if (request === search.current) setWebSearching(false);
     }
+  }
+
+  function clearSearch() {
+    search.current++;
+    setWebSearching(false);
+    setWebResults([]);
+    setErrorMsg(null);
   }
 
   function handleToggleWebSearch() {
     if (webSearchOpen) {
+      clearSearch();
       setWebSearchOpen(false);
       return;
     }
@@ -197,6 +227,7 @@ export function ImageAttachmentsPanel({
   }
 
   async function handlePickInternetPhoto(candidate: InternetPhotoCandidate) {
+    if (!canAdd || saving) return;
     setImportingId(candidate.id);
     setErrorMsg(null);
     try {
@@ -204,14 +235,16 @@ export function ImageAttachmentsPanel({
         tripId,
         firebaseUid,
         imageUrl: candidate.fullUrl,
-        label: searchQuery?.trim() || candidate.title,
+        label: webQuery.trim() || candidate.title,
         uploadedBy: currentUserId,
       });
       if (att.localDataUrl) {
         setResolvedUrls((prev) => ({ ...prev, [att.id]: att.localDataUrl! }));
       }
       setWebSearchOpen(false);
-      onChange([...attachments, att], att.label);
+      if (!onChange({ kind: "add", photos: [att], limit: maxImages })) {
+        setErrorMsg("That photo couldn’t be added.");
+      }
     } catch {
       setErrorMsg("That photo can’t be saved. Pick another.");
     } finally {
@@ -219,18 +252,15 @@ export function ImageAttachmentsPanel({
     }
   }
 
-  function handleRename(att: ImageAttachment, name: string) {
-    const label = name.trim();
-    if (!label || label === att.label) return;
-    onChange(attachments.map((a) => (a.id === att.id ? { ...a, label } : a)));
+  function handleRename(att: ImageAttachment) {
+    if (canEdit && renamed && label.trim()) onChange({ kind: "rename", id: att.id, label: label.trim() });
+    resetLabel();
   }
 
   function handleDelete(att: ImageAttachment) {
-    void deleteTripImage(tripId, att.id, att.cloud);
-    if (lightboxImg?.id === att.id) {
-      setLightboxImg(null);
-    }
-    onChange(attachments.filter((a) => a.id !== att.id));
+    if (!canEdit) return;
+    setPreviewId(null);
+    onChange({ kind: "remove", id: att.id });
   }
 
   function handleDownload(att: ImageAttachment) {
@@ -272,7 +302,8 @@ export function ImageAttachmentsPanel({
               >
                 <button
                   type="button"
-                  onClick={() => setLightboxImg(att)}
+                  onClick={() => setPreviewId(att.id)}
+                  aria-haspopup="dialog"
                   className="block h-full w-full text-left focus:outline-none focus:ring-2 focus:ring-accent"
                   title={`View ${att.label}`}
                 >
@@ -284,6 +315,8 @@ export function ImageAttachmentsPanel({
                       decoding="async"
                       className="h-full w-full object-cover transition group-hover:scale-[1.03]"
                     />
+                  ) : resolvedUrls[att.id] === null ? (
+                    <span className="block text-center text-xs text-muted">Unavailable</span>
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-hint">
                       <Dots />
@@ -305,7 +338,7 @@ export function ImageAttachmentsPanel({
       )}
 
       {/* Upload + Fetch from Internet row */}
-      {canEdit && attachments.length < maxImages && (
+      {canAdd && (
         <div className="flex flex-wrap items-center gap-x-5">
           <input
             ref={fileInputRef}
@@ -319,6 +352,7 @@ export function ImageAttachmentsPanel({
             <button
               type="button"
               onClick={handleToggleWebSearch}
+              disabled={saving}
               aria-expanded={webSearchOpen}
               className="text-action"
             >
@@ -328,7 +362,7 @@ export function ImageAttachmentsPanel({
           )}
           <button
             type="button"
-            disabled={uploading}
+            disabled={saving}
             onClick={() => fileInputRef.current?.click()}
             className="text-action"
           >
@@ -337,31 +371,35 @@ export function ImageAttachmentsPanel({
             ) : (
               <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{uploading ? "Saving…" : uploadButtonLabel}</span>
+            <span aria-live="polite">{uploading ? "Saving…" : uploadButtonLabel}</span>
           </button>
         </div>
       )}
 
       {/* Internet Photo Finder Drawer */}
-      {webSearchOpen && (
+      {webSearchOpen && canAdd && (
         <div className="space-y-2.5">
           <div className="flex items-center gap-1.5">
             <input
               type="text"
               value={webQuery}
-              onChange={(e) => setWebQuery(e.target.value)}
+              onChange={(e) => {
+                clearSearch();
+                setWebQuery(e.target.value);
+              }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   void runWebPhotoSearch(webQuery);
                 }
               }}
               placeholder="Search photos"
-              className="sheet-field flex-1"
+              aria-label="Search photos"
+              className="sheet-field min-w-0 flex-1"
             />
             <button
               type="button"
-              disabled={webSearching}
+              disabled={webSearching || saving || !webQuery.trim()}
               onClick={() => void runWebPhotoSearch(webQuery)}
               className="primary disabled:opacity-60"
             >
@@ -375,7 +413,7 @@ export function ImageAttachmentsPanel({
           </div>
 
           {webSearching ? (
-            <div className="flex items-center justify-center gap-2 py-5 text-sm text-accent">
+            <div role="status" className="flex items-center justify-center gap-2 py-5 text-sm text-accent">
               <Dots />
               <span>Searching…</span>
             </div>
@@ -387,7 +425,7 @@ export function ImageAttachmentsPanel({
                   <button
                     key={cand.id}
                     type="button"
-                    disabled={Boolean(importingId)}
+                    disabled={saving}
                     onClick={() => void handlePickInternetPhoto(cand)}
                     className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-surface text-left hover:border-accent disabled:opacity-60"
                     title={`Tap to save: ${cand.title} (${cand.source})`}
@@ -402,7 +440,7 @@ export function ImageAttachmentsPanel({
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent px-1.5 py-1">
                       <p className="truncate text-xs font-semibold text-white">
-                        {isImporting ? "Saving..." : cand.title}
+                        {isImporting ? "Saving…" : cand.title}
                       </p>
                     </div>
                     {isImporting && (
@@ -420,17 +458,17 @@ export function ImageAttachmentsPanel({
       )}
 
       {errorMsg && (
-        <p className="text-sm font-medium text-danger">{errorMsg}</p>
+        <p role="alert" className="text-sm font-medium text-danger">{errorMsg}</p>
       )}
 
       <ModalSheet
         open={Boolean(lightboxImg)}
-        onClose={() => setLightboxImg(null)}
+        onClose={() => setPreviewId(null)}
         title="Image preview"
         actions={
           lightboxImg && (
             <>
-              <IconButton icon={Download} label="Download" onClick={() => handleDownload(lightboxImg)} />
+              <IconButton icon={Download} label="Download" disabled={!resolvedUrls[lightboxImg.id] && !lightboxImg.localDataUrl} onClick={() => handleDownload(lightboxImg)} />
               {canEdit && (
                 <IconButton icon={Trash2} label="Delete" className="text-danger" onClick={() => handleDelete(lightboxImg)} />
               )}
@@ -445,11 +483,13 @@ export function ImageAttachmentsPanel({
               <input
                 key={lightboxImg.id}
                 type="text"
-                defaultValue={lightboxImg.label}
+                value={label}
+                maxLength={120}
+                onChange={(e) => setLabel(e.target.value)}
                 readOnly={!canEdit}
-                onBlur={(e) => handleRename(lightboxImg, e.target.value)}
+                onBlur={() => handleRename(lightboxImg)}
                 onKeyDown={(e) => {
-                  if (e.key !== "Enter") return;
+                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
                   e.preventDefault();
                   e.currentTarget.blur();
                 }}
@@ -458,15 +498,20 @@ export function ImageAttachmentsPanel({
             </Field>
             </div>
             <div className="flex items-center justify-center rounded-lg bg-wash p-3">
-              {resolvedUrls[lightboxImg.id] ?? lightboxImg.localDataUrl ? (
+              {resolvedUrls[lightboxImg.id] || lightboxImg.localDataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={resolvedUrls[lightboxImg.id] ?? lightboxImg.localDataUrl}
+                  src={resolvedUrls[lightboxImg.id] || lightboxImg.localDataUrl}
                   alt={lightboxImg.label}
                   className="max-h-[70dvh] w-auto rounded-lg object-contain"
                 />
+              ) : resolvedUrls[lightboxImg.id] === null ? (
+                <div className="py-16 text-center text-sm text-muted" role="status">
+                  <p>This photo couldn’t load.</p>
+                  <button type="button" className="text-action" onClick={() => void retry(lightboxImg)}>Try again</button>
+                </div>
               ) : (
-                <div className="flex flex-col items-center gap-2 py-16 text-muted">
+                <div role="status" className="flex flex-col items-center gap-2 py-16 text-muted">
                   <Dots />
                   <span className="text-sm">Loading…</span>
                 </div>

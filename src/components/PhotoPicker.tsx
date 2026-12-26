@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dots } from "@/components/Dots";
 import { ImagePlus } from "@/components/icons";
 import { PlacePhoto } from "@/components/PlacePhoto";
@@ -24,6 +24,7 @@ interface PhotoPickerProps {
   /** The first one is the photo that shows */
   attachments: ImageAttachment[];
   onChange: (next: ImageAttachment[]) => void;
+  onPending: (pending: boolean) => void;
   /** What sits beside the photo */
   children: React.ReactNode;
 }
@@ -39,6 +40,7 @@ export function PhotoPicker({
   guideId,
   attachments,
   onChange,
+  onPending,
   children,
 }: PhotoPickerProps) {
   const canEdit = useCanEdit();
@@ -47,6 +49,15 @@ export function PhotoPicker({
   const [found, setFound] = useState<InternetPhotoCandidate[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const latest = useRef({ attachments, onChange, canEdit });
+  const request = useRef(0);
+  useLayoutEffect(() => {
+    latest.current = { attachments, onChange, canEdit };
+  });
+  useLayoutEffect(() => () => {
+    request.current++;
+    onPending(false);
+  }, [onPending]);
 
   useEffect(() => {
     if (!open || found) return;
@@ -61,17 +72,24 @@ export function PhotoPicker({
     };
   }, [open, found, name, city]);
 
-  async function use(id: string, load: () => Promise<ImageAttachment>, failed: string) {
+  async function choose(id: string, load: () => Promise<ImageAttachment>, failed: string) {
+    if (busy || !canEdit) return;
+    const turn = ++request.current;
+    onPending(true);
     setBusy(id);
     setError("");
     try {
       const photo = await load();
-      onChange([photo, ...attachments]);
+      if (turn !== request.current || !latest.current.canEdit) return;
+      latest.current.onChange([photo, ...latest.current.attachments]);
       setOpen(false);
     } catch {
-      setError(failed);
+      if (turn === request.current) setError(failed);
     } finally {
-      setBusy(null);
+      if (turn === request.current) {
+        setBusy(null);
+        onPending(false);
+      }
     }
   }
 
@@ -84,7 +102,7 @@ export function PhotoPicker({
           aria-label="Change photo"
           title="Change photo"
           aria-expanded={open}
-          disabled={!canEdit}
+          disabled={!canEdit || Boolean(busy)}
           onClick={() => setOpen(!open)}
         >
           <PlacePhoto thumbnail="small"
@@ -100,7 +118,7 @@ export function PhotoPicker({
         {children}
       </div>
 
-      {open && (
+      {open && canEdit && (
         <div className="photo-choices no-scrollbar" role="group" aria-label="Choose a photo">
           <button
             type="button"
@@ -138,7 +156,7 @@ export function PhotoPicker({
               aria-label={`Use ${photo.title}`}
               disabled={Boolean(busy)}
               onClick={() =>
-                void use(
+                void choose(
                   photo.id,
                   () =>
                     importInternetPhotoToTrip({
@@ -168,7 +186,7 @@ export function PhotoPicker({
           const file = e.target.files?.[0];
           e.target.value = "";
           if (!file) return;
-          void use(
+          void choose(
             "upload",
             () => uploadTripImage({ tripId, firebaseUid, file, uploadedBy: currentUserId }),
             "Use a JPG, PNG or WebP image"

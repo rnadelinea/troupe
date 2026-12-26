@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useDraftField } from "@/lib/use-draft";
 import { Field, FIELD } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { DEFAULT_WALK_MINUTES } from "@/lib/day-plan";
@@ -9,36 +9,29 @@ import type { TripDay } from "@/types/trip";
 
 interface DayEditorSheetProps {
   day: TripDay | null;
+  removed?: boolean;
   onClose: () => void;
   onSave: (day: TripDay) => void;
 }
 
-export function DayEditorSheet({ day, onClose, onSave }: DayEditorSheetProps) {
-  const [city, setCity] = useState("");
-  const [transfer, setTransfer] = useState("");
-  const [notes, setNotes] = useState("");
-  const [trainTime, setTrainTime] = useState("");
-  const [trainWalk, setTrainWalk] = useState(DEFAULT_WALK_MINUTES);
-  const [trainFrom, setTrainFrom] = useState("");
-
-  useEffect(() => {
-    if (!day) return;
-    setCity(day.city);
-    setTransfer(day.transferToCity ?? "");
-    setNotes(day.notes ?? "");
-    setTrainTime(day.lastTrain?.time ?? "");
-    setTrainWalk(day.lastTrain?.walkMinutes ?? DEFAULT_WALK_MINUTES);
-    setTrainFrom(day.lastTrain?.from ?? "");
-  }, [day]);
+export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheetProps) {
+  const [city, setCity, cityChanged] = useDraftField(day?.id, day?.city ?? "");
+  const [transfer, setTransfer, transferChanged] = useDraftField(day?.id, day?.transferToCity ?? "");
+  const [notes, setNotes, notesChanged] = useDraftField(day?.id, day?.notes ?? "");
+  const [trainTime, setTrainTime, timeChanged] = useDraftField(day?.id, day?.lastTrain?.time ?? "");
+  const [trainWalk, setTrainWalk, walkChanged] = useDraftField(day?.id, day?.lastTrain?.walkMinutes ?? DEFAULT_WALK_MINUTES);
+  const [trainFrom, setTrainFrom, fromChanged] = useDraftField(day?.id, day?.lastTrain?.from ?? "");
+  const dirty = cityChanged || transferChanged || notesChanged || timeChanged || walkChanged || fromChanged;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!day) return;
+    if (!day || removed) return;
+    if (!dirty) return onClose();
     onSave({
       ...day,
       city: city.trim() || day.city,
       transferToCity: transfer.trim() || undefined,
-      notes: notes.trim() || undefined,
+      notes: notesChanged ? notes.trim() || undefined : day.notes,
       lastTrain: trainTime
         ? {
             time: trainTime,
@@ -54,9 +47,11 @@ export function DayEditorSheet({ day, onClose, onSave }: DayEditorSheetProps) {
     <ModalSheet
       open={Boolean(day)}
       onClose={onClose}
+      dirty={dirty}
+      notice={removed && "This day was removed. You can still copy your notes."}
       title={day ? `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}` : "Edit day"}
       done={
-        <button type="submit" form="day-editor" className="sheet-done">
+        <button type="submit" form="day-editor" className="sheet-done" disabled={removed}>
           Save
         </button>
       }

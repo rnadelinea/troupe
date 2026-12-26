@@ -9,40 +9,51 @@ import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { TicketReader } from "@/components/TicketReader";
 import { scanTicket } from "@/lib/scan";
-import { fillBlanks, missingFrom, pickFlight, savedFlight, updateFromPass, type FoundFlight } from "@/lib/ticket";
+import { useCanEdit } from "@/lib/can-edit";
+import { fillBlanks, missingFrom, pickFlight, savedFlight, type FoundFlight } from "@/lib/ticket";
+import type { ApplyPass } from "@/lib/edits/details";
 import { AIRLINE_NAMES, airlineOf } from "@/lib/brands";
 import { timeInAir } from "@/lib/flights";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
 import { airportStep } from "@/lib/bookings";
 import { formatDuration } from "@/lib/travel";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
-import type { CurrencyCode, FlightDetail, ImageAttachment, Trip } from "@/types/trip";
+import type { PhotoChange } from "@/lib/edits/attachments";
+import type { CurrencyCode, FlightDetail, Trip } from "@/types/trip";
 
 const LEGS = ["Outbound", "Return", "Connecting", "Domestic"];
 
 function BookingCode({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
+  const code = useRef<HTMLSpanElement>(null);
+  const [status, setStatus] = useState<"copied" | "manual" | null>(null);
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1800);
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(null), status === "manual" ? 4500 : 1800);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus("copied");
+    } catch {
+      const selection = window.getSelection();
+      if (selection && code.current) selection.selectAllChildren(code.current);
+      setStatus("manual");
+    }
+  }
   return (
     <button
       type="button"
       className="booking-ref"
       title="Copy booking code"
-      onClick={() =>
-        void navigator.clipboard?.writeText(value).then(
-          () => setCopied(true),
-          () => {}
-        )
-      }
+      onClick={() => void copy()}
     >
-      <span className="sr-only" role="status">{copied ? "Copied" : "Booking code"}</span>
+      <small className={status === "manual" ? undefined : "sr-only"} role="status">
+        {status === "manual" ? "Copy manually" : status === "copied" ? "Copied" : "Copy booking code"}
+      </small>
       <b>
-        {value}
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        <span ref={code}>{value}</span>
+        {status === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </b>
     </button>
   );
@@ -61,15 +72,16 @@ export function FlightTicket({
   firebaseUid: string | null;
   currentUserId: string;
   onEdit: () => void;
-  onUpdateAttachments: (attachments: ImageAttachment[], addedLabel?: string) => void;
+  onUpdateAttachments: (edit: PhotoChange) => number;
 }) {
+  const canEdit = useCanEdit();
   const airline = airlineOf(flight.flightNumber, flight.airline);
   const air = timeInAir(flight);
   const route = `${flight.fromCode} to ${flight.toCode}`;
   return (
     <article className="booking booking-flight" aria-label={`${airline.name}, ${route}`}>
       {/* The whole ticket opens it. What's inside stays above */}
-      <button type="button" className="ticket-open" aria-haspopup="dialog" aria-label={`Edit ${route}`} onClick={onEdit} />
+      <button type="button" className="ticket-open" aria-haspopup="dialog" aria-label={`${canEdit ? "Edit" : "View"} ${route}`} onClick={onEdit} />
       <header>
         {airline.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -125,7 +137,7 @@ export function FlightTicket({
       {(flight.terminal || flight.bookingRef) && (
         <footer>
           <span className="ticket-gate">{flight.terminal}</span>
-          {flight.bookingRef && <BookingCode value={flight.bookingRef} />}
+          {flight.bookingRef && <BookingCode key={flight.bookingRef} value={flight.bookingRef} />}
         </footer>
       )}
     </article>
@@ -137,80 +149,87 @@ const blank = (date: string): Partial<FlightDetail> => ({
   date,
 });
 
-/** What a ticket says as a draft: the flight already in the trip if it is there, or a new one. */
-function draftOf(found: FoundFlight, trip: Trip): Partial<FlightDetail> & FoundFlight {
-  const flights = trip.details?.flights ?? [];
-  const saved = savedFlight(found, flights);
-  if (saved) {
-    return {
-      ...saved,
-      ...found,
-      airline: saved.airline || found.airline,
-      bookingRef: found.bookingRef ?? saved.bookingRef,
-    };
+type FlightDraft = Partial<FlightDetail> & FoundFlight;
+type TextField = Exclude<keyof FoundFlight, "isRefUnclear"> | "label" | "terminal" | "notes";
+
+/** Only fields the scan actually changes should override the live flight. */
+function ticketFields(found: FoundFlight, base: FlightDraft): FoundFlight {
+  const fields: FoundFlight = {};
+  for (const key of ["flightNumber", "fromCode", "toCode", "date", "departTime", "arriveTime", "bookingRef"] as const) {
+    if (found[key] && found[key] !== base[key]) fields[key] = found[key];
   }
-  const goesBack = flights.some(
-    (f) => f.fromCode === found.toCode && Boolean(found.date) && f.date < found.date!
-  );
-  return { label: goesBack ? "Return" : "Outbound", ...found };
+  if (!base.airline && found.airline) fields.airline = found.airline;
+  if (found.isRefUnclear) fields.isRefUnclear = true;
+  return fields;
 }
 
 /** Adds a flight, or edits the one it is given. */
 export function FlightSheet({
   open,
-  flight,
+  flightId,
   trip,
   firebaseUid,
   currentUserId,
   onClose,
   onSave,
+  onReadPass,
   onRemove,
   onUpdateAttachments,
 }: {
   open: boolean;
-  flight: FlightDetail | null;
+  flightId: string | null;
   trip: Trip;
   firebaseUid: string | null;
   currentUserId: string;
   onClose: () => void;
   onSave: (flight: FlightDetail) => void;
+  onReadPass: ApplyPass;
   onRemove: (flight: FlightDetail) => void;
-  onUpdateAttachments: (
-    flightId: string,
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) => void;
+  onUpdateAttachments: (flightId: string, edit: PhotoChange) => number;
 }) {
-  const [draft, setDraft] = useState<Partial<FlightDetail> & FoundFlight>(blank(trip.startDate));
-  const [fare, setFare] = useState("");
-  const [currency, setCurrency] = useState<CurrencyCode>("PHP");
-  const [scan, setScan] = useState<{ next?: FoundFlight; missing: string[] } | null>(null);
+  const canEdit = useCanEdit();
+  const [edits, setEdits] = useState<FlightDraft>({});
+  const [cost, setCost] = useState<{ amount: string; currency: CurrencyCode } | null>(null);
+  const [home, setHome] = useState<CurrencyCode>("PHP");
+  const [scan, setScan] = useState<{ next?: FoundFlight; matchId?: string } | null>(null);
   const [pass, setPass] = useState<{ flightId: string; text?: string; isProblem?: boolean } | null>(null);
-  const flightId = flight?.id;
-  // Reading a pass takes a few seconds, and the trip may change or the sheet close meanwhile
-  const latest = useRef({ trip, onSave });
+  const targetId = flightId ?? scan?.matchId;
+  const live = targetId ? trip.details?.flights.find((f) => f.id === targetId) : undefined;
+  const last = useRef<FlightDetail | undefined>(undefined);
+  if (live) last.current = live;
+  const flight = live ?? (last.current?.id === targetId ? last.current : undefined);
+  const removed = Boolean(targetId && !live);
+  const base: FlightDraft = flight ?? (scan ? {} : blank(trip.startDate));
+  const draft: FlightDraft = { ...base, ...edits };
+  if (edits.airport) draft.airport = { ...flight?.airport, ...edits.airport };
+  const fare = cost?.amount ?? (flight?.fare ? String(flight.fare.amount) : "");
+  const currency = cost?.currency ?? flight?.fare?.currency ?? home;
+  const dirty = Object.keys(edits).length > 0 || Boolean(cost);
+  const scans = useRef(new Map<string, symbol>());
   useLayoutEffect(() => {
-    latest.current = { trip, onSave };
-  });
-  useEffect(() => {
     if (open) {
       setPass((p) => (p && !p.text && p.flightId === flightId ? p : null));
-      setDraft(flight ?? blank(trip.startDate));
-      setFare(flight?.fare ? String(flight.fare.amount) : "");
-      setCurrency(flight?.fare?.currency ?? savedCurrency() ?? "PHP");
+      setEdits({});
+      setCost(null);
+      setHome(savedCurrency() ?? "PHP");
       setScan(null);
     }
-    // Refill only when another flight opens, not when its photos change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, flightId]);
+  }, [open, flightId, trip.id]);
 
-  const input = (key: keyof FlightDetail) => ({
+  const input = (key: TextField) => ({
     className: FIELD,
-    value: (draft[key] as string | undefined) ?? "",
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-      setDraft((d) => ({ ...d, [key]: e.target.value })),
+    value: draft[key] ?? "",
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+      const text = e.target.value;
+      setEdits((d) => {
+        const next = { ...d };
+        if (text === (base[key] ?? "")) delete next[key];
+        else next[key] = text;
+        return next;
+      });
+    },
   });
-  const value = (key: keyof FlightDetail) => ((draft[key] as string | undefined) ?? "").trim();
+  const value = (key: TextField) => (draft[key] ?? "").trim();
 
   const airportField = (part: "in" | "out", label: string, lengths: number[]) => {
     const { minutes } = airportStep(trip, {
@@ -228,7 +247,7 @@ export function FlightSheet({
           value={minutes}
           onChange={(e) => {
             const next = Number(e.target.value);
-            setDraft((d) => ({
+            setEdits((d) => ({
               ...d,
               airport: { ...d.airport, [part]: { offset: part === "in" ? -next : 0, minutes: next } },
             }));
@@ -248,9 +267,11 @@ export function FlightSheet({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!canEdit || removed) return;
+    if (flight && !dirty) return onClose();
     const flightNumber = value("flightNumber").toUpperCase();
     onSave({
-      id: flight?.id ?? draft.id ?? `flt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: flight?.id ?? `flt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       label: value("label") || "Flight",
       airline: value("airline") || airlineOf(flightNumber, "").name || "Flight",
       flightNumber,
@@ -262,49 +283,65 @@ export function FlightSheet({
       bookingRef: value("bookingRef").toUpperCase() || undefined,
       terminal: value("terminal") || undefined,
       notes: value("notes") || undefined,
-      attachments: flight?.attachments ?? draft.attachments,
+      attachments: flight?.attachments,
       ...(draft.airport ? { airport: draft.airport } : {}),
-      ...(Number(fare) > 0 ? { fare: { amount: Number(fare), currency } } : {}),
-      addedBy: flight?.addedBy ?? draft.addedBy ?? currentUserId,
-      addedAt: flight?.addedAt ?? draft.addedAt ?? new Date().toISOString(),
+      fare: !cost ? flight?.fare : Number(fare) > 0 ? { amount: Number(fare), currency } : undefined,
+      addedBy: flight?.addedBy ?? currentUserId,
+      addedAt: flight?.addedAt ?? new Date().toISOString(),
     });
     onClose();
   }
 
-  const { missing = [], next } = scan ?? {};
+  const missing = scan ? missingFrom(draft) : [];
+  const next = scan?.next;
 
   function fillFrom(flights: FoundFlight[]): string | void {
     if (!scan) {
-      const picked = pickFlight(flights, trip.details?.flights ?? []);
-      const filled = draftOf(picked.flight, trip);
-      setScan({ next: picked.next, missing: missingFrom(filled) });
-      setDraft(filled);
+      const saved = trip.details?.flights ?? [];
+      const picked = pickFlight(flights, saved);
+      if (!picked.flight) return "No flight found on that ticket.";
+      const found = picked.flight;
+      const match = savedFlight(found, saved);
+      const goesBack = saved.some((f) => f.fromCode === found.toCode && found.date && f.date < found.date);
+      setScan({ next: picked.next, matchId: match?.id });
+      setEdits((d) => ({
+        ...(!match ? { label: goesBack ? "Return" : "Outbound" } : {}),
+        ...ticketFields(found, match ?? {}),
+        ...d,
+      }));
       return;
     }
     const filled = fillBlanks(draft, flights);
     if (!filled) return "That ticket is for a different flight.";
     const left = missingFrom(filled);
-    setDraft(filled);
-    setScan({ ...scan, missing: left });
+    setEdits((d) => ({ ...d, ...ticketFields(filled, draft) }));
     if (left.length === missing.length) return `No ${left.join(" or ")} on that one. Try your boarding pass, or type it in.`;
   }
 
   /** The picture is already saved. This brings the flight in line with what it says. */
-  async function readBoardingPass(id: string, near: string, files: File[]) {
+  async function readBoardingPass(source: FlightDetail, files: File[], ids: string[]) {
+    const id = source.id;
+    const request = Symbol();
+    scans.current.set(id, request);
     setPass({ flightId: id });
     const say = (text: string, isProblem = false) =>
       setPass((p) => (p?.flightId === id ? { flightId: id, text, isProblem } : p));
     const found: FoundFlight[] = [];
-    for (const file of files) found.push(...(await scanTicket(file, near).catch(() => [])));
+    for (const file of files) {
+      found.push(...(await scanTicket(file, source.date).catch(() => [])));
+      if (scans.current.get(id) !== request) return;
+    }
+    scans.current.delete(id);
     if (found.length === 0) {
       say("Saved, but the flight on it couldn’t be read. Add a closer scan of your ticket to fill in the details.", true);
       return;
     }
-    const { trip: now, onSave: save } = latest.current;
-    const flights = now.details?.flights ?? [];
-    const saved = flights.find((f) => f.id === id);
-    if (!saved) return;
-    const update = updateFromPass(saved, found, flights);
+    const update = onReadPass(source, found, ids);
+    if (update === "unavailable") {
+      setPass((p) => p?.flightId === id ? null : p);
+      return;
+    }
+    if (update === "changed") return say("The flight changed while we read the pass. We kept the newer details.", true);
     if (!update) {
       const [other] = found;
       const name = other.fromCode && other.toCode ? `${other.fromCode} to ${other.toCode}` : other.flightNumber;
@@ -315,11 +352,6 @@ export function FlightSheet({
       say("Your boarding pass matches these details.");
       return;
     }
-    save(update.flight);
-    const { flightNumber, airline, fromCode, toCode, date, departTime, arriveTime, bookingRef } = update.flight;
-    setDraft((d) =>
-      d.id === id ? { ...d, flightNumber, airline, fromCode, toCode, date, departTime, arriveTime, bookingRef } : d
-    );
     say(`Updated from your boarding pass: ${update.changed.join(", ")}.`);
   }
 
@@ -327,22 +359,24 @@ export function FlightSheet({
     <ModalSheet
       open={open}
       onClose={onClose}
-      title={flight ? "Edit flight" : "Add a flight"}
-      done={
+      title={!canEdit || removed ? "Flight" : flight ? "Edit flight" : "Add a flight"}
+      dirty={dirty}
+      notice={removed && <p role="status">This flight was removed. You can still copy your notes.</p>}
+      done={canEdit && !removed && (
         <button type="submit" form="flight-form" className="sheet-done">
           Save
         </button>
-      }
+      )}
     >
       <form id="flight-form" onSubmit={handleSubmit} className="space-y-3">
-        {open && !flight && (!scan || missing.length > 0) && (
+        {open && canEdit && !removed && !flightId && (!scan || missing.length > 0) && (
           <TicketReader
             near={trip.startDate}
             label={scan ? `Scan ticket for ${missing.length > 1 ? "the rest" : missing[0]}` : undefined}
             onFound={fillFrom}
           />
         )}
-        {scan && (missing.length === 0 || next) && (
+        {scan && !removed && (missing.length === 0 || next) && (
           <p role="status" className="ticket-note text-muted">
             {missing.length === 0 &&
               (draft.date! < trip.startDate || draft.date! > trip.endDate
@@ -356,7 +390,7 @@ export function FlightSheet({
               }, save this and scan again.`}
           </p>
         )}
-        <div className="slip">
+        <fieldset className="slip min-w-0" disabled={!canEdit}>
           <div className="slip-row">
             <Field label="Flight number">
               <input type="text" placeholder={scan ? "" : "5J 5054"} autoCapitalize="characters" {...input("flightNumber")} />
@@ -372,10 +406,10 @@ export function FlightSheet({
           </div>
           <div className="slip-row slip-pair">
             <Field label="From">
-              <input type="text" required maxLength={5} placeholder="MNL" autoCapitalize="characters" {...input("fromCode")} />
+              <input type="text" required pattern=".*\S.*" maxLength={5} placeholder="MNL" autoCapitalize="characters" {...input("fromCode")} />
             </Field>
             <Field label="To">
-              <input type="text" required maxLength={5} placeholder="KIX" autoCapitalize="characters" {...input("toCode")} />
+              <input type="text" required pattern=".*\S.*" maxLength={5} placeholder="KIX" autoCapitalize="characters" {...input("toCode")} />
             </Field>
           </div>
           <div className="slip-row">
@@ -419,11 +453,11 @@ export function FlightSheet({
                 inputMode="decimal"
                 placeholder="Optional"
                 value={fare}
-                onChange={(e) => setFare(e.target.value)}
+                onChange={(e) => setCost({ amount: e.target.value, currency })}
               />
             </Field>
             <Field label="Currency">
-              <select value={currency} onChange={(e) => setCurrency(e.target.value as CurrencyCode)}>
+              <select value={currency} onChange={(e) => setCost({ amount: fare, currency: e.target.value as CurrencyCode })}>
                 {SUPPORTED_CURRENCIES.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
@@ -433,18 +467,19 @@ export function FlightSheet({
           <Field label="Notes">
             <textarea rows={2} {...input("notes")} />
           </Field>
-        </div>
-        {flight && (
+        </fieldset>
+        {flight && flightId && !removed && (
           <div className="slip">
             <ImageAttachmentsPanel
+              key={flight.id}
               tripId={trip.id}
               firebaseUid={firebaseUid}
               currentUserId={currentUserId}
               attachments={flight.attachments ?? []}
               compact
               uploadButtonLabel="Add boarding pass"
-              onChange={(next, addedLabel) => onUpdateAttachments(flight.id, next, addedLabel)}
-              onAdded={(files) => void readBoardingPass(flight.id, flight.date, files)}
+              onChange={(edit) => onUpdateAttachments(flight.id, edit)}
+              onAdded={(files, ids) => void readBoardingPass(flight, files, ids)}
             />
             {pass?.flightId === flight.id && (
               <p
@@ -457,7 +492,7 @@ export function FlightSheet({
             )}
           </div>
         )}
-        {flight && (
+        {flight && flightId && canEdit && !removed && (
           <div className="slip">
             <button
               type="button"

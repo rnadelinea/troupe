@@ -25,19 +25,28 @@ html:has(.view-plan) {
 }
 .calendar-top .page-title {
   min-height: 48px;
+  /* Keep the flag behind the controls as the title crosses full opacity. */
+  isolation: isolate;
 }
 /* useTuck takes the title's 42px out of the page once it has scrolled away.
-   --peek, from 0 to 1, is how much of it a pull has brought back. */
+   --peek is the fraction still showing, in either direction. */
+@media (max-width: 899px), (max-height: 530px) {
+  .calendar-top:not([data-held]) .page-title {
+    opacity: var(--peek, 1);
+  }
+  .calendar-top:is([data-faded], [data-tucked]) {
+    --peek: 0;
+  }
+  .calendar-top:is([data-faded], [data-tucked]):not([data-held]) .page-title {
+    pointer-events: none;
+  }
+}
 @media (max-width: 899px) and (min-height: 531px) {
   .planning-layout:not(.mode-grid, .mode-map) .calendar-top:not([data-tucked], [data-held]) {
     top: -42px;
   }
   .calendar-top[data-tucked] .page-title {
-    margin-top: calc((var(--peek, 0) - 1) * 42px);
-    opacity: var(--peek, 0);
-  }
-  .calendar-top[data-tucked]:not([style*="--peek"]) .page-title {
-    pointer-events: none;
+    margin-top: calc((var(--peek) - 1) * 42px);
   }
 }
 .date-grid {

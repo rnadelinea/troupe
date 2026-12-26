@@ -376,7 +376,12 @@ export const PlanTab = memo(function PlanTab({
       </div>
 
       <RemoveBar />
-      <DayEditorSheet day={editingDay} onClose={closeEditor} onSave={onUpdateDay} />
+      <DayEditorSheet
+        day={trip.days.find((d) => d.id === editingDay?.id) ?? editingDay}
+        removed={Boolean(editingDay && !trip.days.some((d) => d.id === editingDay.id))}
+        onClose={closeEditor}
+        onSave={onUpdateDay}
+      />
       <RunningLateSheet
         open={late}
         onClose={closeLate}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCanEdit } from "@/lib/can-edit";
+import { useDraftField } from "@/lib/use-draft";
 import { ArrowDownUp, Check } from "lucide-react";
 import { Bus, Car, Ferry, Footprints, TrainFront } from "@/components/icons";
 import { Field } from "@/components/Field";
@@ -79,25 +80,32 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
   onRemove: (item: ItineraryItem) => void;
   onClose: () => void;
 }) {
-  const item = draft.item;
+  const canEdit = useCanEdit();
+  const latest = draft.item && trip.items.find((i) => i.id === draft.item?.id);
+  const removed = Boolean(draft.item && !latest);
+  const item = latest ?? draft.item;
+  const key = item?.id ?? trip.id;
   const saved = item?.ride;
   const budget = item && getEffectiveField(item.budget);
-  const [dayId, setDayId] = useState(draft.dayId);
+  const [dayId, setDayId, moved] = useDraftField(key, item?.dayId ?? draft.dayId);
   const day = trip.days.find(d => d.id === dayId);
-  const [mode, setMode] = useState<TransitRide["mode"]>(saved?.mode ?? "rail");
-  const [operator, setOperator] = useState(saved?.operator ?? "");
-  const [line, setLine] = useState(saved?.line ?? "");
-  const [from, setFrom] = useState(saved?.from ?? draft.from ?? "");
-  const [to, setTo] = useState(saved?.to ?? draft.to ?? "");
-  const [depart, setDepart] = useState(formatMinutesToTime(draft.start));
-  const [arrive, setArrive] = useState(formatMinutesToTime(Math.min(1440, draft.start + (item?.durationMinutes ?? 30))));
-  const [fare, setFare] = useState(budget ? String(budget.amount) : "");
-  const [currency, setCurrency] = useState<CurrencyCode>(budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? savedCurrency() ?? "PHP");
-  const [notes, setNotes] = useState(item?.notes ?? "");
+  const [mode, setMode, modeChanged] = useDraftField<TransitRide["mode"]>(key, saved?.mode ?? "rail");
+  const [operator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
+  const [line, setLine, lineChanged] = useDraftField(key, saved?.line ?? "");
+  const [from, setFrom, fromChanged] = useDraftField(key, saved?.from ?? draft.from ?? "");
+  const [to, setTo, toChanged] = useDraftField(key, saved?.to ?? draft.to ?? "");
+  const initialStart = item?.startMinutes ?? draft.start;
+  const [depart, setDepart, departChanged] = useDraftField(key, formatMinutesToTime(initialStart));
+  const [arrive, setArrive, arriveChanged] = useDraftField(key, formatMinutesToTime(Math.min(1440, initialStart + (item?.durationMinutes ?? 30))));
+  const [fare, setFare, fareChanged] = useDraftField(key, budget ? String(budget.amount) : "");
+  const [currency, setCurrency, currencyChanged] = useDraftField<CurrencyCode>(key, budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? savedCurrency() ?? "PHP");
+  const [notes, setNotes, notesChanged] = useDraftField(key, item?.notes ?? "");
+  const routeChanged = modeChanged || operatorChanged || lineChanged || fromChanged || toChanged;
+  const dirty = routeChanged || moved || departChanged || arriveChanged || fareChanged || currencyChanged || notesChanged;
   const start = minutes(depart);
   const end = arrive === "00:00" && start > 0 ? 1440 : minutes(arrive);
   const duration = end - start;
-  const valid = Boolean(day && from.trim() && to.trim() && duration > 0);
+  const valid = Boolean(day && !removed && canEdit && from.trim() && to.trim() && duration > 0);
   const conflict = trip.items.find(i => i.dayId === dayId && i.id !== item?.id && !i.isAllDay &&
     i.startMinutes < end && i.startMinutes + i.durationMinutes > start);
   const ride: TransitRide = {
@@ -110,14 +118,18 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!valid) return;
+    if (item && !dirty) return dismissSheet(e.currentTarget as Element);
     const title = ride.line || ride.operator ? service : modes[mode].label + " · " + ride.from + " → " + ride.to;
     onSave({
-      ...item, id: item?.id ?? `it-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, dayId, title, ride,
-      category: "transit", startMinutes: start, durationMinutes: duration,
-      notes: notes.trim(), addedBy: item?.addedBy ?? userId, updatedBy: userId,
+      ...item, id: item?.id ?? `it-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, dayId,
+      title: item && !routeChanged ? item.title : title,
+      ride: saved && !routeChanged ? saved : ride,
+      category: "transit", startMinutes: start,
+      durationMinutes: item && !departChanged && !arriveChanged ? item.durationMinutes : duration,
+      notes: item && !notesChanged ? item.notes : notes.trim(), addedBy: item?.addedBy ?? userId, updatedBy: userId,
       updatedAt: new Date().toISOString(),
-      location: { auto: null, manual: null, isOverridden: false, source: "manual" },
-      budget: {
+      location: item?.location ?? { auto: null, manual: null, isOverridden: false, source: "manual" },
+      budget: item && !fareChanged && !currencyChanged ? item.budget : {
         auto: null, isOverridden: fare !== "", source: "manual",
         manual: fare === "" ? null : { amount: Number(fare), currency, unit: "per_person" },
       },
@@ -126,9 +138,12 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
   }
 
   return (
-    <ModalSheet open onClose={onClose} title={item ? "Edit transit" : "Add transit"}
-      done={<button form="ride-form" type="submit" className="sheet-done" disabled={!valid}>{item ? "Save" : "Add"}</button>}>
-      <form id="ride-form" className="ride-form" onSubmit={save}>
+    <ModalSheet open onClose={onClose} title={!canEdit ? "Transit" : item ? "Edit transit" : "Add transit"}
+      dirty={dirty}
+      notice={removed ? "This ride was removed. You can still copy your notes." : !day && "This day was removed. Choose another day."}
+      done={canEdit && <button form="ride-form" type="submit" className="sheet-done" disabled={!valid}>{item ? "Save" : "Add"}</button>}>
+      <form id="ride-form" onSubmit={save}>
+        <fieldset disabled={!canEdit} className="ride-form min-w-0">
         <div className="ride-modes" role="group" aria-label="Transport">
           {(Object.keys(modes) as TransitRide["mode"][]).map(key => {
             const { icon: Icon, label } = modes[key];
@@ -162,6 +177,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
         <div className="slip">
           <Field label="Day">
             <select value={dayId} onChange={e => setDayId(e.target.value)}>
+              {!day && <option value={dayId} disabled>Choose a day</option>}
               {trip.days.map(d => <option key={d.id} value={d.id}>{formatDayShortDate(d.date)} · {d.city}</option>)}
             </select>
           </Field>
@@ -180,7 +196,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
             <textarea rows={2} placeholder="Platform, seat or transfer details" value={notes} onChange={e => setNotes(e.target.value)} />
           </Field>
         </div>
-        {item && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove(item); dismissSheet(e.currentTarget); }}>Remove transit</button>}
+        {item && canEdit && !removed && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove(item); dismissSheet(e.currentTarget); }}>Remove transit</button>}
+        </fieldset>
       </form>
     </ModalSheet>
   );

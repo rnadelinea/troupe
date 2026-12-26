@@ -298,11 +298,13 @@ export async function getTripImageDataUrl(
   tripId: string,
   imageId: string,
   localDataUrl?: string,
-  cloud?: boolean
+  cloud?: boolean,
+  retry = false
 ): Promise<string | null> {
   if (localDataUrl) return localDataUrl;
 
   const key = cacheKey(tripId, imageId);
+  if (retry) missing.delete(key);
   const mem = memoryCache.get(key);
   if (mem) {
     remember(key, mem);

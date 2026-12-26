@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ClipboardPaste, ScanLine } from "lucide-react";
 import { Dots } from "@/components/Dots";
 import { ScanError, scanTicket } from "@/lib/scan";
@@ -22,34 +22,34 @@ export function TicketReader({
   const [reading, setReading] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [error, setError] = useState("");
-  // A scan that finishes after the sheet closed must not fill in the next one
-  const live = useRef(true);
-  useEffect(() => {
-    live.current = true;
+  // A scan can outlast the sheet or the values that were in it when it started.
+  const deliver = useRef<typeof onFound | null>(onFound);
+  useLayoutEffect(() => {
+    deliver.current = onFound;
     return () => {
-      live.current = false;
+      deliver.current = null;
     };
-  }, []);
+  }, [onFound]);
 
   async function read(file: File) {
     setReading(true);
     setError("");
     try {
       const found = await scanTicket(file, near);
-      if (live.current) setError(onFound(found) || "");
+      if (deliver.current) setError(deliver.current(found) || "");
     } catch (e) {
-      if (live.current) {
+      if (deliver.current) {
         setError(e instanceof ScanError ? e.message : "Couldn’t read that. Check your connection and try again.");
       }
     } finally {
-      if (live.current) setReading(false);
+      if (deliver.current) setReading(false);
     }
   }
 
   function readText(text: string) {
     const found = readTicket(text, near);
     if (found.length > 0) {
-      setError(onFound(found) || "");
+      setError(deliver.current?.(found) || "");
       setPasting(false);
     } else setError("No flight number in that text. Copy the whole email and try again.");
     return found.length > 0;
@@ -57,7 +57,15 @@ export function TicketReader({
 
   async function paste() {
     setError("");
-    const text = await navigator.clipboard?.readText().catch(() => "");
+    setReading(true);
+    let text = "";
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      // Offer a paste field when the browser doesn't allow clipboard access.
+    }
+    if (!deliver.current) return;
+    setReading(false);
     if (!text?.trim() || !readText(text)) setPasting(true);
   }
 
@@ -92,6 +100,7 @@ export function TicketReader({
         {pasting ? (
           <textarea
             autoFocus
+            disabled={reading}
             rows={3}
             className="sheet-field w-full"
             aria-label="Booking email"

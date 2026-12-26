@@ -10,6 +10,7 @@ import {
   type PlaceListCategoryKey,
 } from "@/lib/city-catalog";
 import { findGuide, notOnThen } from "@/lib/guide";
+import { placeMatchKey } from "@/lib/place-match";
 import { FALLBACK_RATES_TO_PHP, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import type {
   CurrencyCode,
@@ -122,7 +123,7 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
 
 const resolvedCoordsCache = new Map<
   string,
-  { lat: number; lng: number; city: string; country?: string } | null
+  { lat: number; lng: number; city: string; country?: string }
 >();
 
 export async function resolveCityCoordsClient(
@@ -143,22 +144,17 @@ export async function resolveCityCoordsClient(
 
   const key = normalizeDestinationToken(trimmed);
   if (!key) return null;
-  if (resolvedCoordsCache.has(key)) {
-    return resolvedCoordsCache.get(key) ?? null;
-  }
+  const cached = resolvedCoordsCache.get(key);
+  if (cached) return cached;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
     const url = `https://photon.komoot.io/api/?lang=en&limit=1&q=${encodeURIComponent(
       trimmed
     )}`;
     const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) {
-      resolvedCoordsCache.set(key, null);
-      return null;
-    }
+    if (!res.ok) return null;
     const json = (await res.json()) as {
       features?: Array<{
         geometry: { coordinates: [number, number] };
@@ -166,11 +162,9 @@ export async function resolveCityCoordsClient(
       }>;
     };
     const first = json.features?.[0];
-    if (!first) {
-      resolvedCoordsCache.set(key, null);
-      return null;
-    }
+    if (!first) return null;
     const [lng, lat] = first.geometry.coordinates;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
     const out = {
       lat,
       lng,
@@ -180,8 +174,9 @@ export async function resolveCityCoordsClient(
     resolvedCoordsCache.set(key, out);
     return out;
   } catch {
-    resolvedCoordsCache.set(key, null);
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -788,12 +783,12 @@ export async function searchPlacesClient(params: {
 
   // Empty query -> show local catalog suggestions for the active city (or live discovery if empty)
   if (!q) {
-    const cityMatches = filterByCategory(
-      matchCatalogFromList(catalogPlaces, contextCities, {
-        limit: 45,
-        prioritizeFirstCity: true,
-      }).map(catalogPlaceToSearchResult)
-    );
+    // Apply the filter before the limit so a cafe late in the catalog is still found.
+    const matching = category === "all" ? catalogPlaces : catalogPlaces.filter((p) => p.listCategoryKey === category);
+    const cityMatches = matchCatalogFromList(matching, contextCities, {
+      limit: 45,
+      prioritizeFirstCity: true,
+    }).map(catalogPlaceToSearchResult);
 
     if (cityMatches.length > 0 || params.skipLive) {
       // Everything in the city itself, topped up from the rest of the trip
@@ -817,6 +812,7 @@ export async function searchPlacesClient(params: {
 
   const queryDestination = resolveCityMeta(q);
   const normTokens = normalizeDestinationToken(q).split(/\s+/).filter(Boolean);
+  if (!normTokens.length) return { results: [], source: "empty" };
 
   const catalogMatches: PlaceSearchResult[] = filterByCategory(
     catalogPlaces
@@ -862,19 +858,19 @@ export async function searchPlacesClient(params: {
       cityCoords
     );
     if (nomResults.length > 0) {
-      const seenLive = new Set(liveResults.map((r) => normalizeDestinationToken(r.name)));
+      const seenLive = new Set(liveResults.map(placeMatchKey));
       liveResults = [
         ...liveResults,
-        ...nomResults.filter((r) => !seenLive.has(normalizeDestinationToken(r.name))),
+        ...nomResults.filter((r) => !seenLive.has(placeMatchKey(r))),
       ];
       liveSource = liveSource ? "photon" : "nominatim";
     }
   }
 
-  const seen = new Set(catalogMatches.map((c) => normalizeDestinationToken(c.name)));
+  const seen = new Set(catalogMatches.map(placeMatchKey));
   // The live search can return one place twice
   const ids = new Set<string>();
-  const live = filterByCategory(liveResults).filter((r) => !seen.has(normalizeDestinationToken(r.name)));
+  const live = filterByCategory(liveResults).filter((r) => !seen.has(placeMatchKey(r)));
   // "ramen" on a Tokyo day means Tokyo's, before the ones listed for other cities
   const fromCity = (r: PlaceSearchResult) => {
     const name = normalizeDestinationToken(r.name);
@@ -910,6 +906,7 @@ export function placeResultToSavedPlace(
     memberId: string;
     placeLists?: PlaceList[];
     explicitListIds?: string[];
+    home?: CurrencyCode;
   }
 ): SavedPlace {
   const now = new Date().toISOString();
@@ -996,7 +993,7 @@ export function placeResultToSavedPlace(
             currency: item.estimatedPrice.currency,
             unit: "per_person",
           }
-        : { amount: 0, currency: "PHP", unit: "per_person" },
+        : { amount: 0, currency: opts.home ?? "PHP", unit: "per_person" },
       manual: null,
       isOverridden: false,
       source: item.klookUrl ? "klook" : "estimate",
@@ -1054,24 +1051,22 @@ export async function suggestPlacesForTripClient(params: {
     );
   });
 
-  const existingNames = new Set(
-    suggestions.map((s) => normalizeDestinationToken(s.name))
-  );
+  const existingPlaces = new Set(suggestions.map(placeMatchKey));
 
   // Nobody should wait for these to start their trip
   const found = await Promise.all(
     uncoveredCities.slice(0, 3).map((city) =>
       Promise.race([
-        discoverLivePlacesForCity({ city, category: "all", excludeNames: existingNames, limit: 6 }).catch(() => []),
+        discoverLivePlacesForCity({ city, category: "all", limit: 6 }).catch(() => []),
         new Promise<PlaceSearchResult[]>((give) => setTimeout(() => give([]), 5000)),
       ])
     )
   );
   for (const live of found) {
     for (const item of live) {
-      const norm = normalizeDestinationToken(item.name);
-      if (existingNames.has(norm)) continue;
-      existingNames.add(norm);
+      const key = placeMatchKey(item);
+      if (existingPlaces.has(key)) continue;
+      existingPlaces.add(key);
       suggestions.push(
         placeResultToSavedPlace(item, { memberId, placeLists: lists })
       );

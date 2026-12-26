@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useRef, useState } from "react";
-import { ExternalLink, MapPinned } from "lucide-react";
+import { Check, ExternalLink, MapPinned } from "lucide-react";
 import { Dots } from "@/components/Dots";
 import { Bookmark, TrainFront } from "@/components/icons";
 import { KlookMark } from "@/components/KlookMark";
@@ -14,7 +14,9 @@ import { PlacePhoto } from "@/components/PlacePhoto";
 import { TypePicker } from "@/components/TypePicker";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
 import { resolveCityMeta } from "@/lib/city-catalog";
+import { savedPlaceLookup } from "@/lib/place-match";
 import {
+  placeResultToSavedPlace,
   searchPlacesClient,
   type DiscoverCategoryFilter,
   type PlaceSearchResult,
@@ -28,7 +30,6 @@ import {
 import { lookupKlookClient, type KlookCatalogItem as KlookItem } from "@/lib/klook-client";
 import type {
   CurrencyCode,
-  DataSource,
   ExchangeRatesState,
   PlaceCategory,
   PlaceList,
@@ -97,12 +98,17 @@ export function AddPlaceModal({
 }: AddPlaceModalProps) {
   const [mode, setMode] = useState<"places" | "klook" | "custom">(initialMode);
   const [selectedListId, setSelectedListId] = useState<string>(defaultListId ?? "");
+  const findSaved = savedPlaceLookup(savedPlaces);
+  const alreadySaved = (place?: SavedPlace) => Boolean(place && (!selectedListId || place.listIds?.includes(selectedListId)));
 
   // Places Search state
   const [placeQuery, setPlaceQuery] = useState("");
   const [searchCity, setSearchCity] = useState(activeCity);
   const [searchCategory, setSearchCategory] = useState<DiscoverCategoryFilter>("all");
   const [placeLoading, setPlaceLoading] = useState(false);
+  const [waitingForLive, setWaitingForLive] = useState(false);
+  const [placeNotice, setPlaceNotice] = useState<string | null>(null);
+  const searchTimer = useRef<number | undefined>(undefined);
   const [placeResults, setPlaceResults] = useState<PlaceSearchItem[]>([]);
   // The first screenful opens with the sheet, the rest follow once it has settled
   const [showAll, setShowAll] = useState(false);
@@ -121,6 +127,8 @@ export function AddPlaceModal({
   const [klookResults, setKlookResults] = useState<KlookItem[]>([]);
   const [visibleKlook, setVisibleKlook] = useState(24);
   const lookupRequest = useRef(0);
+  const klookTimer = useRef<number | undefined>(undefined);
+  const [waitingForKlook, setWaitingForKlook] = useState(false);
   const [klookNotice, setKlookNotice] = useState<string | null>(null);
   const [klookSearchUrl, setKlookSearchUrl] = useState<string | null>(null);
 
@@ -139,6 +147,7 @@ export function AddPlaceModal({
   const [customDuration, setCustomDuration] = useState(90);
   const [customNotes, setCustomNotes] = useState("");
   const [customNights, setCustomNights] = useState(1);
+  const customForm = useRef<HTMLFormElement>(null);
   const isStay = customCategory === "stay";
   // "Dinner" again starts out like the last one, until you say otherwise
   const pickedRef = useRef({ category: false, duration: false });
@@ -156,6 +165,11 @@ export function AddPlaceModal({
     if (!open) return;
     setMode(initialMode);
     pickedRef.current = { category: false, duration: false };
+    setCustomName("");
+    setCustomAddress("");
+    setCustomAmount("");
+    setCustomNotes("");
+    setCustomUnit("per_person");
     setCustomCategory("sight");
     setCustomDuration(90);
     setCustomNights(1);
@@ -170,59 +184,67 @@ export function AddPlaceModal({
     setPlaceResults([]);
     setKlookResults([]);
     setKlookSearchUrl(null);
-  }, [open, initialMode, activeCity, defaultListId]);
+    // A companion editing this day's city should not reset an open form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  // Refresh suggestions when modal opens or city/mode/category changes
   useEffect(() => {
-    if (!open) return;
-    if (mode === "places") {
-      const trimmed = placeQuery.trim();
-      if (!trimmed) {
-        void runPlaceSearch("", false, searchCity, searchCategory);
-      } else {
-        // Immediate 0ms local catalog filter, followed by debounced live search
-        void runPlaceSearch(trimmed, true, searchCity, searchCategory);
-        if (trimmed.length >= 2) {
-          const timer = window.setTimeout(() => {
-            void runPlaceSearch(trimmed, false, searchCity, searchCategory);
-          }, 300);
-          return () => window.clearTimeout(timer);
-        }
-      }
-    } else if (mode === "klook") {
-      setKlookResults([]);
-      setKlookNotice(null);
-      void runKlookLookup("", false);
+    if (!open || mode !== "places") return;
+    const q = placeQuery.trim();
+    setPlaceResults([]);
+    setPlaceNotice(null);
+    setWaitingForLive(q.length >= 2);
+    void runPlaceSearch(q, Boolean(q));
+    if (q.length >= 2) {
+      searchTimer.current = window.setTimeout(() => void runPlaceSearch(q), 300);
     }
+    return () => {
+      searchSeqRef.current++;
+      window.clearTimeout(searchTimer.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mode, searchCity, searchCategory, placeQuery, tripCitiesKey]);
 
-  async function runPlaceSearch(
-    q: string,
-    skipLive = false,
-    cityOverride?: string,
-    catOverride?: DiscoverCategoryFilter
-  ) {
+  async function runPlaceSearch(q: string, skipLive = false) {
     const seq = ++searchSeqRef.current;
-    if (!skipLive) setPlaceLoading(true);
+    if (!skipLive) {
+      window.clearTimeout(searchTimer.current);
+      setWaitingForLive(false);
+    }
+    setPlaceLoading(true);
+    setPlaceNotice(null);
     try {
-      const data = await searchPlacesClient({
-        q,
-        city: cityOverride ?? searchCity,
-        tripCities,
-        category: catOverride ?? searchCategory,
-        skipLive,
-      });
-      if (seq !== searchSeqRef.current) return;
-      setPlaceResults(data.results ?? []);
+      const data = await searchPlacesClient({ q, city: searchCity, tripCities, category: searchCategory, skipLive });
+      if (seq === searchSeqRef.current) setPlaceResults(data.results);
+    } catch {
+      if (seq === searchSeqRef.current) setPlaceNotice("Couldn’t search places. Try again.");
     } finally {
-      if (seq === searchSeqRef.current && !skipLive) {
-        setPlaceLoading(false);
-      }
+      if (seq === searchSeqRef.current) setPlaceLoading(false);
     }
   }
 
-  async function runKlookLookup(input: string, isExplicitSubmit = true) {
+  useEffect(() => {
+    if (!open || mode !== "klook") return;
+    setKlookResults([]);
+    setKlookSearchUrl(null);
+    setKlookNotice(null);
+    setKlookLoading(false);
+    setWaitingForKlook(Boolean(klookInput.trim()));
+    if (klookInput.trim()) {
+      klookTimer.current = window.setTimeout(() => void runKlookLookup(klookInput), 300);
+    } else {
+      void runKlookLookup("");
+    }
+    return () => {
+      lookupRequest.current++;
+      window.clearTimeout(klookTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mode, activeCity, klookInput, tripCitiesKey]);
+
+  async function runKlookLookup(input: string) {
+    window.clearTimeout(klookTimer.current);
+    setWaitingForKlook(false);
     const request = ++lookupRequest.current;
     setVisibleKlook(24);
     setKlookSearchUrl(null);
@@ -237,94 +259,27 @@ export function AddPlaceModal({
           ? { url: trimmed, cityHint: activeCity, tripCities }
           : { query: trimmed, cityHint: activeCity, tripCities }
       );
-
       if (request !== lookupRequest.current) return;
       if (data.mode === "url" && data.result) {
         setKlookResults([data.result]);
-        if (data.message) {
-          setKlookNotice(data.message);
-        } else if (isExplicitSubmit) {
-          setKlookNotice("Found a saved listing. Confirm the price on Klook.");
-        }
+        setKlookNotice(data.message ?? "Found a saved listing. Confirm the price on Klook.");
       } else {
         setKlookResults(data.results ?? []);
         setKlookSearchUrl(data.klookSearchUrl ?? null);
       }
+    } catch {
+      if (request === lookupRequest.current) setKlookNotice("Couldn’t load activities. Try again.");
     } finally {
       if (request === lookupRequest.current) setKlookLoading(false);
     }
   }
 
-  function saveFromPlaceResult(
-    item: PlaceSearchItem,
-    scheduleDayId?: string | null
-  ) {
-    const now = new Date().toISOString();
-    const mappedSource: DataSource =
-      item.source === "google-maps-url"
-        ? "maps"
-        : item.klookUrl
-          ? "klook"
-          : item.source === "photon" ||
-              item.source === "nominatim" ||
-              item.source === "overpass"
-            ? "nominatim"
-            : "estimate";
-
-    const sourceLabel =
-      item.source === "google-maps-url"
-        ? "Google Maps URL"
-        : item.klookUrl
-          ? "Klook Activity"
-          : item.source === "catalog"
-            ? "Local Catalog"
-            : item.source === "wikipedia"
-              ? "Wikipedia"
-              : item.source === "photon" ||
-                  item.source === "nominatim" ||
-                  item.source === "overpass"
-                ? "OpenStreetMap"
-                : "City Suggestion";
-
-    const place: SavedPlace = {
-      id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      name: item.name,
-      category: item.category,
-      defaultDurationMinutes: item.defaultDurationMinutes,
-      location: {
-        auto: {
-          address: item.address,
-          city: item.city,
-          lat: item.lat,
-          lng: item.lng,
-        },
-        manual: null,
-        isOverridden: false,
-        source: mappedSource,
-        sourceLabel,
-        fetchedAt: now,
-      },
-      budget: {
-        auto: item.estimatedPrice
-          ? {
-              amount: item.estimatedPrice.amount,
-              currency: item.estimatedPrice.currency,
-              unit: "per_person",
-            }
-          : { amount: 0, currency: rates.home, unit: "per_person" },
-        manual: null,
-        isOverridden: false,
-        source: item.klookUrl ? "klook" : "estimate",
-        sourceLabel: item.klookUrl ? "Klook" : "Estimate",
-        sourceUrl: item.klookUrl,
-        fetchedAt: now,
-      },
-      klookUrl: item.klookUrl,
-      notes: item.notes,
-      listIds: selectedListId ? [selectedListId] : [],
-      addedBy: currentUserId,
-      addedAt: now,
-    };
+  function saveFromPlaceResult(item: PlaceSearchItem, scheduleDayId?: string | null) {
+    const place = placeResultToSavedPlace(item, {
+      memberId: currentUserId,
+      explicitListIds: selectedListId ? [selectedListId] : [],
+      home: rates.home,
+    });
     onSavePlace(place, scheduleDayId ?? null);
     onClose();
   }
@@ -379,7 +334,7 @@ export function AddPlaceModal({
     scheduleDayId?: string | null
   ) {
     e?.preventDefault();
-    if (!customName.trim()) return;
+    if (!customName.trim() || !customForm.current?.reportValidity()) return;
     const now = new Date().toISOString();
     const parsedAmount = Number(customAmount) || 0;
 
@@ -435,6 +390,7 @@ export function AddPlaceModal({
       open={open}
       onClose={onClose}
       title="Add a place"
+      dirty={Boolean(customName || customAddress || customAmount || customNotes)}
       subtitle={`${activeCity}, ${activeDayLabel}`}
       cover={
         <FilterBar
@@ -501,12 +457,13 @@ export function AddPlaceModal({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void runPlaceSearch(placeQuery, false, searchCity, searchCategory);
+              void runPlaceSearch(placeQuery.trim());
             }}
             className="slip-search"
           >
               <input
                 type="search"
+                enterKeyHint="search"
                 value={placeQuery}
                 onChange={(e) => setPlaceQuery(e.target.value)}
                 aria-label="Search or paste a Maps link"
@@ -517,7 +474,7 @@ export function AddPlaceModal({
               disabled={placeLoading}
             >
               {placeLoading ? (
-                <Dots />
+                <Dots label="Searching places" />
               ) : (
                 "Search"
               )}
@@ -566,8 +523,9 @@ export function AddPlaceModal({
           </div>
           </div>
 
-          <div className="slip">
+          <div className="slip" aria-busy={placeLoading || waitingForLive}>
             {shownPlaces.map((item) => {
+              const saved = alreadySaved(findSaved(item));
               return (
                 <div
                   key={item.id}
@@ -582,8 +540,9 @@ export function AddPlaceModal({
                       <p className="truncate text-[15px] text-muted">{item.city}</p>
                     </div>
                     <IconButton
-                      icon={Bookmark}
-                      label={`Save ${item.name}`}
+                      icon={saved ? Check : Bookmark}
+                      disabled={saved}
+                      label={saved ? `${item.name} is already saved` : `Save ${item.name}`}
                       onClick={() => saveFromPlaceResult(item, null)}
                     />
                     <ScheduleDayButton
@@ -596,15 +555,18 @@ export function AddPlaceModal({
                 </div>
               );
             })}
-            {!placeLoading && placeResults.length === 0 && (
-              <div className="py-6 text-center text-sm text-muted">
-                <p>Nothing found</p>
+            {placeNotice && <p role="status" className="py-2 text-sm text-warning">{placeNotice}</p>}
+            {!placeLoading && !waitingForLive && placeResults.length === 0 && (
+              <div className="py-6 text-center text-sm text-muted" role="status">
+                {!placeNotice && <p>Nothing found</p>}
                 {placeQuery.trim() && !/^https?:/.test(placeQuery.trim()) && (
                   <button
                     type="button"
                     className="text-action"
                     onClick={() => {
-                      setCustomName(placeQuery.trim());
+                      nameCustom(placeQuery.trim());
+                      setCustomCity(searchCity);
+                      setCustomCurrency(resolveCityMeta(searchCity)?.currency ?? rates.home);
                       setMode("custom");
                     }}
                   >
@@ -624,12 +586,13 @@ export function AddPlaceModal({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void runKlookLookup(klookInput, true);
+              void runKlookLookup(klookInput);
             }}
             className="slip-search"
           >
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 value={klookInput}
                 onChange={(e) => setKlookInput(e.target.value)}
                 aria-label="Search or paste a Klook link"
@@ -640,7 +603,7 @@ export function AddPlaceModal({
               disabled={klookLoading}
             >
               {klookLoading ? (
-                <Dots />
+                <Dots label="Searching Klook" />
               ) : (
                 "Search"
               )}
@@ -649,12 +612,12 @@ export function AddPlaceModal({
           </div>
 
           {klookNotice && (
-            <p className="rounded-lg bg-warning-fill px-3.5 py-2.5 text-sm text-warning">
+            <p role="status" className="rounded-lg bg-warning-fill px-3.5 py-2.5 text-sm text-warning">
               {klookNotice}
             </p>
           )}
 
-          <div className="slip">
+          <div className="slip" aria-busy={klookLoading || waitingForKlook}>
             {klookResults.length > 1 && (
               <p className="py-2 text-xs text-muted" role="status">
                 Showing {Math.min(visibleKlook, klookResults.length)} of {klookResults.length} activities
@@ -667,6 +630,7 @@ export function AddPlaceModal({
             )}
             {klookResults.slice(0, visibleKlook).map((item) => {
               const price = item.price ?? item.packagePrice;
+              const saved = alreadySaved(findSaved({ name: item.title, city: item.city }));
               return (
                 <div
                   key={item.id}
@@ -698,8 +662,9 @@ export function AddPlaceModal({
                       </span>
                     </a>
                     <IconButton
-                      icon={Bookmark}
-                      label={`Save ${item.title}`}
+                      icon={saved ? Check : Bookmark}
+                      disabled={saved}
+                      label={saved ? `${item.title} is already saved` : `Save ${item.title}`}
                       onClick={() => saveFromKlookResult(item, null)}
                     />
                     <ScheduleDayButton
@@ -718,8 +683,8 @@ export function AddPlaceModal({
                 Show {Math.min(24, klookResults.length - visibleKlook)} more
               </button>
             )}
-            {!klookLoading && klookResults.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted">
+            {!klookLoading && !waitingForKlook && !klookNotice && klookResults.length === 0 && (
+              <p role="status" className="py-6 text-center text-sm text-muted">
                 Nothing found
               </p>
             )}
@@ -743,6 +708,7 @@ export function AddPlaceModal({
       {/* TAB 3: CUSTOM ENTRY */}
       {mode === "custom" && (
         <form
+          ref={customForm}
           onSubmit={(e) => handleCustomSubmit(e, activeDayId)}
           className="slip"
         >

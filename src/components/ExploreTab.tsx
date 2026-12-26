@@ -17,7 +17,7 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { PlaceCard, type PlaceLook } from "@/components/PlaceCard";
 import { PlacesToCome } from "@/components/Postcards";
 import { FilterBar, IconButton, SectionHeader } from "@/components/Shell";
-import { cityFirst, doesPlaceMatchCityToken, normalizeDestinationToken } from "@/lib/city-catalog";
+import { cityFirst, doesPlaceMatchCityToken, isCountryOnlyToken, normalizeDestinationToken, resolveCityMeta } from "@/lib/city-catalog";
 import {
   discoverLivePlacesForCity,
   placeResultToSavedPlace,
@@ -25,6 +25,7 @@ import {
   type PlaceSearchResult,
 } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
+import { placeMatchKey, savedPlaceLookup } from "@/lib/place-match";
 import { useGlide } from "@/lib/motion";
 import { steady } from "@/lib/steady";
 import { useCatalog } from "@/lib/use-catalog";
@@ -63,8 +64,12 @@ const LOOK_KEY = "troupe_explore_view_v1";
 const PAGE = 12;
 const keyOf = normalizeDestinationToken;
 
-const isIn = (item: PlaceSearchResult, city: string) =>
-  doesPlaceMatchCityToken(item.city, "", city) !== null || keyOf(item.city) === keyOf(city);
+function isIn(item: { city: string }, city: string) {
+  if (keyOf(item.city) === keyOf(city)) return true;
+  const country = resolveCityMeta(item.city)?.country ?? "";
+  const match = doesPlaceMatchCityToken(item.city, country, city);
+  return match === "city" || (match === "country" && Boolean(isCountryOnlyToken(city)));
+}
 
 interface ExploreTabProps {
   trip: Trip;
@@ -136,6 +141,7 @@ export const ExploreTab = memo(function ExploreTab({
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const searchedRef = useRef<Set<string>>(new Set());
+  const searchRequest = useRef(0);
   const catalog = useCatalog(tripCities, trip);
 
   const options = [
@@ -161,20 +167,27 @@ export const ExploreTab = memo(function ExploreTab({
   const on = steady(useRef(null), { selectDestination });
   const near = nearCity ? [nearCity] : [...new Set(trip.days.flatMap((d) => [d.city, d.transferToCity ?? ""]))].filter(Boolean);
   const targetCity = city ?? tripCities[0] ?? "";
-  const saved = useMemo(() => new Map(trip.savedPlaces.map((p) => [keyOf(p.name), p])), [trip.savedPlaces]);
+  const searchable = targetCity && keyOf(targetCity) !== "destination";
+  const findSaved = savedPlaceLookup(trip.savedPlaces);
+
+  // An old city's response must not change the new city's page or empty state.
+  useLayoutEffect(() => {
+    setSearching(false);
+    setMessage(null);
+    return () => { searchRequest.current++; };
+  }, [active, targetCity, kind, hideSaved, theme]);
 
   // Hundreds of places, so they're only gone through when what's asked for changes
-  const left = hideSaved ? saved : null;
+  const left = hideSaved ? findSaved : null;
   const everything = useMemo(() => {
     const seen = new Set<string>();
     return [...(catalog ?? []), ...live].filter((item) => {
-      const key = keyOf(item.name);
-      const identity = JSON.stringify([keyOf(item.city), key || item.name]);
+      const identity = placeMatchKey(item);
       if (seen.has(identity)) return false;
       seen.add(identity);
       if (city && !isIn(item, city)) return false;
       if (kind !== "all" && item.listCategoryKey !== kind) return false;
-      return !left?.has(key);
+      return !left?.(item);
     });
   }, [catalog, live, city, kind, left]);
   const inBrowse = look === "normal" && active !== "map" && kind === "all";
@@ -200,8 +213,8 @@ export const ExploreTab = memo(function ExploreTab({
       return draft;
     };
   }, [currentUserId, trip.placeLists]);
-  const toPlace = useCallback((item: PlaceSearchResult) => saved.get(keyOf(item.name)) ?? draftOf(item), [saved, draftOf]);
-  const isSaved = useCallback((item: PlaceSearchResult) => saved.has(keyOf(item.name)), [saved]);
+  const toPlace = useCallback((item: PlaceSearchResult) => findSaved(item) ?? draftOf(item), [findSaved, draftOf]);
+  const isSaved = useCallback((item: PlaceSearchResult) => Boolean(findSaved(item)), [findSaved]);
 
   const travelers = Math.max(1, trip.members.length);
   const usd = useCallback((amount: number) => formatHome(convertToPhp(amount, "USD", rates.toPhp), rates), [rates]);
@@ -221,7 +234,8 @@ export const ExploreTab = memo(function ExploreTab({
   useGlide(resultsRef, `${look} ${active} ${kind} ${theme}`, { fade: true });
 
   async function findMore(first = false) {
-    if (!targetCity || targetCity.toLowerCase() === "destination") return;
+    if (!searchable) return;
+    const request = ++searchRequest.current;
     setSearching(true);
     setMessage(null);
     try {
@@ -229,32 +243,33 @@ export const ExploreTab = memo(function ExploreTab({
         city: targetCity,
         category: kind,
         excludeNames: new Set([
-          ...saved.keys(),
-          ...(catalog ?? []).map((c) => keyOf(c.name)),
-          ...live.map((l) => keyOf(l.name)),
+          ...trip.savedPlaces.filter((p) => isIn({ city: getEffectiveField(p.location)?.city ?? "" }, targetCity)).map((p) => p.name),
+          ...(catalog ?? []).filter((p) => isIn(p, targetCity)).map((p) => p.name),
+          ...live.filter((p) => isIn(p, targetCity)).map((p) => p.name),
         ]),
         limit: 18,
       });
-      if (found.length === 0) setMessage(`Nothing more found in ${targetCity}.`);
+      if (request !== searchRequest.current) return;
+      if (first) searchedRef.current.add(targetCity);
+      if (!found.length) return setMessage(`Nothing more found in ${targetCity}.`);
       setLive((prev) => [...prev, ...found]);
       // Past one page the rows would replace the list being read
       if (!first && inBrowse) setTheme((now) => now ?? "all");
       setShown((n) => n + PAGE);
     } catch {
-      setMessage("Couldn’t search right now. Check your connection and try again.");
+      if (request === searchRequest.current) setMessage("Couldn’t search right now. Check your connection and try again.");
     } finally {
-      setSearching(false);
+      if (request === searchRequest.current) setSearching(false);
     }
   }
 
   // A city with no suggestions of its own searches the web by itself, once
-  const empty = catalog !== null && results.length === 0 && kind === "all";
+  const empty = catalog !== null && everything.length === 0 && !filtering && !theme;
   useEffect(() => {
-    if (!empty || hideSaved || searchedRef.current.has(targetCity)) return;
-    searchedRef.current.add(targetCity);
+    if (!empty || searchedRef.current.has(targetCity)) return;
     void findMore(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [empty, targetCity]);
+  }, [empty, active, targetCity]);
 
   const tiles = useMemo(
     () => <ThemeTiles key={active} results={everything} value={theme} onChange={pickTheme} />,
@@ -263,14 +278,26 @@ export const ExploreTab = memo(function ExploreTab({
 
   const more = (hidden: boolean) => (
     <div className="result-more">
-      {results.length === 0 && !searching && <><PlacesToCome /><h2>No places here yet</h2></>}
+      {results.length === 0 && !searching && (
+        <>
+          <PlacesToCome />
+          <h2>{filtering || picked ? "No places match these filters" : "No places here yet"}</h2>
+          {(filtering || picked) && (
+            <button type="button" className="secondary" onClick={() => {
+              setKind("all");
+              setHideSaved(false);
+              pickTheme(null);
+            }}>Clear filters</button>
+          )}
+        </>
+      )}
       {message && <p role="status">{message}</p>}
       {hidden ? (
         <button type="button" className="secondary" onClick={() => setShown((n) => n + PAGE)}>
           Show more
         </button>
       ) : (
-        targetCity && (
+        searchable && (
           <button
             type="button"
             className="secondary"

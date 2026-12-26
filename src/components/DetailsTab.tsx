@@ -9,13 +9,14 @@ import {
   isChecklistEntryComplete,
 } from "@/components/ChecklistSection";
 import { useCanEdit } from "@/lib/can-edit";
+import type { PhotoChange } from "@/lib/edits/attachments";
+import type { ApplyPass } from "@/lib/edits/details";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { FlightSheet, FlightTicket } from "@/components/Flights";
 import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import type {
   FlightDetail,
-  ImageAttachment,
   ItemChecklistEntry,
   Trip,
 } from "@/types/trip";
@@ -26,16 +27,10 @@ interface DetailsTabProps {
   currentUserId: string;
   onAddFlight: (flight: FlightDetail) => void;
   onUpdateFlight: (flight: FlightDetail) => void;
+  onReadPass: ApplyPass;
   onRemoveFlight: (flight: FlightDetail) => void;
-  onUpdateFlightAttachments: (
-    flightId: string,
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) => void;
-  onUpdateBookingScreenshots: (
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) => void;
+  onUpdateFlightAttachments: (flightId: string, edit: PhotoChange) => number;
+  onUpdateBookingScreenshots: (edit: PhotoChange) => number;
   onUpdateGeneralNotes: (notes: string) => void;
   onUpdateChecklist: (items: ItemChecklistEntry[]) => void;
 }
@@ -46,6 +41,7 @@ export const DetailsTab = memo(function DetailsTab({
   currentUserId,
   onAddFlight,
   onUpdateFlight,
+  onReadPass,
   onRemoveFlight,
   onUpdateFlightAttachments,
   onUpdateBookingScreenshots,
@@ -62,7 +58,7 @@ export const DetailsTab = memo(function DetailsTab({
 
   // Which sheet is open: a flight to edit, or "new"
   const [flightSheet, setFlightSheet] = useState<string | null>(null);
-  const editedFlight = details.flights.find((f) => f.id === flightSheet) ?? null;
+  const editedFlightId = flightSheet === "new" ? null : flightSheet;
 
   // Notes state
   const [notesDraft, setNotesDraft] = useState(details.generalNotes);
@@ -98,7 +94,7 @@ export const DetailsTab = memo(function DetailsTab({
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight text-ink">Flights</h2>
-          <IconButton icon={Plus} label="Add a flight" onClick={() => setFlightSheet("new")} />
+          {canEdit && <IconButton icon={Plus} label="Add a flight" onClick={() => setFlightSheet("new")} />}
         </div>
 
         {details.flights.length === 0 ? (
@@ -113,9 +109,7 @@ export const DetailsTab = memo(function DetailsTab({
                 firebaseUid={firebaseUid}
                 currentUserId={currentUserId}
                 onEdit={() => setFlightSheet(flt.id)}
-                onUpdateAttachments={(next, addedLabel) =>
-                  onUpdateFlightAttachments(flt.id, next, addedLabel)
-                }
+                onUpdateAttachments={(edit) => onUpdateFlightAttachments(flt.id, edit)}
               />
             ))}
           </div>
@@ -129,7 +123,7 @@ export const DetailsTab = memo(function DetailsTab({
           firebaseUid={firebaseUid}
           currentUserId={currentUserId}
           attachments={details.bookingScreenshots ?? []}
-          onChange={(next, addedLabel) => onUpdateBookingScreenshots(next, addedLabel)}
+          onChange={onUpdateBookingScreenshots}
         />
       </section>
       </div>
@@ -176,12 +170,13 @@ export const DetailsTab = memo(function DetailsTab({
 
       <FlightSheet
         open={flightSheet !== null}
-        flight={editedFlight}
+        flightId={editedFlightId}
         trip={trip}
         firebaseUid={firebaseUid}
         currentUserId={currentUserId}
         onClose={() => setFlightSheet(null)}
-        onSave={editedFlight ? onUpdateFlight : onAddFlight}
+        onSave={editedFlightId ? onUpdateFlight : onAddFlight}
+        onReadPass={onReadPass}
         onRemove={onRemoveFlight}
         onUpdateAttachments={onUpdateFlightAttachments}
       />

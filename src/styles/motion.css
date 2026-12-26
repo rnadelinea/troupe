@@ -58,10 +58,13 @@ button.play-surface:not([data-paused]) > span {
   .calendar-top[data-letting-go] {
     transition: top 0.14s var(--ease);
   }
+  .calendar-top[data-letting-go] .page-title {
+    transition: opacity 0.14s var(--ease);
+  }
   .calendar-top[data-sliding] .page-title {
     transition:
       margin-top 0.28s var(--ease),
-      opacity 0.2s;
+      opacity 0.28s var(--ease);
   }
   .date-number,
   .date-dots {

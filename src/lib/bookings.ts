@@ -231,6 +231,33 @@ export function nightsOf(trip: Trip, item: ItineraryItem): number {
   return Math.max(0, at(out.dayId) - at(item.dayId));
 }
 
+/** Paired stays always need room for a night between the two stops. */
+export function stayDayBounds(trip: Trip, item: ItineraryItem) {
+  const last = trip.days.length - 1;
+  const other = item.stayId && trip.items.find((i) => i.stayId === item.stayId && i.stay !== item.stay);
+  if (!other) return { first: 0, last };
+  if (item.stay === "out") return { first: trip.days.findIndex((d) => d.id === other.dayId) + 1, last };
+  return { first: 0, last: last - 1 };
+}
+
+/** A moved check-in carries its check-out along, up to the end of the trip. */
+export function moveStay(before: Trip, next: Trip, id: string, nights?: number): Trip {
+  if (nights !== undefined) return withNights(next, id, nights);
+  const was = before.items.find((i) => i.id === id);
+  if (was?.stay !== "in") return next;
+  const moved = next.items.find((i) => i.id === id);
+  if (!moved || moved.dayId === was.dayId) return next;
+  const out = checkOutOf(before, was);
+  if (!out) return next;
+  const start = next.days.findIndex((d) => d.id === moved.dayId);
+  const end = Math.min(start + Math.max(1, nightsOf(before, was)), next.days.length - 1);
+  if (start < 0 || start >= end) return before;
+  return {
+    ...next,
+    items: next.items.map((i) => i.id === out.id ? { ...i, dayId: next.days[end].id } : i),
+  };
+}
+
 const hotelName = (title: string) =>
   title
     .replace(/^check(?:ed)?[ -]?in(?: at| to|:)?\s+/i, "")
@@ -279,7 +306,7 @@ export function withNights(trip: Trip, itemId: string, nights: number): Trip {
       durationMinutes: HALF_HOUR,
     }),
     dayId: outDay.id,
-    startMinutes: checkOutTime(busyOn(trip, outDay, old?.id)),
+    startMinutes: old?.startMinutes ?? checkOutTime(busyOn(trip, outDay)),
   };
   delete checkOut.klookUrl;
   delete checkOut.klookPackages;

@@ -13,6 +13,7 @@ import { placeResultToSavedPlace } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
 import { placeDateIssue } from "@/lib/place-facts";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
+import { placeMatchKey, placeNameKey, savedPlaceLookup } from "@/lib/place-match";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { placeKey, ranksOf, sayShared, sharedLoves } from "@/lib/place-tiers";
 import { useGlide } from "@/lib/motion";
@@ -77,14 +78,21 @@ export const PlaceLibrary = memo(function PlaceLibrary({
     placeLists: trip.placeLists ?? [],
   })), [catalog, currentUserId, trip.placeLists]);
   const suggestions = useMemo(() => {
-    const saved = new Map(trip.savedPlaces.map(p => [keyOf(p.name), p]));
-    return drafts.map(draft => saved.get(keyOf(draft.name)) ?? draft);
+    const findSaved = savedPlaceLookup(trip.savedPlaces);
+    const named = new Map<string, SavedPlace>();
+    for (const draft of drafts) {
+      const place = findSaved(draft) ?? draft;
+      named.set(placeMatchKey(place), place);
+    }
+    return [...named.values()];
   }, [drafts, trip.savedPlaces]);
 
   // Index both saved IDs and free-form titles, preserving itinerary order.
   const stopsFor = useMemo(() => {
     const byId = new Map<string, typeof trip.items>();
     const byName = new Map<string, typeof trip.items>();
+    const savedIds = new Set(trip.savedPlaces.map((p) => p.id));
+    const days = new Map(trip.days.map((day) => [day.id, day.city]));
     const order = new Map(trip.items.map((item, i) => [item, i]));
     function add(index: typeof byId, key: string, item: Trip["items"][number]) {
       const list = index.get(key);
@@ -92,16 +100,19 @@ export const PlaceLibrary = memo(function PlaceLibrary({
       else index.set(key, [item]);
     }
     for (const item of trip.items) {
-      if (item.savedPlaceId) add(byId, item.savedPlaceId, item);
-      add(byName, keyOf(item.title), item);
+      if (item.savedPlaceId && savedIds.has(item.savedPlaceId)) add(byId, item.savedPlaceId, item);
+      else {
+        const city = getEffectiveField(item.location)?.city || days.get(item.dayId) || "";
+        add(byName, placeNameKey(item.title, city), item);
+      }
     }
     return (place: SavedPlace) => {
       const linked = byId.get(place.id);
-      const named = byName.get(keyOf(place.name));
+      const named = byName.get(placeMatchKey(place));
       if (!linked || !named) return linked ?? named ?? [];
       return [...new Set([...linked, ...named])].sort((a, b) => order.get(a)! - order.get(b)!);
     };
-  }, [trip.items]);
+  }, [trip.items, trip.days, trip.savedPlaces]);
 
   // Only a change of ranks sorts the places again, not every edit of the trip
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -130,7 +141,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
   }, [suggestions, trip.savedPlaces, lovedBy, ranks, day.city, day.transferToCity, day.date, day.id, stopsFor]);
 
   // Every place in each city: what's in the guide, and what you saved there yourselves
-  const byCity = useMemo(() => {
+  const { all, byCity } = useMemo(() => {
     const known = new Set(suggestions.map((p) => p.id));
     const all = [...suggestions, ...trip.savedPlaces.filter((p) => !known.has(p.id) && p.category !== "transit")];
     const last = (p: SavedPlace) => (lovedBy(p) ? 0 : ranks[rankKey(p)] === "D" ? 2 : 1);
@@ -141,9 +152,10 @@ export const PlaceLibrary = memo(function PlaceLibrary({
       if (group) group.push(place);
       else groups.set(key, [place]);
     }
-    return new Map(
+    const byCity = new Map(
       tripCities.map((city) => [city, [...(groups.get(keyOf(city)) ?? [])].sort((a, b) => last(a) - last(b))])
     );
+    return { all, byCity };
   }, [suggestions, trip.savedPlaces, tripCities, lovedBy, ranks]);
   // One city alone would only repeat All
   const cityTabs = tripCities.length < 2 ? [] : tripCities.filter((c) => catalog === null || byCity.get(c)?.length);
@@ -163,7 +175,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
 
   // The low row has no search, so what was typed in another view can't filter it unseen
   const needle = query && shelf && matchMedia("(max-width: 899px)").matches ? "" : keyOf(query);
-  const pool = shownCity ? byCity.get(shownCity) ?? [] : source === "saved" ? trip.savedPlaces : source === "all" ? suggestions : ideas;
+  const pool = shownCity ? byCity.get(shownCity) ?? [] : source === "saved" ? trip.savedPlaces : source === "all" ? all : ideas;
   const shown = source === "all" && needle
     ? pool.filter(p => keyOf(`${p.name} ${getEffectiveField(p.location)?.city ?? ""}`).includes(needle))
     : pool;
@@ -209,7 +221,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
           const also = detail ? undefined : lovedBy(place);
           return (
             <Tile
-              key={place.name}
+              key={place.id}
               place={place}
               tripId={trip.id}
               dayId={day.id}

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Check, ChevronDown, CheckSquare, Square } from "lucide-react";
 import { Pencil } from "@/components/icons";
 import { calm, ease, useGlide } from "@/lib/motion";
+import { useCanEdit } from "@/lib/can-edit";
+import { useDraftField } from "@/lib/use-draft";
 import type { ItemChecklistEntry, TripMember } from "@/types/trip";
 
 export function isChecklistEntryComplete(entry: ItemChecklistEntry): boolean {
@@ -21,6 +23,7 @@ interface ChecklistSectionProps {
   onChange: (nextItems: ItemChecklistEntry[]) => void;
   /** For a form that saves the list: gives the items with whatever is typed but not added yet */
   withTypedRef?: RefObject<(() => ItemChecklistEntry[]) | null>;
+  onDraftChange?: (pending: boolean) => void;
 }
 
 export function ChecklistSection({
@@ -30,7 +33,9 @@ export function ChecklistSection({
   placeholder = "Add an item",
   onChange,
   withTypedRef,
+  onDraftChange,
 }: ChecklistSectionProps) {
+  const canEdit = useCanEdit();
   const listRef = useRef<HTMLDivElement>(null);
   useGlide(listRef);
   const [newText, setNewText] = useState("");
@@ -40,6 +45,12 @@ export function ChecklistSection({
   const [editingAssigneesId, setEditingAssigneesId] = useState<string | null>(
     null
   );
+  const editing = items.find((entry) => entry.id === editingAssigneesId);
+  const [text, setText, renamed, resetText] = useDraftField(editing?.id, editing?.text ?? "");
+  const pending = Boolean(newText.trim() || (renamed && text.trim()));
+  useLayoutEffect(() => {
+    onDraftChange?.(pending);
+  }, [pending, onDraftChange]);
 
   const [openId, setOpenId] = useState<string | null>(null);
   const firstName = (id: string) =>
@@ -112,10 +123,11 @@ export function ChecklistSection({
     onChange([...items, ...entries]);
     setNewText("");
   }
-  useImperativeHandle(withTypedRef, () => () => {
-    setNewText("");
-    return [...items, ...entriesFrom(newText)];
-  });
+  function withRename() {
+    if (!editing || !renamed || !text.trim()) return items;
+    return items.map((it) => it.id === editing.id ? { ...it, text: text.trim() } : it);
+  }
+  useImperativeHandle(withTypedRef, () => () => [...withRename(), ...entriesFrom(newText)]);
 
   function handleToggleMainCheckbox(entry: ItemChecklistEntry) {
     const assignees = entry.assigneeIds ?? [];
@@ -235,7 +247,7 @@ export function ChecklistSection({
           );
           const checkedSet = new Set(entry.checkedByIds ?? []);
           const fullyDone = isChecklistEntryComplete(entry);
-          const isEditingAssignees = editingAssigneesId === entry.id;
+          const isEditingAssignees = canEdit && editingAssigneesId === entry.id;
           const taps = tapped?.id === entry.id ? tapped.times : 0;
 
           return (
@@ -248,7 +260,8 @@ export function ChecklistSection({
                 <button
                   type="button"
                   role="checkbox"
-                  aria-checked={fullyDone}
+                  disabled={!canEdit}
+                  aria-checked={fullyDone || (assignees.some((id) => checkedSet.has(id)) ? "mixed" : false)}
                   onClick={() => {
                     setTapped((last) => ({ id: entry.id, times: (last?.times ?? 0) + 1 }));
                     handleToggleMainCheckbox(entry);
@@ -269,7 +282,7 @@ export function ChecklistSection({
                     />
                   )}
                   <span
-                    className={`check-text ${fullyDone ? "text-hint" : "text-ink"}`}
+                    className={`check-text min-w-0 break-words ${fullyDone ? "text-hint" : "text-ink"}`}
                     data-done={fullyDone ? "" : undefined}
                   >
                     {entry.text}
@@ -299,7 +312,7 @@ export function ChecklistSection({
                 )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                {canEdit && <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={() =>
@@ -308,6 +321,7 @@ export function ChecklistSection({
                       )
                     }
                     aria-label={`Edit ${entry.text}`}
+                    aria-expanded={isEditingAssignees}
                     title="Edit"
                     className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${
                       isEditingAssignees
@@ -317,7 +331,7 @@ export function ChecklistSection({
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                </div>
+                </div>}
               </div>
 
               {/* Per-Assignee Check-Off Chips */}
@@ -331,9 +345,11 @@ export function ChecklistSection({
                       <button
                         key={uid}
                         type="button"
+                        disabled={!canEdit}
+                        aria-pressed={memberDone}
                         onClick={() => handleToggleMemberChecked(entry, uid)}
                         title={
-                          memberDone
+                          !canEdit ? member.name : memberDone
                             ? `${member.name} checked this off — tap to undo`
                             : `Mark done for ${member.name}`
                         }
@@ -370,14 +386,15 @@ export function ChecklistSection({
                   <input
                     type="text"
                     aria-label="Item"
-                    defaultValue={entry.text}
-                    onBlur={(e) => {
-                      const text = e.target.value.trim();
-                      if (text && text !== entry.text)
-                        onChange(items.map((it) => (it.id === entry.id ? { ...it, text } : it)));
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    onBlur={() => {
+                      const next = withRename();
+                      if (next !== items) onChange(next);
+                      resetText();
                     }}
                     onKeyDown={(e) => {
-                      if (e.key !== "Enter") return;
+                      if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
                       e.preventDefault();
                       e.currentTarget.blur();
                       setEditingAssigneesId(null);
@@ -434,23 +451,24 @@ export function ChecklistSection({
       </div>
 
       {/* Add New Checklist Item + Quick Assignees Picker */}
-      <div className="space-y-2">
+      {canEdit && <div className="space-y-2">
         <div className="flex gap-1.5">
           <input
             type="text"
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 addLines(newText);
               }
             }}
             onPaste={(e) => {
-              const text = e.clipboardData.getData("text");
-              if (!/\S\s*\n\s*\S/.test(text)) return;
+              const pasted = e.clipboardData.getData("text");
+              if (!/\S\s*\n\s*\S/.test(pasted)) return;
               e.preventDefault();
-              addLines(text);
+              const { selectionStart, selectionEnd } = e.currentTarget;
+              addLines(newText.slice(0, selectionStart ?? 0) + pasted + newText.slice(selectionEnd ?? newText.length));
             }}
             placeholder={placeholder}
             aria-label={placeholder}
@@ -472,6 +490,7 @@ export function ChecklistSection({
         <div role="group" aria-label="Assign to" className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
+            aria-pressed={isAllSelectedForNew}
             onClick={() =>
               setNewAssigneeIds(isAllSelectedForNew ? [] : [...allMemberIds])
             }
@@ -489,6 +508,7 @@ export function ChecklistSection({
               <button
                 key={m.id}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => toggleNewAssignee(m.id)}
                 className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-medium transition ${
                   selected
@@ -508,7 +528,7 @@ export function ChecklistSection({
           })}
         </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

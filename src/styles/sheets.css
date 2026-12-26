@@ -695,10 +695,16 @@ dialog::backdrop {
 
 .slip-search button {
   flex: none;
+  min-inline-size: 4.75rem;
+  min-block-size: 44px;
   padding-left: 14px;
   color: var(--accent);
   font-size: var(--size-text);
   font-weight: 600;
+}
+
+.slip-search button .dots {
+  margin-inline: auto;
 }
 
 /* City, type, and the way out to Maps */

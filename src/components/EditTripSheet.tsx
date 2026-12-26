@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useDraftField } from "@/lib/use-draft";
 import { Field, FIELD } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { MAX_DAYS, withDates } from "@/lib/bookings";
@@ -16,19 +16,14 @@ export function EditTripSheet({
   onClose: () => void;
   onSave: (title: string, startDate: string, dayCount: number) => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [start, setStart] = useState("");
-  const [days, setDays] = useState("");
-  useEffect(() => {
-    if (!trip) return;
-    setTitle(trip.title);
-    setStart(trip.startDate);
-    setDays(String(trip.days.length));
-  }, [trip]);
+  const [title, setTitle, renamed] = useDraftField(trip?.id, trip?.title ?? "");
+  const [start, setStart, moved] = useDraftField(trip?.id, trip?.startDate ?? "");
+  const [days, setDays, resized] = useDraftField(trip?.id, String(trip?.days.length ?? ""));
+  const dirty = renamed || moved || resized;
 
   const count = Number(days);
   const next =
-    trip && start && Number.isInteger(count) && count >= 1 && count <= MAX_DAYS
+    trip && /^\d{4}-\d{2}-\d{2}$/.test(start) && Number.isInteger(count) && count >= 1 && count <= MAX_DAYS
       ? withDates(trip, start, count)
       : null;
   const lost = trip && next ? trip.items.length - next.items.length : 0;
@@ -45,8 +40,9 @@ export function EditTripSheet({
       open={Boolean(trip)}
       onClose={onClose}
       title="Edit trip"
+      dirty={dirty}
       done={
-        <button type="submit" form="trip-form" className="sheet-done">
+        <button type="submit" form="trip-form" className="sheet-done" disabled={!title.trim() || !next}>
           Save
         </button>
       }
@@ -57,7 +53,7 @@ export function EditTripSheet({
         onSubmit={(e) => {
           e.preventDefault();
           if (!title.trim() || !next) return;
-          onSave(title.trim(), start, count);
+          if (dirty) onSave(title.trim(), start, count);
           onClose();
         }}
       >

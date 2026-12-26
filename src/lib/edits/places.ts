@@ -1,13 +1,16 @@
 import { nextStart, usualNights, withNights } from "@/lib/bookings";
 import { minutesIfToday } from "@/lib/day-plan";
+import { savedPlaceLookup } from "@/lib/place-match";
 import { withRank, withRanksOf } from "@/lib/place-tiers";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
-import { type ImageAttachment, type ItineraryItem, type PlaceList, type Rank, type SavedPlace, type Trip, type TripMember, getEffectiveField } from "@/types/trip";
+import { type ItineraryItem, type PlaceList, type Rank, type SavedPlace, type Trip, type TripMember, getEffectiveField } from "@/types/trip";
 import type { EditContext } from "./context";
 
 /** Saved places, their tiers and their lists */
 export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip, showToast }: EditContext) {
+  const findSaved = savedPlaceLookup(activeTrip.savedPlaces);
+
   function handleRank(place: string, rank?: Rank) {
     mutateActiveTrip((t) => withRank(t, currentUser.id, place, rank), false, true);
   }
@@ -32,11 +35,10 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
           ? activeDay.id
           : null;
 
-    const existingPlace = activeTrip.savedPlaces.find(
-      (p) =>
-        p.id === place.id ||
-        p.name.trim().toLowerCase() === place.name.trim().toLowerCase()
-    );
+    const existingPlace = findSaved(place);
+    const newList = existingPlace && existingPlace.id !== place.id
+      ? activeTrip.placeLists?.find((l) => place.listIds?.includes(l.id) && !existingPlace.listIds?.includes(l.id))
+      : undefined;
     // One you typed in yourself keeps what you typed, though its name was used before
     const typed = existingPlace && place.id !== existingPlace.id && place.location.source === "manual" ? place : null;
     const elsewhere = typed?.location.manual && (
@@ -65,6 +67,11 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
 
     if (!resolvedDayId) {
       if (existingPlace) {
+        if (newList) {
+          handleTogglePlaceList(existingPlace.id, newList.id);
+          showToast(`Added ${existingPlace.name} to ${newList.name}`, true);
+          return;
+        }
         showToast(`${existingPlace.name} is already saved`);
         return;
       }
@@ -77,8 +84,11 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
       return;
     }
 
-    const targetDay =
-      activeTrip.days.find((d) => d.id === resolvedDayId) ?? activeDay;
+    const targetDay = activeTrip.days.find((d) => d.id === resolvedDayId);
+    if (!targetDay) {
+      showToast("That day was removed. Choose another day.");
+      return;
+    }
 
     // Save (if new) + schedule onto the chosen day in one atomic step
     const startMinutes =
@@ -130,7 +140,9 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
     const snap = mutateActiveTrip((t) => {
       const next: Trip = {
         ...t,
-        savedPlaces: existingPlace ? t.savedPlaces : [placeToUse, ...t.savedPlaces],
+        savedPlaces: !existingPlace ? [placeToUse, ...t.savedPlaces] : newList
+          ? t.savedPlaces.map((p) => p.id === existingPlace.id ? { ...p, listIds: [...(p.listIds ?? []), newList.id] } : p)
+          : t.savedPlaces,
         items: [...t.items, newItem],
         activityLog: existingPlace
           ? [schedEvent, ...t.activityLog]
@@ -150,13 +162,6 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
       true
     );
   }
-
-  const findSaved = (place: SavedPlace) =>
-    activeTrip.savedPlaces.find(
-      (p) =>
-        p.id === place.id ||
-        p.name.trim().toLowerCase() === place.name.trim().toLowerCase()
-    );
 
   function handleToggleSave(place: SavedPlace) {
     const saved = findSaved(place);
@@ -210,35 +215,6 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
       }),
       activityLog: [event, ...t.activityLog],
     }));
-  }
-
-  function handleUpdatePlaceAttachments(
-    placeId: string,
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) {
-    const place = activeTrip.savedPlaces.find((p) => p.id === placeId);
-    const event = addedLabel
-      ? createActivityEvent({
-          tripId: activeTrip.id,
-          actorId: currentUser.id,
-          actionType: "place_list_updated",
-          entityTitle: place?.name,
-          summary: `added a photo to ${place?.name ?? "a place"}`,
-        })
-      : null;
-
-    mutateActiveTrip(
-      (t) => ({
-        ...t,
-        savedPlaces: t.savedPlaces.map((p) =>
-          p.id === placeId ? { ...p, attachments } : p
-        ),
-        activityLog: event ? [event, ...t.activityLog] : t.activityLog,
-      }),
-      false
-    );
-    if (addedLabel) showToast(`Added photo "${addedLabel}"`);
   }
 
   function handleCreateList(name: string, description: string, color: string) {
@@ -340,7 +316,6 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
     handleToggleSave,
     handleRemovePlace,
     handleTogglePlaceList,
-    handleUpdatePlaceAttachments,
     handleCreateList,
     handleCreateListsBatch,
     handleUpdateList,

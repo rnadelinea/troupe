@@ -22,7 +22,7 @@ import { OverviewTab } from "@/components/OverviewTab";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlanTab } from "@/components/PlanTab";
 import { withFormerRanks, withRanksFromPhone } from "@/lib/place-tiers";
-import { nextStart, nightsOf, withFlightStops, withTimedStays } from "@/lib/bookings";
+import { nextStart, nightsOf, stayDayBounds, withFlightStops, withTimedStays } from "@/lib/bookings";
 import { FlightSheet } from "@/components/Flights";
 import type { PlanView } from "@/components/plan/ViewMenu";
 import { TripMedia, TripDownloadRow } from "./TripMedia";
@@ -77,7 +77,9 @@ import { rideEnds } from "@/lib/day-route";
 import { inGuideSeason } from "@/lib/guide";
 import { parseReel } from "@/lib/reels";
 import { sceneFor, THEME_KEY } from "@/lib/theme";
+import { attachmentEdits } from "@/lib/edits/attachments";
 import { detailEdits } from "@/lib/edits/details";
+import { latestEdit, rememberEdit, type UndoStep } from "@/lib/edits/history";
 import { memberEdits } from "@/lib/edits/members";
 import { placeEdits } from "@/lib/edits/places";
 import { planEdits } from "@/lib/edits/plan";
@@ -208,7 +210,8 @@ export function TroupeApp() {
   const [memberIds, setMemberIds] = useState<Record<string, string>>({});
   const memberIdIn = (tripId: string) => memberIds[tripId] ?? lastUserId;
   const currentUserId = memberIdIn(activeTripId);
-  const [undoStack, setUndoStack] = useState<Array<{ before: Trip; after: Trip }>>([]);
+  const [undoStack, setUndoStack] = useState<UndoStep[]>([]);
+  const undoToken = useRef<symbol | undefined>(undefined);
 
   // Live multi-currency FX rates -> PHP
   const [liveRates, setRates] = useState<Omit<ExchangeRatesState, "home">>(INITIAL_EXCHANGE_RATES);
@@ -280,7 +283,7 @@ export function TroupeApp() {
   const [openedFlightId, setOpenedFlightId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   /** The last stop opened, which stays on its sheet while that slides away */
-  const lastItemRef = useRef<ItineraryItem | null>(null);
+  const lastItemRef = useRef<{ tripId: string; item: ItineraryItem } | null>(null);
   const [newTripOpen, setNewTripOpen] = useState(false);
   const [tripSwitcherOpen, setTripSwitcherOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState(false);
@@ -304,14 +307,13 @@ export function TroupeApp() {
   // Toast feedback
   const [toast, setToast] = useState<{
     message: string;
-    canUndo?: boolean;
+    undo?: symbol;
   } | null>(null);
 
   const storageFullRef = useRef(false);
-  const viewOnlyRef = useRef(false);
   const refusedRef = useRef(false);
   const showToast = useCallback((message: string, canUndo = false) => {
-    if (!refusedRef.current) setToast({ message, canUndo });
+    if (!refusedRef.current) setToast({ message, undo: canUndo ? undoToken.current : undefined });
   }, []);
   /** Tells a viewer why nothing changed. Whatever asked goes on to say it worked, so that's held back. */
   const refuse = useCallback(() => {
@@ -323,7 +325,7 @@ export function TroupeApp() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), toast.canUndo ? 4000 : Math.max(1800, toast.message.length * 75));
+    const t = setTimeout(() => setToast(null), Math.max(toast.undo ? 5000 : 1800, toast.message.length * 75));
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -353,7 +355,8 @@ export function TroupeApp() {
     };
     // Back closes an open sheet and leaves the tab behind it alone
     const back = () => {
-      const sheet = [...document.querySelectorAll("dialog[open]:not([data-closing])")].at(-1);
+      const selector = "dialog[open]:not([data-closing])";
+      const sheet = document.activeElement?.closest(selector) ?? [...document.querySelectorAll(selector)].at(-1);
       if (!sheet) return follow();
       const url = new URL(window.location.href);
       url.hash = shownTabRef.current === "plan" ? "" : shownTabRef.current;
@@ -896,7 +899,28 @@ export function TroupeApp() {
     () => resolvedUser && <AccountButton member={resolvedUser} sync={sync} onClick={() => setIdentityModalOpen(true)} />,
     [resolvedUser, sync]
   );
-  const handlersRef = useRef(null);
+  // Work that finishes after a switch (notes, photos, scans) still belongs to
+  // its original trip and member. Only refresh handlers within that scope.
+  const handlersRef = useMemo(() => ({
+    tripId: resolvedTrip?.id, actor: resolvedUser?.id, current: null,
+  }), [resolvedTrip?.id, resolvedUser?.id]);
+  const visibleTrip = useRef(resolvedTrip?.id);
+  useLayoutEffect(() => {
+    if (visibleTrip.current === resolvedTrip?.id) return;
+    visibleTrip.current = resolvedTrip?.id;
+    scrollRef.current = {};
+    if (!document.querySelector(".calendar-top[data-held]")) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    setRideDraft(null);
+    setSelectedItemId(null);
+    setOpenedFlightId(null);
+    setOpenedPlace(null);
+    setAddPlaceOpen(false);
+    setEditingTrip(false);
+    setExportModalOpen(false);
+    reelId.current = null;
+  }, [resolvedTrip?.id]);
   const [shareable, setShareable] = useState(false);
   useEffect(() => {
     if (tripSection === "group") void canShare().then(setShareable);
@@ -906,7 +930,6 @@ export function TroupeApp() {
     ? isUserTripOwner(resolvedTrip, resolvedUser, firebaseUid)
     : false;
   const viewOnly = resolvedUser?.role === "viewer" && !isCurrentTripOwner;
-  viewOnlyRef.current = viewOnly;
 
   // The trip's country picks the app's ink, and the phone's status bar follows it
   const activeTripCities = useMemo(() => resolvedTrip ? citiesOf(resolvedTrip) : [], [resolvedTrip]);
@@ -988,20 +1011,23 @@ export function TroupeApp() {
 
   const mutateActiveTrip = useCallback(
     (updater: (trip: Trip) => Trip, pushUndo = true, viewersToo = false): Trip | null => {
-      if (!resolvedTrip) return null;
-      if (viewOnlyRef.current && !viewersToo) {
-        refuse();
+      if (!resolvedTrip || !resolvedUser) return null;
+      const current = tripsRef.current.find((t) => t.id === resolvedTrip.id);
+      const uid = firebaseUidRef.current;
+      if (!current || (firebaseUid && uid !== firebaseUid)) return null;
+      const member = current.members.find((m) => m.id === resolvedUser.id);
+      if (!member || (member.role === "viewer" && !viewersToo && !isUserTripOwner(current, member, uid))) {
+        if (visibleTrip.current === current.id) refuse();
         return null;
       }
-      const current = tripsRef.current.find((t) => t.id === resolvedTrip.id);
-      if (!current) return null;
 
       let updated = updater(current);
+      if (updated === current) return current;
+      let before = current;
       let reassignedTripId: string | null = null;
 
       // If editing the static sample trip for the first time with cloud sync on,
       // give it a unique tripId & inviteCode so users never collide in Firestore.
-      const uid = firebaseUidRef.current;
       const docMeta = updated as Partial<FirestoreTripDoc>;
       if (
         isFirebaseConfigured() &&
@@ -1015,21 +1041,24 @@ export function TroupeApp() {
             : Math.random().toString(36).slice(2, 10);
         const newId = `trip-${suffix}`;
         const newCode = newInviteCode();
-        updated = {
-          ...updated,
+        const asOwnTrip = (trip: Trip): Trip => ({
+          ...trip,
           id: newId,
           inviteCode: newCode,
           members: uid
-            ? updated.members.map((m) =>
-                m.id === currentUserId ? { ...m, uid } : m
+            ? trip.members.map((m) =>
+                m.id === member.id ? { ...m, uid } : m
               )
-            : updated.members,
-          activityLog: updated.activityLog.map((ev) => ({
+            : trip.members,
+          activityLog: trip.activityLog.map((ev) => ({
             ...ev,
             tripId: newId,
           })),
           ...(uid ? { ownerUid: uid, memberUids: [uid] } : {}),
-        } as Trip;
+        });
+        // The first Undo must keep the new trip's identity and invite.
+        before = asOwnTrip(current);
+        updated = asOwnTrip(updated);
         reassignedTripId = newId;
       }
 
@@ -1038,16 +1067,19 @@ export function TroupeApp() {
       );
       updateTripsState(nextTrips);
       if (pushUndo) {
-        setUndoStack((stack) => [{ before: current, after: updated }, ...stack].slice(0, 15));
+        const token = Symbol();
+        undoToken.current = token;
+        const step = { before, after: updated, actor: member.id, viewersToo, token };
+        setUndoStack((stack) => rememberEdit(stack, step));
       }
 
-      if (reassignedTripId) {
+      if (reassignedTripId && visibleTrip.current === current.id) {
         setActiveTripId(reassignedTripId);
       }
       persistTripToCloud(updated, current);
       return updated;
     },
-    [resolvedTrip, persistTripToCloud, updateTripsState, refuse]
+    [resolvedTrip, resolvedUser, firebaseUid, persistTripToCloud, updateTripsState, refuse]
   );
 
   function handleCreateTrip(newTrip: Trip) {
@@ -1228,7 +1260,12 @@ export function TroupeApp() {
   const activeTrip = resolvedTrip;
   const activeDay = resolvedDay;
   const currentUser = resolvedUser;
-  const edit = { activeTrip, activeDay, currentUser, isOwner: isCurrentTripOwner, mutateActiveTrip, setActiveDayId, showToast };
+  const edit = {
+    activeTrip, activeDay, currentUser, isOwner: isCurrentTripOwner, mutateActiveTrip, setActiveDayId,
+    showToast: (message: string, undo?: boolean) => {
+      if (visibleTrip.current === activeTrip.id) showToast(message, undo);
+    },
+  };
   const {
     handleMoveItemTime,
     handleDelayDay,
@@ -1247,7 +1284,6 @@ export function TroupeApp() {
     handleToggleSave,
     handleRemovePlace,
     handleTogglePlaceList,
-    handleUpdatePlaceAttachments,
     handleCreateList,
     handleCreateListsBatch,
     handleUpdateList,
@@ -1257,14 +1293,18 @@ export function TroupeApp() {
     handleUpdateTrip,
     handleAddFlight,
     handleUpdateFlight,
+    handleReadPass,
     handleRemoveFlight,
-    handleUpdateFlightAttachments,
-    handleUpdateBookingScreenshots,
     handleAddLink,
     handleRemoveLink,
     handleUpdateGeneralNotes,
     handleUpdatePreTripChecklist,
   } = detailEdits(edit);
+  const {
+    handleUpdatePlaceAttachments,
+    handleUpdateFlightAttachments,
+    handleUpdateBookingScreenshots,
+  } = attachmentEdits(edit);
   const {
     handleLogEmailInvite,
     handleChangeRole,
@@ -1278,17 +1318,16 @@ export function TroupeApp() {
       ? activeDay.city
       : activeTripCities[0] ?? "Destination";
 
+  const undoStep = latestEdit(undoStack, activeTrip.id, currentUser.id, viewOnly);
   function handleUndo() {
-    if (undoStack.length === 0) return;
-    if (viewOnly) return refuse();
-    const [{ before, after }, ...rest] = undoStack;
-    setUndoStack(rest);
-    const current = tripsRef.current.find((t) => t.id === after.id);
+    if (!undoStep) return;
+    const { before, after } = undoStep;
+    const current = tripsRef.current.find((t) => t.id === activeTrip.id);
     if (!current) return;
-    // Only this edit goes back. What companions changed since stays.
-    const undone = current === after ? before : undoEdit(current, before, after);
-    updateTripsState(tripsRef.current.map((t) => (t === current ? undone : t)));
-    persistTripToCloud(undone, current);
+    const undone = mutateActiveTrip((t) => undoEdit(t, before, after), false, undoStep.viewersToo);
+    if (!undone) return;
+    setUndoStack((stack) => stack.filter((step) => step !== undoStep));
+    if (undone === current) return showToast("This edit changed again, so Undo skipped it.");
     showToast("Undone");
   }
 
@@ -1518,7 +1557,8 @@ export function TroupeApp() {
         activeTrip.id === "trip-japan-2026") &&
       !docMeta.ownerUid
     ) {
-      const cloned = mutateActiveTrip((t) => t, false);
+      // A new object triggers the sample's first-write identity and invite code.
+      const cloned = mutateActiveTrip((t) => ({ ...t }), false);
       return cloned?.inviteCode ?? activeTrip.inviteCode;
     }
     persistTripToCloud(activeTrip);
@@ -1737,13 +1777,12 @@ export function TroupeApp() {
   }
 
   const leaving = confirmTripAction?.kind === "leave" ? leavingFrom(confirmTripAction.trip) : null;
-  const openedFlight =
-    activeTrip.details?.flights.find((f) => f.id === openedFlightId) ?? null;
   const selectedItem = selectedItemId
     ? activeTrip.items.find((i) => i.id === selectedItemId) ?? null
     : null;
-  if (selectedItem) lastItemRef.current = selectedItem;
-  const shownItem = selectedItem ?? lastItemRef.current;
+  if (selectedItem) lastItemRef.current = { tripId: activeTrip.id, item: selectedItem };
+  const shownItem = lastItemRef.current?.tripId === activeTrip.id ? lastItemRef.current.item : null;
+  const stayBounds = shownItem ? stayDayBounds(activeTrip, shownItem) : undefined;
   const shownItemDay = activeTrip.days.find((d) => d.id === shownItem?.dayId);
   function openRide(start?: number) {
     setRideDraft({ dayId: activeDay.id, start: start ?? nextStart(activeTrip, activeDay, minutesIfToday(activeDay)) });
@@ -1824,6 +1863,7 @@ export function TroupeApp() {
         `Changed ${item.title} to ${formatDuration(durationMinutes)}`
       ),
     saveFlight: (flight: FlightDetail) => handleUpdateFlight(flight),
+    readPass: handleReadPass,
     savePlace: handleSavePlace,
     searchPlaces: () => openAddPlace(),
     switchTrip: () => setTripSwitcherOpen(true),
@@ -1986,6 +2026,7 @@ export function TroupeApp() {
                   currentUserId={currentUser.id}
                   onAddFlight={on.addFlight}
                   onUpdateFlight={on.saveFlight}
+                  onReadPass={on.readPass}
                   onRemoveFlight={on.removeFlight}
                   onUpdateFlightAttachments={on.updateFlightAttachments}
                   onUpdateBookingScreenshots={on.updateBookingScreenshots}
@@ -2010,7 +2051,7 @@ export function TroupeApp() {
                   trip={activeTrip}
                   currentUserId={currentUser.id}
                   isOwner={isCurrentTripOwner}
-                  canUndo={undoStack.length > 0}
+                  canUndo={Boolean(undoStep)}
                   onLogEmailInvite={on.logEmailInvite}
                   onUndo={on.undo}
                   onBeforeCopyInvite={on.ensureInviteSynced}
@@ -2036,7 +2077,8 @@ export function TroupeApp() {
       </CoverCountry.Provider>
 
       <Toast
-        toast={toast && { ...toast, canUndo: Boolean(toast.canUndo) && undoStack.length > 0 }}
+        toast={toast && (!toast.undo || toast.undo === undoStep?.token)
+          ? { message: toast.message, canUndo: Boolean(toast.undo) } : null}
         onUndo={on.undo}
         onDismiss={dismissToast}
       />
@@ -2086,7 +2128,10 @@ export function TroupeApp() {
       />
 
       <Sheets.Item
-        open={Boolean(selectedItem)}
+        open={Boolean(selectedItemId && shownItem?.id === selectedItemId)}
+        removed={Boolean(selectedItemId && !selectedItem)}
+        earliestDay={stayBounds?.first}
+        latestDay={stayBounds?.last}
         tripId={activeTrip.id}
         firebaseUid={firebaseUid}
         item={shownItem}
@@ -2110,13 +2155,14 @@ export function TroupeApp() {
       />
 
       <Sheets.Flight
-        open={openedFlight !== null}
-        flight={openedFlight}
+        open={openedFlightId !== null}
+        flightId={openedFlightId}
         trip={activeTrip}
         firebaseUid={firebaseUid}
         currentUserId={currentUser.id}
         onClose={on.closeFlight}
         onSave={on.saveFlight}
+        onReadPass={on.readPass}
         onRemove={on.removeFlight}
         onUpdateAttachments={on.updateFlightAttachments}
       />

@@ -1,7 +1,11 @@
 import { withDates } from "@/lib/bookings";
+import { updateFromPass, type FoundFlight, type PassUpdate } from "@/lib/ticket";
 import { createActivityEvent } from "@/lib/trip-helpers";
-import type { FlightDetail, ImageAttachment, ItemChecklistEntry, SharedLink } from "@/types/trip";
+import type { FlightDetail, ItemChecklistEntry, SharedLink, Trip } from "@/types/trip";
 import type { EditContext } from "./context";
+
+export type ApplyPass = (original: FlightDetail, found: FoundFlight[], photoIds: string[]) =>
+  PassUpdate | null | "changed" | "unavailable";
 
 /** Flights, links, notes and the rest of the Trip page */
 export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToast }: EditContext) {
@@ -45,12 +49,8 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
     showToast(`Added ${flight.fromCode} to ${flight.toCode}`, true);
   }
 
-  function handleUpdateFlight(
-    flight: FlightDetail,
-    message = "Flight updated",
-    /** Later stops that make room for it */
-    pushed?: Map<string, number>
-  ) {
+  function withFlight(t: Trip, flight: FlightDetail, pushed?: Map<string, number>): Trip {
+    if (!t.details?.flights.some((f) => f.id === flight.id)) return t;
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -58,7 +58,7 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
       entityTitle: `${flight.airline} ${flight.flightNumber}`.trim(),
       summary: `edited the flight ${flight.fromCode} to ${flight.toCode}`,
     });
-    mutateActiveTrip((t) => ({
+    return {
       ...t,
       items: pushed?.size
         ? t.items.map((i) =>
@@ -66,15 +66,47 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
           )
         : t.items,
       details: {
-        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
-        flights: (t.details?.flights ?? []).map((f) =>
+        ...t.details,
+        flights: t.details.flights.map((f) =>
           f.id === flight.id ? { ...flight, attachments: f.attachments } : f
         ),
       },
       activityLog: [event, ...t.activityLog],
-    }));
-    showToast(message, true);
+    };
   }
+
+  function handleUpdateFlight(
+    flight: FlightDetail,
+    message = "Flight updated",
+    /** Later stops that make room for it */
+    pushed?: Map<string, number>
+  ) {
+    const saved = mutateActiveTrip((t) => withFlight(t, flight, pushed));
+    if (saved?.details?.flights.some((f) => f.id === flight.id)) showToast(message, true);
+  }
+
+  // A scan may finish after a sheet closes. Reconcile it with the current flight
+  // and leave a later correction or a removed boarding pass alone.
+  const handleReadPass: ApplyPass = (original, found, photoIds) => {
+    let result: ReturnType<ApplyPass> = "unavailable";
+    let applied = false;
+    mutateActiveTrip((t) => {
+      const live = t.details?.flights.find((f) => f.id === original.id);
+      if (!live || !photoIds.every((id) => live.attachments?.some((a) => a.id === id))) return t;
+      const update = updateFromPass(live, found, t.details.flights);
+      result = update;
+      if (!update?.changed.length) return t;
+      const keys = ["flightNumber", "airline", "fromCode", "toCode", "date", "departTime", "arriveTime", "bookingRef"] as const;
+      if (keys.some((key) => live[key] !== original[key] && live[key] !== update.flight[key])) {
+        result = "changed";
+        return t;
+      }
+      applied = true;
+      return withFlight(t, update.flight);
+    });
+    if (applied) showToast("Updated flight from boarding pass", true);
+    return result;
+  };
 
   function handleRemoveFlight(flight: FlightDetail) {
     const event = createActivityEvent({
@@ -92,75 +124,6 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
       activityLog: [event, ...t.activityLog],
     }));
     showToast(`Removed ${flight.fromCode} to ${flight.toCode}`, true);
-  }
-
-  function handleUpdateFlightAttachments(
-    flightId: string,
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) {
-    const flt = activeTrip.details?.flights.find((f) => f.id === flightId);
-    const event = addedLabel
-      ? createActivityEvent({
-          tripId: activeTrip.id,
-          actorId: currentUser.id,
-          actionType: "flight_added",
-          entityTitle: flt ? `${flt.airline} ${flt.flightNumber}` : undefined,
-          summary: `added a photo to the flight ${flt?.fromCode ?? ""} to ${flt?.toCode ?? ""}`,
-        })
-      : null;
-
-    mutateActiveTrip(
-      (t) => ({
-        ...t,
-        details: {
-          ...(t.details ?? {
-            flights: [],
-            links: [],
-            generalNotes: "",
-            checklist: [],
-          }),
-          flights: (t.details?.flights ?? []).map((f) =>
-            f.id === flightId ? { ...f, attachments } : f
-          ),
-        },
-        activityLog: event ? [event, ...t.activityLog] : t.activityLog,
-      }),
-      false
-    );
-    if (addedLabel) showToast(`Attached "${addedLabel}" to flight`);
-  }
-
-  function handleUpdateBookingScreenshots(
-    attachments: ImageAttachment[],
-    addedLabel?: string
-  ) {
-    const event = addedLabel
-      ? createActivityEvent({
-          tripId: activeTrip.id,
-          actorId: currentUser.id,
-          actionType: "trip_notes_updated",
-          summary: "added a booking photo",
-        })
-      : null;
-
-    mutateActiveTrip(
-      (t) => ({
-        ...t,
-        details: {
-          ...(t.details ?? {
-            flights: [],
-            links: [],
-            generalNotes: "",
-            checklist: [],
-          }),
-          bookingScreenshots: attachments,
-        },
-        activityLog: event ? [event, ...t.activityLog] : t.activityLog,
-      }),
-      false
-    );
-    if (addedLabel) showToast(`Uploaded "${addedLabel}"`);
   }
 
   function handleAddLink(link: SharedLink) {
@@ -252,9 +215,8 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
     handleUpdateTrip,
     handleAddFlight,
     handleUpdateFlight,
+    handleReadPass,
     handleRemoveFlight,
-    handleUpdateFlightAttachments,
-    handleUpdateBookingScreenshots,
     handleAddLink,
     handleRemoveLink,
     handleUpdateGeneralNotes,

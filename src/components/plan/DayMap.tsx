@@ -8,6 +8,7 @@ import type { LngLatBoundsLike, Map as LiveMap, Marker } from "maplibre-gl";
 import { Footprints, TrainFront } from "@/components/icons";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { RideMark } from "@/components/plan/TransitSheet";
+import { useCanEdit } from "@/lib/can-edit";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { dayRoute, directionsUrl, formatKm, kmBetween, WALK_KM, type RouteStop, type Spot } from "@/lib/day-route";
 import { openMap } from "@/lib/map";
@@ -56,7 +57,8 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const [finding, setFinding] = useState<{ id: string; missing?: boolean } | null>(null);
+  const canEdit = useCanEdit();
+  const [finding, setFinding] = useState<Record<string, "looking" | "missing">>({});
 
   const stops = useMemo(() => dayRoute(trip, day), [trip, day]);
   const placed = useMemo(() => stops.filter((s): s is Placed => s.spot !== null), [stops]);
@@ -223,9 +225,14 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   }, [selected, pins, live]);
 
   async function find(item: ItineraryItem) {
-    setFinding({ id: item.id });
+    setFinding((prev) => ({ ...prev, [item.id]: "looking" }));
     const found = await onFindSpot(item).catch(() => false);
-    setFinding(found ? null : { id: item.id, missing: true });
+    setFinding((prev) => {
+      const next = { ...prev };
+      if (found) delete next[item.id];
+      else next[item.id] = "missing";
+      return next;
+    });
   }
 
   return (
@@ -280,12 +287,12 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
                     <time>{formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(item.startMinutes + item.durationMinutes)}</time>
                   </span>
                 </button>
-                {!spot && !item.flightPart && (
-                  finding?.id === item.id && finding.missing ? (
+                {canEdit && !spot && !item.flightPart && (
+                  finding[item.id] === "missing" ? (
                     <button type="button" className="route-find" onClick={() => onSelectItem(item)}>Add address</button>
                   ) : (
-                    <button type="button" className="route-find" disabled={finding?.id === item.id} onClick={() => void find(item)}>
-                      {finding?.id === item.id ? <Dots label="Looking" /> : "Find it"}
+                    <button type="button" className="route-find" disabled={finding[item.id] === "looking"} onClick={() => void find(item)}>
+                      {finding[item.id] === "looking" ? <Dots label="Looking" /> : "Find it"}
                     </button>
                   )
                 )}
@@ -293,12 +300,12 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
             </li>
           );
         })}
-        <li>
+        {canEdit && <li>
           <button type="button" className="route-add" onClick={onAdd}>
             <Plus aria-hidden="true" />
             {stops.length === 0 ? "Add the first place" : "Add place"}
           </button>
-        </li>
+        </li>}
       </ol>
     </section>
   );

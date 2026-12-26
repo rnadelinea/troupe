@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import { calm } from "@/components/plan/drag";
 
 /** How far the title goes, as in calendar.css */
@@ -18,14 +18,33 @@ export function holdTitle() {
 /** On a phone, scrolling down tucks the title away and leaves the dates. Scrolling
     back up stops at the dates. Only a new, firm pull from there brings the title down. */
 export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = header.current;
     if (!el || !on) return;
     const phone = matchMedia("(max-width: 899px) and (min-height: 531px)");
+    const short = matchMedia("(max-height: 530px)");
+    const wide = matchMedia("(min-width: 900px)");
+    const column = el.closest(".plan-column");
+    let inset = 0;
     const tucked = () => el.hasAttribute("data-tucked");
     let touching = false;
     let rest: ReturnType<typeof setTimeout> | undefined;
     let still: ReturnType<typeof setTimeout> | undefined;
+
+    // The emblem reaches well below the title. Fade both as the sticky header
+    // travels, so there's nothing left to disappear when the scroll settles.
+    const follow = () => {
+      if ((!phone.matches && !short.matches) || tucked() || el.hasAttribute("data-held")) return;
+      // In a short, wide window the plan scrolls inside its own column.
+      const y = wide.matches && column ? column.scrollTop - inset : window.scrollY;
+      if (y >= TITLE && el.hasAttribute("data-faded")) return;
+      el.toggleAttribute("data-faded", y >= TITLE);
+      if (y > 0 && y < TITLE && !calm()) {
+        el.style.setProperty("--peek", String(1 - y / TITLE));
+      } else {
+        el.style.removeProperty("--peek");
+      }
+    };
 
     /** Slides to wherever the next change puts it */
     const slide = () => {
@@ -48,6 +67,8 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
       if (y >= TITLE - 1) {
         el.removeAttribute("data-sliding");
         el.setAttribute("data-tucked", "");
+        el.removeAttribute("data-faded");
+        el.style.removeProperty("--peek");
         window.scrollTo({ top: Math.max(0, y - TITLE), behavior: "instant" });
         return;
       }
@@ -58,8 +79,9 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
       });
     };
     const wait = () => {
+      follow();
       clearTimeout(rest);
-      rest = setTimeout(settle, 120);
+      if (phone.matches && !tucked()) rest = setTimeout(settle, 120);
     };
 
     let from: { x: number; y: number } | null = null;
@@ -71,6 +93,7 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
       pulled = 0;
     };
     const start = (e: TouchEvent) => {
+      if (from) drop();
       touching = true;
       const target = e.target as Element;
       const ours = target.closest(".planning-layout") && !target.closest('[role="slider"]');
@@ -90,9 +113,9 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
         drop();
         return;
       }
-      if (y < 8) return;
+      if (y < 8 && !pulled) return;
       if (e.cancelable) e.preventDefault();
-      pulled = y;
+      pulled = Math.max(0, y);
       el.removeAttribute("data-sliding");
       const peek = Math.max(0, Math.min(TITLE, (y - SLACK) * 0.36));
       el.style.setProperty("--peek", String(peek / TITLE));
@@ -124,10 +147,18 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
     // Reached by keyboard or a screen reader
     const focus = (e: FocusEvent) => {
       const target = e.target as Element;
-      if (tucked() && target.closest(".page-title") && target.matches(":focus-visible")) open();
+      if (!target.closest(".page-title") || !target.matches(":focus-visible")) return;
+      if (tucked()) open();
+      else if (el.hasAttribute("data-faded") || el.style.getPropertyValue("--peek")) holdTitle();
     };
     const resize = () => {
-      if (!phone.matches) el.removeAttribute("data-tucked");
+      inset = short.matches && wide.matches ? parseFloat(getComputedStyle(el).marginTop) : 0;
+      if (!phone.matches) {
+        drop();
+        el.removeAttribute("data-tucked");
+        el.removeAttribute("data-faded");
+      }
+      wait();
     };
 
     let letting: ReturnType<typeof setTimeout> | undefined;
@@ -135,6 +166,8 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
       if (!el.hasAttribute("data-held")) return;
       el.setAttribute("data-letting-go", "");
       el.removeAttribute("data-held");
+      follow();
+      clearTimeout(letting);
       letting = setTimeout(() => {
         el.removeAttribute("data-letting-go");
         wait();
@@ -143,7 +176,9 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
 
     const events = new AbortController();
     const { signal } = events;
+    resize();
     window.addEventListener("scroll", wait, { passive: true, signal });
+    column?.addEventListener("scroll", follow, { passive: true, signal });
     for (const kind of ["touchmove", "wheel", "keydown"]) {
       window.addEventListener(kind, release, { passive: true, signal });
     }
@@ -154,11 +189,15 @@ export function useTuck(header: RefObject<HTMLElement | null>, on: boolean) {
     window.addEventListener("wheel", wheel, { passive: true, signal });
     el.addEventListener("focusin", focus, { signal });
     phone.addEventListener("change", resize, { signal });
+    short.addEventListener("change", resize, { signal });
+    wide.addEventListener("change", resize, { signal });
     return () => {
       events.abort();
       clearTimeout(rest);
       clearTimeout(still);
       clearTimeout(letting);
+      el.removeAttribute("data-held");
+      el.removeAttribute("data-faded");
       el.removeAttribute("data-letting-go");
       el.removeAttribute("data-tucked");
       el.removeAttribute("data-sliding");

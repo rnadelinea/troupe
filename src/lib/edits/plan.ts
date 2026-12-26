@@ -1,4 +1,4 @@
-import { newDayId, withNights } from "@/lib/bookings";
+import { MAX_DAYS, moveStay, newDayId, stayDayBounds } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { searchPlacesClient } from "@/lib/client-services";
 import { kmBetween, matchByName, spotOf, stopName } from "@/lib/day-route";
@@ -10,6 +10,16 @@ import type { EditContext } from "./context";
 
 /** Stops and days */
 export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip, setActiveDayId, showToast }: EditContext) {
+  function canSchedule(item: ItineraryItem, dayId: string) {
+    const index = activeTrip.days.findIndex((d) => d.id === dayId);
+    const { first, last } = stayDayBounds(activeTrip, item);
+    if (index < 0) showToast("That day was removed. Choose another day.");
+    else if (index < first) showToast("Check-out must be after check-in.");
+    else if (index > last) showToast("Leave a day for check-out.");
+    else return true;
+    return false;
+  }
+
   function handleMoveItemTime(
     itemId: string,
     newStartMinutes: number,
@@ -21,6 +31,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     if (!existing) return;
 
     const targetDayId = newDayId ?? existing.dayId;
+    if (!canSchedule(existing, targetDayId)) return;
     const oldDay = activeTrip.days.find((d) => d.id === existing.dayId);
     const targetDay = activeTrip.days.find((d) => d.id === targetDayId);
     const movedDay = targetDayId !== existing.dayId;
@@ -39,7 +50,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
         : `${formatMinutesToTime(existing.startMinutes)} to ${formatMinutesToTime(newStartMinutes)}`,
     });
 
-    mutateActiveTrip((t) => ({
+    const changed = mutateActiveTrip((t) => moveStay(t, {
       ...t,
       items: t.items.map((i) =>
         i.id === itemId
@@ -47,6 +58,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
               ...i,
               dayId: targetDayId,
               startMinutes: newStartMinutes,
+              updatedBy: currentUser.id,
               updatedAt: new Date().toISOString(),
             }
           : pushed?.has(i.id)
@@ -59,7 +71,8 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
             : i
       ),
       activityLog: [event, ...t.activityLog],
-    }));
+    }, itemId));
+    if (!changed) return;
 
     if (movedDay && targetDay) {
       setActiveDayId(targetDay.id);
@@ -103,6 +116,9 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     /** Moves a hotel's check-out, or adds one */
     nights?: number
   ) {
+    const original = activeTrip.items.find((i) => i.id === updated.id);
+    if (!original) return showToast("That stop was removed.");
+    if (!canSchedule(original, updated.dayId)) return;
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -119,7 +135,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
         items: t.items.map((i) => (i.id === updated.id ? updated : i)),
         activityLog: [event, ...t.activityLog],
       };
-      return nights === undefined ? next : withNights(next, updated.id, nights);
+      return moveStay(t, next, updated.id, nights);
     });
 
     showToast(changeSummary, true);
@@ -127,29 +143,40 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
 
   /** Looks up where a stop typed by hand is, so it can go on the map. */
   async function handleFindSpot(item: ItineraryItem): Promise<boolean> {
-    const city = getEffectiveField(item.location)?.city || activeTrip.days.find((d) => d.id === item.dayId)?.city || "";
+    const original = getEffectiveField(item.location);
+    const city = original?.city || activeTrip.days.find((d) => d.id === item.dayId)?.city || "";
     const center = resolveCityMeta(city);
     const { results } = await searchPlacesClient({ q: stopName(item), city });
     const near = results.filter((place) => spotOf(place) && (!center || kmBetween(center, place) < 100));
     const found = matchByName(stopName(item), city, near);
     if (!found) return false;
     const { address, lat, lng } = found;
-    mutateActiveTrip((t) => ({
-      ...t,
-      items: t.items.map((i) => i.id !== item.id ? i : {
-        ...i,
-        location: {
-          auto: { address, city: found.city, lat, lng },
-          manual: null,
-          isOverridden: false,
-          source: "nominatim",
-          sourceLabel: "OSM / Web",
-          fetchedAt: new Date().toISOString(),
-        },
-        updatedBy: currentUser.id,
-        updatedAt: new Date().toISOString(),
-      }),
-    }));
+    let applied = false;
+    mutateActiveTrip((t) => {
+      const live = t.items.find((i) => i.id === item.id);
+      if (!live || live.dayId !== item.dayId || stopName(live) !== stopName(item)) return t;
+      const location = getEffectiveField(live.location);
+      const nowCity = location?.city || t.days.find((d) => d.id === live.dayId)?.city || "";
+      if (nowCity !== city || location?.address !== original?.address || spotOf(location)) return t;
+      applied = true;
+      return {
+        ...t,
+        items: t.items.map((i) => i !== live ? i : {
+          ...i,
+          location: {
+            auto: { address, city: found.city, lat, lng },
+            manual: null,
+            isOverridden: false,
+            source: "nominatim",
+            sourceLabel: "OSM / Web",
+            fetchedAt: new Date().toISOString(),
+          },
+          updatedBy: currentUser.id,
+          updatedAt: new Date().toISOString(),
+        }),
+      };
+    });
+    if (!applied) return false;
     showToast(address || `Found ${stopName(item)}`, true);
     return true;
   }
@@ -186,6 +213,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
   }
 
   function handleDeleteItem(item: ItineraryItem) {
+    if (!activeTrip.items.some((i) => i.id === item.id)) return showToast("That stop was already removed.");
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -203,6 +231,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
   }
 
   function handleAddDay() {
+    if (activeTrip.days.length >= MAX_DAYS) return showToast(`Trips can have up to ${MAX_DAYS} days.`);
     const lastDay = activeTrip.days[activeTrip.days.length - 1];
     const nextDate = new Date(`${lastDay?.date ?? activeTrip.startDate}T00:00:00Z`);
     nextDate.setUTCDate(nextDate.getUTCDate() + 1);
@@ -236,6 +265,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
 
   function handleUpdateDay(updatedDay: TripDay) {
     const before = activeTrip.days.find((d) => d.id === updatedDay.id);
+    if (!before) return showToast("That day was removed.");
     const moved =
       before?.city !== updatedDay.city || before?.transferToCity !== updatedDay.transferToCity;
     const event = createActivityEvent({

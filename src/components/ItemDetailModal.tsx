@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { safeUrl } from "@/lib/safe-url";
+import { useDraftField, useDraftRows } from "@/lib/use-draft";
+import { useCanEdit } from "@/lib/can-edit";
 import {
   ExternalLink,
   RefreshCw,
@@ -44,7 +46,6 @@ import {
   type BudgetValue,
   type CurrencyCode,
   type ExchangeRatesState,
-  type ImageAttachment,
   type ItemChecklistEntry,
   type ItineraryItem,
   type KlookPackageOption,
@@ -59,6 +60,9 @@ interface ItemDetailModalProps {
   tripId: string;
   firebaseUid: string | null;
   item: ItineraryItem | null;
+  removed?: boolean;
+  earliestDay?: number;
+  latestDay?: number;
   /** The saved place it came from, which keeps its name if the stop is renamed */
   placeName?: string;
   /** Closures, flights and last trains that clash with this stop */
@@ -93,6 +97,9 @@ export function ItemDetailModal({
   tripId,
   firebaseUid,
   item,
+  removed = false,
+  earliestDay = 0,
+  latestDay,
   placeName,
   issues,
   guideInSeason,
@@ -107,26 +114,29 @@ export function ItemDetailModal({
   onDelete,
   nights: savedNights,
 }: ItemDetailModalProps) {
-  // Schedule & core fields
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<PlaceCategory>("activity");
-  const [dayId, setDayId] = useState("");
-  const [startTimeStr, setStartTimeStr] = useState("09:00");
-  const [durationMinutes, setDurationMinutes] = useState(90);
-  const [isAllDay, setIsAllDay] = useState(false);
+  const canEdit = useCanEdit();
+  const key = open ? item?.id : undefined;
+  const pin = item && getEffectiveField(item.location);
+  const cityFallback = resolveCityMeta(pin?.city || days.find((d) => d.id === item?.dayId)?.city);
+  const price = item && getEffectiveField(item.budget);
+  const [title, setTitle, renamed] = useDraftField(key, item?.title ?? "");
+  const [category, setCategory, retyped] = useDraftField<PlaceCategory>(key, item?.category ?? "activity");
+  const [dayId, setDayId, moved] = useDraftField(key, item?.dayId ?? "");
+  const [startTimeStr, setStartTimeStr, retimed] = useDraftField(key, formatMinutesToTime(item?.startMinutes ?? 540));
+  const [durationMinutes, setDurationMinutes, resized] = useDraftField(key, item?.durationMinutes ?? 90);
+  const [isAllDay, setIsAllDay, allDayChanged] = useDraftField(key, Boolean(item?.isAllDay));
   const [copying, setCopying] = useState(false);
-  const [nights, setNights] = useState(0);
+  const [nights, setNights, nightsChanged] = useDraftField(key, savedNights);
 
-  // Card 1: Budget & Klook Pricing
-  const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState<CurrencyCode>("JPY");
-  const [unit, setUnit] = useState<"per_person" | "group_total">("per_person");
-  const [klookUrl, setKlookUrl] = useState("");
+  const [amount, setAmount, amountChanged, clearAmount] = useDraftField(key, price?.amount ? String(price.amount) : "");
+  const [currency, setCurrency, currencyChanged, clearCurrency] = useDraftField(key, price?.currency ?? cityFallback?.currency ?? rates.home);
+  const [unit, setUnit, unitChanged, clearUnit] = useDraftField<BudgetValue["unit"]>(key, price?.unit ?? "per_person");
+  const [klookUrl, setKlookUrl, urlChanged, clearUrl] = useDraftField(key, item?.klookUrl ?? item?.budget.sourceUrl ?? "");
   const [showOptionalKlookInput, setShowOptionalKlookInput] = useState(false);
-  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(
-    null
-  );
-  const [budgetDirty, setBudgetDirty] = useState(false);
+  const budgetDirty = amountChanged || currencyChanged || unitChanged;
+  const selectedPackageId = !budgetDirty && item?.klookPackages?.find(
+    (pkg) => price && pkg.price === price.amount && pkg.currency === price.currency
+  )?.id;
   const [budgetRefetching, setBudgetRefetching] = useState(false);
   const [freshBudgetOffer, setFreshBudgetOffer] = useState<{
     budget: BudgetValue;
@@ -134,69 +144,37 @@ export function ItemDetailModal({
     sourceLabel: string;
   } | null>(null);
 
-  // Card 2: Location & Pin
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [locationDirty, setLocationDirty] = useState(false);
+  const [address, setAddress, addressChanged, clearAddress] = useDraftField(key, pin?.address ?? "");
+  const [city, setCity, cityChanged, clearCity] = useDraftField(key, pin?.city ?? cityFallback?.city ?? "");
+  const locationDirty = addressChanged || cityChanged;
   const [locationRefetching, setLocationRefetching] = useState(false);
-  /** The lookup that came back empty, said on its own button */
   const [foundNone, setFoundNone] = useState<"price" | "address" | null>(null);
-  const [freshLocationOffer, setFreshLocationOffer] =
-    useState<LocationValue | null>(null);
+  const [freshLocationOffer, setFreshLocationOffer] = useState<LocationValue | null>(null);
 
-  // Card 4: Notes, checklist and photo
-  const [notes, setNotes] = useState("");
-  const [checklist, setChecklist] = useState<ItemChecklistEntry[]>([]);
+  const [notes, setNotes, notesChanged] = useDraftField(key, item?.notes ?? "");
+  const [checklist, setChecklist, checked] = useDraftRows(key, item?.checklist);
   const withTypedRef = useRef<(() => ItemChecklistEntry[]) | null>(null);
-  const [attachments, setAttachments] = useState<ImageAttachment[]>([]);
+  const [checklistPending, setChecklistPending] = useState(false);
+  const [attachments, setAttachments, photosChanged] = useDraftRows(key, item?.attachments);
+  const [photoPending, setPhotoPending] = useState(false);
+  const dirty = renamed || retyped || moved || retimed || resized || allDayChanged || nightsChanged ||
+    budgetDirty || urlChanged || locationDirty || notesChanged || checked || photosChanged;
 
-  const itemId = item?.id;
   useEffect(() => {
     setCopying(false);
-    setFoundNone(null);
-    setNights(savedNights);
-  }, [itemId, open]);
+    setShowOptionalKlookInput(false);
+  }, [key]);
 
+  // A lookup belongs to one stop and one query, including across a quick close and reopen.
+  const lookup = useRef(0);
   useEffect(() => {
-    if (!item || !open) return;
-    setTitle(item.title);
-    setCategory(item.category);
-    setDayId(item.dayId);
-    setStartTimeStr(formatMinutesToTime(item.startMinutes));
-    setDurationMinutes(item.durationMinutes);
-    setIsAllDay(Boolean(item.isAllDay));
-
-    const effLoc = getEffectiveField(item.location);
-    const cityFallback = resolveCityMeta(
-      effLoc?.city || days.find((d) => d.id === item.dayId)?.city
-    );
-    const effBudget = getEffectiveField(item.budget);
-    // Nothing to delete first when there's no price yet
-    setAmount(effBudget?.amount ? String(effBudget.amount) : "");
-    setCurrency(effBudget?.currency ?? cityFallback?.currency ?? rates.home);
-    setUnit(effBudget?.unit ?? "per_person");
-    const url = item.klookUrl ?? item.budget.sourceUrl ?? "";
-    setKlookUrl(url);
-    setShowOptionalKlookInput(Boolean(url));
-    const matchedPkg = item.klookPackages?.find(
-      (p) =>
-        effBudget &&
-        p.price === effBudget.amount &&
-        p.currency === effBudget.currency
-    );
-    setSelectedPackageId(matchedPkg?.id ?? null);
-    setBudgetDirty(false);
+    setFoundNone(null);
     setFreshBudgetOffer(null);
-
-    setAddress(effLoc?.address ?? "");
-    setCity(effLoc?.city ?? cityFallback?.city ?? "");
-    setLocationDirty(false);
     setFreshLocationOffer(null);
-
-    setNotes(item.notes ?? "");
-    setChecklist(item.checklist ?? []);
-    setAttachments(item.attachments ?? []);
-  }, [item, open]);
+    setBudgetRefetching(false);
+    setLocationRefetching(false);
+    return () => { lookup.current++; };
+  }, [key, title, city, dayId, klookUrl]);
 
   if (!item) return null;
 
@@ -230,11 +208,10 @@ export function ItemDetailModal({
   const startMinutes =
     (Number.isFinite(hh) ? hh : 9) * 60 + (Number.isFinite(mm) ? mm : 0);
 
-  /** Everything typed so far. Saving part of the form starts the rest of it over from this */
+  /** Only the final Save includes the rest of the form. */
   function buildDraftItem(): ItineraryItem {
     const now = new Date().toISOString();
     const edit = { isOverridden: true, editedBy: currentUserId, editedAt: now };
-    const pin = getEffectiveField(item!.location);
     const cityMeta = resolveCityMeta(city.trim() || pin?.city);
 
     return {
@@ -244,7 +221,7 @@ export function ItemDetailModal({
       dayId,
       startMinutes,
       durationMinutes,
-      isAllDay,
+      isAllDay: allDayChanged ? isAllDay : item!.isAllDay,
       notes,
       checklist: withTypedRef.current?.() ?? checklist,
       attachments,
@@ -258,12 +235,12 @@ export function ItemDetailModal({
             manual: {
               address: address.trim() || city.trim(),
               city: city.trim() || pin?.city || "Destination",
-              lat: pin?.lat ?? cityMeta?.lat ?? 14.5995,
-              lng: pin?.lng ?? cityMeta?.lng ?? 120.9842,
+              lat: (cityChanged ? undefined : pin?.lat) ?? cityMeta?.lat ?? 14.5995,
+              lng: (cityChanged ? undefined : pin?.lng) ?? cityMeta?.lng ?? 120.9842,
             },
           }
         : item!.location,
-      klookUrl: klookUrl.trim() || undefined,
+      klookUrl: urlChanged ? klookUrl.trim() || undefined : item!.klookUrl,
       updatedBy: currentUserId,
       updatedAt: now,
     };
@@ -271,15 +248,16 @@ export function ItemDetailModal({
 
   // --- Card 1 Handlers: Budget & Klook ---
   function handleSelectPackage(pkg: KlookPackageOption) {
-    setSelectedPackageId(pkg.id);
-    setAmount(String(pkg.price));
-    setCurrency(pkg.currency);
-    setUnit("per_person");
-    setBudgetDirty(false);
+    if (removed || !canEdit) return;
+    clearAmount();
+    clearCurrency();
+    clearUnit();
 
     const now = new Date().toISOString();
     const updated: ItineraryItem = {
-      ...buildDraftItem(),
+      ...item!,
+      updatedAt: now,
+      updatedBy: currentUserId,
       budget: {
         ...item!.budget,
         auto: { amount: pkg.price, currency: pkg.currency, unit: "per_person" },
@@ -298,6 +276,7 @@ export function ItemDetailModal({
   }
 
   async function handleFetchFromKlook() {
+    const request = lookup.current;
     setBudgetRefetching(true);
     setFoundNone(null);
     setFreshBudgetOffer(null);
@@ -319,6 +298,7 @@ export function ItemDetailModal({
           ? { url: targetUrl, cityHint: city || activeDayCity, tripCities }
           : { query: title, cityHint: city || activeDayCity, tripCities }
       );
+      if (request !== lookup.current) return;
       const match = data.fetchStatus === "slug-parse" ? undefined : data.result ?? data.results?.[0];
       if (match && match.price != null) {
         setFreshBudgetOffer({
@@ -338,23 +318,24 @@ export function ItemDetailModal({
         });
       } else setFoundNone("price");
     } catch {
-      setFoundNone("price");
+      if (request === lookup.current) setFoundNone("price");
     } finally {
-      setBudgetRefetching(false);
+      if (request === lookup.current) setBudgetRefetching(false);
     }
   }
 
   function applyFreshBudget() {
-    if (!freshBudgetOffer) return;
+    if (!freshBudgetOffer || removed || !canEdit) return;
     const now = new Date().toISOString();
-    setAmount(String(freshBudgetOffer.budget.amount));
-    setCurrency(freshBudgetOffer.budget.currency);
-    setUnit(freshBudgetOffer.budget.unit);
-    if (freshBudgetOffer.sourceUrl) setKlookUrl(freshBudgetOffer.sourceUrl);
-    setBudgetDirty(false);
+    clearAmount();
+    clearCurrency();
+    clearUnit();
+    if (freshBudgetOffer.sourceUrl) clearUrl();
 
     const updated: ItineraryItem = {
-      ...buildDraftItem(),
+      ...item!,
+      updatedAt: now,
+      updatedBy: currentUserId,
       klookUrl: freshBudgetOffer.sourceUrl ?? item!.klookUrl,
       budget: {
         auto: freshBudgetOffer.budget,
@@ -387,12 +368,14 @@ export function ItemDetailModal({
 
   // --- Card 2 Handlers: Location & Pin ---
   async function handleRefetchLocation() {
+    const request = lookup.current;
     setLocationRefetching(true);
     setFoundNone(null);
     setFreshLocationOffer(null);
     try {
       const data = await searchPlacesClient({ q: title, city });
-      const first = matchByName(title, city, data.results) ?? data.results[0];
+      if (request !== lookup.current) return;
+      const first = matchByName(title, city, data.results);
       if (first) {
         setFreshLocationOffer({
           address: first.address,
@@ -404,21 +387,22 @@ export function ItemDetailModal({
         setFreshLocationOffer(item!.location.auto);
       } else setFoundNone("address");
     } catch {
-      setFoundNone("address");
+      if (request === lookup.current) setFoundNone("address");
     } finally {
-      setLocationRefetching(false);
+      if (request === lookup.current) setLocationRefetching(false);
     }
   }
 
   function applyFreshLocation() {
-    if (!freshLocationOffer) return;
+    if (!freshLocationOffer || removed || !canEdit) return;
     const now = new Date().toISOString();
-    setAddress(freshLocationOffer.address);
-    setCity(freshLocationOffer.city);
-    setLocationDirty(false);
+    clearAddress();
+    clearCity();
 
     const updated: ItineraryItem = {
-      ...buildDraftItem(),
+      ...item!,
+      updatedAt: now,
+      updatedBy: currentUserId,
       location: {
         auto: freshLocationOffer,
         manual: null,
@@ -437,26 +421,28 @@ export function ItemDetailModal({
     setFreshLocationOffer(null);
   }
 
-  const maxNights = days.length - 1 - days.findIndex((d) => d.id === dayId);
+  const dayIndex = days.findIndex((d) => d.id === dayId);
+  const maxNights = Math.max(0, days.length - 1 - dayIndex);
   const hasNights = category === "stay" && item.stay !== "out" && !copying && maxNights > 0;
 
   // Save overall schedule/notes/checklist
   function handleSaveAll(e: React.FormEvent) {
     e.preventDefault();
+    if (!canEdit || photoPending || !validDay || sameDayCopy || !title.trim()) return;
     const draft = buildDraftItem();
 
-    if (copying) {
-      if (dayId === item!.dayId) return;
+    if (copying || removed) {
       onCopy(draft);
       onClose();
       return;
     }
+    if (!dirty && !checklistPending && draft.checklist?.length === checklist.length) return onClose();
     onSave(
       draft,
       `Updated ${draft.title}`,
       undefined,
       false,
-      hasNights && nights !== savedNights ? nights : undefined
+      hasNights && nightsChanged ? Math.min(nights, maxNights) : undefined
     );
     onClose();
   }
@@ -469,8 +455,15 @@ export function ItemDetailModal({
   const durations = LENGTHS.includes(durationMinutes)
     ? LENGTHS
     : [...LENGTHS, durationMinutes].sort((a, b) => a - b);
-  const sameDayCopy = copying && dayId === item.dayId;
-  const notices = sameDayCopy
+  const sameDayCopy = copying && !removed && dayId === item.dayId;
+  const validDay = dayIndex >= 0 && (copying || removed || (dayIndex >= earliestDay && dayIndex <= (latestDay ?? days.length - 1)));
+  const notices = !chosenDay
+    ? ["This day was removed. Choose another day."]
+    : !validDay
+    ? [dayIndex < earliestDay ? "Choose a check-out day after check-in." : "Leave a day for check-out."]
+    : removed
+    ? ["This stop was removed. You can save a copy of your changes."]
+    : sameDayCopy
     ? [`Already on ${dateLabel}. Choose another day.`]
     : dayId === item.dayId
       ? issues
@@ -480,25 +473,28 @@ export function ItemDetailModal({
     <ModalSheet
       open={open}
       onClose={onClose}
-      title={copying ? "Copy stop" : "Edit stop"}
+      title={!canEdit ? "Stop details" : copying ? "Copy stop" : "Edit stop"}
+      dirty={dirty || photoPending || checklistPending}
       subtitle={copying ? item.title : undefined}
-      cover={<DayStrip days={days} dayId={dayId} onSelect={setDayId} />}
+      cover={canEdit && <DayStrip days={days} dayId={dayId} onSelect={setDayId} />}
       notice={
         notices.length > 0 &&
         notices.map((notice) => <p key={notice}>{notice}</p>)
       }
-      done={
+      done={canEdit && (
         <button
           type="submit"
           form="edit-stop"
-          disabled={sameDayCopy}
+          disabled={photoPending || sameDayCopy || !validDay || !title.trim()}
+          aria-live="polite"
           className="sheet-done"
         >
-          {copying ? "Copy" : "Save"}
+          {photoPending ? "Saving photo…" : removed ? "Save a copy" : copying ? "Copy" : "Save"}
         </button>
-      }
+      )}
     >
-      <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-3">
+      <form id="edit-stop" onSubmit={handleSaveAll}>
+        <fieldset disabled={!canEdit} className="min-w-0 space-y-3">
         {!copying && (
           <div className="slip">
             <PhotoPicker
@@ -512,6 +508,7 @@ export function ItemDetailModal({
               guideId={item.guideId}
               attachments={attachments}
               onChange={setAttachments}
+              onPending={setPhotoPending}
             >
               <input
                 type="text"
@@ -578,7 +575,7 @@ export function ItemDetailModal({
             )}
             {hasNights && (
               <Field label="Nights">
-                <select value={nights} onChange={(e) => setNights(Number(e.target.value))}>
+                <select value={Math.min(nights, maxNights)} onChange={(e) => setNights(Number(e.target.value))}>
                   {savedNights === 0 && <option value={0}>Not set</option>}
                   {Array.from({ length: maxNights }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>
@@ -642,6 +639,8 @@ export function ItemDetailModal({
                       <button
                         key={pkg.id}
                         type="button"
+                        disabled={!canEdit || removed}
+                        aria-pressed={isSelected}
                         onClick={() => handleSelectPackage(pkg)}
                         className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition ${
                           isSelected
@@ -710,8 +709,6 @@ export function ItemDetailModal({
                     value={amount}
                     onChange={(e) => {
                       setAmount(e.target.value);
-                      setSelectedPackageId(null);
-                      setBudgetDirty(true);
                     }}
                     className="tabular-nums"
                   />
@@ -721,8 +718,6 @@ export function ItemDetailModal({
                     value={currency}
                     onChange={(e) => {
                       setCurrency(e.target.value as CurrencyCode);
-                      setSelectedPackageId(null);
-                      setBudgetDirty(true);
                     }}
                   >
                     {SUPPORTED_CURRENCIES.map((c) => (
@@ -742,7 +737,6 @@ export function ItemDetailModal({
                 value={unit}
                 onChange={(scope) => {
                   setUnit(scope);
-                  setBudgetDirty(true);
                 }}
               />
             </div>
@@ -758,7 +752,7 @@ export function ItemDetailModal({
                   <button
                     type="button"
                     onClick={() => void handleFetchFromKlook()}
-                    disabled={budgetRefetching}
+                    disabled={budgetRefetching || removed}
                     className="text-action"
                   >
                     {budgetRefetching ? (
@@ -831,7 +825,6 @@ export function ItemDetailModal({
               value={address}
               onChange={(e) => {
                 setAddress(e.target.value);
-                setLocationDirty(true);
               }}
               className="sheet-field w-full"
             />
@@ -843,7 +836,6 @@ export function ItemDetailModal({
               value={city}
               onChange={(e) => {
                 setCity(e.target.value);
-                setLocationDirty(true);
               }}
               className="sheet-field w-full"
             />
@@ -865,7 +857,7 @@ export function ItemDetailModal({
               <button
                 type="button"
                 onClick={() => void handleRefetchLocation()}
-                disabled={locationRefetching}
+                disabled={locationRefetching || removed}
                 className="text-action"
               >
                 {locationRefetching ? (
@@ -895,23 +887,26 @@ export function ItemDetailModal({
         >
           {/* Per-Item Multi-Assignee Checklist */}
           <ChecklistSection
+            key={item.id}
             items={checklist}
             members={members}
             currentUserId={currentUserId}
             placeholder="Add an item"
             onChange={setChecklist}
             withTypedRef={withTypedRef}
+            onDraftChange={setChecklistPending}
           />
 
         </More>
         </div>
         </div>
 
-        <div className="slip">
+        {canEdit && !removed && <div className="slip">
           {days.length > 1 && (
             <button
               type="button"
               className="sheet-row"
+              disabled={photoPending}
               onClick={() => setCopying(!copying)}
             >
               {copying ? "Edit original instead" : "Copy to another day"}
@@ -929,7 +924,8 @@ export function ItemDetailModal({
               Remove stop
             </button>
           )}
-        </div>
+        </div>}
+        </fieldset>
       </form>
     </ModalSheet>
   );

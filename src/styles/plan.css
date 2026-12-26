@@ -601,9 +601,28 @@ a.play-surface {
   box-shadow: 0 4px 16px #08142124;
 }
 .day-menu small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--muted);
   font-size: var(--size-text);
   font-weight: 400;
+}
+.day-options {
+  max-height: min(15rem, var(--menu-space, 15rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.view-item:focus-visible {
+  background: var(--selected);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .day-options .view-item:hover {
+    background: var(--wash);
+  }
 }
 /* The emblem of the country's flag, huge and cut off by the edge. It is solid behind the
    title and pale below it, where dates and filters have to stay readable.

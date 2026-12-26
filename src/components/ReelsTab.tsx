@@ -15,6 +15,7 @@ import {
 import { useLocalMedia, usePhoto } from "./TripMedia";
 import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
 import { checkedPhoto } from "@/lib/place-photos";
+import { savedPlaceLookup } from "@/lib/place-match";
 import { buildReelFeed, linkIn, parseReel, reelTitle, type ReelClip } from "@/lib/reels";
 import { useCatalog } from "@/lib/use-catalog";
 import type { SavedPlace, SharedLink, Trip } from "@/types/trip";
@@ -197,9 +198,7 @@ function placeForGuide(
   guide: GuideEntry
 ): { place: SavedPlace; saved: boolean } | null {
   if (guide.tip) return null;
-  const saved = trip.savedPlaces.find(
-    (p) => p.guideId === guide.id || p.name.toLowerCase() === guide.name.toLowerCase()
-  );
+  const saved = savedPlaceLookup(trip.savedPlaces)({ ...guide, guideId: guide.id });
   if (saved) return { place: saved, saved: true };
   const found = catalog?.find((c) => c.guideId === guide.id);
   return found

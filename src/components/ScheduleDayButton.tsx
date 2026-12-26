@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { CalendarMinus, Check, ChevronDown } from "lucide-react";
 import { CalendarPlus } from "@/components/icons";
 import { fadePopover } from "@/lib/motion";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -40,149 +40,110 @@ export function ScheduleDayButton({
   const menuId = useId();
 
   const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState<{
-    top: number;
-    left: number;
-    placement: "bottom" | "top";
-  }>({ top: 0, left: 0, placement: "bottom" });
-
+  const wasOpen = useRef(false);
   const scheduledSet = new Set(scheduledDayIds);
-  const scheduledDates = days
-    .filter((d) => scheduledSet.has(d.id))
-    .map((d) => formatDayShortDate(d.date));
-
-  const computedLabel =
-    label ??
-    (scheduledDates.length === 1
+  const scheduledDates = days.filter((d) => scheduledSet.has(d.id)).map((d) => formatDayShortDate(d.date));
+  const singleRemoval = days.length === 1 && scheduledDates.length > 0 && Boolean(onRemoveDay);
+  const computedLabel = label ?? (singleRemoval
+    ? "Remove from plan"
+    : scheduledDates.length === 1
       ? `Planned ${scheduledDates[0]}`
-      : scheduledDates.length > 1
-        ? `Planned ${scheduledDates.length} days`
-        : "Add to plan");
-
-  const supportsPopover = () =>
-    typeof window !== "undefined" &&
-    typeof HTMLElement !== "undefined" &&
-    typeof HTMLElement.prototype.showPopover === "function";
+      : scheduledDates.length > 1 ? `Planned ${scheduledDates.length} days` : "Add to plan");
+  const useNativePopover = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype;
 
   function positionMenu() {
-    const trigger = triggerRef.current;
-    if (!trigger) return;
-    const rect = trigger.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const menuWidth = 224;
-    const estHeight = Math.min(280, days.length * 44 + 44);
-    const spaceBelow = vh - rect.bottom;
-    const placement: "bottom" | "top" =
-      spaceBelow < estHeight + 16 && rect.top > estHeight + 16 ? "top" : "bottom";
-
-    const top =
-      placement === "bottom"
-        ? Math.min(vh - 16, rect.bottom + 6)
-        : Math.max(8, rect.top - estHeight - 6);
-
-    const idealLeft = rect.right - menuWidth;
-    const left = Math.max(8, Math.min(vw - menuWidth - 8, idealLeft));
-
-    setCoords({ top, left, placement });
+    const menu = popoverRef.current;
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!menu || !rect) return;
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    const width = viewport?.width ?? window.innerWidth;
+    const height = viewport?.height ?? window.innerHeight;
+    const menuWidth = Math.min(224, width - 16);
+    const above = rect.top - top - 14;
+    const below = top + height - rect.bottom - 14;
+    const up = below < Math.min(250, days.length * 44 + 10) && above > below;
+    menu.style.top = `${up ? rect.top - 6 : rect.bottom + 6}px`;
+    menu.style.left = `${Math.max(left + 8, Math.min(left + width - menuWidth - 8, rect.right - menuWidth))}px`;
+    menu.style.width = `${menuWidth}px`;
+    menu.style.transform = up ? "translateY(-100%)" : "";
+    menu.style.transformOrigin = up ? "100% 100%" : "100% 0";
+    menu.style.setProperty("--menu-space", `${Math.max(44, (up ? above : below) - 10)}px`);
   }
 
-  function closeMenu() {
-    const pop = popoverRef.current as (HTMLDivElement & { hidePopover?: () => void }) | null;
-    if (pop && supportsPopover()) {
-      try {
-        if (pop.matches(":popover-open")) {
-          pop.hidePopover?.();
-        }
-      } catch {
-        // ignore
-      }
-    }
+  function closeMenu(restoreFocus = false) {
+    const menu = popoverRef.current;
+    if (useNativePopover && menu?.matches(":popover-open")) menu.hidePopover();
     setOpen(false);
+    if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
+  }
+
+  function chooseDay(dayId: string) {
+    if (scheduledSet.has(dayId) && onRemoveDay) onRemoveDay(dayId);
+    else onSelectDay(dayId);
   }
 
   function handleTriggerClick(e: React.MouseEvent) {
     e.stopPropagation();
-    if (disabled || days.length === 0) return;
-    if (days.length === 1) {
-      onSelectDay(days[0].id);
-      return;
-    }
-
-    if (open) {
-      closeMenu();
-      return;
-    }
-
-    positionMenu();
+    if (disabled || !days.length) return;
+    if (days.length === 1) return chooseDay(days[0].id);
+    if (open || (e.detail !== 0 && wasOpen.current)) return closeMenu();
     setOpen(true);
-
-    const pop = popoverRef.current as (HTMLDivElement & { showPopover?: () => void }) | null;
-    if (pop && supportsPopover()) {
-      requestAnimationFrame(() => {
-        try {
-          if (!pop.matches(":popover-open")) {
-            pop.showPopover?.();
-          }
-        } catch {
-          // fallback stays rendered
-        }
-      });
-    }
   }
 
-  // Sync open state when native popover light-dismisses (Escape / outside click)
-  useEffect(() => {
-    const pop = popoverRef.current;
-    if (!pop) return;
-    const onToggle = (ev: Event) => {
-      const toggleEv = ev as Event & { newState?: string };
-      if (toggleEv.newState === "closed") {
-        setOpen(false);
-      } else if (toggleEv.newState === "open") {
-        setOpen(true);
-      }
-    };
-    pop.addEventListener("toggle", onToggle);
-    return () => pop.removeEventListener("toggle", onToggle);
-  }, []);
-
-  // Close on scroll or resize so the fixed menu never floats detached
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const handleScrollOrResize = () => closeMenu();
-    const handlePointerDownOutside = (e: PointerEvent) => {
-      if (supportsPopover()) return;
-      const target = e.target as Node;
-      if (
-        triggerRef.current?.contains(target) ||
-        popoverRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setOpen(false);
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!supportsPopover() && e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
+    const menu = popoverRef.current;
+    if (!menu || disabled) return closeMenu();
+    positionMenu();
+    if (useNativePopover && !menu.matches(":popover-open")) menu.showPopover();
+    const first = menu.querySelector<HTMLElement>('[aria-checked="true"]') ?? menu.querySelector("button");
+    first?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: "nearest" });
 
-    window.addEventListener("scroll", handleScrollOrResize, true);
-    window.addEventListener("resize", handleScrollOrResize);
-    document.addEventListener("pointerdown", handlePointerDownOutside);
-    document.addEventListener("keydown", handleKeyDown);
+    const onScroll = (e: Event) => {
+      // Long trips scroll inside the menu. Only a moving anchor closes it.
+      if (e.target === document || (e.target instanceof Element && e.target.contains(triggerRef.current))) closeMenu();
+    };
+    const outside = (e: PointerEvent) => {
+      if (useNativePopover) return;
+      const target = e.target as Node;
+      if (!triggerRef.current?.contains(target) && !menu.contains(target)) closeMenu();
+    };
+    const viewport = window.visualViewport;
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", positionMenu);
+    viewport?.addEventListener("resize", positionMenu);
+    document.addEventListener("pointerdown", outside);
     return () => {
-      window.removeEventListener("scroll", handleScrollOrResize, true);
-      window.removeEventListener("resize", handleScrollOrResize);
-      document.removeEventListener("pointerdown", handlePointerDownOutside);
-      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", positionMenu);
+      viewport?.removeEventListener("resize", positionMenu);
+      document.removeEventListener("pointerdown", outside);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, days.length, disabled, useNativePopover]);
 
-  const useNativePopover = supportsPopover();
+  function handleMenuKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      return closeMenu(true);
+    }
+    if (e.key === "Tab") return closeMenu(true);
+    const items = [...e.currentTarget.querySelectorAll("button")];
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    const index = {
+      ArrowDown: (at + 1) % items.length,
+      ArrowUp: (at + items.length - 1) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    }[e.key];
+    if (index === undefined) return;
+    e.preventDefault();
+    items[index]?.focus();
+  }
 
   return (
     <div className={fullWidth ? "min-w-0 flex-1" : "inline-flex"}>
@@ -194,12 +155,19 @@ export function ScheduleDayButton({
         aria-expanded={days.length > 1 ? open : undefined}
         aria-controls={days.length > 1 ? menuId : undefined}
         aria-label={ariaLabel ?? (days.length > 1 ? `${computedLabel}, choose a day` : computedLabel)}
+        onPointerDown={() => { wasOpen.current = open; }}
         onClick={handleTriggerClick}
+        onKeyDown={(e) => {
+          if (days.length > 1 && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
         className={iconOnly ? "icon-button" : `${variant === "primary" ? "primary" : "secondary"} whitespace-nowrap ${
           size === "sm" ? "min-h-9 px-2.5 text-xs" : ""
         } ${fullWidth ? "w-full" : ""}`}
       >
-        <CalendarPlus aria-hidden="true" />
+        {singleRemoval ? <CalendarMinus aria-hidden="true" /> : <CalendarPlus aria-hidden="true" />}
         {!iconOnly && <span>{computedLabel}</span>}
         {!iconOnly && days.length > 1 && (
           <ChevronDown
@@ -215,26 +183,21 @@ export function ScheduleDayButton({
         <div
           ref={popoverRef}
           onBeforeToggle={(e) => e.newState === "closed" && fadePopover(e.currentTarget)}
+          onToggle={(e) => setOpen(e.newState === "open")}
+          onKeyDown={handleMenuKey}
           id={menuId}
           role="menu"
-          aria-label="Choose a day to add this place"
+          aria-label={onRemoveDay ? "Choose days for this place" : "Choose a day to add this place"}
           {...(useNativePopover
             ? ({ popover: "auto" } as Record<string, string>)
             : {})}
-          style={{
-            position: "fixed",
-            top: `${coords.top}px`,
-            left: `${coords.left}px`,
-            width: "224px",
-            zIndex: 9999,
-            transformOrigin: coords.placement === "top" ? "100% 100%" : "100% 0",
-          }}
+          style={{ position: "fixed", zIndex: 9999 }}
           className={`troupe-day-popover ${
             !useNativePopover && !open ? "hidden" : ""
           }`}
         >
           <div className="day-menu">
-            <div className="max-h-60 overflow-y-auto">
+            <div className="day-options">
               {days.map((day) => {
                 const isScheduled = scheduledSet.has(day.id);
                 const shortDate = formatDayShortDate(day.date);
@@ -242,13 +205,13 @@ export function ScheduleDayButton({
                   <button
                     key={day.id}
                     type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={isScheduled}
+                    role={onRemoveDay ? "menuitemcheckbox" : "menuitem"}
+                    aria-checked={onRemoveDay ? isScheduled : undefined}
+                    tabIndex={-1}
                     onClick={(e) => {
                       e.stopPropagation();
-                      closeMenu();
-                      if (isScheduled && onRemoveDay) onRemoveDay(day.id);
-                      else onSelectDay(day.id);
+                      closeMenu(true);
+                      chooseDay(day.id);
                     }}
                     className="view-item"
                   >
