@@ -7,7 +7,10 @@ import { Bookmark, TrainFront } from "@/components/icons";
 import { KlookMark } from "@/components/KlookMark";
 import { FilterBar, IconButton } from "@/components/Shell";
 import { formatDayShortDate } from "@/lib/trip-helpers";
-import { formatDuration } from "@/lib/travel";
+import { formatDuration, formatMinutesToTime } from "@/lib/travel";
+import { CHECK_OUT } from "@/lib/bookings";
+import { toMinutes } from "@/lib/day-plan";
+import { CheckOutFields } from "@/components/CheckOutFields";
 import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PlacePhoto } from "@/components/PlacePhoto";
@@ -73,8 +76,16 @@ interface AddPlaceModalProps {
   placeLists: PlaceList[];
   defaultListId?: string | null;
   initialMode?: "places" | "klook" | "custom";
-  maxNights: number;
-  onSavePlace: (place: SavedPlace, scheduleDayId?: string | null, nights?: number) => void;
+  tripDays: TripDay[];
+  /** When a hotel added here would start */
+  checkInStart: number;
+  onSavePlace: (
+    place: SavedPlace,
+    scheduleDayId?: string | null,
+    nights?: number,
+    checkOutStart?: number,
+    checkInStart?: number
+  ) => void;
 }
 
 export function AddPlaceModal({
@@ -93,7 +104,8 @@ export function AddPlaceModal({
   placeLists,
   defaultListId = null,
   initialMode = "places",
-  maxNights,
+  tripDays,
+  checkInStart,
   onSavePlace,
 }: AddPlaceModalProps) {
   const [mode, setMode] = useState<"places" | "klook" | "custom">(initialMode);
@@ -148,6 +160,12 @@ export function AddPlaceModal({
   const [customNotes, setCustomNotes] = useState("");
   const [customNights, setCustomNights] = useState(1);
   const customForm = useRef<HTMLFormElement>(null);
+  /** Null until it is changed from the usual */
+  const [pickedCheckIn, setPickedCheckIn] = useState<string | null>(null);
+  const checkInTime = pickedCheckIn ?? formatMinutesToTime(checkInStart);
+  const [checkOutTime, setCheckOutTime] = useState(formatMinutesToTime(CHECK_OUT));
+  // With several days on offer, the check-in day is only chosen at the end
+  const checkIn = days.length === 1 ? tripDays.findIndex((d) => d.id === activeDayId) : -1;
   const isStay = customCategory === "stay";
   // "Dinner" again starts out like the last one, until you say otherwise
   const pickedRef = useRef({ category: false, duration: false });
@@ -173,6 +191,8 @@ export function AddPlaceModal({
     setCustomCategory("sight");
     setCustomDuration(90);
     setCustomNights(1);
+    setPickedCheckIn(null);
+    setCheckOutTime(formatMinutesToTime(CHECK_OUT));
     setSearchCity(activeCity);
     setSearchCategory("all");
     setCustomCity(activeCity);
@@ -377,7 +397,13 @@ export function AddPlaceModal({
       addedAt: now,
     };
 
-    onSavePlace(place, scheduleDayId ?? null, isStay ? customNights : undefined);
+    // A blank time is left to the app
+    const timeOf = (time: string) => (time ? toMinutes(time) : undefined);
+    onSavePlace(
+      place,
+      scheduleDayId ?? null,
+      ...(isStay ? [customNights, timeOf(checkOutTime), timeOf(checkInTime)] : [])
+    );
     setCustomName("");
     setCustomAddress("");
     setCustomAmount("");
@@ -788,17 +814,22 @@ export function AddPlaceModal({
             </Field>
           </div>
 
-          {isStay ? (
-            <Field label="Nights">
-              <select
-                value={customNights}
-                onChange={(e) => setCustomNights(Number(e.target.value))}
-              >
-                {Array.from({ length: Math.max(1, maxNights) }, (_, i) => i + 1).map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
+          {isStay && (
+            <Field label="Check-in time">
+              <input type="time" value={checkInTime} onChange={(e) => setPickedCheckIn(e.target.value)} />
             </Field>
+          )}
+          {isStay ? (
+            checkIn < tripDays.length - 1 && (
+              <CheckOutFields
+                days={tripDays}
+                checkIn={checkIn}
+                nights={customNights}
+                time={checkOutTime}
+                onNights={setCustomNights}
+                onTime={setCheckOutTime}
+              />
+            )
           ) : (
             <div className="cell-stack" role="group" aria-labelledby="custom-length">
               <span id="custom-length" className="cell-label">

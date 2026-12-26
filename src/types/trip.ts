@@ -153,7 +153,10 @@ export interface SavedPlace {
 export interface TransitRide {
   mode: "rail" | "bus" | "car" | "walk" | "ferry";
   operator?: string;
+  /** A train's line or name, or a bus's number */
   line?: string;
+  /** Where a bus is headed, as its sign says */
+  route?: string;
   from: string;
   to: string;
 }
@@ -170,6 +173,8 @@ export interface ItineraryItem {
   startMinutes: number; // minutes since 00:00 (e.g. 540 = 09:00)
   durationMinutes: number;
   isAllDay?: boolean;
+  /** Settled: nothing moves or removes it until it is unlocked */
+  locked?: boolean;
   /** A hotel is two stops, checking in and checking out, that share a stayId */
   stay?: "in" | "out";
   stayId?: string;

@@ -6,6 +6,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
+import { LockMark } from "@/components/Lock";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
@@ -150,13 +151,13 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                         key={item.id}
                         type="button"
                         data-stop={item.id}
-                        onPointerDown={(e) =>
+                        onPointerDown={item.locked ? undefined : (e) =>
                           startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
                         }
                         onClick={() => onSelectItem(item)}
                         className="w-full truncate rounded-lg border border-line bg-wash px-2 py-1 text-left text-xs font-bold text-accent hover:bg-selected"
                       >
-                        <TierMark item={item} />{item.title}
+                        <TierMark item={item} /><LockMark item={item} />{item.title}
                       </button>
                     ))}
                   </div>
@@ -330,7 +331,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
   return (
     <div
       data-stop={item.id}
-      onPointerDown={(e) =>
+      onPointerDown={item.locked ? undefined : (e) =>
         startPress(e, {
           kind: "stop",
           id: item.id,
@@ -380,16 +381,16 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
       <p
         className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
       >
-        <TierMark item={item} />{item.title}
+        <TierMark item={item} /><LockMark item={item} />{item.title}
       </p>
 
       </>}
-      <StretchHandle
+      {!item.locked && <StretchHandle
         item={item}
         hourPx={HOUR_HEIGHT_PX}
         onPreview={setPulling}
         onResize={(m) => onResize(item, m)}
-      />
+      />}
     </div>
   );
 });

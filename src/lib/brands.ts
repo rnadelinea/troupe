@@ -3,6 +3,8 @@ import { CARRIERS } from "@/lib/carriers";
 import airasia from "@/assets/brands/airasia.svg";
 import cebu from "@/assets/brands/ceb.svg";
 import pal from "@/assets/brands/pal.svg";
+// Sources of the newer railway logos: public/licenses/rail-logos.txt
+import aonami from "@/assets/rail/aonami.svg";
 import eizan from "@/assets/rail/eizan.webp";
 import hankyu from "@/assets/rail/hankyu.svg";
 import hanshin from "@/assets/rail/hanshin.webp";
@@ -12,9 +14,14 @@ import keihan from "@/assets/rail/keihan.svg";
 import kintetsu from "@/assets/rail/kintetsu.webp";
 import kobesubway from "@/assets/rail/kobesubway.webp";
 import kyotosubway from "@/assets/rail/kyotosubway.svg";
+import linimo from "@/assets/rail/linimo.svg";
+import meitetsu from "@/assets/rail/meitetsu.svg";
+import nagoyasubway from "@/assets/rail/nagoyasubway.svg";
 import nankai from "@/assets/rail/nankai.webp";
+import osakamonorail from "@/assets/rail/osakamonorail.svg";
 import osakametro from "@/assets/rail/osakametro.svg";
 import randen from "@/assets/rail/randen.webp";
+import sagano from "@/assets/rail/sagano.svg";
 
 const src = (image: StaticImageData | string) =>
   typeof image === "string" ? image : image.src;
@@ -47,11 +54,19 @@ export function airlineOf(flightNumber: string, name: string): Airline {
 export const RAIL_OPERATORS = [
   "JR West", "JR Central", "Osaka Metro", "Hankyu", "Keihan", "Kintetsu",
   "Nankai", "Hanshin", "Kyoto Subway", "Kobe Subway", "Randen", "Eizan",
+  "Osaka Monorail", "Hankai Tramway", "Sagano Scenic Railway",
+  "Nagoya Subway", "Meitetsu", "Aonami Line", "Linimo",
 ];
 
 // The first match wins, so the narrower names come first
 const RAILWAYS: Array<[RegExp, StaticImageData | string, string?]> = [
   [/nozomi|hikari|kodama|tokaido shinkansen|jr central|wide view hida/i, jrcentral],
+  [/osaka monorail/i, osakamonorail],
+  [/nagoya subway|higashiyama line|meijo line|sakura-?dori line/i, nagoyasubway],
+  [/meitetsu/i, meitetsu],
+  [/aonami/i, aonami],
+  [/linimo/i, linimo],
+  [/sagano scenic|torokko/i, sagano],
   [/osaka metro|midosuji|osaka subway/i, osakametro],
   [/kyoto subway|karasuma line|tozai line/i, kyotosubway],
   [/kobe subway/i, kobesubway, "kobesubway"],
@@ -59,7 +74,8 @@ const RAILWAYS: Array<[RegExp, StaticImageData | string, string?]> = [
   [/hanshin/i, hanshin, "hanshin"],
   [/keihan/i, keihan],
   [/kintetsu/i, kintetsu, "kintetsu"],
-  [/nankai|rapi:?t/i, nankai, "nankai"],
+  // Hankai has no mark of its own: its logo is the Nankai group's
+  [/nankai|hankai|rapi:?t/i, nankai, "nankai"],
   [/randen/i, randen, "randen"],
   [/eizan/i, eizan, "eizan"],
   [/jr west|haruka|special rapid|thunderbird|sanyo shinkansen/i, jrwest],

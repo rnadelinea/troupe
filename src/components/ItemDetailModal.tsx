@@ -15,14 +15,18 @@ import { ChecklistSection } from "@/components/ChecklistSection";
 import { KlookMark } from "@/components/KlookMark";
 import { KlookOptions } from "@/components/KlookOptions";
 import { GuideCard } from "@/components/GuideCard";
+import { LockSetting } from "@/components/Lock";
 import { More } from "@/components/More";
+import { CheckOutFields } from "@/components/CheckOutFields";
 import { Field } from "@/components/Field";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { ModalSheet } from "@/components/ModalSheet";
 import { TypePicker } from "@/components/TypePicker";
 import { Offer } from "@/components/Offer";
 import { FilterBar, IconButton } from "@/components/Shell";
+import { CHECK_OUT } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
+import { toMinutes } from "@/lib/day-plan";
 import {
   searchPlacesClient,
 } from "@/lib/client-services";
@@ -72,6 +76,7 @@ interface ItemDetailModalProps {
   days: TripDay[];
   /** From check-in to check-out, or 0 without a check-out */
   nights: number;
+  checkOutStart?: number;
   members: TripMember[];
   currentUserId: string;
   rates: ExchangeRatesState;
@@ -81,7 +86,8 @@ interface ItemDetailModalProps {
     changeSummary: string,
     changeDetail?: string,
     isRefetch?: boolean,
-    nights?: number
+    nights?: number,
+    checkOutStart?: number
   ) => void;
   /** Adds the stop to another day and leaves the original alone */
   onCopy: (copy: ItineraryItem) => void;
@@ -113,6 +119,7 @@ export function ItemDetailModal({
   onCopy,
   onDelete,
   nights: savedNights,
+  checkOutStart,
 }: ItemDetailModalProps) {
   const canEdit = useCanEdit();
   const key = open ? item?.id : undefined;
@@ -126,7 +133,9 @@ export function ItemDetailModal({
   const [durationMinutes, setDurationMinutes, resized] = useDraftField(key, item?.durationMinutes ?? 90);
   const [isAllDay, setIsAllDay, allDayChanged] = useDraftField(key, Boolean(item?.isAllDay));
   const [copying, setCopying] = useState(false);
-  const [nights, setNights, nightsChanged] = useDraftField(key, savedNights);
+  const [pickedNights, setNights, nightsChanged] = useDraftField(key, savedNights);
+  const [checkOutTime, setCheckOutTime, checkOutTimeChanged] = useDraftField(key, formatMinutesToTime(checkOutStart ?? CHECK_OUT));
+  const [locked, setLocked, lockChanged] = useDraftField(key, Boolean(item?.locked));
 
   const [amount, setAmount, amountChanged, clearAmount] = useDraftField(key, price?.amount ? String(price.amount) : "");
   const [currency, setCurrency, currencyChanged, clearCurrency] = useDraftField(key, price?.currency ?? cityFallback?.currency ?? rates.home);
@@ -158,6 +167,7 @@ export function ItemDetailModal({
   const [attachments, setAttachments, photosChanged] = useDraftRows(key, item?.attachments);
   const [photoPending, setPhotoPending] = useState(false);
   const dirty = renamed || retyped || moved || retimed || resized || allDayChanged || nightsChanged ||
+    checkOutTimeChanged || lockChanged ||
     budgetDirty || urlChanged || locationDirty || notesChanged || checked || photosChanged;
 
   useEffect(() => {
@@ -222,6 +232,7 @@ export function ItemDetailModal({
       startMinutes,
       durationMinutes,
       isAllDay: allDayChanged ? isAllDay : item!.isAllDay,
+      locked: locked || undefined,
       notes,
       checklist: withTypedRef.current?.() ?? checklist,
       attachments,
@@ -423,7 +434,19 @@ export function ItemDetailModal({
 
   const dayIndex = days.findIndex((d) => d.id === dayId);
   const maxNights = Math.max(0, days.length - 1 - dayIndex);
+  const nights = Math.min(pickedNights, maxNights);
   const hasNights = category === "stay" && item.stay !== "out" && !copying && maxNights > 0;
+  // A new check-in day is sent with its nights, or the check-out would move along with it
+  const checkOutChanged = hasNights && nights > 0 && (
+    nights !== savedNights || dayId !== item.dayId || checkOutTimeChanged
+  );
+  const settled = locked && !copying && !removed;
+
+  /** A later check-in leaves the check-out on its date, unless that would be too early */
+  function selectDay(next: string) {
+    if (nights > 0 && dayIndex >= 0) setNights(Math.max(1, dayIndex + nights - days.findIndex((d) => d.id === next)));
+    setDayId(next);
+  }
 
   // Save overall schedule/notes/checklist
   function handleSaveAll(e: React.FormEvent) {
@@ -439,10 +462,10 @@ export function ItemDetailModal({
     if (!dirty && !checklistPending && draft.checklist?.length === checklist.length) return onClose();
     onSave(
       draft,
-      `Updated ${draft.title}`,
+      `${locked === Boolean(item!.locked) ? "Updated" : locked ? "Locked" : "Unlocked"} ${draft.title}`,
       undefined,
       false,
-      hasNights && nightsChanged ? Math.min(nights, maxNights) : undefined
+      ...(checkOutChanged ? [nights, toMinutes(checkOutTime)] : [])
     );
     onClose();
   }
@@ -476,7 +499,7 @@ export function ItemDetailModal({
       title={!canEdit ? "Stop details" : copying ? "Copy stop" : "Edit stop"}
       dirty={dirty || photoPending || checklistPending}
       subtitle={copying ? item.title : undefined}
-      cover={canEdit && <DayStrip days={days} dayId={dayId} onSelect={setDayId} />}
+      cover={canEdit && <DayStrip days={days} dayId={dayId} onSelect={selectDay} disabled={settled} />}
       notice={
         notices.length > 0 &&
         notices.map((notice) => <p key={notice}>{notice}</p>)
@@ -533,6 +556,7 @@ export function ItemDetailModal({
                   id="stop-start"
                   className="cell-value"
                   title="Set a time"
+                  disabled={settled}
                   onClick={() => {
                     setIsAllDay(false);
                     if (!startTimeStr) setStartTimeStr("09:00");
@@ -546,14 +570,15 @@ export function ItemDetailModal({
                     id="stop-start"
                     type="time"
                     required
+                    disabled={settled}
                     value={startTimeStr}
                     onChange={(e) => setStartTimeStr(e.target.value)}
                   />
-                  <IconButton
+                  {!settled && <IconButton
                     icon={X}
                     label="Clear time, make it all day"
                     onClick={() => setIsAllDay(true)}
-                  />
+                  />}
                 </>
               )}
             </div>
@@ -562,6 +587,7 @@ export function ItemDetailModal({
                 label="Duration"
               >
                 <select
+                  disabled={settled}
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(Number(e.target.value))}
                 >
@@ -574,16 +600,16 @@ export function ItemDetailModal({
               </Field>
             )}
             {hasNights && (
-              <Field label="Nights">
-                <select value={Math.min(nights, maxNights)} onChange={(e) => setNights(Number(e.target.value))}>
-                  {savedNights === 0 && <option value={0}>Not set</option>}
-                  {Array.from({ length: maxNights }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <CheckOutFields
+                days={days}
+                checkIn={dayIndex}
+                nights={nights}
+                time={checkOutTime}
+                optional={savedNights === 0}
+                disabled={settled}
+                onNights={setNights}
+                onTime={setCheckOutTime}
+              />
             )}
           </div>
           <Field label="Notes">
@@ -902,6 +928,7 @@ export function ItemDetailModal({
         </div>
 
         {canEdit && !removed && <div className="slip">
+          {!copying && <LockSetting locked={locked} onChange={setLocked} />}
           {days.length > 1 && (
             <button
               type="button"
@@ -912,12 +939,12 @@ export function ItemDetailModal({
               {copying ? "Edit original instead" : "Copy to another day"}
             </button>
           )}
-          {!copying && (
+          {!copying && !locked && (
             <button
               type="button"
               className="sheet-row sheet-remove"
               onClick={() => {
-                onDelete(item);
+                onDelete({ ...item, locked });
                 onClose();
               }}
             >

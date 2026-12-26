@@ -2,7 +2,7 @@ import { MAX_DAYS, moveStay, newDayId, stayDayBounds } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { searchPlacesClient } from "@/lib/client-services";
 import { kmBetween, matchByName, spotOf, stopName } from "@/lib/day-route";
-import { withoutStops } from "@/lib/stops";
+import { withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
 import { type ItineraryItem, type Trip, type TripDay, getEffectiveField } from "@/types/trip";
@@ -28,7 +28,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     pushed?: Map<string, number>
   ) {
     const existing = activeTrip.items.find((i) => i.id === itemId);
-    if (!existing) return;
+    if (!existing || existing.locked) return;
 
     const targetDayId = newDayId ?? existing.dayId;
     if (!canSchedule(existing, targetDayId)) return;
@@ -114,7 +114,8 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     changeDetail?: string,
     isRefetch = false,
     /** Moves a hotel's check-out, or adds one */
-    nights?: number
+    nights?: number,
+    checkOutStart?: number
   ) {
     const original = activeTrip.items.find((i) => i.id === updated.id);
     if (!original) return showToast("That stop was removed.");
@@ -135,7 +136,8 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
         items: t.items.map((i) => (i.id === updated.id ? updated : i)),
         activityLog: [event, ...t.activityLog],
       };
-      return moveStay(t, next, updated.id, nights);
+      const booked = moveStay(t, next, updated.id, nights, checkOutStart);
+      return booked === t ? t : { ...booked, items: withSameLock(booked.items, updated.id) };
     });
 
     showToast(changeSummary, true);
@@ -196,6 +198,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     };
     delete copy.stay;
     delete copy.stayId;
+    if (!addingRide) delete copy.locked;
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -214,6 +217,10 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
 
   function handleDeleteItem(item: ItineraryItem) {
     if (!activeTrip.items.some((i) => i.id === item.id)) return showToast("That stop was already removed.");
+    if (item.locked) {
+      showToast(`Unlock ${item.title} to remove it`);
+      return;
+    }
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,

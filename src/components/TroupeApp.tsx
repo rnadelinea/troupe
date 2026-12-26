@@ -22,7 +22,7 @@ import { OverviewTab } from "@/components/OverviewTab";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlanTab } from "@/components/PlanTab";
 import { withFormerRanks, withRanksFromPhone } from "@/lib/place-tiers";
-import { nextStart, nightsOf, stayDayBounds, withFlightStops, withTimedStays } from "@/lib/bookings";
+import { CHECK_IN, checkOutOf, nextStart, nightsOf, stayDayBounds, usualCheckIn, withFlightStops, withTimedStays } from "@/lib/bookings";
 import { FlightSheet } from "@/components/Flights";
 import type { PlanView } from "@/components/plan/ViewMenu";
 import { TripMedia, TripDownloadRow } from "./TripMedia";
@@ -2092,8 +2092,10 @@ export function TroupeApp() {
           onClose={() => setRideDraft(null)}
           onRemove={handleDeleteItem}
           onSave={(item) => {
-            if (rideDraft.item) handleSaveItemDetail(item, `Updated ${item.title}`);
-            else scheduleItem(item, true);
+            if (rideDraft.item) {
+              const change = Boolean(item.locked) === Boolean(rideDraft.item.locked) ? "Updated" : item.locked ? "Locked" : "Unlocked";
+              handleSaveItemDetail(item, `${change} ${item.title}`);
+            } else scheduleItem(item, true);
             if (activeTab === "plan") setActiveDayId(item.dayId);
           }}
         />
@@ -2109,7 +2111,8 @@ export function TroupeApp() {
         tripCities={discoveryCities}
         // Opened from a day, it adds to that day without asking which
         days={activeTab === "plan" ? [activeDay] : activeTrip.days}
-        maxNights={activeTrip.days.length - 1}
+        tripDays={activeTrip.days}
+        checkInStart={addPlaceStart ?? (activeTab === "plan" ? usualCheckIn(activeTrip, activeDay) : CHECK_IN)}
         activeDayId={activeDay.id}
         activeDayLabel={[
           formatDayShortDate(activeDay.date),
@@ -2124,7 +2127,8 @@ export function TroupeApp() {
         placeLists={activeTrip.placeLists ?? []}
         defaultListId={addPlaceDefaultListId}
         initialMode={addPlaceMode}
-        onSavePlace={(place, dayId, nights) => handleSavePlace(place, dayId, addPlaceStart, nights)}
+        onSavePlace={(place, dayId, nights, checkOutStart, checkInStart) =>
+          handleSavePlace(place, dayId, checkInStart ?? addPlaceStart, nights, checkOutStart)}
       />
 
       <Sheets.Item
@@ -2149,6 +2153,7 @@ export function TroupeApp() {
         rates={rates}
         onClose={() => setSelectedItemId(null)}
         nights={shownItem ? nightsOf(activeTrip, shownItem) : 0}
+        checkOutStart={shownItem ? checkOutOf(activeTrip, shownItem)?.startMinutes : undefined}
         onSave={handleSaveItemDetail}
         onCopy={item => scheduleItem(item, false)}
         onDelete={handleDeleteItem}

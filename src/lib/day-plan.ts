@@ -130,7 +130,7 @@ export interface DelayRow {
 }
 
 /**
- * The rest of a day pushed back. Stops in `pinnedIds` keep their time.
+ * The rest of a day pushed back. Locked stops, and those in `pinnedIds`, keep their time.
  * `nowMinutes` is null for any day but today, when the whole day can move.
  */
 export function planDelay(
@@ -146,13 +146,14 @@ export function planDelay(
   const rows = ahead.map((item) => {
     const next = item.startMinutes + delayMinutes;
     const pastMidnight = next >= 1440;
-    const moved = !pinnedIds.has(item.id) && !pastMidnight;
+    const pinned = pinnedIds.has(item.id) || Boolean(item.locked);
+    const moved = !pinned && !pastMidnight;
     return {
       item,
       startMinutes: moved ? next : item.startMinutes,
       moved,
       issue:
-        pastMidnight && !pinnedIds.has(item.id)
+        pastMidnight && !pinned
           ? "Would pass midnight, so it stays put"
           : "",
     };

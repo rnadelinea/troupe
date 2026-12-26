@@ -115,6 +115,13 @@ export const Pin = icon(
     <Line d="M12 15v6" width={2} />
   </>
 );
+export const Lock = icon(
+  "Lock",
+  <>
+    <Solid d="M6.8 10h10.4a2.3 2.3 0 0 1 2.3 2.3v6.4a2.3 2.3 0 0 1-2.3 2.3H6.8a2.3 2.3 0 0 1-2.3-2.3v-6.4A2.3 2.3 0 0 1 6.8 10z" />
+    <Line d="M8 10.5V7.2a4 4 0 0 1 8 0v3.3" width={2.4} />
+  </>
+);
 export const Search = icon(
   "Search",
   <Line d="M10.4 3.7a6.7 6.7 0 1 1 0 13.4 6.7 6.7 0 0 1 0-13.4zM15.5 15.5l4.9 4.9" width={2.6} />

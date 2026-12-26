@@ -4,6 +4,10 @@ import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import type { FlightDetail, ItineraryItem, TransitRide } from "@/types/trip";
 import { timeInAir } from "@/lib/flights";
 
+/** "JR West Haruka 15", or "205 · Kinkakuji-michi" for a bus */
+export const rideName = ({ mode, operator, line, route }: TransitRide) =>
+  mode === "bus" ? [line, route].filter(Boolean).join(" · ") : [operator, line].filter(Boolean).join(" ");
+
 export type RideMode = TransitRide["mode"] | "fly";
 
 /** Each way of getting around as one solid shape, its windows cut out (evenodd), on a 24 grid. */
@@ -69,7 +73,7 @@ export function rideFacts(item: ItineraryItem, flight?: FlightDetail): RideFacts
   if (ride) {
     return {
       mode: ride.mode, label: LABELS[ride.mode],
-      service: [ride.operator, ride.line].filter(Boolean).join(" "),
+      service: rideName(ride),
       from: ride.from, to: ride.to, ...times,
     };
   }

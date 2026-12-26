@@ -5,6 +5,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { AlertTriangle } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
+import { LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { holdTitle } from "@/components/plan/useTuck";
 import { StretchHandle } from "@/components/plan/StretchHandle";
@@ -95,12 +96,12 @@ export const DaySchedule = memo(function DaySchedule({
               data-category={item.category}
               aria-haspopup="dialog"
               data-stop={item.id}
-              onPointerDown={(e) =>
+              onPointerDown={item.locked ? undefined : (e) =>
                 startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
               }
               onClick={() => onSelectItem(item)}
             >
-              <b><TierMark item={item} />{item.title}</b>
+              <b><TierMark item={item} /><LockMark item={item} />{item.title}</b>
               <span className="block-photo">
                 <StopPhoto trip={trip} day={day} item={item} />
               </span>
@@ -219,7 +220,7 @@ const Block = memo(function Block({
         width: `calc(${width}% - ${lane.totalLanes > 1 ? 4 : 0}px)`,
       }}
       data-stop={item.id}
-      onPointerDown={(e) =>
+      onPointerDown={item.locked ? undefined : (e) =>
         startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
       }
     >
@@ -227,13 +228,13 @@ const Block = memo(function Block({
         type="button"
         className="block-stop"
         aria-haspopup="dialog"
-        aria-label={transit ? undefined : [`${item.title}, ${start}–${end}`, rank && `Tier ${rank}`, warning].filter(Boolean).join(". ")}
+        aria-label={transit ? undefined : [`${item.title}, ${start}–${end}`, rank && `Tier ${rank}`, item.locked && "Locked", warning].filter(Boolean).join(". ")}
         title={`${item.title} · ${start}–${end}`}
         onClick={() => onSelect(item)}
       >
         {transit ? <TransitLine item={item} minutes={minutes} warning={warning} /> : <>
         <span className="block-text">
-          <b><TierMark rank={rank} />{item.title}</b>
+          <b><TierMark rank={rank} /><LockMark item={item} />{item.title}</b>
           <small className="block-time">
             {start}<span>–{end}</span>
           </small>
@@ -254,12 +255,12 @@ const Block = memo(function Block({
         </>}
       </button>
       {preview !== null && <span className="block-length">{formatDuration(preview)}</span>}
-      <StretchHandle
+      {!item.locked && <StretchHandle
         item={item}
         hourPx={HOUR_PX}
         onPreview={setPreview}
         onResize={(minutes) => onResize(item, minutes)}
-      />
+      />}
     </div>
   );
 });

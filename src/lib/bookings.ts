@@ -4,8 +4,8 @@ import type { AirportStep, FlightDetail, FlightPart, ItineraryItem, Trip, TripDa
 
 const DAY = 1440;
 const HALF_HOUR = 30;
-const CHECK_IN = 15 * 60;
-const CHECK_OUT = 10 * 60;
+export const CHECK_IN = 15 * 60;
+export const CHECK_OUT = 10 * 60;
 /** A flight this soon after another at the same airport is a connection */
 const CONNECTION = 12 * 60;
 
@@ -191,6 +191,9 @@ function checkInTime(busy: Span[]): number {
   return start <= DAY - HALF_HOUR ? start : CHECK_IN;
 }
 
+/** When a new check-in on this day would start */
+export const usualCheckIn = (trip: Trip, day: TripDay) => checkInTime(busyOn(trip, day));
+
 /** The last gap up to the usual check-out time, with half an hour to get going. */
 function checkOutTime(busy: Span[]): number {
   let start = CHECK_OUT;
@@ -218,7 +221,7 @@ export function usualNights(trip: Trip, dayId: string): number {
   return nights;
 }
 
-const checkOutOf = (trip: Trip, item: ItineraryItem) =>
+export const checkOutOf = (trip: Trip, item: ItineraryItem) =>
   item.stayId
     ? trip.items.find((i) => i.stayId === item.stayId && i.stay === "out")
     : undefined;
@@ -241,8 +244,8 @@ export function stayDayBounds(trip: Trip, item: ItineraryItem) {
 }
 
 /** A moved check-in carries its check-out along, up to the end of the trip. */
-export function moveStay(before: Trip, next: Trip, id: string, nights?: number): Trip {
-  if (nights !== undefined) return withNights(next, id, nights);
+export function moveStay(before: Trip, next: Trip, id: string, nights?: number, outStart?: number): Trip {
+  if (nights !== undefined) return withNights(next, id, nights, outStart);
   const was = before.items.find((i) => i.id === id);
   if (was?.stay !== "in") return next;
   const moved = next.items.find((i) => i.id === id);
@@ -264,8 +267,11 @@ const hotelName = (title: string) =>
     .replace(/\s*[(\-–,:]*\s*check[ -]?in\s*\)?\s*$/i, "")
     .trim() || title;
 
-/** Makes a hotel stop a check-in, with its check-out that many nights later. */
-export function withNights(trip: Trip, itemId: string, nights: number): Trip {
+/**
+ * Makes a hotel stop a check-in, with its check-out that many nights later.
+ * Without a time, a check-out keeps the one it has, and a new one fits around its day.
+ */
+export function withNights(trip: Trip, itemId: string, nights: number, outStart?: number): Trip {
   const item = trip.items.find((i) => i.id === itemId);
   const at = trip.days.findIndex((d) => d.id === item?.dayId);
   if (!item || at < 0) return trip;
@@ -290,8 +296,6 @@ export function withNights(trip: Trip, itemId: string, nights: number): Trip {
   const outDay = nights > 0 ? trip.days[Math.min(at + nights, trip.days.length - 1)] : undefined;
   const items = trip.items.filter((i) => i.id !== old?.id).map((i) => (i.id === itemId ? checkIn : i));
   if (!outDay || outDay.id === day.id) return { ...trip, items };
-  if (old?.dayId === outDay.id) return { ...trip, items: [...items, old] };
-
   const checkOut: ItineraryItem = {
     ...(old ?? {
       ...checkIn,
@@ -306,7 +310,7 @@ export function withNights(trip: Trip, itemId: string, nights: number): Trip {
       durationMinutes: HALF_HOUR,
     }),
     dayId: outDay.id,
-    startMinutes: old?.startMinutes ?? checkOutTime(busyOn(trip, outDay)),
+    startMinutes: outStart ?? old?.startMinutes ?? checkOutTime(busyOn(trip, outDay)),
   };
   delete checkOut.klookUrl;
   delete checkOut.klookPackages;

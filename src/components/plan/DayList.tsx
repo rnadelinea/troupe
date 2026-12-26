@@ -6,6 +6,7 @@ import { AlertTriangle, Plus } from "lucide-react";
 import { BedDouble, Pin, Timer, TrainFront } from "@/components/icons";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { KlookBadge } from "@/components/KlookOptions";
+import { LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { TransitLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
@@ -177,7 +178,7 @@ export const DayList = memo(function DayList({
               key={item.id}
               data-stop={item.id}
               data-lifting={carried === item.id ? "" : undefined}
-              onPointerDown={(e) =>
+              onPointerDown={item.locked ? undefined : (e) =>
                 startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
               }
             >
@@ -187,7 +188,7 @@ export const DayList = memo(function DayList({
                 ) : (
                   <Pin aria-hidden="true" />
                 )}
-                <b><TierMark item={item} />{item.title}</b>
+                <b><TierMark item={item} /><LockMark item={item} />{item.title}</b>
               </button>
             </li>
           ))}
@@ -274,7 +275,7 @@ const Stop = memo(function Stop({
       aria-current={when === "now" ? "time" : undefined}
       data-lifting={lifting ? "" : undefined}
       style={shift ? { transform: `translateY(${shift}px)` } : undefined}
-      onPointerDown={(e) =>
+      onPointerDown={item.locked ? undefined : (e) =>
         startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
       }
     >
@@ -303,7 +304,7 @@ const Stop = memo(function Stop({
           aria-haspopup="dialog"
           onClick={() => onSelect(item)}
         >
-          <b><TierMark item={item} />{item.title}</b>
+          <b><TierMark item={item} /><LockMark item={item} />{item.title}</b>
           <time dateTime={`${day.date}T${formatMinutesToTime(item.startMinutes)}`}>
             {formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(end)}
           </time>

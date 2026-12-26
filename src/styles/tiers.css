@@ -28,6 +28,16 @@
   margin-right: 2px;
 }
 
+.lock-mark {
+  display: inline-block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-inline-end: 5px;
+  vertical-align: -1px;
+  color: var(--muted);
+}
+
 .tier-board { padding-top: 16px; }
 .tier-scope { margin: -8px 0 6px; }
 .tier-board header, .tier-actions {
