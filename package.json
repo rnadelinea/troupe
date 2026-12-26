@@ -11,6 +11,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/hooks.mjs --test \"tests/*.test.ts\"",
+    "trips:backup": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs backup",
+    "trips:restore": "node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs restore",
     "photos:colors": "node scripts/photo-colors.mjs",
     "catalog:build": "node scripts/refresh-catalog.mjs",
     "klook:refresh": "node scripts/refresh-klook.mjs",
