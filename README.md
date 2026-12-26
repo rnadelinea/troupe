@@ -50,7 +50,7 @@
 - **Cloudflare storage (optional)** — Reels and trip photos can live in a private R2 bucket, capped to stay inside the free allowance. Set it up with [cloudflare/README.md](cloudflare/README.md). Without `NEXT_PUBLIC_STORAGE_URL`, photos stay in Firestore and reels come from the build machine.
 - **Date Warnings:** Stops are flagged when a place is closed, or when they clash with a flight or the last train home.
 - **Running Late:** Push back the rest of a day in one step, keep fixed bookings in place, and undo it.
-- **Locked Stops:** Lock a stop you are sure of. Dragging, reordering and Running Late then leave its day and time alone.
+- **Locked Stops:** Lock a stop you are sure of. Dragging, reordering and Running Late then leave its day and time alone. Lock a whole day by tapping its name: nothing can be added, moved or removed until it is unlocked.
 - **Winter Starter Trip:** *Start from Japan Winter '27* in the trip switcher creates an editable copy of the route.
 
 ### Smart Manual Override + Re-Fetch

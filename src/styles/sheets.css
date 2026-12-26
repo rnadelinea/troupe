@@ -861,6 +861,11 @@ dialog::backdrop {
     transform: translateX(19px);
   }
 
+  .sheet-switch:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+
   /* It gives under the finger, towards where it will go */
   .sheet-switch:active:not(:disabled)::before {
     transform: translateX(1.5px) scale(1.14, 0.93);

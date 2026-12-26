@@ -6,7 +6,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
-import { LockMark } from "@/components/Lock";
+import { DayLockMark, LockMark } from "@/components/Lock";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
@@ -121,7 +121,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                     }}
                     className="min-h-11 w-full min-w-0 px-2.5 text-left text-sm font-medium text-ink"
                   >
-                    {formatDayWeekday(day.date)} {formatDayShortDate(day.date)}
+                    {formatDayWeekday(day.date)} {formatDayShortDate(day.date)}<DayLockMark day={day} />
                   </button>
                 </div>
               );

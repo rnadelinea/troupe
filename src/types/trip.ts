@@ -80,6 +80,8 @@ export interface TripDay {
   transferToCity?: string;
   notes?: string;
   lastTrain?: LastTrain;
+  /** Its stops stay as they are: none come, go or change time */
+  locked?: boolean;
 }
 
 export interface PlaceList {

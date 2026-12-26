@@ -96,6 +96,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
   const budget = item && getEffectiveField(item.budget);
   const [dayId, setDayId, moved] = useDraftField(key, item?.dayId ?? draft.dayId);
   const day = trip.days.find(d => d.id === dayId);
+  const dayLocked = Boolean(item && trip.days.find(d => d.id === item.dayId)?.locked);
   const [mode, setMode, modeChanged] = useDraftField<TransitRide["mode"]>(key, saved?.mode ?? "rail");
   const [operator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
   const [line, setLine, lineChanged] = useDraftField(key, saved?.line ?? "");
@@ -175,11 +176,11 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
           <div className="ride-route">
             <div>
               <input aria-label="From" required placeholder="From" value={from} onChange={e => setFrom(e.target.value)} />
-              <input aria-label="Departure time" type="time" required disabled={locked} value={depart} onChange={e => setDepart(e.target.value)} />
+              <input aria-label="Departure time" type="time" required disabled={locked || dayLocked} value={depart} onChange={e => setDepart(e.target.value)} />
             </div>
             <div>
               <input aria-label="To" required placeholder="To" value={to} onChange={e => setTo(e.target.value)} />
-              <input aria-label="Arrival time" type="time" required disabled={locked} value={arrive} onChange={e => setArrive(e.target.value)} />
+              <input aria-label="Arrival time" type="time" required disabled={locked || dayLocked} value={arrive} onChange={e => setArrive(e.target.value)} />
             </div>
             <button type="button" aria-label="Swap origin and destination" onClick={() => { setFrom(to); setTo(from); }}>
               <ArrowDownUp aria-hidden="true" size={17} />
@@ -191,9 +192,9 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
         {mode === "rail" && railways.length > 0 && <RailwayPicker key={dayId} names={railways} operator={operator} setOperator={setOperator} />}
         <div className="slip">
           <Field label="Day">
-            <select disabled={locked} value={dayId} onChange={e => setDayId(e.target.value)}>
+            <select disabled={locked || dayLocked} value={dayId} onChange={e => setDayId(e.target.value)}>
               {!day && <option value={dayId} disabled>Choose a day</option>}
-              {trip.days.map(d => <option key={d.id} value={d.id}>{formatDayShortDate(d.date)} · {d.city}</option>)}
+              {trip.days.map(d => <option key={d.id} value={d.id} disabled={d.locked && d.id !== dayId}>{formatDayShortDate(d.date)} · {d.city}</option>)}
             </select>
           </Field>
           <Field label={mode === "rail" ? "Line or train" : mode === "bus" ? "Bus" : "Route"}>
@@ -215,8 +216,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onRemove, onClose }:
             <textarea rows={2} placeholder="Platform, seat or transfer details" value={notes} onChange={e => setNotes(e.target.value)} />
           </Field>
         </div>
-        {item && canEdit && !removed && <div className="slip"><LockSetting locked={locked} onChange={setLocked} /></div>}
-        {item && canEdit && !removed && !locked && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove({ ...item, locked }); dismissSheet(e.currentTarget); }}>Remove transit</button>}
+        {item && canEdit && !removed && <div className="slip"><LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} /></div>}
+        {item && canEdit && !removed && !locked && !dayLocked && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove({ ...item, locked }); dismissSheet(e.currentTarget); }}>Remove transit</button>}
         </fieldset>
       </form>
     </ModalSheet>

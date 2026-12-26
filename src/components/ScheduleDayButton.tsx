@@ -132,7 +132,7 @@ export function ScheduleDayButton({
       return closeMenu(true);
     }
     if (e.key === "Tab") return closeMenu(true);
-    const items = [...e.currentTarget.querySelectorAll("button")];
+    const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     const index = {
       ArrowDown: (at + 1) % items.length,
@@ -208,6 +208,7 @@ export function ScheduleDayButton({
                     role={onRemoveDay ? "menuitemcheckbox" : "menuitem"}
                     aria-checked={onRemoveDay ? isScheduled : undefined}
                     tabIndex={-1}
+                    disabled={day.locked}
                     onClick={(e) => {
                       e.stopPropagation();
                       closeMenu(true);
@@ -216,7 +217,7 @@ export function ScheduleDayButton({
                     className="view-item"
                   >
                     {shortDate}
-                    <small>{day.city}</small>
+                    <small>{day.locked ? "Locked" : day.city}</small>
                     {isScheduled && (
                       <span className="view-check">
                         <Check aria-hidden="true" />

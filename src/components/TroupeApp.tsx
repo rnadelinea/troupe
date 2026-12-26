@@ -93,6 +93,7 @@ import {
   formatDayShortDate,
 } from "@/lib/trip-helpers";
 import { steady } from "@/lib/steady";
+import { lockedDayTouched } from "@/lib/stops";
 import { undoEdit } from "@/lib/sync/cells";
 import { canShare, isRoomKey, lookUpRoom, newRoomKey } from "@/lib/sync/room";
 import { useSharedTrips } from "@/lib/sync/useSharedTrips";
@@ -184,6 +185,8 @@ function clearJoinUrlParams() {
   url.searchParams.delete("role");
   window.history.replaceState({}, "", url.toString());
 }
+
+const dayLockedMessage = (day: Trip["days"][number]) => `${formatDayShortDate(day.date)} is locked. Unlock it in Day view`;
 
 export function TroupeApp() {
   const [trips, setTrips] = useState<Trip[]>(SEED_TRIPS);
@@ -315,9 +318,9 @@ export function TroupeApp() {
   const showToast = useCallback((message: string, canUndo = false) => {
     if (!refusedRef.current) setToast({ message, undo: canUndo ? undoToken.current : undefined });
   }, []);
-  /** Tells a viewer why nothing changed. Whatever asked goes on to say it worked, so that's held back. */
-  const refuse = useCallback(() => {
-    setToast({ message: "You can only view this trip" });
+  /** Says why nothing changed. Whatever asked goes on to say it worked, so that's held back. */
+  const refuse = useCallback((why = "You can only view this trip") => {
+    setToast({ message: why });
     refusedRef.current = true;
     queueMicrotask(() => { refusedRef.current = false; });
   }, []);
@@ -1023,6 +1026,11 @@ export function TroupeApp() {
 
       let updated = updater(current);
       if (updated === current) return current;
+      const lockedDay = lockedDayTouched(current, updated);
+      if (lockedDay) {
+        if (visibleTrip.current === current.id) refuse(dayLockedMessage(lockedDay));
+        return null;
+      }
       let before = current;
       let reassignedTripId: string | null = null;
 
@@ -1791,6 +1799,7 @@ export function TroupeApp() {
   function dropRide({ dayId, start }: { dayId: string; start?: number }) {
     const day = activeTrip.days.find((d) => d.id === dayId);
     if (!day) return;
+    if (day.locked) return showToast(dayLockedMessage(day));
     const at = start ?? nextStart(activeTrip, day, minutesIfToday(day));
     setRideDraft({ dayId, start: at, ...rideEnds(withFlightStops(activeTrip), dayId, at) });
   }
@@ -1822,6 +1831,10 @@ export function TroupeApp() {
   };
   const on = steady(handlersRef, {
     addDay: handleAddDay,
+    dayLocked: (dayId: string) => {
+      const day = activeTrip.days.find((d) => d.id === dayId);
+      if (day) showToast(dayLockedMessage(day));
+    },
     addFlight: handleAddFlight,
     addLink: handleAddLink,
     addPlace: openAddPlace,
@@ -1908,6 +1921,7 @@ export function TroupeApp() {
             onSelectDay={setActiveDayId}
             onAddDay={on.addDay}
             onUpdateDay={on.updateDay}
+            onDayLocked={on.dayLocked}
             onAddTransit={on.addTransit}
             onFindSpot={on.findSpot}
             onSelectItem={on.openStop}

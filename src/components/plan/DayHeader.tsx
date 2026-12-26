@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { TrainFront } from "@/components/icons";
+import { DayLockMark } from "@/components/Lock";
 import { IconButton } from "@/components/Shell";
 import { routeOf } from "@/components/plan/DayList";
 import { startPress } from "@/components/plan/drag";
@@ -31,12 +32,12 @@ export function DayHeader({
           title="Edit day"
           onClick={onEdit}
         >
-          {name}{" "}
+          {name}<DayLockMark day={day} />{" "}
           <small>{routeOf(day)}</small>
         </button>
       </h2>
-      <TransitButton onAdd={onAddTransit} />
-      <IconButton icon={Plus} label="Add place" onClick={onAdd} />
+      {!day.locked && <TransitButton onAdd={onAddTransit} />}
+      {!day.locked && <IconButton icon={Plus} label="Add place" onClick={onAdd} />}
     </header>
   );
 }

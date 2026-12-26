@@ -39,9 +39,9 @@ export function DayStrip({ days, dayId, onSelect, disabled }: DayStripProps) {
         <button
           key={d.id}
           type="button"
-          disabled={disabled}
+          disabled={disabled || (d.locked && d.id !== dayId)}
           aria-pressed={d.id === dayId}
-          aria-label={`${formatDayWeekday(d.date)}, ${formatDayShortDate(d.date)}, ${d.city}`}
+          aria-label={`${formatDayWeekday(d.date)}, ${formatDayShortDate(d.date)}, ${d.city}${d.locked ? ", locked" : ""}`}
           onClick={() => onSelect(d.id)}
         >
           <small>{formatDayWeekday(d.date)}</small>

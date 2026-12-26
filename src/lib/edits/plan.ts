@@ -275,12 +275,13 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     if (!before) return showToast("That day was removed.");
     const moved =
       before?.city !== updatedDay.city || before?.transferToCity !== updatedDay.transferToCity;
+    const change = Boolean(before.locked) === Boolean(updatedDay.locked) ? "" : updatedDay.locked ? "Locked" : "Unlocked";
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
       actionType: "day_city_updated",
       dayId: updatedDay.id,
-      summary: `edited ${formatDayShortDate(updatedDay.date)}`,
+      summary: `${change.toLowerCase() || "edited"} ${formatDayShortDate(updatedDay.date)}`,
       detail: moved ? [updatedDay.city, updatedDay.transferToCity].filter(Boolean).join(" to ") : undefined,
     });
 
@@ -289,7 +290,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       days: t.days.map((d) => (d.id === updatedDay.id ? updatedDay : d)),
       activityLog: [event, ...t.activityLog],
     }));
-    showToast(`Updated ${formatDayShortDate(updatedDay.date)}`, true);
+    showToast(`${change || "Updated"} ${formatDayShortDate(updatedDay.date)}`, true);
   }
 
   return {

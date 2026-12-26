@@ -269,6 +269,9 @@ html:has(.view-plan) {
 .view-item[data-highlighted] {
   background: var(--wash);
 }
+.view-item:disabled {
+  opacity: .5;
+}
 .view-item[data-checked] {
   font-weight: 600;
 }

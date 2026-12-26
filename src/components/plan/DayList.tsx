@@ -6,7 +6,7 @@ import { AlertTriangle, Plus } from "lucide-react";
 import { BedDouble, Pin, Timer, TrainFront } from "@/components/icons";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { KlookBadge } from "@/components/KlookOptions";
-import { LockMark } from "@/components/Lock";
+import { DayLockMark, LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { TransitLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
@@ -142,16 +142,16 @@ export const DayList = memo(function DayList({
           <h2>
             <button type="button" onClick={() => agenda.onOpen(day.id)}>
               <span>
-                {name}
+                {name}<DayLockMark day={day} />
                 <small>{routeOf(day)}</small>
               </span>
             </button>
           </h2>
-          <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={() => agenda.onAdd(day.id)} />
+          {!day.locked && <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={() => agenda.onAdd(day.id)} />}
         </div>
       ) : (
         <>
-          {now !== null && stops.some((s) => !s.flightPart && s.startMinutes > now) && (
+          {now !== null && !day.locked && stops.some((s) => !s.flightPart && s.startMinutes > now) && (
             <button type="button" className="own-note" onClick={onRunningLate}>
               <Timer aria-hidden="true" />
               Running late

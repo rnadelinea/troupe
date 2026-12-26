@@ -18,6 +18,7 @@ import { useTuck } from "@/components/plan/useTuck";
 import { ViewMenu, type PlanView } from "@/components/plan/ViewMenu";
 import { RunningLateSheet } from "@/components/RunningLateSheet";
 import { steady } from "@/lib/steady";
+import { withDayLocks } from "@/lib/stops";
 import { shiftFlight, withFlightStops, withoutAirport } from "@/lib/bookings";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -57,6 +58,8 @@ interface PlanTabProps {
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onDelayDay: (startTimes: Map<string, number>, delayMinutes: number) => void;
   onOpenPlace: (place: SavedPlace) => void;
+  /** Says why a locked day takes nothing new */
+  onDayLocked: (dayId: string) => void;
   /** With the time tapped, if there was one */
   onOpenAddPlace: (startMinutes?: number) => void;
   onOpenFlight: (flightId: string) => void;
@@ -76,6 +79,7 @@ export const PlanTab = memo(function PlanTab({
   onSelectDay,
   onAddDay,
   onUpdateDay,
+  onDayLocked,
   onAddTransit,
   onFindSpot,
   onSelectItem,
@@ -110,7 +114,7 @@ export const PlanTab = memo(function PlanTab({
 
 
   // Flights stand among the stops and handle the same, but change the flight
-  const planned = useMemo(() => withFlightStops(trip), [trip]);
+  const planned = useMemo(() => withDayLocks(withFlightStops(trip)), [trip]);
   const flightOf = (item: ItineraryItem) =>
     trip.details?.flights.find((f) => f.id === item.flightId);
 
@@ -181,6 +185,7 @@ export const PlanTab = memo(function PlanTab({
       onMoveItem(item.id, start, dayId, pushed);
       return;
     }
+    if (trip.days.find((d) => d.id === dayId)?.locked) return onDayLocked(dayId);
     const dateOf = (id: string) => Date.parse(trip.days.find((d) => d.id === id)?.date ?? "");
     const days = (dateOf(dayId) - dateOf(item.dayId)) / 86_400_000;
     const flight = shiftFlight(trip, item, { move: days * 1440 + start - item.startMinutes });
@@ -224,14 +229,20 @@ export const PlanTab = memo(function PlanTab({
     },
   });
 
+  function addAt(start?: number) {
+    if (activeDay.locked) onDayLocked(activeDay.id);
+    else onOpenAddPlace(start);
+  }
+
   // The views below only draw again when the trip or the day changes, not when a sheet opens
   const act = steady(useRef(null), {
-    add: () => onOpenAddPlace(),
+    add: () => addAt(),
+    addAt,
     addPlace: (place: SavedPlace, dayId: string) => {
       beforeAddRef.current = new Set(trip.items.map((i) => i.id));
       onAddPlaceToDay(place, dayId);
     },
-    addTransit: () => onAddTransit(),
+    addTransit: () => (activeDay.locked ? onDayLocked(activeDay.id) : onAddTransit()),
     openDay: () => onChangeView("day"),
     pickDay: (id: string) => show(id, single ? view : "day"),
     removeStop: (id: string) => {
@@ -319,7 +330,7 @@ export const PlanTab = memo(function PlanTab({
                 day={activeDay}
                 onSelectItem={act.selectItem}
                 onResizeItem={act.resizeItem}
-                onAdd={onOpenAddPlace}
+                onAdd={act.addAt}
               />
             )}
             {view === "map" && (

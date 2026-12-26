@@ -440,7 +440,8 @@ export function ItemDetailModal({
   const checkOutChanged = hasNights && nights > 0 && (
     nights !== savedNights || dayId !== item.dayId || checkOutTimeChanged
   );
-  const settled = locked && !copying && !removed;
+  const dayLocked = Boolean(days.find((d) => d.id === item.dayId)?.locked);
+  const settled = (locked || dayLocked) && !copying && !removed;
 
   /** A later check-in leaves the check-out on its date, unless that would be too early */
   function selectDay(next: string) {
@@ -928,7 +929,7 @@ export function ItemDetailModal({
         </div>
 
         {canEdit && !removed && <div className="slip">
-          {!copying && <LockSetting locked={locked} onChange={setLocked} />}
+          {!copying && <LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} />}
           {days.length > 1 && (
             <button
               type="button"
@@ -939,7 +940,7 @@ export function ItemDetailModal({
               {copying ? "Edit original instead" : "Copy to another day"}
             </button>
           )}
-          {!copying && !locked && (
+          {!copying && !settled && (
             <button
               type="button"
               className="sheet-row sheet-remove"

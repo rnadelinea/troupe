@@ -2,6 +2,7 @@
 
 import { useDraftField } from "@/lib/use-draft";
 import { Field, FIELD } from "@/components/Field";
+import { LockSetting } from "@/components/Lock";
 import { ModalSheet } from "@/components/ModalSheet";
 import { DEFAULT_WALK_MINUTES } from "@/lib/day-plan";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
@@ -21,7 +22,8 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
   const [trainTime, setTrainTime, timeChanged] = useDraftField(day?.id, day?.lastTrain?.time ?? "");
   const [trainWalk, setTrainWalk, walkChanged] = useDraftField(day?.id, day?.lastTrain?.walkMinutes ?? DEFAULT_WALK_MINUTES);
   const [trainFrom, setTrainFrom, fromChanged] = useDraftField(day?.id, day?.lastTrain?.from ?? "");
-  const dirty = cityChanged || transferChanged || notesChanged || timeChanged || walkChanged || fromChanged;
+  const [locked, setLocked, lockChanged] = useDraftField(day?.id, Boolean(day?.locked));
+  const dirty = lockChanged || cityChanged || transferChanged || notesChanged || timeChanged || walkChanged || fromChanged;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -31,6 +33,7 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
       ...day,
       city: city.trim() || day.city,
       transferToCity: transfer.trim() || undefined,
+      locked: locked || undefined,
       notes: notesChanged ? notes.trim() || undefined : day.notes,
       lastTrain: trainTime
         ? {
@@ -56,7 +59,8 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
         </button>
       }
     >
-      <form id="day-editor" onSubmit={handleSubmit} className="slip">
+      <form id="day-editor" onSubmit={handleSubmit} className="space-y-3">
+        <div className="slip">
         <div className="slip-row">
           <Field label="City">
             <input
@@ -116,6 +120,10 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
             ))}
           </select>
         </Field>
+        </div>
+        <div className="slip">
+          <LockSetting label="Lock day" locked={locked} onChange={setLocked} />
+        </div>
       </form>
     </ModalSheet>
   );
