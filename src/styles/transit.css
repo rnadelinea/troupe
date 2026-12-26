@@ -151,10 +151,16 @@
 }
 .ride-ticket p { margin: 0; padding: 0 16px 12px; font-size: var(--size-text); color: var(--warning); }
 .ride-form legend { font-size: var(--size-text); font-weight: 600; margin: 0 0 8px 4px; }
+.ride-form fieldset { min-width: 0; }
+/* Three rows, then on to the side. The cut-off column shows there is more */
 .ride-operators {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(72px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 28px) / 4.4);
   gap: 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .ride-operators button {
   min-height: 72px;
@@ -329,7 +335,7 @@
   .transit-line time span { display: none; }
 }
 @media (max-width: 390px) {
-  .ride-operators { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ride-operators { grid-auto-columns: calc((100% - 21px) / 3.4); }
   .ride-shortcut span { display: none; }
 }
 @media (hover: hover) {

@@ -109,11 +109,12 @@ export function RunningLateSheet({
                 <label className="inline-flex shrink-0 items-center gap-2 py-3 text-sm font-medium text-muted">
                   <input
                     type="checkbox"
-                    checked={pinned.has(item.id)}
+                    checked={pinned.has(item.id) || Boolean(item.locked)}
+                    disabled={item.locked}
                     onChange={() => togglePin(item.id)}
                     className="h-4 w-4 rounded accent-accent"
                   />
-                  Keep time
+                  {item.locked ? "Locked" : "Keep time"}
                 </label>
               </li>
             ))}

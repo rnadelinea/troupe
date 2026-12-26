@@ -8,10 +8,11 @@ interface DayStripProps {
   days: TripDay[];
   dayId: string;
   onSelect: (dayId: string) => void;
+  disabled?: boolean;
 }
 
 /** Every trip day in one row that scrolls sideways, opened at the chosen day. */
-export function DayStrip({ days, dayId, onSelect }: DayStripProps) {
+export function DayStrip({ days, dayId, onSelect, disabled }: DayStripProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const centredRef = useRef(false);
 
@@ -38,6 +39,7 @@ export function DayStrip({ days, dayId, onSelect }: DayStripProps) {
         <button
           key={d.id}
           type="button"
+          disabled={disabled}
           aria-pressed={d.id === dayId}
           aria-label={`${formatDayWeekday(d.date)}, ${formatDayShortDate(d.date)}, ${d.city}`}
           onClick={() => onSelect(d.id)}

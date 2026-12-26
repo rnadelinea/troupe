@@ -5,12 +5,13 @@ const STEP = 15;
 const EARLIEST = 7 * 60;
 const LATEST = 1440 - STEP;
 const up = (minutes: number) => Math.ceil(minutes / STEP) * STEP;
+const fixed = (item: ItineraryItem) => item.category === "transit" || Boolean(item.locked);
 const endOf = (item: ItineraryItem) => item.startMinutes + item.durationMinutes;
 
 /**
  * The start time for a stop dropped at `index` among the day's other stops, in
  * order. It follows the stop before it. Later stops move only if they are in
- * the way, and trains and flights never do.
+ * the way, and trains, flights and locked stops never do.
  */
 export function placeInOrder(
   trip: Trip,
@@ -34,7 +35,7 @@ export function placeInOrder(
       Math.floor((after.startMinutes - minutes - travel(moving, after)) / STEP) * STEP;
     start = early >= EARLIEST ? early : after.startMinutes;
   }
-  if (after?.category === "transit" && start + minutes > after.startMinutes) {
+  if (after && fixed(after) && start + minutes > after.startMinutes) {
     start = Math.max(
       before ? before.startMinutes + STEP : 0,
       Math.min(start, after.startMinutes - minutes)
@@ -46,7 +47,7 @@ export function placeInOrder(
   let end = start + minutes;
   let last = moving;
   for (const item of others.slice(index)) {
-    if (item.startMinutes >= end || item.category === "transit") break;
+    if (item.startMinutes >= end || fixed(item)) break;
     const next = up(end + travel(last, item));
     if (next > LATEST) break;
     pushed.set(item.id, next);

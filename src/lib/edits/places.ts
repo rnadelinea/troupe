@@ -23,7 +23,8 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
     scheduleDayId?: string | null | boolean,
     explicitStartMinutes?: number,
     /** For a hotel */
-    nights?: number
+    nights?: number,
+    checkOutStart?: number
   ) {
     const resolvedDayId =
       typeof scheduleDayId === "string" && scheduleDayId.trim()
@@ -137,7 +138,7 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
           : [schedEvent, saveEvent, ...t.activityLog],
       };
       return isStay
-        ? withNights(next, newItem.id, nights ?? usualNights(next, targetDay.id))
+        ? withNights(next, newItem.id, nights ?? usualNights(next, targetDay.id), checkOutStart)
         : next;
     });
 

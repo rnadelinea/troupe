@@ -426,6 +426,13 @@ dialog::backdrop {
   color: var(--ink);
 }
 
+/* A locked stop's day and time */
+.cell :is(input, select, button):disabled,
+.day-strip button:disabled,
+.ride-route input:disabled {
+  opacity: .5;
+}
+
 .cell select {
   padding-right: 22px;
   background-position: right 0 center;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, withDates, withNights, withTimedStays } from "@/lib/bookings";
+import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, usualCheckIn, withDates, withNights, withTimedStays } from "@/lib/bookings";
 import { formatMinutesToTime as clock } from "@/lib/travel";
 import { getItemIssues, lastTrainTimes, planDelay } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
@@ -136,6 +136,14 @@ test("a stop dropped in order follows the one before and only moves what's in th
   assert.equal(placeInOrder(t, [], 0, 60), null);
 });
 
+test("a locked stop keeps its time when others move", () => {
+  const others = [stop("a", "d", 540), stop("b", "d", 600, { locked: true }), stop("c", "d", 660)];
+  assert.deepEqual(placeInOrder(trip({}), others, 1, 60), { start: 555, pushed: new Map() });
+  const d = day("d", "2027-02-03");
+  const rows = planDelay(trip({ days: [d], items: others }), d, 30, new Set(), null);
+  assert.deepEqual(rows.map((r) => [r.item.id, r.moved]), [["a", true], ["b", false], ["c", true]]);
+});
+
 test("flights take their airport time, on the right day", () => {
   const days = [day("z", "2027-01-30"), day("a", "2027-01-31"), day("b", "2027-02-10")];
   const t = trip({ days });
@@ -169,6 +177,16 @@ test("a hotel is a check-in and a check-out that move together", () => {
   assert.equal(longer.items.filter((i) => i.stay === "out").length, 1);
   assert.equal(nightsOf(longer, checkIn), 3);
   assert.equal(withTimedStays(t), t);
+  // The form offers the time the app would pick, and a chosen one is kept
+  const busy = trip({ days, items: [stop("x", "a", 870)], details: { ...t.details, flights: [] } });
+  assert.equal(usualCheckIn(busy, days[0]), 930);
+  const early = withNights({ ...busy, items: [...busy.items, stop("e", "a", 780, { category: "stay" })] }, "e", 1);
+  assert.equal(early.items.find((i) => i.id === "e")!.startMinutes, 780);
+  // A chosen check-out time stays when only the nights change
+  const outOf = (of: Trip) => of.items.find((i) => i.stay === "out")!;
+  const chosen = withNights(t, "h", 2, 690);
+  assert.deepEqual([outOf(chosen).dayId, outOf(chosen).startMinutes], ["c", 690]);
+  assert.deepEqual([outOf(withNights(chosen, "h", 3)).dayId, outOf(withNights(chosen, "h", 3)).startMinutes], ["d", 690]);
 });
 
 test("flight stops move, stretch and go like any other", () => {
@@ -288,12 +306,14 @@ test("a ride leaves the app as a ride", () => {
     stop("JR West", "a", 600, { category: "transit", ride, durationMinutes: 75 }),
     stop("Nozomi Shinkansen (Tokyo \u2192 Kyoto)", "a", 570, { category: "transit", durationMinutes: 135 }),
     stop("Night bus", "a", 1380, { category: "transit", durationMinutes: 120 }),
+    stop("Bus 205", "a", 700, { category: "transit", ride: { mode: "bus", line: "205", route: "Kinkakuji-michi", from: "Kyoto Station", to: "Kinkaku-ji" } }),
   ];
   const facts = items.map((i) => rideFacts(i)!);
   assert.deepEqual(facts.map((f) => [f.label, f.service, rideRoute(f), f.departs, f.arrives]), [
     ["Train", "JR West Haruka 15", "Kyoto \u2192 Kansai Airport", "10:00", "11:15"],
     ["Train", "Nozomi Shinkansen", "Tokyo \u2192 Kyoto", "09:30", "11:45"],
     ["Bus", "Night bus", "Night bus", "23:00", "01:00"],
+    ["Bus", "205 \u00b7 Kinkakuji-michi", "Kyoto Station \u2192 Kinkaku-ji", "11:40", "12:40"],
   ]);
   assert.equal(rideFacts(stop("Kinkaku-ji", "a", 600)), null);
   const ics = buildTripCalendar(trip({ days: [day("a", "2027-02-03")], items }), { includeNotes: true, includeFlights: true })
