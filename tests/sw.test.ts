@@ -50,20 +50,23 @@ function worker(stores: Stores, site: Site | null, shell: { version: string; fil
     skipWaiting: async () => {},
     clients: { claim: async () => {} },
   };
-  runInNewContext(source, { self, caches, fetch: fetched, crypto, Response, URL, Uint8Array });
+  runInNewContext(source, { self, caches, fetch: fetched, crypto, Response, Headers, URL, Uint8Array });
   const wait = async (type: string) => {
     let work: Promise<unknown> | undefined;
     on[type]({ waitUntil: (p: Promise<unknown>) => { work = p; } });
     await work;
   };
-  const get = async (path: string, mode = "cors") => {
+  const get = async (path: string, mode = "cors", destination = "") => {
     let answer: Promise<Response> | undefined;
+    let kept: Promise<unknown> | undefined;
     on.fetch({
-      request: { url: at(path), method: "GET", mode, headers: new Headers() },
+      request: { url: at(path), method: "GET", mode, destination, headers: new Headers() },
       respondWith: (p: Promise<Response>) => { answer = p; },
-      waitUntil: () => {},
+      waitUntil: (p: Promise<unknown>) => { kept = p; },
     });
-    return (await answer!).text();
+    const text = await (await answer!).text();
+    await kept;
+    return text;
   };
   return { asked, install: () => wait("install"), activate: () => wait("activate"), get };
 }
@@ -157,4 +160,40 @@ test("a phone from before cities had their own files gets them all with the upda
   await next.install();
   await next.activate();
   assert.equal(await worker(stores, null, two.shell, revs("2")).get(city("paris")), "paris new");
+});
+
+const photo = "https://photos.test/v1/photos/places/kyoto-gion.webp";
+const see = (from: ReturnType<typeof worker>) => from.get(photo, "no-cors", "image");
+
+test("a photo seen before is there at once, with or without a connection", async () => {
+  const stores: Stores = new Map();
+  const first = worker(stores, new Map([[photo, "gion"]]), one.shell);
+  assert.equal(await see(first), "gion");
+  assert.equal(await see(first), "gion");
+  assert.deepEqual(first.asked, [photo]);
+  assert.equal(await see(worker(stores, null, two.shell)), "gion");
+});
+
+test("a downloaded trip's photos are used without asking for them again", async () => {
+  const stores: Stores = new Map();
+  const phone = worker(stores, null, one.shell);
+  await assert.rejects(see(phone));
+  // Downloaded while the worker is running
+  stores.set("troupe-pack-v1:/troupe:trip-x", new Map([
+    ["/troupe/__trip_media__", Response.json({ files: [{ path: "places/kyoto-gion.webp", version: "abc" }] })],
+    [at("places/kyoto-gion.webp?v=abc"), new Response("saved gion")],
+  ]));
+  assert.equal(await see(phone), "saved gion");
+  const online = worker(stores, new Map([[photo, "gion"]]), one.shell);
+  assert.equal(await see(online), "saved gion");
+  assert.deepEqual(online.asked, []);
+  // Kept with the others seen, which Safari opens far sooner than a whole trip
+  stores.delete("troupe-pack-v1:/troupe:trip-x");
+  assert.equal(await see(worker(stores, null, one.shell)), "saved gion");
+});
+
+test("a photo that couldn't be loaded isn't kept", async () => {
+  const stores: Stores = new Map();
+  assert.equal(await see(worker(stores, new Map(), one.shell)), "missing");
+  assert.equal(await see(worker(stores, new Map([[photo, "gion"]]), one.shell)), "gion");
 });

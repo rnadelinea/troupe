@@ -90,6 +90,69 @@ self.addEventListener("activate", event => {
   })().catch(() => {}));
 });
 
+// The guide's photos come from Cloudflare (src/lib/photo-url.ts). Those seen are kept, because a phone may drop
+// them from its own cache at any time. Trip photos are private and never come through here.
+const photosName = "troupe-photos-v1:" + root.pathname;
+const packPrefix = "troupe-pack-v1:" + root.pathname.replace(/\/$/, "") + ":";
+// Safari reads through a whole cache to open it: 0.8 seconds for a trip download of 1,600 photos. This one stays small
+const PHOTOS_KEPT = 300;
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const photoPath = url => new URL(url).pathname.match(/^\/v1\/photos\/(.+\.webp)$/)?.[1];
+
+/** Every photo in this phone's trip downloads, and where it is */
+let packs;
+async function findPacks() {
+  const found = new Map();
+  for (const name of (await caches.keys()).filter(name => name.startsWith(packPrefix))) {
+    const list = await (await caches.open(name)).match(root.pathname.replace(/\/$/, "") + "/__trip_media__");
+    for (const { path, version } of (await list?.json())?.files ?? []) found.set(path, { name, key: new URL(path, root).href + "?v=" + version });
+  }
+  return found;
+}
+async function downloaded(path) {
+  const at = (await (packs ??= findPacks().catch(() => new Map()))).get(path);
+  return at && caches.match(at.key, { cacheName: at.name });
+}
+
+let added = 0;
+async function keepPhoto(cache, url, response) {
+  const headers = new Headers({ "Content-Type": response.headers.get("Content-Type") || "image/webp", "X-Kept": String(Date.now()) });
+  await cache.put(url, new Response(await response.blob(), { headers }));
+  if (added++ % 25) return;
+  // The ones kept longest go first
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - PHOTOS_KEPT)).map(key => cache.delete(key)));
+}
+
+function servePhoto(event, path) {
+  const { url } = event.request;
+  // Asked for as the site itself: an answer a page can't read can't be checked, and takes far more room
+  const load = () => fetch(url, { mode: "cors", credentials: "omit" }).catch(() => fetch(event.request));
+  const work = (async () => {
+    const cache = await caches.open(photosName).catch(() => null);
+    const copy = await cache?.match(url).catch(() => null);
+    if (copy) {
+      // A photo that was changed since is there the next time
+      const old = Date.now() - Number(copy.headers.get("X-Kept")) > WEEK;
+      return { response: copy, write: old && load().then(fresh => fresh.ok && keepPhoto(cache, url, fresh)) };
+    }
+    const saved = await downloaded(path).catch(() => null);
+    if (saved) return { response: saved, write: cache && keepPhoto(cache, url, saved.clone()) };
+    try {
+      const response = await load();
+      return { response, write: cache && response.status === 200 && keepPhoto(cache, url, response.clone()) };
+    } catch (error) {
+      // No connection. The trip may have been downloaded since the list was made
+      packs = undefined;
+      const late = await downloaded(path).catch(() => null);
+      if (late) return { response: late };
+      throw error;
+    }
+  })();
+  event.respondWith(work.then(({ response }) => response));
+  event.waitUntil(work.then(({ write }) => write).catch(() => {}));
+}
+
 function serveAsset(event, key) {
   const request = event.request;
   const result = (async () => {
@@ -120,6 +183,9 @@ function serveAsset(event, key) {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+  // Only pictures on the page. A trip download asks for each file itself and keeps it
+  const path = request.destination === "image" && photoPath(request.url);
+  if (path) return servePhoto(event, path);
   const key = revisions.get(request.url);
   if (key && "caches" in self && request.cache !== "no-store" && !request.headers.has("range") &&
       !request.headers.has("authorization")) return serveAsset(event, key);

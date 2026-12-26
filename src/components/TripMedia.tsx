@@ -27,8 +27,8 @@ async function storedPaths(store: Cache) {
   return new Set(keys.map(key => key.url.slice(location.origin.length)).filter(path => path !== metadata));
 }
 const Media = createContext({
-  paths: new Map<string, string>(),
-  cache: "",
+  /** The photos downloaded for this trip */
+  paths: new Set<string>(),
   manage: () => {},
 });
 const DownloadStatus = createContext("Not downloaded");
@@ -40,33 +40,11 @@ export const canLoad = () =>
   navigator.onLine &&
   !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-/** A guide photo: the downloaded copy, or else the one online */
+/** A guide photo's address, or nothing when it can't be shown. The worker in public/sw.js answers with the downloaded
+    copy or one seen before, so the address never changes under a picture and it isn't loaded twice. */
 export function usePhoto(path?: string | null) {
   const { paths } = useTripMedia();
-  const local = useLocalMedia(path);
-  return path && (paths.has(path) ? local : canLoad() ? path : undefined);
-}
-
-function useLocalMedia(path?: string | null) {
-  const { paths, cache } = useTripMedia();
-  const key = path && paths.get(path);
-  const [local, setLocal] = useState<{ key: string; src: string }>();
-  useEffect(() => {
-    if (!key) return;
-    let alive = true;
-    let src = "";
-    void caches.open(cache).then(store => store.match(key)).then(response => response?.blob())
-      .then(blob => {
-        if (!alive || !blob) return;
-        src = URL.createObjectURL(blob);
-        setLocal({ key, src });
-      }).catch(() => {});
-    return () => {
-      alive = false;
-      if (src) URL.revokeObjectURL(src);
-    };
-  }, [cache, key]);
-  return key && local?.key === key ? local.src : undefined;
+  return path && (paths.has(path) || canLoad()) ? path : undefined;
 }
 
 export function TripDownloadRow() {
@@ -129,17 +107,13 @@ export function TripMedia({ id, title, cities, children }: {
   const active = useMemo(() => new Set(pack?.files.map(url)), [pack]);
   const current = files.length > 0 && active.size === files.length && files.every(f => active.has(url(f)));
   const changed = pack && files.length > 0 && !current;
-  const paths = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const file of pack?.files ?? []) map.set(photoUrl(file.path), url(file));
-    return map;
-  }, [pack]);
+  const paths = useMemo(() => new Set(pack?.files.map(file => photoUrl(file.path))), [pack]);
   function dismiss() {
     setOpen(false);
   }
   const media = useMemo(
-    () => ({ paths, cache, manage: () => setOpen(true) }),
-    [paths, cache]
+    () => ({ paths, manage: () => setOpen(true) }),
+    [paths]
   );
 
   async function download(next: Pack) {

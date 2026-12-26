@@ -19,10 +19,18 @@ const decoded = (url: string) => {
 };
 /** A photo fades in when it has loaded. One that's already here shows at once. */
 const hideUntilLoaded = (img: HTMLImageElement | null) => {
-  if (img && !img.complete) img.dataset.loading = "";
+  if (img && !img.complete) img.dataset.loading = String(performance.now());
 };
+/** One kept on the phone takes a moment too, and fading in on every visit would look like loading */
+const AT_ONCE_MS = 200;
 const showLoaded = (e: React.SyntheticEvent<HTMLImageElement>) => {
-  delete e.currentTarget.dataset.loading;
+  const img = e.currentTarget;
+  const quick = performance.now() - Number(img.dataset.loading) < AT_ONCE_MS;
+  if (quick) img.style.transition = "none";
+  delete img.dataset.loading;
+  if (!quick) return;
+  void img.offsetWidth;
+  img.style.transition = "";
 };
 
 interface PlacePhotoProps {
