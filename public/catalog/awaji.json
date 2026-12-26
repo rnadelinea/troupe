@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.44,
   "lng": 134.87,
-  "updatedAt": "2026-12-26T00:32:43.053Z",
+  "updatedAt": "2026-12-26T09:22:03.397Z",
   "places": [
     {
       "id": "awaji-awaji-yumebutai",
@@ -188,6 +188,45 @@
       "theme": "shops",
       "defaultDurationMinutes": 40,
       "source": "curated"
+    },
+    {
+      "id": "ov-awaji-w420425511",
+      "name": "淡路ワールドパークONOKORO",
+      "address": "Awaji, Japan",
+      "city": "Awaji",
+      "country": "Japan",
+      "lat": 34.41639,
+      "lng": 134.89817,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-awaji-n6139908233",
+      "name": "Lloyd Coffee",
+      "address": "Awaji, Japan",
+      "city": "Awaji",
+      "country": "Japan",
+      "lat": 34.43234,
+      "lng": 134.90333,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-awaji-n12116813680",
+      "name": "Soil Museum SHIDO",
+      "address": "Awaji, Japan",
+      "city": "Awaji",
+      "country": "Japan",
+      "lat": 34.47246,
+      "lng": 134.84313,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "source": "overpass"
     }
   ]
 }
