@@ -96,6 +96,12 @@
   text-align: left;
 }
 .stop-block .block-stop { height: 100%; }
+/* The same colors in All days */
+.all-days [data-category]:not(.timed-transit) {
+  border: 1px solid color-mix(in srgb, var(--event-color) 22%, var(--surface));
+  border-left: 4px solid var(--event-color);
+  background: color-mix(in srgb, var(--event-color) 7%, var(--surface));
+}
 .anytime .loose-stop { min-height: 52px; }
 .block-text,
 .loose-stop b {
@@ -232,7 +238,7 @@
 .grid-stop > .stretch::before {
   width: 26px;
   height: 3px;
-  background: var(--hint);
+  background: color-mix(in srgb, var(--event-color) 60%, var(--surface));
   box-shadow: none;
 }
 .stop-block[data-resizing] {

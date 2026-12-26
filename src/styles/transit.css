@@ -369,7 +369,7 @@
   width: 0;
   pointer-events: none;
 }
-.all-days .transfer { left: 15px; z-index: 11; }
+.all-days .transfer { left: 14px; z-index: 11; }
 .transfer::before {
   content: "";
   position: absolute;

@@ -27,6 +27,8 @@ import {
 const USUAL_START_HOUR = 7;
 const END_HOUR = 24;
 const HOUR_HEIGHT_PX = 68;
+/** Half an hour, the least the overlap layout sets aside. Any taller and it would cover the next stop */
+const SHORTEST_PX = HOUR_HEIGHT_PX / 2 - 4;
 /** The hours down the left, in the same unit as the columns so they line up */
 const RAIL_PX = 52;
 
@@ -104,14 +106,11 @@ export const AllDaysGrid = memo(function AllDaysGrid({
             </div>
 
             {trip.days.map((day) => {
-              const isSelected = day.id === activeDay?.id;
               return (
                 <div
                   key={day.id}
-                  ref={isSelected ? openedRef : undefined}
-                  className={`border-r border-line last:border-r-0 transition ${
-                    isSelected ? "bg-selected" : "bg-surface"
-                  }`}
+                  ref={day.id === activeDay?.id ? openedRef : undefined}
+                  className="border-r border-line bg-surface last:border-r-0"
                 >
                   <button
                     type="button"
@@ -151,11 +150,12 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                         key={item.id}
                         type="button"
                         data-stop={item.id}
+                        data-category={item.category}
                         onPointerDown={item.locked ? undefined : (e) =>
                           startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
                         }
                         onClick={() => onSelectItem(item)}
-                        className="flex w-full items-center rounded-lg border border-line bg-wash px-2 py-1 text-left text-xs font-bold text-accent hover:bg-selected"
+                        className="flex w-full items-center rounded-lg px-2 py-1 text-left text-xs font-bold text-accent"
                       >
                         <LockMark item={item} day={day} />
                         <b className="min-w-0 truncate"><TierMark item={item} />{item.title}</b>
@@ -194,16 +194,13 @@ export const AllDaysGrid = memo(function AllDaysGrid({
             {trip.days.map((day) => {
               const dayTimed = getSortedDayTimedItems(trip, day.id);
               const overlapLayout = computeOverlapLayout(dayTimed);
-              const isSelectedCol = day.id === activeDay?.id;
 
               return (
                 <div
                   key={day.id}
                   data-drop={`grid-${day.id}`}
                   style={{ height: `${totalGridHeightPx}px` }}
-                  className={`relative border-r border-line last:border-r-0 ${
-                    isSelectedCol ? "bg-selected" : "bg-surface"
-                  }`}
+                  className="relative border-r border-line bg-surface last:border-r-0"
                 >
                   {hours.map((hour) => (
                     <div
@@ -294,7 +291,7 @@ function GridDrop({
         trip.items.some((i) => i.id === payload.id && i.dayId === dayId && i.startMinutes === start),
       slot: {
         top: ((start - startHour * 60) / 60) * HOUR_HEIGHT_PX + 2,
-        height: Math.max(46, (payload.minutes / 60) * HOUR_HEIGHT_PX - 4),
+        height: Math.max(SHORTEST_PX, (payload.minutes / 60) * HOUR_HEIGHT_PX - 4),
         grows: 0,
       },
     };
@@ -326,12 +323,15 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
   const carried = useCarriedStop() === item.id;
   const minutes = pulling ?? item.durationMinutes;
   const transit = isTransit(item);
-  const heightPx = Math.max(transit ? 28 : 46, (minutes / 60) * HOUR_HEIGHT_PX - 4);
+  const heightPx = Math.max(transit ? 28 : SHORTEST_PX, (minutes / 60) * HOUR_HEIGHT_PX - 4);
+  // Too short for two lines above the handle, so the time and the name share one
+  const slim = heightPx < 56;
   const issues = getItemIssues(trip, day, item);
 
   return (
     <div
       data-stop={item.id}
+      data-category={item.category}
       onPointerDown={item.locked ? undefined : (e) =>
         startPress(e, {
           kind: "stop",
@@ -354,14 +354,14 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
         left: `calc(${left}% + 4px)`,
         width: `calc(${width}% - 8px)`,
       }}
-      className={`grid-stop ${transit ? "timed-transit" : ""} absolute z-10 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface px-2 py-1.5 transition hover:z-15 hover:border-accent ${
+      className={`grid-stop ${transit ? "timed-transit" : slim ? "flex items-center gap-1.5" : ""} absolute z-10 cursor-pointer overflow-hidden rounded-lg px-2 py-1.5 transition hover:z-15 hover:border-accent ${
         pulling !== null ? "z-20 border-accent" : ""
       } ${carried ? "opacity-30" : ""}`}
     >
       {transit ? <TransitLine item={item} day={day} minutes={minutes} warning={issues.join(". ")} /> : <>
-      <div className="flex items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums">
+      <div className={`${slim && width < 100 ? "order-last ml-auto" : ""} flex shrink-0 items-center justify-between gap-1 text-xs font-semibold text-muted tabular-nums`}>
         <span className="truncate">
-          {formatMinutesToTime(item.startMinutes)}<LockMark item={item} day={day} />
+          <span className={slim && width < 100 ? "sr-only" : undefined}>{formatMinutesToTime(item.startMinutes)}</span><LockMark item={item} day={day} />
         </span>
         <div className="flex items-center gap-1 shrink-0">
           {issues.length > 0 && (
@@ -380,7 +380,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
       </div>
 
       <p
-        className={`${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
+        className={`min-w-0 ${heightPx <= 64 ? "line-clamp-1" : "mt-0.5 line-clamp-2"} text-sm font-medium leading-tight text-ink`}
       >
         <TierMark item={item} />{item.title}
       </p>
