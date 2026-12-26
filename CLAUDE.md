@@ -21,6 +21,7 @@ The tests don't draw components. After changing one, open the app with a saved t
 | Dragging and swiping | `src/components/plan/drag.ts`, `src/lib/use-day-swipe.ts` |
 | Any sheet | `src/components/ModalSheet.tsx` |
 | Explore | `ExploreTab.tsx`, `ExploreBrowse.tsx`, `src/lib/use-catalog.ts` |
+| Photos, facts and bookings of places | `src/lib/place-details.ts` loads them by city, from `scripts/place-details.mjs`. A component that shows them calls `usePlaceDetails()` |
 | Live sharing | `src/lib/sync/` |
 | Trip types | `src/types/trip.ts` |
 | The startup characters and loading dots | `Opening.tsx`, `Dots.tsx`, and `scripts/opening-scenes.mjs`, which writes `opening-scenes.css` |

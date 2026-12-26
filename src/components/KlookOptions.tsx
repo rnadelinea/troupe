@@ -1,11 +1,13 @@
 import { KLOOK_LOGO } from "@/lib/brands";
 import { convertToPhp, formatHome } from "@/lib/currency";
+import { usePlaceDetails } from "@/lib/place-details";
 import { KLOOK_CHECKED, klookOptions, type KlookOption } from "@/lib/place-klook";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import type { ExchangeRatesState } from "@/types/trip";
 
 /** Sits in the corner of a place's picture when it can be booked on Klook. */
 export function KlookBadge({ names, url }: { names: Array<string | undefined>; url?: string }) {
+  usePlaceDetails();
   if (!klookOptions(names, url).length) return null;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={KLOOK_LOGO} alt="On Klook" className="klook-badge" draggable={false} />;

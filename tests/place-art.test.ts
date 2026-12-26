@@ -3,6 +3,7 @@ import { test } from "node:test";
 import places from "../data/curated-places.json" with { type: "json" };
 import { placeArt } from "@/lib/place-art";
 import { checkedPhoto } from "@/lib/place-photos";
+import "./all-details.mjs";
 
 test("every place in the catalog has a photo or its own drawing", () => {
   const missing = places

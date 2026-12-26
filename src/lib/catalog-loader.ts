@@ -6,6 +6,7 @@ import {
   type CatalogPlace,
 } from "@/lib/city-catalog";
 import { getBasePath } from "@/lib/firebase";
+import { loadCityDetails } from "@/lib/place-details";
 
 export interface CatalogIndexEntry {
   slug: string;
@@ -52,13 +53,16 @@ export function loadCatalogIndex(): Promise<CatalogIndexFile | null> {
 function fetchCityCatalogFile(slug: string): Promise<CityCatalogFile | null> {
   if (typeof window === "undefined" || !slug) return Promise.resolve(null);
   if (!cityFilePromises.has(slug)) {
+    const details = loadCityDetails(slug);
     const p = fetch(`${catalogBaseUrl()}/${encodeURIComponent(slug)}.json`)
       .then((res) => (res.ok ? (res.json() as Promise<CityCatalogFile>) : null))
       .catch(() => null)
       .then(file => {
         if (!file) cityFilePromises.delete(slug);
         return file;
-      });
+      })
+      // Which places are shown, and in what order, depends on who has a photo
+      .then((file) => details.then(() => file));
     cityFilePromises.set(slug, p);
   }
   return cityFilePromises.get(slug)!;

@@ -12,12 +12,11 @@ export interface KlookOption {
 /** When the prices and ratings were read off Klook */
 export const KLOOK_CHECKED = linked.collected;
 
-const OPTIONS = new Map(
-  Object.entries(linked.places as Record<string, KlookOption[]>).map(([name, options]) => [
-    normalizeDestinationToken(name),
-    options,
-  ])
-);
+const OPTIONS = new Map<string, KlookOption[]>();
+/** Called with each city that place-details.ts loads */
+export function addKlook(places: Record<string, KlookOption[]>) {
+  for (const [name, options] of Object.entries(places)) OPTIONS.set(normalizeDestinationToken(name), options);
+}
 const NONE: KlookOption[] = [];
 
 /**

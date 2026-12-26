@@ -16,6 +16,7 @@ import { convertToPhp, formatCurrency, formatHome, getBudgetPhpPerPerson } from 
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import type { PhotoChange } from "@/lib/edits/attachments";
 import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
+import { usePlaceDetails } from "@/lib/place-details";
 import { placeFacts } from "@/lib/place-facts";
 import { placeHours } from "@/lib/place-hours";
 import { klookEntry, klookOptions } from "@/lib/place-klook";
@@ -157,6 +158,7 @@ function PlaceBody({
         )} per person)`
       : undefined;
   // Confirmed on the place's official site. The guide's own entry was researched for the trip, so it goes first.
+  usePlaceDetails(location?.city);
   const official = guide?.hours ? null : placeFacts(place.name, location?.city, trip.days.map((d) => d.date));
   const amounts = official?.prices.map((p) => p.amount) ?? [];
   // Many ticket types read better as a range
@@ -306,6 +308,7 @@ function Gallery({ trip, place }: { trip: Trip; place: SavedPlace }) {
   const [index, setIndex] = useState(0);
   const { paths } = useTripMedia();
   const own = place.attachments?.[0];
+  usePlaceDetails();
   const checked = checkedPhoto(place.name, getEffectiveField(place.location)?.city);
   const credit = own ? null : checked;
   // The guide's own photos are small, so they only stand in where there's no sharp one

@@ -8,6 +8,7 @@ import { usePhoto } from "./TripMedia";
 import { getTripImageDataUrl } from "@/lib/image-store";
 import { plainArt } from "@/lib/plain-art";
 import { usePlaceArt } from "@/lib/use-place-art";
+import { usePlaceDetails } from "@/lib/place-details";
 import { checkedPhoto } from "@/lib/place-photos";
 import type { ImageAttachment, PlaceCategory } from "@/types/trip";
 
@@ -45,6 +46,7 @@ export const PlacePhoto = memo(function PlacePhoto({
   thumbnail,
 }: PlacePhotoProps) {
   const ref = useRef<HTMLElement | null>(null);
+  usePlaceDetails(city);
   const checked = checkedPhoto(name, city);
   const original = checked?.url ?? guidePhotoUrl(findGuide({ guideId, name })) ?? null;
   const guideUrl = thumbnail && original

@@ -12,6 +12,7 @@ import { TransitLine, WalkLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import { useGlide } from "@/lib/motion";
+import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
 import { placeInOrder } from "@/lib/reorder";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -263,6 +264,7 @@ const Stop = memo(function Stop({
   shift: number;
   onSelect: (item: ItineraryItem) => void;
 }) {
+  usePlaceDetails();
   const issues = getItemIssues(trip, day, item);
   const end = item.startMinutes + item.durationMinutes;
   const walk = compactTransit && walkTo(item) > 0;

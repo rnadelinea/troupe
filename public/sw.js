@@ -5,6 +5,7 @@ const revisions = new Map(Object.entries(self.troupeAssets || {}).map(([path, re
   const url = new URL(path, root).href;
   return [url, url + "?rev=" + revision];
 }));
+const pathOf = key => key.split("?rev=")[0];
 
 
 // The app itself, kept whole: a page is only ever served with the files it was built with.
@@ -15,6 +16,22 @@ const isStatic = url => url.startsWith(root.href + "_next/static/");
 /** From this version's files, or else from any other copy on the device */
 const kept = async url =>
   (await caches.match(url, { cacheName: shellName })) || caches.match(url);
+
+/** Cities this phone has used are brought up to date with the app, so its trips stay whole without a connection */
+async function refreshCities() {
+  const cache = await caches.open(cacheName);
+  const have = new Set((await cache.keys()).map(key => key.url));
+  const used = new Set([...have].map(pathOf));
+  const isDetails = url => url.startsWith(root.href + "details/");
+  // Photos and closing days used to be inside the app. A phone coming from then gets every city's once
+  const before = ![...used].some(isDetails) &&
+    (await caches.keys()).some(name => name.startsWith(shellPrefix) && name !== shellName);
+  await Promise.all([...revisions].map(async ([url, key]) => {
+    if (have.has(key) || !(used.has(url) || (before && isDetails(url)))) return;
+    const response = await fetch(url, { cache: "no-cache" });
+    if (response.ok) await cache.put(key, response);
+  }));
+}
 
 async function pageOf(version) {
   const page = await fetch(root.href, { cache: "no-cache" });
@@ -44,6 +61,7 @@ self.addEventListener("install", event => event.waitUntil((async () => {
     const used = await caches.match(url);
     if (used) await cache.put(url, used);
   })).catch(() => {});
+  await refreshCities().catch(() => {});
   // Last, so a page is never there without its files
   await cache.put(root.href, await pageOf(shell.version));
   await self.skipWaiting();
@@ -61,7 +79,13 @@ self.addEventListener("activate", event => {
     }
     const cache = await caches.open(cacheName);
     const live = new Set(revisions.values());
-    const stale = (await cache.keys()).filter(key => !live.has(key.url));
+    const keys = await cache.keys();
+    const have = new Set(keys.map(key => key.url));
+    // An old copy goes once the new one is here
+    const stale = keys.filter(({ url }) => {
+      const now = revisions.get(pathOf(url));
+      return !live.has(url) && (!now || have.has(now));
+    });
     await Promise.all(stale.map(key => cache.delete(key)));
   })().catch(() => {}));
 });
@@ -75,7 +99,16 @@ function serveAsset(event, key) {
       if (hit) return { response: hit };
     }
     // Revalidate older HTTP-cache entries before storing a new revision.
-    const response = await fetch(request, { cache: "no-cache" });
+    let response;
+    try {
+      response = await fetch(request, { cache: "no-cache" });
+    } catch (error) {
+      // No connection: the copy from the last version is better than none
+      const older = cache && (await cache.keys()).find(({ url }) => pathOf(url) === request.url);
+      const copy = older && await cache.match(older.url);
+      if (!copy) throw error;
+      return { response: copy };
+    }
     if (!cache || response.status !== 200 || response.redirected ||
         /no-store/i.test(response.headers.get("Cache-Control") || "")) return { response };
     return { response, write: cache.put(key, response.clone()).catch(() => {}) };

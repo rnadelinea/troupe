@@ -11,8 +11,8 @@ type Stores = Map<string, Map<string, Response>>;
 const at = (path: string) => new URL(path, ROOT).href;
 const versionOf = (page: string) => createHash("sha256").update(page).digest("hex").slice(0, 16);
 
-/** The worker of one version, on a phone that keeps `stores` between versions */
-function worker(stores: Stores, site: Site, shell: { version: string; files: string[]; later: string[] }) {
+/** The worker of one version, on a phone that keeps `stores` between versions. Without a site there's no connection */
+function worker(stores: Stores, site: Site | null, shell: { version: string; files: string[]; later: string[] }, assets: Record<string, string> = {}) {
   const asked: string[] = [];
   const on: Record<string, (event: unknown) => void> = {};
   const store = (name: string) => {
@@ -37,12 +37,14 @@ function worker(stores: Stores, site: Site, shell: { version: string; files: str
   const fetched = async (to: string | { url: string }) => {
     const url = typeof to === "string" ? to : to.url;
     asked.push(url);
+    if (!site) throw new TypeError("No connection");
     const body = site.get(url);
     return new Response(body ?? "missing", { status: body === undefined ? 404 : 200 });
   };
   const self = {
+    caches,
     registration: { scope: ROOT },
-    troupeAssets: {},
+    troupeAssets: assets,
     troupeShell: shell,
     addEventListener: (type: string, run: (event: unknown) => void) => { on[type] = run; },
     skipWaiting: async () => {},
@@ -113,4 +115,46 @@ test("a missing file or a late page fails the update and leaves the version ther
     await again.activate();
     assert.equal(await again.get("", "navigate"), "page two");
   }
+});
+
+const city = (slug: string) => `details/${slug}.json`;
+const withCities = (site: Site, say: string) =>
+  new Map([...site, ...["kyoto", "paris"].map((slug): [string, string] => [at(city(slug)), `${slug} ${say}`])]);
+const revs = (rev: string) => ({ [city("kyoto")]: rev, [city("paris")]: rev });
+
+test("an update brings the cities a phone has used along, and only those", async () => {
+  const stores: Stores = new Map();
+  const first = worker(stores, withCities(one.site, "old"), one.shell, revs("1"));
+  await first.install();
+  await first.activate();
+  assert.equal(await first.get(city("kyoto")), "kyoto old");
+  const next = worker(stores, withCities(two.site, "new"), two.shell, revs("2"));
+  await next.install();
+  await next.activate();
+  assert.ok(!next.asked.includes(at(city("paris"))));
+  const offline = worker(stores, new Map(), two.shell, revs("2"));
+  assert.equal(await offline.get(city("kyoto")), "kyoto new");
+  assert.deepEqual(offline.asked, []);
+});
+
+test("a city that couldn't be updated keeps its last copy for when there's no connection", async () => {
+  const stores: Stores = new Map();
+  const first = worker(stores, withCities(one.site, "old"), one.shell, revs("1"));
+  await first.install();
+  await first.activate();
+  await first.get(city("kyoto"));
+  const next = worker(stores, two.site, two.shell, revs("2"));
+  await next.install();
+  await next.activate();
+  assert.equal(await worker(stores, null, two.shell, revs("2")).get(city("kyoto")), "kyoto old");
+  // The old copy isn't mistaken for the new one
+  assert.equal(await worker(stores, withCities(two.site, "new"), two.shell, revs("2")).get(city("kyoto")), "kyoto new");
+});
+
+test("a phone from before cities had their own files gets them all with the update", async () => {
+  const stores = await phoneOnOne();
+  const next = worker(stores, withCities(two.site, "new"), two.shell, revs("2"));
+  await next.install();
+  await next.activate();
+  assert.equal(await worker(stores, null, two.shell, revs("2")).get(city("paris")), "paris new");
 });

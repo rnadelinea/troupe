@@ -150,6 +150,7 @@ src/
 data/guide.json              # Winter guide entries, matched to catalog places by id
 photos/guide/                # Guide photos. All of photos/ is in Cloudflare, not in git (cloudflare/README.md)
 data/place-photos.json       # Checked Wikimedia Commons photos for catalog places, with credits
+public/details/              # Photo credits, confirmed facts and bookings by city, made from data/ by scripts/place-details.mjs. The app loads those of a trip's cities
 photos/places/               # Those photos, named by catalog id
 data/non-commercial-photos.json # Photos from other sites, with their pages. No free license: remove them before any commercial use
 photos/non-commercial-photos/   # Those photos

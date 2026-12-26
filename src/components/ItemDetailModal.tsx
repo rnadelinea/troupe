@@ -42,6 +42,7 @@ import {
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
+import { usePlaceDetails } from "@/lib/place-details";
 import { klookOptions } from "@/lib/place-klook";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -186,6 +187,7 @@ export function ItemDetailModal({
     return () => { lookup.current++; };
   }, [key, title, city, dayId, klookUrl]);
 
+  usePlaceDetails();
   if (!item) return null;
 
   const travelerCount = Math.max(1, members.length);

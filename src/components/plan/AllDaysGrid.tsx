@@ -9,6 +9,7 @@ import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag"
 import { DayLockMark, LockMark } from "@/components/Lock";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
+import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -334,6 +335,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
   const minutes = pulling ?? item.durationMinutes;
   const transit = isTransit(item);
   const heightPx = Math.max(transit ? 28 : SHORTEST_PX, (minutes / 60) * HOUR_HEIGHT_PX - 4);
+  usePlaceDetails();
   const issues = getItemIssues(trip, day, item);
 
   return (

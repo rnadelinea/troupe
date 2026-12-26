@@ -13,6 +13,7 @@ import {
 } from "@/lib/client-services";
 import { canLoad, usePhoto } from "./TripMedia";
 import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
+import { usePlaceDetails } from "@/lib/place-details";
 import { checkedPhoto } from "@/lib/place-photos";
 import { savedPlaceLookup } from "@/lib/place-match";
 import { buildReelFeed, linkIn, parseReel, reelTitle, type ReelClip } from "@/lib/reels";
@@ -222,6 +223,7 @@ function Slide({
   const [choice, setChoice] = useState(0);
   const [noCover, setNoCover] = useState(false);
   const guide = clip.guides[choice];
+  usePlaceDetails(near ? guide?.city : undefined);
   // The place's photo stands in until the video's own cover is here, and without a connection
   const photo = usePhoto(near ? checkedPhoto(guide?.name ?? "", guide?.city)?.url ?? guidePhotoUrl(guide ?? null) : null) ?? undefined;
   if (!near) return <article className="reel-slide" inert aria-label={clip.title} />;

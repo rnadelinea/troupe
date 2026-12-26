@@ -16,6 +16,7 @@ import {
   writeSkipped,
   type Choice,
 } from "@/lib/photo-cards";
+import "./all-details.mjs";
 
 const catalog = readdirSync("public/catalog")
   .filter((file) => file !== "index.json")

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import linked from "../data/place-klook.json";
 import { klookEntry, klookOptions } from "@/lib/place-klook";
+import "./all-details.mjs";
 
 test("Klook options belong to places in the catalog", () => {
   const dir = new URL("../public/catalog/", import.meta.url);

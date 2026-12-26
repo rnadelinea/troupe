@@ -1,4 +1,3 @@
-import data from "../../data/place-facts.app.json";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 import { guideDateIssue, weeklyClosure, type GuideEntry } from "@/lib/guide";
 
@@ -15,7 +14,7 @@ export interface Price {
   currency: string;
   covers?: string;
 }
-interface Facts {
+export interface Facts {
   open?: Fact<string>[];
   close?: Fact<string>[];
   last_entry?: Fact<string>[];
@@ -34,8 +33,9 @@ interface Entry {
 
 const byName = new Map<string, Entry[]>();
 const token = (name: string) => normalizeDestinationToken(name.replace(/\s*\([^)]*\)\s*$/, ""));
-for (const entry of data.facts as unknown as Entry[]) {
-  byName.set(token(entry.name), [...(byName.get(token(entry.name)) ?? []), entry]);
+/** Called with each city that place-details.ts loads */
+export function addFacts(city: string, places: Array<Omit<Entry, "city">>) {
+  for (const { name, facts } of places) byName.set(token(name), [...(byName.get(token(name)) ?? []), { name, city, facts }]);
 }
 
 /** Facts confirmed on a place's official site. The city settles it when it is known. */

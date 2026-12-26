@@ -34,3 +34,4 @@ pnpm-debug.log*
 # The guide's photos. Cloudflare serves them (cloudflare/README.md)
 /photos/
 /public/media-index.json
+/public/details/

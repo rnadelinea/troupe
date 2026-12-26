@@ -75,6 +75,7 @@ import { readTripFile } from "@/lib/trip-import";
 import { getItemIssues, minutesIfToday, nextRideStart } from "@/lib/day-plan";
 import { rideEnds } from "@/lib/day-route";
 import { inGuideSeason } from "@/lib/guide";
+import { usePlaceDetails } from "@/lib/place-details";
 import { parseReel } from "@/lib/reels";
 import { sceneFor, THEME_KEY } from "@/lib/theme";
 import { attachmentEdits } from "@/lib/edits/attachments";
@@ -98,6 +99,7 @@ import { undoEdit } from "@/lib/sync/cells";
 import { canShare, isRoomKey, lookUpRoom, newRoomKey } from "@/lib/sync/room";
 import { useSharedTrips } from "@/lib/sync/useSharedTrips";
 import {
+  getEffectiveField,
   type CurrencyCode,
   type ExchangeRatesState,
   type FlightDetail,
@@ -936,6 +938,13 @@ export function TroupeApp() {
   // The trip's country picks the app's ink, and the phone's status bar follows it
   const activeTripCities = useMemo(() => resolvedTrip ? citiesOf(resolvedTrip) : [], [resolvedTrip]);
   const discoveryCities = useDiscoveryCities(activeTripCities);
+  // Everywhere the trip goes, so its photos and closing days are there without a connection too
+  usePlaceDetails(useMemo(() => resolvedTrip
+    ? [...new Set([
+        ...activeTripCities,
+        ...[...resolvedTrip.savedPlaces, ...resolvedTrip.items].map((at) => getEffectiveField(at.location)?.city ?? ""),
+      ])].filter(Boolean).sort().join("|")
+    : "", [resolvedTrip, activeTripCities]));
   const scene = resolvedTrip ? sceneFor(activeTripCities) : null;
   useLayoutEffect(() => {
     const root = document.documentElement;

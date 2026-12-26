@@ -5,6 +5,7 @@ import test from "node:test";
 import { getItemIssues } from "@/lib/day-plan";
 import { placeDateIssue, placeFacts } from "@/lib/place-facts";
 import { appFacts } from "../scripts/place-facts.mjs";
+import "./all-details.mjs";
 
 test("confirmed facts show only on the days they were confirmed for", () => {
   const feb = placeFacts("Tofuku-ji", "Kyoto", ["2027-02-03"]);

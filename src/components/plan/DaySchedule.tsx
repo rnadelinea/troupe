@@ -9,6 +9,7 @@ import { LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { holdTitle } from "@/components/plan/useTuck";
 import { StretchHandle } from "@/components/plan/StretchHandle";
+import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
 import { skyBetween } from "@/lib/sky";
@@ -201,6 +202,7 @@ const Block = memo(function Block({
   const transit = isTransit(item);
   const rank = useStopTier(item);
   const height = Math.max(transit ? 28 : 36, (Math.min(minutes, longest) / 60) * HOUR_PX - 4);
+  usePlaceDetails();
   const issues = getItemIssues(trip, day, item);
   const size = height < 56 ? "slim" : height >= 110 ? "tall" : "";
   const start = formatMinutesToTime(item.startMinutes);
