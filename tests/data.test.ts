@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GUIDE, findGuide, guideDateIssue } from "@/lib/guide";
 import { cityByName, resolveCityMeta, type CatalogPlace } from "@/lib/city-catalog";
@@ -8,6 +8,10 @@ const photos = JSON.parse(readFileSync("data/place-photos.json", "utf8")) as Rec
   string,
   { name: string; city: string; author?: string; license?: string; page?: string }
 >;
+/** Every photo that is stored, with its size and version */
+const stored = JSON.parse(readFileSync("data/photos.json", "utf8")) as Record<string, [number, string]>;
+const isStored = (path: string) =>
+  [path, `thumbs/small/${path}`, `thumbs/card/${path}`].every((file) => stored[file]?.[0] > 0);
 const curated = JSON.parse(
   readFileSync("data/curated-places.json", "utf8")
 ) as CatalogPlace[];
@@ -24,7 +28,7 @@ test("every guide place is in the catalog its city loads", () => {
 test("catalog ids are unique and guide photos exist", () => {
   assert.equal(new Set(curated.map((p) => p.id)).size, curated.length);
   for (const g of GUIDE)
-    for (const f of g.photos) assert.ok(existsSync(`public/guide/${f}`), f);
+    g.photos.forEach((f, i) => assert.ok(i ? stored[`guide/${f}`] : isStored(`guide/${f}`), f));
 });
 
 test("catalog photos exist, are credited and belong to a catalog place", () => {
@@ -34,7 +38,7 @@ test("catalog photos exist, are credited and belong to a catalog place", () => {
     assert.equal(place?.city, photo.city, id);
     if (!photo.page) continue;
     assert.ok(photo.author && photo.license, id);
-    assert.ok(existsSync(`public/places/${id}.webp`), id);
+    assert.ok(isStored(`places/${id}.webp`), id);
   }
 });
 
@@ -48,7 +52,7 @@ test("photos from other sites exist, name their page and don't repeat a credited
     assert.equal(place?.name, photo.name, id);
     assert.equal(place?.city, photo.city, id);
     assert.ok(photo.source && photo.page.startsWith("https://"), id);
-    assert.ok(existsSync(`public/non-commercial-photos/${photo.file}`), id);
+    assert.ok(isStored(`non-commercial-photos/${photo.file}`), id);
     assert.ok(!photos[id], id);
   }
 });

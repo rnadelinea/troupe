@@ -57,7 +57,7 @@ export default function PrivacyPage() {
       <h2>Where it’s kept</h2>
       <ul>
         <li>Accounts and trips are stored with Google Firebase.</li>
-        <li>Photos and tickets are stored with Cloudflare, or with Firebase if that upload fails.</li>
+        <li>Photos and tickets are stored with Cloudflare, or with Firebase if that upload fails. The guide’s own photos also load from Cloudflare.</li>
         <li>
           Your browser keeps copies of your trips, photos and settings, so Troupe opens quickly and remembers your
           choices.

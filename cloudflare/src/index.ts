@@ -1,4 +1,5 @@
-// Keeps Troupe's reels and trip photos in a private R2 bucket, inside the free allowance.
+// Keeps Troupe's trip photos, and the guide's own photos, in an R2 bucket inside the free allowance.
+// Trip photos are private to the trip. The guide's are public, like the site they're shown on.
 // Reads need no counting: the free Workers plan stops at 100,000 requests a day, and each
 // makes at most one R2 read, so a month can't reach R2's 10 million free reads.
 import { createRemoteJWKSet, jwtVerify } from "jose";
@@ -6,7 +7,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 interface Env {
   MEDIA: R2Bucket;
   LEDGER: D1Database;
-  /** Set with `wrangler secret put ADMIN_TOKEN`. Without it nobody can upload reels. */
+  /** Set with `wrangler secret put ADMIN_TOKEN`. Without it nobody can upload guide photos. */
   ADMIN_TOKEN?: string;
   FIREBASE_PROJECT_ID: string;
   ALLOWED_ORIGINS: string;
@@ -16,12 +17,11 @@ interface Env {
   MAX_USER_WRITES_PER_DAY: string;
 }
 
-const REEL = /^\/v1\/(reels\/(?:240|480)\/[\w-]{8,15}\.mp4)$/;
+const GUIDE = /^\/v1\/(photos\/(?:thumbs\/(?:small|card)\/)?(?:guide|places|non-commercial-photos)\/[\w-][\w.-]{0,120}\.webp)$/;
 const PHOTO = /^\/v1\/trips\/([\w-]{1,128})\/images\/([\w-]{1,128})$/;
 const TRIP = /^\/v1\/trips\/([\w-]{1,128})$/;
 const PHOTO_TYPES = ["image/webp", "image/jpeg", "image/png"];
 const MAX_PHOTO = 2_000_000;
-const MAX_REEL = 50_000_000;
 const ADMIN = "admin";
 
 class Refusal extends Error {
@@ -149,14 +149,14 @@ async function removeTrip(env: Env, tripId: string) {
   }
 }
 
-async function send(request: Request, env: Env, key: string) {
+async function send(request: Request, env: Env, key: string, scope: "private" | "public") {
   const known = request.headers.get("If-None-Match");
   const object = await env.MEDIA.get(key, known ? { onlyIf: new Headers({ "If-None-Match": known }) } : {});
   if (!object) throw new Refusal(404, "Not found");
   const headers = new Headers({
     "Content-Length": String(object.size),
     ETag: object.httpEtag,
-    "Cache-Control": "private, max-age=604800",
+    "Cache-Control": `${scope}, max-age=604800`,
     "X-Content-Type-Options": "nosniff",
   });
   if (!("body" in object)) {
@@ -168,21 +168,28 @@ async function send(request: Request, env: Env, key: string) {
 }
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url);
   const { method } = request;
 
-  const reel = pathname.match(REEL)?.[1];
-  if (reel) {
-    if (method === "GET") {
-      await signedIn(request, env);
-      return send(request, env, reel);
-    }
+  const guide = pathname.match(GUIDE)?.[1];
+  if (guide) {
+    if (method === "GET") return send(request, env, guide, "public");
     if (method !== "PUT" && method !== "DELETE") throw new Refusal(405, "Not allowed");
     if (!(await isAdmin(request, env))) throw new Refusal(403, "Admins only");
-    if (method === "PUT") return store(request, env, reel, ADMIN, ["video/mp4"], MAX_REEL);
-    await env.MEDIA.delete(reel);
-    await release(env, reel);
+    if (method === "PUT") return store(request, env, guide, ADMIN, ["image/webp"], MAX_PHOTO);
+    await env.MEDIA.delete(guide);
+    await release(env, guide);
     return new Response(null, { status: 204 });
+  }
+
+  // What's stored, with each file's MD5, so the upload script can tell what is missing or damaged
+  if (pathname === "/v1/photos" && method === "GET") {
+    if (!(await isAdmin(request, env))) throw new Refusal(403, "Admins only");
+    const page = await env.MEDIA.list({ prefix: "photos/", cursor: searchParams.get("cursor") ?? undefined });
+    return Response.json({
+      photos: page.objects.map(({ key, size, etag }) => ({ key, bytes: size, md5: etag })),
+      cursor: page.truncated ? page.cursor : null,
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const photo = pathname.match(PHOTO);
@@ -191,7 +198,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const uid = await signedIn(request, env);
     await mustBeInTrip(request, env, photo[1], uid);
     const key = `trips/${photo[1]}/${photo[2]}`;
-    if (method === "GET") return send(request, env, key);
+    if (method === "GET") return send(request, env, key, "private");
     if (method === "PUT") {
       const stored = store(request, env, key, uid, PHOTO_TYPES, MAX_PHOTO);
       // A phone that hangs up halfway would otherwise stop the clean-up and leave its space booked

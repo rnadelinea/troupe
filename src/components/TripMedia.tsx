@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { ChevronRight } from "lucide-react";
 import { Download } from "@/components/icons";
 import { normalizeDestinationToken, resolveCityMeta } from "@/lib/city-catalog";
+import { photoUrl } from "@/lib/photo-url";
 import { ModalSheet } from "./ModalSheet";
 
 interface Asset {
@@ -16,6 +17,7 @@ interface Asset {
 }
 interface Pack { files: Asset[] }
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
+/** What a downloaded photo is kept under. It stays the same wherever the photo came from, so older downloads still work */
 const url = (file: Asset) => base + "/" + file.path + "?v=" + file.version;
 const size = (bytes: number) => (bytes / 1e6).toFixed(1) + " MB";
 const total = (files: Asset[]) => files.reduce((n, file) => n + file.bytes, 0);
@@ -38,7 +40,7 @@ export const canLoad = () =>
   navigator.onLine &&
   !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-/** A guide photo: the downloaded copy, or else the one on the site */
+/** A guide photo: the downloaded copy, or else the one online */
 export function usePhoto(path?: string | null) {
   const { paths } = useTripMedia();
   const local = useLocalMedia(path);
@@ -129,7 +131,7 @@ export function TripMedia({ id, title, cities, children }: {
   const changed = pack && files.length > 0 && !current;
   const paths = useMemo(() => {
     const map = new Map<string, string>();
-    for (const file of pack?.files ?? []) map.set(base + "/" + file.path, url(file));
+    for (const file of pack?.files ?? []) map.set(photoUrl(file.path), url(file));
     return map;
   }, [pack]);
   function dismiss() {
@@ -163,7 +165,7 @@ export function TripMedia({ id, title, cities, children }: {
           signal.throwIfAborted();
           const file = queue.shift()!;
           const options: RequestInit = { signal, cache: "no-store" };
-          const response = await fetch(url(file), options);
+          const response = await fetch(photoUrl(file.path) + "?v=" + file.version, options);
           if (response.status !== 200 || response.redirected) throw new Error();
           const blob = await response.blob();
           if (blob.size !== file.bytes || !blob.type.startsWith("image/")) {

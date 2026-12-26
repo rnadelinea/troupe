@@ -1,16 +1,15 @@
 // Admin-managed resources only. Keep sizes and revisions current on each export.
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const json = name => JSON.parse(readFileSync("data/" + name + ".json", "utf8"));
 const countries = new Map(json("cities").map(city => [city.city, city.country]));
+const stored = json("photos");
 const files = new Map();
 function add(path, country, city) {
   if (!country || files.has(path)) return;
-  if (!existsSync("public/" + path)) return;
-  const data = readFileSync("public/" + path);
-  const version = createHash("sha256").update(data).digest("hex").slice(0, 16);
-  files.set(path, { path, country, ...(city && { city }), bytes: data.length, version });
+  if (!stored[path]) return;
+  const [bytes, version] = stored[path];
+  files.set(path, { path, country, ...(city && { city }), bytes, version });
 }
 function photo(path, country, cover, city) {
   add(path, country, city);

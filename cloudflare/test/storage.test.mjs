@@ -1,5 +1,6 @@
 // Runs the real Worker in Cloudflare's local runtime. Google and Firestore are stood in for.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -93,17 +94,35 @@ test("everyone else is refused", async () => {
   assert.equal((await call("GET", path, await token("ann"), { origin: "https://evil.test" })).status, 403);
 });
 
-test("only the admin uploads reels, and signed-in people watch them", async () => {
-  const path = "reels/240/ABCdef12345.mp4", ann = await token("ann");
-  const file = { size: 80, type: "video/mp4" };
-  assert.equal(await status("PUT", path, ann, file), 403);
-  assert.equal(await status("PUT", path, "wrong", file), 403);
-  assert.equal(await status("PUT", path, "test-admin", file), 201);
-  assert.equal(await status("GET", path), 401);
-  assert.equal(await status("GET", path, ann), 200);
+test("anyone sees the guide's photos, and only the admin changes them", async () => {
+  const path = "photos/thumbs/small/places/kyoto-gion.webp", ann = await token("ann");
+  assert.equal(await status("PUT", path, "", { size: 80 }), 403);
+  assert.equal(await status("PUT", path, ann, { size: 80 }), 403);
+  assert.equal(await status("PUT", path, "test-admin", { size: 80, type: "text/html" }), 415);
+  assert.equal(await status("PUT", path, "test-admin", { size: 80 }), 201);
+  const got = await call("GET", path + "?v=1");
+  assert.equal(got.status, 200);
+  assert.equal(got.headers.get("content-type"), "image/webp");
+  assert.match(got.headers.get("cache-control"), /^public/);
+  assert.equal(got.headers.get("access-control-allow-origin"), ORIGIN);
+  assert.equal((await got.arrayBuffer()).byteLength, 80);
+  assert.equal(await status("GET", path, "", { origin: "https://evil.test" }), 403);
+
+  assert.equal(await status("PUT", "trips/trip-a/images/secret", ann, { size: 10 }), 201);
+  assert.equal(await status("GET", "photos", ann), 403);
+  const list = await (await call("GET", "photos", "test-admin")).json();
+  assert.deepEqual(list, { cursor: null, photos: [{
+    key: path, bytes: 80, md5: createHash("md5").update(new Uint8Array(80).fill(7)).digest("hex"),
+  }] });
+  for (const odd of ["photos/trips/trip-a/secret.webp", "photos/places/..%2F..%2Ftrips.webp", "photos/places/../../trips/trip-a/images/secret"])
+    assert.notEqual(await status("GET", odd), 200, odd);
+  assert.equal(await status("DELETE", "trips/trip-a/images/secret", ann), 204);
+
   assert.equal((await (await call("GET", "usage", "test-admin")).json()).bytes, 80);
   assert.equal(await status("GET", "usage", ann), 403);
+  assert.equal(await status("DELETE", path, ann), 403);
   assert.equal(await status("DELETE", path, "test-admin"), 204);
+  assert.equal(await status("GET", path), 404);
 });
 
 test("wrong files are refused before anything is stored", async () => {
@@ -125,7 +144,7 @@ test("the caps hold when uploads arrive together, and deleting a trip frees its 
   assert.equal(mine.filter((s) => s === 507).length, 3);
   assert.equal((await many(ben, "b")).filter((s) => s === 201).length, 5);
   assert.equal(await amount("all"), 1000);
-  assert.equal(await status("PUT", "reels/240/ABCdef12345.mp4", "test-admin", { size: 1, type: "video/mp4" }), 507);
+  assert.equal(await status("PUT", "photos/places/full.webp", "test-admin", { size: 1 }), 507);
   assert.equal(await status("DELETE", "trips/trip-a", ben), 403, "only the owner");
   assert.equal(await amount("all"), 1000);
   assert.equal(await status("DELETE", "trips/trip-a", ann), 204);

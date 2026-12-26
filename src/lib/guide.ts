@@ -2,6 +2,7 @@ import guideJson from "../../data/guide.json";
 import updates from "../../data/place-facts.app.json";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 import type { Trip } from "@/types/trip";
+import { photoUrl } from "@/lib/photo-url";
 
 export interface GuideEntry {
   /** Same id as the entry in data/curated-places.json, except for tips */
@@ -70,14 +71,11 @@ export function findGuide(place: {
 }
 
 export function guidePhotoUrls(entry: GuideEntry | null): string[] {
-  const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
-  return (entry?.photos ?? []).map((file) => `${base}/guide/${file}`);
+  return (entry?.photos ?? []).map((file) => photoUrl(`guide/${file}`));
 }
 
 export const guidePhotoUrl = (entry: GuideEntry | null): string | null =>
-  entry?.photos?.[0]
-    ? `${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")}/guide/${entry.photos[0]}`
-    : null;
+  guidePhotoUrls(entry)[0] ?? null;
 
 export function inGuideSeason(trip: Pick<Trip, "startDate" | "endDate">): boolean {
   return trip.startDate <= GUIDE_SEASON.end && trip.endDate >= GUIDE_SEASON.start;

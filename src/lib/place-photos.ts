@@ -1,6 +1,7 @@
 import extraJson from "../../data/non-commercial-photos.json";
 import photosJson from "../../data/place-photos.json";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
+import { photoUrl } from "@/lib/photo-url";
 
 /**
  * Photos checked by eye for catalog places, from Wikimedia Commons.
@@ -56,7 +57,6 @@ export function checkedPhoto(name: string, city?: string): CheckedPhoto | null {
   // Paris and Rome both have a Pantheon: without a city there is no telling which
   const photo = city ? named.find((p) => key(p.city) === key(city)) : named.length === 1 ? named[0] : undefined;
   if (!photo) return null;
-  const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
   const { author, license, page, focus } = photo;
-  return { url: page ? `${base}/${photo.path}` : null, author, license, page, focus };
+  return { url: page ? photoUrl(photo.path) : null, author, license, page, focus };
 }

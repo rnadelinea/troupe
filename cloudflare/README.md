@@ -1,11 +1,12 @@
 # Troupe storage
 
-A Cloudflare Worker in front of a private R2 bucket. It holds what the site and Firestore hold badly:
+A Cloudflare Worker in front of an R2 bucket. It holds what the site and Firestore hold badly:
 
 | What | Before | Here |
 | --- | --- | --- |
 | Trip photos, tickets and screenshots | Base64 text inside Firestore documents, a third bigger, sharing its 1 GB | Real image files. Firestore is still used if an upload here fails |
-| Guide and place photos, catalog, thumbnails | Files on GitHub Pages (about 85 MB) | Not moved. They're already free there and work offline |
+| Guide and place photos, with their thumbnails | Files on GitHub Pages, about 340 MB of its 1 GB | Public, under `photos/`. Only the admin can change them |
+| Catalog and other site files | GitHub Pages | Not moved. They're small, and work offline |
 | Trips, members, changes | Firestore | Not moved. They need its live updates and rules |
 
 ## Staying free
@@ -48,6 +49,18 @@ To update it, run steps 5 and 6 again.
 
 A site at a new address has to be added to `ALLOWED_ORIGINS`.
 
-The Worker still has a route for reel videos, which nothing uses. The app only links to reels.
+## The guide's photos
+
+`data/photos.json` lists every photo and thumbnail with its size and version. To add or change some, put them in
+`public/places/` (or `public/guide/`, `public/non-commercial-photos/`), then:
+
+1. `node scripts/thumbnail-assets.mjs` and `npm run photos:colors`
+2. `npm run photos:index`, which updates the list
+3. `npm run photos:upload`, which stores what is missing or changed and checks every file against the list
+
+The upload reads the admin password from `~/.config/troupe/admin-token`. It belongs there and in the Worker's
+`ADMIN_TOKEN`, never in this repository. Phones may show a changed photo's old version for up to a week.
+
+The app gets its photos here. `NEXT_PUBLIC_PHOTOS_URL` changes the address; set to nothing, it uses the site's own copies.
 
 `npm test` runs the Worker locally against stand-ins for Google and Firestore.
