@@ -1,5 +1,5 @@
 /** Direct buses worked out from public/transit/seoul-buses.json, which scripts/build-buses.mjs builds from measured times. */
-import { km, WALK, type Point } from "@/lib/transit";
+import { km, LESS_WALKING, WALK, type Point } from "@/lib/transit";
 
 /** What decides its fare: the usual blue and green ones, the yellow loops, and the red expresses */
 export type BusKind = "trunk" | "loop" | "express";
@@ -77,8 +77,18 @@ export function busNear(net: BusNet, from: Point, to: Point, start: number, week
   });
   if (!near.size || !far.size) return null;
   const hour = Math.floor(start / 60) - net.hours[0];
+  const quick = bestOf(net, near, far, start, hour, weekend, 1);
+  if (!quick || quick.total >= km(from, to) * WALK || quick.minutes > MOST_MINUTES) return null;
+  const less = bestOf(net, near, far, start, hour, weekend, 2);
+  // Weighed against the subway by the quickest one's time
+  return less && less.total <= quick.total + LESS_WALKING && less.minutes <= MOST_MINUTES ? { ...less, total: quick.total } : quick;
+}
+
+/** The best bus when a minute on foot counts `times` as much. `near` and `far` are the stops at either end, and how far each is */
+function bestOf(net: BusNet, near: Map<number, number>, far: Map<number, number>, start: number, hour: number, weekend: boolean, times: number): BusTrip | null {
+  const walkCost = WALK * times;
   let best: BusTrip | null = null;
-  let least = km(from, to) * WALK;
+  let least = Infinity;
   for (const route of net.routes) {
     const pace = route.pace[weekend ? 1 : 0][hour];
     if (!pace || start < route.first || start > route.last) continue;
@@ -94,22 +104,23 @@ export function busNear(net: BusNet, from: Point, to: Point, start: number, week
         ridden += (took * pace) / 100;
       }
       const off = far.get(stop);
-      if (off !== undefined && cost + ridden + off * WALK < least) {
-        least = cost + ridden + off * WALK;
-        const ride = least - off * WALK - near.get(route.stops[on])! * WALK - route.wait * 60;
+      if (off !== undefined && cost + ridden + off * walkCost < least) {
+        least = cost + ridden + off * walkCost;
+        const onFoot = near.get(route.stops[on])! + off;
+        const ride = least - onFoot * walkCost - route.wait * 60;
         best = {
           from: stopName(net.stops[route.stops[on]]), to: stopName(net.stops[stop]), line: route.name, stops: i - on,
           minutes: Math.max(1, Math.round(ride / 60)), wait: route.wait,
-          fare: net.fares && { amount: net.fares[route.kind], currency: "KRW" }, walks: [near.get(route.stops[on])! * WALK, off * WALK], total: least,
+          fare: net.fares && { amount: net.fares[route.kind], currency: "KRW" }, walks: [near.get(route.stops[on])! * WALK, off * WALK], total: least - onFoot * (walkCost - WALK),
           source: net.source, updated: net.updated,
         };
       }
       const walk = near.get(stop);
-      if (walk !== undefined && walk * WALK + route.wait * 60 - ridden < cost) {
-        cost = walk * WALK + route.wait * 60 - ridden;
+      if (walk !== undefined && walk * walkCost + route.wait * 60 - ridden < cost) {
+        cost = walk * walkCost + route.wait * 60 - ridden;
         on = i;
       }
     });
   }
-  return best && (best as BusTrip).minutes <= MOST_MINUTES ? best : null;
+  return best;
 }

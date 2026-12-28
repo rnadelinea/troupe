@@ -93,6 +93,8 @@ const SAME_LINE = 60;
 const NEAR_KM = 1;
 /** Seconds a km in a straight line, where nobody worked out the way. It's what real walks came to, as streets aren't straight */
 export const WALK = 19 * 60;
+/** For a shorter walk, a way may take this much longer. It has to save more walking than that adds, with no more transfers */
+export const LESS_WALKING = 120;
 /** Two spots this close are one place, by two maps */
 const SAME_PLACE_KM = 0.05;
 /** Another change has to save this much to be worth it. It decides the way, and is never part of the time shown */
@@ -327,23 +329,28 @@ export function rideNear(net: Network, from: Point, to: Point): SubwayTrip | nul
   const near = stationsNear(net, from);
   const far = stationsNear(net, to);
   if (!near.length || !far.length) return null;
-  const starts = new Map(near.map((s) => [s.station, s.foot.seconds]));
-  const best = (rough: boolean, bother: number) => {
-    const reached = reach(net, starts, rough, bother);
+  const walkTo = new Map(near.map((s) => [s.station, s.foot]));
+  /** `times`: how much a minute on foot counts */
+  const best = (times: number) => (rough: boolean, bother: number) => {
+    const reached = reach(net, new Map(near.map((s) => [s.station, s.foot.seconds * times])), rough, bother);
     let pick: { total: number; end: Reached; foot: OnFoot } | undefined;
     for (const { station, foot } of far) {
       const end = reached.get(station);
-      const total = end && end.seconds + foot.seconds;
+      const total = end && end.seconds + foot.seconds * times;
       if (end && total !== undefined && (!pick || total < pick.total)) pick = { total, end, foot };
     }
     return pick;
   };
-  const known = choose(net, best);
+  const known = choose(net, best(1));
   if (!known || known.end.start === known.end.station || known.total > straight * WALK) return null;
+  const less = choose(net, best(2));
+  const onFootIn = (way: typeof known) => walkTo.get(way.end.start)!.seconds + way.foot.seconds;
+  const pick = less && less.end.start !== less.end.station && less.ride.changes.length <= known.ride.changes.length && less.total - onFootIn(less) <= known.total + LESS_WALKING ? less : known;
   return {
-    ...known.ride,
+    ...pick.ride,
+    // The quickest one's, so a bus is still weighed against the best the subway can do
     total: known.total,
-    walks: [near.find((s) => s.station === known.end.start)!.foot, known.foot],
+    walks: [walkTo.get(pick.end.start)!, pick.foot],
   };
 }
 

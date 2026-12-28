@@ -249,3 +249,16 @@ test("a fare is the one for that day, and isn't shown when nobody can say", () =
   assert.equal(cost(stale), undefined);
   assert.equal(rideBetween(stale, "Gyeongbokgung", "Jamsil")?.minutes, rideBetween(whole, "Gyeongbokgung", "Jamsil")?.minutes);
 });
+
+test("of two ways about as quick, the one with the shorter walk is suggested", () => {
+  const ride = rideNear(whole, palace, tower)!;
+  assert.equal(ride.from, "Gyeongbokgung Station", "not Gwanghwamun, seconds quicker but 4 minutes further on foot");
+  const spots = whole.walks!.places.slice(0, 40).map(([lat, lng]) => ({ lat, lng }));
+  const plain: Network = { ...whole, walks: undefined };
+  for (const spot of spots) {
+    const bus = busNear(buses, spot, itaewon, 840, false);
+    if (bus) assert.ok(bus.minutes * 60 + bus.wait * 60 + bus.walks[0] + bus.walks[1] <= bus.total + 120 + 60);
+    const train = rideNear(plain, spot, itaewon);
+    if (train) assert.ok(train.minutes * 60 + train.walks[0].seconds + train.walks[1].seconds <= train.total + 120 + 60);
+  }
+});
