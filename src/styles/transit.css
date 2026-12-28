@@ -207,6 +207,7 @@
   box-shadow: 0 1px 4px #0814210d;
 }
 .ride-ticket > p { margin: 0; padding: 0 14px 8px 38px; font-size: var(--size-small); line-height: 16px; color: var(--warning); }
+.ride-ticket > .ride-source { color: var(--muted); }
 .ride-form legend { font-size: var(--size-text); font-weight: 600; margin: 0 0 8px 4px; }
 .ride-form fieldset { min-width: 0; }
 /* One line, on to the side. The cut-off one shows there is more */
@@ -300,6 +301,13 @@
 .day-transit[data-walk][data-ends]::before { bottom: 19px; }
 .day-transit[data-walk][data-starts]::after { top: 9px; }
 .day-transit[data-walk][data-ends]::after { top: auto; bottom: 9px; }
+/* Not planned yet, so it stays quieter than a ride that is */
+.ride-suggested { position: relative; min-height: 28px; }
+.ride-suggested .transit-action { align-items: center; }
+.ride-suggested .transit-symbol { opacity: .6; }
+.ride-suggested .transit-line > svg { flex: none; color: var(--accent); }
+.transit-fare { flex: none; margin-left: auto; font-size: var(--size-tiny); }
+.timeline[data-sorting] > .ride-suggested { visibility: hidden; }
 /* The only thing that day: the ring stands alone */
 .day-transit[data-starts][data-ends]::before { content: none; }
 .transit-line {

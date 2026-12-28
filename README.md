@@ -11,6 +11,7 @@
 ### Multi-City Calendar & Drag-and-Drop Itinerary
 - **Tier Map:** In Explore, **Map** shows every place where it is, in its tier color, over Kansai's color-coded railway lines (© OpenStreetMap contributors, ODbL; rebuilt with `scripts/build-railways.mjs`).
 - **Four Plan Views:** **Day** (stops with photos, transit you add and ideas nearby), **Schedule** (hourly timeline for one day), **Agenda** (the whole trip as a list) and **All days** (multi-column hourly grid with side-by-side overlap lanes).
+- **Subway Suggestions:** Between two stops in Seoul or Busan, the plan offers the subway with its usual daytime time and fare. The transit form fills in the time, line and fare between two stations. When the time isn't known well enough, nothing is offered. Built from open data by Seoul Metro, Busan Transportation Corporation and Korea National Railway (data.go.kr), and Wikidata (CC0). The airport train, Shinbundang and Gyeongui–Jungang lines have no open timetable, so their times were read from Seoul Metro's route planner.
 - **Multi-City Day Headers:** Tag each day with its city or transfer route (e.g., `Tokyo`, `Tokyo → Kyoto`, `Kyoto → Osaka`), add day-level notes, and pin all-day items like hotels or rail passes.
 - **Ideas & Saved Places Beside the Plan:** Drag a place onto a day or hour, move stops across days, pull a stop's lower bar to change its length, or tap **+** to add it to the open day. Every change can be undone.
 - **Notes on Every Stop:** Attach booking references, tips, or meeting reminders to each itinerary item.
@@ -151,6 +152,7 @@ data/guide.json              # Winter guide entries, matched to catalog places b
 photos/guide/                # Guide photos. All of photos/ is in Cloudflare, not in git (cloudflare/README.md)
 data/place-photos.json       # Checked Wikimedia Commons photos for catalog places, with credits
 public/details/              # Photo credits, confirmed facts and bookings by city, made from data/ by scripts/place-details.mjs. The app loads those of a trip's cities
+public/transit/              # Subway times and fares by city, made by scripts/build-transit.mjs. Each file has an `until` date: past it the app stops suggesting, until the file is rebuilt
 photos/places/               # Those photos, named by catalog id
 data/non-commercial-photos.json # Photos from other sites, with their pages. No free license: remove them before any commercial use
 photos/non-commercial-photos/   # Those photos

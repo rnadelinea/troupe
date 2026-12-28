@@ -10,6 +10,8 @@ import { StopPhoto } from "@/components/plan/StopPhoto";
 import { RideMark } from "@/components/plan/TransitSheet";
 import { useCanEdit } from "@/lib/can-edit";
 import { resolveCityMeta } from "@/lib/city-catalog";
+import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
+import { useNetworks } from "@/lib/transit-net";
 import { dayRoute, directionsUrl, formatKm, kmBetween, WALK_KM, type RouteStop, type Spot } from "@/lib/day-route";
 import { openMap } from "@/lib/map";
 import { calm } from "@/lib/motion";
@@ -61,6 +63,8 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   const [finding, setFinding] = useState<Record<string, "looking" | "missing">>({});
 
   const stops = useMemo(() => dayRoute(trip, day), [trip, day]);
+  const nets = useNetworks(day);
+  const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
   const placed = useMemo(() => stops.filter((s): s is Placed => s.spot !== null), [stops]);
   const shape = JSON.stringify(placed.map((s) => [s.item.id, s.spot.lat, s.spot.lng]));
   const byId = new Map(placed.map((s) => [s.item.id, s]));
@@ -274,7 +278,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
           return (
             <li key={item.id}>
               {before && (km !== null || ride) && (
-                <Leg from={before} to={stop} km={km} ride={ride} />
+                <Leg from={before} to={stop} km={km} ride={ride} subway={rides.get(before.item.id)} />
               )}
               <div className="route-card" data-card={item.id} data-selected={selected === item.id ? "" : undefined}>
                 <button type="button" className="route-open" aria-haspopup="dialog" onClick={() => onSelectItem(item)}>
@@ -311,11 +315,18 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   );
 });
 
-/** From one stop to the next: how far, or the ride that's planned. Opens directions. */
-function Leg({ from, to, km, ride }: { from: RouteStop; to: RouteStop; km: number | null; ride?: ItineraryItem }) {
+/** From one stop to the next: how far, the ride that's planned, or how long the subway takes. Opens directions. */
+function Leg({ from, to, km, ride, subway }: {
+  from: RouteStop;
+  to: RouteStop;
+  km: number | null;
+  ride?: ItineraryItem;
+  subway?: RideSuggestion;
+}) {
   const mark = ride?.ride ? <RideMark ride={ride.ride} />
+    : subway ? <RideMark ride={{ mode: "rail", operator: subway.operator }} />
     : km !== null && km <= WALK_KM ? <Footprints aria-hidden="true" /> : <TrainFront aria-hidden="true" />;
-  const text = ride ? formatDuration(ride.durationMinutes) : formatKm(km ?? 0);
+  const text = ride || subway ? formatDuration(ride?.durationMinutes ?? subway!.minutes) : formatKm(km ?? 0);
   if (!from.spot || !to.spot) return <span className="route-leg">{mark}{text}</span>;
   return (
     <a

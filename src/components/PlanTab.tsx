@@ -22,6 +22,7 @@ import { withDayLocks } from "@/lib/stops";
 import { shiftFlight, withFlightStops, withoutAirport } from "@/lib/bookings";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
+import type { RideSuggestion } from "@/lib/suggest-ride";
 import type {
   FlightDetail,
   ItineraryItem,
@@ -44,7 +45,7 @@ interface PlanTabProps {
   onAddDay: () => void;
   onUpdateDay: (day: TripDay) => void;
   /** With where it was dropped, if it was dragged */
-  onAddTransit: (at?: { dayId: string; start?: number }) => void;
+  onAddTransit: (at?: { dayId: string; start?: number; from?: string; to?: string }) => void;
   onFindSpot: (item: ItineraryItem) => Promise<boolean>;
   onSelectItem: (item: ItineraryItem) => void;
   onAddPlaceToDay: (place: SavedPlace, dayId: string, startMinutes?: number) => void;
@@ -243,6 +244,7 @@ export const PlanTab = memo(function PlanTab({
       onAddPlaceToDay(place, dayId);
     },
     addTransit: () => (activeDay.locked ? onDayLocked(activeDay.id) : onAddTransit()),
+    addRide: ({ dayId, start, from, to }: RideSuggestion) => onAddTransit({ dayId, start, from, to }),
     openDay: () => onChangeView("day"),
     pickDay: (id: string) => show(id, single ? view : "day"),
     removeStop: (id: string) => {
@@ -264,6 +266,7 @@ export const PlanTab = memo(function PlanTab({
     onEditDay: setEditingDay,
     onSelectItem: act.selectItem,
     onRunningLate: act.runningLate,
+    onAddRide: act.addRide,
   };
   useDaySwipe(stackRef, {
     enabled: view === "day" || view === "schedule",

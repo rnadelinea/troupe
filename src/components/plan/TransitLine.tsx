@@ -1,9 +1,11 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Plus } from "lucide-react";
 import { Footprints, TrainFront } from "@/components/icons";
 import { railwayLogo } from "@/lib/brands";
 import { LockMark } from "@/components/Lock";
 import { CHANGE_WITHIN, leaveLabel, walkTo } from "@/lib/day-plan";
+import { formatCurrency } from "@/lib/currency";
 import { rideName } from "@/lib/ride";
+import type { RideSuggestion } from "@/lib/suggest-ride";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import type { ItineraryItem, TripDay } from "@/types/trip";
 import { RideMark, walkLabel } from "./TransitSheet";
@@ -42,6 +44,25 @@ export function WalkLine({ item }: { item: ItineraryItem }) {
       <time>{leaveLabel(item)}</time>
     </span>
   );
+}
+
+/** The subway to the next stop, before it's planned. A tap opens it, filled in */
+export function SuggestedLine({ ride, onAdd }: { ride: RideSuggestion; onAdd?: (ride: RideSuggestion) => void }) {
+  const fare = ride.fare && formatCurrency(ride.fare.amount, ride.fare.currency);
+  const route = `${ride.from} → ${ride.to}`;
+  const detail = [ride.operator, route, formatDuration(ride.minutes), fare].filter(Boolean).join(" · ");
+  const line = (
+    <span className="transit-line" title={detail}>
+      <span className="transit-symbol" aria-hidden="true"><RideMark ride={{ mode: "rail", operator: ride.operator }} /></span>
+      <span className="transit-duration">{formatDuration(ride.minutes)}</span>
+      <span className="transit-route">{route}</span>
+      {fare && <span className="transit-fare">{fare}</span>}
+      {onAdd && <Plus size={15} aria-hidden="true" />}
+    </span>
+  );
+  return onAdd
+    ? <button type="button" className="transit-action" aria-haspopup="dialog" aria-label={`Add ${detail}`} onClick={() => onAdd(ride)}>{line}</button>
+    : <div className="transit-action">{line}</div>;
 }
 
 /** A scheduled ride keeps its own times even when the adjacent stops change. */

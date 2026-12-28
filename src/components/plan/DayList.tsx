@@ -1,20 +1,23 @@
 "use client";
 
 import { TierMark } from "./PlanTiers";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Plus } from "lucide-react";
 import { BedDouble, Lock, Pin, Timer, TrainFront } from "@/components/icons";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { KlookBadge } from "@/components/KlookOptions";
 import { DayLockMark, LockMark, ownLock } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
-import { TransitLine, WalkLine, isTransit } from "./TransitLine";
+import { SuggestedLine, TransitLine, WalkLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
+import { useCanEdit } from "@/lib/can-edit";
 import { useGlide } from "@/lib/motion";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
 import { placeInOrder } from "@/lib/reorder";
+import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
+import { useNetworks } from "@/lib/transit-net";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   formatDayShortDate,
@@ -36,6 +39,7 @@ export interface DayActions {
   onEditDay: (day: TripDay) => void;
   onSelectItem: (item: ItineraryItem) => void;
   onRunningLate: () => void;
+  onAddRide: (ride: RideSuggestion) => void;
 }
 
 /** Minutes into the day there, or null when it isn't today. Draws again when that changes.
@@ -66,6 +70,7 @@ export const DayList = memo(function DayList({
   onEditDay,
   onSelectItem,
   onRunningLate,
+  onAddRide,
 }: DayListProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const allDayRef = useRef<HTMLUListElement>(null);
@@ -74,6 +79,9 @@ export const DayList = memo(function DayList({
   const carried = useCarriedStop();
   const now = useNow(day, !agenda);
   const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
+  const nets = useNetworks(day);
+  const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
+  const canAdd = useCanEdit() && !day.locked;
   const allDay = getDayAllDayItems(trip, day.id);
   const name = `${weekday.format(new Date(`${day.date}T12:00:00Z`))}, ${formatDayShortDate(day.date)}`;
 
@@ -206,8 +214,8 @@ export const DayList = memo(function DayList({
         style={sorting ? ({ "--grows": `${sorting.grows}px` } as React.CSSProperties) : undefined}
       >
         {stops.map((item, i) => (
+          <Fragment key={item.id}>
           <Stop
-            key={item.id}
             trip={trip}
             day={day}
             item={item}
@@ -219,6 +227,12 @@ export const DayList = memo(function DayList({
             shift={over?.shifts?.get(item.id) ?? 0}
             onSelect={onSelectItem}
           />
+          {rides.has(item.id) && (
+            <li className="day-transit ride-suggested">
+              <SuggestedLine ride={rides.get(item.id)!} onAdd={canAdd ? onAddRide : undefined} />
+            </li>
+          )}
+          </Fragment>
         ))}
         {sorting && (
           <li

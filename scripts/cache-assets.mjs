@@ -4,9 +4,9 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const assets = {};
 let remaining = 24 * 1024 * 1024;
-for (const dir of ["catalog", "details", "thumbs/rail", "thumbs/brands"]) {
+for (const dir of ["catalog", "details", "transit", "thumbs/rail", "thumbs/brands"]) {
   for (const name of readdirSync("out/" + dir, { recursive: true }).sort()) {
-    if (!name.endsWith(dir === "catalog" || dir === "details" ? ".json" : ".webp")) continue;
+    if (!name.endsWith(["catalog", "details", "transit"].includes(dir) ? ".json" : ".webp")) continue;
     const path = dir + "/" + name.replaceAll("\\", "/");
     const data = readFileSync("out/" + path);
     if (data.length > remaining || data.length > 1024 * 1024) continue;

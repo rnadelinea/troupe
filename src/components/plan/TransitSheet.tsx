@@ -14,6 +14,9 @@ import { changeWait, leaveAt, leaveLabel, tightTransfer, walkTo } from "@/lib/da
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { calm, passOn } from "@/lib/motion";
+import { typedRide } from "@/lib/suggest-ride";
+import type { SubwayRide } from "@/lib/transit";
+import { useNetworks } from "@/lib/transit-net";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { getEffectiveField, type CurrencyCode, type ItineraryItem, type TransitRide, type Trip } from "@/types/trip";
@@ -69,6 +72,8 @@ function RailwayPicker({ names, operator, setOperator }: {
     </fieldset>
   );
 }
+
+const changesNote = ({ changes }: SubwayRide) => changes.length ? `Change at ${changes.join(", then ")}` : "";
 
 function minutes(time: string) {
   const [h, m] = time.split(":").map(Number);
@@ -137,8 +142,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const usual = useMemo(() => usualMode(trip, dayId), [key, dayId]);
   const [mode, setMode, modeChanged] = useDraftField<TransitRide["mode"]>(key, saved?.mode ?? usual);
-  const [operator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
-  const [line, setLine, lineChanged] = useDraftField(key, saved?.line ?? "");
+  const [pickedOperator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
   const [route, setRoute, busRouteChanged] = useDraftField(key, saved?.route ?? "");
   const [walk, setWalk, walkChanged] = useDraftField(key, saved?.walkMinutes ?? 0);
   const [walkOpen, setWalkOpen] = useState(false);
@@ -147,10 +151,30 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [to, setTo, toChanged] = useDraftField(key, saved?.to ?? draft.to ?? "");
   const initialStart = item?.startMinutes ?? draft.start;
   const [depart, setDepart, departChanged] = useDraftField(key, formatMinutesToTime(initialStart));
-  const [arrive, setArrive, arriveChanged] = useDraftField(key, formatMinutesToTime(Math.min(1440, initialStart + (item?.durationMinutes ?? 30))));
-  const [fare, setFare, fareChanged] = useDraftField(key, budget ? String(budget.amount) : "");
-  const [currency, setCurrency, currencyChanged] = useDraftField<CurrencyCode>(key, budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? savedCurrency() ?? "PHP");
-  const [notes, setNotes, notesChanged] = useDraftField(key, item?.notes ?? "");
+  // Between two subway stations the times, line and fare fill themselves in. Anything typed over them stays
+  const nets = useNetworks(day);
+  const rerouted = !item || modeChanged || fromChanged || toChanged;
+  const found = useMemo(
+    () => mode === "rail" && rerouted && canEdit && !locked && !dayLocked ? typedRide(nets, from, to, minutes(depart)) : null,
+    [nets, mode, rerouted, canEdit, locked, dayLocked, from, to, depart]);
+  // Another railway was chosen, and it may go there too
+  const auto = found && (operatorChanged || saved?.operator) && pickedOperator && pickedOperator !== found.operator ? null : found;
+  // What was filled in for the old stations is wrong for the new ones. What someone typed is kept
+  const was = useMemo(
+    () => rerouted && item && saved?.mode === "rail" ? typedRide(nets, saved.from, saved.to, item.startMinutes) : null,
+    [nets, rerouted, item, saved]);
+  const savedLine = was && saved?.line === was.line ? "" : saved?.line ?? "";
+  const savedNotes = was && item?.notes === changesNote(was) ? "" : item?.notes ?? "";
+  const oldFare = Boolean(was?.fare && !item?.budget.isOverridden && budget?.amount === was.fare.amount);
+  const autoFare = item?.budget.isOverridden ? undefined : auto?.fare;
+  const operator = operatorChanged ? pickedOperator : auto?.operator ?? pickedOperator;
+  const [line, setLine, lineChanged] = useDraftField(key, auto?.line ?? savedLine);
+  const [arrive, setArrive, arriveChanged] = useDraftField(key, formatMinutesToTime(auto
+    ? minutes(depart) + auto.minutes
+    : Math.min(1440, initialStart + (item?.durationMinutes ?? 30))));
+  const [fare, setFare, fareChanged] = useDraftField(key, autoFare ? String(autoFare.amount) : budget && !oldFare ? String(budget.amount) : "");
+  const [currency, setCurrency, currencyChanged] = useDraftField<CurrencyCode>(key, autoFare?.currency ?? budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? savedCurrency() ?? "PHP");
+  const [notes, setNotes, notesChanged] = useDraftField(key, savedNotes || (auto ? changesNote(auto) : ""));
   const routeChanged = modeChanged || operatorChanged || lineChanged || busRouteChanged || fromChanged || toChanged;
   const dirty = routeChanged || walkChanged || lockChanged || moved || departChanged || arriveChanged || fareChanged || currencyChanged || notesChanged;
   // Puts back what was typed here before stepping to another ride
@@ -173,6 +197,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     if (e.notes !== undefined) setNotes(e.notes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft]);
+  const stations = mode === "rail" && canEdit && nets.length ? "subway-stations" : undefined;
   const before = draft.previous?.item && trip.items.find(i => i.id === draft.previous?.item?.id);
   const start = minutes(depart);
   const end = arrive === "00:00" && start > 0 ? 1440 : minutes(arrive);
@@ -252,11 +277,14 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
       title: item && !routeChanged ? item.title : title,
       ride: saved && !routeChanged ? { ...saved, walkMinutes: ride.walkMinutes } : ride,
       category: "transit", startMinutes: start, locked: locked || undefined,
-      durationMinutes: item && !departChanged && !arriveChanged ? item.durationMinutes : duration,
-      notes: item && !notesChanged ? item.notes : notes.trim(), addedBy: item?.addedBy ?? userId, updatedBy: userId,
+      durationMinutes: item && !auto && !departChanged && !arriveChanged ? item.durationMinutes : duration,
+      notes: item && !rerouted && !notesChanged ? item.notes : notes.trim(), addedBy: item?.addedBy ?? userId, updatedBy: userId,
       updatedAt: new Date().toISOString(),
       location: item?.location ?? { auto: null, manual: null, isOverridden: false, source: "manual" },
-      budget: item && !fareChanged && !currencyChanged ? item.budget : {
+      budget: autoFare && !fareChanged && !currencyChanged ? {
+        auto: { ...autoFare, unit: "per_person" }, manual: null, isOverridden: false,
+        source: "maps", sourceLabel: auto!.source, fetchedAt: auto!.updated,
+      } : item && !oldFare && !fareChanged && !currencyChanged ? item.budget : {
         auto: null, isOverridden: fare !== "", source: "manual",
         manual: fare === "" ? null : { amount: Number(fare), currency, unit: "per_person" },
       },
@@ -312,17 +340,23 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
           )}
           <div className="ride-route">
             <div>
-              <input aria-label="From" required placeholder="From" value={from} onChange={e => setFrom(e.target.value)} />
+              <input aria-label="From" required placeholder="From" list={stations} value={from} onChange={e => setFrom(e.target.value)} />
               <input aria-label="Departure time" type="time" required disabled={locked || dayLocked} value={depart} onChange={e => setDepart(e.target.value)} />
             </div>
             <div>
-              <input ref={toRef} aria-label="To" required placeholder="To" value={to} onChange={e => setTo(e.target.value)} />
+              <input ref={toRef} aria-label="To" required placeholder="To" list={stations} value={to} onChange={e => setTo(e.target.value)} />
               <input aria-label="Arrival time" type="time" required disabled={locked || dayLocked} value={arrive} onChange={e => setArrive(e.target.value)} />
             </div>
             <button type="button" aria-label="Swap origin and destination" onClick={() => { setFrom(to); setTo(from); }}>
               <ArrowDownUp aria-hidden="true" size={17} />
             </button>
           </div>
+          {stations && <datalist id={stations}>
+            {nets.flatMap(net => net.stations.filter(s => !s[4]).map(([name]) => <option key={`${net.city} ${name}`} value={name} />))}
+          </datalist>}
+          {auto && !arriveChanged && <p className="ride-source">
+            Usual time from {auto.source}{autoFare && !fareChanged && !currencyChanged ? ". Adult fare with a transit card" : ""}
+          </p>}
           {duration <= 0 ? <p role="alert">Choose a later arrival on the same day.</p> :
             conflict ? <p role="status">Overlaps with {conflict.title}</p> :
             walkConflict ? <p role="status">The walk overlaps with {walkConflict.title}</p> :
