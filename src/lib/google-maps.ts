@@ -1,5 +1,5 @@
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
-import { googleRoute, knownAs } from "@/lib/map-links";
+import { googleStop, knownAs } from "@/lib/map-links";
 import {
   getEffectiveField,
   type ExchangeRatesState,
@@ -36,7 +36,10 @@ export function buildMultiStopMapsUrl(places: SavedPlace[]): string | null {
     return buildSinglePlaceMapsUrl(valid[0].name, valid[0].loc);
   }
 
-  return googleRoute(valid.map(({ loc, known }) => ({ spot: loc, known })), "transit");
+  const stops = valid.map(({ loc, known }) => googleStop({ spot: loc, known }));
+  const params = new URLSearchParams({ api: "1", hl: "en", origin: stops[0], destination: stops.at(-1)!, travelmode: "transit" });
+  if (stops.length > 2) params.set("waypoints", stops.slice(1, -1).join("|"));
+  return `https://www.google.com/maps/dir/?${params}`;
 }
 
 function escapeXml(str: string): string {

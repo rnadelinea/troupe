@@ -226,7 +226,8 @@ export function catalogPlaceToSearchResult(c: CatalogPlace): PlaceSearchResult {
     notes: c.notes,
     theme: c.theme,
     guideId: findGuide({ guideId: c.id })?.id,
-    source: "catalog",
+    // Places nobody checked by hand say so once saved, as map links trust their names less
+    source: c.source === "overpass" ? "overpass" : "catalog",
   };
 }
 

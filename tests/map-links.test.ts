@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { appLink, googleRoute, knownAs, mapLinks } from "@/lib/map-links";
+import { appLink, knownAs, mapLinks } from "@/lib/map-links";
 import { mapEnds } from "@/lib/suggest-ride";
 import type { Network } from "@/lib/transit";
 import type { SavedPlace, Trip } from "@/types/trip";
@@ -87,14 +87,17 @@ test("a place is looked up by name only when that name is really its own", () =>
   assert.equal(knownAs(undefined), undefined);
 });
 
-test("Google is told a place's name and where it is", () => {
-  assert.equal(googleRoute([{ spot: palace.spot, known: "Gyeongbokgung Palace, Seoul" }, { spot: tower.spot }], "transit"),
-    "https://www.google.com/maps/dir/Gyeongbokgung%20Palace%2C%20Seoul/37.5126,127.1025/data=!4m14!4m13!1m5!1m1!1s0x0:0x0!2m2!1d126.977!2d37.5796!1m5!1m1!1s0x0:0x0!2m2!1d127.1025!2d37.5126!3e3?hl=en");
-  // Three stops, and a slash that would have made a fourth
-  const three = googleRoute([palace, tower, palace].map(({ spot, name }) => ({ spot, known: name })), "walking");
-  assert.match(three, /\/dir\/[^/]+\/[^/]+\/[^/]+\/data=!4m20!4m19!/);
-  // Neither has a name worth sending
-  assert.match(mapLinks(palace, tower, "rail", "Seoul")[0].href, /origin=37.5796%2C126.977/);
+test("Google is asked for a place by name, and by its spot when the name might not be found", () => {
+  const link = new URL(mapLinks({ ...palace, known: "Gyeongbokgung Palace, Seoul" }, tower, "rail", "Seoul")[0].href);
+  // The app opens only Google's documented link: anything else shows no route
+  assert.equal(`${link.origin}${link.pathname}`, "https://www.google.com/maps/dir/");
+  assert.equal(link.searchParams.get("api"), "1");
+  assert.equal(link.searchParams.get("origin"), "Gyeongbokgung Palace, Seoul");
+  assert.equal(link.searchParams.get("destination"), "37.5126,127.1025");
+  const food = (address: string, more = {}) => knownAs({ ...saved("Ramen", address, "estimate", more), category: "food" });
+  assert.equal(food("Ramen, Kyoto, Japan"), undefined);
+  assert.equal(food("41 Van Cao, Hanoi", { sourceLabel: "OpenStreetMap" }), undefined);
+  assert.equal(food("45 Bukchon-ro, Seoul"), "Ramen, 45 Bukchon-ro, Seoul");
 });
 
 test("a stop keeps its name for the map until it's moved away from the place it was", () => {
