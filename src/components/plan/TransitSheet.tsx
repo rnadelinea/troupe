@@ -16,12 +16,13 @@ import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { calm, passOn } from "@/lib/motion";
 import { MapAnchor } from "@/components/plan/MapLinks";
 import { mapLinks } from "@/lib/map-links";
-import { mapEnds, savedLegs, transferNote, typedRide, walkFromStation, walkToStation, waysAround } from "@/lib/suggest-ride";
+import { mapEnds, savedLegs, transferNote, typedRide, walkFromStation, walkToStation, waysAround, type RideSuggestion } from "@/lib/suggest-ride";
 import { fullName } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
 import { withFlightStops } from "@/lib/bookings";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
-import { formatDayShortDate } from "@/lib/trip-helpers";
+import { roomForRide, withTimes } from "@/lib/reorder";
+import { formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
 import { RideLegs, lineColor } from "./RideLegs";
 import { getEffectiveField, type CurrencyCode, type ItineraryItem, type TransitRide, type Trip } from "@/types/trip";
 
@@ -112,6 +113,7 @@ export interface RideDraft {
   to?: string;
   /** The one that was suggested */
   mode?: TransitRide["mode"];
+  suggestion?: RideSuggestion;
   /** The ride it carries on from. The sheet stays open, so this is what tells the two apart */
   after?: string;
   /** The saved ride to step back to */
@@ -126,7 +128,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   trip: Trip;
   draft: RideDraft;
   userId: string;
-  onSave: (item: ItineraryItem) => void;
+  /** `moved`: later stops that make room for it */
+  onSave: (item: ItineraryItem, moved: Map<string, number>) => void;
   /** Starts the next ride where this one ends */
   onNext: (saved: ItineraryItem) => void;
   onBack: (edits: RideEdits) => void;
@@ -157,7 +160,14 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const nets = useNetworks(day);
   const editable = canEdit && !locked && !dayLocked;
   // Flights are part of the day too, and nothing drives straight past one
-  const planned = useMemo(() => withFlightStops(trip), [trip]);
+  const current = useMemo(() => withFlightStops(trip), [trip]);
+  // A suggestion can leave after the next stop starts. That one moves back, or the ride would come after it
+  const { suggestion } = draft;
+  const planned = useMemo(() => {
+    if (!suggestion || item) return current;
+    const ready = suggestion.start + suggestion.minutes + suggestion.after.minutes;
+    return withTimes(current, roomForRide(current, getSortedDayTimedItems(current, suggestion.dayId), suggestion.fromId, suggestion, ready));
+  }, [current, suggestion, item]);
   const ways = useMemo(
     () => editable && day && !draft.after ? waysAround(planned, day, nets, item?.startMinutes ?? draft.start, item?.id) : [],
     [editable, planned, day, nets, item?.startMinutes, item?.id, draft.start, draft.after]);
@@ -246,8 +256,6 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     walkMinutes: walkTo({ ride: { mode, walkMinutes: walk, from, to } }) || undefined,
   };
   const timed = { ride, startMinutes: start };
-  const clashes = (since: number) => trip.items.find(i => i.dayId === dayId && i.id !== item?.id && !i.isAllDay &&
-    leaveAt(i) < end && i.startMinutes + i.durationMinutes > since);
   // Carrying on from a ride that ends at this station, so there's no walk to it unless one was set
   const change = walk > 0 ? undefined : trip.items.find(i =>
     i.dayId === dayId && i.id !== item?.id && !i.isAllDay && changeWait(i, timed) !== null);
@@ -261,6 +269,13 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     () => day && ride.to ? walkFromStation(planned, day, nets, ride, start, item?.id) : undefined,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [planned, day, nets, mode, ride.to, start, item?.id]);
+  const room = suggestion && !item && dayId === suggestion.dayId && duration > 0
+    ? roomForRide(current, getSortedDayTimedItems(current, dayId), suggestion.fromId, { start }, end + (after?.minutes ?? 0))
+    : new Map<string, number>();
+  const spread = withTimes(trip, room);
+  const makesWay = trip.items.find(i => room.has(i.id));
+  const clashes = (since: number) => spread.items.find(i => i.dayId === dayId && i.id !== item?.id && !i.isAllDay &&
+    leaveAt(i) < end && i.startMinutes + i.durationMinutes > since);
   const conflict = clashes(start);
   const walkConflict = !conflict && clashes(leaveAt(timed));
   const service = mode === "bus"
@@ -315,6 +330,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     const title = ride.line || ride.operator || ride.route ? service : modes[mode].label + " · " + ride.from + " → " + ride.to;
     const done: ItineraryItem = {
       ...item, id, dayId,
+      suggested: !item && way && auto && !dirty && start === way.start ? true : undefined,
       title: item && !routeChanged ? item.title : title,
       ride: saved && !routeChanged ? { ...saved, walkMinutes: ride.walkMinutes } : ride,
       category: "transit", startMinutes: start, locked: locked || undefined,
@@ -330,7 +346,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
         manual: fare === "" ? null : { amount: Number(fare), currency, unit: forGroup ? "group_total" : "per_person" },
       },
     };
-    onSave(done);
+    onSave(done, room);
     finish(done);
   }
 
@@ -418,6 +434,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
             conflict ? <p role="status">Overlaps with {conflict.title}</p> :
             walkConflict ? <p role="status">The walk overlaps with {walkConflict.title}</p> :
             transfer !== null && <p role="status">Only {transfer} min to transfer</p>}
+          {makesWay && <p role="status">{room.size > 1 ? `Moves ${room.size} stops back, starting with ${makesWay.title}` : `Moves ${makesWay.title} to ${formatMinutesToTime(room.get(makesWay.id)!)}`}</p>}
           {/* A walk ends where you are going, and one to a station belongs to its train or bus */}
           {canEdit && !removed && !dayLocked && (mode !== "walk" || draft.next) && <button type="submit" name="then" value="next" className="ride-next" disabled={!valid || end >= 1440}>
             {draft.next ? "Next ride" : <><Plus size={17} aria-hidden="true" />Add next ride</>}

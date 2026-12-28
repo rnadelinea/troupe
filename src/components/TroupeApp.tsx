@@ -74,8 +74,9 @@ import { movePhotosOut, storeImportedImage } from "@/lib/image-store";
 import { readTripFile } from "@/lib/trip-import";
 import { getItemIssues, minutesIfToday, nextRideStart } from "@/lib/day-plan";
 import { rideEnds } from "@/lib/day-route";
-import { suggestRides } from "@/lib/suggest-ride";
+import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
 import { networksOf } from "@/lib/transit-net";
+import { withRidesFollowing } from "@/lib/ride-ends";
 import { inGuideSeason } from "@/lib/guide";
 import { usePlaceDetails } from "@/lib/place-details";
 import { parseReel } from "@/lib/reels";
@@ -1039,6 +1040,7 @@ export function TroupeApp() {
 
       let updated = updater(current);
       if (updated === current) return current;
+      updated = withRidesFollowing(current, updated, networksOf);
       const lockedDay = lockedDayTouched(current, updated);
       if (lockedDay) {
         if (visibleTrip.current === current.id) refuse(dayLockedMessage(lockedDay));
@@ -1813,17 +1815,16 @@ export function TroupeApp() {
     setRideDraft({ dayId: activeDay.id, start: start ?? nextStart(activeTrip, activeDay, minutesIfToday(activeDay)) });
   }
   /** Dropped into the day: the stops around it say where it goes from and to */
-  function dropRide({ dayId, start, from, to, mode }: Pick<RideDraft, "dayId" | "from" | "to" | "mode"> & { start?: number }) {
+  function dropRide({ dayId, start, suggestion }: { dayId: string; start?: number; suggestion?: RideSuggestion }) {
     const day = activeTrip.days.find((d) => d.id === dayId);
     if (!day) return;
     if (day.locked) return showToast(dayLockedMessage(day));
     const at = start ?? nextStart(activeTrip, day, minutesIfToday(day));
-    if (from && to) return setRideDraft({ dayId, start: at, from, to, mode });
     const planned = withFlightStops(activeTrip);
     // Dropped where there's a good way from one stop to the next, it starts as that ride
     const before = getSortedDayTimedItems(planned, dayId).filter((s) => s.startMinutes < at).at(-1);
-    const found = before && suggestRides(planned, day, networksOf(day)).get(before.id);
-    setRideDraft({ dayId, start: at, ...(found ? { from: found.from, to: found.to, mode: found.mode } : rideEnds(planned, dayId, at)) });
+    const found = suggestion ?? (before && suggestRides(planned, day, networksOf(day)).get(before.id));
+    setRideDraft({ dayId, start: at, ...(found ? { from: found.from, to: found.to, mode: found.mode, suggestion: found } : rideEnds(planned, dayId, at)) });
   }
   /** The sheet stays open for the ride after the one just saved */
   function nextRide(saved: ItineraryItem) {
@@ -2152,11 +2153,11 @@ export function TroupeApp() {
           onNext={nextRide}
           onBack={previousRide}
           onRemove={handleDeleteItem}
-          onSave={(item) => {
+          onSave={(item, moved) => {
             if (rideDraft.item) {
               const change = Boolean(item.locked) === Boolean(rideDraft.item.locked) ? "Updated" : item.locked ? "Locked" : "Unlocked";
               handleSaveItemDetail(item, `${change} ${item.title}`);
-            } else scheduleItem(item, true);
+            } else scheduleItem(item, true, moved);
             if (activeTab === "plan") setActiveDayId(item.dayId);
           }}
         />

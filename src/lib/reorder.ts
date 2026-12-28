@@ -9,17 +9,20 @@ const fixed = (item: ItineraryItem) => item.category === "transit" || Boolean(it
 const endOf = (item: ItineraryItem) => item.startMinutes + item.durationMinutes;
 
 /**
- * The start time for a stop dropped at `index` among the day's other stops, in
+ * The start time for a stop dropped at `at` among the day's other stops, in
  * order. It follows the stop before it. Later stops move only if they are in
  * the way, and trains, flights and locked stops never do.
  */
 export function placeInOrder(
   trip: Trip,
-  others: ItineraryItem[],
-  index: number,
+  stops: ItineraryItem[],
+  at: number,
   minutes: number,
   moving?: ItineraryItem
 ): { start: number; pushed: Map<string, number> } | null {
+  // A suggested ride goes with its places, so it holds nothing up
+  const others = stops.filter((item) => !item.suggested);
+  const index = at - stops.slice(0, at).filter((item) => item.suggested).length;
   if (others.length === 0) return null;
   const travel = (from?: ItineraryItem, to?: ItineraryItem) => {
     const segment = from && to ? resolveTravelSegment(trip, from, to) : null;
@@ -56,3 +59,33 @@ export function placeInOrder(
   }
   return { start, pushed };
 }
+
+/**
+ * New times for the stops after `fromId`, so a ride from it that has you at the next one by `ready` fits before it.
+ * Empty when it fits already, or when a train, flight or locked stop is in the way.
+ */
+export function roomForRide(trip: Trip, stops: ItineraryItem[], fromId: string, ride: { id?: string; start: number }, ready: number): Map<string, number> {
+  const none = new Map<string, number>();
+  const others = stops.filter((item) => !item.suggested && item.id !== ride.id);
+  const at = others.findIndex((item) => item.id === fromId);
+  const later = others.slice(at + 1);
+  // Set to leave after the next stop is over, it isn't the way there anymore
+  if (at < 0 || !later[0] || ride.start < others[at].startMinutes || ride.start >= endOf(later[0])) return none;
+  const pushed = new Map<string, number>();
+  let from = ready;
+  for (const [i, item] of later.entries()) {
+    if (item.startMinutes >= from) break;
+    // Nobody has to be anywhere on a quarter hour here, so it moves no further than it needs to
+    const next = Math.ceil(from / 5) * 5;
+    if (fixed(item)) return i ? pushed : none;
+    if (next > LATEST || later.slice(i + 1).some((s) => fixed(s) && s.startMinutes <= next)) return none;
+    pushed.set(item.id, next);
+    const segment = later[i + 1] && resolveTravelSegment(trip, item, later[i + 1]);
+    from = next + item.durationMinutes + (segment ? getEffectiveField(segment.travelTime)?.minutes ?? 0 : 0);
+  }
+  return pushed;
+}
+
+/** The trip with some stops at new times */
+export const withTimes = (trip: Trip, times: Map<string, number>): Trip =>
+  times.size ? { ...trip, items: trip.items.map((i) => (times.has(i.id) ? { ...i, startMinutes: times.get(i.id)! } : i)) } : trip;

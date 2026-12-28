@@ -31,7 +31,7 @@ import { toMinutes } from "@/lib/day-plan";
 import {
   searchPlacesClient,
 } from "@/lib/client-services";
-import { matchByName } from "@/lib/day-route";
+import { editedSpot, matchByName } from "@/lib/day-route";
 import {
   convertToPhp,
   formatCurrency,
@@ -231,7 +231,6 @@ export function ItemDetailModal({
   function buildDraftItem(): ItineraryItem {
     const now = new Date().toISOString();
     const edit = { isOverridden: true, editedBy: currentUserId, editedAt: now };
-    const cityMeta = resolveCityMeta(city.trim() || pin?.city);
 
     return {
       ...item!,
@@ -256,8 +255,7 @@ export function ItemDetailModal({
             manual: {
               address: address.trim() || city.trim(),
               city: city.trim() || pin?.city || "Destination",
-              lat: (cityChanged ? undefined : pin?.lat) ?? cityMeta?.lat ?? 14.5995,
-              lng: (cityChanged ? undefined : pin?.lng) ?? cityMeta?.lng ?? 120.9842,
+              ...editedSpot(pin ?? null, address.trim(), city.trim() || pin?.city || "Destination"),
             },
           }
         : item!.location,

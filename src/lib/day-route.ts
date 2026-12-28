@@ -69,7 +69,9 @@ export function dayRoute(trip: Trip, day: TripDay): RouteStop[] {
       if (!cities.some((c) => haversineKm(c.lat, c.lng, at[0], at[1]) < NEARBY_KM)) continue;
     } else {
       const saved = trip.savedPlaces.find((p) => p.id === item.savedPlaceId);
-      spot = spotOf(getEffectiveField(item.location)) ?? spotOf(saved && getEffectiveField(saved.location));
+      // An address typed on the stop means it isn't where the saved place is
+      spot = spotOf(getEffectiveField(item.location)) ??
+        (item.location.isOverridden ? null : spotOf(saved && getEffectiveField(saved.location)));
     }
     stops.push({ item, spot, ride, ...(spot ? { number: ++number } : {}) });
     ride = undefined;
@@ -123,8 +125,30 @@ export function rideEnds(trip: Trip, dayId: string, start: number): { from?: str
   return { from, to: to === from ? undefined : to };
 }
 
-const wordsOf = (text: string) =>
+const wordsOf = (text: string): string[] =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/** The same words, however they're spaced or marked */
+export const sameName = (a: string, b: string) => wordsOf(a).join("") === wordsOf(b).join("");
+
+/** The search result a typed address means: one that has all of its first part */
+export function matchByAddress<T extends { name: string; address: string }>(typed: string, city: string, results: T[]): T | undefined {
+  const cityWords = wordsOf(city);
+  const asked = wordsOf(typed.split(",")[0]).filter((w) => !cityWords.includes(w));
+  return asked.length ? results.find((r) => {
+    const found = wordsOf(`${r.name} ${r.address}`);
+    return asked.every((w) => found.includes(w));
+  }) : undefined;
+}
+
+/** Where a stop is once its address is edited: the same spot if only details were added, otherwise unknown until it's looked up */
+export function editedSpot(pin: LocationValue | null, address: string, city: string): Spot {
+  const [was, now] = [pin?.address ?? "", address].map((text) => wordsOf(text).join(" "));
+  if (pin && pin.city === city && (was.includes(now) || now.includes(was))) return { lat: pin.lat, lng: pin.lng };
+  const center = resolveCityMeta(city);
+  return { lat: center?.lat ?? 0, lng: center?.lng ?? 0 };
+}
+
 const STREET = /\b(street|road|avenue|dori|hondori|station|exit)$/i;
 
 /** The search result a name means. Results come nearest first, which says nothing about the name. */

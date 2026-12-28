@@ -30,6 +30,8 @@ export interface Way extends Omit<SubwayRide, "operator" | "line" | "waiting"> {
 
 export interface RideSuggestion extends Way {
   dayId: string;
+  /** The stop it leaves from */
+  fromId: string;
 }
 
 /** People leave on the fives */
@@ -91,7 +93,7 @@ export function suggestRides(trip: Trip, day: TripDay, nets: Network[]): Map<str
     if (order.indexOf(to.item.id) !== order.indexOf(from.item.id) + 1) return;
     for (const net of nets) {
       const { best } = waysBetween(net, day, from, to, endOf(from));
-      if (best) return void found.set(from.item.id, { ...best, dayId: day.id });
+      if (best) return void found.set(from.item.id, { ...best, dayId: day.id, fromId: from.item.id });
     }
   });
   return found;

@@ -25,6 +25,7 @@ The tests don't draw components. After changing one, open the app with a saved t
 | Transit times and fares (subway in Seoul and Busan, buses in Seoul) | `src/lib/transit.ts` and `buses.ts` each find a way, `fares.ts` prices it for the day, `suggest-ride.ts` picks between them, `transit-net.ts` loads `public/transit/`, from `scripts/build-transit.mjs`, `build-buses.mjs`, `build-walks.mjs` and `check-fares.mjs`, which `refresh-transit.yml` runs. Unsure means no suggestion |
 | Weather on days and stops | `src/lib/weather.ts` reads a forecast, `use-weather.ts` loads and keeps it, `plan/Weather.tsx` draws it. No forecast means no icon |
 | A stop's rainy-day backup and Swap | `withBackupIn` in `src/lib/stops.ts`, `BackupPicker.tsx`, `handleSwapBackup` in `edits/plan.ts` |
+| What happens to a ride when a place next to it changes | `src/lib/ride-ends.ts`, which `mutateActiveTrip` runs after every edit |
 | Directions in Google Maps and Naver Map | `src/lib/map-links.ts`. Plain links only: map APIs cost money |
 | Live sharing | `src/lib/sync/` |
 | Trip types | `src/types/trip.ts` |

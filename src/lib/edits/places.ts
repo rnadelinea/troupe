@@ -2,6 +2,7 @@ import { nextStart, usualNights, withNights } from "@/lib/bookings";
 import { minutesIfToday } from "@/lib/day-plan";
 import { savedPlaceLookup } from "@/lib/place-match";
 import { withRank, withRanksOf } from "@/lib/place-tiers";
+import { withRideNote } from "@/lib/ride-ends";
 import { stopFrom } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
@@ -140,9 +141,12 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
     const checkOut = snap?.items.find((i) => i.stayId === newItem.id && i.stay === "out");
     const outDay = snap?.days.find((d) => d.id === checkOut?.dayId);
     showToast(
-      outDay
-        ? `Added check-in ${formatDayShortDate(targetDay.date)}, check-out ${formatDayShortDate(outDay.date)}`
-        : `Added ${placeToUse.name} on ${formatDayShortDate(targetDay.date)}`,
+      withRideNote(
+        outDay
+          ? `Added check-in ${formatDayShortDate(targetDay.date)}, check-out ${formatDayShortDate(outDay.date)}`
+          : `Added ${placeToUse.name} on ${formatDayShortDate(targetDay.date)}`,
+        activeTrip, snap
+      ),
       true
     );
   }

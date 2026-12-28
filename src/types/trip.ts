@@ -191,6 +191,8 @@ export interface ItineraryItem {
   /** One for each stop at most */
   backup?: StopBackup;
   ride?: TransitRide;
+  /** A ride added just as it was suggested. Any change makes it someone's own, and it's no longer removed with its places */
+  suggested?: true;
   id: string;
   dayId: string;
   savedPlaceId?: string;

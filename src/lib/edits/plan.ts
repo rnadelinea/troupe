@@ -1,7 +1,8 @@
 import { MAX_DAYS, moveStay, newDayId, stayDayBounds } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { searchPlacesClient } from "@/lib/client-services";
-import { kmBetween, matchByName, spotOf, stopName } from "@/lib/day-route";
+import { kmBetween, matchByAddress, matchByName, sameName, spotOf, stopName } from "@/lib/day-route";
+import { lostRide, withRideNote } from "@/lib/ride-ends";
 import { withBackupIn, withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
@@ -57,6 +58,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
         i.id === itemId
           ? {
               ...i,
+              suggested: undefined,
               dayId: targetDayId,
               startMinutes: newStartMinutes,
               updatedBy: currentUser.id,
@@ -79,9 +81,12 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       setActiveDayId(targetDay.id);
     }
     showToast(
-      movedDay
-        ? `Moved to ${formatDayShortDate(targetDay?.date ?? "")} at ${formatMinutesToTime(newStartMinutes)}`
-        : `Moved to ${formatMinutesToTime(newStartMinutes)}`,
+      withRideNote(
+        movedDay
+          ? `Moved to ${formatDayShortDate(targetDay?.date ?? "")} at ${formatMinutesToTime(newStartMinutes)}`
+          : `Moved to ${formatMinutesToTime(newStartMinutes)}`,
+        activeTrip, changed
+      ),
       true
     );
   }
@@ -96,17 +101,18 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       dayId: activeDay.id,
       summary: `moved ${count} on ${formatDayShortDate(activeDay.date)} by ${delayMinutes} min`,
     });
-    mutateActiveTrip((t) => ({
+    const saved = mutateActiveTrip((t) => ({
       ...t,
       items: t.items.map((i) => {
         const startMinutes = startTimes.get(i.id);
         return startMinutes === undefined
-          ? i
+          // A ride left at its time was left there on purpose
+          ? i.suggested && i.dayId === activeDay.id ? { ...i, suggested: undefined } : i
           : { ...i, startMinutes, updatedBy: currentUser.id, updatedAt: now };
       }),
       activityLog: [event, ...t.activityLog],
     }));
-    showToast(`Moved ${count} by ${delayMinutes} min`, true);
+    showToast(withRideNote(`Moved ${count} by ${delayMinutes} min`, activeTrip, saved), true);
   }
 
   function handleSaveItemDetail(
@@ -131,17 +137,23 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       detail: changeDetail,
     });
 
-    mutateActiveTrip((t) => {
+    const saved = mutateActiveTrip((t) => {
       const next: Trip = {
         ...t,
-        items: t.items.map((i) => (i.id === updated.id ? updated : i)),
+        items: t.items.map((i) => (i.id === updated.id ? { ...updated, suggested: undefined } : i)),
         activityLog: [event, ...t.activityLog],
       };
       const booked = moveStay(t, next, updated.id, nights, checkOutStart);
       return booked === t ? t : { ...booked, items: withSameLock(booked.items, updated.id) };
     });
 
-    showToast(changeSummary, true);
+    showToast(withRideNote(changeSummary, activeTrip, saved), true);
+    if (!saved || updated.ride) return;
+    // Now it's somewhere else, and a ride there needs to know where
+    const renamed = stopName(updated) !== stopName(original);
+    const by = updated.location === original.location ? renamed && !updated.stay && "newName"
+      : updated.location.isOverridden && !spotOf(updated.location.manual) && (renamed ? "both" : "address");
+    if (by) void handleFindSpot(updated, by).catch(() => false);
   }
 
   /** Trades a stop with its backup. Doing it again trades them back */
@@ -161,7 +173,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       entityTitle: title,
       summary: `swapped ${item.title} for ${title}`,
     });
-    mutateActiveTrip((t) => ({
+    const saved = mutateActiveTrip((t) => ({
       ...t,
       items: t.items.map((i) => i.id === itemId
         ? { ...withBackupIn(i), updatedBy: currentUser.id, updatedAt: new Date().toISOString() }
@@ -169,21 +181,28 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       activityLog: [event, ...t.activityLog],
     }));
     // A planned ride keeps going to the place that was there before
-    const day = getSortedDayTimedItems(activeTrip, item.dayId);
+    const day = saved ? getSortedDayTimedItems(saved, item.dayId) : [];
     const at = day.findIndex((i) => i.id === itemId);
     const rides = [day[at - 1], day[at + 1]].some((i) => i?.ride);
-    showToast(rides ? "Swapped. Check your rides" : `Swapped to ${title}`, true);
+    if (saved) showToast(rides ? "Swapped. Check your rides" : withRideNote(`Swapped to ${title}`, activeTrip, saved), true);
   }
 
-  /** Looks up where a stop typed by hand is, so it can go on the map. */
-  async function handleFindSpot(item: ItineraryItem): Promise<boolean> {
+  /** Looks up where a stop typed by hand is, so it can go on the map. An address typed for it says more than its name */
+  async function handleFindSpot(item: ItineraryItem, by: "both" | "address" | "newName" = "both"): Promise<boolean> {
     const original = getEffectiveField(item.location);
     const city = original?.city || activeTrip.days.find((d) => d.id === item.dayId)?.city || "";
     const center = resolveCityMeta(city);
-    const { results } = await searchPlacesClient({ q: stopName(item), city });
-    const near = results.filter((place) => spotOf(place) && (!center || kmBetween(center, place) < 100));
-    const found = matchByName(stopName(item), city, near);
+    // Someone's "Lunch" could be a cafe's name, so a new name only counts when it's a place we know
+    const renamed = by === "newName";
+    const search = async (q: string) => (await searchPlacesClient({ q, city, skipLive: renamed })).results
+      .filter((place) => spotOf(place) && (!center || kmBetween(center, place) < 100));
+    const typed = !renamed && item.location.isOverridden && original?.address !== city ? original?.address : undefined;
+    const at = typed && matchByAddress(typed, city, await search(typed));
+    const named = at || by === "address" ? [] : await search(stopName(item));
+    const found = at || (renamed ? named.find((place) => sameName(place.name, stopName(item))) : matchByName(stopName(item), city, named));
     if (!found) return false;
+    const was = spotOf(original);
+    if (renamed && was && kmBetween(was, found) < 0.1) return false;
     const { address, lat, lng } = found;
     let applied = false;
     mutateActiveTrip((t) => {
@@ -191,13 +210,15 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       if (!live || live.dayId !== item.dayId || stopName(live) !== stopName(item)) return t;
       const location = getEffectiveField(live.location);
       const nowCity = location?.city || t.days.find((d) => d.id === live.dayId)?.city || "";
-      if (nowCity !== city || location?.address !== original?.address || spotOf(location)) return t;
+      if (nowCity !== city || location?.address !== original?.address) return t;
+      const pin = spotOf(location);
+      if (renamed ? pin?.lat !== was?.lat || pin?.lng !== was?.lng : pin) return t;
       applied = true;
       return {
         ...t,
         items: t.items.map((i) => i !== live ? i : {
           ...i,
-          location: {
+          location: at && location ? { ...i.location, manual: { ...location, lat, lng } } : {
             auto: { address, city: found.city, lat, lng },
             manual: null,
             isOverridden: false,
@@ -215,7 +236,12 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     return true;
   }
 
-  function scheduleItem(draft: ItineraryItem, addingRide: boolean) {
+  function scheduleItem(
+    draft: ItineraryItem,
+    addingRide: boolean,
+    /** Later stops that make room for a ride */
+    moved: Map<string, number> = new Map()
+  ) {
     const day = activeTrip.days.find((d) => d.id === draft.dayId);
     if (!day) return;
     const copy: ItineraryItem = addingRide ? draft : {
@@ -230,6 +256,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     };
     delete copy.stay;
     delete copy.stayId;
+    const movedNames = moved.size > 1 ? `${moved.size} stops` : activeTrip.items.find((i) => moved.has(i.id))?.title;
     if (!addingRide) delete copy.locked;
     const event = createActivityEvent({
       tripId: activeTrip.id,
@@ -238,13 +265,23 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       dayId: day.id,
       entityTitle: copy.title,
       summary: `${addingRide ? "added" : "copied"} ${copy.title} to ${formatDayShortDate(day.date)}`,
+      detail: moved.size ? `moved ${movedNames} back` : undefined,
     });
-    mutateActiveTrip((t) => ({
+    const now = new Date().toISOString();
+    const saved = mutateActiveTrip((t) => ({
       ...t,
-      items: [...t.items, copy],
+      items: [
+        ...t.items.map((i) => moved.has(i.id) && !i.locked
+          ? { ...i, startMinutes: moved.get(i.id)!, updatedBy: currentUser.id, updatedAt: now }
+          : i),
+        copy,
+      ],
       activityLog: [event, ...t.activityLog],
     }));
-    showToast(`${addingRide ? "Added" : "Copied"} ${copy.title} to ${formatDayShortDate(day.date)}`, true);
+    if (saved) {
+      showToast(moved.size ? `Added transit and moved ${movedNames} back`
+        : `${addingRide ? "Added" : "Copied"} ${copy.title} to ${formatDayShortDate(day.date)}`, true);
+    }
   }
 
   function handleDeleteItem(item: ItineraryItem) {
@@ -261,12 +298,12 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       entityTitle: item.title,
       summary: `removed ${item.title} from the plan`,
     });
-    mutateActiveTrip((t) => ({
+    const saved = mutateActiveTrip((t) => ({
       ...t,
       items: withoutStops(t.items, [item.id]),
       activityLog: [event, ...t.activityLog],
     }));
-    showToast(`Removed ${item.title}`, true);
+    if (saved) showToast(`Removed ${item.title}${!item.ride && lostRide(activeTrip, saved) ? " and its transit" : ""}`, true);
   }
 
   function handleAddDay() {

@@ -56,7 +56,7 @@ export function resolveTravelSegment(
 
   const fromLoc = getEffectiveField(fromItem.location);
   const toLoc = getEffectiveField(toItem.location);
-  if (!fromLoc || !toLoc) return null;
+  if (!fromLoc?.lat || !toLoc?.lat) return null;
 
   const est = estimateTravelBetween(fromLoc, toLoc);
   return {
