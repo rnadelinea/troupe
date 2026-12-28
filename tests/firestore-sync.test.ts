@@ -57,7 +57,17 @@ Object.assign(globalThis, {
     query: () => ({}),
     runTransaction: async (_: unknown, fn: (tx: unknown) => Promise<unknown>) =>
       fn({
-        get: async (path: string) => makeSnap(path),
+        get: async (path: string) => {
+          if (path.startsWith("trips/") && !state.docs.has(path)) {
+            throw Object.assign(new Error("Not a member"), { code: "permission-denied" });
+          }
+          return makeSnap(path);
+        },
+        delete: (path: string) => {
+          const error = state.deleteDocErrors.get(path);
+          if (error) throw error;
+          state.deleteDocCalls.push(path);
+        },
         set: (path: string, data: Record<string, unknown>) => {
           state.txSetCalls.push({ path, data });
           state.docs.set(path, data);
@@ -80,7 +90,11 @@ const fake = (code: string) => ({ url: "data:text/javascript," + encodeURICompon
 registerHooks({
   resolve(specifier, context, next) {
     if (specifier === "firebase/firestore") return fake(names.map((n) => `export const ${n} = globalThis.fakeSyncStore.${n};`).join(""));
-    if (specifier === "@/lib/firebase") return fake("export const getFirestoreDb = () => ({}); export const getFirebaseAuth = () => null;");
+    if (specifier === "@/lib/firebase") return fake(`
+      export const getFirestoreDb = () => ({ app: { options: { projectId: "test-project" } } });
+      export const getFirebaseAuth = () => ({ currentUser: { uid: "owner-1", getIdToken: async () => "id-token" } });
+    `);
+    if (specifier === "@/lib/cloud-storage") return fake("export const deleteCloudTrip = async () => {};");
     return next(specifier, context);
   },
 });
@@ -194,18 +208,20 @@ test("resolveAndJoinTripByInviteCode handles permission-denied, not-found, and t
   );
 });
 
-test("deleteTripFromFirestore ignores not-found invite codes but rethrows other errors before deleting trip", async () => {
+test("deleting a trip skips missing or unrelated invites and fails atomically on a denied delete", async () => {
   reset();
   const { deleteTripFromFirestore } = await import("@/lib/firestore-sync");
 
-  state.deleteDocErrors.set(
-    "inviteCodes/TROUPE-ABC",
-    Object.assign(new Error("missing"), { code: "not-found" })
-  );
   await deleteTripFromFirestore("trip-1", "troupe-abc");
   assert.deepEqual(state.deleteDocCalls, ["trips/trip-1"]);
 
   reset();
+  state.docs.set("inviteCodes/TROUPE-ABC", { tripId: "trip-other" });
+  await deleteTripFromFirestore("trip-1", "troupe-abc");
+  assert.deepEqual(state.deleteDocCalls, ["trips/trip-1"]);
+
+  reset();
+  state.docs.set("inviteCodes/TROUPE-ABC", { tripId: "trip-1" });
   state.deleteDocErrors.set(
     "inviteCodes/TROUPE-ABC",
     Object.assign(new Error("denied"), { code: "permission-denied" })
@@ -214,14 +230,30 @@ test("deleteTripFromFirestore ignores not-found invite codes but rethrows other 
   assert.deepEqual(state.deleteDocCalls, []);
 });
 
-test("createTripDocInFirestore rebases existing docs without overwriting and leaves invite code to createTripInFirestore", async () => {
+test("create-only requests work with member-only reads and rebase on an ID conflict", async (t) => {
   reset();
   const { createTripDocInFirestore, createTripInFirestore } = await import("@/lib/firestore-sync");
 
-  // Absent doc creates via tx.set and does not touch inviteCodes
-  const created = await createTripDocInFirestore(sampleTrip, "owner-1");
+  const request = t.mock.method(globalThis, "fetch", async (input: URL, init: RequestInit) => {
+    assert.equal(input.pathname, "/v1/projects/test-project/databases/(default)/documents/trips");
+    assert.equal(input.searchParams.get("documentId"), sampleTrip.id);
+    assert.equal(init.method, "POST");
+    assert.equal(new Headers(init.headers).get("authorization"), "Bearer id-token");
+    if (state.docs.has("trips/trip-1")) {
+      return Response.json({ error: { status: "ALREADY_EXISTS" } }, { status: 409 });
+    }
+    const { fields } = JSON.parse(String(init.body));
+    assert.deepEqual(fields.memberUids.arrayValue.values, [{ stringValue: "owner-1" }]);
+    assert.equal(fields.details.mapValue.fields.generalNotes.stringValue, "");
+    assert.equal(fields.items.arrayValue.values[0].mapValue.fields.startMinutes.integerValue, "420");
+    assert.equal(fields.items.arrayValue.values[0].mapValue.fields.localDataUrl, undefined);
+    return Response.json({ fields: { id: fields.id } });
+  });
+  const fresh = { ...sampleTrip, items: [{ startMinutes: 420, localDataUrl: "private" }] } as unknown as Trip;
+  const created = await createTripDocInFirestore(fresh, "owner-1");
   assert.equal(created?.ownerUid, "owner-1");
-  assert.equal(state.txSetCalls.length, 1);
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(state.txSetCalls.length, 0);
   assert.equal(state.setDocCalls.length, 0);
 
   // Existing doc with a companion edit rebases via tx.update instead of tx.set
@@ -246,4 +278,14 @@ test("createTripDocInFirestore rebases existing docs without overwriting and lea
   // createTripInFirestore also writes invite code for the owner
   await createTripInFirestore(mine, "owner-1", base);
   assert.equal(state.setDocCalls.some((c) => c.path === "inviteCodes/TROUPE-ABC"), true);
+});
+
+test("a rejected creation never falls back to an overwrite", async (t) => {
+  reset();
+  const { createTripDocInFirestore } = await import("@/lib/firestore-sync");
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ error: { status: "PERMISSION_DENIED" } }, { status: 403 })
+  );
+  await assert.rejects(() => createTripDocInFirestore(sampleTrip, "owner-1"), { code: "permission-denied" });
+  assert.equal(state.txSetCalls.length + state.txUpdateCalls.length + state.setDocCalls.length, 0);
 });

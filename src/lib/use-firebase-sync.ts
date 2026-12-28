@@ -16,6 +16,7 @@ import {
   type FirestoreTripDoc,
 } from "@/lib/firestore-sync";
 import { loadSavedUserProfile, saveUserProfile } from "@/lib/invite";
+import { sendPendingPhotos } from "@/lib/image-store";
 import type { UndoStep } from "@/lib/edits/history";
 import type { Trip } from "@/types/trip";
 
@@ -196,7 +197,10 @@ export function useFirebaseSync(options: {
                 tripsRef.current.filter((t) => !lost.some((l) => l.id === t.id))
               );
             }
-            if (settled) outbox.serverAnswered();
+            if (settled) {
+              outbox.serverAnswered();
+              void sendPendingPhotos(uid, inDatabase.filter((trip) => !unconfirmed.has(trip.id)));
+            }
           },
           (err) => {
             if (cancelled || firebaseUidRef.current !== uid) return;

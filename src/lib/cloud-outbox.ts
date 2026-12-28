@@ -40,6 +40,25 @@ const REFUSED = new Set(["permission-denied", "invalid-argument", "not-found"]);
 const codeOf = (err: unknown) => String((err as { code?: unknown } | null)?.code ?? "").replace("firestore/", "");
 const inDatabase = (trip: Trip) => Boolean((trip as { updatedAt?: string }).updatedAt);
 
+/** Older installs saved no baseline for new trips. Keep unsent edits without restoring stale access
+ * or replacing a stop that someone else has since edited. */
+function recoverLegacyTrip<T extends Trip>(theirs: T, mine: Trip): T {
+  const cloud = theirs as Trip & { ownerUid?: string; memberUids?: string[] };
+  const latest = new Map(theirs.items.map((item) => [item.id, item]));
+  const local = {
+    ...mine,
+    ownerUid: cloud.ownerUid,
+    memberUids: cloud.memberUids,
+    members: theirs.members,
+    inviteCode: theirs.inviteCode,
+    items: mine.items.map((item) => {
+      const other = latest.get(item.id);
+      return other && other.updatedAt > item.updatedAt ? other : item;
+    }),
+  };
+  return rebase(theirs, null, local);
+}
+
 /**
  * Until the server has answered, the database only knows the trips written since the app opened. The
  * account's others on this device stay, or their unsent edits would go with them.
@@ -122,7 +141,11 @@ export class Outbox {
     if (!this.bases.has(trip.id)) {
       const existing = before.id === trip.id && inDatabase(before);
       this.bases.set(trip.id, before.id === trip.id ? before : trip);
-      if (!existing) this.fresh.add(trip.id);
+      if (!existing) {
+        this.fresh.add(trip.id);
+        // A confirmed trip snapshot can arrive before the separate invite write has finished.
+        if (trip.inviteCode) this.needsInvite.add(trip.id);
+      }
       this.store(trip.id);
     }
     void this.send(trip.id);
@@ -156,8 +179,7 @@ export class Outbox {
       let next = theirs;
       if (this.bases.has(theirs.id)) {
         const base = this.bases.get(theirs.id)!;
-        // Legacy entries with null base can't distinguish pre-creation from post-creation edits
-        if (base !== null) next = rebase(theirs, base, mine);
+        next = base === null ? recoverLegacyTrip(theirs, mine) : rebase(theirs, base, mine);
         if (!unconfirmed.has(theirs.id)) {
           this.fresh.delete(theirs.id);
           if (!edited(theirs, next) && !this.needsInvite.has(theirs.id)) {

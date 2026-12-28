@@ -15,7 +15,7 @@ import {
   where,
   type Unsubscribe,
 } from "firebase/firestore";
-import { getFirestoreDb } from "@/lib/firebase";
+import { getFirebaseAuth, getFirestoreDb } from "@/lib/firebase";
 import { rebase } from "@/lib/sync/cells";
 import type { ActivityEvent, Trip, TripMember } from "@/types/trip";
 
@@ -63,6 +63,7 @@ export function subscribeUserTrips(
 
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const trips: FirestoreTripDoc[] = [];
       const unconfirmed = new Set<string>();
@@ -114,7 +115,44 @@ function tripPatch(theirs: FirestoreTripDoc, merged: FirestoreTripDoc): Record<s
   return patch;
 }
 
-/** Creates the trip doc in a transaction, rebasing instead of overwriting if it already exists. */
+/** Trips contain JSON values only. Firestore's REST API tags each value with its type. */
+function firestoreValue(value: unknown): Record<string, unknown> {
+  if (value === null) return { nullValue: null };
+  if (typeof value === "string") return { stringValue: value };
+  if (typeof value === "boolean") return { booleanValue: value };
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Number.isSafeInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  }
+  if (Array.isArray(value)) return { arrayValue: { values: value.map(firestoreValue) } };
+  if (typeof value === "object") return { mapValue: firestoreFields(value) };
+  throw Object.assign(new Error("Invalid trip field"), { code: "invalid-argument" });
+}
+
+function firestoreFields(data: object) {
+  return { fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, firestoreValue(v)])) };
+}
+
+/** Rules deny reads of nonexistent trips. createDocument atomically refuses an existing ID. */
+async function createIfMissing(projectId: string, trip: FirestoreTripDoc, uid: string) {
+  const user = getFirebaseAuth()?.currentUser;
+  if (!user || user.uid !== uid) throw Object.assign(new Error("Account changed"), { code: "permission-denied" });
+  const url = new URL(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/trips`);
+  url.searchParams.set("documentId", trip.id);
+  url.searchParams.set("mask.fieldPaths", "id");
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": "application/json" },
+    body: JSON.stringify(firestoreFields(stripForFirestore(trip))),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (response.ok) return true;
+  const error = (await response.json().catch(() => null))?.error;
+  if (response.status === 409 && error?.status === "ALREADY_EXISTS") return false;
+  const code = typeof error?.status === "string" ? error.status.toLowerCase().replaceAll("_", "-") : "unavailable";
+  throw Object.assign(new Error("Couldn’t create trip"), { code });
+}
+
+/** Create once, then rebase in a transaction if a previous attempt already reached Firestore. */
 export async function createTripDocInFirestore(
   trip: Trip,
   uid: string,
@@ -124,20 +162,19 @@ export async function createTripDocInFirestore(
   if (!db) return null;
   const known = trip as Partial<FirestoreTripDoc>;
   const ownerUid = known.ownerUid ?? uid;
+  const meta: TripMeta = {
+    ownerUid,
+    memberUids: Array.from(new Set([...(known.memberUids ?? []), ownerUid, uid])),
+    updatedAt: new Date().toISOString(),
+    updatedByUid: uid,
+  };
+  if (await createIfMissing(db.app.options.projectId!, { ...clamped(trip), ...meta }, uid)) return meta;
+
   const ref = doc(db, "trips", trip.id);
   return runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
+    if (!snap.exists()) throw Object.assign(new Error("The trip is gone"), { code: "not-found" });
     const updatedAt = new Date().toISOString();
-    if (!snap.exists()) {
-      const meta: TripMeta = {
-        ownerUid,
-        memberUids: Array.from(new Set([...(known.memberUids ?? []), ownerUid, uid])),
-        updatedAt,
-        updatedByUid: uid,
-      };
-      tx.set(ref, stripForFirestore({ ...clamped(trip), ...meta }));
-      return meta;
-    }
     const theirs = snap.data() as FirestoreTripDoc;
     const merged = rebase(theirs, baseIfExists ?? trip, trip);
     if (merged !== theirs) {
@@ -236,21 +273,27 @@ export async function deleteTripFromFirestore(
 ): Promise<void> {
   const db = getFirestoreDb();
   if (!db) return;
-  // Photos kept here because Cloudflare couldn't take them. Deleting a trip leaves them behind, and
-  // only its members may remove them, so they go while it still exists
-  const images = getDocs(collection(db, "trips", tripId, "images"))
-    .then((found) => Promise.all(found.docs.map((image) => deleteDoc(image.ref))))
-    .catch(() => null);
-  await Promise.all([deleteCloudTrip(tripId), images]);
-  // Remove invite code while the trip still exists so post-handover owners pass isInvitedTripOwner().
-  if (inviteCode) {
-    try {
-      await deleteDoc(doc(db, "inviteCodes", inviteCode.toUpperCase()));
-    } catch (err) {
-      if (firestoreErrorCode(err) !== "not-found") throw err;
-    }
+  const tripRef = doc(db, "trips", tripId);
+  const inviteRef = inviteCode ? doc(db, "inviteCodes", inviteCode.toUpperCase()) : null;
+  // The Worker checks ownership against the live trip. A failed cleanup can be retried while it exists.
+  const images = await getDocs(collection(db, "trips", tripId, "images"));
+  await deleteCloudTrip(tripId);
+  // Deleted documents count toward Firestore's 10 MiB transaction limit. Leave the last small
+  // group in the trip transaction so ordinary deletions remain atomic within Firestore.
+  const remaining = images.docs.slice();
+  while (remaining.length > 10) {
+    const batch = remaining.splice(0, 10);
+    await runTransaction(db, async (tx) => {
+      for (const image of batch) tx.delete(image.ref);
+    });
   }
-  await deleteDoc(doc(db, "trips", tripId));
+  // The invite and trip must disappear together, including after an ownership handover.
+  await runTransaction(db, async (tx) => {
+    const invite = inviteRef && await tx.get(inviteRef);
+    if (inviteRef && invite?.data()?.tripId === tripId) tx.delete(inviteRef);
+    for (const image of remaining) tx.delete(image.ref);
+    tx.delete(tripRef);
+  });
 }
 
 /** Turns an invite link off. */

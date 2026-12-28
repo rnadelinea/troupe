@@ -5,17 +5,23 @@ import test from "node:test";
 // Stands in for Firestore, noting what is deleted and when
 const log: string[] = [];
 let refuse = false;
+let imageIds = ["a", "b"];
 Object.assign(globalThis, {
   fakeStore: {
     collection: (_: unknown, ...path: string[]) => path.join("/"),
     doc: (_: unknown, ...path: string[]) => path.join("/"),
     getDocs: async (path: string) => {
       if (refuse) throw new Error("Refused");
-      return { docs: ["a", "b"].map((id) => ({ ref: `${path}/${id}` })) };
+      return { docs: imageIds.map((id) => ({ ref: `${path}/${id}` })) };
     },
-    deleteDoc: async (path: string) => {
-      await new Promise((done) => setTimeout(done, 5));
-      log.push(path);
+    runTransaction: async (_: unknown, work: (tx: unknown) => Promise<void>) => {
+      const deleted: string[] = [];
+      await work({
+        get: async () => ({ data: () => ({ tripId: "trip-x" }) }),
+        delete: (path: string) => deleted.push(path),
+      });
+      assert.ok(deleted.length <= 12);
+      log.push(...deleted);
     },
   },
 });
@@ -30,13 +36,23 @@ registerHooks({
   },
 });
 
-test("a deleted trip's photos and invite code go before the trip", async () => {
+test("the trip, its own invite and its fallback photos are removed atomically", async () => {
   const { deleteTripFromFirestore } = await import("@/lib/firestore-sync");
   await deleteTripFromFirestore("trip-x", "abc123");
-  assert.deepEqual(log, ["trips/trip-x/images/a", "trips/trip-x/images/b", "inviteCodes/ABC123", "trips/trip-x"]);
-  // Photos that can't be removed don't keep the trip
+  assert.deepEqual(log, ["inviteCodes/ABC123", "trips/trip-x/images/a", "trips/trip-x/images/b", "trips/trip-x"]);
+  // A failed listing must leave a live trip so cleanup can be retried.
   log.length = 0;
   refuse = true;
-  await deleteTripFromFirestore("trip-x");
-  assert.deepEqual(log, ["trips/trip-x"]);
+  await assert.rejects(() => deleteTripFromFirestore("trip-x"), /Refused/);
+  assert.deepEqual(log, []);
+});
+
+test("large fallback photo collections are removed in bounded groups before deleting their parent", async () => {
+  const { deleteTripFromFirestore } = await import("@/lib/firestore-sync");
+  refuse = false;
+  log.length = 0;
+  imageIds = Array.from({ length: 31 }, (_, i) => String(i));
+  await deleteTripFromFirestore("trip-x", "abc123");
+  assert.equal(new Set(log).size, 33);
+  assert.equal(log.at(-1), "trips/trip-x");
 });

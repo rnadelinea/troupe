@@ -221,9 +221,30 @@ test("Race B: uploading to a deleted trip is rejected with 410 and leaves no res
   assert.equal(await status("DELETE", "trips/trip-race-b", ann), 204);
   assert.equal(await status("PUT", "trips/trip-race-b/images/late", ann, { size: 10 }), 410);
   assert.equal(await db.prepare("SELECT 1 FROM objects WHERE key = 'trips/trip-race-b/late'").first(), null);
-  assert.equal(await (await mf.getR2Bucket("MEDIA")).get("trips/trip-race-b/late"), null);
+  assert.equal((await (await mf.getR2Bucket("MEDIA")).list({ prefix: "trips/trip-race-b/" })).objects.length, 0);
   assert.equal(await amount("all"), 0);
   assert.equal(await amount("user:ann"), 0);
+});
+
+test("a live trip can store photos again after an interrupted deletion", async () => {
+  const ann = await token("ann");
+  const key = "trips/trip-race-b/images/recovered";
+  await db.prepare("UPDATE usage SET amount = ? WHERE scope = 'deleted:trip-race-b'").bind(Date.now() - 120_000).run();
+  assert.equal(await status("PUT", key, ann, { size: 20 }), 201);
+  assert.equal(await status("GET", key, ann), 200);
+  assert.equal(await status("DELETE", key, ann), 204);
+});
+
+test("photos stored before versioned R2 keys can still be read and deleted", async () => {
+  const ann = await token("ann");
+  const bucket = await mf.getR2Bucket("MEDIA");
+  const key = "trips/trip-a/legacy";
+  await bucket.put(key, "old");
+  await db.prepare("INSERT INTO objects VALUES (?, 3, 'ann', ?)").bind(key, "2026-01-01T00:00:00Z#deadbeef").run();
+  const path = "trips/trip-a/images/legacy";
+  assert.equal(await (await call("GET", path, ann)).text(), "old");
+  assert.equal(await status("DELETE", path, ann), 204);
+  assert.equal(await bucket.get(key), null);
 });
 
 test("Race A: deleting a trip during a delayed upload rolls back R2 and D1", async () => {
@@ -260,7 +281,7 @@ test("Race A: deleting a trip during a delayed upload rolls back R2 and D1", asy
   await res.arrayBuffer();
   assert.equal(res.status, 409);
   assert.equal(await db.prepare("SELECT 1 FROM objects WHERE key = 'trips/trip-race-a/inflight'").first(), null);
-  assert.equal(await (await mf.getR2Bucket("MEDIA")).get("trips/trip-race-a/inflight"), null);
+  assert.equal((await (await mf.getR2Bucket("MEDIA")).list({ prefix: "trips/trip-race-a/" })).objects.length, 0);
   assert.equal(await amount("all"), 0);
   assert.equal(await amount("user:ann"), 0);
 });
@@ -326,6 +347,46 @@ test("stale PUT rollback does not delete a newer replacement at the same key", a
   assert.equal(await amount("user:ann"), 0);
   assert.equal(await amount("user:ben"), 60);
   assert.equal(await status("DELETE", "trips/trip-a/images/replace-race", ben), 204);
+});
+
+test("a cancelled stream finishing before its replacement leaves only the replacement billed and stored", async () => {
+  const ann = await token("ann"), ben = await token("ben");
+  const path = "trips/trip-a/images/overlap";
+  const key = "trips/trip-a/overlap";
+  const bucket = await mf.getR2Bucket("MEDIA");
+  async function startUpload(auth, uid, byte) {
+    let controller;
+    const body = new ReadableStream({ start(c) { controller = c; c.enqueue(Uint8Array.of(byte)); } });
+    const response = mf.dispatchFetch("https://storage.test/v1/" + path, {
+      method: "PUT", body, duplex: "half",
+      headers: { Authorization: "Bearer " + auth, Origin: ORIGIN, "Content-Type": "image/webp", "Content-Length": "2" },
+    });
+    for (let i = 0; i < 200; i++) {
+      if (await db.prepare("SELECT 1 FROM objects WHERE key = ? AND uid = ?").bind(key, uid).first()) {
+        return async () => {
+          controller.enqueue(Uint8Array.of(byte));
+          controller.close();
+          const result = await response;
+          await result.arrayBuffer();
+          return result.status;
+        };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    controller.close();
+    assert.fail("upload did not reserve space");
+  }
+  const finishOld = await startUpload(ann, "ann", 1);
+  assert.equal(await status("DELETE", path, ann), 204);
+  const finishNew = await startUpload(ben, "ben", 2);
+  assert.equal(await finishOld(), 409);
+  assert.equal(await finishNew(), 201);
+  assert.deepEqual(new Uint8Array(await (await call("GET", path, ann)).arrayBuffer()), Uint8Array.of(2, 2));
+  assert.equal((await bucket.list({ prefix: key })).objects.length, 1);
+  assert.equal(await amount("all"), 2);
+  assert.equal(await amount("user:ben"), 2);
+  assert.equal(await status("DELETE", path, ann), 204);
+  assert.equal((await bucket.list({ prefix: key })).objects.length, 0);
 });
 
 test("the monthly write cap holds, and deleting doesn't win writes back", async () => {

@@ -197,7 +197,7 @@ test("normalizeStoredTrips preserves existing assigneeIds and creates default de
   assert.deepEqual(normalized.items[0].checklist?.[0].checkedByIds, []);
 });
 
-test("serializeTrip strips localDataUrl and caches output per trip object reference", () => {
+test("serializeTrip keeps the only copy of a photo when IndexedDB is unavailable", () => {
   const trip = minimalTrip({
     items: [
       {
@@ -233,10 +233,9 @@ test("serializeTrip strips localDataUrl and caches output per trip object refere
   const first = serializeTrip(trip);
   const second = serializeTrip(trip);
   assert.equal(first, second);
-  assert.equal(first.includes("localDataUrl"), false);
   const parsed = JSON.parse(first) as Trip;
   assert.equal(parsed.items[0].attachments?.[0].id, "img-1");
-  assert.equal(parsed.items[0].attachments?.[0].localDataUrl, undefined);
+  assert.equal(parsed.items[0].attachments?.[0].localDataUrl, "data:image/jpeg;base64,AAAA");
 
   const mutatedCopy: Trip = { ...trip, title: "Updated Title" };
   const third = serializeTrip(mutatedCopy);

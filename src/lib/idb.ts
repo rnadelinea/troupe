@@ -19,7 +19,6 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
   };
 
   const database = (): Promise<IDBDatabase | null> => {
-    if (typeof indexedDB === "undefined") return Promise.resolve(null);
     if (opening) return opening;
     const attempt = new Promise<IDBDatabase | null>((resolve) => {
       let settled = false;
@@ -27,7 +26,6 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        if (!db && opening === attempt) opening = null;
         resolve(db);
       };
       const timer = setTimeout(() => {
@@ -71,6 +69,10 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
       }
     });
     opening = attempt;
+    // Access to indexedDB itself can throw synchronously in a restricted browser.
+    void attempt.then((db) => {
+      if (!db && opening === attempt) opening = null;
+    });
     return attempt;
   };
 

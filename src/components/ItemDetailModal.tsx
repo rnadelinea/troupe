@@ -486,8 +486,8 @@ export function ItemDetailModal({
     const draft = buildDraftItem();
 
     if (copying || removed) {
-      const res = onCopy(draft);
-      savedOnActionRef.current = res !== false;
+      if (onCopy(draft) === false) return;
+      savedOnActionRef.current = true;
       onClose();
       return;
     }
@@ -499,7 +499,8 @@ export function ItemDetailModal({
       false,
       ...(checkOutChanged ? [nights, toMinutes(checkOutTime)] : [])
     );
-    savedOnActionRef.current = res !== false;
+    if (res === false) return;
+    savedOnActionRef.current = true;
     onClose();
   }
 

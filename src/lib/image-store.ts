@@ -33,6 +33,53 @@ function cacheKey(tripId: string, imageId: string): string {
 }
 
 const imageStore = openStore(IDB_NAME, IDB_STORE);
+const pendingPhotos = openStore("troupe_pending_photos_v1", "photos");
+type PendingPhoto = { tripId: string; uid: string; photo: ImageAttachment };
+const uploading = new Set<string>();
+
+/** Upload only after the parent trip and its attachment have reached the server. The queue
+ * survives closing the app offline and never uploads a different account's photos. */
+export async function sendPendingPhotos(uid: string, trips: Trip[]): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db || !trips.length) return;
+  const waiting = await pendingPhotos.run<PendingPhoto[]>("readonly", (store) => store.getAll());
+  if (!waiting?.length) return;
+  const references = new Map<string, Set<string>>();
+  for (const entry of waiting) {
+    if (entry.uid !== uid) continue;
+    const { tripId, photo } = entry;
+    const key = cacheKey(tripId, photo.id);
+    if (uploading.has(key)) continue;
+    const trip = trips.find((t) => t.id === tripId);
+    if (!trip) continue;
+    let ids = references.get(tripId);
+    if (!ids) {
+      const found = new Set<string>();
+      JSON.stringify(trip, (_, value) => {
+        if (value?.mimeType && value.id) found.add(value.id);
+        return value;
+      });
+      ids = found;
+      references.set(tripId, ids);
+    }
+    if (!ids.has(photo.id)) continue;
+    uploading.add(key);
+    try {
+      const dataUrl = await idbGet(key);
+      if (!dataUrl) continue;
+      const ref = doc(db, "trips", tripId, "images", photo.id);
+      // A previous upload may have succeeded just before the app closed.
+      if (!(await getDoc(ref)).exists()) {
+        await setDoc(ref, { ...photo, tripId, dataUrl, uploadedByUid: uid });
+      }
+      await pendingPhotos.write((store) => store.delete(key));
+    } catch {
+      // Leave the record for the next confirmed trip snapshot.
+    } finally {
+      uploading.delete(key);
+    }
+  }
+}
 
 async function idbGet(key: string): Promise<string | null> {
   const result = await imageStore.run<unknown>("readonly", (store) => store.get(key));
@@ -163,14 +210,15 @@ export async function uploadTripImage(params: {
     ...(stored ? {} : { localDataUrl: compressed.dataUrl }),
   };
 
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return baseAttachment;
-  }
-
   const db = getFirestoreDb();
   const cloud = Boolean(params.firebaseUid) &&
     (await putCloudPhoto(params.tripId, id, compressed.dataUrl));
   if (db && params.firebaseUid && !cloud) {
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (offline && stored) {
+      const pending: PendingPhoto = { tripId: params.tripId, uid: params.firebaseUid, photo: baseAttachment };
+      if (await pendingPhotos.write((store) => store.put(pending, key))) return baseAttachment;
+    }
     try {
       const saved = setDoc(doc(db, "trips", params.tripId, "images", id), {
         id,
@@ -185,8 +233,12 @@ export async function uploadTripImage(params: {
         uploadedByUid: params.firebaseUid,
         uploadedAt: now,
       });
-      // Without a connection this only settles once there is one. The photo is already on this device.
-      await Promise.race([saved, new Promise((done) => setTimeout(done, UPLOAD_WAIT_MS))]);
+      // Queue the Firestore write even offline, but don't block the editor waiting for a connection.
+      if (offline) {
+        void saved.catch(() => {});
+      } else {
+        await Promise.race([saved, new Promise((done) => setTimeout(done, UPLOAD_WAIT_MS))]);
+      }
     } catch {
       // Offline / local fallback: IndexedDB + memoryCache still serve the image
     }
@@ -321,6 +373,7 @@ export async function deleteTripImage(
   const key = cacheKey(tripId, imageId);
   memoryCache.delete(key);
   void idbDelete(key);
+  void pendingPhotos.write((store) => store.delete(key));
   if (cloud) return deleteCloudPhoto(tripId, imageId);
 
   const db = getFirestoreDb();

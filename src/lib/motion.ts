@@ -234,4 +234,3 @@ export function swallowClick(ms = 0): void {
   window.addEventListener("click", stop, { capture: true, once: true });
   setTimeout(() => window.removeEventListener("click", stop, { capture: true }), ms);
 }
-

@@ -9,11 +9,11 @@ export const LAST_OPEN_KEY = "troupe_last_open_v1";
 
 const serializedTrips = new WeakMap<Trip, string>();
 
-/** Caches JSON per trip object and strips inline `localDataUrl` blobs from localStorage writes. */
+/** Keep fallback photo bytes until movePhotosOut confirms they are safe in IndexedDB. */
 export function serializeTrip(trip: Trip): string {
   let json = serializedTrips.get(trip);
   if (json === undefined) {
-    json = JSON.stringify(trip, (key, value) => (key === "localDataUrl" ? undefined : value));
+    json = JSON.stringify(trip);
     serializedTrips.set(trip, json);
   }
   return json;

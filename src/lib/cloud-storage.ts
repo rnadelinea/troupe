@@ -59,10 +59,11 @@ export async function deleteCloudPhoto(tripId: string, imageId: string): Promise
 
 /** Has to run while the trip still exists, because that's how the Worker knows who's in it. */
 export async function deleteCloudTrip(tripId: string): Promise<void> {
-  await cloudFetch(`trips/${encodeURIComponent(tripId)}`, {
+  const response = await cloudFetch(`trips/${encodeURIComponent(tripId)}`, {
     method: "DELETE",
     signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
+  });
+  if (response && !response.ok && response.status !== 404) throw new Error("Couldn’t delete trip photos");
 }
 
 export interface ReelLookup {

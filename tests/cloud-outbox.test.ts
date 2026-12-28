@@ -93,6 +93,47 @@ test("two people's edits to different stops both stay", async () => {
   assert.equal(world.disk.size, 0);
 });
 
+test("a legacy pending creation keeps unsent work and newer cloud stops without restoring old access", async () => {
+  const world = new World();
+  const mine = { ...retitle(seed, one, "My unsent stop"), inviteCode: "OLD-CODE" };
+  const newer = retitle(seed, two, "Newer stop");
+  world.cloud.set(seed.id, {
+    ...newer,
+    items: newer.items.map((item) => item.id === two ? { ...item, updatedAt: "2099-01-01T00:00:00Z" } : item),
+    memberUids: ["me", "new-owner"], ownerUid: "new-owner", inviteCode: "NEW-CODE",
+  });
+  world.disk.set(seed.id, { id: seed.id, uid: "me", base: null });
+  const phone = new Phone(world, [mine]);
+  await phone.outbox.open("me");
+  phone.hear();
+  assert.equal(titleOf(phone.trip, one), "My unsent stop");
+  assert.equal(titleOf(phone.trip, two), "Newer stop");
+  assert.ok(world.disk.has(seed.id));
+  phone.outbox.serverAnswered();
+  await settle();
+  const saved = world.cloud.get(seed.id)!;
+  assert.equal(titleOf(saved, one), "My unsent stop");
+  assert.equal(titleOf(saved, two), "Newer stop");
+  assert.equal(saved.ownerUid, "new-owner");
+  assert.deepEqual(saved.memberUids, ["me", "new-owner"]);
+  assert.equal(saved.inviteCode, "NEW-CODE");
+});
+
+test("a creation snapshot cannot discard its pending invite before the write resolves", async () => {
+  const { world, phone } = await start();
+  let finish!: () => void;
+  world.hold = new Promise<void>((resolve) => { finish = resolve; });
+  const made = { ...SEED_TRIPS[0], id: "trip-invite" };
+  phone.trips.push(made);
+  phone.outbox.edited(made);
+  world.cloud.set(made.id, { ...made, ownerUid: "me", memberUids: ["me"], updatedAt: "1", updatedByUid: "me" });
+  phone.hear();
+  assert.equal(world.disk.get(made.id)?.needsInvite, true);
+  finish();
+  await settle();
+  assert.equal(world.disk.has(made.id), false);
+});
+
 test("an edit made offline outlasts closing the app, and companions' edits outlast it", async () => {
   const { world, phone } = await start();
   world.online = false;
@@ -370,6 +411,24 @@ test("openStore recovers after an IndexedDB open timeout instead of caching null
       writable: true,
       value: originalIdb,
     });
+  }
+});
+
+test("openStore tolerates synchronous access denial and retries on the next request", async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  let calls = 0;
+  try {
+    Object.defineProperty(globalThis, "indexedDB", {
+      configurable: true,
+      get() { calls++; throw new DOMException("Storage denied", "SecurityError"); },
+    });
+    const store = openStore("troupe_denied_test", "items");
+    assert.equal(await store.run("readonly", (s) => s.get("k")), null);
+    assert.equal(await store.write((s) => s.put("value", "k")), false);
+    assert.equal(calls, 2);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "indexedDB", previous);
+    else Reflect.deleteProperty(globalThis, "indexedDB");
   }
 });
 

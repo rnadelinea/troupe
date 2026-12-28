@@ -1,14 +1,33 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { test } from "node:test";
-import { putCloudPhoto } from "@/lib/cloud-storage";
-import { peekTripImage, storeImportedImage, uploadTripImage } from "@/lib/image-store";
 import { MAX_DATA_URL_CHARS, normalizeImportedAttachment, parseImageDataUrl } from "@/lib/image-validation";
-import type { ImageAttachment } from "@/types/trip";
+import type { ImageAttachment, Trip } from "@/types/trip";
+
+const uploads = new Map<string, Record<string, unknown>>();
+Object.assign(globalThis, { photoUploads: uploads });
+const fake = (code: string) => ({ url: "data:text/javascript," + encodeURIComponent(code), shortCircuit: true });
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "@/lib/firebase") return fake("export const getFirestoreDb = () => ({}); export const getFirebaseAuth = () => null;");
+    if (specifier === "firebase/firestore") return fake(`
+      export const doc = (_, ...parts) => parts.join("/");
+      export const getDoc = async (path) => ({ exists: () => globalThis.photoUploads.has(path) });
+      export const setDoc = async (path, data) => { globalThis.photoUploads.set(path, data); };
+      export const deleteDoc = async (path) => { globalThis.photoUploads.delete(path); };
+    `);
+    return next(specifier, context);
+  },
+});
+const { putCloudPhoto } = await import("@/lib/cloud-storage");
+const { peekTripImage, sendPendingPhotos, storeImportedImage, uploadTripImage } = await import("@/lib/image-store");
 
 function installImageMocks() {
-  const images = new Map<string, string>();
+  const data = new Map<string, string>();
+  const pending = new Map<string, string>();
   const fakeIndexedDB = {
-    open() {
+    open(name: string) {
+      const images = name === "troupe_images_v1" ? data : pending;
       const req: Record<string, unknown> = {};
       queueMicrotask(() => {
         req.result = {
@@ -21,6 +40,15 @@ function installImageMocks() {
             const tx: Record<string, unknown> = {
               objectStore() {
                 return {
+                  getAll() {
+                    const r: Record<string, unknown> = {};
+                    queueMicrotask(() => {
+                      r.result = [...images.values()];
+                      (r.onsuccess as (() => void) | undefined)?.();
+                      (tx.oncomplete as (() => void) | undefined)?.();
+                    });
+                    return r;
+                  },
                   get(key: string) {
                     const r: Record<string, unknown> = {};
                     queueMicrotask(() => {
@@ -61,7 +89,7 @@ function installImageMocks() {
     },
   };
   Object.defineProperty(globalThis, "indexedDB", { configurable: true, writable: true, value: fakeIndexedDB });
-  return { images };
+  return { images: data, pending };
 }
 
 const makeAttachment = (id = "img-valid"): ImageAttachment => ({
@@ -75,7 +103,7 @@ const makeAttachment = (id = "img-valid"): ImageAttachment => ({
   uploadedAt: "2026-01-01T00:00:00.000Z",
 });
 
-const { images } = installImageMocks();
+const { images, pending } = installImageMocks();
 
 test("storeImportedImage rejects SVG, oversized data URLs, and invalid IDs without caching", async () => {
   images.clear();
@@ -136,7 +164,7 @@ test("storeImportedImage rejects SVG, oversized data URLs, and invalid IDs witho
   }
 });
 
-test("uploadTripImage and putCloudPhoto fast-path immediately when offline", async () => {
+test("offline photos return immediately and wait for their own account and a confirmed attachment", async () => {
   images.clear();
   const origNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   const origFetch = globalThis.fetch;
@@ -193,6 +221,17 @@ test("uploadTripImage and putCloudPhoto fast-path immediately when offline", asy
     assert.equal(attachment.cloud, undefined);
     assert.equal(attachment.localDataUrl, undefined, "stored in IDB so localDataUrl is omitted");
     assert.equal(images.get(`trip-off::${attachment.id}`), "data:image/webp;base64,AAAA");
+    assert.equal(pending.size, 1);
+    assert.equal(uploads.size, 0);
+    const trip = { id: "trip-off", items: [{ attachments: [attachment] }] } as unknown as Trip;
+    await sendPendingPhotos("someone-else", [trip]);
+    await sendPendingPhotos("uid-1", [{ ...trip, items: [] }]);
+    assert.equal(uploads.size, 0);
+    await sendPendingPhotos("uid-1", [trip]);
+    const saved = uploads.get(`trips/trip-off/images/${attachment.id}`);
+    assert.equal(saved?.dataUrl, "data:image/webp;base64,AAAA");
+    assert.equal(saved?.uploadedByUid, "uid-1");
+    assert.equal(pending.size, 0);
   } finally {
     globalThis.fetch = origFetch;
     globalThis.document = origDoc;
