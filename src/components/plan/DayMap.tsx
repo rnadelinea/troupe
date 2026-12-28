@@ -14,7 +14,7 @@ import { useCanEdit } from "@/lib/can-edit";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
 import { useNetworks } from "@/lib/transit-net";
-import { dayRoute, formatKm, kmBetween, WALK_KM, stopName, type RouteStop, type Spot } from "@/lib/day-route";
+import { dayRoute, formatKm, kmBetween, mapEndOf, WALK_KM, type RouteStop, type Spot } from "@/lib/day-route";
 import { mapLinks } from "@/lib/map-links";
 import { openMap } from "@/lib/map";
 import { calm } from "@/lib/motion";
@@ -281,7 +281,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
           return (
             <li key={item.id}>
               {before && (km !== null || ride) && (
-                <Leg city={day.city} from={before} to={stop} km={km} ride={ride} found={rides.get(before.item.id)} />
+                <Leg trip={trip} city={day.city} from={before} to={stop} km={km} ride={ride} found={rides.get(before.item.id)} />
               )}
               <div className="route-card" data-card={item.id} data-selected={selected === item.id ? "" : undefined}>
                 <button type="button" className="route-open" aria-haspopup="dialog" onClick={() => onSelectItem(item)}>
@@ -320,7 +320,8 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
 
 /** From one stop to the next: how far, the ride that's planned, or how long the best way takes. Opens directions,
     after asking which app when there's a choice. */
-function Leg({ city, from, to, km, ride, found }: {
+function Leg({ trip, city, from, to, km, ride, found }: {
+  trip: Trip;
   city: string;
   from: RouteStop;
   to: RouteStop;
@@ -335,7 +336,7 @@ function Leg({ city, from, to, km, ride, found }: {
   const text = ride || found ? formatDuration(ride?.durationMinutes ?? found!.minutes) : formatKm(km ?? 0);
   if (!from.spot || !to.spot) return <span className="route-leg">{mark}{text}</span>;
   const mode = ride?.ride?.mode ?? found?.mode ?? (km !== null && km <= WALK_KM ? "walk" : "rail");
-  const [start, end] = [from, to].map(({ item, spot }) => ({ name: stopName(item), spot: spot! }));
+  const [start, end] = [from, to].map((stop) => mapEndOf(trip, stop, stop.spot!));
   const links = mapLinks(start, end, mode, city);
   const label = `${text}. Directions from ${from.item.title} to ${to.item.title}`;
   if (links.length > 1) return (

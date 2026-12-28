@@ -1,4 +1,5 @@
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { googleRoute, knownAs } from "@/lib/map-links";
 import {
   getEffectiveField,
   type ExchangeRatesState,
@@ -24,9 +25,10 @@ export function buildMultiStopMapsUrl(places: SavedPlace[]): string | null {
   const valid = places
     .map((p) => ({
       name: p.name,
+      known: knownAs(p),
       loc: getEffectiveField(p.location),
     }))
-    .filter((x): x is { name: string; loc: LocationValue } => Boolean(x.loc))
+    .filter((x): x is { name: string; known: string | undefined; loc: LocationValue } => Boolean(x.loc))
     .slice(0, 10);
 
   if (valid.length === 0) return null;
@@ -34,28 +36,7 @@ export function buildMultiStopMapsUrl(places: SavedPlace[]): string | null {
     return buildSinglePlaceMapsUrl(valid[0].name, valid[0].loc);
   }
 
-  const encodeStop = (item: { name: string; loc: LocationValue }) =>
-    `${item.loc.lat},${item.loc.lng}`;
-
-  const origin = encodeStop(valid[0]);
-  const destination = encodeStop(valid[valid.length - 1]);
-  const waypoints = valid
-    .slice(1, -1)
-    .map(encodeStop)
-    .join("|");
-
-  const params = new URLSearchParams({
-    api: "1",
-    hl: "en",
-    origin,
-    destination,
-    travelmode: "transit",
-  });
-  if (waypoints) {
-    params.set("waypoints", waypoints);
-  }
-
-  return `https://www.google.com/maps/dir/?${params.toString()}`;
+  return googleRoute(valid.map(({ loc, known }) => ({ spot: loc, known })), "transit");
 }
 
 function escapeXml(str: string): string {

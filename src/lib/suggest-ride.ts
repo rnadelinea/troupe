@@ -1,5 +1,5 @@
 import { busNear, busStopNamed } from "@/lib/buses";
-import { dayRoute, stopName, type RouteStop, type Spot } from "@/lib/day-route";
+import { dayRoute, mapEndOf, type RouteStop, type Spot } from "@/lib/day-route";
 import type { MapEnd } from "@/lib/map-links";
 import { km, onFoot, quickestNear, rideBetween, rideNear, RUNS, stationNamed, WALK, type Network, type OnFoot, type SubwayRide } from "@/lib/transit";
 import { getSortedDayTimedItems } from "@/lib/trip-helpers";
@@ -113,10 +113,10 @@ export function mapEnds(trip: Trip, day: TripDay, nets: Network[], ride: Pick<Tr
   // Out and back to the same place says nothing about where the ride goes
   const apart = !placed(from) || !placed(to) || km(from.spot, to.spot) > 0.1;
   const end = (stop: RouteStop | undefined, name: string): MapEnd => {
-    if (apart && placed(stop)) return { name: stopName(stop.item), spot: stop.spot };
+    if (apart && placed(stop)) return mapEndOf(trip, stop, stop.spot);
     for (const net of nets) {
       const at = stationNamed(net, name);
-      if (at !== null) return { name, spot: { lat: net.stations[at][2], lng: net.stations[at][3] } };
+      if (at !== null) return { name, spot: { lat: net.stations[at][2], lng: net.stations[at][3] }, known: `${name}, ${net.city}` };
     }
     return { name };
   };

@@ -1,3 +1,4 @@
+import { knownAs, type MapEnd } from "@/lib/map-links";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { haversineKm } from "@/lib/travel";
 import { getSortedDayTimedItems } from "@/lib/trip-helpers";
@@ -89,6 +90,20 @@ export function formatKm(km: number): string {
 /** A hotel's steps are named after what you do there, not after the hotel. */
 export const stopName = (item: ItineraryItem) =>
   item.stay ? item.title.replace(/^Check (in at|out of) /, "") : item.title;
+
+/** A stop as a map app is told about it */
+export function mapEndOf(trip: Trip, { item }: RouteStop, spot: Spot): MapEnd {
+  const name = stopName(item);
+  if (item.flightPart) {
+    const flight = trip.details?.flights.find((f) => f.id === item.flightId);
+    const code = item.flightPart === "in" ? flight?.fromCode : flight?.toCode;
+    return { name, spot, known: code && `${code} Airport` };
+  }
+  const saved = trip.savedPlaces.find((p) => p.id === item.savedPlaceId);
+  const at = saved && getEffectiveField(saved.location);
+  // Moved since, it's no longer where that name is
+  return { name, spot, known: at && kmBetween(at, spot) < 0.1 ? knownAs(saved) : undefined };
+}
 
 /** Where a ride starts and ends when it's dropped at a time, from the stops around it. */
 export function rideEnds(trip: Trip, dayId: string, start: number): { from?: string; to?: string } {

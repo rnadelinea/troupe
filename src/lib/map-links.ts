@@ -1,12 +1,43 @@
 import { resolveCityMeta } from "@/lib/city-catalog";
 import type { Spot } from "@/lib/day-route";
 import type { RideMode } from "@/lib/ride";
+import { getEffectiveField, type SavedPlace } from "@/types/trip";
 
 /** Links that open directions in a map app. They're plain links, not an API: no key, no bill and no limit to run into. */
 
 export interface MapEnd {
   name: string;
   spot?: Spot;
+  /** What a map knows it by. Left out when the name could be anything, as a map would then find some other place */
+  known?: string;
+}
+
+/** Sold as an outing, not a place with a pin of its own */
+const OUTING = /\b(tours?|cruises?|transfers?|pass|tickets?|class|show|rental)\b|→/i;
+
+/** What to look a saved place up by, unless someone typed its name or moved it */
+export function knownAs(place: SavedPlace | undefined): string | undefined {
+  const at = place && getEffectiveField(place.location);
+  if (!at || place.location.isOverridden || place.location.source === "manual" || OUTING.test(`${place.name} ${at.address}`)) return undefined;
+  // Klook's own listings are named like adverts. The guide's places can be sold there too
+  if (place.location.source === "klook" && !place.guideId) return undefined;
+  return at.address.toLowerCase().startsWith(place.name.toLowerCase()) ? at.address : `${place.name}, ${at.address || at.city}`;
+}
+
+const GOOGLE_MODES = { driving: 0, walking: 2, transit: 3 } as const;
+
+/**
+ * Directions in Google Maps that name each place and also say where it is. The documented link takes only one of the
+ * two: with a spot the pin has no name, and with a name Google doesn't know there are no directions at all.
+ * This is how Google writes its own links, with a blank id so it takes our word for the spot and doesn't search.
+ * If it ever stops reading `data`, it finds the places by name, which is why only a `known` one is sent.
+ */
+export function googleRoute(stops: Array<{ spot: Spot; known?: string }>, mode: keyof typeof GOOGLE_MODES): string {
+  const names = stops.map(({ spot, known }) => known ? encodeURIComponent(known.replace(/[\s/]+/g, " ")) : `${spot.lat},${spot.lng}`);
+  // Each number after an m counts the parts that follow it
+  const spots = stops.map(({ spot }) => `!1m5!1m1!1s0x0:0x0!2m2!1d${spot.lng}!2d${spot.lat}`).join("");
+  const parts = stops.length * 6 + 1;
+  return `https://www.google.com/maps/dir/${names.join("/")}/data=!4m${parts + 1}!4m${parts}${spots}!3e${GOOGLE_MODES[mode]}?hl=en`;
 }
 
 export interface MapLink {
@@ -23,6 +54,9 @@ export const googleMode = (mode: RideMode, city: string) =>
   inKorea(city) ? "transit" : mode === "car" ? "driving" : mode === "walk" ? "walking" : "transit";
 
 function google(from: MapEnd, to: MapEnd, mode: RideMode, city: string): MapLink {
+  if (placed(from) && placed(to) && (from.known || to.known)) {
+    return { app: "Google Maps", href: googleRoute([from, to], googleMode(mode, city)) };
+  }
   // The country is enough to tell stations apart. The day's city could be wrong for either end
   const country = resolveCityMeta(city)?.country;
   const at = ({ name, spot }: MapEnd) => spot ? `${spot.lat},${spot.lng}` : country ? `${name}, ${country}` : name;

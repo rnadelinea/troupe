@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { appLink, mapLinks } from "@/lib/map-links";
+import { appLink, googleRoute, knownAs, mapLinks } from "@/lib/map-links";
 import { mapEnds } from "@/lib/suggest-ride";
 import type { Network } from "@/lib/transit";
-import type { Trip } from "@/types/trip";
+import type { SavedPlace, Trip } from "@/types/trip";
 
 const palace = { name: "Gyeongbokgung Palace", spot: { lat: 37.5796, lng: 126.977 } };
 const tower = { name: "Lotte, Tower/Mall", spot: { lat: 37.5126, lng: 127.1025 } };
@@ -63,11 +63,46 @@ const tripOf = (...items: unknown[]) => ({ id: "t", days: [day], items, savedPla
 
 test("directions go door to door, or between stations when the stops aren't known", () => {
   const whole = tripOf(place("p", 600, palace), place("t", 780, tower));
-  assert.deepEqual(mapEnds(whole, whole.days[0], [seoul], ride, 690), [palace, tower]);
+  assert.deepEqual(mapEnds(whole, whole.days[0], [seoul], ride, 690).map(({ name, spot }) => ({ name, spot })), [palace, tower]);
   const [from, to] = mapEnds(tripOf(), whole.days[0], [seoul], ride, 690);
   assert.equal(from.name, "Gyeongbokgung Station");
+  assert.equal(from.known, "Gyeongbokgung Station, Seoul");
   assert.ok(Math.abs(to.spot!.lat - 37.513) < 0.01);
   // A round trip to the same place falls back too
   const back = tripOf(place("p", 600, palace), place("q", 780, palace));
   assert.equal(mapEnds(back, back.days[0], [seoul], ride, 690)[1].name, "Jamsil Station");
+});
+
+const saved = (name: string, address: string, source = "estimate", more: object = {}) => ({
+  id: "s", name, location: { auto: { address, city: "Seoul", ...palace.spot }, manual: null, isOverridden: false, source, ...more },
+}) as unknown as SavedPlace;
+
+test("a place is looked up by name only when that name is really its own", () => {
+  assert.equal(knownAs(saved("Osulloc Tea House", "45 Bukchon-ro, Seoul")), "Osulloc Tea House, 45 Bukchon-ro, Seoul");
+  assert.equal(knownAs(saved("Naksan Park", "Naksan Park, Seoul, South Korea")), "Naksan Park, Seoul, South Korea");
+  assert.equal(knownAs(saved("Dinner with Ana", "Seoul", "manual")), undefined);
+  assert.equal(knownAs(saved("Han River Dinner Cruise", "Seoul")), undefined);
+  assert.equal(knownAs(saved("Hanbok Experience", "Seoul", "klook")), undefined);
+  assert.equal(knownAs(saved("Naksan Park", "Seoul", "estimate", { manual: { address: "x", city: "Seoul", ...tower.spot }, isOverridden: true })), undefined);
+  assert.equal(knownAs(undefined), undefined);
+});
+
+test("Google is told a place's name and where it is", () => {
+  assert.equal(googleRoute([{ spot: palace.spot, known: "Gyeongbokgung Palace, Seoul" }, { spot: tower.spot }], "transit"),
+    "https://www.google.com/maps/dir/Gyeongbokgung%20Palace%2C%20Seoul/37.5126,127.1025/data=!4m14!4m13!1m5!1m1!1s0x0:0x0!2m2!1d126.977!2d37.5796!1m5!1m1!1s0x0:0x0!2m2!1d127.1025!2d37.5126!3e3?hl=en");
+  // Three stops, and a slash that would have made a fourth
+  const three = googleRoute([palace, tower, palace].map(({ spot, name }) => ({ spot, known: name })), "walking");
+  assert.match(three, /\/dir\/[^/]+\/[^/]+\/[^/]+\/data=!4m20!4m19!/);
+  // Neither has a name worth sending
+  assert.match(mapLinks(palace, tower, "rail", "Seoul")[0].href, /origin=37.5796%2C126.977/);
+});
+
+test("a stop keeps its name for the map until it's moved away from the place it was", () => {
+  const trip = tripOf({ ...place("p", 600, palace), savedPlaceId: "s" }, place("t", 780, tower));
+  trip.savedPlaces = [saved("Gyeongbokgung Palace", "161 Sajik-ro, Seoul")];
+  const [from, to] = mapEnds(trip, trip.days[0], [seoul], ride, 690);
+  assert.equal(from.known, "Gyeongbokgung Palace, 161 Sajik-ro, Seoul");
+  assert.equal(to.known, undefined);
+  trip.savedPlaces[0].location.auto = { address: "161 Sajik-ro, Seoul", city: "Seoul", ...tower.spot };
+  assert.equal(mapEnds(trip, trip.days[0], [seoul], ride, 690)[0].known, undefined);
 });
