@@ -1,5 +1,6 @@
 import { getBasePath } from "@/lib/firebase";
 import { peekTripImage } from "@/lib/image-store";
+import { stopPhotos } from "@/lib/stops";
 import type { ImageAttachment, Trip } from "@/types/trip";
 import { apply, changesBetween, Clock, firstStamp, merge, toTrip, type Cell, type Cells } from "./cells";
 import { allRooms, dropRoom, loadRoom, saveRoom } from "./store";
@@ -322,7 +323,7 @@ export class Room {
   private async sendPhotos() {
     const trip = this.known;
     const all: ImageAttachment[] = [
-      ...trip.items.flatMap((i) => i.attachments ?? []),
+      ...trip.items.flatMap(stopPhotos),
       ...trip.savedPlaces.flatMap((p) => p.attachments ?? []),
       ...trip.details.flights.flatMap((f) => f.attachments ?? []),
       ...(trip.details.bookingScreenshots ?? []),

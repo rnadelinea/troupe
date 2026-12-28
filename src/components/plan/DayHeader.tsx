@@ -6,23 +6,28 @@ import { DayLockMark } from "@/components/Lock";
 import { IconButton } from "@/components/Shell";
 import { routeOf } from "@/components/plan/DayList";
 import { startPress } from "@/components/plan/drag";
-import type { TripDay } from "@/types/trip";
+import { DaySky } from "@/components/plan/Weather";
+import { useWeather } from "@/lib/use-weather";
+import type { Trip, TripDay } from "@/types/trip";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
 
 /** The name opens the day's city, note and last train. */
 export function DayHeader({
+  trip,
   day,
   onEdit,
   onAdd,
   onAddTransit,
 }: {
+  trip: Trip;
   day: TripDay;
   onEdit: () => void;
   onAdd: () => void;
   onAddTransit: () => void;
 }) {
   const name = weekday.format(new Date(`${day.date}T12:00:00Z`));
+  const weather = useWeather(trip, day).day;
   return (
     <header className="day-header winter">
       <h2>
@@ -33,9 +38,10 @@ export function DayHeader({
           onClick={onEdit}
         >
           {name}<DayLockMark day={day} />{" "}
-          <small>{routeOf(day)}</small>
+          <small>{routeOf(day)}{weather && ` · ${weather.summary}`}</small>
         </button>
       </h2>
+      {weather && <DaySky weather={weather} />}
       {!day.locked && <TransitButton onAdd={onAddTransit} />}
       {!day.locked && <IconButton icon={Plus} label="Add place" onClick={onAdd} />}
     </header>

@@ -1,14 +1,15 @@
 "use client";
 
 import { TierMark } from "./PlanTiers";
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Plus } from "lucide-react";
 import { BedDouble, Lock, Pin, Timer, TrainFront } from "@/components/icons";
-import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
+import { calm, ease, startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { KlookBadge } from "@/components/KlookOptions";
 import { DayLockMark, LockMark, ownLock } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { LastWalkLine, SuggestedLine, TransitLine, WalkLine, isTransit } from "./TransitLine";
+import { DaySky, StopSky, WeatherCredit } from "@/components/plan/Weather";
 import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import { useCanEdit } from "@/lib/can-edit";
@@ -16,9 +17,12 @@ import { useGlide } from "@/lib/motion";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
 import { placeInOrder } from "@/lib/reorder";
+import { canHaveBackup } from "@/lib/stops";
 import { savedLegs, suggestRides, walkFromStation, type RideSuggestion, type Walk } from "@/lib/suggest-ride";
 import type { SubwayRide } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
+import { useWeather } from "@/lib/use-weather";
+import type { StopWeather } from "@/lib/weather";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
   formatDayShortDate,
@@ -41,6 +45,8 @@ export interface DayActions {
   onSelectItem: (item: ItineraryItem) => void;
   onRunningLate: () => void;
   onAddRide: (ride: RideSuggestion) => void;
+  /** Trades a stop with its backup */
+  onSwapBackup: (itemId: string) => void;
 }
 
 /** Minutes into the day there, or null when it isn't today. Draws again when that changes.
@@ -72,6 +78,7 @@ export const DayList = memo(function DayList({
   onSelectItem,
   onRunningLate,
   onAddRide,
+  onSwapBackup,
 }: DayListProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const allDayRef = useRef<HTMLUListElement>(null);
@@ -80,6 +87,7 @@ export const DayList = memo(function DayList({
   const carried = useCarriedStop();
   const now = useNow(day, !agenda);
   const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
+  const weather = useWeather(trip, day);
   const nets = useNetworks(day);
   const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
   const legs = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
@@ -157,10 +165,11 @@ export const DayList = memo(function DayList({
             <button type="button" onClick={() => agenda.onOpen(day.id)}>
               <span>
                 {name}<DayLockMark day={day} />
-                <small>{routeOf(day)}</small>
+                <small>{routeOf(day)}{weather.day && ` · ${weather.day.summary}`}</small>
               </span>
             </button>
           </h2>
+          {weather.day && <DaySky weather={weather.day} />}
           {!day.locked && <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={() => agenda.onAdd(day.id)} />}
         </div>
       ) : (
@@ -232,7 +241,9 @@ export const DayList = memo(function DayList({
             lifting={carried === item.id}
             when={whenIs(item, now)}
             shift={over?.shifts?.get(item.id) ?? 0}
+            weather={weather.stops.get(item.id)}
             onSelect={onSelectItem}
+            onSwap={canAdd && !item.locked ? onSwapBackup : undefined}
           />
           {rides.has(item.id) && (
             <li className="day-transit ride-suggested" data-walk="">
@@ -251,6 +262,7 @@ export const DayList = memo(function DayList({
           </li>
         )}
       </ol>
+      {!agenda && (weather.day || weather.stops.size > 0) && <WeatherCredit />}
       {stops.length === 0 && !agenda && <p className="empty-plan"><EmptyMark kind="other" />Nothing planned yet</p>}
     </section>
   );
@@ -273,7 +285,9 @@ const Stop = memo(function Stop({
   lifting,
   when,
   shift,
+  weather,
   onSelect,
+  onSwap,
 }: {
   trip: Trip;
   day: TripDay;
@@ -288,15 +302,32 @@ const Stop = memo(function Stop({
   when?: "now" | "past";
   /** How far it slides to make room */
   shift: number;
+  /** The same one until the forecast or the plan changes */
+  weather?: StopWeather;
   onSelect: (item: ItineraryItem) => void;
+  /** Without it, the backup can't be swapped in */
+  onSwap?: (itemId: string) => void;
 }) {
   usePlaceDetails();
+  const rowRef = useRef<HTMLLIElement>(null);
+  // One takes the other's place: it rises as it goes in, and sinks as it goes back
+  const swapped = Boolean(item.backup?.original);
+  const wasSwapped = useRef(swapped);
+  useLayoutEffect(() => {
+    if (wasSwapped.current === swapped) return;
+    wasSwapped.current = swapped;
+    if (calm()) return;
+    rowRef.current?.querySelectorAll(".stop-photo, .stop-label, .stop-backup > span").forEach((part) =>
+      part.animate([{ opacity: 0, transform: `translateY(${swapped ? 10 : -10}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 260, easing: ease }));
+  }, [swapped]);
   const issues = getItemIssues(trip, day, item);
   const end = item.startMinutes + item.durationMinutes;
   const walk = compactTransit && walkTo(item) > 0;
 
   return (
     <li
+      ref={rowRef}
       className={compactTransit ? "planned-stop day-transit" : "planned-stop"}
       data-stop={item.id}
       // A ride with nothing before or after it is where the line starts or stops
@@ -350,6 +381,17 @@ const Stop = memo(function Stop({
           </small>
         ))}
       </div>
+      {weather && <StopSky weather={weather} />}
+      {item.backup && canHaveBackup(item) && when !== "past" && (
+        <div className="stop-backup">
+          <span>{swapped ? "Was" : "Or"} {item.backup.title}</span>
+          {onSwap && (
+            <button type="button" aria-label={`${swapped ? "Undo, back" : "Swap"} to ${item.backup.title}`} onClick={() => onSwap(item.id)}>
+              {swapped ? "Undo" : "Swap"}
+            </button>
+          )}
+        </div>
+      )}
       </>}
     </li>
   );

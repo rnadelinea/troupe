@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <Legal title="Privacy policy" updated="December 24, 2026">
+    <Legal title="Privacy policy" updated="December 29, 2026">
       <p>
         Troupe is a free trip planner, run by one person as a personal project. This page says what it stores, who can
         see it and how to delete it. Troupe has no ads and no analytics, and doesn’t sell your information.
@@ -81,6 +81,7 @@ export default function PrivacyPage() {
         <li>Wikipedia and Wikimedia Commons: the photos you search for.</li>
         <li>YouTube: links to its videos that you add, to get their titles and pictures.</li>
         <li>Instagram, TikTok and Facebook: the reels you look at, to show their covers. They may use cookies. When you add a reel, Troupe’s Cloudflare server asks them for its caption and cover without saying who you are.</li>
+        <li>Open-Meteo: roughly where the places in your plan are, to get their weather. It isn’t told your name or your trip.</li>
         <li>ExchangeRate-API: a request for today’s exchange rates.</li>
         <li>
           EmailJS, only when you send an invite email: your name and email address, the other person’s email address,

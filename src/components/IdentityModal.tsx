@@ -12,6 +12,7 @@ import { InstallApp } from "@/components/InstallApp";
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatAuthError, type FirebaseAuthSummary } from "@/lib/firebase";
 import { loadSavedUserProfile } from "@/lib/invite";
+import { showWeather, useWeatherShown } from "@/lib/use-weather";
 import type { CurrencyCode, TripMember } from "@/types/trip";
 
 interface IdentityModalProps {
@@ -55,6 +56,7 @@ export function IdentityModal({
   onChangeCurrency,
 }: IdentityModalProps) {
   const idPrefix = useId();
+  const weather = useWeatherShown();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const [nameDraft, setNameDraft] = useState("");
@@ -354,6 +356,20 @@ export function IdentityModal({
                 data-checked={dark ? "" : undefined}
                 className="theme-switch"
                 onClick={() => onChangeTheme(!dark)}
+              >
+                <span />
+              </button>
+              </div>
+              <div className="winter slip-line">
+              <span id={`${idPrefix}-weather`}>Weather in the plan</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={weather}
+                aria-labelledby={`${idPrefix}-weather`}
+                data-checked={weather ? "" : undefined}
+                className="theme-switch"
+                onClick={() => showWeather(!weather)}
               >
                 <span />
               </button>

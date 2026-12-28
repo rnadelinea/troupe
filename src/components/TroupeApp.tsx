@@ -87,6 +87,7 @@ import { latestEdit, rememberEdit, type UndoStep } from "@/lib/edits/history";
 import { memberEdits } from "@/lib/edits/members";
 import { placeEdits } from "@/lib/edits/places";
 import { planEdits } from "@/lib/edits/plan";
+import { WEATHER_KEY } from "@/lib/use-weather";
 import { isUserTripOwner, resolveMemberForTrip } from "@/lib/trip-access";
 import { ReelsPage } from "@/components/ReelsPage";
 import { ImportTripButton, JoinField } from "@/components/TripEntry";
@@ -1290,6 +1291,7 @@ export function TroupeApp() {
     handleMoveItemTime,
     handleDelayDay,
     handleSaveItemDetail,
+    handleSwapBackup,
     handleFindSpot,
     scheduleItem,
     handleDeleteItem,
@@ -1661,6 +1663,7 @@ export function TroupeApp() {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(IDENTITY_STORAGE_KEY);
       localStorage.removeItem(LAST_OPEN_KEY);
+      localStorage.removeItem(WEATHER_KEY);
     } catch {
       // ignore
     }
@@ -1917,6 +1920,7 @@ export function TroupeApp() {
     readPass: handleReadPass,
     savePlace: handleSavePlace,
     searchPlaces: () => openAddPlace(),
+    swapBackup: handleSwapBackup,
     switchTrip: () => setTripSwitcherOpen(true),
     toggleSave: handleToggleSave,
     undo: handleUndo,
@@ -1968,6 +1972,7 @@ export function TroupeApp() {
             onRemoveItem={on.removeItem}
             onResizeItem={on.resizeItem}
             onDelayDay={on.delayDay}
+            onSwapBackup={on.swapBackup}
             onOpenPlace={setOpenedPlace}
             onOpenAddPlace={on.addStop}
             onOpenFlight={setOpenedFlightId}
@@ -2204,6 +2209,7 @@ export function TroupeApp() {
         guideInSeason={inGuideSeason(activeTrip)}
         onWatchReel={(code) => openReels(`https://www.instagram.com/p/${code}/`)}
         days={activeTrip.days}
+        savedPlaces={activeTrip.savedPlaces}
         members={activeTrip.members}
         currentUserId={currentUser.id}
         rates={rates}

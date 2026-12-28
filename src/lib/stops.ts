@@ -1,4 +1,4 @@
-import type { ItineraryItem, Trip, TripDay } from "@/types/trip";
+import type { ImageAttachment, ItineraryItem, SavedPlace, StopBackup, StopPlace, Trip, TripDay } from "@/types/trip";
 
 /** The plan without some stops. A hotel goes with both its check-in and its check-out */
 export function withoutStops(items: ItineraryItem[], ids: string[]): ItineraryItem[] {
@@ -21,6 +21,54 @@ export function withDayLocks(trip: Trip): Trip {
   if (!locked.size) return trip;
   return { ...trip, items: trip.items.map((i) => (locked.has(i.dayId) && !i.locked ? { ...i, locked: true } : i)) };
 }
+
+/** A saved place as a stop */
+export function stopFrom(place: SavedPlace): StopPlace {
+  return {
+    title: place.name,
+    category: place.category,
+    savedPlaceId: place.id,
+    ...(place.guideId ? { guideId: place.guideId } : {}),
+    // Only what someone wrote. The guide's own words stay on the place
+    notes: place.location.source === "manual" ? place.notes ?? "" : "",
+    checklist: place.checklist ? [...place.checklist] : [],
+    savedLinks: place.savedLinks
+      ? [...place.savedLinks]
+      : place.klookUrl
+        ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: place.klookUrl }]
+        : [],
+    attachments: place.attachments ? [...place.attachments] : [],
+    location: { ...place.location },
+    budget: { ...place.budget },
+    klookUrl: place.klookUrl,
+    klookPackages: place.klookPackages ? [...place.klookPackages] : undefined,
+  };
+}
+
+/** Hotels, flights and rides are booked, so they have no backup */
+export const canHaveBackup = (item: Pick<ItineraryItem, "category" | "stay" | "flightPart">) =>
+  !item.stay && !item.flightPart && item.category !== "stay" && item.category !== "transit";
+
+/** The backup takes the stop's place, at the same time. The one it replaces is kept, whole, to go back to */
+export function withBackupIn(item: ItineraryItem): ItineraryItem {
+  if (!item.backup) return item;
+  const { original, ...next } = item.backup;
+  const { title, category, savedPlaceId, guideId, notes, checklist, savedLinks, attachments, location, budget, klookUrl, klookPackages } = item;
+  const was: StopPlace = { title, category, savedPlaceId, guideId, notes, checklist, savedLinks, attachments, location, budget, klookUrl, klookPackages };
+  const backup: StopBackup = original ? was : { ...was, original: true };
+  // The optional ones are cleared first, or what the backup leaves out would stay from the other
+  return {
+    ...item,
+    savedPlaceId: undefined, guideId: undefined, checklist: undefined, savedLinks: undefined,
+    attachments: undefined, klookUrl: undefined, klookPackages: undefined,
+    ...next,
+    backup,
+  };
+}
+
+/** A stop's photos, and those of the one it can be swapped for */
+export const stopPhotos = (item: ItineraryItem): ImageAttachment[] =>
+  [...(item.attachments ?? []), ...(item.backup?.attachments ?? [])];
 
 /** The locked day whose stops an edit would add to, take from or retime. One being unlocked is let go */
 export function lockedDayTouched(before: Trip, after: Trip): TripDay | undefined {

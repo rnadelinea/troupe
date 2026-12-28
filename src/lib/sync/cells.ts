@@ -62,6 +62,12 @@ const enc = encodeURIComponent;
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 const asList = (value: unknown) => (Array.isArray(value) ? (value as Array<Loose & { id: string }>) : []);
 
+/** A value sent whole, such as a stop's backup, leaves what's private inside it behind too */
+const shareable = (value: unknown): unknown =>
+  value && typeof value === "object"
+    ? JSON.parse(JSON.stringify(value, (key, inner) => (PRIVATE.has(key) ? undefined : inner)))
+    : value;
+
 /** What turns `before` into `after`. `cells` says where things already sit in their lists. */
 export function changesBetween(before: Trip | null, after: Trip, cells: Cells): Changes {
   const out: Changes = new Map();
@@ -84,7 +90,7 @@ function compare(before: Loose, after: Loose, shape: Shape, path: string, out: C
     } else if (part) {
       compare((before[key] ?? {}) as Loose, (after[key] ?? {}) as Loose, part, here + "/", out, cells);
     } else if (!same(before[key], after[key])) {
-      out.set(here, after[key] ?? null);
+      out.set(here, shareable(after[key]) ?? null);
     }
   }
 }

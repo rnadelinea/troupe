@@ -1,4 +1,5 @@
 import { deleteTripImage } from "@/lib/image-store";
+import { stopPhotos } from "@/lib/stops";
 import { createActivityEvent } from "@/lib/trip-helpers";
 import type { ImageAttachment, Trip } from "@/types/trip";
 import type { EditContext } from "./context";
@@ -14,7 +15,7 @@ type Album = { kind: "flight" | "place"; id: string } | { kind: "bookings" };
 function stillUsed(trip: Trip, id: string) {
   const has = (photos?: ImageAttachment[]) => photos?.some((photo) => photo.id === id);
   return has(trip.details?.bookingScreenshots) || trip.details?.flights.some((f) => has(f.attachments)) ||
-    trip.savedPlaces.some((p) => has(p.attachments)) || trip.items.some((i) => has(i.attachments));
+    trip.savedPlaces.some((p) => has(p.attachments)) || trip.items.some((i) => has(stopPhotos(i)));
 }
 
 /** Apply just this change to the album as it stands when the upload finishes.

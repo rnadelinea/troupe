@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lockedDayTouched, withDayLocks, withoutStops, withSameLock } from "@/lib/stops";
+import { canHaveBackup, lockedDayTouched, stopPhotos, withBackupIn, withDayLocks, withoutStops, withSameLock } from "@/lib/stops";
 import type { ItineraryItem, Trip } from "@/types/trip";
 
 const stop = (id: string, more: Partial<ItineraryItem> = {}) =>
@@ -46,4 +46,38 @@ test("a locked day keeps its stops until it is unlocked", () => {
   assert.deepEqual(withDayLocks(trip).items.map((i) => Boolean(i.locked)), [true, true, false]);
   assert.deepEqual(trip.items.map((i) => Boolean(i.locked)), [false, true, false]);
   assert.equal(withDayLocks(open), open);
+});
+
+const place = (title: string, more = {}) => ({
+  title, category: "sight", notes: "", location: { auto: { city: "Kyoto" } }, budget: { auto: null }, ...more,
+});
+
+test("a stop and its backup trade places, and trade back without losing anything", () => {
+  const item = {
+    ...stop("a", { durationMinutes: 75, notes: "Go early", savedPlaceId: "sp-1", guideId: "g-1", klookUrl: "https://www.klook.com/activity/1/" }),
+    ...place("Bamboo Grove", { notes: "Go early" }),
+    checklist: [{ id: "c1", text: "Umbrella", done: true }],
+    attachments: [{ id: "p1" }],
+    backup: place("Railway Museum", { savedPlaceId: "sp-2" }),
+  } as unknown as ItineraryItem;
+
+  const swapped = withBackupIn(item);
+  assert.equal(swapped.title, "Railway Museum");
+  assert.deepEqual([swapped.id, swapped.startMinutes, swapped.durationMinutes], ["a", 600, 75]);
+  assert.equal(swapped.savedPlaceId, "sp-2");
+  // Nothing of the first place is left on the second
+  assert.deepEqual([swapped.guideId, swapped.klookUrl, swapped.checklist, swapped.notes], [undefined, undefined, undefined, ""]);
+  assert.equal(swapped.backup?.original, true);
+  assert.deepEqual(stopPhotos(swapped).map((p) => p.id), ["p1"]);
+
+  const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(withBackupIn(swapped)), plain(item));
+  assert.equal(withBackupIn(stop("b")).backup, undefined);
+});
+
+test("hotels, flights and rides have no backup", () => {
+  assert.equal(canHaveBackup({ category: "sight" }), true);
+  assert.equal(canHaveBackup({ category: "stay" }), false);
+  assert.equal(canHaveBackup({ category: "transit" }), false);
+  assert.equal(canHaveBackup({ category: "other", flightPart: "in" }), false);
 });

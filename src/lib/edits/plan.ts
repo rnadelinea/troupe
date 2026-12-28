@@ -2,9 +2,9 @@ import { MAX_DAYS, moveStay, newDayId, stayDayBounds } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { searchPlacesClient } from "@/lib/client-services";
 import { kmBetween, matchByName, spotOf, stopName } from "@/lib/day-route";
-import { withoutStops, withSameLock } from "@/lib/stops";
+import { withBackupIn, withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
-import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
+import { createActivityEvent, formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
 import { withRoute } from "@/lib/trip-route";
 import { type ItineraryItem, type Trip, type TripDay, getEffectiveField } from "@/types/trip";
 import type { EditContext } from "./context";
@@ -142,6 +142,37 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     });
 
     showToast(changeSummary, true);
+  }
+
+  /** Trades a stop with its backup. Doing it again trades them back */
+  function handleSwapBackup(itemId: string) {
+    const item = activeTrip.items.find((i) => i.id === itemId);
+    if (!item) return showToast("That stop was removed.");
+    if (!item.backup) return showToast("That backup was removed.");
+    if (item.locked || activeTrip.days.find((d) => d.id === item.dayId)?.locked) {
+      return showToast(`Unlock ${item.locked ? item.title : "the day"} to swap it`);
+    }
+    const { title } = item.backup;
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "item_updated",
+      dayId: item.dayId,
+      entityTitle: title,
+      summary: `swapped ${item.title} for ${title}`,
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      items: t.items.map((i) => i.id === itemId
+        ? { ...withBackupIn(i), updatedBy: currentUser.id, updatedAt: new Date().toISOString() }
+        : i),
+      activityLog: [event, ...t.activityLog],
+    }));
+    // A planned ride keeps going to the place that was there before
+    const day = getSortedDayTimedItems(activeTrip, item.dayId);
+    const at = day.findIndex((i) => i.id === itemId);
+    const rides = [day[at - 1], day[at + 1]].some((i) => i?.ride);
+    showToast(rides ? "Swapped. Check your rides" : `Swapped to ${title}`, true);
   }
 
   /** Looks up where a stop typed by hand is, so it can go on the map. */
@@ -298,6 +329,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     handleMoveItemTime,
     handleDelayDay,
     handleSaveItemDetail,
+    handleSwapBackup,
     handleFindSpot,
     scheduleItem,
     handleDeleteItem,

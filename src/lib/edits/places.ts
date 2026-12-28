@@ -2,6 +2,7 @@ import { nextStart, usualNights, withNights } from "@/lib/bookings";
 import { minutesIfToday } from "@/lib/day-plan";
 import { savedPlaceLookup } from "@/lib/place-match";
 import { withRank, withRanksOf } from "@/lib/place-tiers";
+import { stopFrom } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate } from "@/lib/trip-helpers";
 import { type ItineraryItem, type PlaceList, type Rank, type SavedPlace, type Trip, type TripMember, getEffectiveField } from "@/types/trip";
@@ -100,29 +101,11 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
     const newItem: ItineraryItem = {
       id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       dayId: targetDay.id,
-      savedPlaceId: placeToUse.id,
-      ...(placeToUse.guideId ? { guideId: placeToUse.guideId } : {}),
-      title: placeToUse.name,
-      category: placeToUse.category,
+      ...stopFrom(placeToUse),
       startMinutes,
       durationMinutes: placeToUse.defaultDurationMinutes,
       // Without a chosen time, a hotel's check-in finds its own
       ...(isStay && explicitStartMinutes === undefined ? { isAllDay: true } : {}),
-      // Only what someone wrote. The guide's own words stay on the place
-      notes: placeToUse.location.source === "manual" ? placeToUse.notes ?? "" : "",
-      checklist: placeToUse.checklist ? [...placeToUse.checklist] : [],
-      savedLinks: placeToUse.savedLinks
-        ? [...placeToUse.savedLinks]
-        : placeToUse.klookUrl
-          ? [{ id: `vl-${Date.now()}`, label: "Book on Klook", url: placeToUse.klookUrl }]
-          : [],
-      attachments: placeToUse.attachments ? [...placeToUse.attachments] : [],
-      location: { ...placeToUse.location },
-      budget: { ...placeToUse.budget },
-      klookUrl: placeToUse.klookUrl,
-      klookPackages: placeToUse.klookPackages
-        ? [...placeToUse.klookPackages]
-        : undefined,
       addedBy: currentUser.id,
       updatedBy: currentUser.id,
       updatedAt: now,

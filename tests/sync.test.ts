@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { SEED_TRIPS } from "@/data/seed";
 import { apply, changesBetween, Clock, firstStamp, merge, toTrip, undoEdit, type Cells } from "@/lib/sync/cells";
+import { withBackupIn } from "@/lib/stops";
 import { groupRanks, placeKey, ranksOf, ranksOfOthers, withRank } from "@/lib/place-tiers";
 import type { Trip } from "@/types/trip";
 import { createSync } from "../scripts/sync-rooms.mjs";
@@ -251,4 +252,28 @@ test("A place keeps its ranks when the catalog renames it", () => {
   const before = placeKey({ city: "Da Nang", name: "My Khe Beach & Son Tra Peninsula (Lady Buddha)" });
   assert.equal(placeKey({ city: "Da Nang", name: "Lady Buddha & Linh Ung Pagoda" }), before);
   assert.notEqual(placeKey({ city: "Da Nang", name: "My Khe Beach" }), before);
+});
+
+test("a swap reaches the others whole, keeps their edits, and undoes in one step", () => {
+  const id = seed.items[1].id;
+  const { title, category, notes, location, budget } = seed.items[2];
+  const photo = { id: "p1", label: "", mimeType: "image/png" as const, width: 1, height: 1, sizeBytes: 1, uploadedBy: "", uploadedAt: "" };
+  const start = plain(editItem(id, { attachments: [photo], backup: { title, category, notes, location, budget } })(seed));
+  const [a, b] = [new Phone("a", start), new Phone("b", start)];
+  a.edit(editItem(id, { attachments: [{ ...photo, localDataUrl: "data:image/png;base64,AA" }] }));
+  const before = a.trip;
+  a.edit((t) => ({ ...t, items: t.items.map((i) => (i.id === id ? withBackupIn(i) : i)) }));
+  const after = a.trip;
+  b.edit(editItem(id, { startMinutes: 1000 }));
+  meet(a, b);
+  const [mine, theirs] = [a, b].map((phone) => phone.trip.items.find((i) => i.id === id)!);
+  for (const item of [mine, theirs]) {
+    assert.deepEqual([item.title, item.startMinutes, item.backup?.title], [title, 1000, seed.items[1].title]);
+  }
+  // The photo's own copy stays on the phone it's on
+  assert.ok(![...a.cells.values()].some(([value]) => JSON.stringify(value)?.includes("localDataUrl")));
+  assert.ok(mine.backup?.attachments?.[0].localDataUrl);
+  const undone = undoEdit(a.trip, before, after).items.find((i) => i.id === id)!;
+  assert.deepEqual([undone.title, undone.startMinutes, undone.backup?.title], [seed.items[1].title, 1000, title]);
+  assert.equal(undone.attachments?.[0].id, "p1");
 });

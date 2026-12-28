@@ -165,7 +165,31 @@ export interface TransitRide {
   to: string;
 }
 
+/** What a stop is, apart from when. A stop and its backup trade these */
+export interface StopPlace {
+  title: string;
+  category: PlaceCategory;
+  savedPlaceId?: string;
+  guideId?: string;
+  notes: string;
+  checklist?: ItemChecklistEntry[];
+  savedLinks?: ItemVoucherLink[];
+  attachments?: ImageAttachment[];
+  location: OverridableField<LocationValue>;
+  budget: OverridableField<BudgetValue>;
+  klookUrl?: string;
+  klookPackages?: KlookPackageOption[];
+}
+
+/** Where to go instead if it rains */
+export interface StopBackup extends StopPlace {
+  /** It was the plan until the two were swapped */
+  original?: true;
+}
+
 export interface ItineraryItem {
+  /** One for each stop at most */
+  backup?: StopBackup;
   ride?: TransitRide;
   id: string;
   dayId: string;

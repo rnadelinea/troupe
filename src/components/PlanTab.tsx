@@ -17,6 +17,8 @@ import { CoverFlag } from "@/components/CoverFlag";
 import { useTuck } from "@/components/plan/useTuck";
 import { ViewMenu, type PlanView } from "@/components/plan/ViewMenu";
 import { RunningLateSheet } from "@/components/RunningLateSheet";
+import { WeatherCredit } from "@/components/plan/Weather";
+import { inReach } from "@/lib/weather";
 import { steady } from "@/lib/steady";
 import { withDayLocks } from "@/lib/stops";
 import { shiftFlight, withFlightStops, withoutAirport } from "@/lib/bookings";
@@ -59,6 +61,7 @@ interface PlanTabProps {
   onRemoveItem: (item: ItineraryItem) => void;
   onResizeItem: (item: ItineraryItem, minutes: number) => void;
   onDelayDay: (startTimes: Map<string, number>, delayMinutes: number) => void;
+  onSwapBackup: (itemId: string) => void;
   onOpenPlace: (place: SavedPlace) => void;
   /** Says why a locked day takes nothing new */
   onDayLocked: (dayId: string) => void;
@@ -90,6 +93,7 @@ export const PlanTab = memo(function PlanTab({
   onRemoveItem,
   onResizeItem,
   onDelayDay,
+  onSwapBackup,
   onOpenPlace,
   onOpenAddPlace,
   onOpenFlight,
@@ -268,6 +272,7 @@ export const PlanTab = memo(function PlanTab({
     onSelectItem: act.selectItem,
     onRunningLate: act.runningLate,
     onAddRide: act.addRide,
+    onSwapBackup,
   };
   useDaySwipe(stackRef, {
     enabled: view === "day" || view === "schedule",
@@ -323,7 +328,7 @@ export const PlanTab = memo(function PlanTab({
           <div className="day-stack" ref={stackRef}>
             {view === "day" && (
               <>
-                <DayHeader day={activeDay} onEdit={() => setEditingDay(activeDay)} onAdd={() => onOpenAddPlace()} onAddTransit={() => onAddTransit()} />
+                <DayHeader trip={planned} day={activeDay} onEdit={() => setEditingDay(activeDay)} onAdd={() => onOpenAddPlace()} onAddTransit={() => onAddTransit()} />
                 <DayList trip={planned} day={activeDay} {...dayActions} />
               </>
             )}
@@ -362,6 +367,7 @@ export const PlanTab = memo(function PlanTab({
                     Add day
                   </button>
                 </div>
+                {trip.days.some((d) => inReach(d.date)) && <WeatherCredit />}
               </>
             )}
             {view === "grid" && (

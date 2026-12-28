@@ -17,6 +17,7 @@ import { KlookOptions } from "@/components/KlookOptions";
 import { GuideCard } from "@/components/GuideCard";
 import { LockSetting } from "@/components/Lock";
 import { More } from "@/components/More";
+import { BackupPicker } from "@/components/BackupPicker";
 import { CheckOutFields } from "@/components/CheckOutFields";
 import { Field } from "@/components/Field";
 import { PhotoPicker } from "@/components/PhotoPicker";
@@ -44,6 +45,7 @@ import { findGuide } from "@/lib/guide";
 import { lookupKlookClient } from "@/lib/klook-client";
 import { usePlaceDetails } from "@/lib/place-details";
 import { klookOptions } from "@/lib/place-klook";
+import { canHaveBackup } from "@/lib/stops";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
@@ -56,6 +58,8 @@ import {
   type KlookPackageOption,
   type LocationValue,
   type PlaceCategory,
+  type SavedPlace,
+  type StopBackup,
   type TripDay,
   type TripMember,
 } from "@/types/trip";
@@ -79,6 +83,7 @@ interface ItemDetailModalProps {
   nights: number;
   checkOutStart?: number;
   members: TripMember[];
+  savedPlaces: SavedPlace[];
   currentUserId: string;
   rates: ExchangeRatesState;
   onClose: () => void;
@@ -113,6 +118,7 @@ export function ItemDetailModal({
   onWatchReel,
   days,
   members,
+  savedPlaces,
   currentUserId,
   rates,
   onClose,
@@ -167,7 +173,8 @@ export function ItemDetailModal({
   const [checklistPending, setChecklistPending] = useState(false);
   const [attachments, setAttachments, photosChanged] = useDraftRows(key, item?.attachments);
   const [photoPending, setPhotoPending] = useState(false);
-  const dirty = renamed || retyped || moved || retimed || resized || allDayChanged || nightsChanged ||
+  const [backup, setBackup, backupChanged] = useDraftField<StopBackup | undefined>(key, item?.backup);
+  const dirty = backupChanged || renamed || retyped || moved || retimed || resized || allDayChanged || nightsChanged ||
     checkOutTimeChanged || lockChanged ||
     budgetDirty || urlChanged || locationDirty || notesChanged || checked || photosChanged;
 
@@ -238,6 +245,7 @@ export function ItemDetailModal({
       notes,
       checklist: withTypedRef.current?.() ?? checklist,
       attachments,
+      backup,
       budget: budgetDirty
         ? { ...item!.budget, ...edit, manual: { amount: parsedAmount, currency, unit } }
         : item!.budget,
@@ -907,6 +915,23 @@ export function ItemDetailModal({
             inSeason={guideInSeason}
             onWatchReel={onWatchReel}
           />
+        )}
+
+        {canHaveBackup({ ...item, category }) && (canEdit || backup) && (
+          <More label={backup?.original ? "Swapped with" : "Rainy-day backup"} value={backup?.title}>
+            <BackupPicker
+              key={item.id}
+              item={item}
+              city={city || days.find((d) => d.id === item.dayId)?.city || ""}
+              tripCities={[...new Set(days.flatMap((d) => [d.city, d.transferToCity ?? ""]).filter(Boolean))]}
+              savedPlaces={savedPlaces}
+              memberId={currentUserId}
+              home={rates.home}
+              value={backup}
+              disabled={!canEdit || removed}
+              onChange={setBackup}
+            />
+          </More>
         )}
 
         {/* CARD 4: CHECKLIST */}
