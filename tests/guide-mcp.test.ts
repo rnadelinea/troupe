@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test, type TestContext } from "node:test";
 import { gzipSync } from "node:zlib";
+import { jsPDF } from "jspdf";
 import * as rules from "../mcp/rules.mjs";
 import { createWeb, htmlToText, isPublic } from "../mcp/web.mjs";
 
@@ -85,13 +86,15 @@ function start(t: TestContext, dir: string, { today = "2027-01-10", crashOn = ""
   child.stderr.on("data", (d) => (noise += d));
   const waiting = new Map<number, { done: (v: Json) => void; stop: (e: Error) => void }>();
   const orphans: Json[] = [];
+  const steps: Json[] = [];
   let rest = "";
   child.stdout.on("data", (d) => {
     const lines = (rest + d).split("\n");
     rest = lines.pop()!;
     for (const line of lines) {
       const message = JSON.parse(line); // throws on anything that isn't protocol
-      if (message.method === "elicitation/create") child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: message.id, result: asks!(message.params.message) }) + "\n");
+      if (message.method === "notifications/progress") steps.push(message.params);
+      else if (message.method === "elicitation/create") child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: message.id, result: asks!(message.params.message) }) + "\n");
       else if (waiting.has(message.id)) waiting.get(message.id)!.done(message);
       else orphans.push(message);
     }
@@ -115,7 +118,7 @@ function start(t: TestContext, dir: string, { today = "2027-01-10", crashOn = ""
     assert.equal(result.isError, true, result.content[0].text);
     return result.content[0].text;
   };
-  return { rpc, raw, call, refused, child, orphans, ready: rpc("initialize", { protocolVersion: "2025-06-18", capabilities: asks ? { elicitation: {} } : {} }) };
+  return { rpc, raw, call, refused, child, orphans, steps, ready: rpc("initialize", { protocolVersion: "2025-06-18", capabilities: asks ? { elicitation: {} } : {} }) };
 }
 const WHO = { researched_by: { agent: "finder", model: "big" }, checked_by: { agent: "doubter", model: "big" } };
 const URL_ = "https://www.shrine.example/visit";
@@ -162,6 +165,39 @@ test("a quote has to state the value", () => {
   no("closed_dates", ["2027-01-01", "2027-01-05"], "休館 1月1日～3日");
   no("always_open", true, "Open 9:00-17:00");
   ok("always_open", true, "境内自由（24時間）");
+});
+test("the guide's other countries can be proven too", () => {
+  const ok = (field: string, value: Json, quote: string) => assert.equal(rules.quoteStates(field, value, quote), null, quote);
+  const no = (field: string, value: Json, quote: string) => assert.ok(rules.quoteStates(field, value, quote), quote);
+  const cost = (amount: number, currency: string) => ({ amount, currency, covers: "Adult" });
+  ok("price", cost(12.5, "EUR"), "Plein tarif 12,50 €");
+  no("price", cost(12, "EUR"), "Plein tarif 12,50 €");
+  ok("price", cost(12.5, "EUR"), "Tarif : 12€50");
+  ok("price", cost(1234.5, "USD"), "$1,234.50");
+  ok("price", cost(1234.5, "EUR"), "1.234,50 €");
+  ok("price", cost(30, "GBP"), "Adults £30.00");
+  ok("price", cost(0, "EUR"), "Entrée gratuite");
+  no("price", cost(0, "EUR"), "Wifi gratuit");
+  ok("closed_days", [1], "Fermé le lundi");
+  ok("closed_days", [1, 2], "Chiuso il lunedì e martedì");
+  ok("closed_days", [3], "Cerrado los miércoles");
+  ok("closed_days", [1], "Tutup setiap hari Senin");
+  ok("closed_days", [1], "ปิดวันจันทร์");
+  no("closed_days", [2], "Fermé le lundi");
+  ok("closed_days", [], "Ouvert tous les jours");
+  ok("closed_dates", ["2027-01-01", "2027-12-25"], "Fermé le 1er janvier et le 25 décembre");
+  no("closed_dates", ["2027-03-01"], "Cerrado martes 1");
+  ok("booking", "required", "Réservation obligatoire");
+  ok("always_open", true, "Open 24 hours");
+  no("always_open", true, "Book 24 hours in advance");
+  assert.equal(rules.readHost("https://www.louvre.fr/"), "louvre.fr");
+  assert.throws(() => rules.readHost("https://culture.gouv.fr/".replace("culture.", "")), /shared/);
+});
+test("dates inside a long closure count, dates outside don't", () => {
+  const quote = "2026年9月1日（火）～2027年1月5日（火）は臨時休館";
+  assert.equal(rules.quoteStates("closed_dates", ["2026-12-24", "2026-12-25"], quote), null);
+  assert.ok(rules.quoteStates("closed_dates", ["2027-01-04", "2027-01-05", "2027-01-06"], quote));
+  assert.ok(rules.quoteStates("closed_dates", ["2026-10-01"], "休館 2026年9月1日、2027年1月5日"), "two single days aren't a period");
 });
 test("a quote can't be cut out of a longer number or time", () => {
   const page = rules.squash("大人 1,500円 午後5時 Floor 1 500 yen, 10:30 am");
@@ -211,7 +247,7 @@ test("charsets, compression, size, robots.txt, PDFs, scripts and blocks", async 
   assert.equal((await page("https://a.example/euc")).text, "午前9時");
   assert.equal((await page("https://a.example/gzip")).text, "packed page");
   assert.match((await page("https://a.example/bomb")).reason, /too large/);
-  assert.match((await page("https://a.example/pdf")).reason, /PDF/);
+  assert.match((await page("https://a.example/pdf")).reason, /no text in that PDF/);
   assert.equal((await page("https://a.example/app")).scripted, true);
   assert.match((await page("https://a.example/no")).reason, /refuses automated/);
   assert.equal((await page("https://a.example/spam")).kind, "hacked");
@@ -222,6 +258,23 @@ test("charsets, compression, size, robots.txt, PDFs, scripts and blocks", async 
   const real = web({ plainHttp: false });
   assert.equal((await real("http://old.example/")).text, "plain old page");
   assert.equal((await real("https://new.example/")).ok, false);
+});
+test("PDFs are read, and prove facts like any page", async (t) => {
+  const pdf = (...lines: string[]) => {
+    const doc = new jsPDF();
+    lines.forEach((line, i) => doc.text(line, 10, 20 + i * 10));
+    return { type: "application/pdf", body: Buffer.from(doc.output("arraybuffer")) };
+  };
+  put("www.shrine.example/fees.pdf", pdf("Opening hours 9:00 - 17:00", "Adult 1,500 yen"));
+  put("www.shrine.example/bad.pdf", pdf("Opening hours 9:00 - 17:00", "online casino"));
+  const read = await web()("https://www.shrine.example/fees.pdf");
+  assert.equal(read.text, "Opening hours 9:00 - 17:00\nAdult 1,500 yen");
+  assert.equal((await web()("https://www.shrine.example/bad.pdf")).kind, "hacked");
+  const s = start(t, folder(t));
+  const fact = (value: string, quote: string) => ({ field: "open", value, quote, url: "https://www.shrine.example/fees.pdf" });
+  assert.equal(first(await s.call("update_facts", facts([fact("09:00", "Opening hours 9:00")]))).result, "published");
+  assert.match(first(await s.call("update_facts", facts([fact("08:00", "Opening hours 8:00")]))).why, /isn't on the page/);
+  assert.match((await s.call("read_page", { url: "https://www.shrine.example/fees.pdf" })).pdf, /run together/);
 });
 test("hostile markup is read in one pass", () => {
   const began = Date.now();
@@ -251,6 +304,61 @@ test("protocol: handshake, lists, prompts and bad messages", async (t) => {
   assert.match(await s.refused("search_places", { limit: "5" }), /limit must be integer/);
   assert.match(await s.refused("update_facts", facts([])), /needs at least 1/);
   assert.match(await s.refused("get_place", { id: "../../secret" }), /no place/);
+});
+const META = "io.modelcontextprotocol/";
+const modern = (more: Json = {}, can: Json = {}) => ({ ...more, _meta: { [META + "protocolVersion"]: "2026-07-28", [META + "clientCapabilities"]: can, ...more._meta } });
+test("protocol 2026-07-28: no handshake, each request speaks for itself", async (t) => {
+  const s = start(t, folder(t));
+  const found = (await s.rpc("server/discover", modern())).result;
+  assert.deepEqual(found.supportedVersions, ["2026-07-28"]);
+  assert.equal(found._meta[META + "serverInfo"].name, "troupe-guide");
+  const list = (await s.rpc("tools/list", modern())).result;
+  assert.ok(list.resultType === "complete" && list.ttlMs > 0 && list.cacheScope === "public" && list.tools.length > 10);
+  assert.equal((await s.rpc("tools/call", modern({ name: "get_place", arguments: { id: "kyoto-bar" } }))).result.resultType, "complete");
+  const old = (await s.rpc("tools/list", { _meta: { [META + "protocolVersion"]: "1900-01-01" } })).error;
+  assert.deepEqual([old.code, old.data], [-32022, { supported: ["2026-07-28"], requested: "1900-01-01" }]);
+  assert.equal((await s.rpc("server/discover")).error.code, -32602);
+  assert.equal((await s.rpc("tools/list", { _meta: { [META + "protocolVersion"]: "2026-07-28" } })).error.code, -32602);
+  assert.equal((await s.rpc("ping", modern())).error.code, -32601);
+  assert.equal((await s.rpc("tools/list")).result.resultType, undefined, "older apps see what they always did");
+});
+test("protocol 2026-07-28: the user is asked by a retry, and an answer works once", async (t) => {
+  const dir = folder(t);
+  const s = start(t, dir);
+  const args = { place_id: "kyoto-shrine", field: "open", value: "09:00", note: "They phoned the shrine" };
+  const decide = async (more: Json = {}, change: Json = {}) =>
+    (await s.rpc("tools/call", modern({ name: "human_decision", arguments: { ...args, ...change }, ...more }, { elicitation: {} }))).result;
+  const yes = { confirm: { action: "accept", content: { confirm: true } } };
+  const asked = await decide();
+  assert.equal(asked.resultType, "input_required");
+  assert.match(asked.inputRequests.confirm.params.message, /Old Shrine.*09:00/);
+  assert.equal((await decide({ inputResponses: yes })).resultType, "input_required", "an answer nobody asked for");
+  assert.equal((await decide({ inputResponses: yes, requestState: asked.requestState }, { value: "03:00" })).resultType, "input_required", "an answer to another question");
+  assert.ok(!existsSync(join(dir, "place-facts.json")));
+  const answers = { inputResponses: yes, requestState: (await decide()).requestState };
+  assert.match((await decide(answers)).content[0].text, /published/);
+  assert.equal(read(dir, "place-facts").places["kyoto-shrine"].facts.open[0].by_user.asked, true);
+  assert.equal((await decide(answers)).resultType, "input_required", "the same answer again");
+  const no = await decide({ inputResponses: { confirm: { action: "decline" } }, requestState: (await decide()).requestState });
+  assert.ok(no.isError && /didn't confirm/.test(no.content[0].text));
+});
+test("long calls report progress, and a cancelled one saves nothing", async (t) => {
+  const dir = folder(t);
+  const s = start(t, dir);
+  await s.rpc("tools/call", { name: "update_facts", arguments: { ...facts([OPEN, { ...OPEN, field: "close", value: "17:00" }]), dry_run: true }, _meta: { progressToken: 0 } });
+  assert.deepEqual(s.steps.map((p) => [p.progressToken, p.progress, p.total]), [[0, 1, 2], [0, 2, 2]]);
+  const call = { jsonrpc: "2.0", id: "slow", method: "tools/call", params: { name: "update_facts", arguments: facts([OPEN]) } };
+  s.child.stdin.write(JSON.stringify(call) + "\n" + JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: "slow" } }) + "\n");
+  await new Promise((done) => setTimeout(done, 1000));
+  assert.ok(!existsSync(join(dir, "place-facts.json")));
+  assert.deepEqual(s.orphans, []);
+});
+test("places with a season or closing dates that are over can be listed", async (t) => {
+  const dir = folder(t);
+  put("www.shrine.example/closed", "<p>休館 1月11日～12日</p>");
+  await start(t, dir).call("update_facts", facts([{ field: "closed_dates", value: ["2027-01-11", "2027-01-12"], url: "https://www.shrine.example/closed", quote: "休館 1月11日～12日" }]));
+  assert.equal((await start(t, dir, { today: "2027-01-12" }).call("search_places", { needs: "expired" })).total, 0);
+  assert.equal((await start(t, dir, { today: "2027-01-13" }).call("search_places", { needs: "expired" })).total, 1);
 });
 test("checked facts are published at once, with proof", async (t) => {
   const dir = folder(t);

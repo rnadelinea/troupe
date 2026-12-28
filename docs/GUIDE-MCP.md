@@ -1,6 +1,8 @@
 # Guide MCP server
 
-Lets AI agents research and maintain the travel guide. Plain Node 22+, no dependencies: `mcp/server.mjs`.
+Lets AI agents research and maintain the travel guide. Plain Node 22+: `mcp/server.mjs`. It needs no packages, except the app's own `pdfjs-dist` to read PDFs. Without it, PDFs count as unreadable.
+
+It speaks MCP 2026-07-28, and the older versions with a handshake back to 2024-11-05.
 
 ## Connect
 
@@ -19,10 +21,15 @@ Run the `update_content` prompt (or just ask). A strong model researches with we
 - the page is on the place's official site, set the first time and changed only with a reason. Listings, encyclopedias, blogs, social and booking sites are never official
 - two different agents are named, as researcher and checker
 
-A different value already there comes back as old and new, and needs `replace: true`. Pages the server can't read (PDF, JavaScript, blocked) are saved as unverified and hidden; `human_decision` publishes one only when the user decided it. Hacked pages are refused and flagged. `monthly_recheck` refreshes what still holds and hides what doesn't. Facts that can't be reached for 90 days are hidden too.
+A different value already there comes back as old and new, and needs `replace: true`. Pages the server can't read (scans, JavaScript, blocked) are saved as unverified and hidden; `human_decision` publishes one only when the user decided it. Hacked pages are refused and flagged. `monthly_recheck` refreshes what still holds and hides what doesn't. Facts that can't be reached for 90 days are hidden too.
+
+Quotes are understood in English, Japanese, Korean, Chinese, Vietnamese, French, Italian, Spanish, Catalan, Indonesian, Malay and Thai. Prices can only be in a currency the app shows (`CURRENCY_META`), so rupiah, ringgit and pataca are refused.
+
+`search_places` with `needs: "expired"` lists places whose season or closing dates are over.
 
 ## What it can't promise
 
+- PDF tables lose their columns, so a price can sit next to the wrong ticket. The checking agent has to look at the PDF itself.
 - Agent names are self-declared. This guards against mistakes, not a client that lies.
 - It proves the page says the words, not that the meaning is right. A quote for the wrong ticket, season or hall can pass; the checking agent and the pull request are there for that. `from`, `to`, `covers`, the choice of booking value and good_to_know are not provable from a quote.
 - The first official site is the agents' choice, apart from the denylist. Look at new ones in the pull request.

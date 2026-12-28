@@ -1,15 +1,21 @@
 #!/usr/bin/env node
-import { createInterface } from "node:readline";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { createGuide } from "./guide.mjs";
 import { PROMPTS } from "./prompts.mjs";
-import { FIELDS, Problem } from "./rules.mjs";
+import { FIELDS, Problem, fail, same } from "./rules.mjs";
 import { mismatch } from "./schema.mjs";
 import { openStore } from "./store.mjs";
 import { createWeb } from "./web.mjs";
 
 // An MCP server over standard input and output, started by the AI app that uses it. It opens no port.
+// Since 2026-07-28 every request says its version and what the app can do. Before that, a handshake settled it once.
+const MODERN = "2026-07-28";
+const META = "io.modelcontextprotocol/";
+const INFO = { name: "troupe-guide", title: "Troupe guide", version: "2.0.0" };
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INSTRUCTIONS = `The travel guide of the Troupe trip planner: hours, prices, closing days, descriptions, tips and photos of its places.
 To update it: research on the web, have a second agent try to disprove the claims, then write with update_facts. The update_content prompt has the steps. The server downloads each cited page and publishes a fact only if the exact quote is there, states the value, and is on the place's official site. When it refuses, it says what to fix.
@@ -47,19 +53,21 @@ const source = text("The page this rests on, the official site if there is one",
 const READ = { readOnlyHint: true, openWorldHint: false };
 const WEB = { readOnlyHint: true, openWorldHint: true };
 const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
-const tool = (name, annotations, description, inputSchema, run) => ({ name, description, inputSchema, annotations, run });
+const tool = (name, annotations, description, inputSchema, run) => ({
+  name, title: name[0].toUpperCase() + name.slice(1).replaceAll("_", " "), description, inputSchema, annotations, run,
+});
 
 const toolsFor = (guide) => [
   tool("search_places", READ, "Find places in the guide, best known first. Use needs to list what is missing something.", object({
     query: text("Words from the name, id or address"),
     city: text("Only this city", 60),
     country: text("Only this country", 60),
-    needs: { type: "string", enum: ["facts", "hours", "price", "closed_days", "description", "photo", "review"], description: "Only places without this. facts = none at all; review = something waits for the user" },
+    needs: { type: "string", enum: ["facts", "hours", "price", "closed_days", "description", "photo", "review", "expired"], description: "Only places without this. facts = none at all; review = something waits for the user; expired = a season or closing dates that are over" },
     ...paging(50, 20),
   }), guide.searchPlaces),
   tool("get_place", READ, "Everything the guide holds about one place: checked facts with their sources, what is still blank, its text and official site.", object({ id: text("From search_places", 100) }, ["id"]), guide.getPlace),
   tool("coverage", READ, "Percent of places with each fact, per city or country. Shows where work is needed.", object({ by: { type: "string", enum: ["city", "country"] }, country: text("Only this country", 60), city: text("Only this city", 60), ...paging(50, 20) }), guide.coverage),
-  tool("read_page", WEB, "Read a public web page as the server sees it, to copy exact quotes from. Quotes taken from here match. It can't read PDFs or pages built by JavaScript.", object({
+  tool("read_page", WEB, "Read a public web page as the server sees it, to copy exact quotes from. Quotes taken from here match. Reads PDFs with text in them too. It can't read scans or pages built by JavaScript.", object({
     url: text("https address", 500),
     find: text("Show only the parts around these words", 80),
     offset: whole("From next_offset, for long pages", 0, 3000000),
@@ -125,6 +133,13 @@ const toolsFor = (guide) => [
   tool("check_guide", READ, "Validate the whole guide: every fact, source, place and overlay entry. Run it after a round of changes.", object({}), guide.checkGuide),
 ];
 
+/** Ends a call with a question for the user. */
+class Ask extends Error {
+  constructor(result) {
+    super("The user has to answer first.");
+    this.result = result;
+  }
+}
 /** Speaks JSON-RPC, one message per line. */
 export function serve({ dir, web = {}, store = {}, now, fetcher, input = process.stdin, output = process.stdout }) {
   // Only protocol messages may reach the client
@@ -132,44 +147,75 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
   const send = (message) => output.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
   const asked = new Map();
   let canAsk = false;
+  /** The tool call being answered, so that asking, progress and cancelling reach the right one. */
+  const calls = new AsyncLocalStorage();
+  const running = new Map();
+  const confirm = { type: "boolean", title: "Yes, I decided this", default: false };
+  const question = (message) => ({ message, requestedSchema: { type: "object", properties: { confirm }, required: ["confirm"] } });
+  const isYes = (reply) => reply?.action === "accept" && reply.content?.confirm === true;
+  const tickets = new Map();
+  /**
+   * Newer apps don't take questions from a server. The call ends with the question, and the app sends it again with the answer.
+   * The ticket shows that this question was really asked: it works once, for ten minutes, for the same call and wording.
+   */
+  function askByRetry({ args, retry }, message) {
+    const ticket = tickets.get(retry.state);
+    tickets.delete(retry.state);
+    if (ticket && retry.answers?.confirm && ticket.until > Date.now() && ticket.message === message && same(ticket.args, args)) return isYes(retry.answers.confirm);
+    for (const [id, t] of tickets) if (t.until < Date.now()) tickets.delete(id);
+    const state = randomUUID();
+    tickets.set(state, { args, message, until: Date.now() + 600000 });
+    throw new Ask({ resultType: "input_required", inputRequests: { confirm: { method: "elicitation/create", params: { mode: "form", ...question(message) } } }, requestState: state });
+  }
   /** Lets the user confirm in their own app. True or false, or null if the app can't ask. */
   const askUser = (message) => {
-    if (!canAsk) return null;
+    const call = calls.getStore();
+    if (!(call.modern ? call.canAsk : canAsk)) return null;
+    if (call.modern) return askByRetry(call, message);
     const id = `ask-${asked.size + 1}-${Date.now()}`;
     return new Promise((done) => {
       const timer = setTimeout(() => asked.delete(id) && done(false), 300000);
       asked.set(id, (reply) => {
         clearTimeout(timer);
-        done(reply?.action === "accept" && reply.content?.confirm === true);
+        done(isYes(reply));
       });
-      const confirm = { type: "boolean", title: "Yes, I decided this", default: false };
-      send({ id, method: "elicitation/create", params: { message, requestedSchema: { type: "object", properties: { confirm }, required: ["confirm"] } } });
+      send({ id, method: "elicitation/create", params: question(message) });
     });
   };
-  const guide = createGuide({ dir, store: openStore(dir, { now, ...store }), page: createWeb(web), now, fetcher, askUser });
+  const progress = (done, total, message) => {
+    const call = calls.getStore();
+    if (call.token !== undefined && !call.cancelled) send({ method: "notifications/progress", params: { progressToken: call.token, progress: done, total, message } });
+  };
+  const files = openStore(dir, { now, ...store });
+  const change = (...args) => (calls.getStore().cancelled ? fail("Cancelled. Nothing was saved.") : files.change(...args));
+  const guide = createGuide({ dir, store: { ...files, change }, page: createWeb(web), now, fetcher, askUser, progress });
   const tools = toolsFor(guide);
 
-  const wrong = (message, code = -32602) => Object.assign(new Error(message), { code });
+  const wrong = (message, code = -32602, data) => Object.assign(new Error(message), { code, data });
+  /** Whether the app can show a form. {} means it can, a list of kinds has to name it. */
+  const showsForms = ({ elicitation } = {}) => !!elicitation && (!!elicitation.form || !elicitation.url);
   const methods = {
     initialize({ protocolVersion, capabilities } = {}) {
-      canAsk = !!capabilities?.elicitation;
+      canAsk = showsForms(capabilities ?? {});
       return {
         protocolVersion: VERSIONS.includes(protocolVersion) ? protocolVersion : VERSIONS[0],
         capabilities: { tools: {}, prompts: {} },
-        serverInfo: { name: "troupe-guide", title: "Troupe guide", version: "1.0.0" },
+        serverInfo: INFO,
         instructions: INSTRUCTIONS,
       };
     },
+    "server/discover": () => ({ supportedVersions: [MODERN], capabilities: { tools: {}, prompts: {} }, instructions: INSTRUCTIONS }),
     ping: () => ({}),
     "tools/list": () => ({ tools: tools.map(({ run, ...t }) => t) }),
-    async "tools/call"({ name, arguments: args } = {}) {
+    async "tools/call"({ name, arguments: args } = {}, call) {
       const found = tools.find((t) => t.name === name) ?? (() => { throw wrong(`Unknown tool: ${name}`); })();
       const reply = (value, isError) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }], ...(isError ? { isError } : {}) });
       const problem = mismatch(found.inputSchema, args ?? {});
       if (problem) return reply(problem, true);
       try {
-        return reply(await found.run(args ?? {}));
+        return reply(await calls.run(Object.assign(call, { args: args ?? {} }), () => found.run(args ?? {})));
       } catch (error) {
+        if (error instanceof Ask) return error.result;
         if (error instanceof Problem) return reply(error.message, true);
         console.error(error);
         return reply("Something went wrong in the guide server, and nothing was saved: " + error.message, true);
@@ -183,6 +229,29 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
       return { description: prompt.description, messages: [{ role: "user", content: { type: "text", text: prompt.text(args) } }] };
     },
   };
+  /** What a request says about itself, and whether it may be answered. */
+  function read(method, params) {
+    const meta = params._meta ?? {};
+    const version = meta[META + "protocolVersion"];
+    const modern = version !== undefined || method === "server/discover";
+    const call = { modern, token: ["string", "number"].includes(typeof meta.progressToken) ? meta.progressToken : undefined };
+    const known = typeof method === "string" && Object.hasOwn(methods, method) && !(modern && ["initialize", "ping"].includes(method));
+    if (modern) {
+      const can = meta[META + "clientCapabilities"];
+      if (typeof version !== "string") throw wrong(`_meta needs ${META}protocolVersion.`);
+      if (version !== MODERN) throw wrong("Unsupported protocol version", -32022, { supported: [MODERN], requested: version });
+      if (!can || typeof can !== "object") throw wrong(`_meta needs ${META}clientCapabilities.`);
+      Object.assign(call, { canAsk: showsForms(can), retry: { state: params.requestState, answers: params.inputResponses } });
+    }
+    if (!known) throw wrong("Method not found: " + method, -32601);
+    return call;
+  }
+  const dress = (method, result) => ({
+    resultType: "complete",
+    ...result,
+    ...(/list$|discover$/.test(method) ? { ttlMs: 300000, cacheScope: "public" } : {}),
+    _meta: { [META + "serverInfo"]: INFO },
+  });
   async function receive(line) {
     if (!line.trim()) return;
     let message;
@@ -198,12 +267,22 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
       asked.delete(id);
       return answer(message.result);
     }
+    if (method === "notifications/cancelled" && id === undefined) {
+      const call = running.get(params?.requestId);
+      if (call) call.cancelled = true;
+      return;
+    }
     if (id == null || method === undefined) return;
+    let call;
     try {
-      if (typeof method !== "string" || !Object.hasOwn(methods, method)) throw wrong("Method not found: " + method, -32601);
-      send({ id, result: await methods[method](params ?? {}) });
+      call = read(method, params ?? {});
+      running.set(id, call);
+      const result = await methods[method](params ?? {}, call);
+      if (!call.cancelled) send({ id, result: call.modern ? dress(method, result) : result });
     } catch (error) {
-      send({ id, error: { code: Number.isInteger(error.code) ? error.code : -32603, message: error.message } });
+      if (!call?.cancelled) send({ id, error: { code: Number.isInteger(error.code) ? error.code : -32603, message: error.message, ...(error.data ? { data: error.data } : {}) } });
+    } finally {
+      if (running.get(id) === call) running.delete(id);
     }
   }
   createInterface({ input }).on("line", receive);
