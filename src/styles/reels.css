@@ -57,6 +57,7 @@ html:has(.view-reels) {
   -webkit-user-select: none;
 }
 .reel-still,
+.reel-plain,
 .play-surface,
 .reel-frame::after {
   position: absolute;
@@ -67,6 +68,16 @@ html:has(.view-reels) {
 .reel-still {
   z-index: -1;
   overflow: hidden;
+}
+/* A video whose cover couldn't be had, in the trip's color so it doesn't look broken */
+.reel-plain {
+  z-index: -1;
+  padding-top: 30%;
+  text-align: center;
+  font-size: var(--size-big);
+  font-weight: 700;
+  color: #ffffffb3;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bar) 75%, #141619), color-mix(in srgb, var(--bar) 25%, #141619));
 }
 .reel-still img {
   position: absolute;

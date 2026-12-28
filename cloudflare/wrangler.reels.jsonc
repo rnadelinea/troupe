@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "troupe-reels",
+  "account_id": "07db5cb2f8d565b8ac7731df6c7f796c",
+  "main": "src/reels.ts",
+  "compatibility_date": "2026-12-01",
+  // Only the storage Worker can reach it
+  "workers_dev": false,
+  "preview_urls": false,
+  // Tokyo. Facebook shows videos there without signing in, and not in Singapore.
+  "placement": { "region": "aws:ap-northeast-1" },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

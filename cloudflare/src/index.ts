@@ -3,10 +3,13 @@
 // Reads need no counting: the free Workers plan stops at 100,000 requests a day, and each
 // makes at most one R2 read, so a month can't reach R2's 10 million free reads.
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { allowedLink, type FoundReel } from "./reel";
 
 interface Env {
   MEDIA: R2Bucket;
   LEDGER: D1Database;
+  /** src/reels.ts, which runs near Tokyo */
+  REELS: Fetcher;
   /** Set with `wrangler secret put ADMIN_TOKEN`. Without it nobody can upload guide photos. */
   ADMIN_TOKEN?: string;
   FIREBASE_PROJECT_ID: string;
@@ -15,6 +18,7 @@ interface Env {
   MAX_USER_BYTES: string;
   MAX_WRITES_PER_MONTH: string;
   MAX_USER_WRITES_PER_DAY: string;
+  MAX_USER_REELS_PER_DAY: string;
 }
 
 const GUIDE = /^\/v1\/(photos\/(?:thumbs\/(?:small|card)\/)?(?:guide|places|non-commercial-photos)\/[\w-][\w.-]{0,120}\.webp)$/;
@@ -167,6 +171,21 @@ async function send(request: Request, env: Env, key: string, scope: "private" | 
   return new Response(object.body, { headers });
 }
 
+/** Counts each person's lookups per day, as "reels:<uid>:<YYYY-MM-DD>", so one account can't use up the
+ * free requests or get the Worker blocked by the other apps */
+async function countReel(env: Env, uid: string) {
+  const mine = `reels:${uid}:`;
+  const today = mine + new Date().toISOString().slice(0, 10);
+  const [, counted] = await env.LEDGER.batch([
+    env.LEDGER.prepare("DELETE FROM usage WHERE scope >= ? AND scope < ?").bind(mine, today),
+    env.LEDGER.prepare(
+      `INSERT INTO usage VALUES (?1, 1) ON CONFLICT (scope) DO UPDATE SET amount = amount + 1
+       WHERE amount < ?2 RETURNING amount`
+    ).bind(today, +env.MAX_USER_REELS_PER_DAY),
+  ]);
+  if (!counted.results.length) throw new Refusal(429, "Enough for today");
+}
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { pathname, searchParams } = new URL(request.url);
   const { method } = request;
@@ -218,6 +237,18 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if ((await mustBeInTrip(request, env, trip, uid)) !== uid) throw new Refusal(403, "Only the owner can do this");
     await removeTrip(env, trip);
     return new Response(null, { status: 204 });
+  }
+
+  if (pathname === "/v1/reel" && method === "GET") {
+    const uid = await signedIn(request, env);
+    const link = allowedLink(searchParams.get("url") ?? "");
+    if (!link) throw new Refusal(400, "Not a link it can look up");
+    await countReel(env, uid);
+    const found = await env.REELS.fetch(`https://reels/?url=${encodeURIComponent(link.href)}`)
+      .then((res) => res.json<FoundReel | null>())
+      .catch((error) => console.error(JSON.stringify({ message: "Lookup failed", error: String(error) })));
+    if (!found) throw new Refusal(404, "No video there");
+    return Response.json(found, { headers: { "Cache-Control": found.caption ? "private, max-age=86400" : "no-store" } });
   }
 
   if (pathname === "/v1/usage" && method === "GET") {

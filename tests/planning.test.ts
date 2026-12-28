@@ -4,7 +4,7 @@ import { flightStops, shiftFlight, withoutAirport, nextStart, nightsOf, nightsUn
 import { formatMinutesToTime as clock } from "@/lib/travel";
 import { getItemIssues, lastTrainTimes, planDelay, changeWait, leaveAt, leaveLabel, nextRideStart, tightTransfer, walkTo } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
-import { buildReelFeed, parseReel } from "@/lib/reels";
+import { buildReelFeed, parseReel, plainReelTitle, reelApp, titleFromCaption } from "@/lib/reels";
 import { dayRoute, formatKm, matchByName, rideEnds, spotOf } from "@/lib/day-route";
 import { sharedLoves, withRank } from "@/lib/place-tiers";
 import { cityFirst, resolveCityMeta } from "@/lib/city-catalog";
@@ -104,20 +104,45 @@ test("only real video links count as reels", () => {
   assert.equal(parseReel("https://www.tiktok.com/@a/video/7234567890123456789")?.id, "tt-7234567890123456789");
   assert.equal(parseReel("https://youtu.be/zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
   assert.equal(parseReel("https://www.youtube.com/watch?v=zKqlAPLrpx0")?.id, "yt-zKqlAPLrpx0");
-  const facebook = {
+  const links = {
     "https://www.facebook.com/reel/3786848554824562?mibextid=x": "fb-3786848554824562",
     "https://m.facebook.com/watch/?v=10153231379946729": "fb-10153231379946729",
     "https://www.facebook.com/facebook/videos/10153231379946729/": "fb-10153231379946729",
     "https://www.facebook.com/facebook/videos/a-title/10153231379946729/": "fb-10153231379946729",
     "https://www.facebook.com/share/r/1ABCdefGhi/?mibextid=x": "fb-1ABCdefGhi",
     "https://www.facebook.com/share/v/1ABCdefGhi/": "fb-1ABCdefGhi",
+    "https://www.facebook.com/share/1ABCdefGhi/": "fb-1ABCdefGhi",
     "https://fb.watch/abcDEF1234/": "fb-abcDEF1234",
+    "https://www.instagram.com/share/reel/BAabcdEFG12": "ig-BAabcdEFG12",
   };
-  for (const [url, id] of Object.entries(facebook)) assert.equal(parseReel(url)?.id, id, url);
+  for (const [url, id] of Object.entries(links)) assert.equal(parseReel(url)?.id, id, url);
   for (const bad of ["https://www.facebook.com/visitkyoto/", "https://www.facebook.com/share/p/1ABCdefGhi/", "https://www.facebook.com/watch/", "https://evil.com/facebook.com/reel/3786848554824562"])
     assert.equal(parseReel(bad), null, bad);
   for (const bad of ["javascript:alert(1)", "https://evil.com/instagram.com/p/DgutbPQh4d3", "https://www.instagram.com/reel/japan-autumn-kyoto-hidden-cafes/", "nope"])
     assert.equal(parseReel(bad), null, bad);
+});
+
+test("a caption's first real line becomes the title", () => {
+  const titles: Array<[string, string]> = [
+    ["The Best ¥300 in Kyoto — \n\n¥300. One gate.", "The Best ¥300 in Kyoto"],
+    ["📍 Location:\nHozenji Yokocho, Osaka #osaka", "Hozenji Yokocho, Osaka"],
+    ["#japan #京都\n.\n京都の雪景色", "京都の雪景色"],
+    ["The difference 1 hour makes. Finally getting to walk through the famous Shinto Shrine in Kyoto.", "The difference 1 hour makes."],
+    ["Kyoto by the sea snowy edition with many more words than will ever fit in a title", "Kyoto by the sea snowy edition with many more words than will ever…"],
+    ["#fyp #japan", ""],
+    ["", ""],
+  ];
+  for (const [caption, title] of titles) assert.equal(titleFromCaption(caption), title);
+  assert.ok(titleFromCaption("🍁".repeat(3) + "あ".repeat(200)).length <= 75);
+});
+
+test("a reel without a title of its own says where it's from", () => {
+  assert.equal(plainReelTitle("https://www.tiktok.com/@kayg.fit/video/7498855915282615582"), "TikTok by @kayg.fit");
+  assert.equal(plainReelTitle("https://www.tiktok.com/@/video/7498855915282615582"), "TikTok");
+  assert.equal(reelApp("https://www.facebook.com/reel/1037759189031367"), "Facebook video");
+  assert.equal(reelApp("https://example.com/"), "Reel");
+  assert.equal(plainReelTitle("https://www.instagram.com/reel/DgutbPQh4d3/"), "Instagram reel");
+  assert.equal(plainReelTitle("https://fb.watch/abcDEF1234/"), "Facebook video");
 });
 
 test("a reel's cover comes from the app it's on", () => {
@@ -140,6 +165,9 @@ test("the group's links lead the feed and guide reels follow the route", () => {
   const feed = buildReelFeed([link], ["Osaka", "Kyoto"]);
   assert.equal(feed[0].title, "Ours");
   assert.equal(feed[0].guides[0].name, "Ryozen Gokoku Shrine");
+  const [old] = buildReelFeed([{ ...link, title: "Shared reel" }], [], () => "Maya");
+  assert.equal(old.title, "Instagram reel");
+  assert.equal(old.sharedBy, "Maya");
   assert.ok(!feed.some((c) => c.guides.some((g) => g.city === "Takayama")));
   assert.equal(new Set(feed.map((c) => c.id)).size, feed.length);
   assert.deepEqual(buildReelFeed([], ["Hanoi"]), []);

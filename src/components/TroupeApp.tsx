@@ -2006,6 +2006,7 @@ export function TroupeApp() {
             onView={setReelsView}
             onShowTab={showTab}
             currentUserId={currentUser.id}
+            firebaseUid={firebaseUid}
             startId={reelId.current}
             onWatch={on.watchReel}
             onOpenPlace={setOpenedPlace}

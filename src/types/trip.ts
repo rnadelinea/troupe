@@ -244,6 +244,8 @@ export interface SharedLink {
   url: string;
   title: string;
   tag: SharedLinkTag;
+  /** A video's cover, kept when it was added */
+  cover?: ImageAttachment;
   note?: string;
   addedBy: string;
   addedAt: string;

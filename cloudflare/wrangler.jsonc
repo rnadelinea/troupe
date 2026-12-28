@@ -10,6 +10,8 @@
   // Errors only. A line for every request would add nothing but volume.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "troupe-media" }],
+  // Set up in wrangler.reels.jsonc, and has to be deployed first
+  "services": [{ "binding": "REELS", "service": "troupe-reels" }],
   "d1_databases": [
     {
       "binding": "LEDGER",
@@ -26,6 +28,8 @@
     "MAX_USER_BYTES": "500000000",
     "MAX_WRITES_PER_MONTH": "100000",
     // So one account can't use up everybody's month
-    "MAX_USER_WRITES_PER_DAY": "500"
+    "MAX_USER_WRITES_PER_DAY": "500",
+    // Captions looked up for reels they add
+    "MAX_USER_REELS_PER_DAY": "100"
   }
 }

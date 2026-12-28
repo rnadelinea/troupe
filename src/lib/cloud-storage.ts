@@ -63,3 +63,28 @@ export async function deleteCloudTrip(tripId: string): Promise<void> {
     signal: AbortSignal.timeout(8000),
   }).catch(() => null);
 }
+
+export interface ReelLookup {
+  url: string;
+  caption: string;
+  /** As a data: URL */
+  cover?: string;
+}
+
+/** A video's caption, cover and full link. Null when it couldn't be looked up. */
+export async function lookUpReel(url: string): Promise<ReelLookup | null> {
+  try {
+    const res = await cloudFetch(`reel?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(8000) });
+    if (!res?.ok) return null;
+    const found = (await res.json()) as { url?: unknown; caption?: unknown; cover?: unknown };
+    return typeof found.url === "string" && typeof found.caption === "string"
+      ? {
+          url: found.url,
+          caption: found.caption,
+          ...(typeof found.cover === "string" && found.cover.startsWith("data:image/") ? { cover: found.cover } : {}),
+        }
+      : null;
+  } catch {
+    return null;
+  }
+}

@@ -326,6 +326,7 @@ export class Room {
       ...trip.savedPlaces.flatMap((p) => p.attachments ?? []),
       ...trip.details.flights.flatMap((f) => f.attachments ?? []),
       ...(trip.details.bookingScreenshots ?? []),
+      ...trip.details.links.flatMap((l) => l.cover ?? []),
     ];
     for (const photo of all) {
       if (this.photos.has(photo.id) || this.closed) continue;

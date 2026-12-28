@@ -11,6 +11,7 @@ import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
 const ORIGIN = "https://rnadelinea.github.io";
 const members = { "trip-a": ["ann", "ben"], "trip-b": ["ann"] };
 let mf, keys, stranger, jwks, db, asked = 0;
+const visited = [];
 
 const token = (uid, { key = keys.privateKey, google = true, aud = "troupe-trip-planner", exp = "1h" } = {}) =>
   new SignJWT({ firebase: { identities: google ? { "google.com": ["1"] } : {} } })
@@ -18,28 +19,51 @@ const token = (uid, { key = keys.privateKey, google = true, aud = "troupe-trip-p
     .setIssuer("https://securetoken.google.com/troupe-trip-planner").setAudience(aud)
     .setExpirationTime(exp).sign(key);
 
+/** Instagram, TikTok and Facebook, as far as the lookup sees them */
+function otherApp(url) {
+  visited.push(url.hostname);
+  const go = (to) => new Response(null, { status: 302, headers: { Location: to } });
+  const page = (html) => new Response(html.startsWith("<body") ? html : "<p>filler</p>".repeat(20_000) + html);
+  if (url.pathname === "/api/v1/oembed/") {
+    if (url.searchParams.get("url").includes("SignInPage1")) return new Response("<html>Log in</html>");
+    return Response.json({ title: "Snowy Kyoto ❄️\n#kyoto" });
+  }
+  if (url.hostname === "vt.tiktok.com") return go(url.pathname.includes("evil") ? "https://evil.test/x" : "https://www.tiktok.com/@ann.b/video/7498855915282615582?_r=1");
+  if (url.pathname.startsWith("/@")) return page(url.pathname.endsWith("7000000000000000001") ? '"webapp.video-detail":{"statusCode":10204,"statusMsg":"no"}' : '"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7498855915282615582","desc":"Say \\"hi\\" to \\u4eac\\u90fd","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fa.image?x=1"}}');
+  if (/tiktokcdn-eu|fbcdn/.test(url.hostname)) return new Response("JPEG", { headers: { "Content-Type": "image/jpeg" } });
+  if (url.pathname === "/share/v/signin1/") return go("https://www.facebook.com/login/?next=" + encodeURIComponent("https://www.facebook.com/reel/3786848554824562/?x=1"));
+  if (url.pathname === "/share/v/plain12/") return new Response('<html><head><meta property="og:url" content="https://www.facebook.com/a/videos/b-c/3786848554824562/" /></head></html>');
+  if (url.pathname === "/share/r/1ABCdefGhi/") return go("/reel/3786848554824562/?rdid=x");
+  if (url.pathname === "/share/r/loop123/") return go("/share/r/loop123/");
+  if (url.pathname === "/plugins/video.php") return page('<body class="a"><img class="x" src="https://scontent.a.fna.fbcdn.net/v/t39.1/me.jpg"><img class="y" src="https://scontent.a.fna.fbcdn.net/v/t15.1/v.jpg?a=1&amp;b=2"><div data-testid="post_message" class="a" data-ft="&#123;"><div><p>Lights &amp; snow <span><span>\u{1F384}</span></span></p><p>Second</p></div></div><p>1.3K</p>');
+  return new Response("", { status: 404 });
+}
+
 before(async () => {
   keys = await generateKeyPair("RS256");
   stranger = await generateKeyPair("RS256");
   jwks = { keys: [{ ...(await exportJWK(keys.publicKey)), kid: "k1", alg: "RS256" }] };
-  const { outputFiles } = await build({
-    entryPoints: [fileURLToPath(new URL("../src/index.ts", import.meta.url))],
+  const bundled = async (file) => (await build({
+    entryPoints: [fileURLToPath(new URL("../src/" + file, import.meta.url))],
     bundle: true, write: false, format: "esm", target: "es2022", conditions: ["workerd"],
-  });
-  mf = new Miniflare(convertV4MiniflareOptions({
+  })).outputFiles[0].text;
+  mf = new Miniflare(convertV4MiniflareOptions({ workers: [{
+    name: "storage",
     modules: true,
-    script: outputFiles[0].text,
+    script: await bundled("index.ts"),
     compatibilityDate: "2026-01-01",
     r2Buckets: ["MEDIA"],
     d1Databases: ["LEDGER"],
+    serviceBindings: { REELS: "reels" },
     bindings: {
       ADMIN_TOKEN: "test-admin", FIREBASE_PROJECT_ID: "troupe-trip-planner",
       ALLOWED_ORIGINS: ORIGIN + ",http://localhost:3000",
-      MAX_TOTAL_BYTES: "1000", MAX_USER_BYTES: "500", MAX_WRITES_PER_MONTH: "40", MAX_USER_WRITES_PER_DAY: "30",
+      MAX_TOTAL_BYTES: "1000", MAX_USER_BYTES: "500", MAX_WRITES_PER_MONTH: "40", MAX_USER_WRITES_PER_DAY: "30", MAX_USER_REELS_PER_DAY: "12",
     },
     outboundService(request) {
       const url = new URL(request.url);
       if (url.hostname === "www.googleapis.com") return Response.json(jwks);
+      assert.equal(url.hostname, "firestore.googleapis.com", "the other apps are only asked from near Tokyo");
       const trip = url.pathname.split("/").pop();
       const jwt = request.headers.get("Authorization").slice(7);
       const uid = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url")).sub;
@@ -47,7 +71,13 @@ before(async () => {
       if (!members[trip]?.includes(uid)) return new Response("{}", { status: 403 });
       return Response.json({ fields: { ownerUid: { stringValue: members[trip][0] } } });
     },
-  }));
+  }, {
+    name: "reels",
+    modules: true,
+    script: await bundled("reels.ts"),
+    compatibilityDate: "2026-01-01",
+    outboundService: (request) => otherApp(new URL(request.url)),
+  }] }));
   db = await mf.getD1Database("LEDGER");
   const folder = new URL("../migrations/", import.meta.url);
   const sql = readdirSync(folder).sort().map((name) => readFileSync(new URL(name, folder), "utf8")).join("\n")
@@ -187,4 +217,45 @@ test("a phone that has the photo isn't sent it again, and Firestore is asked onc
   assert.equal(asked, before);
   assert.equal(await status("DELETE", "trips/trip-a/images/d1", ben), 204);
   assert.equal(asked, before + 1, "changes always ask");
+});
+
+test("a reel's caption and full link are found for someone signed in", async () => {
+  const ann = await token("ann");
+  const look = async (url) => {
+    const res = await call("GET", "reel?url=" + encodeURIComponent(url), ann);
+    return res.ok ? res.json() : (await res.arrayBuffer(), res.status);
+  };
+  const instagram = "https://www.instagram.com/reel/DgutbPQh4d3/";
+  const cover = "data:image/jpeg;base64," + btoa("JPEG");
+  assert.deepEqual(await look(instagram + "?igsh=x"), { url: instagram, caption: "Snowy Kyoto ❄️\n#kyoto" });
+  assert.deepEqual(await look("https://vt.tiktok.com/ZSe4FqkKd/"), {
+    url: "https://www.tiktok.com/@ann.b/video/7498855915282615582", caption: 'Say "hi" to 京都', cover,
+  });
+  assert.deepEqual(await look("https://www.facebook.com/share/r/1ABCdefGhi/"), {
+    url: "https://www.facebook.com/reel/3786848554824562", caption: "Lights & snow \u{1F384}\nSecond", cover,
+  });
+  assert.equal((await look("https://www.facebook.com/share/v/signin1/")).url, "https://www.facebook.com/reel/3786848554824562", "asked to sign in first");
+  assert.equal((await look("https://www.facebook.com/share/v/plain12/")).url, "https://www.facebook.com/watch/?v=3786848554824562", "no redirect");
+  assert.deepEqual(await look("https://www.tiktok.com/@a/video/7000000000000000001"), { url: "https://www.tiktok.com/@a/video/7000000000000000001", caption: "" }, "held back");
+  assert.equal((await look("https://www.instagram.com/reel/SignInPage1/")).caption, "", "the link still works");
+  assert.equal(await look("https://www.facebook.com/share/r/loop123/"), 404);
+
+  assert.equal(await look("https://vt.tiktok.com/evil123/"), 404);
+  for (const bad of ["https://evil.test/", "https://facebook.com.evil.test/reel/3786848554824562", "https://x@www.facebook.com/reel/1", "https://www.facebook.com:8443/", "ftp://www.facebook.com/", ""])
+    assert.equal(await look(bad), 400, bad);
+  assert.ok(!visited.includes("evil.test"), "never leaves those sites");
+  const asked = visited.length;
+  assert.equal(await status("GET", "reel?url=" + encodeURIComponent(instagram)), 401);
+  assert.equal(visited.length, asked);
+});
+
+test("one person's daily lookups stop at their own cap", async () => {
+  const path = "reel?url=" + encodeURIComponent("https://www.instagram.com/reel/DgutbPQh4d3/");
+  await db.prepare("INSERT INTO usage VALUES ('reels:cat:2020-01-01', 12)").run();
+  const cat = await token("cat");
+  const all = await Promise.all(Array.from({ length: 14 }, () => status("GET", path, cat)));
+  assert.equal(all.filter((s) => s === 200).length, 12);
+  assert.equal(all.filter((s) => s === 429).length, 2);
+  assert.equal(await amount("reels:cat:2020-01-01"), 0, "earlier days are dropped");
+  assert.equal(await status("GET", path, await token("dan")), 200);
 });

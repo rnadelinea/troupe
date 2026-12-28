@@ -38,14 +38,14 @@ run them all in this folder.
 3. `npx wrangler r2 bucket create troupe-media`
 4. `npx wrangler d1 create troupe-storage-ledger`, and add the `database_id` it prints to `wrangler.jsonc`
 5. `npx wrangler d1 migrations apply troupe-storage-ledger --remote`
-6. `npx wrangler deploy`, which prints the Worker's address
+6. `npm run deploy`, which sends both Workers and prints the storage Worker's address
 7. `npx wrangler secret put ADMIN_TOKEN`, with a long random password you keep. It allows admin uploads.
 8. Set `NEXT_PUBLIC_STORAGE_URL` to the Worker's address, in `.env.local` and in the Actions variables of
    the repository that publishes the site (`rnadelinea/troupe`), then rebuild it.
 
 If npm or wrangler stops on `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, run `export NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem` first.
 
-To update it, run steps 5 and 6 again.
+To update it, run steps 5 and 6 again. For the reel lookup alone, `npx wrangler deploy -c wrangler.reels.jsonc`.
 
 A site at a new address has to be added to `ALLOWED_ORIGINS`.
 
@@ -66,3 +66,8 @@ The upload reads the admin password from `~/.config/troupe/admin-token`. It belo
 The app gets its photos here. `NEXT_PUBLIC_PHOTOS_URL` changes the address.
 
 `npm test` runs the Worker locally against stand-ins for Google and Firestore.
+
+`GET /v1/reel?url=` finds the caption, cover and full link of an Instagram, TikTok or Facebook video for someone signed in,
+up to `MAX_USER_REELS_PER_DAY`. A second Worker, `troupe-reels`, asks those sites from near Tokyo, since Facebook wants
+a sign-in when asked from Singapore. Only the storage Worker can reach it. When a site changes its page or blocks the
+Worker, the caption is empty and the app names the reel after its creator or whoever added it.

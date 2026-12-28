@@ -16,9 +16,12 @@ import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
 import { usePlaceDetails } from "@/lib/place-details";
 import { checkedPhoto } from "@/lib/place-photos";
 import { savedPlaceLookup } from "@/lib/place-match";
-import { buildReelFeed, linkIn, parseReel, reelTitle, type ReelClip } from "@/lib/reels";
+import { copiedText } from "@/lib/copied-text";
+import { getTripImageDataUrl, uploadTripImage } from "@/lib/image-store";
+import { findReel, type FoundReel } from "@/lib/reel-lookup";
+import { buildReelFeed, linkIn, parseReel, plainReelTitle, reelApp, type ReelClip } from "@/lib/reels";
 import { useCatalog } from "@/lib/use-catalog";
-import type { SavedPlace, SharedLink, Trip } from "@/types/trip";
+import type { ImageAttachment, SavedPlace, SharedLink, Trip } from "@/types/trip";
 
 const FILTERS: Array<{
   id: string;
@@ -35,6 +38,7 @@ interface ReelsTabProps {
   trip: Trip;
   tripCities: string[];
   currentUserId: string;
+  firebaseUid: string | null;
   /** Switches to the photo cards */
   toggle: ReactNode;
   /** Clip to start on, as given by parseReel */
@@ -51,6 +55,7 @@ export function ReelsTab({
   trip,
   tripCities,
   currentUserId,
+  firebaseUid,
   toggle,
   startId,
   onWatch,
@@ -68,10 +73,11 @@ export function ReelsTab({
   const catalog = useCatalog(tripCities);
 
   const links = trip.details?.links;
+  const { members } = trip;
   const citiesKey = tripCities.join("|");
   const clips = useMemo(
-    () => buildReelFeed(links ?? [], citiesKey.split("|")),
-    [links, citiesKey]
+    () => buildReelFeed(links ?? [], citiesKey.split("|"), (id) => members.find((m) => m.id === id)?.name),
+    [links, citiesKey, members]
   );
   const filters = FILTERS.filter((f) => f.id === "all" || clips.some(f.test));
   const chosen = filters.find((f) => f.id === filter) ?? FILTERS[0];
@@ -160,6 +166,7 @@ export function ReelsTab({
           {visible.map((clip, i) => (
             <Slide
               key={clip.id}
+              tripId={trip.id}
               clip={clip}
               active={i === index}
               near={Math.abs(i - index) <= 1}
@@ -179,6 +186,12 @@ export function ReelsTab({
         open={adding}
         currentUserId={currentUserId}
         onClose={() => setAdding(false)}
+        tripId={trip.id}
+        firebaseUid={firebaseUid}
+        known={(url) => {
+          const id = parseReel(url)?.id;
+          return clips.some((c) => c.shared && c.id === id);
+        }}
         onAdd={(link) => {
           const id = parseReel(link.url)?.id ?? null;
           // One that's already shared is shown instead of added again
@@ -214,6 +227,7 @@ function placeForGuide(
 }
 
 function Slide({
+  tripId,
   clip,
   active,
   near,
@@ -222,6 +236,7 @@ function Slide({
   onToggleSave,
   onRemove,
 }: {
+  tripId: string;
   clip: ReelClip;
   active: boolean;
   near: boolean;
@@ -236,15 +251,22 @@ function Slide({
   usePlaceDetails(near ? guide?.city : undefined);
   // The place's photo stands in until the video's own cover is here, and without a connection
   const photo = usePhoto(near ? checkedPhoto(guide?.name ?? "", guide?.city)?.url ?? guidePhotoUrl(guide ?? null) : null) ?? undefined;
+  const cover = useKeptCover(tripId, near ? clip.cover : undefined);
   if (!near) return <article className="reel-slide" inert aria-label={clip.title} />;
   const found = guide ? placeFor(guide) : null;
-  const embed = canLoad() ? clip.embedUrl : undefined;
-  const still = clip.coverUrl && !noCover && canLoad() ? clip.coverUrl : photo;
+  // Its own card isn't needed over a cover the trip keeps, and TikTok's is an advert on a phone
+  const advert = clip.id.startsWith("tt-") && matchMedia("(pointer: coarse)").matches;
+  const embed = canLoad() && !clip.cover && !advert ? clip.embedUrl : undefined;
+  const still = cover ? cover : clip.coverUrl && !noCover && canLoad() ? clip.coverUrl : photo;
 
   return (
     <article className="reel-slide" inert={!active} aria-label={clip.title}>
       <div className="reel-frame">
-        {still && <ReelStill key={still} src={still} onMissing={() => setNoCover(true)} />}
+        {still ? (
+          <ReelStill key={still} src={still} onMissing={() => setNoCover(true)} />
+        ) : (
+          <div className="reel-plain" aria-hidden="true">{reelApp(clip.url)}</div>
+        )}
         <a
           className="play-surface"
           href={clip.url}
@@ -306,10 +328,27 @@ function Slide({
           )}
           {/* The enlarged card leaves out whose video it is */}
           {guide?.creator && <small>{guide.creator}</small>}
+          {clip.sharedBy && <small>Shared by {clip.sharedBy}</small>}
         </div>
       </div>
     </article>
   );
+}
+
+/** The cover that was kept with the trip, once it's here */
+function useKeptCover(tripId: string, cover?: ImageAttachment): string | undefined {
+  const [found, setFound] = useState<{ id: string; src: string } | null>(null);
+  useEffect(() => {
+    if (!cover) return;
+    let current = true;
+    void getTripImageDataUrl(tripId, cover.id, cover.localDataUrl, cover.cloud).then((src) => {
+      if (current && src) setFound({ id: cover.id, src });
+    }, () => {});
+    return () => {
+      current = false;
+    };
+  }, [tripId, cover]);
+  return found && found.id === cover?.id ? found.src : undefined;
 }
 
 /** Pictures narrower than this turn to mush when they fill a phone */
@@ -370,61 +409,143 @@ function ReelCover({ src, upright }: { src: string; upright: boolean }) {
   );
 }
 
+const NOT_A_VIDEO = "That isn’t a link to an Instagram, TikTok, YouTube or Facebook video.";
+/** How long Add waits for a title and cover before going without */
+const TITLE_WAIT_MS = 4000;
+/** And then for its cover to be stored */
+const COVER_WAIT_MS = 4000;
+const orAfter = <T,>(work: Promise<T>, ms: number, instead: T) =>
+  Promise.race([work.catch(() => instead), new Promise<T>((resolve) => setTimeout(() => resolve(instead), ms))]);
+
 function AddReelSheet({
   open,
   currentUserId,
+  tripId,
+  firebaseUid,
+  known,
   onClose,
   onAdd,
 }: {
   open: boolean;
   currentUserId: string;
+  tripId: string;
+  firebaseUid: string | null;
+  /** Whether the feed has this one already */
+  known: (url: string) => boolean;
   onClose: () => void;
   onAdd: (link: SharedLink) => void;
 }) {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
+  const [looking, setLooking] = useState(false);
+  const [adding, setAdding] = useState(false);
+  /** The last link looked up, so adding it doesn't look again */
+  const lookup = useRef<{ url: string; found: Promise<FoundReel> } | null>(null);
+  /** The title that was filled in, which another link's may replace */
+  const filled = useRef("");
+  /** Changes when the sheet closes, so a link still being added then isn't */
+  const visit = useRef(0);
+  const linkBox = useRef<HTMLInputElement>(null);
+
+  function find(full: string): Promise<FoundReel> {
+    if (lookup.current?.url !== full) lookup.current = { url: full, found: findReel(full) };
+    return lookup.current.found;
+  }
 
   // The video's own title, unless one was typed
   useEffect(() => {
-    if (!open || !url.trim()) return;
+    const full = linkIn(url);
+    if (!open || !parseReel(full)) return;
     let current = true;
-    void reelTitle(linkIn(url)).then((found) => {
-      if (current && found) setTitle((typed) => typed || found);
-    });
+    // A link typed by hand is a different one with each letter
+    const wait = setTimeout(() => {
+      setLooking(true);
+      void find(full).then((found) => {
+        if (!current) return;
+        setLooking(false);
+        const before = filled.current;
+        filled.current = found.title;
+        setTitle((typed) => (!typed || typed === before ? found.title : typed));
+      });
+    }, 300);
     return () => {
       current = false;
+      clearTimeout(wait);
+      setLooking(false);
     };
   }, [open, url]);
 
+  useEffect(() => {
+    if (open) return;
+    visit.current += 1;
+    setAdding(false);
+  }, [open]);
+
   /** The link just copied from the app is usually the one to add */
   async function paste() {
-    const text = await navigator.clipboard?.readText().catch(() => "");
-    if (text && parseReel(linkIn(text))) {
+    let text: string;
+    try {
+      text = await copiedText();
+    } catch {
+      // Ready for a paste by hand, which is always allowed
+      linkBox.current?.focus();
+      setError(
+        matchMedia("(pointer: coarse)").matches
+          ? "This browser blocked the button. Press and hold the Link box, then tap Paste."
+          : "This browser blocked the button. Paste into the Link box with your keyboard."
+      );
+      return;
+    }
+    if (parseReel(linkIn(text))) {
       setUrl(linkIn(text));
       setError("");
     } else {
-      setError("Copy a video’s link first, or type it above.");
+      setError(text ? NOT_A_VIDEO : "Copy a video’s link first, or type it above.");
     }
   }
 
-  function submit(e: React.FormEvent) {
+  async function keepCover(dataUrl: string, label: string): Promise<ImageAttachment | undefined> {
+    const picture = await (await fetch(dataUrl)).blob();
+    return uploadTripImage({
+      tripId,
+      firebaseUid,
+      file: new File([picture], "cover", { type: picture.type }),
+      label,
+      uploadedBy: currentUserId,
+    });
+  }
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (adding) return;
     const full = linkIn(url);
     if (!parseReel(full)) {
-      setError("Use the full link to an Instagram, TikTok, YouTube or Facebook video.");
+      setError(NOT_A_VIDEO);
       return;
     }
+    const typed = title.trim();
+    const at = visit.current;
+    setAdding(true);
+    const found = await orAfter<FoundReel>(find(full), TITLE_WAIT_MS, { url: full, title: "" });
+    const name = typed || found.title || plainReelTitle(found.url);
+    const cover = found.cover && !known(found.url)
+      ? await orAfter(keepCover(found.cover, name), COVER_WAIT_MS, undefined)
+      : undefined;
+    if (visit.current !== at) return;
+    setAdding(false);
     onAdd({
       id: `lnk-${Date.now()}`,
-      url: full,
-      title: title.trim() || "Shared reel",
+      url: found.url,
+      title: name,
       tag: "reel",
+      ...(cover ? { cover } : {}),
       addedBy: currentUserId,
       addedAt: new Date().toISOString(),
     });
     setUrl("");
     setTitle("");
+    filled.current = "";
     setError("");
   }
 
@@ -434,15 +555,16 @@ function AddReelSheet({
       onClose={onClose}
       title="Add a reel"
       done={
-        <button type="submit" form="add-reel" className="sheet-done">
+        <button type="submit" form="add-reel" className="sheet-done" disabled={adding}>
           Add
         </button>
       }
     >
-      <form id="add-reel" onSubmit={submit} className="space-y-3" noValidate>
+      <form id="add-reel" onSubmit={(e) => void submit(e)} className="space-y-3" noValidate>
         <div className="slip">
         <Field label="Link">
           <input
+            ref={linkBox}
             type="text"
             inputMode="url"
             autoCapitalize="none"
@@ -467,7 +589,7 @@ function AddReelSheet({
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Optional"
+            placeholder={looking || adding ? "Finding its title…" : "Optional"}
             className="sheet-field w-full"
           />
         </Field>

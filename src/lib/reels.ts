@@ -1,6 +1,6 @@
 import { CITY_META_LIST, resolveCityMeta } from "@/lib/city-catalog";
 import { GUIDE, type GuideEntry } from "@/lib/guide";
-import type { SharedLink } from "@/types/trip";
+import type { ImageAttachment, SharedLink } from "@/types/trip";
 
 export interface ReelClip {
   id: string;
@@ -13,6 +13,10 @@ export interface ReelClip {
   subtitle: string;
   /** Links the group shared lead the feed */
   shared: boolean;
+  /** Who in the group shared it */
+  sharedBy?: string;
+  /** The cover kept with the trip */
+  cover?: ImageAttachment;
   /** Guide places or tips this video covers */
   guides: GuideEntry[];
 }
@@ -37,6 +41,9 @@ export function parseReel(
     const code = url.pathname.match(
       /^\/(?:(?!share\/)[\w.]+\/)?(?:p|reels?|tv)\/([\w-]{8,15})\/?$/
     )?.[1];
+    // What Instagram's Share button may copy, which doesn't say which video
+    const short = url.pathname.match(/^\/share\/(?:(?:reel|p)\/)?([\w-]{8,20})\/?$/)?.[1];
+    if (short) return { id: `ig-${short}` };
     return code
       ? { id: `ig-${code}`, ...(NO_COVER.has(code) ? {} : { embedUrl: `https://www.instagram.com/p/${code}/embed/` }) }
       : null;
@@ -70,7 +77,7 @@ export function parseReel(
   }
   if (host === "facebook.com") {
     // What Facebook's Share button copies. It doesn't say which video, so there is no embed
-    const short = url.pathname.match(/^\/share\/[rv]\/([\w-]{6,20})\/?$/)?.[1];
+    const short = url.pathname.match(/^\/share\/(?:[rv]\/)?([\w-]{6,20})\/?$/)?.[1];
     if (short) return { id: `fb-${short}` };
     const reel = url.pathname.match(/^\/reels?\/(\d{8,20})\/?$/)?.[1];
     if (reel) {
@@ -93,22 +100,50 @@ export function linkIn(text: string): string {
   return !link || /^https?:\/\//i.test(link) ? link : `https://${link}`;
 }
 
-/** A YouTube video's own title. The other apps don't give theirs out. */
-export async function reelTitle(url: string): Promise<string> {
-  if (!parseReel(url)?.id.startsWith("yt-")) return "";
-  try {
-    const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}`, {
-      signal: AbortSignal.timeout(4000),
-    });
-    return res.ok ? String((await res.json()).title ?? "") : "";
-  } catch {
-    return "";
+const TITLE_MAX = 70;
+
+/** The first line of a caption that says something, short enough for a title. */
+export function titleFromCaption(caption: string): string {
+  for (const raw of caption.split("\n")) {
+    const line = raw
+      .replace(/[#＃][\p{L}\p{M}\p{N}_]+/gu, "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/^[\s\-–—•.|]+|[\s\-–—•|]+$/g, "");
+    // "📍 Location:" only announces the next line
+    if (/[:：]$/.test(line) || (line.match(/\p{L}/gu)?.length ?? 0) < 3) continue;
+    if (line.length <= TITLE_MAX) return line;
+    const sentence = line.match(/^.{12,}?[.!?。！？](?=\s|$)/u)?.[0];
+    if (sentence && sentence.length <= TITLE_MAX) return sentence;
+    // By character, so an emoji isn't cut in half
+    const cut = [...line].slice(0, TITLE_MAX - 1).join("");
+    return `${cut.replace(/\s+\S*$/, "").replace(/[\s,;:\-–—]+$/, "")}…`;
   }
+  return "";
+}
+
+const APPS: Record<string, string> = { ig: "Instagram reel", tt: "TikTok", yt: "YouTube video", fb: "Facebook video" };
+
+/** Which app a video is on, such as "TikTok" */
+export const reelApp = (url: string) => APPS[parseReel(url)?.id.slice(0, 2) ?? ""] ?? "Reel";
+
+/** What a reel is called when nobody typed a title and its own couldn't be found. */
+export function plainReelTitle(url: string): string {
+  const app = reelApp(url);
+  const creator = app === "TikTok" ? new URL(url).pathname.match(/^\/(@[\w.-]+)\/video\//)?.[1] : undefined;
+  return creator ? `${app} by ${creator}` : app;
 }
 
 const GUIDE_COUNTRY = "Japan";
 
-export function buildReelFeed(links: SharedLink[], cities: string[]): ReelClip[] {
+/** What every reel without a title was once called */
+const OLD_TITLE = "Shared reel";
+
+export function buildReelFeed(
+  links: SharedLink[],
+  cities: string[],
+  nameOf?: (memberId: string) => string | undefined
+): ReelClip[] {
   const clips = new Map<string, ReelClip>();
   for (const link of links) {
     const reel = parseReel(link.url);
@@ -116,9 +151,11 @@ export function buildReelFeed(links: SharedLink[], cities: string[]): ReelClip[]
     clips.set(reel.id, {
       ...reel,
       url: link.url,
-      title: link.title,
+      title: link.title === OLD_TITLE ? plainReelTitle(link.url) : link.title,
       subtitle: link.note ?? "",
       shared: true,
+      sharedBy: nameOf?.(link.addedBy),
+      cover: link.cover,
       guides: [],
     });
   }
