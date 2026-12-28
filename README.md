@@ -11,7 +11,7 @@
 ### Multi-City Calendar & Drag-and-Drop Itinerary
 - **Tier Map:** In Explore, **Map** shows every place where it is, in its tier color, over Kansai's color-coded railway lines (© OpenStreetMap contributors, ODbL; rebuilt with `scripts/build-railways.mjs`).
 - **Four Plan Views:** **Day** (stops with photos, transit you add and ideas nearby), **Schedule** (hourly timeline for one day), **Agenda** (the whole trip as a list) and **All days** (multi-column hourly grid with side-by-side overlap lanes).
-- **Subway Suggestions:** Between two stops in Seoul or Busan, the plan offers the subway with its usual daytime time and fare. The transit form fills in the time, line and fare between two stations. When the time isn't known well enough, nothing is offered. Built from open data by Seoul Metro, Busan Transportation Corporation and Korea National Railway (data.go.kr), and Wikidata (CC0). The airport train, Shinbundang and Gyeongui–Jungang lines have no open timetable, so their times were read from Seoul Metro's route planner.
+- **Transit Suggestions:** Between two stops in Seoul or Busan, the plan offers the subway with its usual daytime time and fare, and draws its transfers. In Seoul it also weighs up direct buses at that hour, and the transit form shows how long each takes. Walks to and from stations follow real streets to a numbered exit for places in Explore, and are estimated for others. The form fills in the time, line and fare between two stations. When the time isn't known well enough, nothing is offered. Built from open data by Seoul Metro, Busan Transportation Corporation and Korea National Railway (data.go.kr), the Seoul Metropolitan Government (bus times and fares), OpenStreetMap (walks) and Wikidata (CC0). The airport train, Shinbundang and Gyeongui–Jungang lines have no open timetable, so their times were read from Seoul Metro's route planner.
 - **Multi-City Day Headers:** Tag each day with its city or transfer route (e.g., `Tokyo`, `Tokyo → Kyoto`, `Kyoto → Osaka`), add day-level notes, and pin all-day items like hotels or rail passes.
 - **Ideas & Saved Places Beside the Plan:** Drag a place onto a day or hour, move stops across days, pull a stop's lower bar to change its length, or tap **+** to add it to the open day. Every change can be undone.
 - **Notes on Every Stop:** Attach booking references, tips, or meeting reminders to each itinerary item.
@@ -19,7 +19,7 @@
 ### Custom Place Lists, English OSM Map & \$0 Google Maps Integration
 - **Custom Location Lists & Templates:** Organize saved spots into custom lists with a live **Pin Color Picker** (8 presets + custom color picker), or one-tap add from 8 category templates (*Restaurants*, *Activities*, *Sights & Landmarks*, *Shopping*, *Cafes & Coffee*, *Hotels & Stays*, *Transit Hubs*, *Nightlife & Bars*).
 - **Built-In English OpenStreetMap (`Map (OSM)`):** Powered by **MapLibre GL + OpenFreeMap** vector tiles (\$0, no API key) with runtime English label enforcement (`name:en`) so destinations like Japan and Korea always render in English.
-- **\$0 Google Maps Viewing & `.KML` Export:** Open up to 10 stops from any list directly in Google Maps (`hl=en`), open individual pins in Google Maps, or export a folder-grouped **`.kml`** file for **Google My Maps** (viewable inside the native Google Maps app under **You → Maps**).
+- **\$0 Google Maps Viewing & `.KML` Export:** Open up to 10 stops from any list directly in Google Maps (`hl=en`), open individual pins in Google Maps, open directions for a ride (with Naver Map as a second choice in Korea), or export a folder-grouped **`.kml`** file for **Google My Maps** (viewable inside the native Google Maps app under **You → Maps**).
 
 ### Trip Details (Flights, Shared Reels/Links & Notes)
 - **Flight Details:** Log outbound, return, or connecting flights with airline, flight number, route (`MNL → NRT`), times, terminal, baggage notes, and 1-tap **PNR copy**.
@@ -152,7 +152,7 @@ data/guide.json              # Winter guide entries, matched to catalog places b
 photos/guide/                # Guide photos. All of photos/ is in Cloudflare, not in git (cloudflare/README.md)
 data/place-photos.json       # Checked Wikimedia Commons photos for catalog places, with credits
 public/details/              # Photo credits, confirmed facts and bookings by city, made from data/ by scripts/place-details.mjs. The app loads those of a trip's cities
-public/transit/              # Subway times and fares by city, made by scripts/build-transit.mjs. Each file has an `until` date: past it the app stops suggesting, until the file is rebuilt
+public/transit/              # Subway times and fares by city, made by scripts/build-transit.mjs, Seoul's buses, made by scripts/build-buses.mjs, walks to station exits, made by scripts/build-walks.mjs, and dated fares, checked by scripts/check-fares.mjs. .github/workflows/refresh-transit.yml runs them all: fares weekly, the rest monthly. Timetable and bus files have an `until` date: past it the app stops suggesting, until they're rebuilt
 photos/places/               # Those photos, named by catalog id
 data/non-commercial-photos.json # Photos from other sites, with their pages. No free license: remove them before any commercial use
 photos/non-commercial-photos/   # Those photos

@@ -8,7 +8,7 @@ import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag"
 import { KlookBadge } from "@/components/KlookOptions";
 import { DayLockMark, LockMark, ownLock } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
-import { SuggestedLine, TransitLine, WalkLine, isTransit } from "./TransitLine";
+import { LastWalkLine, SuggestedLine, TransitLine, WalkLine, isTransit } from "./TransitLine";
 import { EmptyMark } from "@/components/Postcards";
 import { IconButton } from "@/components/Shell";
 import { useCanEdit } from "@/lib/can-edit";
@@ -16,7 +16,8 @@ import { useGlide } from "@/lib/motion";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
 import { placeInOrder } from "@/lib/reorder";
-import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
+import { savedLegs, suggestRides, walkFromStation, type RideSuggestion, type Walk } from "@/lib/suggest-ride";
+import type { SubwayRide } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
 import { formatMinutesToTime } from "@/lib/travel";
 import {
@@ -81,6 +82,10 @@ export const DayList = memo(function DayList({
   const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
   const nets = useNetworks(day);
   const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
+  const legs = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
+    .map((item) => [item.id, savedLegs(nets, item.ride, item.startMinutes) ?? undefined])), [trip, day, nets]);
+  const lastWalks = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
+    .map((item) => [item.id, walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets]);
   const canAdd = useCanEdit() && !day.locked;
   const allDay = getDayAllDayItems(trip, day.id);
   const name = `${weekday.format(new Date(`${day.date}T12:00:00Z`))}, ${formatDayShortDate(day.date)}`;
@@ -220,6 +225,8 @@ export const DayList = memo(function DayList({
             day={day}
             item={item}
             compactTransit={isTransit(item)}
+            legs={legs.get(item.id)}
+            after={lastWalks.get(item.id)}
             first={i === 0}
             last={i === stops.length - 1}
             lifting={carried === item.id}
@@ -228,7 +235,7 @@ export const DayList = memo(function DayList({
             onSelect={onSelectItem}
           />
           {rides.has(item.id) && (
-            <li className="day-transit ride-suggested">
+            <li className="day-transit ride-suggested" data-walk="">
               <SuggestedLine ride={rides.get(item.id)!} onAdd={canAdd ? onAddRide : undefined} />
             </li>
           )}
@@ -259,6 +266,8 @@ const Stop = memo(function Stop({
   day,
   item,
   compactTransit,
+  legs,
+  after,
   first,
   last,
   lifting,
@@ -270,6 +279,9 @@ const Stop = memo(function Stop({
   day: TripDay;
   item: ItineraryItem;
   compactTransit: boolean;
+  legs?: SubwayRide;
+  /** The walk from where it ends to the next stop */
+  after?: Walk;
   first: boolean;
   last: boolean;
   lifting: boolean;
@@ -290,7 +302,7 @@ const Stop = memo(function Stop({
       // A ride with nothing before or after it is where the line starts or stops
       data-starts={compactTransit && first ? "" : undefined}
       data-ends={compactTransit && last ? "" : undefined}
-      data-walk={walk ? "" : undefined}
+      data-walk={walk || after ? "" : undefined}
       data-when={when}
       aria-current={when === "now" ? "time" : undefined}
       data-lifting={lifting ? "" : undefined}
@@ -302,7 +314,8 @@ const Stop = memo(function Stop({
       {compactTransit ? (
         <button type="button" className="transit-action" aria-haspopup="dialog" onClick={() => onSelect(item)}>
           {walk && <WalkLine item={item} />}
-          <TransitLine item={item} day={day} warning={issues.join(". ")} />
+          <TransitLine item={item} day={day} warning={issues.join(". ")} legs={legs} underWalk={walk} after={after} />
+          {after && <LastWalkLine item={item} walk={after} />}
         </button>
       ) : <>
       <button

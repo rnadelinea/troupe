@@ -1,0 +1,1556 @@
+s,ko,en,c,lines
+http://www.wikidata.org/entity/Q708373,연호역,Yeonho Station,Point(128.671389 35.846667),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708357,신매역,Sinmae Station,Point(128.705 35.840833),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708322,범어역,Beomeo Station,Point(128.626111 35.859167),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708278,고산역,Gosan Station,Point(128.693056 35.843056),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708254,내당역,Naedang Station,Point(128.56472222 35.86027778),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708052,대실역,Daesil Station,Point(128.46555556 35.85722222),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708037,다사역,Dasa Station,Point(128.45777778 35.86527778),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q708001,이곡역,Igok Station,Point(128.51583333 35.85055556),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q707907,반고개역,Bangogae Station,Point(128.573611 35.8625),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q707888,두류역,Duryu Station,Point(128.55527778 35.85722222),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q707855,강창역,Gangchang Station,Point(128.47916667 35.85305556),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q707835,감삼역,Gamsam Station,Point(128.54805556 35.85444444),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q492423,임당역,Imdang Station,Point(128.736389 35.833889),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q492223,영남대역,Yeungnam University Station,Point(128.753611 35.835833),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q492199,정평역,Jeongpyeong Station,Point(128.729444 35.833889),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q625664,성서산업단지역,Seongseo Industrial Complex Station,Point(128.50722222 35.85166667),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q695096,대공원역,Daegu Grand Park Station,Point(128.680278 35.8425),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624859,만촌역,Manchon Station,Point(128.644722 35.858889),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624836,용산역,Yongsan Station,Point(128.529 35.8491),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624826,경대병원역,Kyungpook National University Hospital Station,Point(128.60333333 35.86305556),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624807,반월당역,Banwoldang Station,Point(128.59333333 35.86472222),대구 도시철도 2호선|대구 도시철도 1호선
+http://www.wikidata.org/entity/Q625621,대구은행역,Daegu Bank Station,Point(128.613889 35.859722),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q625426,사월역,Sawol Station,Point(128.716389 35.836944),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624503,문양역,Munyang Station,Point(128.436944444 35.864166666),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624326,담티역,Damti Station,Point(128.653888888 35.854722222),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624227,죽전역,Jukjeon Station,Point(128.53861111 35.85083333),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q624061,청라언덕역,Cheongna Hill Station,Point(128.58305556 35.865),대구 도시철도 2호선|대구 도시철도 3호선
+http://www.wikidata.org/entity/Q623982,수성구청역,Suseong-gu Office Station,Point(128.635556 35.858889),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q623524,계명대역,Keimyung University Station,Point(128.49166667 35.85138889),대구 도시철도 2호선
+http://www.wikidata.org/entity/Q1333531,제진역,Jejin Station,Point(128.389 38.56808333),동해북부선
+http://www.wikidata.org/entity/Q1596501,덕진역,,Point(127.123964 35.843917),전라선
+http://www.wikidata.org/entity/Q1596428,괴목역,,Point(127.4267166 35.0953841),전라선
+http://www.wikidata.org/entity/Q1596231,옹정역,,Point(127.2957797 35.3542448),전라선
+http://www.wikidata.org/entity/Q1592806,신풍역,,Point(127.610405 34.844992),전라선
+http://www.wikidata.org/entity/Q1592442,미평역,,Point(127.703163 34.768135),전라선
+http://www.wikidata.org/entity/Q1592352,만성역,,Point(127.7450699 34.7726455),전라선
+http://www.wikidata.org/entity/Q1592304,동순천역,,Point(127.491521 34.956305),전라선
+http://www.wikidata.org/entity/Q1596702,여수항역,Yeosuhang Station,Point(127.7544029 34.7423696),전라선
+http://www.wikidata.org/entity/Q1596631,성산역,Seongsan Station,Point(127.5457788 34.9248427),전라선|전경삼각선
+http://www.wikidata.org/entity/Q1596294,춘포역,Chunpo Station,Point(127.004722222 35.903888888),전라선
+http://www.wikidata.org/entity/Q1596196,아중역,Ajung Station,Point(127.176 35.8295),전라선
+http://www.wikidata.org/entity/Q1596176,송천역,Songcheon Station,Point(127.121567 35.870243),전라선
+http://www.wikidata.org/entity/Q1596130,산성역,Sanseong Station,Point(127.3626425 35.4405846),전라선
+http://www.wikidata.org/entity/Q1596103,봉천역,Bongcheon Station,Point(127.31397222 35.58147222),전라선
+http://www.wikidata.org/entity/Q1592964,오류역,Oryu Station,Point(127.3222432 35.60361),전라선
+http://www.wikidata.org/entity/Q1233965,동익산역,Dongiksan Station,Point(126.9570275 35.9212016),전라선|익산삼각선
+http://www.wikidata.org/entity/Q1233640,삼례역,Samnye Station,Point(127.064 35.9067),전라선
+http://www.wikidata.org/entity/Q1233634,동산역,Dongsan Station,Point(127.0877788 35.8749175),전라선
+http://www.wikidata.org/entity/Q1232990,신리역,Sin-ri Station,Point(127.2065631 35.773032),전라선
+http://www.wikidata.org/entity/Q1232982,죽림온천역,Jungnim oncheon Station,Point(127.2285 35.73383333),전라선
+http://www.wikidata.org/entity/Q1232977,관촌역,Gwanchon Station,Point(127.27661111 35.66194444),전라선
+http://www.wikidata.org/entity/Q1232973,임실역,Imsil Station,Point(127.29 35.6331),전라선
+http://www.wikidata.org/entity/Q1232964,오수역,Osu Station,Point(127.321 35.5429),전라선
+http://www.wikidata.org/entity/Q1232955,서도역,Seodo Station,Point(127.330961 35.4919576),전라선
+http://www.wikidata.org/entity/Q1232590,남원역,Namwon Station,Point(127.361819444 35.411202777),전라선
+http://www.wikidata.org/entity/Q1232243,주생역,Jusaeng Station,Point(127.3173843 35.3765271),전라선
+http://www.wikidata.org/entity/Q1232235,금지역,Geumji Station,Point(127.2902175 35.3291179),전라선
+http://www.wikidata.org/entity/Q1232230,곡성역,Gokseong Station,Point(127.304 35.2837),전라선
+http://www.wikidata.org/entity/Q1232224,압록역,Amnok Station,Point(127.3735693 35.1987135),전라선
+http://www.wikidata.org/entity/Q1232219,구례구역,Guryegu Station,Point(127.453 35.1635),전라선
+http://www.wikidata.org/entity/Q1232213,봉덕역,Bongdeok Station,Point(127.4570311 35.1344932),전라선
+http://www.wikidata.org/entity/Q1232201,개운역,Gaeun Station,Point(127.453573 35.0271772),전라선
+http://www.wikidata.org/entity/Q1163443,동운역,Dongun Station,Point(127.4789159 35.0080908),전라선
+http://www.wikidata.org/entity/Q1163323,율촌역,Yulchon Station,Point(127.576771 34.875496),전라선
+http://www.wikidata.org/entity/Q1163317,덕양역,Deogyang Station,Point(127.6274865 34.8121726),전라선
+http://www.wikidata.org/entity/Q1163006,여천역,Yeocheon Station,Point(127.664 34.7791),전라선
+http://www.wikidata.org/entity/Q1162912,여수엑스포역,Yeosu-Expo Station,Point(127.749 34.7531),전라선
+http://www.wikidata.org/entity/Q100882,익산역,Iksan Station,Point(126.945797222 35.941636111),전라선|장항선|호남선|호남고속철도
+http://www.wikidata.org/entity/Q624605,전주역,Jeonju Station,Point(127.1618 35.8498),전라선
+http://www.wikidata.org/entity/Q624385,순천역,Suncheon Station,Point(127.502 34.9464),전라선|경전선
+http://www.wikidata.org/entity/Q58919,영주역,Yeongju Station,Point(128.625747222 36.810936111),경북선|중앙선|영동선
+http://www.wikidata.org/entity/Q54286,김천역,Gimcheon Station,Point(128.114722222 36.123333333),경북선|경부선
+http://www.wikidata.org/entity/Q1597721,송암역,Songam Station,Point(128.2911474 36.6196588),경북선
+http://www.wikidata.org/entity/Q1597587,백원역,Baegwon Station,Point(128.1751 36.482),경북선
+http://www.wikidata.org/entity/Q1593105,율현역,Yulhyeon Station,Point(128.3605594 36.6379285),경북선
+http://www.wikidata.org/entity/Q1592894,양정역,Yangjeong Station,Point(128.1670481 36.5082941),경북선
+http://www.wikidata.org/entity/Q1592835,아천역,Acheon Station,Point(128.119469 36.179636),경북선
+http://www.wikidata.org/entity/Q1592534,산양역,Sanyang Station,Point(128.2562948 36.6098201),경북선
+http://www.wikidata.org/entity/Q1592489,보문역,Bomun Station,Point(128.5173701 36.6760285),경북선
+http://www.wikidata.org/entity/Q1592462,반구역,Bangu Station,Point(128.583253 36.7679725),경북선
+http://www.wikidata.org/entity/Q1592428,미산역,Misan Station,Point(128.5158569 36.6638954),경북선
+http://www.wikidata.org/entity/Q1592417,미룡역,Miryong Station,Point(128.5723704 36.7395641),경북선
+http://www.wikidata.org/entity/Q1592321,두원역,Duwon Station,Point(128.101472 36.220917),경북선
+http://www.wikidata.org/entity/Q1592309,동예천역,Dongyecheon Station,Point(128.4581981 36.6483615),경북선
+http://www.wikidata.org/entity/Q1592052,고평역,Gopyeong Station,Point(128.4811763 36.6414274),경북선
+http://www.wikidata.org/entity/Q1591990,가동역,Gadong Station,Point(128.390872 36.6343559),경북선
+http://www.wikidata.org/entity/Q1464828,어등역,Eodeung Station,Point(128.5601446 36.7154299),경북선
+http://www.wikidata.org/entity/Q1464818,예천역,Yecheon Station,Point(128.444 36.6478),경북선
+http://www.wikidata.org/entity/Q1464812,개포역,Gaepo Station,Point(128.328621 36.626918),경북선
+http://www.wikidata.org/entity/Q1464807,용궁역,Yonggung Station,Point(128.273 36.6069),경북선
+http://www.wikidata.org/entity/Q1464797,점촌역,Jeomchon Station,Point(128.20335278 36.59560833),경북선
+http://www.wikidata.org/entity/Q1464787,함창역,Hamchang Station,Point(128.174864 36.569664),경북선
+http://www.wikidata.org/entity/Q1464759,상주역,Sangju Station,Point(128.16390278 36.41039167),경북선
+http://www.wikidata.org/entity/Q1464748,청리역,Cheongni Station,Point(128.128885 36.339138),경북선
+http://www.wikidata.org/entity/Q1464728,옥산역,Oksan Station,Point(128.09442778 36.28292222),경북선
+http://www.wikidata.org/entity/Q260664,명동역,Myeongdong Station,Point(128.733027777 36.56275),경북선
+http://www.wikidata.org/entity/Q623565,안동역,Andong Station,Point(128.6748826 36.5751079),경북선|중앙선
+http://www.wikidata.org/entity/Q110463582,,,Point(127.04823 37.58059),경원선|중앙선|수도권 전철 수인·분당선|수도권 전철 중앙선
+http://www.wikidata.org/entity/Q55633,소요산역,Soyosan Station,Point(127.060833333 37.948611111),경원선
+http://www.wikidata.org/entity/Q55632,신탄리역,Sintan-ri Station,Point(127.13968611 38.21296667),경원선
+http://www.wikidata.org/entity/Q34696,옥수역,Oksu Station,Point(127.018880555 37.540611111),경원선|서울 지하철 3호선|수도권 전철 중앙선
+http://www.wikidata.org/entity/Q111421947,용산역 (수도권 전철),Yongsan station (Seoul Metropolitan Subway),Point(126.96509 37.53014),경원선|수도권 전철 1호선|경부선|수도권 전철 경의·중앙선
+http://www.wikidata.org/entity/Q17184,왕십리역,Wangsimni Station,Point(127.038632 37.56131),경원선|수도권 전철 5호선|분당선|서울 지하철 2호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q1593093,월정리역,Woljeong-ri Station,Point(127.227119444 38.308341666),경원선
+http://www.wikidata.org/entity/Q1592725,수철리역,Sucheol-ri Station,Point(127.022981 37.54335),경원선
+http://www.wikidata.org/entity/Q498132,석계역,Seokgye Station,Point(127.065277777 37.614722222),경원선|서울 지하철 6호선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490460,신설동역,Sinseol-dong Station,Point(127.02345 37.57548),경원선|경부선|서울 지하철 2호선|서울 지하철 1호선|서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q490519,창동역,Chang-dong Station,Point(127.046944444 37.6525),경원선|서울 지하철 4호선
+http://www.wikidata.org/entity/Q58956,서빙고역,Seobinggo Station,Point(126.988558333 37.519569444),경원선|수도권 전철 중앙선
+http://www.wikidata.org/entity/Q58953,응봉역,Eungbong Station,Point(127.035183333 37.550833333),경원선|수도권 전철 중앙선
+http://www.wikidata.org/entity/Q58955,한남역,Hannam Station,Point(127.008097222 37.529130555),경원선|수도권 전철 중앙선
+http://www.wikidata.org/entity/Q58951,회기역,Hoegi Station,Point(127.057222222 37.589166666),경원선|수도권 전철 1호선|중앙선
+http://www.wikidata.org/entity/Q497916,구로역,Guro Station,Point(126.882222222 37.503055555),경원선|수도권 전철 1호선|경부선|경인선
+http://www.wikidata.org/entity/Q58957,이촌역,Ichon Station,Point(126.973161111 37.522538888),경원선|서울 지하철 4호선|수도권 전철 중앙선
+http://www.wikidata.org/entity/Q492003,백마고지역,Baengmagoji Station,Point(127.1661 38.2574),경원선
+http://www.wikidata.org/entity/Q490310,도봉역,Dobong Station,Point(127.045277777 37.679166666),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490297,가능역,Ganeung Station,Point(127.044166666 37.748333333),경원선|수도권 전철 1호선|교외선
+http://www.wikidata.org/entity/Q483775,전곡역,Jeongok Station,Point(127.071 38.0246),경원선
+http://www.wikidata.org/entity/Q483764,신망리역,Sinmang-ri Station,Point(127.08363889 38.13818889),경원선
+http://www.wikidata.org/entity/Q483650,청산역,Cheongsan station,Point(127.0745124 37.9951914),경원선
+http://www.wikidata.org/entity/Q483548,한탄강역,Hantangang Station,Point(127.065 38.0071),경원선
+http://www.wikidata.org/entity/Q483440,동두천중앙역,Dongducheon Jungang Station,Point(127.056388888 37.902222222),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q483443,덕계역,Deokgye Station,Point(127.056388888 37.818888888),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490265,신이문역,Sinimun Station,Point(127.0675 37.6025),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490254,회룡역,Hoeryong Station,Point(127.04732 37.72411),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q483432,동두천역,Dongducheon Station,Point(127.054722222 37.927777777),경원선
+http://www.wikidata.org/entity/Q483397,덕정역,Deokjeong Station,Point(127.061388888 37.844444444),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q483399,지행역,Jihaeng Station,Point(127.055555555 37.892222222),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q483359,녹양역,Nogyang Station,Point(127.041944444 37.758888888),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q483335,양주역,Yangju Station,Point(127.044722222 37.774444444),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q483287,보산역,Bosan Station,Point(127.057222222 37.913611111),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490241,월계역,Wolgye Station,Point(127.058055555 37.631666666),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490237,망월사역,Mangwolsa Station,Point(127.0475 37.710277777),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490234,의정부역,Uijeongbu Station,Point(127.046111111 37.738055555),경원선|수도권 전철 1호선|교외선
+http://www.wikidata.org/entity/Q490070,외대앞역,Hankuk University of Foreign Studies Station,Point(127.062777777 37.595),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490064,광운대역,Kwangwoon University Station,Point(127.061388888 37.623055555),경원선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q625015,철원역,Cheorwon Station,Point(127.197 38.2768),경원선|금강산선
+http://www.wikidata.org/entity/Q624693,마전역,Majeon Station (Yangju),Point(127.0500592 37.7927617),경원선
+http://www.wikidata.org/entity/Q490629,녹천역,Nokcheon Station,Point(127.050833333 37.644722222),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q490625,방학역,Banghak Station,Point(127.044166666 37.667222222),경원선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q68633,도봉산역,Dobongsan Station,Point(127.045833333 37.689444444),경원선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q483790,연천역,Yeoncheon Station,Point(127.074 38.1017),경원선
+http://www.wikidata.org/entity/Q483787,대광리역,Daegwang-ri Station,Point(127.10788333 38.18341111),경원선
+http://www.wikidata.org/entity/Q1593174,정봉역,,Point(127.392349 36.647091),충북선
+http://www.wikidata.org/entity/Q1591858,서청주역,,Point(127.4342636 36.6444658),충북선
+http://www.wikidata.org/entity/Q1591838,산척역,,Point(127.9708368 37.0631862),충북선
+http://www.wikidata.org/entity/Q1591826,미호역,,Point(127.3590904 36.6240027),충북선
+http://www.wikidata.org/entity/Q1591800,도안역,,Point(127.6144847 36.8134989),충북선
+http://www.wikidata.org/entity/Q1591777,금암역,,Point(127.556122 36.755383),충북선
+http://www.wikidata.org/entity/Q54285,오송역,Osong Station,Point(127.3278 36.620791666),충북선|호남선|경부고속철도|오송선|호남고속철도
+http://www.wikidata.org/entity/Q50014,충주역,Chungju Station,Point(127.9087839 36.976072),충북선
+http://www.wikidata.org/entity/Q812512,삼탄역,Samtan Station,Point(128.038561 37.073084),충북선
+http://www.wikidata.org/entity/Q812515,공전역,Gongjeon Station,Point(128.0781627 37.1008564),충북선
+http://www.wikidata.org/entity/Q812504,동량역,Dongnyang Station,Point(127.9706121 37.0333184),충북선
+http://www.wikidata.org/entity/Q812497,목행역,Mokhaeng Station,Point(127.9324273 37.0170387),충북선
+http://www.wikidata.org/entity/Q812487,달천역,Dalcheon Station,Point(127.8800582 36.9607072),충북선
+http://www.wikidata.org/entity/Q812483,주덕역,Judeok Station,Point(127.802332 36.973374),충북선
+http://www.wikidata.org/entity/Q812475,소이역,Soi Station,Point(127.7563538 36.9224931),충북선
+http://www.wikidata.org/entity/Q812458,음성역,Eumseong Station,Point(127.703902 36.92603),충북선
+http://www.wikidata.org/entity/Q812455,보천역,Bocheon Station,Point(127.6588064 36.8767276),충북선
+http://www.wikidata.org/entity/Q812316,증평역,Jeungpyeong Station,Point(127.583177 36.778108),충북선
+http://www.wikidata.org/entity/Q812309,내수역,Naesu Station,Point(127.5364007 36.7284212),충북선
+http://www.wikidata.org/entity/Q812302,청주공항역,Cheongju Int'l Airport Station,Point(127.4896947 36.7213653),충북선
+http://www.wikidata.org/entity/Q812295,오근장역,Ogeunjang Station,Point(127.4785183 36.6999078),충북선
+http://www.wikidata.org/entity/Q812289,청주역,Cheongju Station,Point(127.392 36.6467),충북선
+http://www.wikidata.org/entity/Q188312,조치원역,Jochiwon Station,Point(127.295427777 36.604336111),충북선|경부선
+http://www.wikidata.org/entity/Q620017,봉양역,Bongyang Station,Point(128.129832 37.130314),충북선|중앙선
+http://www.wikidata.org/entity/Q104615110,신월역,Sinwol Station,Point(128.7682048 35.2270594),경전선
+http://www.wikidata.org/entity/Q1597026,반성역,Banseong Station,Point(128.258055555 35.174722222),경전선
+http://www.wikidata.org/entity/Q1593317,평촌역,Pyeongchon Station,Point(128.33105556 35.18631944),경전선
+http://www.wikidata.org/entity/Q1593264,진주수목원역,Jinju-sumogwon Station,Point(128.293 35.1675),경전선
+http://www.wikidata.org/entity/Q1593255,진성역,Jinseong Station,Point(128.22715556 35.16093056),경전선
+http://www.wikidata.org/entity/Q1593123,입교역,Ipgyo Station,Point(126.9851756 34.9332122),경전선
+http://www.wikidata.org/entity/Q1593061,원북역,Wonbuk Station,Point(128.326 35.2336),경전선
+http://www.wikidata.org/entity/Q1592871,앵남역,Aengnam Station,Point(126.9079 35.0505),경전선
+http://www.wikidata.org/entity/Q1592782,신음역,Sineum Station,Point(128.3856032 35.2634936),경전선
+http://www.wikidata.org/entity/Q1592721,수덕역,Sudeok Station,Point(127.4584407 34.8837035),경전선
+http://www.wikidata.org/entity/Q1592662,석정리역,Seokjeong-ri Station,Point(126.9620804 34.9552434),경전선
+http://www.wikidata.org/entity/Q1592540,산인역,Sanin Station,Point(128.45471389 35.27221111),경전선
+http://www.wikidata.org/entity/Q1592477,벽도역,Byeokdo Station,Point(126.9030296 35.1347321),경전선
+http://www.wikidata.org/entity/Q1592358,만수역,Mansu Station,Point(126.9526744 35.0188799),경전선
+http://www.wikidata.org/entity/Q1592265,도림역,Dorim Station,Point(127.0108524 34.8668558),경전선
+http://www.wikidata.org/entity/Q1592183,내동역,Naedong Station,Point(128.0674693 35.1612233),경전선
+http://www.wikidata.org/entity/Q1592151,남문산역,Nammunsan Station,Point(128.16266667 35.16486944),경전선
+http://www.wikidata.org/entity/Q1592146,남광주역,Namgwangju Station (defunct station),Point(126.922 35.1388),경전선
+http://www.wikidata.org/entity/Q1592081,구마산역,Gumasan Station,Point(128.5749777 35.2112524),경전선
+http://www.wikidata.org/entity/Q1592025,개양역,Gaeyang Station,Point(128.116 35.1541),경전선
+http://www.wikidata.org/entity/Q1592014,갈촌역,Galchon Station,Point(128.211 35.1459),경전선
+http://www.wikidata.org/entity/Q1333541,동송정역,Dongsongjeong Station,Point(126.81678056 35.14524167),경전선
+http://www.wikidata.org/entity/Q1333519,효천역,Hyocheon Station,Point(126.87666667 35.10276111),경전선
+http://www.wikidata.org/entity/Q1333513,남평역,Nampyeong Station,Point(126.8718 35.0569),경전선
+http://www.wikidata.org/entity/Q1333500,화순역,Hwasun Station,Point(126.96197778 35.05132778),경전선
+http://www.wikidata.org/entity/Q1333492,능주역,Neungju Station,Point(126.964 34.9866),경전선
+http://www.wikidata.org/entity/Q1333473,명봉역,Myeongbong Station,Point(127.07607778 34.82758889),경전선
+http://www.wikidata.org/entity/Q1333428,보성역,Boseong Station,Point(127.08267778 34.76671389),경전선
+http://www.wikidata.org/entity/Q1333414,득량역,Deungnyang Station,Point(127.17 34.7615),경전선
+http://www.wikidata.org/entity/Q1333402,예당역,Yedang Station,Point(127.203 34.7787),경전선
+http://www.wikidata.org/entity/Q1333397,조성역,Joseong Station,Point(127.2481 34.8068),경전선
+http://www.wikidata.org/entity/Q1333183,벌교역,Beolgyo Station,Point(127.34574722 34.84181667),경전선
+http://www.wikidata.org/entity/Q1333147,원창역,Wonchang Station,Point(127.448 34.8659),경전선
+http://www.wikidata.org/entity/Q1332821,평화역,Pyeonghwa Station,Point(127.5509135 34.9428734),경전선|전경삼각선
+http://www.wikidata.org/entity/Q1332815,광양역,Gwangyang Station,Point(127.587777777 34.956111111),경전선
+http://www.wikidata.org/entity/Q1332806,골약역,Goryak Station,Point(127.6569886 34.9600689),경전선
+http://www.wikidata.org/entity/Q1332799,옥곡역,Okgok Station,Point(127.69465833 34.98951111),경전선
+http://www.wikidata.org/entity/Q1332788,진상역,Jinsang Station,Point(127.7198 35.0165),경전선
+http://www.wikidata.org/entity/Q1332777,하동역,Hadong Station,Point(127.7618504 35.0636853),경전선
+http://www.wikidata.org/entity/Q1332768,횡천역,Hoengcheon Station,Point(127.8015652 35.0993342),경전선
+http://www.wikidata.org/entity/Q1332753,양보역,Yangbo Station,Point(127.8438 35.09),경전선
+http://www.wikidata.org/entity/Q1332428,유수역,Yusu Station,Point(128.0287498 35.1275275),경전선
+http://www.wikidata.org/entity/Q1332422,군북역,Gunbuk Station,Point(128.3504521 35.2515182),경전선
+http://www.wikidata.org/entity/Q1332418,함안역,Haman Station,Point(128.4247926 35.2492534),경전선
+http://www.wikidata.org/entity/Q1332410,중리역,Jung-ri Station,Point(128.519166666 35.249722222),경전선
+http://www.wikidata.org/entity/Q1332406,다솔사역,Dasolsa Station,Point(127.934849 35.111122),경전선
+http://www.wikidata.org/entity/Q1332399,완사역,Wansa Station,Point(127.977 35.1341),경전선
+http://www.wikidata.org/entity/Q1332395,용강역,Yonggang Station,Point(128.6391634 35.2711843),경전선|덕산선
+http://www.wikidata.org/entity/Q1332386,창원중앙역,Changwon Jungang Station,Point(128.7018634 35.2422677),경전선
+http://www.wikidata.org/entity/Q1332331,진례역,Jillye Station,Point(128.763 35.2665),경전선
+http://www.wikidata.org/entity/Q1332309,진영역,Jinyeong Station,Point(128.773888888 35.298611111),경전선
+http://www.wikidata.org/entity/Q1239952,한림정역,Hallimjeong Station,Point(128.803530555 35.321555555),경전선
+http://www.wikidata.org/entity/Q625860,북천역,Bukcheon Station,Point(127.8836197 35.1116697),경전선
+http://www.wikidata.org/entity/Q626193,창원역,Changwon Station,Point(128.608532 35.25884),경전선
+http://www.wikidata.org/entity/Q320636,광곡역,Gwanggok Station,Point(127.0730823 34.7964865),경전선
+http://www.wikidata.org/entity/Q477097,삼랑진역,Samnangjin Station,Point(128.843055555 35.399166666),경전선|경부선
+http://www.wikidata.org/entity/Q625223,구룡역,Guryong Station,Point(127.41710556 34.84126111),경전선
+http://www.wikidata.org/entity/Q389035,진주역,Jinju Station,Point(128.118055555 35.15),경전선
+http://www.wikidata.org/entity/Q489731,광주역,Gwangju Station,Point(126.909236111 35.165327777),경전선|광주선
+http://www.wikidata.org/entity/Q624500,광주송정역,Gwangju Songjeong Station,Point(126.790233333 35.137844444),경전선|호남선|호남고속철도
+http://www.wikidata.org/entity/Q624369,이양역,Iyang Station,Point(126.990025 34.89074722),경전선
+http://www.wikidata.org/entity/Q624162,마산역,Masan Station,Point(128.577275 35.23589722),경전선
+http://www.wikidata.org/entity/Q624113,서광주역,Seogwangju Station,Point(126.84656389 35.125),경전선
+http://www.wikidata.org/entity/Q624026,낙동강역,Nakdonggang Station,Point(128.83023056 35.38855278),경전선|미전선
+http://www.wikidata.org/entity/Q50011,도라산역,Dorasan Station,Point(126.710075 37.898713888),평부선|경의선
+http://www.wikidata.org/entity/Q54303,금정역,Geumjeong Station,Point(126.94333333 37.3725),안산선|수도권 전철 1호선|경부선|과천선|수도권 전철 4호선
+http://www.wikidata.org/entity/Q490356,한대앞역,Hanyang University at Ansan Station,Point(126.853580555 37.309772222),안산선|수도권 전철 4호선
+http://www.wikidata.org/entity/Q1599501,청령포역,,Point(128.4520307 37.1715236),태백선
+http://www.wikidata.org/entity/Q1599479,조동역,,Point(128.697538 37.2279509),태백선
+http://www.wikidata.org/entity/Q11278108,태백역,Taebaek Station,Point(128.984 37.176),태백선
+http://www.wikidata.org/entity/Q1599538,탄부역,Tanbu Station,Point(128.5091446 37.1834049),태백선
+http://www.wikidata.org/entity/Q1599457,자미원역,Jamiwon Station,Point(128.734 37.2361),태백선
+http://www.wikidata.org/entity/Q1599418,예미역,Yemi Station,Point(128.65 37.2127),태백선
+http://www.wikidata.org/entity/Q1599411,영월역,Yeongwol Station,Point(128.481 37.1824),태백선
+http://www.wikidata.org/entity/Q1599401,연하역,Yeonha Station,Point(128.556 37.1916),태백선
+http://www.wikidata.org/entity/Q1599392,연당역,Yeondang Station,Point(128.396 37.1851),태백선
+http://www.wikidata.org/entity/Q1599367,쌍룡역,Ssangnyong Station,Point(128.329 37.1744),태백선
+http://www.wikidata.org/entity/Q1599301,석항역,Seokhang Station,Point(128.6204926 37.1973264),태백선
+http://www.wikidata.org/entity/Q1599264,사북역,Sabuk Station,Point(128.81698 37.226242),태백선
+http://www.wikidata.org/entity/Q1599221,민둥산역,Mindungsan Station,Point(128.773 37.2456),태백선
+http://www.wikidata.org/entity/Q1599211,문곡역,Mungok Station,Point(128.99 37.1516),태백선
+http://www.wikidata.org/entity/Q1599074,고한역,Gohan Station,Point(128.85298 37.200866),태백선
+http://www.wikidata.org/entity/Q1595165,장락역,Jangnak Station,Point(128.231 37.1571),태백선
+http://www.wikidata.org/entity/Q1595159,입석리역,Ipseok-ri Station,Point(128.298 37.1969),태백선
+http://www.wikidata.org/entity/Q1591870,송학역,Songhak Station,Point(128.27 37.1867),태백선
+http://www.wikidata.org/entity/Q1162672,백산역,Baeksan Station,Point(129.034 37.1383),태백선|영동선
+http://www.wikidata.org/entity/Q464837,추전역,Chujeon Station,Point(128.95 37.2),태백선
+http://www.wikidata.org/entity/Q620025,제천역,Jecheon Station,Point(128.2053 37.128045),태백선|중앙선
+http://www.wikidata.org/entity/Q49942,불암산역,Buramsan Station,Point(127.07877 37.66996),서울 지하철 4호선|진접선
+http://www.wikidata.org/entity/Q49098,사당역,Sadang Station,Point(126.981611111 37.4765),서울 지하철 4호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q497982,성신여대입구역,Sungshin Women's University Station,Point(127.016369444 37.5926),서울 지하철 4호선|서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q129579,동대문역사문화공원역,Dongdaemun History & Culture Park Station,Point(127.007777777 37.565),서울 지하철 4호선|수도권 전철 5호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q490554,남태령역,Namtaeryeong Station,Point(126.989119444 37.463788888),서울 지하철 4호선|과천선
+http://www.wikidata.org/entity/Q490545,동대문역,Dongdaemun Station,Point(127.008333333 37.570555555),서울 지하철 4호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q490292,삼각지역,Samgakji Station,Point(126.973930555 37.535511111),서울 지하철 4호선|서울 지하철 6호선
+http://www.wikidata.org/entity/Q100804,충무로역,Chungmuro Station,Point(126.9945 37.561305555),서울 지하철 4호선
+http://www.wikidata.org/entity/Q137326,서울역,Seoul Station,Point(126.972 37.5558),서울 지하철 4호선|수도권 전철 1호선|서울 지하철 1호선|인천국제공항철도
+http://www.wikidata.org/entity/Q56142,양평역,Yangpyeong Station,Point(126.886111111 37.525555555),수도권 전철 5호선
+http://www.wikidata.org/entity/Q54272,공덕역,Gongdeok Station,Point(126.951111111 37.543055555),수도권 전철 5호선|서울 지하철 6호선|경의선|인천국제공항철도|수도권 전철 경의선|인천공항 자기부상철도|용산선
+http://www.wikidata.org/entity/Q54263,김포공항역,Gimpo International Airport Station,Point(126.800833333 37.5625),수도권 전철 5호선|서울 지하철 9호선|인천국제공항철도|김포골드라인|서해선
+http://www.wikidata.org/entity/Q49095,오금역,Ogeum Station,Point(127.128055555 37.501944444),수도권 전철 5호선|수도권 전철 3호선
+http://www.wikidata.org/entity/Q49094,천호역,Cheonho Station,Point(127.123766666 37.538516666),수도권 전철 5호선|수도권 전철 8호선
+http://www.wikidata.org/entity/Q65309604,하남검단산역,Hanam Geomdansan Station,Point(127.2235556 37.5398015),수도권 전철 5호선|하남선
+http://www.wikidata.org/entity/Q128804,애오개역,Aeogae Station,Point(126.956666666 37.553444444),수도권 전철 5호선
+http://www.wikidata.org/entity/Q107408,아차산역,Achasan station,Point(127.089627777 37.551983333),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498140,장한평역,Janghanpyeong Station,Point(127.063611111 37.561666666),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498126,여의도역,Yeouido Station,Point(126.924166666 37.521666666),수도권 전철 5호선|서울 지하철 9호선
+http://www.wikidata.org/entity/Q498121,신금호역,Singeumho Station,Point(127.021111111 37.554444444),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498108,광화문역,Gwanghwamun Station,Point(126.976583333 37.571583333),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498101,개롱역,Gaerong Station,Point(127.135 37.498055555),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490461,신정역,Sinjeong Station,Point(126.856277777 37.525),수도권 전철 5호선
+http://www.wikidata.org/entity/Q79977,종로3가역,Jongno 3-ga Station,Point(126.991666666 37.57),수도권 전철 5호선|서울 지하철 1호선|서울 지하철 3호선
+http://www.wikidata.org/entity/Q490973,상일동역,Sangil-dong Station,Point(127.165833333 37.556666666),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490969,강동역,Gangdong Station,Point(127.132222222 37.535833333),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490245,송정역,Songjeong Station,Point(126.811944444 37.561111111),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490880,거여역,Geoyeo Station,Point(127.143611111 37.493333333),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490876,명일역,Myeongil Station,Point(127.143888888 37.551388888),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490871,광나루역,Gwangnaru Station,Point(127.103611111 37.545277777),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490866,화곡역,Hwagok Station,Point(126.840277777 37.541666666),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490860,목동역,Mok-dong Station,Point(126.864833333 37.526055555),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490855,오목교역,Omokgyo Station,Point(126.875138888 37.524472222),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490932,길동역,Gil-dong Station,Point(127.14 37.537777777),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490926,마포역,Mapo Station,Point(126.946111111 37.539722222),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490921,마천역,Macheon Station,Point(127.152777777 37.495),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490915,마곡역,Magok Station,Point(126.825416666 37.560166666),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490909,까치산역,Kkachisan Station,Point(126.846666666 37.531666666),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490897,올림픽공원역,Olympic Park Station,Point(127.130872222 37.516144444),수도권 전철 5호선|서울 지하철 9호선
+http://www.wikidata.org/entity/Q490849,고덕역,Godeok Station,Point(127.154166666 37.555),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490845,방이역,Bangi Station,Point(127.125833333 37.508611111),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490841,답십리역,Dapsimni Station,Point(127.0525 37.566944444),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490836,행당역,Haengdang Station,Point(127.029722222 37.5575),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490833,발산역,Balsan Station,Point(126.837222222 37.558611111),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490826,마장역,Majang Station,Point(127.043055555 37.566111111),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490758,을지로4가역,Euljiro 4-ga Station,Point(126.998055555 37.566666666),수도권 전철 5호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q490705,개화산역,Gaehwasan Station,Point(126.806111111 37.572222222),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490685,우장산역,Ujangsan Station,Point(126.836388888 37.548888888),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490667,영등포구청역,Yeongdeungpo-gu Office Station,Point(126.896611111 37.525777777),수도권 전철 5호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q68841,군자역,Gunja Station,Point(127.079444444 37.557222222),수도권 전철 5호선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q487862,서대문역,Seodaemun Station,Point(126.966638888 37.56575),수도권 전철 5호선
+http://www.wikidata.org/entity/Q137168,신길역,Singil Station,Point(126.9175 37.516944444),수도권 전철 5호선|수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q490661,방화역,Banghwa Station,Point(126.812777777 37.5775),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490655,여의나루역,Yeouinaru Station,Point(126.932805555 37.527055555),수도권 전철 5호선
+http://www.wikidata.org/entity/Q490651,굽은다리역,Gubeundari Station,Point(127.142777777 37.545555555),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498159,영등포시장역,Yeongdeungpo Market Station,Point(126.905055555 37.522666666),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498151,둔촌동역,Dunchon-dong Station,Point(127.136111111 37.527777777),수도권 전철 5호선
+http://www.wikidata.org/entity/Q498145,충정로역,Chungjeongno Station,Point(126.963611111 37.56),수도권 전철 5호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q487797,청구역,Cheonggu Station,Point(127.013888888 37.560277777),수도권 전철 5호선|서울 지하철 6호선
+http://www.wikidata.org/entity/Q54265,디지털미디어시티역,Digital Media City Station,Point(126.901319444 37.576538888),서울 지하철 6호선|경의선|인천국제공항철도|수도권 전철 경의선|인천공항 자기부상철도|용산선
+http://www.wikidata.org/entity/Q498114,신당역,Sindang Station,Point(127.019444444 37.565555555),서울 지하철 6호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q700159,신내역,Sinnae Station,Point(127.1032 37.6129),서울 지하철 6호선|경춘선
+http://www.wikidata.org/entity/Q100822,약수역,Yaksu Station,Point(127.010161111 37.554061111),서울 지하철 6호선|서울 지하철 3호선
+http://www.wikidata.org/entity/Q490305,응암역,Eungam Station,Point(126.915555555 37.598333333),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490301,망원역,Mangwon Station,Point(126.91 37.556111111),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490291,상월곡역,Sangwolgok Station,Point(127.048333333 37.606388888),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490286,마포구청역,Mapo-gu Office Station,Point(126.903055555 37.563888888),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490281,독바위역,Dokbawi Station,Point(126.932777777 37.618611111),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490276,증산역,Jeungsan Station,Point(126.909722222 37.583888888),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490270,돌곶이역,Dolgoji Station,Point(127.056388888 37.610555555),서울 지하철 6호선
+http://www.wikidata.org/entity/Q79960,불광역,Bulgwang Station,Point(126.929511111 37.610830555),서울 지하철 6호선|서울 지하철 3호선|수도권 전철 3호선
+http://www.wikidata.org/entity/Q79956,연신내역,Yeonsinnae Station,Point(126.921330555 37.618819444),서울 지하철 6호선|서울 지하철 3호선|수도권 광역급행철도 A노선|응암 순환
+http://www.wikidata.org/entity/Q490250,구산역,Gusan Station,Point(126.917222222 37.611388888),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490082,이태원역,Itaewon Station,Point(126.993888888 37.534444444),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490074,월드컵경기장역,World Cup Stadium Station (Seoul),Point(126.899166666 37.569722222),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490057,월곡역,Wolgok Station,Point(127.041666666 37.601944444),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490031,봉화산역,Bonghwasan Station,Point(127.091388888 37.6175),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490026,광흥창역,Gwangheungchang Station,Point(126.931944444 37.5475),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490018,버티고개역,Beotigogae Station,Point(127.006388888 37.547777777),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490011,대흥역,Daeheung Station,Point(126.942222222 37.547777777),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490885,상수역,Sangsu Station,Point(126.9225 37.547777777),서울 지하철 6호선
+http://www.wikidata.org/entity/Q278103,한강진역,Hangangjin Station,Point(127.001666666 37.539444444),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490005,녹사평역,Noksapyeong Station,Point(126.986666666 37.534722222),서울 지하철 6호선
+http://www.wikidata.org/entity/Q489998,화랑대역,Hwarangdae Station,Point(127.084722222 37.62),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490891,보문역,Bomun Station,Point(127.019722222 37.585555555),서울 지하철 6호선|서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q488478,고려대역,Korea University Station,Point(127.036388888 37.590555555),서울 지하철 6호선
+http://www.wikidata.org/entity/Q68716,태릉입구역,Taereung Station,Point(127.07567 37.61769),서울 지하철 6호선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q487866,새절역,Saejeol Station,Point(126.913611111 37.591111111),서울 지하철 6호선
+http://www.wikidata.org/entity/Q487828,효창공원앞역,Hyochang Park Station,Point(126.95945 37.53925),서울 지하철 6호선|경의선
+http://www.wikidata.org/entity/Q488095,역촌역,Yeokchon Station,Point(126.922777777 37.606111111),서울 지하철 6호선
+http://www.wikidata.org/entity/Q488028,안암역,Anam Station,Point(127.029166666 37.586388888),서울 지하철 6호선
+http://www.wikidata.org/entity/Q490612,창신역,Changsin Station,Point(127.015277777 37.579444444),서울 지하철 6호선
+http://www.wikidata.org/entity/Q498168,합정역,Hapjeong Station,Point(126.913611111 37.549166666),서울 지하철 6호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q487794,동묘앞역,Dongmyo Station,Point(127.014166666 37.571944444),서울 지하철 6호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q125704424,,,Point(127.1045 36.792),장항선
+http://www.wikidata.org/entity/Q1592702,세교역,,Point(127.11106 36.785196),장항선
+http://www.wikidata.org/entity/Q1587042,청소역,,Point(126.590792 36.445926),장항선
+http://www.wikidata.org/entity/Q1586995,주교역,,Point(126.5694345 36.3890758),장항선
+http://www.wikidata.org/entity/Q1586824,선장역,,Point(126.887 36.7696),장항선
+http://www.wikidata.org/entity/Q54298,천안역,Cheonan Station,Point(127.144444444 36.809166666),장항선|경부선
+http://www.wikidata.org/entity/Q104154717,목천신호소,Mokcheon Signal Box,Point(126.924305555 35.93375),장항선|익산삼각선
+http://www.wikidata.org/entity/Q59133507,탕정역,Tangjeong station,Point(127.084408417 36.788179362),장항선|수도권 전철 1호선
+http://www.wikidata.org/entity/Q1587065,학성역,Hakseong Station,Point(126.9056512 36.7815989),장항선
+http://www.wikidata.org/entity/Q1587010,주포역,Jupo station,Point(126.571987 36.410985),장항선
+http://www.wikidata.org/entity/Q1587002,주산역,Jusan Station,Point(126.6355572 36.1996784),장항선
+http://www.wikidata.org/entity/Q1586883,신성역,Sinseong Station,Point(126.6620056 36.5680749),장항선
+http://www.wikidata.org/entity/Q1586792,삼산역,Samsan Station,Point(126.7113242 36.0653223),장항선
+http://www.wikidata.org/entity/Q1586746,기동역,Gidong Station,Point(126.6869102 36.1122688),장항선
+http://www.wikidata.org/entity/Q1240498,남포역 (보령),Nampo Station,Point(126.5945492 36.3155531),장항선|남포선
+http://www.wikidata.org/entity/Q1240024,오산리역,Osan-ri Station,Point(126.9089617 35.9422523),장항선
+http://www.wikidata.org/entity/Q1240011,임피역,Impi Station,Point(126.86416667 35.95361111),장항선
+http://www.wikidata.org/entity/Q1239999,대야역,Daeya Station,Point(126.823888888 35.944722222),장항선|군산항선
+http://www.wikidata.org/entity/Q1239993,군산역,Gunsan Station,Point(126.7608694 35.9977),장항선
+http://www.wikidata.org/entity/Q1239985,장항역,Janghang Station,Point(126.715611111 36.04),장항선
+http://www.wikidata.org/entity/Q1239969,서천역,Seocheon Station,Point(126.7085762 36.0821125),장항선
+http://www.wikidata.org/entity/Q1239959,판교역 (서천),Pangyo Station,Point(126.679 36.1557),장항선
+http://www.wikidata.org/entity/Q1239940,간치역,Ganchi Station,Point(126.621 36.2098),장항선
+http://www.wikidata.org/entity/Q1239931,웅천역,Ungcheon Station,Point(126.606678 36.2360082),장항선
+http://www.wikidata.org/entity/Q1239910,대천역,Daecheon Station,Point(126.586925 36.34088889),장항선
+http://www.wikidata.org/entity/Q1239900,원죽역,Wonjuk Station,Point(126.6176674 36.4669144),장항선
+http://www.wikidata.org/entity/Q1239886,광천역,Gwangcheon Station,Point(126.622331111 36.501553055),장항선
+http://www.wikidata.org/entity/Q1235512,홍성역,Hongseong Station,Point(126.681146 36.599544),장항선
+http://www.wikidata.org/entity/Q1235507,화양역,Hwayang Station,Point(126.7155073 36.631138),장항선
+http://www.wikidata.org/entity/Q1235498,삽교역,Sapgyo Station,Point(126.751647 36.680299),장항선
+http://www.wikidata.org/entity/Q1235390,오가역,Oga Station,Point(126.7969838 36.6834538),장항선
+http://www.wikidata.org/entity/Q1235384,예산역,Yesan Station,Point(126.82901667 36.68716944),장항선
+http://www.wikidata.org/entity/Q1235378,신례원역,Sillyewon Station,Point(126.849722222 36.727138888),장항선
+http://www.wikidata.org/entity/Q625019,도고온천역,Dogooncheon Station,Point(126.89 36.7495),장항선
+http://www.wikidata.org/entity/Q167613,신창역,Sinchang station,Point(126.950811111 36.769627777),장항선|경부선
+http://www.wikidata.org/entity/Q167611,온양온천역,Onyangoncheon Station,Point(127.003333333 36.780555555),장항선|경부선
+http://www.wikidata.org/entity/Q167606,배방역,Baebang Station,Point(127.052938888 36.77765),장항선|수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167598,쌍용역,Ssangyong Station,Point(127.121197222 36.793791666),장항선|수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167590,봉명역,Bongmyeong Station,Point(127.135538888 36.801111111),장항선|수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q1586444,정부청사역,Government Complex Daejeon Station,Point(127.381 36.3577),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586418,중앙로역,Jungangno Station,Point(127.426 36.3286),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586413,중구청역,Jung-gu Office Station,Point(127.42 36.3249),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586408,오룡역,Oryong Station,Point(127.405 36.3283),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586402,서대전네거리역,Seodaejeonnegeori Station,Point(127.413 36.3224),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586391,현충원역,National Cemetery Station,Point(127.321 36.359),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586382,지족역,Jijok Station,Point(127.32 36.3841),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586372,유성온천역,Yuseong Spa Station,Point(127.341 36.3537),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586367,월드컵경기장역,World Cup Stadium Station (Daejeon),Point(127.318 36.3669),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586363,반석역,Banseok station,Point(127.315 36.3921),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586358,노은역,Noeun Station,Point(127.318 36.3741),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586354,구암역,Guam Station,Point(127.331 36.3566),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586349,탄방역,Tanbang Station,Point(127.385 36.3454),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586336,월평역,Wolpyeong Station,Point(127.364 36.3583),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586328,용문역,Yongmun Station,Point(127.393 36.3382),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586320,시청역,City Hall Station,Point(127.387 36.3514),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586309,갑천역,Gapcheon Station,Point(127.355 36.3542),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586300,갈마역,Galma Station,Point(127.373 36.3575),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586293,판암역,Panam Station,Point(127.458 36.3169),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586287,신흥역,Sinheung Station,Point(127.449 36.3196),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586280,대전역,Daejeon Station,Point(127.433 36.3313),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q1586272,대동역,Daedong Station,Point(127.443 36.3295),대전 도시철도 1호선
+http://www.wikidata.org/entity/Q111254097,하양역 (도시철도),Hayang Station,Point(128.81672 35.908954),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q108604819,부호역,Buho Station,Point(128.8032541 35.9002268),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q108604773,대구한의대병원역,Daegu Haany University Station,Point(128.7510243 35.8716078),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q24000612,설화명곡역,Seolhwa-Myeonggok Station,Point(128.489341 35.798748),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q21060851,화원역,Hwawon Station,Point(128.500385805 35.804285805),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q4866710,대구역,Daegu Station,Point(128.597 35.8765),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708225,해안역,Haean Station,Point(128.65944444 35.88361111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708205,율하역,Yulha Station,Point(128.693 35.8697),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708169,아양교역,Ayanggyo Station,Point(128.63972222 35.88722222),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708138,신기역,Singi Station,Point(128.7025 35.86666667),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708119,방촌역,Bangchon Station,Point(128.67 35.87972222),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708091,동대구역,Dongdaegu Station,Point(128.628 35.878),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708077,각산역,Gaksan Station,Point(128.72388889 35.86777778),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q708021,진천역,Jincheon Station,Point(128.5225 35.81388889),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q707983,월촌역,Wolchon Station,Point(128.545 35.8236),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q707960,월배역,Wolbae Station,Point(128.531 35.8164),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q707937,송현역,Songhyeon Station,Point(128.55166667 35.83111111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q707812,영대병원역,Yeungnam University Hospital Station,Point(128.588 35.8442),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q707789,안지랑역,Anjirang station,Point(128.57388889 35.83916667),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q707762,대명역,Daemyeong Station,Point(128.56555556 35.83916667),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q626181,명덕역,Myeongdeok Station,Point(128.59111111 35.85777778),대구 도시철도 1호선|대구 도시철도 3호선
+http://www.wikidata.org/entity/Q625824,칠성시장역,Chilseong Market Station,Point(128.605 35.87611111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624848,교대역,National University of Education Station,Point(128.59055556 35.85111111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624843,상인역,Sangin Station,Point(128.537694444 35.819),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624818,용계역,Yonggye Station,Point(128.681 35.8763),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q625295,서부정류장역,Seobu Bus Terminal Station,Point(128.565482 35.839303),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q625028,대곡역,Daegok Station,Point(128.512584 35.809497),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q625022,현충로역,Hyeonchungno Station,Point(128.58138889 35.84083333),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624663,동구청역,Dong-gu Office Station,Point(128.63222222 35.88444444),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624657,반야월역,Banyawol Station,Point(128.71361111 35.86611111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624245,신천역,Sincheon Station,Point(128.61777778 35.87472222),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624146,중앙로역,Jungangno Station,Point(128.594024 35.870988),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q624047,안심역,Ansim Station,Point(128.73361111 35.87111111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q623981,동촌역,Dongchon Station,Point(128.65027778 35.88611111),대구 도시철도 1호선
+http://www.wikidata.org/entity/Q54275,개화역,Gaehwa Station,Point(126.798333333 37.578611111),서울 지하철 9호선
+http://www.wikidata.org/entity/Q53000,신논현역,Sinnonhyeon Station,Point(127.024444444 37.504444444),서울 지하철 9호선|신분당선
+http://www.wikidata.org/entity/Q52307,흑석역,Heukseok Station,Point(126.963611111 37.508888888),서울 지하철 9호선
+http://www.wikidata.org/entity/Q46111,선정릉역,Seonjeongneung Station,Point(127.04385 37.5103),서울 지하철 9호선|분당선
+http://www.wikidata.org/entity/Q20941,고속터미널역,"Express Bus Terminal Station, Seoul",Point(127.004469444 37.505938888),서울 지하철 9호선|수도권 전철 3호선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q131743685,노량진역,Noryangjin Station,Point(126.941569 37.513623),서울 지하철 9호선
+http://www.wikidata.org/entity/Q17278985,봉은사역,Bongeunsa Station,Point(127.060271 37.514219),서울 지하철 9호선
+http://www.wikidata.org/entity/Q17278984,삼성중앙역,Samseongjungang Station,Point(127.0525 37.512778),서울 지하철 9호선
+http://www.wikidata.org/entity/Q17278983,언주역,Eonju Station,Point(127.033889 37.507222),서울 지하철 9호선
+http://www.wikidata.org/entity/Q16256810,중앙보훈병원역,VHS Medical Center Station,Point(127.148487567 37.528806579),서울 지하철 9호선
+http://www.wikidata.org/entity/Q7521876,한성백제역,Hanseong Baekje station,Point(127.11621 37.51667),서울 지하철 9호선
+http://www.wikidata.org/entity/Q7409597,삼전역,Samjeon Station,Point(127.08721 37.50453),서울 지하철 9호선
+http://www.wikidata.org/entity/Q7105321,둔촌오륜역,Dunchon–Oryun Station,Point(127.13842 37.51984),서울 지하철 9호선
+http://www.wikidata.org/entity/Q4855180,송파나루역,Songpanaru station,Point(127.11279 37.51125),서울 지하철 9호선
+http://www.wikidata.org/entity/Q4841268,석촌고분역,Seokchon Ancient Tomb station,Point(127.09661 37.50244),서울 지하철 9호선
+http://www.wikidata.org/entity/Q60071,사평역,Sapyeong Station,Point(127.01522 37.50416),서울 지하철 9호선
+http://www.wikidata.org/entity/Q60056,신반포역,Sinbanpo Station,Point(126.995833333 37.503333333),서울 지하철 9호선
+http://www.wikidata.org/entity/Q60053,동작역,Dongjak Station,Point(126.980277777 37.502777777),서울 지하철 9호선|수도권 전철 4호선
+http://www.wikidata.org/entity/Q60054,구반포역,Gubanpo Station,Point(126.987222222 37.501388888),서울 지하철 9호선
+http://www.wikidata.org/entity/Q60049,노들역,Nodeul Station,Point(126.953055555 37.513055555),서울 지하철 9호선
+http://www.wikidata.org/entity/Q60000,샛강역,Saetgang Station,Point(126.928055555 37.5175),서울 지하철 9호선|서울 경전철 신림선
+http://www.wikidata.org/entity/Q59998,국회의사당역,National Assembly Station,Point(126.9175 37.528611111),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59997,당산역,Dangsan Station,Point(126.902222222 37.534444444),서울 지하철 9호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q59993,염창역,Yeomchang Station,Point(126.874722222 37.546944444),서울 지하철 9호선|서울 지하철 9호선 급행
+http://www.wikidata.org/entity/Q59992,등촌역,Deungchon Station,Point(126.864722222 37.551111111),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59995,선유도역,Seonyudo Station,Point(126.893888888 37.537777777),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59994,신목동역,Sinmokdong Station,Point(126.883055555 37.544166666),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59989,증미역,Jeungmi Station,Point(126.861680555 37.557511111),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59985,양천향교역,Yangcheonhyanggyo Station,Point(126.841388888 37.568333333),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59987,가양역,Gayang Station,Point(126.855277777 37.561111111),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59984,마곡나루역,Magongnaru Station,Point(126.829 37.5672),서울 지하철 9호선|인천국제공항철도
+http://www.wikidata.org/entity/Q59980,공항시장역,Airport Market Station,Point(126.810277777 37.563611111),서울 지하철 9호선
+http://www.wikidata.org/entity/Q59982,신방화역,Sinbanghwa Station,Point(126.816666666 37.5675),서울 지하철 9호선
+http://www.wikidata.org/entity/Q491563,종합운동장역,Sports Complex Station,Point(127.073611111 37.511111111),서울 지하철 9호선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q75339,석촌역,Seokchon Station,Point(127.106944444 37.505277777),서울 지하철 9호선|수도권 전철 8호선
+http://www.wikidata.org/entity/Q50004,중랑역,Jungnang Station,Point(127.076619444 37.594961111),경춘선|중앙선
+http://www.wikidata.org/entity/Q49992,갈매역,Galmae Station,Point(127.114803 37.634135),경춘선
+http://www.wikidata.org/entity/Q49994,망우역,Mangu Station,Point(127.09235 37.5992),경춘선|중앙선|망우선
+http://www.wikidata.org/entity/Q49990,퇴계원역,Toegyewon Station,Point(127.144030555 37.648219444),경춘선
+http://www.wikidata.org/entity/Q49986,사릉역,Sareung Station,Point(127.178919444 37.650388888),경춘선
+http://www.wikidata.org/entity/Q49980,평내호평역,PyeongnaeHopyeong Station,Point(127.243719444 37.653211111),경춘선
+http://www.wikidata.org/entity/Q49983,금곡역 (남양주),Geumgok Station,Point(127.201811111 37.633130555),경춘선
+http://www.wikidata.org/entity/Q49982,가평역,Gapyeong railwat station,Point(127.5131 37.824230555),경춘선
+http://www.wikidata.org/entity/Q49978,마석역,Maseok Station,Point(127.312361111 37.6523),경춘선
+http://www.wikidata.org/entity/Q49973,대성리역,Daeseong-ri Station,Point(127.379369444 37.684380555),경춘선
+http://www.wikidata.org/entity/Q49972,청평역,Cheongpyeong Station,Point(127.426280555 37.735288888),경춘선
+http://www.wikidata.org/entity/Q49968,상천역,Sangcheon Station,Point(127.45385 37.769780555),경춘선
+http://www.wikidata.org/entity/Q49966,굴봉산역,Gulbongsan Station,Point(127.55035 37.843),경춘선
+http://www.wikidata.org/entity/Q49962,백양리역,Baegyang-ri Station,Point(127.61255 37.826669444),경춘선
+http://www.wikidata.org/entity/Q49956,강촌역,Gangchon Station,Point(127.631711111 37.816469444),경춘선
+http://www.wikidata.org/entity/Q49952,남춘천역,Namchuncheon Station,Point(127.729261111 37.861),경춘선
+http://www.wikidata.org/entity/Q49954,김유정역,Gimyujeong Station,Point(127.716 37.819380555),경춘선
+http://www.wikidata.org/entity/Q49948,춘천역,Chuncheon Station,Point(127.716908333 37.884797222),경춘선
+http://www.wikidata.org/entity/Q11500343,천마산역,Cheonmasan Station,Point(127.287159 37.6578),경춘선
+http://www.wikidata.org/entity/Q702027,별내역,Byeollae Station,Point(127.127208 37.64222),경춘선|수도권 전철 8호선|별내선
+http://www.wikidata.org/entity/Q124260856,,,Point(126.999722222 37.266111111),수도권 전철 1호선|분당선|경부선
+http://www.wikidata.org/entity/Q54328,가산디지털단지역,Gasan Digital Complex Station,Point(126.8825 37.481666666),수도권 전철 1호선|경부선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q54308,세류역,Seryu Station,Point(127.014166666 37.244166666),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q54310,서동탄역,Seodongtan Station,Point(127.05204 37.19567),수도권 전철 1호선|병점기지선
+http://www.wikidata.org/entity/Q54305,화서역,Hwaseo station,Point(126.98888889 37.285),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q54302,의왕역,Uiwang Station,Point(126.948333333 37.321111111),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q54301,안양역,Anyang Station,Point(126.9225 37.40222222),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q54299,금천구청역,Geumcheon-gu Office Station,Point(126.894166666 37.455555555),수도권 전철 1호선|경부선|경부고속철도
+http://www.wikidata.org/entity/Q43298,신도림역,Sindorim Station,Point(126.891111111 37.509166666),수도권 전철 1호선|경부선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q20950,광명역,Gwangmyeong Station,Point(126.885 37.416388888),수도권 전철 1호선|경부고속철도
+http://www.wikidata.org/entity/Q124424267,지하철 영등포역,Yeongdeungpo Metro Station,Point(126.907777777 37.515555555),수도권 전철 1호선
+http://www.wikidata.org/entity/Q20417,청량리역,Cheongnyangni Station,Point(127.04823 37.58059),수도권 전철 1호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q490585,도화역,Dohwa Station,Point(126.668263888 37.466116666),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490563,중동역,Jung-dong Station,Point(126.76455 37.48655),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q60001,노량진역,Noryangjin Station,Point(126.941979 37.514269),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q498018,동인천역,Dongincheon Station,Point(126.632863888 37.475152777),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q137143,남영역,Namyeong Station,Point(126.971388888 37.540555555),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137162,대방역,Daebang Station,Point(126.926388888 37.513333333),수도권 전철 1호선|경부선|서울 경전철 신림선
+http://www.wikidata.org/entity/Q490474,부평역,Bupyeong Station,Point(126.724072222 37.489552777),수도권 전철 1호선|경인선|인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490468,동암역,Dongam Station,Point(126.703338888 37.471669444),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490524,송내역,Songnae Station,Point(126.7528 37.487591666),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490341,역곡역,Yeokgok Station,Point(126.811586111 37.485116666),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490515,도원역,Dowon Station,Point(126.642313888 37.468675),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490501,간석역,Ganseok Station,Point(126.694069444 37.464688888),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490479,제물포역,Jemulpo Station,Point(126.6568 37.466783333),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q497898,인천역,Incheon Station,Point(126.616944444 37.475833333),수도권 전철 1호선|수인선|경인선
+http://www.wikidata.org/entity/Q497944,주안역,Juan station,Point(126.680211111 37.464861111),수도권 전철 1호선|경인선|인천 도시철도 2호선
+http://www.wikidata.org/entity/Q79979,종로5가역,Jongno 5-ga Station,Point(127.001944444 37.570833333),수도권 전철 1호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q490277,제기동역,Jegi-dong Station,Point(127.03464 37.57839),수도권 전철 1호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q246660,시청역,City Hall Station,Point(126.976944444 37.564722222),수도권 전철 1호선|서울 지하철 2호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q246645,종각역,Jonggak Station,Point(126.983055555 37.570277777),수도권 전철 1호선|서울 지하철 1호선
+http://www.wikidata.org/entity/Q246638,부천역,Bucheon Station,Point(126.782661111 37.483961111),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490728,오류동역,Oryu-dong Station,Point(126.845333333 37.494488888),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490718,개봉역,Gaebong Station,Point(126.858480555 37.494480555),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q490712,부개역,Bugae Station,Point(126.740611111 37.488580555),수도권 전철 1호선|경인선
+http://www.wikidata.org/entity/Q167603,아산역,Asan Station,Point(127.104580555 36.792177777),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167493,진위역,Jinwi Station,Point(127.06225 37.109441666),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137313,평택역,Pyeongtaek Station,Point(127.085 36.991083333),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137240,세마역,Sema Station,Point(127.043333333 37.1875),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137238,오산대역,Osan College Station,Point(127.063055555 37.169444444),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137232,오산역,Osan Station,Point(127.067222222 37.145555555),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137235,성균관대역,Sungkyunkwan University Station,Point(126.972222222 37.300277777),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167556,두정역,Dujeong Station,Point(127.149 36.832888888),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167552,직산역,Jiksan Station,Point(127.143888888 36.870833333),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167550,성환역,Seonghwan Station,Point(127.127777777 36.915555555),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167500,서정리역,Seojeong-ri Station,Point(127.053888888 37.056388888),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q167497,송탄역,Songtan Station,Point(127.054166666 37.075277777),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137229,당정역,Dangjeong Station,Point(126.948333333 37.344444444),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137221,군포역,Gunpo Station,Point(126.948611111 37.353611111),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137202,명학역,Myeonghak Station,Point(126.935555555 37.385),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137184,관악역,Gwanak Station,Point(126.909166666 37.418888888),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137181,석수역,Seoksu Station,Point(126.9025 37.434444444),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q137175,독산역,Doksan Station,Point(126.889722222 37.465555555),수도권 전철 1호선|경부선
+http://www.wikidata.org/entity/Q31038,정자역,Jeongja Station,Point(127.108122222 37.366277777),신분당선|분당선
+http://www.wikidata.org/entity/Q17469,강남역,Gangnam Station,Point(127.027583333 37.497927777),신분당선|서울 지하철 2호선
+http://www.wikidata.org/entity/Q21025133,광교역,Gwanggyo Station,Point(127.044882 37.301826),신분당선
+http://www.wikidata.org/entity/Q21025132,광교중앙역,Gwanggyo Jungang Station,Point(127.051646 37.288483),신분당선
+http://www.wikidata.org/entity/Q21025129,수지구청역,Suji-gu Office Station,Point(127.095273 37.322829),신분당선
+http://www.wikidata.org/entity/Q21025128,동천역,Dongcheon Station,Point(127.102882 37.337874),신분당선
+http://www.wikidata.org/entity/Q21025131,상현역,Sanghyeon Station,Point(127.069147 37.29703),신분당선
+http://www.wikidata.org/entity/Q21025130,성복역,Seongbok Station,Point(127.080195 37.313199),신분당선
+http://www.wikidata.org/entity/Q100852,양재역,Yangjae Station,Point(127.033888888 37.484444444),신분당선|서울 지하철 3호선
+http://www.wikidata.org/entity/Q100839,신사역,Sinsa Station,Point(127.01975 37.51621),신분당선|수도권 전철 3호선
+http://www.wikidata.org/entity/Q492606,청계산입구역,Cheonggyesan Station,Point(127.0565 37.4465),신분당선
+http://www.wikidata.org/entity/Q492402,양재시민의숲역,Yangjae Citizen's Forest Station,Point(127.038 37.4699),신분당선
+http://www.wikidata.org/entity/Q68920,논현역,Nonhyeon Station,Point(127.021388888 37.511111111),신분당선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q486846,판교역,Pangyo Station,Point(127.111137 37.394762),신분당선|경강선
+http://www.wikidata.org/entity/Q46331,개포동역,Gaepo-dong Station,Point(127.066111111 37.488888888),분당선
+http://www.wikidata.org/entity/Q46209,신갈역,Singal Station,Point(127.10777778 37.31611111),분당선
+http://www.wikidata.org/entity/Q46207,구성역,Guseong Station,Point(127.10575 37.29901),분당선
+http://www.wikidata.org/entity/Q46201,수내역,Sunae Station,Point(127.114275 37.378552777),분당선
+http://www.wikidata.org/entity/Q46203,보정역,Bojeong Station,Point(127.10835 37.3126),분당선
+http://www.wikidata.org/entity/Q46196,대모산입구역,Daemosan Station,Point(127.072777777 37.491111111),분당선
+http://www.wikidata.org/entity/Q46193,미금역,Migeum Station,Point(127.10895 37.349977777),분당선
+http://www.wikidata.org/entity/Q46188,이매역,Imae Station,Point(127.128366666 37.395730555),분당선|경강선
+http://www.wikidata.org/entity/Q46190,서현역,Seohyeon Station,Point(127.123294444 37.385116666),분당선
+http://www.wikidata.org/entity/Q46184,모란역,Moran Station,Point(127.129722222 37.431388888),분당선|수도권 전철 8호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q46186,야탑역,Yatap Station,Point(127.128686111 37.411338888),분당선
+http://www.wikidata.org/entity/Q46180,태평역,Taepyeong Station,Point(127.128055555 37.439444444),분당선
+http://www.wikidata.org/entity/Q46176,가천대역,Gachon University Station,Point(127.126944444 37.447777777),분당선
+http://www.wikidata.org/entity/Q46157,수서역,Suseo Station,Point(127.101944444 37.486944444),분당선|서울 지하철 3호선|수도권 전철 3호선|수도권 광역급행철도 A노선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q46133,도곡역,Dogok Station,Point(127.055383333 37.490830555),분당선|서울 지하철 3호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q46122,한티역,Hanti Station,Point(127.052777777 37.496111111),분당선
+http://www.wikidata.org/entity/Q46073,압구정로데오역,Apgujeong Rodeo Station,Point(127.04063 37.52763),분당선
+http://www.wikidata.org/entity/Q46072,강남구청역,Gangnam-gu Office Station,Point(127.041388888 37.517222222),분당선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q24058,서울숲역,Seoul Forest Station,Point(127.044686 37.543647),분당선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q20204,선릉역,Seolleung Station,Point(127.048986111 37.50445),분당선|서울 지하철 2호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q17226,죽전역,Jukjeon Station,Point(127.1074072 37.3245669),분당선
+http://www.wikidata.org/entity/Q16273,기흥역,Giheung Station,Point(127.11596667 37.27529722),분당선|용인 경전철|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q702299,수원시청역,Suwon City Hall Station,Point(127.031 37.2619),분당선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q702271,매탄권선역,Maetan–Gwonseon Station,Point(127.04 37.253),분당선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q702256,매교역,Maegyo Station,Point(127.01569 37.26548),분당선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q491571,구룡역,Guryong Station,Point(127.059166666 37.486666666),분당선
+http://www.wikidata.org/entity/Q490258,오리역,Ori Station,Point(127.108941666 37.339775),분당선
+http://www.wikidata.org/entity/Q218354,영통역,Yeongtong Station,Point(127.071 37.2515),분당선
+http://www.wikidata.org/entity/Q218343,청명역,Cheongmyeong Station,Point(127.078945 37.259485),분당선
+http://www.wikidata.org/entity/Q218337,상갈역,Sanggal Station,Point(127.108718 37.261797),분당선
+http://www.wikidata.org/entity/Q218358,망포역,Mangpo Station,Point(127.057364 37.245799),분당선
+http://www.wikidata.org/entity/Q20400,송도역,Songdo Station,Point(126.654485 37.429714),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q18815348,신포역,Sinpo Station,Point(126.62397222 37.46877778),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q17036424,학익역,Hagik station,Point(126.64819444 37.43794444),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q16095154,숭의역,Sungui Station,Point(126.63830556 37.46080556),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q10856060,남동인더스파크역,Namdong Induspark Station,Point(126.695237 37.407767),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q1595636,어천역,Eocheon Station,Point(126.90916667 37.24972222),수인선
+http://www.wikidata.org/entity/Q1595605,야목역,Yamok Station,Point(126.884027777 37.26125),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q1595323,고색역,Gosaek Station,Point(126.980333333 37.249694444),수인선
+http://www.wikidata.org/entity/Q1593043,인하대역,Inha University Station,Point(126.64963889 37.44847222),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q1592973,오목역,Omok station,Point(126.964983333 37.243886111),수인선
+http://www.wikidata.org/entity/Q1592520,빈정역,Binjeong Station,Point(126.865796252 37.2684867),수인선
+http://www.wikidata.org/entity/Q702328,달월역,Darwol Station,Point(126.74525 37.37975),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q492195,인천논현역,Incheon Nonhyeon Station,Point(126.722495 37.400641),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q547177,연수역,Yeonsu Station,Point(126.679 37.4178),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q547163,호구포역,Hogupo Station,Point(126.708682 37.401622),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q547126,소래포구역,Soraepogu Station,Point(126.733539 37.400966),수인선
+http://www.wikidata.org/entity/Q547111,월곶역,Wolgot Station,Point(126.743 37.3918),수인선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q1592866,안양풀장역,,Point(126.911231 37.4165429),경부선
+http://www.wikidata.org/entity/Q54309,병점역,Byeongjeom Station,Point(127.033055555 37.206666666),경부선|병점기지선
+http://www.wikidata.org/entity/Q54288,동대구역,Dongdaegu Station,Point(128.629216666 35.879722222),경부선|대구남연결선|경부고속철도
+http://www.wikidata.org/entity/Q54291,대구역,Daegu Station,Point(128.596052777 35.875930555),경부선
+http://www.wikidata.org/entity/Q53118,부산역,Busan station,Point(129.041944444 35.114722222),경부선|경부고속철도
+http://www.wikidata.org/entity/Q43311,영등포역,Yeongdeungpo Station,Point(126.907777777 37.515555555),경부선
+http://www.wikidata.org/entity/Q20919,대전역,Daejeon Station,Point(127.434522222 36.331894444),경부선|대전선|경부고속철도
+http://www.wikidata.org/entity/Q123398287,북삼역,Buksam station,Point(128.345278 36.056111),경부선
+http://www.wikidata.org/entity/Q20415,서울역,Seoul Station,Point(126.970833333 37.554722222),경부선|경의선|신안산선|경부고속선
+http://www.wikidata.org/entity/Q1592984,오정역,Ojeong Station,Point(127.420278 36.361306),경부선|호남선
+http://www.wikidata.org/entity/Q1592621,서대문역,Seodaemun Station,Point(126.9685 37.563833),경부선
+http://www.wikidata.org/entity/Q1592117,금오산역,Geum-osan Station,Point(128.267888888 36.066888888),경부선
+http://www.wikidata.org/entity/Q1591819,미륵역,Mireuk Station,Point(127.836536111 36.180138888),경부선
+http://www.wikidata.org/entity/Q625988,약목역,Yangmok Station,Point(128.364444444 36.037222222),경부선
+http://www.wikidata.org/entity/Q625850,영동역,Yeongdong Station,Point(127.786666666 36.172222222),경부선
+http://www.wikidata.org/entity/Q477549,부산진역 (한국철도공사),Busanjin Station,Point(129.0505 35.129180555),경부선|우암선|동해선
+http://www.wikidata.org/entity/Q477528,사상역,Sasang Station,Point(128.988933333 35.162511111),경부선|가야선
+http://www.wikidata.org/entity/Q477507,구포역,Gupo Station,Point(128.997 35.2046),경부선
+http://www.wikidata.org/entity/Q477420,화명역,Hwamyeong Station,Point(129.008 35.2345),경부선
+http://www.wikidata.org/entity/Q341192,대신역,Daesin Station,Point(128.196388888 36.152777777),경부선
+http://www.wikidata.org/entity/Q341173,직지사역,Jikjisa Station,Point(128.039722222 36.125),경부선
+http://www.wikidata.org/entity/Q341170,신암역,Sinam Station,Point(128.010555555 36.161944444),경부선
+http://www.wikidata.org/entity/Q341160,추풍령역,Chupungnyeong Station,Point(127.995833333 36.213333333),경부선
+http://www.wikidata.org/entity/Q341147,황간역,Hwanggan Station,Point(127.912222222 36.224166666),경부선
+http://www.wikidata.org/entity/Q292253,지탄역,Jitan Station,Point(127.675833333 36.241666666),경부선
+http://www.wikidata.org/entity/Q292197,이원역,Iwon Station,Point(127.618055555 36.243888888),경부선
+http://www.wikidata.org/entity/Q292152,옥천역,Okcheon Station,Point(127.565286111 36.297658333),경부선|대전남연결선|경부고속철도
+http://www.wikidata.org/entity/Q624883,매포역,Maepo Station,Point(127.390833333 36.498888888),경부선
+http://www.wikidata.org/entity/Q477100,물금역,Mulgeum Station,Point(128.985369444 35.307147222),경부선|양산화물선
+http://www.wikidata.org/entity/Q79981,을지로3가역,Euljiro 3-ga Station,Point(126.992780555 37.566294444),서울 지하철 2호선|서울 지하철 3호선
+http://www.wikidata.org/entity/Q75330,잠실역,Jamsil Station,Point(127.100277777 37.513333333),서울 지하철 2호선|수도권 전철 8호선
+http://www.wikidata.org/entity/Q488809,신답역,Sindap Station,Point(127.046519444 37.570011111),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488801,용두역,Yongdu Station,Point(127.038069444 37.574),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488791,역삼역,Yeoksam Station,Point(127.036886111 37.500786111),서울 지하철 2호선
+http://www.wikidata.org/entity/Q69008,대림역,Daerim Station,Point(126.895 37.493333333),서울 지하철 2호선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q488778,구의역,Guui Station,Point(127.085833333 37.538055555),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488348,삼성역,Samseong Station,Point(127.063186 37.508872),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488271,성수역,Seongsu Station,Point(127.056111111 37.544444444),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488265,봉천역,Bongcheon Station,Point(126.94194 37.48236),서울 지하철 2호선
+http://www.wikidata.org/entity/Q490677,아현역,Ahyeon Station,Point(126.956158333 37.557411111),서울 지하철 2호선
+http://www.wikidata.org/entity/Q490666,잠실나루역,Jamsillaru Station,Point(127.103888888 37.520277777),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488263,뚝섬역,Ttukseom Station,Point(127.0475 37.547222222),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488255,상왕십리역,Sangwangsimni Station,Point(127.029444444 37.564166666),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488249,한양대역,Hanyang University Station,Point(127.043611111 37.555277777),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488243,이대역,Ewha Womans University Station,Point(126.945833333 37.556666666),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488239,방배역,Bangbae Station,Point(126.997777777 37.481388888),서울 지하철 2호선
+http://www.wikidata.org/entity/Q68859,건국대역,Konkuk University Station,Point(127.069722222 37.54),서울 지하철 2호선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q487872,을지로입구역,Euljiro 1-ga Station,Point(126.9825 37.566111111),서울 지하철 2호선
+http://www.wikidata.org/entity/Q487853,문래역,Mullae Station,Point(126.895 37.518888888),서울 지하철 2호선
+http://www.wikidata.org/entity/Q487848,신림역,Sillim Station,Point(126.929722222 37.484166666),서울 지하철 2호선|서울 경전철 신림선
+http://www.wikidata.org/entity/Q487835,신대방역,Sindaebang Station,Point(126.913055555 37.487222222),서울 지하철 2호선|서울 경전철 난곡선
+http://www.wikidata.org/entity/Q488236,구로디지털단지역,Guro Digital Complex Station,Point(126.901388888 37.485277777),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488126,잠실새내역,Jamsilsaenae Station,Point(127.08611111 37.51138889),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488108,용답역,Yongdap Station,Point(127.0509 37.561880555),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488101,강변역,Gangbyeon Station,Point(127.094722222 37.535),서울 지하철 2호선
+http://www.wikidata.org/entity/Q488083,서초역,Seocho Station,Point(127.008055555 37.491944444),서울 지하철 2호선
+http://www.wikidata.org/entity/Q487598,서울대입구역,Seoul National University Station,Point(126.952777777 37.481111111),서울 지하철 2호선
+http://www.wikidata.org/entity/Q477098,원동역,Wondong Station,Point(128.920272222 35.362652777),경부선
+http://www.wikidata.org/entity/Q477092,미전역,Mijeon Station,Point(128.82444444 35.40083333),경부선|미전선
+http://www.wikidata.org/entity/Q477090,밀양역,Miryang Station,Point(128.7702 35.47531111),경부선
+http://www.wikidata.org/entity/Q477084,신거역,Singeo Station,Point(128.765277777 35.598055555),경부선
+http://www.wikidata.org/entity/Q477082,청도역,Cheongdo Station,Point(128.746388888 35.64),경부선
+http://www.wikidata.org/entity/Q477078,남성현역,Namseonghyeon Station,Point(128.716944444 35.705277777),경부선
+http://www.wikidata.org/entity/Q477074,삼성역,Samseong Station,Point(128.72027778 35.76555556),경부선
+http://www.wikidata.org/entity/Q477071,경산역,Gyeongsan Station,Point(128.728055555 35.819294444),경부선|경부고속철도
+http://www.wikidata.org/entity/Q625284,심천역,Simcheon Station,Point(127.720277777 36.236944444),경부선
+http://www.wikidata.org/entity/Q477066,가천역,Gacheon Station,Point(128.693055555 35.853611111),경부선
+http://www.wikidata.org/entity/Q341716,고모역,Gomo Station,Point(128.678611111 35.858888888),경부선
+http://www.wikidata.org/entity/Q341676,서대구역,Seodaegu station,Point(128.539 35.8808),경부선
+http://www.wikidata.org/entity/Q341645,신동역,Sindong Station,Point(128.485277777 35.955555555),경부선
+http://www.wikidata.org/entity/Q341647,지천역,Jicheon station,Point(128.500277777 35.8975),경부선
+http://www.wikidata.org/entity/Q341641,연화역,Yeonhwa Station,Point(128.447222222 35.965),경부선
+http://www.wikidata.org/entity/Q341410,왜관역,Waegwan Station,Point(128.400277777 35.992222222),경부선
+http://www.wikidata.org/entity/Q341209,사곡역,Sagok Station,Point(128.356111111 36.098055555),경부선
+http://www.wikidata.org/entity/Q341196,구미역,Gumi Station,Point(128.329622222 36.128769444),경부선
+http://www.wikidata.org/entity/Q341195,아포역,Apo Station,Point(128.257222222 36.158611111),경부선
+http://www.wikidata.org/entity/Q188855,세천역,Secheon Station,Point(127.491111111 36.336666666),경부선
+http://www.wikidata.org/entity/Q188837,대전조차장역,Daejeonjochajang Station,Point(127.4225 36.371111111),경부선|호남선|대전북연결선|경부고속철도
+http://www.wikidata.org/entity/Q188835,회덕역,Hoedeok Station,Point(127.421666666 36.4025),경부선
+http://www.wikidata.org/entity/Q188829,부강역,Bugang Station,Point(127.365277777 36.532222222),경부선
+http://www.wikidata.org/entity/Q188831,신탄진역,Sintanjin Station,Point(127.428402777 36.449102777),경부선
+http://www.wikidata.org/entity/Q188827,내판역,Naepan Station,Point(127.324722222 36.557222222),경부선
+http://www.wikidata.org/entity/Q624589,상동역,Sangdong Station,Point(128.76055556 35.55555556),경부선
+http://www.wikidata.org/entity/Q623671,각계역,Gakgye Station,Point(127.725555555 36.208055555),경부선
+http://www.wikidata.org/entity/Q188308,전동역,Jeondong Station,Point(127.265277777 36.654166666),경부선
+http://www.wikidata.org/entity/Q188310,서창역,Seochang Station,Point(127.290297222 36.625969444),경부선
+http://www.wikidata.org/entity/Q188305,전의역,Jeonui Station,Point(127.203055555 36.678333333),경부선
+http://www.wikidata.org/entity/Q188090,소정리역,Sojeong-ri Station,Point(127.155633333 36.718644444),경부선
+http://www.wikidata.org/entity/Q167502,평택지제역,PyeongtaekJije Station,Point(127.070277777 37.018888888),경부선
+http://www.wikidata.org/entity/Q54345,임진강역,Imjingang Station,Point(126.747083333 37.888213888),경의선
+http://www.wikidata.org/entity/Q54346,가좌역,Gajwa Station,Point(126.91525 37.568655555),경의선|용산선
+http://www.wikidata.org/entity/Q54267,홍대입구역,Hongik University Station,Point(126.923611111 37.556666666),경의선|서울 지하철 2호선|인천국제공항철도|수도권 전철 경의선|인천공항 자기부상철도|용산선
+http://www.wikidata.org/entity/Q18328866,야당역,Yadang Station,Point(126.7616 37.7129),경의선
+http://www.wikidata.org/entity/Q1592846,아현리역,Ahyeon-ri Station,Point(126.956 37.5616),경의선
+http://www.wikidata.org/entity/Q1592631,서소문역,Seosomun Station,Point(126.968277777 37.561916666),경의선
+http://www.wikidata.org/entity/Q59880,문산역,Munsan Station,Point(126.788038888 37.854469444),경의선
+http://www.wikidata.org/entity/Q59877,월롱역,Wollong Station,Point(126.792938888 37.79525),경의선
+http://www.wikidata.org/entity/Q59878,파주역,Paju Station,Point(126.792888888 37.815119444),경의선
+http://www.wikidata.org/entity/Q59873,금릉역,Geumneung Station,Point(126.765988888 37.750611111),경의선
+http://www.wikidata.org/entity/Q59875,금촌역,Geumchon Station,Point(126.773969444 37.765738888),경의선
+http://www.wikidata.org/entity/Q59869,탄현역,Tanhyeon Station,Point(126.761 37.694),경의선
+http://www.wikidata.org/entity/Q59868,일산역,Ilsan Station,Point(126.769547222 37.682341666),경의선
+http://www.wikidata.org/entity/Q59871,운정역,Unjeong Station,Point(126.7671 37.725630555),경의선
+http://www.wikidata.org/entity/Q59865,백마역,Baengma Station,Point(126.7944 37.6583),경의선
+http://www.wikidata.org/entity/Q59866,풍산역,Pungsan Station,Point(126.786630555 37.67215),경의선
+http://www.wikidata.org/entity/Q59861,곡산역,Goksan station,Point(126.801438888 37.646338888),경의선
+http://www.wikidata.org/entity/Q59856,대곡역,Daegok Station,Point(126.810533333 37.630875),경의선|수도권 전철 3호선|수도권 광역급행철도 A노선|교외선|일산선
+http://www.wikidata.org/entity/Q59852,능곡역,Neunggok Station,Point(126.820980555 37.618888888),경의선|교외선
+http://www.wikidata.org/entity/Q59848,한국항공대역,Korea Aerospace University station,Point(126.867713888 37.603525),경의선
+http://www.wikidata.org/entity/Q59850,행신역,Haengsin Station,Point(126.833811111 37.612230555),경의선|호남선
+http://www.wikidata.org/entity/Q59845,수색역,Susaek Station,Point(126.893947222 37.581761111),경의선
+http://www.wikidata.org/entity/Q59840,신촌역,Sinchon Station (Gyeongui Line),Point(126.943 37.5597),경의선
+http://www.wikidata.org/entity/Q483664,운천역,Uncheon Station,Point(126.770455555 37.879422222),경의선
+http://www.wikidata.org/entity/Q624823,강매역,Gangmae Station,Point(126.843528 37.612306),경의선
+http://www.wikidata.org/entity/Q50010,낙성대역,Nakseongdae Station,Point(126.963888888 37.476944444),서울 지하철 2호선
+http://www.wikidata.org/entity/Q49099,교대역,Seoul National University of Education Station,Point(127.013611111 37.493611111),서울 지하철 2호선|수도권 전철 3호선
+http://www.wikidata.org/entity/Q495627,신촌역,Sinchon Station,Point(126.936944444 37.555277777),서울 지하철 2호선
+http://www.wikidata.org/entity/Q131626087,,Gyodae,Point(129.080037 35.195247),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q22329181,다대포항역,Dadaepo Harbor Station,Point(128.970916666 35.056888888),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q22329180,동매역,Dongmae Station,Point(128.973027777 35.089805555),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q22329179,장림역,Jangnim Station,Point(128.977361111 35.081944444),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q22329178,신장림역,Sinjangnim Station,Point(128.9765 35.073972222),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q22329177,낫개역,Natgae Station,Point(128.979555555 35.064888888),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q22329176,다대포해수욕장역,Dadaepo Beach Station,Point(128.966138888 35.047888888),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706386,중앙역,Jungang Station,Point(129.036 35.104),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706369,자갈치역,Jagalchi Station,Point(129.027 35.0974),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706352,남포역,Nampo Station,Point(129.034663 35.097883),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706322,연산역,Yeonsan Station,Point(129.082 35.1861),부산 도시철도 1호선|부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706304,시청역,City Hall Station,Point(129.077 35.1798),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706124,토성역,Toseong Station,Point(129.02 35.1008),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706102,서대신역,Seodaesin Station,Point(129.011944 35.110833),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706083,동대신역,Dongdaesin Station,Point(129.018 35.1105),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706061,하단역,Hadan Station,Point(128.966747222 35.106233333),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706026,대티역,Daeti Station,Point(128.999722 35.103056),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q706006,괴정역,Goejeong Station,Point(128.9925 35.1),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705625,양정역,Yangjeong Station,Point(129.071 35.173),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705595,부전역,Bujeon Station,Point(129.063 35.1624),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705555,범내골역,Beomnaegol Station,Point(129.059 35.1473),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705376,명륜역,Myeongnyun Station,Point(129.08 35.2125),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705360,동래역,Dongnae Station,Point(129.078 35.2054),부산 도시철도 1호선|부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705321,초량역,Choryang Station,Point(129.043 35.1211),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705299,좌천역,Jwacheon Station,Point(129.054 35.1341),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705273,부산역,Busan Station,Point(129.039819 35.115531),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705252,범일역,Beomil Station,Point(129.059 35.1414),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705046,두실역,Dusil Station,Point(129.0914 35.25703),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q705026,노포역,Nopo Station,Point(129.095 35.2836),부산 도시철도 1호선|양산 도시철도
+http://www.wikidata.org/entity/Q705005,남산역,Namsan Station,Point(129.09256 35.26543),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q704977,구서역,Guseo Station,Point(129.091 35.2474),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q626128,범어사역,Beomeosa Station,Point(129.093 35.2731),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q626111,부산진역,Busanjin Station,Point(129.047906 35.127772),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q626046,장전역,Jangjeon Station,Point(129.088 35.2379),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q483212,서면역,Seomyeon Station,Point(129.059166666 35.157777777),부산 도시철도 1호선|부산 도시철도 2호선
+http://www.wikidata.org/entity/Q483119,사하역,Saha Station,Point(128.98333333 35.09972222),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q482935,신평역,Sinpyeong Station,Point(128.960558333 35.095572222),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q624400,당리역,Dangni Station,Point(128.974085 35.103444),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q624204,부산대역,Pusan National University Station,Point(129.089 35.2299),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q624165,온천장역,Oncheonjang Station,Point(129.087 35.2205),부산 도시철도 1호선
+http://www.wikidata.org/entity/Q56058997,양산중앙역,Yangsanjungang Station,Point(129.033699 35.3437662),부산 도시철도 2호선|양산 도시철도
+http://www.wikidata.org/entity/Q12617791,증산역,Jeungsan Station,Point(129.0103 35.3083),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q4865066,양산역,Yangsan Station,Point(129.027 35.3386),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q4865036,남양산역,Namyangsan Station,Point(129.019 35.3254),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q4864969,호포역,Hopo Station,Point(129.017 35.281),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q3205787,부산대양산캠퍼스역,Pusan National University Yangsan Campus Station,Point(129.0139 35.3168),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q707068,덕포역,Deokpo Station,Point(128.9839 35.1738),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706557,해운대역,Haeundae Station,Point(129.1588889 35.16366667),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706536,중동역,Jung-dong Station,Point(129.1678 35.16665),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706493,벡스코역,BEXCO station,Point(129.138888888 35.168611111),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706473,센텀시티역,Centum City Station,Point(129.13121 35.16859),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706404,동백역,Dongbaek Station,Point(129.1488 35.161),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706225,수영역,Suyeong Station,Point(129.115 35.1673),부산 도시철도 2호선|부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706207,민락역,Millak Station,Point(129.1217 35.1674),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706163,남천역,Namcheon Station,Point(129.108 35.1421),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q706140,광안역,Gwangan Station,Point(129.113169444 35.1579),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705989,주례역,Jurye Station,Point(129.0031 35.1505),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705777,동원역,Dongwon Station,Point(129.0124 35.2586),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705756,덕천역,Deokcheon Station,Point(129.005 35.2101),부산 도시철도 2호선|부산 도시철도 3호선
+http://www.wikidata.org/entity/Q705718,금곡역,Geumgok Station,Point(129.0169 35.2673),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705690,구명역,Gumyeong Station,Point(128.99935 35.2025),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705667,구남역,Gunam Station,Point(128.9955 35.19765),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705646,전포역,Jeonpo Station,Point(129.0654 35.1529),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705576,부암역,Buam Station,Point(129.0504 35.1574),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705975,사상역,Sasang Station,Point(128.984562 35.162485),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705959,모라역,Mora Station,Point(128.9885 35.1894),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705940,모덕역,Modeok Station,Point(128.9856 35.1803),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705912,냉정역,Naengjeong Station,Point(129.0124 35.1513),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705881,감전역,Gamjeon Station,Point(128.991 35.1556),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705857,율리역,Yulli Station,Point(129.0129 35.2465),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705814,수정역,Sujeong Station,Point(129.0092 35.2233),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705536,동의대역,Dong-eui University Station,Point(129.0325 35.1541),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705514,개금역,Gaegeum Station,Point(129.0205 35.1533),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705493,가야역,Gaya Station,Point(129.0427 35.15585),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705233,지게골역,Jigegol Station,Point(129.0742 35.1357),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705215,문현역,Munhyeon Station,Point(129.0674 35.1391),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705195,국제금융센터·부산은행역,Busan International Finance Center–Busan Bank Station,Point(129.0668 35.1457),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705177,못골역,Motgol Station,Point(129.0848 35.1348),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705159,대연역,Daeyeon Station,Point(129.092 35.1351),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q705146,경성대·부경대역,Kyungsung University–Pukyong National University Station,Point(129.101 35.1376),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q107399,금련산역,Geumnyeonsan Station,Point(129.111 35.1498),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q626177,화명역,Hwamyeong Station,Point(129.0138 35.2352),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q625055,장산역,Jangsan Station,Point(129.176994444 35.169913888),부산 도시철도 2호선
+http://www.wikidata.org/entity/Q131626110,,Geoje,Point(129.073992 35.188535),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q4865427,구포역,Gupo Station,Point(128.996388888 35.206666666),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706337,종합운동장역,Sports Complex Station,Point(129.0678 35.191261111),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706290,배산역,Baesan Station,Point(129.095527777 35.173527777),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706270,물만골역,Mulmangol Station,Point(129.085838888 35.176638888),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706187,망미역,Mangmi Station,Point(129.1082 35.1715),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q705736,남산정역,Namsanjeong Station,Point(129.024472222 35.213361111),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q705836,숙등역,Sukdeung Station,Point(129.012194444 35.211797222),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q705798,만덕역,Mandeok Station,Point(129.036763888 35.212983333),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q705428,사직역,Sajik Station,Point(129.065022222 35.199066666),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q705415,미남역,Minam Station,Point(129.069 35.2064),부산 도시철도 3호선|부산 도시철도 4호선
+http://www.wikidata.org/entity/Q704872,대저역,Daejeo Station,Point(128.961098 35.213346),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q704815,강서구청역,Gangseo-gu Office Station,Point(128.982 35.2112),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q704940,체육공원역,Sports Park station,Point(128.9695 35.2125),부산 도시철도 3호선
+http://www.wikidata.org/entity/Q706510,영산대역,Youngsan University Station,Point(129.146166 35.225641),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q706457,석대역,Seokdae Station,Point(129.137134 35.218276),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q706440,반여농산물시장역,Banyeo Agricultural Market Station,Point(129.124043 35.217765),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q706423,윗반송역,Witbansong Station,Point(129.154024 35.232513),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705470,충렬사역,Chungnyeolsa Station,Point(129.0976 35.1997),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705451,수안역,Suan Station,Point(129.083833333 35.201802777),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705398,명장역,Myeongjang Station,Point(129.10162 35.205024),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705341,낙민역,Nangmin Station,Point(129.090791 35.200362),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705127,안평역,Anpyeong station,Point(129.171825 35.237345),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705107,고촌역,Gochon Station,Point(129.160402 35.236018),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q705078,서동역,Seodong Station,Point(129.101619444 35.205022222),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q704991,금사역,Geumsa Station,Point(129.115173 35.215814),부산 도시철도 4호선
+http://www.wikidata.org/entity/Q131626561,,,Point(128.985919 35.162279),부산-김해 경전철
+http://www.wikidata.org/entity/Q131626147,,Daejeo,Point(128.960473 35.213045),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869332,가야대역,Kaya University Station,Point(128.865 35.266666666),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869328,장신대역,Presbyterian University Station,Point(128.867 35.2596),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869324,연지공원역,Yeonji Park Station,Point(128.869 35.2497),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869316,박물관역,Gimhae National Museum Station,Point(128.872 35.2402),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869309,수로왕릉역,Royal Tomb of King Suro Station,Point(128.872 35.2329),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869302,봉황역,Bonghwang Station,Point(128.874 35.2274),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869297,부원역,Buwon Station,Point(128.884 35.2265),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869292,김해시청역,Gimhae City Hall Station,Point(128.89 35.2272),부산-김해 경전철
+http://www.wikidata.org/entity/Q4869289,인제대역,Inje University Station,Point(128.902 35.2282),부산-김해 경전철
+http://www.wikidata.org/entity/Q4866006,김해대학역,Gimhae College Station,Point(128.915 35.2291),부산-김해 경전철
+http://www.wikidata.org/entity/Q4865974,지내역,Jinae Station,Point(128.924 35.2276),부산-김해 경전철
+http://www.wikidata.org/entity/Q4865939,불암역,Buram Station,Point(128.928 35.2222),부산-김해 경전철
+http://www.wikidata.org/entity/Q705895,괘법르네시떼역,Gwaebeop Renecite Station,Point(128.9778 35.16324),부산-김해 경전철
+http://www.wikidata.org/entity/Q704908,등구역,Deunggu Station,Point(128.954089 35.182032),부산-김해 경전철
+http://www.wikidata.org/entity/Q704891,덕두역,Deokdu Station,Point(128.954089 35.182032),부산-김해 경전철
+http://www.wikidata.org/entity/Q704848,대사역,Daesa Station,Point(128.938417 35.217687),부산-김해 경전철
+http://www.wikidata.org/entity/Q704830,공항역,Gimhae International Airport Station,Point(128.949 35.172),부산-김해 경전철
+http://www.wikidata.org/entity/Q704958,평강역,Pyeonggang Station,Point(128.95075 35.214058),부산-김해 경전철
+http://www.wikidata.org/entity/Q704925,서부산유통지구역,Seobusan Yutongjigu Station,Point(128.955 35.1664),부산-김해 경전철
+http://www.wikidata.org/entity/Q79964,녹번역,Nokbeon Station,Point(126.935761111 37.6009),서울 지하철 3호선|수도권 전철 3호선
+http://www.wikidata.org/entity/Q79949,구파발역,Gupabal Station,Point(126.918819444 37.636711111),서울 지하철 3호선|수도권 전철 3호선
+http://www.wikidata.org/entity/Q79841,지축역,Jichuk Station,Point(126.913930555 37.648),서울 지하철 3호선|수도권 전철 3호선|일산선
+http://www.wikidata.org/entity/Q54938,경찰병원역,National Police Hospital Station,Point(127.124319444 37.49575),수도권 전철 3호선
+http://www.wikidata.org/entity/Q49096,가락시장역,Garak Market Station,Point(127.118055555 37.493055555),수도권 전철 3호선|수도권 전철 8호선
+http://www.wikidata.org/entity/Q100870,일원역,Irwon Station,Point(127.08405 37.483780555),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100864,학여울역,Hangnyeoul Station,Point(127.06988 37.4965),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100867,대청역,Daecheong Station,Point(127.079538888 37.493519444),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100860,대치역,Daechi Station,Point(127.063369444 37.494511111),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100856,매봉역,Maebong Station,Point(127.046711111 37.486911111),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100848,남부터미널역,Nambu Bus Terminal Station,Point(127.016211111 37.484988888),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100842,잠원역,Jamwon Station,Point(127.011161111 37.512880555),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100834,압구정역,Apgujeong Station,Point(127.028330555 37.527419444),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100830,금호역,Geumho Station,Point(127.016 37.547988888),수도권 전철 3호선
+http://www.wikidata.org/entity/Q100817,동대입구역,Dongguk University Station,Point(127.005569444 37.559030555),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79974,안국역,Anguk Station,Point(126.985430555 37.576438888),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79968,무악재역,Muakjae Station,Point(126.95035 37.58225),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79971,경복궁역,Gyeongbokgung Station,Point(126.973588888 37.575769444),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79970,독립문역,Dongnimmun Station,Point(126.957919444 37.574511111),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79966,홍제역,Hongje Station,Point(126.9438 37.589),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79836,화정역,Hwajeong Station,Point(126.832669444 37.634588888),수도권 전철 3호선|일산선
+http://www.wikidata.org/entity/Q79832,백석역,Baekseok Station,Point(126.787869444 37.643011111),수도권 전철 3호선|일산선
+http://www.wikidata.org/entity/Q79830,마두역,Madu Station,Point(126.7774 37.652080555),수도권 전철 3호선|일산선
+http://www.wikidata.org/entity/Q79827,정발산역,Jeongbalsan Station,Point(126.773291666 37.659675),수도권 전철 3호선
+http://www.wikidata.org/entity/Q79805,주엽역,Juyeop Station,Point(126.761244444 37.670158333),수도권 전철 3호선|일산선
+http://www.wikidata.org/entity/Q498013,구일역,Guil Station,Point(126.869722222 37.496111111),경인선
+http://www.wikidata.org/entity/Q490466,백운역,Baegun Station,Point(126.707630555 37.483561111),경인선
+http://www.wikidata.org/entity/Q490350,소사역,Sosa Station,Point(126.79545 37.482730555),경인선|서해선
+http://www.wikidata.org/entity/Q69040,온수역,Onsu Station,Point(126.823038888 37.492030555),경인선|서울 지하철 7호선
+http://www.wikidata.org/entity/Q49995,상봉역,Sangbong Station,Point(127.085761111 37.595569444),서울 지하철 7호선|중앙선
+http://www.wikidata.org/entity/Q46351,이수역,Isu Station,Point(126.982038888 37.487769444),서울 지하철 7호선
+http://www.wikidata.org/entity/Q20301,부평구청역,Bupyeong-gu Office Station,Point(126.720538888 37.508411111),서울 지하철 7호선|인천 도시철도 1호선
+http://www.wikidata.org/entity/Q23994867,산곡역,Sangok Station,Point(126.703510256 37.508547385),서울 지하철 7호선
+http://www.wikidata.org/entity/Q20823467,석남역,Seongnam Station (Incheon),Point(126.67621303 37.506207578),서울 지하철 7호선|인천 도시철도 2호선
+http://www.wikidata.org/entity/Q69027,광명사거리역,Gwangmyeongsageori Station,Point(126.854722222 37.479166666),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69018,철산역,Cheolsan Station,Point(126.868055555 37.476111111),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69012,남구로역,Namguro Station,Point(126.887222222 37.486111111),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69002,신풍역,Sinpung Station,Point(126.91 37.5),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68981,신대방삼거리역,Sindaebangsamgeori Station,Point(126.928333333 37.499722222),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69082,굴포천역,Gulpocheon Station,Point(126.73148 37.50695),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69077,삼산체육관역,Samsan Gymnasium Station,Point(126.74208 37.50643),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69073,상동역,Sang-dong Station,Point(126.75308 37.50577),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69067,부천시청역,Bucheon City Hall Station,Point(126.76356 37.50461),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69061,신중동역,Sinjungdong Station,Point(126.77616 37.50308),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69056,춘의역,Chunui Station,Point(126.78707 37.50365),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69052,부천종합운동장역,Bucheon Stadium Station,Point(126.79735 37.50538),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69046,까치울역,Kkachiul Station,Point(126.81095 37.506237),서울 지하철 7호선
+http://www.wikidata.org/entity/Q69034,천왕역,Cheonwang Station,Point(126.838611111 37.486666666),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68970,장승배기역,Jangseungbaegi Station,Point(126.939166666 37.504722222),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68961,상도역,Sangdo Station,Point(126.947777777 37.502777777),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68957,숭실대입구역,Soongsil University Station,Point(126.953888888 37.496111111),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68944,남성역,Namseong Station,Point(126.971111111 37.484444444),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68937,내방역,Naebang Station,Point(126.993611111 37.487777777),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68927,반포역,Banpo Station,Point(127.011666666 37.508055555),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68914,학동역,Hak-dong Station,Point(127.031666666 37.514166666),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68897,청담역,Cheongdam Station,Point(127.051944444 37.519166666),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68866,자양역 (서울),Jayang Station,Point(127.066666666 37.531666666),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68853,어린이대공원역,Children's Grand Park Station,Point(127.074444444 37.547777777),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68817,중곡역,Junggok Station,Point(127.084166666 37.565833333),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68811,용마산역,Yongmasan Station,Point(127.086666666 37.573611111),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68804,사가정역,Sagajeong Station,Point(127.088333333 37.580833333),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68797,면목역,Myeonmok Station,Point(127.0875 37.588611111),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68790,중화역,Junghwa Station,Point(127.079166666 37.6025),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68781,먹골역,Meokgol Station,Point(127.077777777 37.610555555),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68708,공릉역,Gongneung Station,Point(127.072972222 37.625527777),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68702,하계역,Hagye Station,Point(127.068055555 37.636388888),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68696,중계역,Junggye Station,Point(127.064166666 37.644722222),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68681,노원역,Nowon Station,Point(127.06345 37.656369444),서울 지하철 7호선|수도권 전철 4호선
+http://www.wikidata.org/entity/Q68672,마들역,Madeul Station,Point(127.057777777 37.664722222),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68660,수락산역,Suraksan Station,Point(127.055277777 37.677777777),서울 지하철 7호선
+http://www.wikidata.org/entity/Q68611,장암역,Jangam Station,Point(127.053055555 37.7),서울 지하철 7호선
+http://www.wikidata.org/entity/Q13596341,정연역,,Point(127.3506205 38.2969543),금강산선
+http://www.wikidata.org/entity/Q13596227,이길역,,Point(127.3088743 38.2789615),금강산선
+http://www.wikidata.org/entity/Q13596195,유곡역,,Point(127.3842594 38.3089911),금강산선
+http://www.wikidata.org/entity/Q13593319,금곡역,,Point(127.4181465 38.3163071),금강산선
+http://www.wikidata.org/entity/Q13593266,광삼역,,Point(127.5034337 38.2998058),금강산선
+http://www.wikidata.org/entity/Q12269800,김화역,,Point(127.462083111 38.2900345),금강산선
+http://www.wikidata.org/entity/Q13595876,양지역,Yangji Station (Gangwon),Point(127.2850895 38.2663903),금강산선
+http://www.wikidata.org/entity/Q13552121,동송역,Dongsong Station,Point(127.2377907 38.2425915),금강산선
+http://www.wikidata.org/entity/Q13408068,동철원역,Dongcheorwon Station,Point(127.2125576 38.2495739),금강산선
+http://www.wikidata.org/entity/Q13408066,사요역,Sayo Station,Point(127.2007 38.2605),금강산선
+http://www.wikidata.org/entity/Q1593359,호당역,,Point(128.8881068 35.9996156),중앙선
+http://www.wikidata.org/entity/Q58873,경주역,Gyeongju Station,Point(129.21805556 35.84416667),중앙선|동해선
+http://www.wikidata.org/entity/Q56141,양평역,Yangpyeong Station (Jungang Line),Point(127.492 37.4928),중앙선
+http://www.wikidata.org/entity/Q124214908,군위역,Gunwi station,Point(128.7458668 36.1611655),중앙선
+http://www.wikidata.org/entity/Q17029609,신림역,Sillim Station,Point(128.0917373 37.2176277),중앙선
+http://www.wikidata.org/entity/Q1595526,석불역,Seokbul Station,Point(127.6548414 37.4600388),중앙선
+http://www.wikidata.org/entity/Q1592613,서경주신호소,Seogyeongju Signal Box,Point(129.1956003 35.8481312),중앙선
+http://www.wikidata.org/entity/Q1592280,동교역,Donggyo Station,Point(127.128295 37.609694),중앙선
+http://www.wikidata.org/entity/Q1592200,능내역,Neungnae Station,Point(127.296111111 37.523611111),중앙선
+http://www.wikidata.org/entity/Q1592009,간현역,Ganhyeon Station,Point(127.8368152 37.363123),중앙선
+http://www.wikidata.org/entity/Q1591787,단양역,Danyang Station,Point(128.34375 36.973222222),중앙선
+http://www.wikidata.org/entity/Q755262,율동역,Yuldong Station,Point(129.171518 35.8134538),중앙선
+http://www.wikidata.org/entity/Q755256,건천역,Geoncheon Station,Point(129.097 35.8539),중앙선
+http://www.wikidata.org/entity/Q755258,모량역,Moryang Station,Point(129.124 35.8269),중앙선|동해선
+http://www.wikidata.org/entity/Q755249,임포역,Impo Station,Point(129.0105012 35.9219008),중앙선
+http://www.wikidata.org/entity/Q755251,아화역,Ahwa Station,Point(129.0515923 35.8977853),중앙선
+http://www.wikidata.org/entity/Q755247,송포역,Songpo Station,Point(128.976 35.9436),중앙선
+http://www.wikidata.org/entity/Q755243,영천역,Yeongcheon Station,Point(128.939 35.9595),중앙선
+http://www.wikidata.org/entity/Q755228,화산역,Hwasan Station,Point(128.8566659 36.0175607),중앙선
+http://www.wikidata.org/entity/Q755231,북영천역,Bugyeongcheon Station,Point(128.918 35.9658),중앙선
+http://www.wikidata.org/entity/Q755225,신녕역,Sinnyeong Station,Point(128.791 36.034),중앙선
+http://www.wikidata.org/entity/Q755220,갑현역,Gaphyeon Station,Point(128.763 36.0706),중앙선
+http://www.wikidata.org/entity/Q755217,봉림역,Bongnim station,Point(128.7224933 36.0916479),중앙선
+http://www.wikidata.org/entity/Q755213,화본역,Hwabon Station,Point(128.69441111 36.12704167),중앙선
+http://www.wikidata.org/entity/Q728742,우보역,Ubo Station,Point(128.669 36.1895),중앙선
+http://www.wikidata.org/entity/Q728734,탑리역,Tap-ri Station,Point(128.693 36.3535),중앙선
+http://www.wikidata.org/entity/Q728725,비봉역,Bibong Station,Point(128.6947254 36.3031406),중앙선
+http://www.wikidata.org/entity/Q728716,의성역,Uiseong Station,Point(128.693 36.3539),중앙선
+http://www.wikidata.org/entity/Q728704,업동역,Eopdong Station,Point(128.6858984 36.3860968),중앙선
+http://www.wikidata.org/entity/Q728698,단촌역,Danchon Station,Point(128.6747949 36.4224217),중앙선
+http://www.wikidata.org/entity/Q728686,운산역,Unsan Station,Point(128.6565059 36.4688652),중앙선
+http://www.wikidata.org/entity/Q728161,무릉역,Mureung Station,Point(128.6874733 36.5193042),중앙선
+http://www.wikidata.org/entity/Q728151,서지역,Seoji Station,Point(128.7439801 36.5927486),중앙선
+http://www.wikidata.org/entity/Q728147,이하역,Iha Station,Point(128.74 36.612),중앙선
+http://www.wikidata.org/entity/Q728110,마사역,Masa station,Point(128.7321633 36.6511882),중앙선
+http://www.wikidata.org/entity/Q728105,옹천역,Ongcheon Station,Point(128.6994892 36.6786254),중앙선
+http://www.wikidata.org/entity/Q728095,평은역,Pyeongeun Station,Point(128.6678095 36.7345105),중앙선
+http://www.wikidata.org/entity/Q728083,승문역,Seungmun Station,Point(128.6302097 36.7439743),중앙선
+http://www.wikidata.org/entity/Q727661,북영주역,Bugyeongju Station,Point(128.627 36.8216),중앙선|영동선
+http://www.wikidata.org/entity/Q727656,안정역,Anjeong Station,Point(128.5743153 36.8449467),중앙선
+http://www.wikidata.org/entity/Q727651,풍기역,Punggi Station,Point(128.5231183 36.8740088),중앙선
+http://www.wikidata.org/entity/Q727639,희방사역,Huibangsa Station,Point(128.464783 36.894537),중앙선
+http://www.wikidata.org/entity/Q727627,죽령역,Jungnyeong Station,Point(128.3870684 36.9181355),중앙선
+http://www.wikidata.org/entity/Q727622,단성역,Danseong Station,Point(128.3351727 36.9345503),중앙선
+http://www.wikidata.org/entity/Q727602,도담역,Dodam Station,Point(128.3264935 37.024348),중앙선
+http://www.wikidata.org/entity/Q727586,삼곡역,Samgok Station,Point(128.274 37.0759),중앙선
+http://www.wikidata.org/entity/Q726824,문수역,Munsu Station,Point(128.6301875 36.7690543),중앙선
+http://www.wikidata.org/entity/Q58948,구리역,Guri Station,Point(127.143373 37.60326),중앙선
+http://www.wikidata.org/entity/Q58946,도농역,Donong Station,Point(127.161277777 37.608261111),중앙선
+http://www.wikidata.org/entity/Q58977,서경주역,Seogyeongju Station (Jungang Line),Point(129.200613888 35.868741666),중앙선
+http://www.wikidata.org/entity/Q58944,덕소역,Deokso Station,Point(127.209369444 37.586469444),중앙선
+http://www.wikidata.org/entity/Q58941,운길산역,Ungilsan Station,Point(127.31 37.5548),중앙선
+http://www.wikidata.org/entity/Q58943,도심역,Dosim Station,Point(127.22258 37.57994),중앙선
+http://www.wikidata.org/entity/Q58942,팔당역,Paldang Station,Point(127.243986111 37.548272222),중앙선
+http://www.wikidata.org/entity/Q58939,양수역,Yangsu Station,Point(127.329 37.5456),중앙선
+http://www.wikidata.org/entity/Q58933,아신역,Asin Station,Point(127.44299 37.51393),중앙선
+http://www.wikidata.org/entity/Q58935,신원역,Sinwon Station,Point(127.37248 37.52598),중앙선
+http://www.wikidata.org/entity/Q58934,국수역,Guksu Station,Point(127.39939 37.51618),중앙선
+http://www.wikidata.org/entity/Q58930,오빈역,Obin Station,Point(127.47385 37.50603),중앙선
+http://www.wikidata.org/entity/Q482969,양정역,Yangjeong Station,Point(127.194 37.6054),중앙선
+http://www.wikidata.org/entity/Q482940,양원역,Yangwon Station,Point(127.107888888 37.606538888),중앙선
+http://www.wikidata.org/entity/Q477582,용문역 (양평),Yongmun Station,Point(127.595 37.4822),중앙선
+http://www.wikidata.org/entity/Q620058,고명역,Gomyeong Station,Point(128.2415696 37.1134034),중앙선
+http://www.wikidata.org/entity/Q620023,제천조차장역,Jecheonjochajang Station,Point(128.1767299 37.1278495),중앙선
+http://www.wikidata.org/entity/Q620014,구학역,Guhak station,Point(128.1150652 37.1574945),중앙선
+http://www.wikidata.org/entity/Q620011,연교역,Yeongyo Station,Point(128.0963758 37.1876549),중앙선
+http://www.wikidata.org/entity/Q619998,치악역,Chiak Station,Point(128.0228764 37.2686733),중앙선
+http://www.wikidata.org/entity/Q619992,창교역,Changgyo Station,Point(128.0657036 37.2393078),중앙선
+http://www.wikidata.org/entity/Q619898,금교역,Geumgyo Station,Point(127.9986162 37.2907376),중앙선
+http://www.wikidata.org/entity/Q619895,반곡역,Bangok Station,Point(127.994946 37.3230123),중앙선
+http://www.wikidata.org/entity/Q619883,유교역,Yugyo Station,Point(127.990241 37.3497482),중앙선
+http://www.wikidata.org/entity/Q545473,원주역,Wonju Station,Point(127.9217807 37.3162637),중앙선
+http://www.wikidata.org/entity/Q545380,서원주역,Seowonju Station,Point(127.837 37.3498),중앙선
+http://www.wikidata.org/entity/Q545338,삼산역,Samsan Station,Point(127.7797374 37.3922547),중앙선
+http://www.wikidata.org/entity/Q545295,양동역,Yangdong Station,Point(127.755 37.4203),중앙선
+http://www.wikidata.org/entity/Q545222,매곡역,Maegok Station,Point(127.7302761 37.4366224),중앙선
+http://www.wikidata.org/entity/Q545187,일신역 (양평),Ilsin Station,Point(127.6888052 37.4453536),중앙선
+http://www.wikidata.org/entity/Q545131,지평역,Jipyeong Station,Point(127.6296807 37.4764956),중앙선
+http://www.wikidata.org/entity/Q484032,원덕역,Wondeok Station,Point(127.547 37.4686),중앙선
+http://www.wikidata.org/entity/Q818342,흑석리역,Heukseong-ri Station,Point(127.339 36.2552),호남선
+http://www.wikidata.org/entity/Q818337,가수원역,Gasuwon Station,Point(127.3565314 36.2994299),호남선
+http://www.wikidata.org/entity/Q625983,정읍역,Jeongeup Station,Point(126.842538888 35.575588888),호남선
+http://www.wikidata.org/entity/Q626423,계룡역,Gyeryong Station,Point(127.265652 36.272666),호남선
+http://www.wikidata.org/entity/Q624708,김제역,Gimje Station,Point(126.90543611 35.79350278),호남선
+http://www.wikidata.org/entity/Q69113,목포역,Mokpo Station,Point(126.387308333 34.791980555),호남선
+http://www.wikidata.org/entity/Q623739,논산역,Nonsan Station,Point(127.092501 36.207272),호남선
+http://www.wikidata.org/entity/Q125895818,운정중앙역,Unjeongjungang Station,Point(126.7283537 37.71661025),수도권 광역급행철도 A노선
+http://www.wikidata.org/entity/Q125695849,킨텍스역,KINTEX Station,Point(126.7481334 37.6651168),수도권 광역급행철도 A노선
+http://www.wikidata.org/entity/Q123158798,성남역,Seongnam Station (Gyeonggi),Point(127.1194182 37.394728),수도권 광역급행철도 A노선|경강선|수도권 전철 경강선
+http://www.wikidata.org/entity/Q23954759,동탄역,Dongtan Station,Point(127.097039 37.199301),수도권 광역급행철도 A노선|수서평택고속선
+http://www.wikidata.org/entity/Q125696347,안중역,Anjung station,Point(126.938 36.971),평택선|서해선
+http://www.wikidata.org/entity/Q19358389,창내역,Changnae Station,Point(127.0039269 36.9937867),평택선|숙성기지선
+http://www.wikidata.org/entity/Q59626016,남강릉신호장,Namgangneung Station,Point(128.914037 37.719566),경강선
+http://www.wikidata.org/entity/Q59625884,대관령신호장,Daegwallyeong Station,Point(128.703731 37.684354),경강선
+http://www.wikidata.org/entity/Q55734834,청량신호소,Cheongnyang Signal Box,Point(128.920979 37.74257),경강선|영동선
+http://www.wikidata.org/entity/Q31179712,진부역,Jinbu Station,Point(128.574722222 37.6425),경강선
+http://www.wikidata.org/entity/Q31179708,평창역,Pyeongchang Station,Point(128.43 37.562222222),경강선
+http://www.wikidata.org/entity/Q31179710,횡성역,Hoengseong Station,Point(128.010277777 37.482777777),경강선
+http://www.wikidata.org/entity/Q31179696,둔내역,Dunnae Station,Point(128.221111111 37.51),경강선
+http://www.wikidata.org/entity/Q23936229,여주역,Yeoju Station,Point(127.6285945 37.2828714),경강선
+http://www.wikidata.org/entity/Q23936228,세종대왕릉역,Sejongdaewangneung Station,Point(127.570796 37.293653),경강선
+http://www.wikidata.org/entity/Q23936224,신둔도예촌역,Shindun-Doyechon Station,Point(127.405197377 37.315500909),경강선
+http://www.wikidata.org/entity/Q23936227,부발역,Bubal Station,Point(127.48852778 37.25988889),경강선
+http://www.wikidata.org/entity/Q23936226,이천역,Icheon Station,Point(127.44202778 37.26452778),경강선
+http://www.wikidata.org/entity/Q23936221,경기광주역,Gyeonggi Gwangju Station,Point(127.252651 37.399198),경강선
+http://www.wikidata.org/entity/Q23936220,삼동역,Samdong Station,Point(127.203535932 37.408797301),경강선
+http://www.wikidata.org/entity/Q23936223,곤지암역,Gonjiam Station,Point(127.34625 37.350527777),경강선
+http://www.wikidata.org/entity/Q23936222,초월역,Chowol Station,Point(127.29993718 37.373335158),경강선
+http://www.wikidata.org/entity/Q983377,강릉역,Gangneung Station,Point(128.89908611 37.76376111),경강선|영동선
+http://www.wikidata.org/entity/Q545459,만종역,Manjong Station,Point(127.896397222 37.356363888),경강선
+http://www.wikidata.org/entity/Q545420,동화역,Donghwa Station,Point(127.86 37.3422),경강선
+http://www.wikidata.org/entity/Q104154755,군산항역,Gunsan Port Station,Point(126.5612716 35.9726557),군산항선
+http://www.wikidata.org/entity/Q104154694,군산옥산신호장,GunsanOksan Station,Point(126.736388888 35.943055555),군산항선|옥구선
+http://www.wikidata.org/entity/Q49093,암사역,Amsa Station,Point(127.1275 37.55),수도권 전철 8호선
+http://www.wikidata.org/entity/Q46170,복정역,Bokjeong Station,Point(127.126944444 37.470833333),수도권 전철 8호선
+http://www.wikidata.org/entity/Q131743657,구리역,Guri Station,Point(127.1408384 37.6022712),수도권 전철 8호선
+http://www.wikidata.org/entity/Q108604741,암사역사공원역,Amsa History Park Station,Point(127.135777 37.5567927),수도권 전철 8호선
+http://www.wikidata.org/entity/Q108597488,동구릉역,Donggureung Station,Point(127.1380501 37.6106364),수도권 전철 8호선|별내선
+http://www.wikidata.org/entity/Q108597480,다산역,Dasan Station,Point(127.1497982 37.6241982),수도권 전철 8호선|별내선
+http://www.wikidata.org/entity/Q108597471,장자호수공원역,Jangja Lake Park station,Point(127.1379203 37.5871719),수도권 전철 8호선
+http://www.wikidata.org/entity/Q55176531,남위례역,Namwirye station,Point(127.13917145 37.462822869),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75586,신흥역,Sinheung Station,Point(127.1475 37.440833333),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75360,수진역,Sujin Station,Point(127.140833333 37.4375),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75355,단대오거리역,Dandaeogeori Station,Point(127.156666666 37.445),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75354,남한산성입구역,Namhansanseong Station,Point(127.159722222 37.451666666),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75351,산성역,Sanseong Station,Point(127.15 37.45694444),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75348,장지역,Jangji Station,Point(127.126297222 37.478158333),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75346,문정역,Munjeong Station,Point(127.122355555 37.485933333),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75341,송파역,Songpa Station,Point(127.112197222 37.499741666),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75328,몽촌토성역,Mongchontoseong Station,Point(127.112777777 37.5175),수도권 전철 8호선
+http://www.wikidata.org/entity/Q75325,강동구청역,Gangdong-gu Office Station,Point(127.120555555 37.530833333),수도권 전철 8호선
+http://www.wikidata.org/entity/Q1592206,다산역,,Point(126.9487415 36.0504888),호남선
+http://www.wikidata.org/entity/Q1587021,채화역,,Point(127.0589863 36.1648894),호남선
+http://www.wikidata.org/entity/Q54293,서대전역,Seodaejeon Station,Point(127.403294444 36.322475),호남선|대전선
+http://www.wikidata.org/entity/Q1596667,안평역,Anpyeong Station,Point(126.7800643 35.3332391),호남선
+http://www.wikidata.org/entity/Q1596287,초강역,Chogang Station,Point(126.8767842 35.6402983),호남선
+http://www.wikidata.org/entity/Q1593068,원정역,Wonjeong Station,Point(127.3051836 36.2537983),호남선
+http://www.wikidata.org/entity/Q1592950,영산포역,Yeongsanpo Station,Point(126.7068501 35.0051782),호남선
+http://www.wikidata.org/entity/Q1592822,신흥리역,Shin-Heungri Station,Point(126.7977197 35.3844906),호남선
+http://www.wikidata.org/entity/Q1592394,명산역,Myeongsan Station,Point(126.5185568 34.8909809),호남선
+http://www.wikidata.org/entity/Q1592298,동목포역,East Mokpo Station,Point(126.3959858 34.8101086),호남선
+http://www.wikidata.org/entity/Q1586912,연산역,Yeonsan Station,Point(127.2007488 36.2122515),호남선
+http://www.wikidata.org/entity/Q1586859,신도역,Sindo Station,Point(127.2415907 36.2833578),호남선
+http://www.wikidata.org/entity/Q983304,임성리역,Imseong-ri Station,Point(126.435416666 34.820388888),호남선|목포보성선
+http://www.wikidata.org/entity/Q983300,몽탄역,Mongtan Station,Point(126.5032332 34.9297661),호남선
+http://www.wikidata.org/entity/Q983303,일로역,Illo Station,Point(126.477 34.8475),호남선
+http://www.wikidata.org/entity/Q983296,함평역,Hampyeong Station,Point(126.538797222 35.023977777),호남선
+http://www.wikidata.org/entity/Q983298,무안역,Muan Station,Point(126.517173 34.962348),호남선
+http://www.wikidata.org/entity/Q983293,고막원역,Gomagwon Station,Point(126.6081576 35.024692),호남선
+http://www.wikidata.org/entity/Q983292,다시역,Dasi Station,Point(126.64106 35.016687),호남선
+http://www.wikidata.org/entity/Q983289,나주역,Naju Station,Point(126.716994 35.01426),호남선
+http://www.wikidata.org/entity/Q983287,노안역,Noan Station,Point(126.7422828 35.0661411),호남선
+http://www.wikidata.org/entity/Q983281,하남역,Hanam Station,Point(126.7960782 35.1749988),호남선
+http://www.wikidata.org/entity/Q983283,북송정역,Buksongjeong Station,Point(126.797 35.1457),호남선
+http://www.wikidata.org/entity/Q983276,장성역,Jangseong Station,Point(126.77961667 35.30011389),호남선
+http://www.wikidata.org/entity/Q983278,임곡역,Imgok Station,Point(126.7450894 35.2181593),호남선
+http://www.wikidata.org/entity/Q914759,백양사역,Baegyangsa Station,Point(126.808138 35.431378),호남선
+http://www.wikidata.org/entity/Q914753,노령역,Noryeong Station,Point(126.8006594 35.490087),호남선
+http://www.wikidata.org/entity/Q914627,천원역,Cheonwon Station,Point(126.819066 35.5255877),호남선
+http://www.wikidata.org/entity/Q914617,감곡역,Gamgok Station,Point(126.897442 35.7333097),호남선
+http://www.wikidata.org/entity/Q914597,와룡역,Waryong Station,Point(126.9411742 35.8475811),호남선
+http://www.wikidata.org/entity/Q914588,부용역,Buyong Station,Point(126.9437257 35.8774862),호남선
+http://www.wikidata.org/entity/Q914578,신태인역,Sintaein Station,Point(126.884 35.6875),호남선
+http://www.wikidata.org/entity/Q914571,황등역,Hwangdeung Station,Point(126.943 35.9997),호남선
+http://www.wikidata.org/entity/Q914545,함열역,Hamyeol Station,Point(126.957 36.08),호남선
+http://www.wikidata.org/entity/Q818385,강경역,Ganggyeong Station,Point(127.0155422 36.1541584),호남선
+http://www.wikidata.org/entity/Q818357,부황역,Buhwang Station,Point(127.1527935 36.2251478),호남선
+http://www.wikidata.org/entity/Q818359,채운역,Chaeun Station,Point(127.0491121 36.163419),호남선
+http://www.wikidata.org/entity/Q818352,개태사역,Gaetaesa Station,Point(127.2271139 36.2413683),호남선
+http://www.wikidata.org/entity/Q818350,용동역,Yongdong Station,Point(126.9908284 36.1091789),호남선
+http://www.wikidata.org/entity/Q126389907,문경역,Mungyeong station,Point(128.1110181 36.7197622),중부내륙선
+http://www.wikidata.org/entity/Q125975869,수안보온천역,Suanbooncheon Station,Point(128.0048374 36.8415162),중부내륙선
+http://www.wikidata.org/entity/Q100270854,감곡장호원역,Gamgok-Janghowon station,Point(127.6354861 37.1266009),중부내륙선
+http://www.wikidata.org/entity/Q490691,대공원역,Seoul Grand Park Station,Point(127.006511111 37.435638888),과천선|수도권 전철 4호선
+http://www.wikidata.org/entity/Q54257,검암역,Geomam Station,Point(126.673611111 37.569166666),인천 도시철도 2호선|인천국제공항철도|인천공항 자기부상철도
+http://www.wikidata.org/entity/Q20823481,운연역,Unyeon Station,Point(126.758991 37.438354),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823480,인천대공원역,Incheon Grand Park Station,Point(126.7530482 37.4484503),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823477,모래내시장역,Moraenae Market Station,Point(126.7174305 37.455877),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823479,남동구청역,Namdong-gu Office Station,Point(126.736666666 37.448055555),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823478,만수역,Mansu Station,Point(126.731666666 37.455),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823475,석천사거리역,Seokcheon Sageori Station,Point(126.7108213 37.4567653),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823473,시민공원역,Citizens Park Station,Point(126.681111111 37.458333333),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823472,주안국가산단역,Juan National Industrial Complex Station,Point(126.6811593 37.4739903),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823474,석바위시장역,Seokbawi Market Station,Point(126.6923868 37.4576784),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823468,서부여성회관역,West Woman's Community Center Station,Point(126.6758567 37.5003027),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823471,가재울역,Gajaeul Station,Point(126.6838327 37.4841058),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823470,인천가좌역,Incheon Gajwa Station,Point(126.6752387 37.4904588),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823465,가정역,Gajeong Station,Point(126.675277777 37.524722222),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823464,서해구청역,Seohae-gu Office Station,Point(126.676861 37.5440129),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823466,가정중앙시장역,Gajeong Jungang Market Station,Point(126.6768154 37.5174714),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823461,검바위역,Geombawi Station,Point(126.6775412 37.5610869),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823460,독정역,Dokjeong Station,Point(126.6759862 37.5849123),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823463,아시아드경기장역,Asiad Stadium Station,Point(126.6771163 37.5513148),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823457,검단사거리역,Geomdan Sageori Station,Point(126.6567336 37.6018213),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823459,완정역,Wanjeong Station,Point(126.6730297 37.592865),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823458,마전역,Majeon Station,Point(126.667178 37.5975998),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823455,왕길역,Wanggil Station,Point(126.642365 37.595182),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q20823454,검단오류역,Geomdan Oryu Station,Point(126.627903 37.594978),인천 도시철도 2호선
+http://www.wikidata.org/entity/Q491008,인천시청역,Incheon City Hall Station,Point(126.70207 37.45686),인천 도시철도 2호선|인천 도시철도 1호선
+http://www.wikidata.org/entity/Q54261,계양역,Gyeyang Station,Point(126.736388888 37.571388888),인천국제공항철도|인천 도시철도 1호선
+http://www.wikidata.org/entity/Q54256,공항화물청사역,Incheon International Airport Cargo Terminal Station,Point(126.477777777 37.458888888),인천국제공항철도
+http://www.wikidata.org/entity/Q54255,인천공항1터미널역,Incheon International Airport Terminal 1 Station,Point(126.452641666 37.447383333),인천국제공항철도|인천공항 자기부상철도|용유차량기지선
+http://www.wikidata.org/entity/Q31178924,인천공항2터미널역,Incheon International Airport Terminal 2 Station,Point(126.43414974 37.46766035),인천국제공항철도
+http://www.wikidata.org/entity/Q15894783,영종역,Yeongjong Station,Point(126.523611111 37.511388888),인천국제공항철도|인천공항 자기부상철도
+http://www.wikidata.org/entity/Q14412748,청라국제도시역,Cheongna International City Station,Point(126.625 37.5552),인천국제공항철도|인천공항 자기부상철도
+http://www.wikidata.org/entity/Q707519,용유역,Yongyu Station,Point(126.425 37.425),인천국제공항철도|용유차량기지선
+http://www.wikidata.org/entity/Q58999,운서역,Unseo Station,Point(126.493611111 37.492777777),인천국제공항철도
+http://www.wikidata.org/entity/Q130284078,아라역,Ara Station,Point(126.7133633 37.5921376),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q130284074,검단호수공원역,Geomdan Lake Park Station,Point(126.688285 37.602496),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q130284071,신검단중앙역,Singeomdanjungang Station,Point(126.6985911 37.6026539),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q20399,원인재역,Woninjae Station,Point(126.687905555 37.412405555),인천 도시철도 1호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q31178299,송도달빛축제공원역,Songdo Moonlight Festival Park station,Point(126.6261064 37.4068054),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491246,동춘역,Dongchun Station,Point(126.680125 37.40414722),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491237,동막역,Dongmak Station,Point(126.67395 37.39784),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491231,갈산역,Galsan Station,Point(126.72148 37.51728),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491224,간석오거리역,Ganseogogeori Station,Point(126.70794 37.467),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491218,센트럴파크역,Central Park Station,Point(126.63459 37.39303),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491210,예술회관역,Arts Center Station,Point(126.70099 37.44951),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491198,동수역,Dongsu Station,Point(126.7183 37.48536),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490985,작전역,Jakjeon Station,Point(126.722575 37.53033333),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490970,문학경기장역,Munhak Sports Complex Station,Point(126.69785278 37.43488611),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490957,인천대입구역,Incheon National University Station,Point(126.639 37.3859),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490952,부평시장역,Bupyeong Market Station,Point(126.722211111 37.498280555),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490948,인천터미널역,Incheon Bus Terminal Station,Point(126.69964 37.44224),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490940,경인교대입구역,Gyeongin National University of Education Station,Point(126.722675 37.53860278),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491194,신연수역,Sinyeonsu Station,Point(126.69393056 37.41804167),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491186,부평삼거리역,Bupyeongsamgeori Station,Point(126.71022 37.47758),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491181,계산역,Gyesan Station,Point(126.72852222 37.54333056),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491172,박촌역,Bakchon Station,Point(126.74534722 37.55421667),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491166,테크노파크역,Technopark,Point(126.656 37.3822),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491162,임학역,Imhak Station,Point(126.73872222 37.54505),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491159,귤현역,Gyulhyeon Station,Point(126.74265278 37.56634722),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q491001,지식정보단지역,BIT Zone Station,Point(126.64519 37.37827),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490992,캠퍼스타운역,Campus Town Station,Point(126.66163 37.38775),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q488985,국제업무지구역,International Business District Station,Point(126.63021 37.39995),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q490653,선학역,Seonhak Station,Point(126.69897778 37.42700556),인천 도시철도 1호선
+http://www.wikidata.org/entity/Q50007,선바위역,Seonbawi Station,Point(127.002138888 37.451861111),수도권 전철 4호선
+http://www.wikidata.org/entity/Q109460545,과천정보타운역,Gwacheon Information Town Station,Point(126.97958 37.412401),수도권 전철 4호선
+http://www.wikidata.org/entity/Q107060673,별내별가람역,Byeollae Byeolgaram Station,Point(127.1159775 37.6678183),수도권 전철 4호선
+http://www.wikidata.org/entity/Q107060675,오남역,Onam station,Point(127.1929532 37.7055418),수도권 전철 4호선
+http://www.wikidata.org/entity/Q107060674,진접역,Jinjeop station,Point(127.203157 37.7204696),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490580,상록수역,Sangnoksu Station,Point(126.866411111 37.302711111),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490578,대야미역,Daeyami Station,Point(126.917311111 37.328238888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490570,오이도역,Oido Station,Point(126.738411111 37.362030555),수도권 전철 4호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q498095,과천역,Gwacheon Station,Point(126.996930555 37.432988888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497998,정부과천청사역,Government Complex Gwacheon Station,Point(126.989916666 37.426472222),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497991,안산역,Ansan Station,Point(126.78845 37.327088888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490597,초지역,Choji Station,Point(126.806194444 37.320583333),수도권 전철 4호선|수도권 전철 수인·분당선|서해선
+http://www.wikidata.org/entity/Q490591,반월역,Banwol Station,Point(126.903530555 37.312130555),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490469,정왕역,Jeongwang Station,Point(126.742788888 37.351661111),수도권 전철 4호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q490536,미아역,Mia Station,Point(127.026 37.6266),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490530,쌍문역,Ssangmun Station,Point(127.034711111 37.648588888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490455,미아사거리역,Miasageori Station,Point(127.029988888 37.613211111),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490346,능길역,Neunggil Station,Point(126.76725 37.337472222),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490507,상계역,Sanggye Station,Point(127.073438888 37.66095),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490490,길음역,Gireum Station,Point(127.025019444 37.603338888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490483,수유역,Suyu Station,Point(127.025738888 37.638061111),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497905,중앙역,Jungang Station,Point(126.838641666 37.315958333),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497888,숙대입구역,Sookmyung Women's University Station,Point(126.972130555 37.544561111),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497879,수리산역,Surisan Station,Point(126.925461111 37.350180555),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497868,신용산역,Sinyongsan Station,Point(126.9679 37.529130555),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497978,인덕원역,Indeogwon Station,Point(126.976694444 37.402),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497963,회현역,Hoehyeon Station,Point(126.978138888 37.558488888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497955,산본역,Sanbon Station,Point(126.933011111 37.358088888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497936,한성대입구역,Hansung University Station,Point(127.006180555 37.588419444),수도권 전철 4호선
+http://www.wikidata.org/entity/Q497926,혜화역,Hyehwa Station,Point(127.001869444 37.582280555),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490271,고잔역,Gojan Station,Point(126.823055555 37.316861111),수도권 전철 4호선|수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q626260,명동역,Myeong-dong Station,Point(126.986661111 37.560938888),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490723,평촌역,Pyeongchon Station,Point(126.963847222 37.394297222),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490681,경마공원역,Seoul Racecourse Park Station,Point(127.007838888 37.444030555),수도권 전철 4호선
+http://www.wikidata.org/entity/Q490673,범계역,Beomgye Station,Point(126.950613888 37.38965),수도권 전철 4호선
+http://www.wikidata.org/entity/Q29160503,북한산우이역,Bukhansan Ui Station,Point(127.0125 37.663333333),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943581,정릉역,Jeongneung Station,Point(127.013333333 37.602888888),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943580,북한산보국문역,Bukhansan Bogungmun Station,Point(127.007916666 37.612527777),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943577,삼양역,Samyang Station,Point(127.018194444 37.626583333),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943579,솔샘역,Solsaem Station,Point(127.01325 37.62025),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943578,삼양사거리역,Samyangsageori Station,Point(127.020583333 37.621111111),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943576,화계역,Hwagye Station,Point(127.0175 37.634055555),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943573,솔밭공원역,Solbat Park Station,Point(127.01325 37.655972222),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943575,가오리역,Gaori station,Point(127.016861111 37.641027777),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q28943574,4.19민주묘지역,April 19th National Cemetery Station,Point(127.013666666 37.649444444),서울 경전철 우이신설선
+http://www.wikidata.org/entity/Q15985371,용지역,Yongji Station,Point(128.646 35.8183),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985369,지산역,Jisan Station,Point(128.629 35.826),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985368,수성못역,Suseongmot Station,Point(128.623 35.8313),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985370,범물역,Beommul Station,Point(128.639 35.8218),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985365,수성구민운동장역,Suseong District Stadium Station,Point(128.625 35.8524),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985364,수성시장역,Suseong Market Station,Point(128.616 35.8543),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985367,황금역,Hwanggeum Station,Point(128.624 35.839),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985366,어린이세상역,Children's World Station,Point(128.624 35.8451),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985361,남산역,Namsan Station,Point(128.583 35.8567),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985360,달성공원역,Dalseong Park Station,Point(128.582 35.8757),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985363,대봉교역,Daebonggyo Station,Point(128.606 35.8545),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985362,건들바위역,Geondeulbawi Station,Point(128.6 35.8554),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985357,팔달시장역,Paldal Market Station,Point(128.568 35.8888),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985356,만평역,Manpyeong Station,Point(128.561 35.8898),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985359,북구청역,Buk-gu Office Station,Point(128.581 35.8838),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985358,원대역,Wondae Station,Point(128.574 35.8878),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985353,매천시장역,Maecheon Market Station,Point(128.546 35.9044),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985352,동천역,Dongcheon Station,Point(128.557 35.9377),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985355,공단역,Gongdan Station,Point(128.553 35.8925),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985354,팔달역,Paldal Station,Point(128.5467 35.89787),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985349,구암역,Guam Station,Point(128.55 35.9258),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985348,칠곡운암역,Chilgok-Unam Station,Point(128.555 35.9314),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985351,매천역,Maecheon Station,Point(128.544 35.9127),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985350,태전역,Taejeon Station,Point(128.547 35.9197),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985345,칠곡경대병원역,Chilgok Kyungpook National University Medical Center Station,Point(128.56 35.9589),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985347,팔거역,Palgeo Station,Point(128.558 35.944),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15985346,학정역,Hakjeong Station,Point(128.559 35.9515),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q15847466,서문시장역,Seomun Market Station,Point(128.582 35.8697),대구 도시철도 3호선
+http://www.wikidata.org/entity/Q18999999,용유역,Yongyu Station,Point(126.42375 37.424722222),인천공항 자기부상철도
+http://www.wikidata.org/entity/Q14491545,워터파크역,Water Park Station,Point(126.434183 37.429227),인천공항 자기부상철도
+http://www.wikidata.org/entity/Q14491541,파라다이스시티역,Paradise City Station,Point(126.459858 37.437217),인천공항 자기부상철도
+http://www.wikidata.org/entity/Q14491533,합동청사역,Administration Complex Station,Point(126.458654 37.440519),인천공항 자기부상철도
+http://www.wikidata.org/entity/Q14491532,장기주차장역,Long Term Parking Station,Point(126.455671 37.44385),인천공항 자기부상철도
+http://www.wikidata.org/entity/Q1586904,연무대역,,Point(127.0877181 36.124513),강경선
+http://www.wikidata.org/entity/Q1596844,황길역,,Point(127.662222222 34.918888888),광양제철선
+http://www.wikidata.org/entity/Q1596819,태금역,,Point(127.715277777 34.930555555),광양제철선
+http://www.wikidata.org/entity/Q1596803,초남역,Chonam Station,Point(127.608611111 34.929722222),광양제철선
+http://www.wikidata.org/entity/Q1596422,광양항역,,Point(127.685833333 34.923055555),광양항선
+http://www.wikidata.org/entity/Q2048569,극락강역,Geungnakgang Station,Point(126.830588 35.176181),광주선
+http://www.wikidata.org/entity/Q1593151,장산역,Jangsan Station,Point(126.9573497 35.2453428),광주선
+http://www.wikidata.org/entity/Q1592366,망월역,Mangwol Station,Point(126.9465 35.2169),광주선
+http://www.wikidata.org/entity/Q1592344,마항역,Mahang Station,Point(126.9590864 35.2811761),광주선
+http://www.wikidata.org/entity/Q1592221,담양역,Damyang Station,Point(126.9839367 35.3134479),광주선
+http://www.wikidata.org/entity/Q1597409,괴동역,Goedong Station,Point(129.375064 35.996571),괴동선|제철역
+http://www.wikidata.org/entity/Q1235091,효자역 (포항),Hyoja Station,Point(129.3335911 36.0075118),괴동선
+http://www.wikidata.org/entity/Q1235085,부조역,Bujo Station,Point(129.282657 36.0020424),괴동선|동해선
+http://www.wikidata.org/entity/Q1595672,오봉역,Obong Station,Point(126.9611363 37.3362549),남부화물기지선
+http://www.wikidata.org/entity/Q1592813,신현역,,Point(128.1286479 36.67428),문경선
+http://www.wikidata.org/entity/Q1592514,불정역,,Point(128.1410439 36.6553136),문경선
+http://www.wikidata.org/entity/Q1592328,마성역,,Point(128.1284276 36.6967322),문경선
+http://www.wikidata.org/entity/Q1597989,진남역,Jinnam Station,Point(128.1282717 36.6552944),문경선
+http://www.wikidata.org/entity/Q1597966,주평역,Jupyeong Station,Point(128.170612 36.643021),문경선
+http://www.wikidata.org/entity/Q1597551,문경역 (문경선),Mungyeong station (Mungyeong Line),Point(128.1063654 36.7295733),문경선
+http://www.wikidata.org/entity/Q1598378,우암역,Uam Station,Point(129.073055555 35.124722222),우암선
+http://www.wikidata.org/entity/Q1598363,신선대역,Sinseondae Station,Point(129.083333333 35.108333333),우암선
+http://www.wikidata.org/entity/Q1597222,통해역,Tonghae Station,Point(128.679 35.1536),진해선
+http://www.wikidata.org/entity/Q1597200,진해역,Jinhae Station,Point(128.66 35.1534),진해선
+http://www.wikidata.org/entity/Q1597088,신창원역,Sinchangwon Station,Point(128.64 35.2331),진해선
+http://www.wikidata.org/entity/Q1597073,성주사역,Seongjusa station,Point(128.6925226 35.1880098),진해선
+http://www.wikidata.org/entity/Q1596956,남창원역,Namchangwon Station,Point(128.6594285 35.2030009),진해선
+http://www.wikidata.org/entity/Q1596914,경화역,Gyeonghwa Station,Point(128.6867727 35.1591707),진해선
+http://www.wikidata.org/entity/Q24864137,풍무역,Pungmu Station,Point(126.732583333 37.612333333),김포골드라인
+http://www.wikidata.org/entity/Q24864125,사우역,Sau Station,Point(126.719722222 37.620361111),김포골드라인
+http://www.wikidata.org/entity/Q24864120,걸포북변역,Geolpobukbyeon Station,Point(126.70575 37.631638888),김포골드라인
+http://www.wikidata.org/entity/Q24864104,고촌역,Gochon Station,Point(126.770361111 37.60125),김포골드라인
+http://www.wikidata.org/entity/Q24864091,운양역,Unyang Station,Point(126.683833333 37.653861111),김포골드라인
+http://www.wikidata.org/entity/Q24864069,장기역,Janggi Station,Point(126.669 37.644027777),김포골드라인
+http://www.wikidata.org/entity/Q24864056,마산역,Masan Station,Point(126.644444444 37.640805555),김포골드라인
+http://www.wikidata.org/entity/Q24864050,구래역,Gurae Station,Point(126.628777777 37.645472222),김포골드라인
+http://www.wikidata.org/entity/Q24864027,양촌역,Yangchon Station,Point(126.614694444 37.641638888),김포골드라인
+http://www.wikidata.org/entity/Q141236184,,Concourse,Point(126.4449946 37.4558762),인천국제공항 셔틀트레인
+http://www.wikidata.org/entity/Q141236186,,Terminal 2,Point(126.4358904 37.4661319),인천국제공항 셔틀트레인
+http://www.wikidata.org/entity/Q141236183,,Terminal 1,Point(126.4504519 37.449692),인천국제공항 셔틀트레인
+http://www.wikidata.org/entity/Q54306,수원역,Suwon Station,Point(126.999722222 37.266111111),ITX-새마을|무궁화호
+http://www.wikidata.org/entity/Q79771814,강일역,Gangil Station,Point(127.1759046 37.5574043),하남선
+http://www.wikidata.org/entity/Q65309634,하남풍산역,Hanam Pungsan Station,Point(127.2046624 37.5530248),하남선
+http://www.wikidata.org/entity/Q65309617,하남시청역,Hanam City Hall Station,Point(127.2069717 37.541636),하남선
+http://www.wikidata.org/entity/Q65248959,미사역,Misa Station,Point(127.192888888 37.563083333),하남선
+http://www.wikidata.org/entity/Q54295,울산역,Ulsan Station,Point(129.138369444 35.551888888),경부고속철도
+http://www.wikidata.org/entity/Q54294,경주역,Gyeongju Station,Point(129.138888888 35.798333333),경부고속철도|동해선
+http://www.wikidata.org/entity/Q54282,천안아산역,Cheonan-Asan Station,Point(127.104522222 36.794383333),경부고속철도|수서평택고속선
+http://www.wikidata.org/entity/Q123555980,,Haengsin Station KTX,Point(126.834201 37.611572),경부고속철도
+http://www.wikidata.org/entity/Q59949,김천(구미)역,Gimcheon–Gumi Station,Point(128.18 36.1131),경부고속철도
+http://www.wikidata.org/entity/Q1592907,양학동역,,Point(129.351932 36.026136),동해남부선
+http://www.wikidata.org/entity/Q1592484,병영역,,Point(129.346303 35.567706),동해남부선
+http://www.wikidata.org/entity/Q1592211,달리역,,Point(129.3194433 35.5412133),동해남부선
+http://www.wikidata.org/entity/Q1592160,남울산역,,Point(129.321472 35.547057),동해남부선
+http://www.wikidata.org/entity/Q1598572,외고산역,Woegosan Station,Point(129.280315 35.432686),동해남부선
+http://www.wikidata.org/entity/Q1593333,학산역,Haksan Station,Point(129.369589 36.049702),동해남부선
+http://www.wikidata.org/entity/Q1235076,양자동역,Yangjadong Station,Point(129.2549718 35.9909332),동해남부선
+http://www.wikidata.org/entity/Q1235066,사방역,Sabang Station,Point(129.2327064 35.9379925),동해남부선
+http://www.wikidata.org/entity/Q1234565,청령역,Cheongnyeong Station,Point(129.232702 35.914068),동해남부선
+http://www.wikidata.org/entity/Q706241,거제역,Geoje Station,Point(129.076 35.1909),동해남부선|동해선
+http://www.wikidata.org/entity/Q702712,초당역,Chodang Station,Point(127.16 37.2609),용인 경전철
+http://www.wikidata.org/entity/Q702699,지석역,Jiseok Station,Point(127.137 37.2698),용인 경전철
+http://www.wikidata.org/entity/Q702679,전대·에버랜드역,Jeondae–Everland Station,Point(127.219126 37.285065),용인 경전철
+http://www.wikidata.org/entity/Q702664,용인중앙시장역,Yongin Jungang Market Station,Point(127.209 37.238),용인 경전철
+http://www.wikidata.org/entity/Q702653,어정역,Eojeong Station,Point(127.144 37.275),용인 경전철
+http://www.wikidata.org/entity/Q702636,시청·용인대역,City Hall–Yongin University Station,Point(127.179 37.2395),용인 경전철
+http://www.wikidata.org/entity/Q702622,삼가역,Samga Station,Point(127.168 37.2422),용인 경전철
+http://www.wikidata.org/entity/Q702611,보평역,Bopyeong Station,Point(127.219 37.259),용인 경전철
+http://www.wikidata.org/entity/Q702595,명지대역,Myongji University Station,Point(127.190569 37.238106),용인 경전철
+http://www.wikidata.org/entity/Q702584,둔전역,Dunjeon Station,Point(127.214 37.2672),용인 경전철
+http://www.wikidata.org/entity/Q702578,동백역,Dongbaek Station,Point(127.153 37.2691),용인 경전철
+http://www.wikidata.org/entity/Q702567,김량장역,Gimnyangjang Station,Point(127.199 37.2374),용인 경전철
+http://www.wikidata.org/entity/Q702531,고진역,Gojin Station,Point(127.214 37.2447),용인 경전철
+http://www.wikidata.org/entity/Q702519,강남대역,Kangnam University Station,Point(127.126 37.2703),용인 경전철
+http://www.wikidata.org/entity/Q123966006,,,Point(127.04744 37.72496),의정부 경전철
+http://www.wikidata.org/entity/Q108597568,고산역,Gosan Station (Uijeongbu),Point(127.09488 37.72863),의정부 경전철
+http://www.wikidata.org/entity/Q702923,흥선역,Heungseon Station,Point(127.037 37.7432),의정부 경전철
+http://www.wikidata.org/entity/Q702912,효자역,Hyoja Station,Point(127.077 37.7539),의정부 경전철
+http://www.wikidata.org/entity/Q702893,탑석역,Tapseok Station,Point(127.089 37.7335),의정부 경전철
+http://www.wikidata.org/entity/Q702877,의정부중앙역,Uijeongbu Jung-ang Station,Point(127.05 37.7436),의정부 경전철
+http://www.wikidata.org/entity/Q702860,의정부시청역,Uijeongbu City Hall Station,Point(127.035 37.7391),의정부 경전철
+http://www.wikidata.org/entity/Q702850,어룡역,Eoryong station,Point(127.085 37.7427),의정부 경전철
+http://www.wikidata.org/entity/Q702834,송산역,Songsan Station,Point(127.087 37.7372),의정부 경전철
+http://www.wikidata.org/entity/Q702820,새말역,Sae-mal Station,Point(127.064 37.7488),의정부 경전철
+http://www.wikidata.org/entity/Q702809,범골역,Beomgol Station,Point(127.044 37.7287),의정부 경전철
+http://www.wikidata.org/entity/Q702797,발곡역,Balgok Station,Point(127.052889 37.726984),의정부 경전철
+http://www.wikidata.org/entity/Q702784,동오역,Dong-o Station,Point(127.057 37.7452),의정부 경전철
+http://www.wikidata.org/entity/Q702767,곤제역,Gonjae Station,Point(127.084 37.7505),의정부 경전철
+http://www.wikidata.org/entity/Q702753,경전철의정부역,Uijeongbu Station,Point(127.0433 37.7373),의정부 경전철
+http://www.wikidata.org/entity/Q702738,경기도청북부청사역,Provincial Government North Office Station,Point(127.07162 37.75072),의정부 경전철
+http://www.wikidata.org/entity/Q1593311,평능역,,Point(129.1158775 37.5344348),영동선
+http://www.wikidata.org/entity/Q1592730,시동역,,Point(128.944866 37.7376606),영동선
+http://www.wikidata.org/entity/Q43941,신기역 (삼척),Singi Station,Point(129.085 37.346),영동선
+http://www.wikidata.org/entity/Q12419338,비동역,Bidong Station,Point(129.074 36.9577),영동선
+http://www.wikidata.org/entity/Q1597624,봉화역,Bonghwa Station,Point(128.72711111 36.89146667),영동선
+http://www.wikidata.org/entity/Q1592829,심포리역,Simpori Station,Point(129.0399502 37.1823507),영동선
+http://www.wikidata.org/entity/Q1592038,경포대역,Gyeongpodae Station,Point(128.906 37.806),영동선
+http://www.wikidata.org/entity/Q1162870,안인역,Anin Station,Point(129.033 37.6914),영동선
+http://www.wikidata.org/entity/Q1162863,옥계역,Okgye Station,Point(129.051 37.6167),영동선
+http://www.wikidata.org/entity/Q1162855,망상해수욕장역,Mangsang beach Station,Point(129.0875 37.593055555),영동선
+http://www.wikidata.org/entity/Q1162849,망상역,Mangsang Station,Point(129.097436 37.587431),영동선
+http://www.wikidata.org/entity/Q1162845,묵호역,Mukho Station,Point(129.108 37.5461),영동선
+http://www.wikidata.org/entity/Q1162839,동해역,Donghae Station,Point(129.12276111 37.49797778),영동선|묵호항선|북평선|삼척선
+http://www.wikidata.org/entity/Q1162827,도경리역,Dogyeong-ri Station,Point(129.115389 37.4424),영동선
+http://www.wikidata.org/entity/Q1162820,미로역,Miro Station,Point(129.114 37.417),영동선
+http://www.wikidata.org/entity/Q1162812,상정역,Sangjeong Station,Point(129.101 37.3828),영동선
+http://www.wikidata.org/entity/Q1162731,마차리역,Macha-ri Station,Point(129.072135 37.3056462),영동선
+http://www.wikidata.org/entity/Q1162724,하고사리역,Hagosa-ri Station,Point(129.0624905 37.2802328),영동선
+http://www.wikidata.org/entity/Q1162720,고사리역,Gosa-ri Station,Point(129.0611112 37.2669121),영동선
+http://www.wikidata.org/entity/Q1162666,철암역,Cheoram Station,Point(129.037 37.1129),영동선
+http://www.wikidata.org/entity/Q1111141,동점역,Dongjeom Station,Point(129.047 37.0842),영동선
+http://www.wikidata.org/entity/Q1000012,석포역,Suk-Po Station,Point(129.06 37.046),영동선
+http://www.wikidata.org/entity/Q999980,승부역,Seungbu Station,Point(129.084 36.9927),영동선
+http://www.wikidata.org/entity/Q999962,양원역,Yangwon Station (Bonghwa),Point(129.092 36.9648),영동선
+http://www.wikidata.org/entity/Q999947,분천역,Buncheon Station,Point(129.058 36.9327),영동선
+http://www.wikidata.org/entity/Q999838,현동역,Hyeondong Station,Point(129.0120158 36.936726),영동선
+http://www.wikidata.org/entity/Q999765,임기역,Imgi Station,Point(128.999 36.9039),영동선
+http://www.wikidata.org/entity/Q999483,춘양역,Chunyang Station,Point(128.92 36.9369),영동선
+http://www.wikidata.org/entity/Q999460,법전역,Beopjeon Station,Point(128.884 36.9167),영동선
+http://www.wikidata.org/entity/Q999420,봉성역,Bongseong Station,Point(128.830584 36.8945298),영동선
+http://www.wikidata.org/entity/Q999402,거촌역,Geochon Station,Point(128.7727804 36.8903103),영동선
+http://www.wikidata.org/entity/Q983401,녹동역(봉화),Nokdong station,Point(128.9554913 36.9164556),영동선
+http://www.wikidata.org/entity/Q983396,문단역,Mundan Station,Point(128.683 36.8633),영동선
+http://www.wikidata.org/entity/Q983392,흥전역,Heungjeon Station,Point(129.0354395 37.2136825),영동선
+http://www.wikidata.org/entity/Q983394,나한정역,Nahanjeong Station,Point(129.0369761 37.2017287),영동선
+http://www.wikidata.org/entity/Q983388,통리역,Tong-ri Station,Point(129.038 37.1741),영동선
+http://www.wikidata.org/entity/Q983383,정동진역,Jeongdongjin Station,Point(129.033 37.6914),영동선
+http://www.wikidata.org/entity/Q983373,도계역,Dogye Station,Point(129.044 37.2291),영동선
+http://www.wikidata.org/entity/Q983368,솔안역,Solan Station,Point(129.030386 37.1583509),영동선
+http://www.wikidata.org/entity/Q983366,동백산역,Dongbaeksan Station,Point(129.034722222 37.150833333),영동선
+http://www.wikidata.org/entity/Q1598269,가야역,Gaya Station,Point(129.046 35.1603),가야선|부전선
+http://www.wikidata.org/entity/Q624282,범일역,Beomil Station,Point(129.057 35.1451),가야선|동해선
+http://www.wikidata.org/entity/Q1596061,군산화물역,Gunsan Freight Station,Point(126.721 35.9802),군산화물선
+http://www.wikidata.org/entity/Q1596033,개정역,Gaejeong Station,Point(126.767777777 35.961944444),군산화물선
+http://www.wikidata.org/entity/Q624891,부전역,Bujeon Station,Point(129.06 35.1646),부전선|동해선
+http://www.wikidata.org/entity/Q1595763,장흥역,Jangheung Station,Point(126.941388888 37.718611111),교외선
+http://www.wikidata.org/entity/Q789497,온릉역,Olleung Station,Point(126.948888888 37.718333333),교외선
+http://www.wikidata.org/entity/Q789498,송추역,Songchu Station,Point(126.979722222 37.720833333),교외선
+http://www.wikidata.org/entity/Q789484,일영역,Iryeong Station,Point(126.929166666 37.700555555),교외선
+http://www.wikidata.org/entity/Q789481,벽제역,Byeokje Station,Point(126.893611111 37.680277777),교외선
+http://www.wikidata.org/entity/Q789475,삼릉역,Samneung Station,Point(126.850277777 37.678611111),교외선
+http://www.wikidata.org/entity/Q789470,원릉역,Wolleung Station,Point(126.839722222 37.6625),교외선
+http://www.wikidata.org/entity/Q789462,대정역,Daejeong Station,Point(126.821111111 37.641111111),교외선
+http://www.wikidata.org/entity/Q1592790,신치역,,Point(128.6837035 37.364239),정선선
+http://www.wikidata.org/entity/Q1592714,송석역,,Point(128.6511895 37.4225735),정선선
+http://www.wikidata.org/entity/Q1599470,정선역,Jeongseon Station,Point(128.672015 37.388036),정선선
+http://www.wikidata.org/entity/Q1599376,아우라지역,Auraji Station,Point(128.7220504 37.4729018),정선선
+http://www.wikidata.org/entity/Q1599306,선평역,Seonpyeong Station,Point(128.7126161 37.3216066),정선선
+http://www.wikidata.org/entity/Q1599254,별어곡역,Byeoreogok Station,Point(128.7397793 37.2693199),정선선
+http://www.wikidata.org/entity/Q1599110,나전역,Najeon Station,Point(128.6685862 37.4498782),정선선
+http://www.wikidata.org/entity/Q1599080,구절리역,Gujeol-ri Station,Point(128.7268703 37.5167181),정선선
+http://www.wikidata.org/entity/Q1596987,덕산역,Deoksan Station,Point(128.688055555 35.280833333),덕산선
+http://www.wikidata.org/entity/Q126371045,근덕역,Geundeok station,Point(129.2771876 37.3146258),동해선
+http://www.wikidata.org/entity/Q126371037,임원역,Imwon station,Point(129.3265482 37.2405519),동해선
+http://www.wikidata.org/entity/Q126371029,옥원역,Ogwon station,Point(129.3242313 37.183894),동해선
+http://www.wikidata.org/entity/Q126370995,흥부역,Heungbu station,Point(129.3693389 37.0970741),동해선
+http://www.wikidata.org/entity/Q126370988,죽변역,Jukbyeon station,Point(129.4041603 37.0492727),동해선
+http://www.wikidata.org/entity/Q126365729,울진역,Uljin station,Point(129.3950123 36.9827865),동해선
+http://www.wikidata.org/entity/Q126365727,매화역,Maehwa station,Point(129.4097866 36.8826816),동해선
+http://www.wikidata.org/entity/Q126365534,기성역,Giseong station,Point(129.4475501 36.7903634),동해선
+http://www.wikidata.org/entity/Q126365498,평해역,Pyeonghae station,Point(129.4457657 36.7252538),동해선
+http://www.wikidata.org/entity/Q126364780,후포역,Hupo station,Point(129.4370221 36.6830412),동해선
+http://www.wikidata.org/entity/Q126364717,고래불역,Goraebul station,Point(129.406509 36.6027978),동해선
+http://www.wikidata.org/entity/Q126364677,영해역,Yeonghae station,Point(129.3967212 36.5382017),동해선
+http://www.wikidata.org/entity/Q110286005,서경주역,Seogyeongju Station,Point(129.1800141 35.8849466),동해선
+http://www.wikidata.org/entity/Q58656461,망양역,Mangyang Station,Point(129.2882513 35.455979),동해선
+http://www.wikidata.org/entity/Q51844758,,BEXCO Station,Point(129.135833333 35.171666666),동해선
+http://www.wikidata.org/entity/Q39073397,부산원동역,Busanwondong Station,Point(129.114166666 35.193611111),동해선
+http://www.wikidata.org/entity/Q31180375,영덕역,Yeongdeok Station,Point(129.37730534 36.410420093),동해선
+http://www.wikidata.org/entity/Q31180369,강구역,Ganggu Station,Point(129.372578 36.352396),동해선
+http://www.wikidata.org/entity/Q31180267,월포역,Wolpo Station,Point(129.366417 36.203556),동해선
+http://www.wikidata.org/entity/Q31180259,장사역,Jangsa Station,Point(129.369138888 36.284138888),동해선
+http://www.wikidata.org/entity/Q23979106,오시리아역,OSIRIA Station,Point(129.208361111 35.196305555),동해선
+http://www.wikidata.org/entity/Q1599269,삼척역,Samcheok Station,Point(129.17872222 37.42992778),동해선|삼척선
+http://www.wikidata.org/entity/Q1598420,좌천역,Jwacheon Station,Point(129.2450954 35.3120283),동해선
+http://www.wikidata.org/entity/Q1598277,거제해맞이역,Geojehaemaji Station,Point(129.069 35.1822),동해선
+http://www.wikidata.org/entity/Q1235070,안강역,Angang Station,Point(129.232943 35.9706198),동해선
+http://www.wikidata.org/entity/Q1234600,나원역,Nawon Station,Point(129.215186 35.885383),동해선
+http://www.wikidata.org/entity/Q1234597,동방역,Dongbang Station,Point(129.264 35.8042),동해선
+http://www.wikidata.org/entity/Q1234593,불국사역,Bulguksa Station,Point(129.297 35.7762),동해선
+http://www.wikidata.org/entity/Q1234580,죽동역,Jukdong Station,Point(129.3144347 35.7443759),동해선
+http://www.wikidata.org/entity/Q1234577,입실역,Ipsil Station,Point(129.322 35.7152),동해선
+http://www.wikidata.org/entity/Q1234570,모화역,Mohwa Station,Point(129.3323959 35.6822933),동해선
+http://www.wikidata.org/entity/Q1234563,호계역,Hogye Station,Point(129.354 35.622),동해선
+http://www.wikidata.org/entity/Q1234559,효문역,Hyomun Station,Point(129.361577 35.569951),동해선
+http://www.wikidata.org/entity/Q1234521,개운포역,Gaeunpo Station,Point(129.3213002 35.5078483),동해선
+http://www.wikidata.org/entity/Q1234465,덕하역,Deokha Station,Point(129.309 35.4955),동해선
+http://www.wikidata.org/entity/Q1234454,서생역,Seosaeng Station,Point(129.29231 35.344813),동해선
+http://www.wikidata.org/entity/Q1234438,월내역,Wolnae Station,Point(129.275 35.3262),동해선
+http://www.wikidata.org/entity/Q1234350,일광역,Ilgwang Station,Point(129.2328169 35.2665475),동해선
+http://www.wikidata.org/entity/Q1234280,기장역,Gijang Station,Point(129.219 35.2429),동해선
+http://www.wikidata.org/entity/Q1234259,송정역 (부산),Songjeong Station,Point(129.2 35.1809),동해선
+http://www.wikidata.org/entity/Q1234185,동래역 (한국철도공사),Dongnae Station,Point(129.09 35.1976),동해선
+http://www.wikidata.org/entity/Q1234122,신해운대역,Sinhaeundae Station,Point(129.177 35.1817),동해선
+http://www.wikidata.org/entity/Q1234112,센텀역,Centum Station,Point(129.12451 35.17945),동해선
+http://www.wikidata.org/entity/Q1234102,재송역,Jaesong Station,Point(129.12 35.1895),동해선
+http://www.wikidata.org/entity/Q1234097,안락역,Allak Station,Point(129.104 35.196),동해선
+http://www.wikidata.org/entity/Q706257,교대역,Busan National University of Education Station,Point(129.079614 35.193773),동해선
+http://www.wikidata.org/entity/Q626465,태화강역,Taehwagang Station,Point(129.354214 35.539119),동해선
+http://www.wikidata.org/entity/Q625615,남창역,Namchang Station,Point(129.284 35.4173),동해선|온산선
+http://www.wikidata.org/entity/Q624288,포항역,Pohang Station,Point(129.3422673 36.0713782),동해선|영일만항선
+http://www.wikidata.org/entity/Q1599202,묵호항역,Mukho Port Station,Point(129.112 37.5399),묵호항선
+http://www.wikidata.org/entity/Q15227318,남철송장역,Nam-cheolsong Station,Point(128.806805555 35.061888888),부산신항선
+http://www.wikidata.org/entity/Q15227315,북철송장역,Buk-cheolsong Station,Point(128.8258 35.0827),부산신항선
+http://www.wikidata.org/entity/Q12598823,부산신항역,Busansinhang Station,Point(128.8463 35.11429),부산신항선
+http://www.wikidata.org/entity/Q1597150,장유역,Jangyu Station,Point(128.820833333 35.210833333),부산신항선
+http://www.wikidata.org/entity/Q1596121,북전주역,Bukjeonju Station,Point(127.097222222 35.866944444),북전주선
+http://www.wikidata.org/entity/Q1599278,삼화역,Samhwa Station,Point(129.063018 37.485854),북평선
+http://www.wikidata.org/entity/Q1599515,추암역,Chuam Station,Point(129.158 37.4782),삼척선
+http://www.wikidata.org/entity/Q1599273,삼척해변역,Samcheok Haebyeon Station,Point(129.166 37.4681),삼척선
+http://www.wikidata.org/entity/Q1596647,신광양항역,,Point(127.647222222 34.897777777),신광양항선
+http://www.wikidata.org/entity/Q1597101,양산화물역,Yangsanhwamul Station,Point(129.011388888 35.301944444),양산화물선
+http://www.wikidata.org/entity/Q1596785,적량역,,Point(127.706111111 34.855555555),여천선
+http://www.wikidata.org/entity/Q1596853,흥국사역,Heungguksa Station,Point(127.676111111 34.816666666),여천선
+http://www.wikidata.org/entity/Q1596225,옥구역,Okgu Station,Point(126.667777777 35.918333333),옥구선
+http://www.wikidata.org/entity/Q12608244,온산역,Onsan Station,Point(129.351111111 35.421388888),온산선
+http://www.wikidata.org/entity/Q1598586,울산항역,Ulsan Port Station,Point(129.375 35.5108),울산항선
+http://www.wikidata.org/entity/Q16262272,장생포역,,Point(129.354166666 35.506944444),장생포선
+http://www.wikidata.org/entity/Q1596777,장성화물역,,Point(126.759166666 35.315833333),장성화물선
+http://www.wikidata.org/entity/Q1586988,장항화물역,Janghang Freight Station,Point(126.695 36.014),장항화물선
+http://www.wikidata.org/entity/Q1599564,함백역,Hambaek Station,Point(128.698 37.2158),함백선
+http://www.wikidata.org/entity/Q1596489,대불역,,Point(126.418888888 34.773333333),대불선
+http://www.wikidata.org/entity/Q123398296,시청역 (광주),City Hall Station (Gwangju),Point(126.848388 35.158074),광주 도시철도 2호선
+http://www.wikidata.org/entity/Q624382,남광주역,Namgwangju Station,Point(126.92287222 35.13938611),광주 도시철도 2호선|광주 도시철도 1호선
+http://www.wikidata.org/entity/Q134471791,신보성역,Sinboseong Station,Point(127.0855 34.7595),목포보성선
+http://www.wikidata.org/entity/Q140690557,북정역,Bukjeong Station,Point(129.0411736 35.3614386),양산 도시철도
+http://www.wikidata.org/entity/Q140690533,신기역,Singi Station,Point(129.0380763 35.3532916),양산 도시철도
+http://www.wikidata.org/entity/Q140690502,사송역,Sasong Station,Point(129.078803 35.3034983),양산 도시철도
+http://www.wikidata.org/entity/Q140690498,내송역,Naesong Station,Point(129.065974305 35.315244694),양산 도시철도
+http://www.wikidata.org/entity/Q140683245,양산시청역,Yangsan City Hall Station,Point(129.0356794 35.3349242),양산 도시철도
+http://www.wikidata.org/entity/Q72246064,영일만항역,Yeongilmanhang Station,Point(129.433158 36.1009911),영일만항선
+http://www.wikidata.org/entity/Q72938937,오목천역,Omokcheon station,Point(126.96374 37.24331),수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q1595486,사리역,Sari Station,Point(126.85719 37.29087),수도권 전철 수인·분당선
+http://www.wikidata.org/entity/Q125696699,인주역,Inju Station,Point(126.8816812 36.8384061),서해선
+http://www.wikidata.org/entity/Q125695873,내포역,Naepo Station,Point(126.7222571 36.686867),서해선
+http://www.wikidata.org/entity/Q116754124,서화성역,Seohwaseong Station,Point(126.787 37.248),서해선
+http://www.wikidata.org/entity/Q97338594,원종역,Wonjong station,Point(126.804828 37.524064),서해선
+http://www.wikidata.org/entity/Q53566435,선부역,Seonbu Station,Point(126.809916666 37.334361111),서해선
+http://www.wikidata.org/entity/Q53566337,원시역,Wonsi Station,Point(126.786805555 37.302638888),서해선
+http://www.wikidata.org/entity/Q51275679,시우역,Siu Station,Point(126.795722222 37.313083333),서해선
+http://www.wikidata.org/entity/Q51275465,달미역,Dalmi Station,Point(126.809472222 37.348666666),서해선
+http://www.wikidata.org/entity/Q51275461,시흥능곡역,Siheung Neunggok Station,Point(126.808888888 37.370138888),서해선
+http://www.wikidata.org/entity/Q51275457,신현역,Sinhyeon Station,Point(126.787833333 37.409666666),서해선
+http://www.wikidata.org/entity/Q51275459,시흥시청역,Siheung City Hall Station,Point(126.8065 37.3805),서해선
+http://www.wikidata.org/entity/Q51275449,소새울역,Sosaeul Station,Point(126.797388888 37.468222222),서해선
+http://www.wikidata.org/entity/Q51275450,시흥대야역,Siheung Daeya Station,Point(126.793 37.450222222),서해선
+http://www.wikidata.org/entity/Q51250388,신천역,Sincheon station,Point(126.78675 37.439194444),서해선
+http://www.wikidata.org/entity/Q85979732,보라매공원역,Boramae Park Station,Point(126.918630555 37.494261111),서울 경전철 난곡선|서울 경전철 신림선
+http://www.wikidata.org/entity/Q12586390,금강역,,Point(128.737212 35.8626471),대구선
+http://www.wikidata.org/entity/Q1592798,신평역,,Point(128.677763 35.877968),대구선
+http://www.wikidata.org/entity/Q1598053,하양역,Hayang Station (Korail),Point(128.818442 35.90961),대구선
+http://www.wikidata.org/entity/Q1598016,청천역,Cheongcheon Station,Point(128.767 35.8802),대구선
+http://www.wikidata.org/entity/Q1597617,봉정역,Bongjeong Station,Point(128.9091365 35.9282685),대구선
+http://www.wikidata.org/entity/Q1597431,금호역,Geumho Station,Point(128.869 35.9317),대구선
+http://www.wikidata.org/entity/Q1592466,반야월역,Banyawol Station,Point(128.7087077 35.8731621),대구선
+http://www.wikidata.org/entity/Q1592314,동촌역,Dongchon Station,Point(128.6532903 35.8885047),대구선
+http://www.wikidata.org/entity/Q135108398,국제테마파크역,International Theme Park Station,Point(126.786944444 37.281388888),수도권 전철 서해선
+http://www.wikidata.org/entity/Q11376713,원흥역,Wonheung Station,Point(126.843 37.6533),일산선
+http://www.wikidata.org/entity/Q79837,원당역,Wondang Station,Point(126.843061111 37.653280555),일산선
+http://www.wikidata.org/entity/Q79839,삼송역,Samsong station,Point(126.895461111 37.653038888),일산선
+http://www.wikidata.org/entity/Q79799,대화역,Daehwa Station,Point(126.7475 37.676111111),일산선
+http://www.wikidata.org/entity/Q1583340,화정역,Hwajeong Station,Point(126.877 35.1519),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583331,운천역,Uncheon Station,Point(126.859 35.1505),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583325,양동시장역,Yangdong Market Station,Point(126.901 35.1543),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583320,쌍촌역,Ssangchon Station,Point(126.869 35.1515),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583312,상무역,Sangmu Station,Point(126.849 35.1467),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583303,돌고개역,Dolgogae Station,Point(126.895 35.1518),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583292,농성역,Nongseong Station,Point(126.884 35.1533),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583283,김대중컨벤션센터역,Kimdaejung Convention Center Station,Point(126.841 35.1431),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583261,문화전당역,Culture Complex Station,Point(126.92 35.1465),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583245,금남로5가역,Geumnamno 5-ga Station,Point(126.91 35.154),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583235,금남로4가역,Geumnamno 4-ga Station,Point(126.914 35.1509),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583223,평동역,Pyeongdong Station,Point(126.77 35.1247),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583211,광주송정역,Gwangju Songjeong Station,Point(126.791 35.1374),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583203,송정공원역,Songjeong Park Station,Point(126.799 35.1435),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583193,도산역,Dosan Station,Point(126.788 35.1317),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1583121,공항역,Airport station,Point(126.812 35.1441),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q626197,학동·증심사입구역,Hakdong·Jeungsimsa Station,Point(126.92861111 35.1325),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q623953,소태역,Sotae Station,Point(126.9325 35.12361111),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q623583,녹동역,Nokdong Station,Point(126.93416667 35.10694444),광주 도시철도 1호선
+http://www.wikidata.org/entity/Q1592293,동막역,,Point(126.9444935 37.5459549),용산선
+http://www.wikidata.org/entity/Q20416,용산역,Yongsan Station,Point(126.964722222 37.53),용산선
+http://www.wikidata.org/entity/Q1592941,연희역,Yeonhui Station,Point(126.9376649 37.5592677),용산선
+http://www.wikidata.org/entity/Q1592695,세교리역,Segyori Station,Point(126.9260304 37.5571739),용산선
+http://www.wikidata.org/entity/Q1592433,미생정역,Hyochang Station,Point(126.958827777 37.539466666),용산선
+http://www.wikidata.org/entity/Q699509,서강대역,Sogang University station,Point(126.935389 37.552132),용산선
+http://www.wikidata.org/entity/Q111917017,,Pyeongtaek Jije Station,Point(127.070277777 37.018888888),수서평택고속선
+http://www.wikidata.org/entity/Q110463373,,Suseo Station SRT,Point(127.101944444 37.486944444),수서평택고속선
+http://www.wikidata.org/entity/Q1586754,공주역,Gongju Station,Point(127.0968529 36.3324526),호남고속철도
+http://www.wikidata.org/entity/Q97339831,서원역,Seowon Station,Point(126.933388888 37.478),서울 경전철 신림선
+http://www.wikidata.org/entity/Q97339827,서울대벤처타운역,Seoul National University Venture Town Station,Point(126.933411111 37.472180555),서울 경전철 신림선
+http://www.wikidata.org/entity/Q97339771,당곡역,Danggok Station,Point(126.928038888 37.489311111),서울 경전철 신림선
+http://www.wikidata.org/entity/Q97237570,보라매병원역,Boramae Medical Center Station,Point(126.9242 37.492811111),서울 경전철 신림선
+http://www.wikidata.org/entity/Q85980669,서울지방병무청역,Seoul Regional Military Manpower Administration Station,Point(126.922288888 37.504980555),서울 경전철 신림선
+http://www.wikidata.org/entity/Q85980636,관악산역,Gwanaksan Station,Point(126.945305555 37.468694444),서울 경전철 신림선
+http://www.wikidata.org/entity/Q68988,보라매역,Boramae Station,Point(126.92 37.5),서울 경전철 신림선
+http://www.wikidata.org/entity/Q488782,도림천역,Dorimcheon Station,Point(126.882777777 37.514444444),
+http://www.wikidata.org/entity/Q488276,양천구청역,Yangcheon-gu Office Station,Point(126.865555555 37.512222222),
+http://www.wikidata.org/entity/Q488259,신정네거리역,Sinjeongnegeori Station,Point(126.852777777 37.52),

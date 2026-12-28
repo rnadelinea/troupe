@@ -22,7 +22,8 @@ The tests don't draw components. After changing one, open the app with a saved t
 | Any sheet | `src/components/ModalSheet.tsx` |
 | Explore | `ExploreTab.tsx`, `ExploreBrowse.tsx`, `src/lib/use-catalog.ts` |
 | Photos, facts and bookings of places | `src/lib/place-details.ts` loads them by city, from `scripts/place-details.mjs`. A component that shows them calls `usePlaceDetails()` |
-| Subway times and fares (Seoul, Busan) | `src/lib/transit.ts` finds the ride, `suggest-ride.ts` offers it between stops, `transit-net.ts` loads `public/transit/`, from `scripts/build-transit.mjs`. Unsure means no suggestion |
+| Transit times and fares (subway in Seoul and Busan, buses in Seoul) | `src/lib/transit.ts` and `buses.ts` each find a way, `fares.ts` prices it for the day, `suggest-ride.ts` picks between them, `transit-net.ts` loads `public/transit/`, from `scripts/build-transit.mjs`, `build-buses.mjs`, `build-walks.mjs` and `check-fares.mjs`, which `refresh-transit.yml` runs. Unsure means no suggestion |
+| Directions in Google Maps and Naver Map | `src/lib/map-links.ts`. Plain links only: map APIs cost money |
 | Live sharing | `src/lib/sync/` |
 | Trip types | `src/types/trip.ts` |
 | The startup characters and loading dots | `Opening.tsx`, `Dots.tsx`, and `scripts/opening-scenes.mjs`, which writes `opening-scenes.css` |

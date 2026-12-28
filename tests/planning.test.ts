@@ -5,7 +5,7 @@ import { formatMinutesToTime as clock } from "@/lib/travel";
 import { getItemIssues, lastTrainTimes, planDelay, changeWait, leaveAt, leaveLabel, nextRideStart, tightTransfer, walkTo } from "@/lib/day-plan";
 import { buildTripCalendar } from "@/lib/export-calendar";
 import { buildReelFeed, parseReel } from "@/lib/reels";
-import { dayRoute, directionsUrl, formatKm, matchByName, rideEnds, spotOf } from "@/lib/day-route";
+import { dayRoute, formatKm, matchByName, rideEnds, spotOf } from "@/lib/day-route";
 import { sharedLoves, withRank } from "@/lib/place-tiers";
 import { cityFirst, resolveCityMeta } from "@/lib/city-catalog";
 import { SEED_TRIPS, isUntouchedSample, sampleTrips } from "@/data/seed";
@@ -299,10 +299,7 @@ test("a day's map numbers the stops it can place, in order", () => {
   assert.equal(spotOf({ address: "", city: "Kyoto", lat: 0, lng: 0 }), null);
 });
 
-test("short steps are walked, longer ones go by transit", () => {
-  const [a, near, far] = [{ lat: 35, lng: 135.77 }, { lat: 35.005, lng: 135.77 }, { lat: 35.05, lng: 135.77 }];
-  assert.match(directionsUrl(a, near), /travelmode=walking/);
-  assert.match(directionsUrl(a, far), /travelmode=transit/);
+test("distances read the way people say them", () => {
   assert.deepEqual([0.02, 0.56, 0.97, 5.56, 42.4].map(formatKm), ["50 m", "550 m", "1.0 km", "5.6 km", "42 km"]);
 });
 

@@ -1,7 +1,8 @@
 // Subway times and fares for public/transit, from the operators' own timetables and fare tables.
-// Usage: node scripts/build-transit.mjs <folder with the source files>. Get new ones when SOURCES say they changed.
+// Usage: node scripts/build-transit.mjs <folder with the source files>. fetch-transit.mjs gets those, once a month on its own.
 //
-// SOURCES, all from data.go.kr with no limits on reuse. Save each as UTF-8 under the name on the left:
+// SOURCES, all from data.go.kr with no limits on reuse, each as UTF-8 under the name on the left. The Korea National
+// Railway ones and stations.csv hardly change, so they are kept in data/transit:
 //   seoul-timetable.csv  15098251  Seoul Metro, every train of Lines 1 to 9
 //   seoul-fares.csv      15044259  Seoul Metro, the fare between each two stations
 //   seoul-transfers.csv  15044419  Seoul Metro, the walk between lines
@@ -13,9 +14,10 @@
 //   stations.csv         Wikidata (CC0): where each station is and its English name, as ko,en,c,lines
 //
 // TIMED below is the exception: three lines without an open timetable, read by hand from Seoul Metro's route planner.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { datesOf } from "./fetch-transit.mjs";
 
 function parse(text) {
   const rows = [];
@@ -88,7 +90,9 @@ export function readTrains(trains) {
  * When a train that leaves the first station gets to each of the others, in seconds: seoulmetro.co.kr's route planner,
  * weekdays at 10:30 and 15:00 both ways, read on 28 December 2026. `wait` is half the time between trains, and a
  * list of [station, wait] says from where on they're further apart. `extra`: it costs more than the fare table says.
+ * Nothing updates these. Read them again before READ_UNTIL, or the app stops offering these lines.
  */
+export const READ_UNTIL = "2027-12-31";
 const TIMED = [
   { name: "AREX", operator: "AREX", label: "All-stop", waits: [["서울역", 190], ["검암", 270]], stops: { 서울역: 0, 공덕: 240,
     홍대입구: 450, 디지털미디어시티: 690, 마곡나루: 1140, 김포공항: 1320, 계양: 1710, 검암: 2070, 청라국제도시: 2370,
@@ -124,7 +128,7 @@ function pack({ info, places, trains, changes, labels, timed = [], rough = [], f
     });
   const at = new Map(names.map((name, i) => [name, i]));
   const all = [...read.lines.map((l) => ({ name: labels(l), stand: stands.get(l) ?? 25 })),
-    ...timed.map(({ name, operator, label, extra }) => ({ name, stand: STAND, ...(operator && { operator, label }), ...(extra && { extra }) })),
+    ...timed.map(({ name, operator, label, extra }) => ({ name, stand: STAND, until: READ_UNTIL, ...(operator && { operator, label }), ...(extra && { extra }) })),
     ...rough.map((r) => ({ name: r.name, stand: 30, rough: 1 }))];
   const lineAt = new Map([...lines, ...rough.map((r) => r.name)].map((l, i) => [l, i]));
   const known = new Set(legs.flatMap(([, a, b]) => [a, b]));
@@ -169,7 +173,7 @@ function placesOf(rows, inside, prefer) {
   return places;
 }
 
-export function buildSeoul(read) {
+export function buildSeoul(read, dates) {
   const rows = read("seoul-timetable.csv").slice(1).filter((r) => r.length === 12 && r[4] === "DAY");
   const byTrain = new Map();
   for (const [, line, , name, , way, express, code, arrive, leave] of rows) {
@@ -235,12 +239,12 @@ export function buildSeoul(read) {
   }));
   const short = (a, b) => line9.has(a) && line9.has(b) && Math.abs(line9.get(a) - line9.get(b)) < 9.5;
   return pack({
-    info: { city: "Seoul", operator: "Seoul Subway", source: "Seoul Metro", currency: "KRW", updated: "2026-09-14", until: "2027-09-30" },
+    info: { city: "Seoul", operator: "Seoul Subway", source: "Seoul Metro", currency: "KRW", ...dates },
     places, trains, changes, rough, timed: TIMED,
     labels: (l) => (l === "9x" ? "Line 9 Express" : `Line ${l}`),
     // Each fare is one character: how many steps of 100 above the lowest, or "." when the table doesn't have it
     fares: (known) => {
-      const base = 1550, step = 100;
+      const base = [...table.values()].reduce((a, b) => Math.min(a, b)), step = 100;
       const rows = known.map((a, i) => known.slice(0, i + 1).map((b) => {
         const fare = table.get(`${a}|${b}`) ?? table.get(`${b}|${a}`) ?? (short(a, b) ? base : undefined);
         return fare === undefined ? "." : STEPS[(fare - base) / step] ?? ".";
@@ -250,7 +254,7 @@ export function buildSeoul(read) {
   });
 }
 
-export function buildBusan(read) {
+export function buildBusan(read, dates) {
   const part = (text) => text.split("+").map((p) => p.slice(p.indexOf("-") + 1));
   const trains = read("busan-timetable.csv").slice(1).filter((r) => r[6] === "평일").map((r) => {
     const names = part(r[7]), arrive = part(r[8]), leave = part(r[9]);
@@ -286,7 +290,7 @@ export function buildBusan(read) {
     return best;
   };
   return pack({
-    info: { city: "Busan", operator: "Busan Metro", source: "Busan Transportation Corporation", currency: "KRW", updated: "2026-07-22", until: "2027-07-31" },
+    info: { city: "Busan", operator: "Busan Metro", source: "Busan Transportation Corporation", currency: "KRW", ...dates },
     places, trains, changes,
     labels: (l) => `Line ${l}`,
     // Up to 10 km is one price and beyond it another
@@ -307,11 +311,11 @@ export function buildBusan(read) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const folder = process.argv[2];
   if (!folder) throw new Error("Usage: node scripts/build-transit.mjs <folder with the source files>");
-  const read = (file) => parse(readFileSync(join(folder, file), "utf8"));
+  const kept = fileURLToPath(new URL("../data/transit/", import.meta.url));
+  const read = (file) => parse(readFileSync(join(existsSync(join(folder, file)) ? folder : kept, file), "utf8"));
   const dir = new URL("../public/transit/", import.meta.url);
-  mkdirSync(dir, { recursive: true });
   for (const [slug, build] of [["seoul", buildSeoul], ["busan", buildBusan]]) {
-    const file = build(read);
+    const file = build(read, datesOf(folder, slug));
     writeFileSync(new URL(`${slug}.json`, dir), JSON.stringify(file));
     const missing = file.fares.rows.join("").split(".").length - 1;
     console.log(slug, file.stations.length, "stations,", file.legs.length, "sections,", file.splits.length, "splits,", missing, "fares missing of", file.fares.rows.join("").length);

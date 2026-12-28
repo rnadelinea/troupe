@@ -87,7 +87,7 @@ export default function PrivacyPage() {
           and the trip’s name, dates, places and invite link.
         </li>
       </ul>
-      <p>Links to other sites, such as Klook, Instagram and Google Maps, follow those sites’ own policies.</p>
+      <p>Links to other sites, such as Klook, Instagram, Google Maps and Naver Map, follow those sites’ own policies.</p>
 
       <h2>How long it’s kept, and deleting it</h2>
       <p>Trips and accounts are kept until they’re deleted.</p>

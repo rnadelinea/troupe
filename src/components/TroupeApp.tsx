@@ -1810,17 +1810,17 @@ export function TroupeApp() {
     setRideDraft({ dayId: activeDay.id, start: start ?? nextStart(activeTrip, activeDay, minutesIfToday(activeDay)) });
   }
   /** Dropped into the day: the stops around it say where it goes from and to */
-  function dropRide({ dayId, start, from, to }: { dayId: string; start?: number; from?: string; to?: string }) {
+  function dropRide({ dayId, start, from, to, mode }: Pick<RideDraft, "dayId" | "from" | "to" | "mode"> & { start?: number }) {
     const day = activeTrip.days.find((d) => d.id === dayId);
     if (!day) return;
     if (day.locked) return showToast(dayLockedMessage(day));
     const at = start ?? nextStart(activeTrip, day, minutesIfToday(day));
-    if (from && to) return setRideDraft({ dayId, start: at, from, to });
+    if (from && to) return setRideDraft({ dayId, start: at, from, to, mode });
     const planned = withFlightStops(activeTrip);
-    // Dropped where the subway goes from one stop to the next, it starts as that ride
+    // Dropped where there's a good way from one stop to the next, it starts as that ride
     const before = getSortedDayTimedItems(planned, dayId).filter((s) => s.startMinutes < at).at(-1);
-    const subway = before && suggestRides(planned, day, networksOf(day)).get(before.id);
-    setRideDraft({ dayId, start: at, ...(subway ? { from: subway.from, to: subway.to } : rideEnds(planned, dayId, at)) });
+    const found = before && suggestRides(planned, day, networksOf(day)).get(before.id);
+    setRideDraft({ dayId, start: at, ...(found ? { from: found.from, to: found.to, mode: found.mode } : rideEnds(planned, dayId, at)) });
   }
   /** The sheet stays open for the ride after the one just saved */
   function nextRide(saved: ItineraryItem) {
@@ -1877,7 +1877,7 @@ export function TroupeApp() {
     addLink: handleAddLink,
     addPlace: openAddPlace,
     addStop: (start?: number) => openAddPlace("places", null, start),
-    addTransit: (at?: { dayId: string; start?: number; from?: string; to?: string }) => (at ? dropRide(at) : openRide()),
+    addTransit: (at?: Parameters<typeof dropRide>[0]) => (at ? dropRide(at) : openRide()),
     changeCurrency,
     changeFlight: handleUpdateFlight,
     changeRole: handleChangeRole,

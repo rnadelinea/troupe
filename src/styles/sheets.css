@@ -395,7 +395,7 @@ dialog::backdrop {
   line-height: 20px;
 }
 
-.cell-label output {
+.cell-label :is(output, small) {
   margin-left: 6px;
   color: var(--muted);
   font-size: var(--size-small);

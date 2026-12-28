@@ -1,0 +1,94 @@
+name: Refresh Transit
+
+on:
+  schedule:
+    # Fares every Monday. It takes seconds, and only publishes when there's something to say
+    - cron: "20 2 * * 1"
+    # Timetables, buses and walks on the 2nd of the month
+    - cron: "40 2 2 * *"
+  workflow_dispatch:
+    inputs:
+      everything:
+        description: "Timetables, buses and walks too"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-transit
+
+env:
+  EVERYTHING: ${{ github.event.schedule == '40 2 2 * *' || inputs.everything == true }}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A problem with one part doesn't hold up the others. The last step still reports it
+      - name: Check fares
+        id: fares
+        continue-on-error: true
+        run: node scripts/check-fares.mjs
+
+      - name: Rebuild timetables and buses
+        id: files
+        if: env.EVERYTHING == 'true'
+        continue-on-error: true
+        run: |
+          dir="$RUNNER_TEMP/transit"
+          node scripts/fetch-transit.mjs "$dir"
+          node scripts/build-transit.mjs "$dir"
+          node scripts/build-buses.mjs "$dir"
+          node scripts/check-transit.mjs
+
+      - name: Put back files that weren't right
+        if: steps.files.outcome == 'failure'
+        run: git checkout -- public/transit/seoul.json public/transit/busan.json public/transit/seoul-buses.json
+
+      - name: Look up walks for new places
+        id: walks
+        if: env.EVERYTHING == 'true'
+        continue-on-error: true
+        run: node scripts/build-walks.mjs
+
+      - name: Run tests
+        run: npm test
+
+      - name: Commit, push & publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add public/transit
+          if git diff --cached --quiet; then
+            echo "Nothing new; skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(transit): refresh times, fares and walks"
+          git pull --rebase
+          git push
+          # A push made with this token doesn't start the deploy by itself
+          gh workflow run deploy-pages.yml --ref main
+
+      - name: Say so if anything needs a look
+        if: always()
+        run: |
+          node scripts/check-transit.mjs --by-hand
+          [ "${{ steps.fares.outcome }}" != "failure" ] && [ "${{ steps.files.outcome }}" != "failure" ] && [ "${{ steps.walks.outcome }}" != "failure" ]

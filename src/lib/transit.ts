@@ -1,6 +1,11 @@
+import type { BusNet } from "@/lib/buses";
+
 /** Subway rides worked out from public/transit, which scripts/build-transit.mjs builds from official timetables. */
 
 export interface Network {
+  /** The city's buses, where they're measured */
+  buses?: BusNet;
+  walks?: WalkNet;
   city: string;
   operator: string;
   source: string;
@@ -13,6 +18,8 @@ export interface Network {
     name: string; stand: number; rough?: 1;
     /** A railway of its own, and what its train is called when that's the whole ride */
     operator?: string; label?: string;
+    /** For times read by hand, when to stop trusting them */
+    until?: string;
     /** It charges more than the fare table says */
     extra?: 1;
   }>;
@@ -25,7 +32,22 @@ export interface Network {
   /** Station, line, line, seconds to walk between them */
   changes: Array<[station: number, from: number, to: number, seconds: number]>;
   /** One character a pair, in steps above the base. "." when the official table has none */
-  fares: { base: number; step: number; rows: string[] };
+  fares: { base: number; step: number; rows: string[]; moved?: boolean };
+}
+
+/** Walks between places and the stations near them, which scripts/build-walks.mjs gets from OpenStreetMap's streets */
+export interface WalkNet {
+  source: string;
+  updated: string;
+  /** Lat, lng, and each station by its Korean name, with the seconds to its platform and the quickest exit */
+  places: Array<[lat: number, lng: number, walks: Array<[station: string, seconds: number, exit?: string]>]>;
+}
+
+/** Between a place and a station or bus stop */
+export interface OnFoot {
+  seconds: number;
+  /** The station's exit, when the way there is known and not an estimate */
+  exit?: string;
 }
 
 export interface SubwayRide {
@@ -36,6 +58,8 @@ export interface SubwayRide {
   line: string;
   /** Where to change trains */
   changes: string[];
+  /** Each train in turn, with how many stops to stay on. `change`: minutes to get to it from the one before */
+  legs: Array<{ line: string; stops: number; change?: number }>;
   minutes: number;
   /** Seconds of waiting at the changes, which `minutes` counts */
   waiting: number;
@@ -47,11 +71,13 @@ export interface SubwayRide {
 }
 
 export interface SubwayTrip extends SubwayRide {
-  /** Straight to the first station and from the last one, in km */
-  walkKm: [number, number];
+  /** Seconds door to door, with the walks and the wait. Only for weighing it up */
+  total: number;
+  /** To the first station and from the last one */
+  walks: [OnFoot, OnFoot];
 }
 
-type Point = { lat: number; lng: number };
+export type Point = { lat: number; lng: number };
 interface Edge { to: number; line: number; seconds: number; wait: number }
 interface Graph {
   edges: Edge[][];
@@ -65,8 +91,10 @@ const CHANGE = 180;
 const SAME_LINE = 60;
 /** Straight from a stop to its station. Any further and it's another way of getting there */
 const NEAR_KM = 1;
-/** What a walk costs when two stations are weighed up, in seconds a km. Streets aren't straight */
-const WALK = 1000;
+/** Seconds a km in a straight line, where nobody worked out the way. It's what real walks came to, as streets aren't straight */
+export const WALK = 19 * 60;
+/** Two spots this close are one place, by two maps */
+const SAME_PLACE_KM = 0.05;
 /** Another change has to save this much to be worth it. It decides the way, and is never part of the time shown */
 const BOTHER = 180;
 /** When the quickest way is too fiddly to offer, a simpler one that takes this much longer at most will do */
@@ -181,16 +209,25 @@ function fareOf(net: Network, a: number, b: number): SubwayRide["fare"] {
   return { amount: net.fares.base + step * net.fares.step, currency: net.currency };
 }
 
+/** "Myeongdong Station". The file has what's on the signs, and some of those already end that way */
+export const fullName = (name: string) => `${name.replace(/-dong\b/g, "dong").replace(/ Station$/, "")} Station`;
+
 function describe(net: Network, end: Reached): SubwayRide | null {
   const lines: Network["lines"] = [];
   const changes: string[] = [];
+  const legs: SubwayRide["legs"] = [];
   const steps: Reached[] = [];
   let waiting = 0;
   let first = 0;
   for (let at: Reached | undefined = end; at?.before; at = at.before) steps.unshift(at);
-  for (const { line, changed, before, waited } of steps) {
+  for (const { line, changed, before, waited, station } of steps) {
+    if (changed || !legs.length) {
+      const walk = changed && (graphOf(net).change.get(`${before!.station},${before!.line},${line}`) ?? (before!.line === line ? SAME_LINE : CHANGE));
+      legs.push({ line: net.lines[line].name, stops: 0, ...(changed && { change: Math.max(1, Math.round(((walk || 0) + waited) / 60)) }) });
+    }
+    if (station !== before!.station) legs.at(-1)!.stops++;
     if (changed) {
-      changes.push(net.stations[before!.station][0]);
+      changes.push(fullName(net.stations[before!.station][0]));
       waiting += waited;
     } else if (changes.length) {
       waiting += waited - before!.waited;
@@ -202,21 +239,22 @@ function describe(net: Network, end: Reached): SubwayRide | null {
   if (changes.length > MOST_CHANGES || waiting > MOST_WAITING || first > MOST_FIRST) return null;
   const own = lines.length === 1 ? lines[0] : undefined;
   return {
-    from: net.stations[end.start][0],
-    to: net.stations[end.station][0],
+    from: fullName(net.stations[end.start][0]),
+    to: fullName(net.stations[end.station][0]),
     operator: own?.operator ?? net.operator,
     line: own?.label ?? lines.map((l) => l.name).join(" → "),
     changes,
+    legs,
     minutes: Math.max(1, Math.round((end.seconds - end.unseen) / 60)),
     waiting,
-    fare: lines.some((l) => l.extra) ? undefined : fareOf(net, end.start, end.station),
+    fare: lines.some((l) => l.extra || (net.fares.moved && l.operator)) ? undefined : fareOf(net, end.start, end.station),
     source: net.source,
     updated: net.updated,
   };
 }
 
 /** Past its date it could be wrong, and wrong is worse than nothing */
-export const isCurrent = (net: Network, today = new Date().toISOString().slice(0, 10)) => today <= net.until;
+export const isCurrent = (net: { until: string }, today = new Date().toISOString().slice(0, 10)) => today <= net.until;
 
 /** The station a name means, or null. Only whole names count: a near miss would be a wrong ride. */
 export const stationNamed = (net: Network, name: string): number | null =>
@@ -247,17 +285,37 @@ export function rideBetween(net: Network, from: string, to: string): SubwayRide 
 }
 
 const EARTH = 6371;
-function km(a: Point, b: Point) {
+export function km(a: Point, b: Point) {
   const rad = Math.PI / 180;
   const x = (b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
   const y = (b.lat - a.lat) * rad;
   return Math.hypot(x, y) * EARTH;
 }
 
+type Walks = WalkNet["places"][number][2];
+
+function walksFrom(net: Network, spot: Point): Walks | undefined {
+  let nearest: Walks | undefined;
+  let least = SAME_PLACE_KM;
+  for (const [lat, lng, walks] of net.walks?.places ?? []) {
+    const away = km(spot, { lat, lng });
+    if (away <= least) [least, nearest] = [away, walks];
+  }
+  return nearest;
+}
+
+/** The walk between a place and a station. Along the streets for places we know, else an estimate from how far it is */
+export function onFoot(net: Network, spot: Point, station: number, walks = walksFrom(net, spot)): OnFoot {
+  const [, ko, lat, lng] = net.stations[station];
+  const known = walks?.find(([name]) => name === ko);
+  if (known) return { seconds: known[1], exit: known[2] };
+  return { seconds: Math.round(km(spot, { lat, lng }) * WALK) };
+}
+
 function stationsNear(net: Network, spot: Point) {
-  return net.stations
-    .map(([, , lat, lng], station) => ({ station, km: km(spot, { lat, lng }) }))
-    .filter((s) => s.km <= NEAR_KM);
+  const walks = walksFrom(net, spot);
+  return net.stations.flatMap(([, , lat, lng], station) =>
+    km(spot, { lat, lng }) <= NEAR_KM ? [{ station, foot: onFoot(net, spot, station, walks) }] : []);
 }
 
 /**
@@ -269,14 +327,14 @@ export function rideNear(net: Network, from: Point, to: Point): SubwayTrip | nul
   const near = stationsNear(net, from);
   const far = stationsNear(net, to);
   if (!near.length || !far.length) return null;
-  const starts = new Map(near.map((s) => [s.station, Math.round(s.km * WALK)]));
+  const starts = new Map(near.map((s) => [s.station, s.foot.seconds]));
   const best = (rough: boolean, bother: number) => {
     const reached = reach(net, starts, rough, bother);
-    let pick: { total: number; end: Reached; km: number } | undefined;
-    for (const { station, km: walk } of far) {
+    let pick: { total: number; end: Reached; foot: OnFoot } | undefined;
+    for (const { station, foot } of far) {
       const end = reached.get(station);
-      const total = end && end.seconds + walk * WALK;
-      if (end && total !== undefined && (!pick || total < pick.total)) pick = { total, end, km: walk };
+      const total = end && end.seconds + foot.seconds;
+      if (end && total !== undefined && (!pick || total < pick.total)) pick = { total, end, foot };
     }
     return pick;
   };
@@ -284,8 +342,20 @@ export function rideNear(net: Network, from: Point, to: Point): SubwayTrip | nul
   if (!known || known.end.start === known.end.station || known.total > straight * WALK) return null;
   return {
     ...known.ride,
-    walkKm: [near.find((s) => s.station === known.end.start)!.km, known.km],
+    total: known.total,
+    walks: [near.find((s) => s.station === known.end.start)!.foot, known.foot],
   };
+}
+
+/** Seconds door to door by the quickest train, counting lines nobody can time. Another way has to beat this to be the best one */
+export function quickestNear(net: Network, from: Point, to: Point): number | null {
+  const near = stationsNear(net, from);
+  const reached = reach(net, new Map(near.map((s) => [s.station, s.foot.seconds])), true);
+  const totals = stationsNear(net, to).flatMap((s) => {
+    const end = reached.get(s.station);
+    return end ? [end.seconds + s.foot.seconds] : [];
+  });
+  return totals.length ? Math.min(...totals) : null;
 }
 
 /** Trains stop overnight, and the last ones don't go all the way */

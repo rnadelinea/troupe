@@ -75,6 +75,11 @@ export default function TermsPage() {
         Instagram. Their own terms apply, and Troupe isn’t responsible for them. Names and logos belong to their
         owners. Showing them doesn’t mean those companies sponsor or endorse Troupe.
       </p>
+      <p>
+        Transit times and fares in Seoul and Busan are worked out from open data by Seoul Metro, the Seoul Metropolitan
+        Government and Busan Transportation Corporation. Walks to stations are worked out from map data ©
+        OpenStreetMap contributors.
+      </p>
 
       <h2>No guarantees</h2>
       <p>

@@ -106,8 +106,8 @@
   content: "";
   position: absolute;
   left: 20px;
-  top: 24px;
-  bottom: -27px;
+  top: 22px;
+  bottom: -21px;
   border-left: 2px dashed var(--edge);
 }
 .ride-walk > button {
@@ -115,7 +115,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   text-align: left;
   font-size: var(--size-text);
 }
@@ -132,7 +132,7 @@
   gap: 6px;
   width: 100%;
   /* As tall as the walk row it stands in for, so nothing below it moves between rides */
-  min-height: 49px;
+  min-height: 45px;
   padding: 0 14px 0 13px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
@@ -153,6 +153,22 @@
   font-size: var(--size-text);
   font-weight: 600;
 }
+/* Directions in a map app, sharing the row when there are two */
+.map-links { display: flex; border-top: 1px solid var(--line); }
+.map-links a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--rail);
+  font-size: var(--size-text);
+  font-weight: 500;
+}
+.map-links a + a { border-left: 1px solid var(--line); }
+.map-links svg { width: 15px; height: 15px; }
+.map-links:first-child { border-top: 0; }
 .ride-next:disabled { color: var(--hint); }
 .ride-route {
   position: relative;
@@ -161,9 +177,9 @@
 .ride-route > div {
   position: relative;
   display: flex;
-  gap: 8px;
+  gap: 3px;
   align-items: center;
-  min-height: 58px;
+  min-height: 46px;
 }
 .ride-route > div + div { border-top: 1px solid var(--line); }
 .ride-route::before, .ride-route > div::before {
@@ -171,7 +187,7 @@
   position: absolute;
   background: var(--rail);
 }
-.ride-route::before { width: 2px; left: 20px; top: 33px; bottom: 33px; }
+.ride-route::before { width: 2px; left: 20px; top: 27px; bottom: 27px; }
 .ride-route > div::before {
   width: 12px;
   height: 12px;
@@ -180,10 +196,11 @@
   border-radius: 50%;
 }
 .ride-route > div:first-child::before { background: var(--surface); }
-.ride-route input { min-height: 42px; width: 0; flex: 1; font-size: var(--size-input); font-weight: 500; }
+.ride-route input { min-height: 42px; width: 0; flex: 1; font-size: var(--size-input); font-weight: 500; text-overflow: ellipsis; }
 .ride-route input[type="time"] {
   flex: none;
-  width: 7.2em;
+  width: 6.2em;
+  min-height: 36px;
   color: var(--rail);
   background: var(--sheet-fill, var(--wash));
   border-radius: var(--radius);
@@ -194,7 +211,7 @@
 .ride-route button {
   position: absolute;
   top: 50%;
-  right: 136px;
+  right: 120px;
   transform: translateY(-50%);
   display: grid;
   place-items: center;
@@ -206,8 +223,68 @@
   color: var(--rail);
   box-shadow: 0 1px 4px #0814210d;
 }
+/* Each train's stretch in its line's color, with a ring where you change */
+.ride-route[data-legs]::before { content: none; }
+.ride-route[data-legs] > div:first-child::before { border-color: var(--line-first); }
+.ride-route[data-legs] > div:nth-of-type(2)::before { background: var(--line-last); border-color: var(--line-last); }
+.ride-route[data-legs] > div::after, .ride-legs p::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  width: 4px;
+}
+.ride-route[data-legs] > div:first-child::after { top: calc(50% + 6px); bottom: 0; background: var(--line-first); }
+.ride-route[data-legs] > div:nth-of-type(2)::after { top: -1px; bottom: calc(50% + 6px); background: var(--line-last); }
+.ride-route[data-legs] > div:nth-of-type(2) { border-top: 0; }
+/* Out at the side, clear of the names */
+.ride-route[data-legs]:not([data-legs="1"]) > button { right: 14px; }
+/* From each station to its line and on to the next is the same step. The times make the outer rows taller, so it tucks into them */
+.ride-legs { margin: -6px 0; padding: 0 44px 0 0; list-style: none; font-size: var(--size-small); }
+.ride-legs p { position: relative; display: flex; align-items: center; gap: 7px; min-height: 24px; margin: 0; color: var(--muted); }
+.ride-legs p::before { inset-block: 0; background: var(--line-color); }
+.ride-legs p[data-transfer] { min-height: 34px; padding-block: 6px; }
+.ride-legs p[data-transfer]::before { background: linear-gradient(var(--line-before) 50%, var(--line-color) 50%); }
+.ride-legs p[data-transfer]::after {
+  content: "";
+  position: absolute;
+  left: -23px;
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.ride-legs b { color: var(--ink); font-weight: 500; font-size: var(--size-input); line-height: 1.2; }
+.line-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 99px;
+  /* Some lines are too light for white numbers, so all of them are deepened a little */
+  background: color-mix(in srgb, var(--line-color) 78%, #000);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.line-trail { display: flex; flex: none; align-items: center; gap: 3px; }
+.line-trail svg { width: 12px; height: 12px; }
+/* Both names give way together, and the line never wraps */
+.transit-ride { display: flex; flex: 1; align-items: center; gap: 6px; }
+.transit-ends { display: flex; flex: 1; gap: 4px; min-width: 0; }
+.transit-ends > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.transit-line strong { flex: none; font-weight: 600; }
+.ride-modes:has(small) button { min-height: 70px; }
+.ride-modes small { font-size: var(--size-tiny); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
 .ride-ticket > p { margin: 0; padding: 0 14px 8px 38px; font-size: var(--size-small); line-height: 16px; color: var(--warning); }
 .ride-ticket > .ride-source { color: var(--muted); }
+/* Taller to tap than they look, without moving the lines apart */
+.ride-source a { padding-block: 10px; color: var(--rail); font-weight: 500; }
 .ride-form legend { font-size: var(--size-text); font-weight: 600; margin: 0 0 8px 4px; }
 .ride-form fieldset { min-width: 0; }
 /* One line, on to the side. The cut-off one shows there is more */
@@ -296,7 +373,9 @@
 }
 /* With the walk above it, the line starts at the walk and ends at the ride */
 .day-transit[data-walk] .transit-action { flex-direction: column; }
-.day-transit[data-walk] .transit-line { min-height: 28px; }
+/* As tall as a ride on its own, with the second line close under the first */
+.day-transit[data-walk] .transit-action { gap: 2px; padding-block: 1px; }
+.day-transit[data-walk] .transit-line { min-height: 24px; }
 .day-transit[data-walk][data-starts]::before { top: 19px; }
 .day-transit[data-walk][data-ends]::before { bottom: 19px; }
 .day-transit[data-walk][data-starts]::after { top: 9px; }
@@ -306,7 +385,6 @@
 .ride-suggested .transit-action { align-items: center; }
 .ride-suggested .transit-symbol { opacity: .6; }
 .ride-suggested .transit-line > svg { flex: none; color: var(--accent); }
-.transit-fare { flex: none; margin-left: auto; font-size: var(--size-tiny); }
 .timeline[data-sorting] > .ride-suggested { visibility: hidden; }
 /* The only thing that day: the ring stands alone */
 .day-transit[data-starts][data-ends]::before { content: none; }
@@ -394,7 +472,7 @@
   .timed-transit .transit-line { font-size: var(--size-tiny); gap: 3px; overflow: hidden; }
 }
 /* Short of room, a ride keeps when it leaves and its route gives way */
-@container ride (width < 270px) {
+@container ride (width < 370px) {
   .transit-line time span { display: none; }
 }
 @media (max-width: 390px) {

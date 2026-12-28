@@ -6,13 +6,16 @@ import { Plus } from "lucide-react";
 import { Dots } from "@/components/Dots";
 import type { LngLatBoundsLike, Map as LiveMap, Marker } from "maplibre-gl";
 import { Footprints, TrainFront } from "@/components/icons";
+import { ModalSheet } from "@/components/ModalSheet";
+import { MapLinks } from "@/components/plan/MapLinks";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { RideMark } from "@/components/plan/TransitSheet";
 import { useCanEdit } from "@/lib/can-edit";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
 import { useNetworks } from "@/lib/transit-net";
-import { dayRoute, directionsUrl, formatKm, kmBetween, WALK_KM, type RouteStop, type Spot } from "@/lib/day-route";
+import { dayRoute, formatKm, kmBetween, WALK_KM, stopName, type RouteStop, type Spot } from "@/lib/day-route";
+import { mapLinks } from "@/lib/map-links";
 import { openMap } from "@/lib/map";
 import { calm } from "@/lib/motion";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
@@ -42,7 +45,7 @@ function boundsOf(spots: Spot[], day: TripDay): LngLatBoundsLike {
 }
 
 /** The day's stops where they are, joined in order. There are no real routes here:
-    the dots show the order, and each step opens directions in Google Maps. */
+    the dots show the order, and each step opens directions in a map app. */
 export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot, onAdd }: {
   trip: Trip;
   day: TripDay;
@@ -278,7 +281,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
           return (
             <li key={item.id}>
               {before && (km !== null || ride) && (
-                <Leg from={before} to={stop} km={km} ride={ride} subway={rides.get(before.item.id)} />
+                <Leg city={day.city} from={before} to={stop} km={km} ride={ride} found={rides.get(before.item.id)} />
               )}
               <div className="route-card" data-card={item.id} data-selected={selected === item.id ? "" : undefined}>
                 <button type="button" className="route-open" aria-haspopup="dialog" onClick={() => onSelectItem(item)}>
@@ -315,26 +318,44 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   );
 });
 
-/** From one stop to the next: how far, the ride that's planned, or how long the subway takes. Opens directions. */
-function Leg({ from, to, km, ride, subway }: {
+/** From one stop to the next: how far, the ride that's planned, or how long the best way takes. Opens directions,
+    after asking which app when there's a choice. */
+function Leg({ city, from, to, km, ride, found }: {
+  city: string;
   from: RouteStop;
   to: RouteStop;
   km: number | null;
   ride?: ItineraryItem;
-  subway?: RideSuggestion;
+  found?: RideSuggestion;
 }) {
+  const [asking, setAsking] = useState(false);
   const mark = ride?.ride ? <RideMark ride={ride.ride} />
-    : subway ? <RideMark ride={{ mode: "rail", operator: subway.operator }} />
+    : found ? <RideMark ride={found} />
     : km !== null && km <= WALK_KM ? <Footprints aria-hidden="true" /> : <TrainFront aria-hidden="true" />;
-  const text = ride || subway ? formatDuration(ride?.durationMinutes ?? subway!.minutes) : formatKm(km ?? 0);
+  const text = ride || found ? formatDuration(ride?.durationMinutes ?? found!.minutes) : formatKm(km ?? 0);
   if (!from.spot || !to.spot) return <span className="route-leg">{mark}{text}</span>;
+  const mode = ride?.ride?.mode ?? found?.mode ?? (km !== null && km <= WALK_KM ? "walk" : "rail");
+  const [start, end] = [from, to].map(({ item, spot }) => ({ name: stopName(item), spot: spot! }));
+  const links = mapLinks(start, end, mode, city);
+  const label = `${text}. Directions from ${from.item.title} to ${to.item.title}`;
+  if (links.length > 1) return (
+    <>
+      <button type="button" className="route-leg" aria-haspopup="dialog" aria-label={label} onClick={() => setAsking(true)}>
+        {mark}
+        {text}
+      </button>
+      <ModalSheet open={asking} onClose={() => setAsking(false)} title="Directions" subtitle={`${start.name} → ${end.name}`}>
+        <div className="ride-ticket"><MapLinks links={links} /></div>
+      </ModalSheet>
+    </>
+  );
   return (
     <a
       className="route-leg"
-      href={directionsUrl(from.spot, to.spot)}
+      href={links[0].href}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${text}. Directions from ${from.item.title} to ${to.item.title}`}
+      aria-label={label}
     >
       {mark}
       {text}

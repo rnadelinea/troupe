@@ -1,5 +1,5 @@
-import { resolveCityMeta } from "@/lib/city-catalog";
 import { toMinutes } from "@/lib/day-plan";
+import { mapLinks } from "@/lib/map-links";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import type { FlightDetail, ItineraryItem, TransitRide } from "@/types/trip";
 import { timeInAir } from "@/lib/flights";
@@ -94,12 +94,5 @@ export function rideFacts(item: ItineraryItem, flight?: FlightDetail): RideFacts
 export const rideRoute = (ride: RideFacts) =>
   ride.from && ride.to ? `${ride.from} → ${ride.to}` : ride.service || ride.label;
 
-export function rideDirectionsUrl(ride: RideFacts, city: string): string {
-  const travelmode = ride.mode === "car" ? "driving" : ride.mode === "walk" ? "walking" : "transit";
-  // The country is enough to tell stations apart. The day's city could be wrong for either end
-  const country = resolveCityMeta(city)?.country;
-  const within = (place: string) => (country ? `${place}, ${country}` : place);
-  return `https://www.google.com/maps/dir/?${new URLSearchParams({
-    api: "1", hl: "en", origin: within(ride.from), destination: within(ride.to), travelmode,
-  })}`;
-}
+export const rideDirectionsUrl = (ride: RideFacts, city: string) =>
+  mapLinks({ name: ride.from }, { name: ride.to }, ride.mode, city)[0].href;

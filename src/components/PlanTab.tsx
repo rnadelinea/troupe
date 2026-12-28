@@ -29,6 +29,7 @@ import type {
   SavedPlace,
   Trip,
   TripDay,
+  TransitRide,
 } from "@/types/trip";
 
 interface PlanTabProps {
@@ -45,7 +46,7 @@ interface PlanTabProps {
   onAddDay: () => void;
   onUpdateDay: (day: TripDay) => void;
   /** With where it was dropped, if it was dragged */
-  onAddTransit: (at?: { dayId: string; start?: number; from?: string; to?: string }) => void;
+  onAddTransit: (at?: { dayId: string; start?: number; from?: string; to?: string; mode?: TransitRide["mode"] }) => void;
   onFindSpot: (item: ItineraryItem) => Promise<boolean>;
   onSelectItem: (item: ItineraryItem) => void;
   onAddPlaceToDay: (place: SavedPlace, dayId: string, startMinutes?: number) => void;
@@ -244,7 +245,7 @@ export const PlanTab = memo(function PlanTab({
       onAddPlaceToDay(place, dayId);
     },
     addTransit: () => (activeDay.locked ? onDayLocked(activeDay.id) : onAddTransit()),
-    addRide: ({ dayId, start, from, to }: RideSuggestion) => onAddTransit({ dayId, start, from, to }),
+    addRide: ({ dayId, start, from, to, mode }: RideSuggestion) => onAddTransit({ dayId, start, from, to, mode }),
     openDay: () => onChangeView("day"),
     pickDay: (id: string) => show(id, single ? view : "day"),
     removeStop: (id: string) => {

@@ -115,7 +115,7 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-a.route-leg { color: var(--accent); }
+.route-leg:is(a, button) { color: var(--accent); }
 .route-leg > svg { width: 19px; height: 19px; }
 .route-leg .ride-mark { width: 22px; height: 22px; }
 .route-add {

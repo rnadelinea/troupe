@@ -86,17 +86,6 @@ export function formatKm(km: number): string {
   return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
 }
 
-export function directionsUrl(from: Spot, to: Spot): string {
-  const at = (s: Spot) => `${s.lat},${s.lng}`;
-  return `https://www.google.com/maps/dir/?${new URLSearchParams({
-    api: "1",
-    hl: "en",
-    origin: at(from),
-    destination: at(to),
-    travelmode: kmBetween(from, to) <= WALK_KM ? "walking" : "transit",
-  })}`;
-}
-
 /** A hotel's steps are named after what you do there, not after the hotel. */
 export const stopName = (item: ItineraryItem) =>
   item.stay ? item.title.replace(/^Check (in at|out of) /, "") : item.title;

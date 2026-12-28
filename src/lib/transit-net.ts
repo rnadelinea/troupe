@@ -1,32 +1,57 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { getBasePath } from "@/lib/firebase";
-import { isCurrent, type Network } from "@/lib/transit";
+import type { BusNet } from "@/lib/buses";
+import { priced, type Fares } from "@/lib/fares";
+import { isCurrent, type Network, type WalkNet } from "@/lib/transit";
 import type { TripDay } from "@/types/trip";
 
 /** Cities with a file in public/transit */
 const COVERED = new Set(["seoul", "busan"]);
+/** The ones whose buses are measured too. Busan publishes no times between bus stops */
+const BY_BUS = new Set(["seoul"]);
+type Day = Pick<TripDay, "city" | "transferToCity" | "date">;
 const NONE: Network[] = [];
 
 const nets = new Map<string, Network>();
+let fares: Fares | undefined;
+/** One for each set of fares, and the same one every time, or everything drawn from it would be worked out again */
+const pricedNets = new Map<string, Network>();
 const loading = new Map<string, Promise<void>>();
 const waiting = new Set<() => void>();
 let version = 0;
 
-const slugsOf = (day?: Pick<TripDay, "city" | "transferToCity">) =>
+const slugsOf = (day?: Day) =>
   [...new Set([day?.city, day?.transferToCity].map((city) => resolveCityMeta(city)?.slug))]
     .filter((slug): slug is string => Boolean(slug && COVERED.has(slug)));
 
-/** Fetches a city's subway once. Never fails: without it there's nothing to suggest. */
+async function read<T>(file: string): Promise<T> {
+  const res = await fetch(`${getBasePath().replace(/\/+$/, "")}/transit/${file}.json`);
+  if (!res.ok) throw new Error(`${res.status}`);
+  return (await res.json()) as T;
+}
+
+const current = <T extends { until: string }>(net?: T) => (net && isCurrent(net) ? net : undefined);
+
+/**
+ * Fetches a city's transit once. Never fails: without it there's nothing to suggest.
+ * Its parts are shown together, or a suggestion would change to another as each arrives.
+ */
 function load(slug: string): Promise<void> {
   let task = loading.get(slug);
   if (!task) {
-    task = fetch(`${getBasePath().replace(/\/+$/, "")}/transit/${slug}.json`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`${res.status}`);
-        const net = (await res.json()) as Network;
-        if (!isCurrent(net)) return;
-        nets.set(slug, net);
+    task = Promise.all([
+      read<Network>(slug),
+      BY_BUS.has(slug) ? read<BusNet>(`${slug}-buses`) : undefined,
+      read<WalkNet>(`${slug}-walks`),
+      fares ?? read<Fares>("fares"),
+    ])
+      .then(([net, buses, walks, prices]) => {
+        fares = prices;
+        if (!current(net)) return;
+        // Past its date, a line whose times were read by hand is only a guess
+        const lines = net.lines.map((line) => (line.until && !isCurrent({ until: line.until }) ? { ...line, rough: 1 as const } : line));
+        nets.set(slug, { ...net, lines, buses: current(buses), walks });
         version++;
         waiting.forEach((tell) => tell());
       })
@@ -39,25 +64,35 @@ function load(slug: string): Promise<void> {
   return task;
 }
 
-/** The subways of a day's cities that have arrived so far */
-export const networksOf = (day?: Pick<TripDay, "city" | "transferToCity">): Network[] =>
-  slugsOf(day).flatMap((slug) => nets.get(slug) ?? []);
+function netOn(slug: string, date: string): Network[] {
+  const net = nets.get(slug);
+  if (!net) return [];
+  const since = [...(fares?.subway[slug] ?? []), ...(fares?.bus[slug] ?? [])].filter(({ from }) => from <= date).length;
+  const key = `${slug} ${since}`;
+  let found = pricedNets.get(key);
+  if (!found) pricedNets.set(key, found = priced(net, slug, fares, date));
+  return [found];
+}
+
+/** The networks of a day's cities that have arrived so far, at that day's fares */
+export const networksOf = (day?: Day): Network[] => slugsOf(day).flatMap((slug) => netOn(slug, day!.date));
 
 function subscribe(tell: () => void) {
   waiting.add(tell);
   return () => void waiting.delete(tell);
 }
 
-/** The subways of a day's cities, fetched when first needed */
-export function useNetworks(day?: Pick<TripDay, "city" | "transferToCity">): Network[] {
+/** The networks of a day's cities, fetched when first needed */
+export function useNetworks(day?: Day): Network[] {
   const now = useSyncExternalStore(subscribe, () => version, () => 0);
   const slugs = slugsOf(day).join("|");
+  const date = day?.date ?? "";
   useEffect(() => {
     if (slugs) slugs.split("|").forEach((slug) => void load(slug));
   }, [slugs]);
   return useMemo(() => {
-    const found = slugs ? slugs.split("|").flatMap((slug) => nets.get(slug) ?? []) : NONE;
+    const found = slugs ? slugs.split("|").flatMap((slug) => netOn(slug, date)) : NONE;
     return found.length ? found : NONE;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slugs, now]);
+  }, [slugs, date, now]);
 }
