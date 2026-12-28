@@ -14,6 +14,7 @@ import { changeWait, leaveAt, leaveLabel, tightTransfer, walkTo } from "@/lib/da
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { calm, passOn } from "@/lib/motion";
+import { MapAnchor } from "@/components/plan/MapLinks";
 import { mapLinks } from "@/lib/map-links";
 import { mapEnds, savedLegs, transferNote, typedRide, walkFromStation, walkToStation, waysAround } from "@/lib/suggest-ride";
 import { fullName } from "@/lib/transit";
@@ -409,8 +410,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
           </p>}
           {maps.length > 0 && <p className="ride-source">
             Open in{" "}
-            {maps.map(({ app, href }, i) => <Fragment key={app}>
-              {i > 0 && " or "}<a href={href} target="_blank" rel="noreferrer" aria-label={`Directions in ${app}`}>{app}</a>
+            {maps.map((link, i) => <Fragment key={link.app}>
+              {i > 0 && " or "}<MapAnchor link={link}>{link.app}</MapAnchor>
             </Fragment>)}
           </p>}
           {duration <= 0 ? <p role="alert">Choose a later arrival on the same day.</p> :

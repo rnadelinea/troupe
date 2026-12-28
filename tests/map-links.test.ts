@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { mapLinks } from "@/lib/map-links";
+import { appLink, mapLinks } from "@/lib/map-links";
 import { mapEnds } from "@/lib/suggest-ride";
 import type { Network } from "@/lib/transit";
 import type { Trip } from "@/types/trip";
@@ -31,6 +31,24 @@ test("Google is only asked for what it knows in Korea", () => {
 test("Naver gets longitude first, and names that can't break its address", () => {
   assert.equal(mapLinks(palace, tower, "bus", "Seoul")[1].href,
     "https://map.naver.com/p/directions/126.977,37.5796,Gyeongbokgung%20Palace,,/127.1025,37.5126,Lotte%20Tower%20Mall,,/-/transit");
+});
+
+test("Naver Map opens by itself on phones, and its website everywhere else", () => {
+  const [google, naver] = mapLinks(palace, tower, "bus", "Seoul");
+  const on = (userAgent: string, maxTouchPoints = 5, link = naver) => appLink(link, { userAgent, maxTouchPoints });
+  const iPhone = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X)";
+  const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
+  const apple = on(iPhone)!;
+  assert.ok(apple.mayFail && apple.href.startsWith("nmap://route/public?slat=37.5796&slng=126.977&sname=Gyeongbokgung%20Palace&dlat=37.5126&"));
+  assert.equal(new URL(apple.href).searchParams.get("dname"), "Lotte, Tower/Mall");
+  assert.ok(new URL(apple.href).searchParams.get("appname"));
+  const android = on("Mozilla/5.0 (Linux; Android 16; Pixel 9)")!;
+  assert.ok(!android.mayFail && android.href.startsWith("intent://route/public?") && android.href.endsWith(";end"));
+  assert.equal(decodeURIComponent(android.href.match(/S\.browser_fallback_url=([^;]+)/)![1]), naver.href);
+  assert.ok(on(mac, 5)?.mayFail, "an iPad");
+  assert.equal(on(mac, 0), null);
+  assert.equal(on(iPhone, 5, google), null, "Google's website goes to its app already");
+  assert.match(on(iPhone, 5, mapLinks(palace, tower, "walk", "Seoul")[1])!.href, /^nmap:\/\/route\/walk\?/);
 });
 
 const seoul: Network = JSON.parse(readFileSync("public/transit/seoul.json", "utf8"));
