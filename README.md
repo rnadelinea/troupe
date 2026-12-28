@@ -99,6 +99,15 @@ npm run build      # Create production build
 npm run start      # Run production server
 ```
 
+### Scheduled data refreshes
+
+In GitHub Actions, choose **Refresh Places Catalog** or **Refresh Transit** and select **Run workflow**. Check **Show changes without publishing** to see the changed files and source results in the run summary. Runs on branches other than `main` always use preview mode.
+
+- **Places** runs daily at 03:17 UTC. Cities with at least 15 handpicked places skip web lookups. When one source fails, existing places keep their slots and the other source can fill gaps. The summary lists affected cities. If every live request fails, publication stops.
+- **Transit** checks fares on Mondays at 02:20 UTC. On the second day of the month at 02:40 UTC it also rebuilds timetables, buses and walks. For a manual fare check, clear **Timetables, buses and walks too**. A failed part can leave the run red after other valid changes have published.
+
+The workflows queue behind each other. If the source files changed on `main` during a refresh, rerun that workflow. If a data commit landed but the Pages dispatch failed, run **Deploy Troupe to GitHub Pages** on `main` directly. An unchanged refresh skips deployment.
+
 ---
 
 ## API Routes

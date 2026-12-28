@@ -1,5 +1,6 @@
 // Downloads what build-transit.mjs and build-buses.mjs need, all open data that needs no key.
 // Usage: node scripts/fetch-transit.mjs <empty folder>
+import { download } from "./refresh-http.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,17 +18,19 @@ const NATIONAL = {
 /** data.seoul.go.kr: file name, dataset, how many of the newest */
 const CITY = [["bus-stops.xlsx", "OA-1095", 1], ["bus-routes.xlsx", "OA-15066", 1], ["bus-names.xlsx", "OA-12830", 1], ["bus-times.zip", "OA-21217", 3]];
 
-export async function get(url, init = {}) {
-  for (let i = 1; ; i++) {
-    try {
-      const res = await fetch(url, { ...init, headers: { "User-Agent": "troupe-transit-build/1.0", ...init.headers }, signal: AbortSignal.timeout(180_000) });
-      if (!res.ok) throw new Error(`${res.status} from ${url}`);
-      return Buffer.from(await res.arrayBuffer());
-    } catch (error) {
-      if (i === 3) throw new Error(`${url}: ${error.cause?.code ?? error.message}`);
-      await new Promise((r) => setTimeout(r, i * 5000));
-    }
-  }
+export function get(url, { timeoutMs = 25_000, zip = false, ...init } = {}) {
+  return download([url], {
+    ...init,
+    timeoutMs,
+    async read(response) {
+      const bytes = Buffer.from(await response.arrayBuffer());
+      // Some servers send a temporary error page with status 200.
+      if (!bytes.length || (zip && bytes.subarray(0, 2).toString() !== "PK")) {
+        throw new Error(zip ? "Expected a ZIP archive" : "Empty response");
+      }
+      return bytes;
+    },
+  });
 }
 
 /** A Korean file's text, whichever of the two ways it was saved */
@@ -40,16 +43,17 @@ export function textOf(bytes) {
 }
 
 /** A file from data.go.kr, and the day it was last changed */
-export async function national(id) {
+export async function national(id, options = { timeoutMs: 180_000 }) {
   const page = (await get(`https://www.data.go.kr/data/${id}/fileData.do`)).toString("utf8");
   const detail = page.match(/uddi:[0-9a-f-]+[_0-9]*/)?.[0];
   const text = page.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const updated = text.match(/수정일 (\d{4}-\d\d-\d\d)/)?.[1];
   if (!detail || !updated) throw new Error(`data.go.kr ${id}: the page isn't laid out as it was`);
-  const about = JSON.parse(await get(`https://www.data.go.kr/tcs/dss/selectFileDataDownload.do?publicDataPk=${id}&publicDataDetailPk=${detail}&fileDetailSn=1`));
+  const metadata = `https://www.data.go.kr/tcs/dss/selectFileDataDownload.do?publicDataPk=${id}&publicDataDetailPk=${detail}&fileDetailSn=1`;
+  const about = await download([metadata], { timeoutMs: 25_000, read: (response) => response.json() });
   const file = about.atchFileId ?? JSON.stringify(about).match(/"atchFileId":"([^"]+)/)?.[1];
   if (!file) throw new Error(`data.go.kr ${id}: no file to download`);
-  return { bytes: await get(`https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=${file}&fileDetailSn=1`), updated };
+  return { bytes: await get(`https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=${file}&fileDetailSn=1`, options), updated };
 }
 
 /** The newest files of a data.seoul.go.kr dataset */
@@ -61,10 +65,10 @@ async function city(id, count) {
   const files = [];
   for (const [, name, seqNo] of listed) {
     const bytes = await get("https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?&useCache=false", {
+      timeoutMs: 180_000,
+      zip: true, // Workbooks are zips too
       method: "POST", body: new URLSearchParams({ infId: id, seqNo, seq: seqNo, infSeq }),
     });
-    // Workbooks are zips too
-    if (bytes.subarray(0, 2).toString() !== "PK") throw new Error(`data.seoul.go.kr ${id}: ${name} isn't a file`);
     files.push({ name, bytes });
   }
   return files;

@@ -8,11 +8,13 @@
  *   node scripts/refresh-catalog.mjs --live   (fetches Wikipedia Geosearch + OSM Overpass per city)
  */
 
+import { overpass, requestJson } from "./refresh-http.mjs";
 import { mergeOverlay } from "../mcp/rules.mjs";
 import { worthShowing } from "./place-filter.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -31,13 +33,6 @@ const CATEGORY_CAPS = {
   activities: 8,
   shopping: 6,
 };
-
-const OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-];
-
-const USER_AGENT = "TroupeTripPlannerCatalogBot/1.0 (https://github.com/rnadelinea/troupe)";
 
 function normalizeName(str) {
   return String(str || "")
@@ -65,14 +60,11 @@ function haversineMeters(lat1, lng1, lat2, lng2) {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function isDuplicate(candidate, existing) {
   const cNorm = normalizeName(candidate.name);
   if (!cNorm) return true;
   for (const item of existing) {
+    if (candidate.id && candidate.id === item.id) return true;
     const eNorm = normalizeName(item.name);
     if (eNorm === cNorm) return true;
     // Also treat near-identical coordinates + overlapping prefix as duplicate
@@ -117,25 +109,6 @@ function classifyWikiPlace(title, description, extract) {
   return { category: "sight", listCategoryKey: "sights", duration: 75 };
 }
 
-async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      ...options,
-      signal: controller.signal,
-      headers: {
-        "User-Agent": USER_AGENT,
-        ...(options.headers || {}),
-      },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function fetchWikipediaPlaces(cityMeta) {
   const url =
     `https://en.wikipedia.org/w/api.php?action=query&generator=geosearch` +
@@ -143,7 +116,14 @@ async function fetchWikipediaPlaces(cityMeta) {
     `&ggsradius=10000&ggslimit=25&prop=coordinates|description|extracts` +
     `&exintro=1&explaintext=1&exsentences=1&exlimit=25&format=json&origin=*`;
 
-  const json = await fetchJsonWithTimeout(url, {}, 12000);
+  const json = await requestJson([url], {
+    timeoutMs: 15_000,
+    validate(data) {
+      if (data?.error || (!data?.query && data?.batchcomplete == null)) {
+        throw new Error(data?.error?.code || "Unexpected Wikipedia response");
+      }
+    },
+  });
   const pages = Object.values(json?.query?.pages || {});
   const results = [];
 
@@ -224,7 +204,6 @@ async function fetchOverpassPlaces(cityMeta) {
   const lng = cityMeta.lng;
   const radius = 5000;
   const query = `
-[out:json][timeout:12];
 (
   nwr(around:${radius},${lat},${lng})["tourism"~"^(attraction|museum|viewpoint|gallery|theme_park)$"]["name"];
   nwr(around:${radius},${lat},${lng})["amenity"="restaurant"]["name:en"];
@@ -235,29 +214,8 @@ async function fetchOverpassPlaces(cityMeta) {
 out center 90;
 `.trim();
 
-  let json = null;
-  let lastErr = null;
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      json = await fetchJsonWithTimeout(
-        endpoint,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-          body: `data=${encodeURIComponent(query)}`,
-        },
-        15000
-      );
-      if (json?.elements) break;
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  if (!json?.elements) {
-    throw lastErr || new Error("Overpass returned no elements");
-  }
-
-  const scored = json.elements
+  const elements = await overpass(query, 20);
+  const scored = elements
     .map((el) => {
       const tags = el.tags || {};
       const name = (tags["name:en"] || tags.int_name || tags.name || "").trim();
@@ -338,10 +296,34 @@ function balancePlaces(curated, discovered) {
 function readExistingCityFile(slug) {
   const filePath = path.join(OUT_DIR, `${slug}.json`);
   if (!fs.existsSync(filePath)) return null;
-  try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
-  } catch {
-    return null;
+  // Never treat an unreadable cache as an empty city during a partial refresh.
+  const cached = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  if (!Array.isArray(cached?.places)) throw new Error(`Invalid city file: ${filePath}`);
+  return cached;
+}
+
+function reportRefresh(checked, failures, updated) {
+  const lines = [
+    "## Places catalog",
+    "",
+    `Requested live data for ${checked} cities. Updated ${updated} city files.`,
+    "",
+  ];
+  for (const [source, cities] of Object.entries(failures)) {
+    lines.push(`- ${source} succeeded for ${checked - cities.length} of ${checked} cities.`);
+    if (!cities.length) continue;
+    for (const { city, reason } of cities) {
+      lines.push(`  - ${city} — ${reason.replace(/[\r\n<>`]/g, " ").slice(0, 160)}`);
+    }
+    if (process.env.GITHUB_ACTIONS) {
+      console.warn(`::warning title=Catalog refresh::${source} failed for ${cities.length} of ${checked} cities. See the job summary.`);
+    }
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+  }
+  if (checked && Object.values(failures).every((cities) => cities.length === checked)) {
+    throw new Error("All live catalog requests failed. Skipping publication.");
   }
 }
 
@@ -365,6 +347,9 @@ async function main() {
 
   const nowIso = new Date().toISOString();
   const indexCities = [];
+  const sources = { Wikipedia: fetchWikipediaPlaces, Overpass: fetchOverpassPlaces };
+  const failures = Object.fromEntries(Object.keys(sources).map((source) => [source, []]));
+  let liveCities = 0;
   let updatedCount = 0;
 
   for (let i = 0; i < cities.length; i++) {
@@ -379,32 +364,21 @@ async function main() {
     const isChecked = curated.length >= CHECKED_CITY;
     let discovered = isChecked ? [] : existingDiscovered;
     if (IS_LIVE && !isChecked) {
-      const freshWiki = [];
-      const freshOverpass = [];
-      let liveSucceeded = false;
-
-      try {
-        const w = await fetchWikipediaPlaces(cityMeta);
-        freshWiki.push(...w);
-        liveSucceeded = true;
-      } catch (err) {
-        console.warn(`[wiki] ${cityMeta.city}: ${err.message}`);
-      }
-
-      try {
-        const o = await fetchOverpassPlaces(cityMeta);
-        freshOverpass.push(...o);
-        liveSucceeded = true;
-      } catch (err) {
-        console.warn(`[overpass] ${cityMeta.city}: ${err.message}`);
-      }
-
-      if (liveSucceeded && freshWiki.length + freshOverpass.length > 0) {
-        // Interleave new live results, keeping previous discovered items as fallback fill
-        discovered = [...freshWiki, ...freshOverpass, ...existingDiscovered];
-      } else {
-        console.warn(`[keep] ${cityMeta.city}: keeping ${existingDiscovered.length} existing discovered places`);
-      }
+      liveCities++;
+      // Each provider gets at most one request at a time, even on retries.
+      const fresh = await Promise.all(Object.entries(sources).map(async ([source, load]) => {
+        try {
+          return await load(cityMeta);
+        } catch (err) {
+          failures[source].push({ city: cityMeta.city, reason: err.message });
+          console.warn(`[${source}] ${cityMeta.city}: ${err.message}`);
+          return null;
+        }
+      }));
+      const places = fresh.filter(Boolean).flat();
+      const partial = fresh.includes(null);
+      // A partial response can fill gaps but shouldn't displace cached places.
+      discovered = partial ? [...existingDiscovered, ...places] : [...places, ...existingDiscovered];
 
       if (i < cities.length - 1) {
         await sleep(1200);
@@ -471,6 +445,7 @@ async function main() {
   console.log(
     `Catalog build complete (${IS_LIVE ? "live" : "offline"}): ${cities.length} cities, ${indexCities.reduce((s, c) => s + c.count, 0)} total places, ${updatedCount} city files updated.`
   );
+  if (IS_LIVE) reportRefresh(liveCities, failures, updatedCount);
 }
 
 main().catch((err) => {

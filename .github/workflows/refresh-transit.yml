@@ -12,13 +12,18 @@ on:
         description: "Timetables, buses and walks too"
         type: boolean
         default: true
+      preview:
+        description: "Show changes without publishing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   actions: write
 
 concurrency:
-  group: refresh-transit
+  group: refresh-data-${{ github.ref }}
+  queue: max
 
 env:
   EVERYTHING: ${{ github.event.schedule == '40 2 2 * *' || inputs.everything == true }}
@@ -29,10 +34,14 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          # A queued refresh needs the latest data when it starts.
+          ref: ${{ github.ref }}
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
@@ -43,11 +52,13 @@ jobs:
       # A problem with one part doesn't hold up the others. The last step still reports it
       - name: Check fares
         id: fares
+        timeout-minutes: 7
         continue-on-error: true
         run: node scripts/check-fares.mjs
 
       - name: Rebuild timetables and buses
         id: files
+        timeout-minutes: 20
         if: env.EVERYTHING == 'true'
         continue-on-error: true
         run: |
@@ -61,34 +72,46 @@ jobs:
         if: steps.files.outcome == 'failure'
         run: git checkout -- public/transit/seoul.json public/transit/busan.json public/transit/seoul-buses.json
 
-      - name: Look up walks for new places
+      - name: Update walks to stations
         id: walks
+        timeout-minutes: 12
         if: env.EVERYTHING == 'true'
         continue-on-error: true
         run: node scripts/build-walks.mjs
 
+      - name: Check when manually collected times expire
+        id: manual
+        continue-on-error: true
+        run: node scripts/check-transit.mjs --by-hand
+
       - name: Run tests
         run: npm test
 
-      - name: Commit, push & publish if anything changed
+      - name: Summarize changes and publish from main
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add public/transit
-          if git diff --cached --quiet; then
-            echo "Nothing new; skipping commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(transit): refresh times, fares and walks"
-          git pull --rebase
-          git push
-          # A push made with this token doesn't start the deploy by itself
-          gh workflow run deploy-pages.yml --ref main
+          PREVIEW: ${{ inputs.preview }}
+          GH_TOKEN: ${{ github.ref == 'refs/heads/main' && !inputs.preview && github.token || '' }}
+        run: bash scripts/publish-refresh.sh transit
 
-      - name: Say so if anything needs a look
-        if: always()
+      - name: Report transit results
+        if: ${{ !cancelled() }}
+        env:
+          FARES: ${{ steps.fares.outcome }}
+          FILES: ${{ steps.files.outcome }}
+          WALKS: ${{ steps.walks.outcome }}
+          MANUAL: ${{ steps.manual.outcome }}
         run: |
-          node scripts/check-transit.mjs --by-hand
-          [ "${{ steps.fares.outcome }}" != "failure" ] && [ "${{ steps.files.outcome }}" != "failure" ] && [ "${{ steps.walks.outcome }}" != "failure" ]
+          {
+            echo "## Transit refresh"
+            echo
+            echo "| Source | Result |"
+            echo "| --- | --- |"
+            echo "| Fares | $FARES |"
+            echo "| Timetables and buses | $FILES |"
+            echo "| Walks | $WALKS |"
+            echo "| Manually collected times | $MANUAL |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$FARES $FILES $WALKS $MANUAL" == *failure* ]]; then
+            echo "::error::Some transit data needs attention. See the job summary."
+            exit 1
+          fi

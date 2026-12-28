@@ -2,40 +2,46 @@ name: Refresh Places Catalog
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    # 11:17 AM UTC+8, away from the top of the hour
+    - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      preview:
+        description: "Show changes without publishing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: refresh-data-${{ github.ref }}
+  queue: max
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          # A queued refresh needs the latest data when it starts.
+          ref: ${{ github.ref }}
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
+          package-manager-cache: false
 
       - name: Refresh per-city places catalog
         run: npm run catalog:refresh
 
-      - name: Commit, push & publish if catalog changed
+      - name: Summarize changes and publish from main
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if git diff --quiet public/catalog && [ -z "$(git ls-files --others --exclude-standard public/catalog)" ]; then
-            echo "Catalog unchanged; skipping commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/catalog
-          git commit -m "chore(catalog): refresh per-city places catalog"
-          git push
-          # A push made with this token doesn't start the deploy by itself
-          gh workflow run deploy-pages.yml --ref main
+          PREVIEW: ${{ inputs.preview }}
+          GH_TOKEN: ${{ github.ref == 'refs/heads/main' && !inputs.preview && github.token || '' }}
+        run: bash scripts/publish-refresh.sh catalog

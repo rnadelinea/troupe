@@ -10,7 +10,7 @@
 // the day it began. When a page can't be read at all nothing changes, but the app stops showing a fare 30 days after it
 // was last found right. Either way this ends with an error, which GitHub sends as an email.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,12 +83,17 @@ export function update(list, now, agree) {
 }
 
 async function busanTable() {
-  const { bytes, updated } = await national(3057225);
-  const zip = join(mkdtempSync(join(tmpdir(), "fares-")), "f.zip");
-  writeFileSync(zip, bytes);
-  // Two tables in one go, as their Korean names trip unzip up
-  const text = textOf(execFileSync("unzip", ["-p", zip]));
-  return { now: readBusan(text), updated };
+  const { bytes, updated } = await national(3057225, { zip: true, timeoutMs: 30_000 });
+  const dir = mkdtempSync(join(tmpdir(), "fares-"));
+  try {
+    const zip = join(dir, "f.zip");
+    writeFileSync(zip, bytes);
+    // Two tables in one go, as their Korean names trip unzip up
+    const text = textOf(execFileSync("unzip", ["-p", zip]));
+    return { now: readBusan(text), updated };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 async function main() {
@@ -97,16 +102,19 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const wrong = [];
   const settle = (name, group, slug, now, agree) => {
-    const { list, ok } = update(fares[group][slug], now, agree);
+    const previous = fares[group][slug];
+    const { list, ok } = update(previous, now, agree);
     fares[group][slug] = list;
     if (!ok) wrong.push(`${name}: held back. Read ${JSON.stringify(now)}, and the sources ${agree ? "agree but it's hard to believe" : "don't agree"}`);
-    if (Date.parse(today) - Date.parse(fares.checked[name]) >= SAY_AFTER * 86_400_000 || JSON.stringify(fares) !== before) fares.checked[name] = today;
+    if (Date.parse(today) - Date.parse(fares.checked[name]) >= SAY_AFTER * 86_400_000 || JSON.stringify(list) !== JSON.stringify(previous)) {
+      fares.checked[name] = today;
+    }
     console.log(name, ok ? "ok" : "HELD", JSON.stringify(now));
   };
   const attempt = async (name, run) => {
     try { await run(); } catch (error) { wrong.push(`${name}: ${error.message}`); }
   };
-  await attempt("Seoul", async () => {
+  const seoul = attempt("Seoul", async () => {
     const page = async (id) => (await get(`https://news.seoul.go.kr/traffic/archives/${id}`)).toString("utf8");
     const history = readHistory(await page(345));
     settle("seoul-subway", "subway", "seoul", history.subway, true);
@@ -114,12 +122,16 @@ async function main() {
     const later = history.bus.from > now.from ? { ...now, from: history.bus.from } : now;
     settle("seoul-bus", "bus", "seoul", later, same(now, history.bus));
   });
-  await attempt("Busan", async () => {
+  const busan = attempt("Busan", async () => {
     const { now, updated } = await busanTable();
     const last = fares.subway.busan.filter((f) => !f.hold).at(-1);
     settle("busan-subway", "subway", "busan", { from: same(last, now) ? last.from : updated, ...now }, true);
   });
-  if (JSON.stringify(fares) !== before) writeFileSync(FILE, `${JSON.stringify(fares, null, 2)}\n`);
+  await Promise.all([seoul, busan]);
+  if (JSON.stringify(fares) !== before) {
+    writeFileSync(FILE + ".tmp", `${JSON.stringify(fares, null, 2)}\n`);
+    renameSync(FILE + ".tmp", FILE);
+  }
   if (wrong.length) {
     console.error(wrong.join("\n"));
     process.exitCode = 1;

@@ -56,4 +56,5 @@ test("a rebuilt file that lost its stations or its times isn't published", () =>
 test("a station's walk is by its quickest exit", () => {
   const exits = [["경복궁", "4", 0, 0], ["경복궁", "5", 0, 0], ["안국", "", 0, 0], ["종각", "1", 0, 0]];
   assert.deepEqual(quickest([700, 600, 900, null], exits), [["경복궁", 720, "5"], ["안국", 1020]]);
+  assert.deepEqual(quickest([600, 700, null, null], exits), [["경복궁", 720, "4"]]);
 });
