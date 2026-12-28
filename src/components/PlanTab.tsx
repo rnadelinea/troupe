@@ -18,6 +18,7 @@ import { useTuck } from "@/components/plan/useTuck";
 import { ViewMenu, type PlanView } from "@/components/plan/ViewMenu";
 import { RunningLateSheet } from "@/components/RunningLateSheet";
 import { WeatherCredit } from "@/components/plan/Weather";
+import { useCanEdit } from "@/lib/can-edit";
 import { inReach } from "@/lib/weather";
 import { steady } from "@/lib/steady";
 import { withDayLocks } from "@/lib/stops";
@@ -105,6 +106,7 @@ export const PlanTab = memo(function PlanTab({
   const stackRef = useRef<HTMLDivElement>(null);
   const [editingDay, setEditingDay] = useState<TripDay | null>(null);
   const [late, setLate] = useState(false);
+  const canEdit = useCanEdit();
   const closeEditor = useCallback(() => setEditingDay(null), []);
   const closeLate = useCallback(() => setLate(false), []);
   const single = view !== "agenda" && view !== "grid";
@@ -164,13 +166,13 @@ export const PlanTab = memo(function PlanTab({
   }, [trip.id, trip.items, activeDay.id, view, currentUserId]);
 
   // A place added with a tap drops into the day
-  const beforeAddRef = useRef<Set<string> | null>(null);
+  const beforeAddRef = useRef<{ ids: Set<string>; at: number } | null>(null);
   useLayoutEffect(() => {
     const before = beforeAddRef.current;
-    const added = before && trip.items.find((i) => !before.has(i.id));
-    if (!added) return;
     beforeAddRef.current = null;
-    if (calm()) return;
+    if (!before || Date.now() - before.at > 500) return;
+    const added = trip.items.find((i) => !before.ids.has(i.id));
+    if (!added || calm()) return;
     stackRef.current?.querySelector(`[data-stop="${CSS.escape(added.id)}"]`)?.animate(
       [
         { opacity: 0, transform: "translateY(-14px) scale(0.94)" },
@@ -245,7 +247,9 @@ export const PlanTab = memo(function PlanTab({
     add: () => addAt(),
     addAt,
     addPlace: (place: SavedPlace, dayId: string) => {
-      beforeAddRef.current = new Set(trip.items.map((i) => i.id));
+      if (canEdit && !trip.days.find((d) => d.id === dayId)?.locked) {
+        beforeAddRef.current = { ids: new Set(trip.items.map((i) => i.id)), at: Date.now() };
+      }
       onAddPlaceToDay(place, dayId);
     },
     addTransit: () => (activeDay.locked ? onDayLocked(activeDay.id) : onAddTransit()),
@@ -314,7 +318,7 @@ export const PlanTab = memo(function PlanTab({
               <CoverFlag />
               <div className="tools">
                 <ViewMenu value={view} onChange={(next) => show(activeDay.id, next)} />
-                {view !== "day" && <TransitButton onAdd={act.addTransit} />}
+                {canEdit && view !== "day" && <TransitButton onAdd={act.addTransit} />}
                 {tools}
               </div>
             </div>
@@ -362,11 +366,13 @@ export const PlanTab = memo(function PlanTab({
                     {...dayActions}
                   />
                 ))}
-                <div className="winter result-more">
-                  <button type="button" className="secondary" onClick={onAddDay}>
-                    Add day
-                  </button>
-                </div>
+                {canEdit && (
+                  <div className="winter result-more">
+                    <button type="button" className="secondary" onClick={onAddDay}>
+                      Add day
+                    </button>
+                  </div>
+                )}
                 {trip.days.some((d) => inReach(d.date)) && <WeatherCredit />}
               </>
             )}

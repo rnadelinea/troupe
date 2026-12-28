@@ -144,7 +144,13 @@ function loadStyle() {
 
 /** A map in the app's colors, opened on `bounds`. The library loads only when one is needed. */
 export async function openMap(container: HTMLElement, bounds?: LngLatBoundsLike): Promise<LiveMap> {
-  const [maplibregl, base] = await Promise.all([import("maplibre-gl"), loadStyle()]);
+  // Load MapLibre CSS lazily alongside JS so non-map routes skip it
+  const [maplibregl, base] = await Promise.all([
+    import("maplibre-gl"),
+    loadStyle(),
+    // @ts-expect-error -- Next bundles the CSS; assets.d.ts does not declare *.css
+    import("maplibre-gl/dist/maplibre-gl.css"),
+  ]);
   maplibregl.setWorkerUrl(`${getBasePath()}/maplibre-gl-worker.mjs`);
   let dark = isDark();
   const regions: Region[] = [];

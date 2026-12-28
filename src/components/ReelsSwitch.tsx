@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { advance, type Drop } from "@/lib/jelly";
-import { calm } from "@/lib/motion";
+import { calm, swallowClick } from "@/lib/motion";
+import { safeStorageGet, safeStorageSet } from "@/lib/safe-storage";
 
 export type ReelsView = "videos" | "photos";
 const VIEWS: Array<{ id: ReelsView; label: string }> = [
@@ -18,15 +19,11 @@ const VIEW_KEY = "troupe_reels_view_v1";
 export function useReelsView(away: boolean): [ReelsView, (view: ReelsView) => void] {
   const [view, setView] = useState<ReelsView>("photos");
   useEffect(() => {
-    if (away) setView(localStorage.getItem(VIEW_KEY) !== "photos" ? "videos" : "photos");
+    if (away) setView(safeStorageGet(VIEW_KEY) !== "photos" ? "videos" : "photos");
   }, [away]);
   function change(next: ReelsView) {
     setView(next);
-    try {
-      localStorage.setItem(VIEW_KEY, next);
-    } catch {
-      // The choice lasts until the app closes
-    }
+    safeStorageSet(VIEW_KEY, next);
   }
   return [view, change];
 }
@@ -160,12 +157,7 @@ export function ReelsSwitch({
       else onRelease();
       run();
       // The release isn't also a tap
-      const swallow = (click: MouseEvent) => {
-        click.stopPropagation();
-        click.preventDefault();
-      };
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, true));
+      swallowClick();
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);

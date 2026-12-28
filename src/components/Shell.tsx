@@ -21,7 +21,7 @@ import {
 import { CoverFlag } from "@/components/CoverFlag";
 import { useJelly } from "@/lib/jelly";
 import { slideMark, sliding, type Mark, type Slide } from "@/lib/jelly";
-import { calm, ease } from "@/lib/motion";
+import { calm, ease, swallowClick } from "@/lib/motion";
 import type { TripMember } from "@/types/trip";
 
 export type MainTab = "plan" | "explore" | "reels" | "saved" | "trip";
@@ -306,13 +306,7 @@ export function FilterBar<T extends string>({
         heldRef.current = held;
         onChange(picked.id);
       } else slideRef.current = settle(bar, chosen, middle(held));
-      // The release isn't also a tap
-      const swallow = (click: MouseEvent) => {
-        click.stopPropagation();
-        click.preventDefault();
-      };
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, true));
+      swallowClick();
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);

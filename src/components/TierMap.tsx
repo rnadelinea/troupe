@@ -85,6 +85,7 @@ export function TierMap<T extends TierPlace>({ trip, userId, onRank, results, ne
       pins.clear();
       setLive(null);
       setDrawn([]);
+      setSelected(null);
       map?.remove();
     };
     // Where it opens is decided once. After that the map is the person's to move
@@ -96,10 +97,15 @@ export function TierMap<T extends TierPlace>({ trip, userId, onRank, results, ne
     const { map, Marker } = live;
     const pins = pinsRef.current;
     const keys = new Set(places.map(placeKey));
+    const dropped = new Set<Pin<T>>();
     for (const [key, pin] of pins) {
       if (keys.has(key)) continue;
       pin.marker.remove();
       pins.delete(key);
+      dropped.add(pin);
+    }
+    if (dropped.size > 0) {
+      setSelected((cur) => (cur && dropped.has(cur) ? null : cur));
     }
 
     function tap(pin: Pin<T>) {
@@ -164,6 +170,7 @@ export function TierMap<T extends TierPlace>({ trip, userId, onRank, results, ne
           ? `${pin.item.name} and ${hidden.length} more. Zoom in`
           : `${pin.item.name}, ${rank ?? "unranked"}`);
       }
+      setSelected((cur) => (cur && (cur.spot.hidden || !cur.button.isConnected) ? null : cur));
     }
     arrange();
     setDrawn([...pins.values()]);

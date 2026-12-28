@@ -9,6 +9,7 @@ import { KlookBadge } from "@/components/KlookOptions";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { FilterBar } from "@/components/Shell";
 import { startPress } from "@/components/plan/drag";
+import { useCanEdit } from "@/lib/can-edit";
 import { placeResultToSavedPlace } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
 import { placeDateIssue } from "@/lib/place-facts";
@@ -58,6 +59,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
   onAddOwn,
 }: PlaceLibraryProps) {
   const [chosen, setSource] = useState<Source>("ideas");
+  const canEdit = useCanEdit();
   const [typed, setTyped] = useState("");
   // The field keeps up with the typing, and the places follow
   const query = useDeferredValue(typed);
@@ -229,6 +231,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
               here={here?.id}
               detail={detail}
               loved={also && sayShared(trip, also)}
+              canEdit={canEdit}
               onOpen={onOpenPlace}
               onAdd={onAddPlace}
               onRemove={onRemoveStop}
@@ -252,10 +255,12 @@ export const PlaceLibrary = memo(function PlaceLibrary({
           ) : (
             <>
               <p>{needle ? "No matches" : shownCity ? `No places in ${shownCity} yet` : `No ideas for ${day.city} on this date`}</p>
-              <button type="button" onClick={onAddOwn}>
-                <Plus aria-hidden="true" />
-                Search or add your own
-              </button>
+              {canEdit && (
+                <button type="button" onClick={onAddOwn}>
+                  <Plus aria-hidden="true" />
+                  Search or add your own
+                </button>
+              )}
             </>
           )}
         </div>
@@ -265,7 +270,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
 });
 
 /** On its own, so adding or typing only draws the tiles that change. */
-const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, loved, onOpen, onAdd, onRemove }: {
+const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, loved, canEdit, onOpen, onAdd, onRemove }: {
   place: SavedPlace;
   tripId: string;
   dayId: string;
@@ -275,6 +280,7 @@ const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, love
   here?: string;
   detail: string;
   loved?: string;
+  canEdit: boolean;
   onOpen: (place: SavedPlace) => void;
   onAdd: (place: SavedPlace, dayId: string) => void;
   onRemove: (itemId: string) => void;
@@ -283,9 +289,9 @@ const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, love
   return (
     <article
       className="place-tile"
-      onPointerDown={(e) =>
+      onPointerDown={canEdit ? (e) =>
         startPress(e, { kind: "place", place, minutes: place.defaultDurationMinutes })
-      }
+      : undefined}
     >
       <button type="button" className="place-open" aria-haspopup="dialog" onClick={() => onOpen(place)}>
         <span className="place-image">
@@ -303,20 +309,22 @@ const Tile = memo(function Tile({ place, tripId, dayId, date, here, detail, love
         {detail && <span className="meta">{detail}</span>}
         {loved && <span className="meta loved"><Heart aria-hidden="true" />{loved}</span>}
       </button>
-      <button
-        type="button"
-        className="icon-button place-add"
-        aria-pressed={Boolean(here)}
-        aria-label={here ? `Remove ${place.name} from ${date}` : `Add ${place.name} on ${date}`}
-        data-tapped={tapped ? "" : undefined}
-        onClick={() => {
-          setTapped(true);
-          if (here) onRemove(here);
-          else onAdd(place, dayId);
-        }}
-      >
-        <span>{here ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</span>
-      </button>
+      {canEdit && (
+        <button
+          type="button"
+          className="icon-button place-add"
+          aria-pressed={Boolean(here)}
+          aria-label={here ? `Remove ${place.name} from ${date}` : `Add ${place.name} on ${date}`}
+          data-tapped={tapped ? "" : undefined}
+          onClick={() => {
+            setTapped(true);
+            if (here) onRemove(here);
+            else onAdd(place, dayId);
+          }}
+        >
+          <span>{here ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</span>
+        </button>
+      )}
     </article>
   );
 });

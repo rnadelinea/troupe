@@ -54,6 +54,7 @@ export function BackupPicker({ item, city, tripCities, savedPlaces, memberId, ho
   }, [q, city, cities]);
 
   function choose(place: SavedPlace, saved: boolean) {
+    if (disabled) return;
     const { savedPlaceId, ...stop } = stopFrom(place);
     onChange(saved ? { ...stop, savedPlaceId } : stop);
     setQuery("");
@@ -120,7 +121,7 @@ export function BackupPicker({ item, city, tripCities, savedPlaces, memberId, ho
       </div>
       <div className="backup-results" aria-busy={state === "looking"}>
         {rows.map((row) => (
-          <button key={row.key} type="button" className="sheet-row" onClick={row.pick}>
+          <button key={row.key} type="button" className="sheet-row" disabled={disabled} onClick={row.pick}>
             <span>{row.name}</span>
             <small>{row.city}</small>
           </button>
@@ -128,7 +129,7 @@ export function BackupPicker({ item, city, tripCities, savedPlaces, memberId, ho
         {state === "looking" && !rows.length && <Dots label="Searching places" />}
         {state === "failed" && <p role="status" className="py-2 text-sm text-warning">Couldn’t search places. Try again.</p>}
         {q.length >= 2 && state !== "looking" && !rows.some((row) => row.name.toLowerCase() === q.toLowerCase()) && (
-          <button type="button" className="sheet-row" onClick={chooseTyped}><span>Use “{q}”</span></button>
+          <button type="button" className="sheet-row" disabled={disabled} onClick={chooseTyped}><span>Use “{q}”</span></button>
         )}
       </div>
     </div>

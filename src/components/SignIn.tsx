@@ -10,6 +10,7 @@ import {
   toAuthSummary,
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
+import { copyTextToClipboard } from "@/lib/invite";
 
 function GoogleIcon() {
   return (
@@ -77,8 +78,14 @@ export function SignIn({ invited, onSignedIn }: {
           <button
             type="button"
             className="primary w-full"
-            onClick={() => void navigator.clipboard.writeText(location.href)
-              .then(() => setCopied(true), () => setError("Couldn’t copy. Use this app’s menu to open the page in your browser."))}
+            onClick={() => void copyTextToClipboard(location.href).then((ok) => {
+              if (ok) {
+                setError(null);
+                setCopied(true);
+              } else {
+                setError("Couldn’t copy. Use this app’s menu to open the page in your browser.");
+              }
+            })}
           >
             {copied ? "Link copied" : "Copy link"}
           </button>

@@ -1,18 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { safeUrl } from "@/lib/safe-url";
 import { useDraftField, useDraftRows } from "@/lib/use-draft";
 import { useCanEdit } from "@/lib/can-edit";
-import {
-  ExternalLink,
-  RefreshCw,
-  X,
-} from "lucide-react";
-import { Dots } from "@/components/Dots";
+import { X } from "lucide-react";
 import { DayStrip } from "@/components/DayStrip";
 import { ChecklistSection } from "@/components/ChecklistSection";
-import { KlookMark } from "@/components/KlookMark";
 import { KlookOptions } from "@/components/KlookOptions";
 import { GuideCard } from "@/components/GuideCard";
 import { LockSetting } from "@/components/Lock";
@@ -23,8 +16,9 @@ import { Field } from "@/components/Field";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { ModalSheet } from "@/components/ModalSheet";
 import { TypePicker } from "@/components/TypePicker";
-import { Offer } from "@/components/Offer";
-import { FilterBar, IconButton } from "@/components/Shell";
+import { IconButton } from "@/components/Shell";
+import { ItemBudgetSection, type FreshBudgetOffer } from "@/components/item/ItemBudgetSection";
+import { ItemLocationSection } from "@/components/item/ItemLocationSection";
 import { CHECK_OUT } from "@/lib/bookings";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { toMinutes } from "@/lib/day-plan";
@@ -38,10 +32,9 @@ import {
   formatHome,
   getBudgetPhpGroupTotal,
   getBudgetPhpPerPerson,
-  SUPPORTED_CURRENCIES,
 } from "@/lib/currency";
-import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { findGuide } from "@/lib/guide";
+import { deleteTripImage } from "@/lib/image-store";
 import { lookupKlookClient } from "@/lib/klook-client";
 import { usePlaceDetails } from "@/lib/place-details";
 import { klookOptions } from "@/lib/place-klook";
@@ -51,8 +44,8 @@ import { formatDayShortDate } from "@/lib/trip-helpers";
 import {
   getEffectiveField,
   type BudgetValue,
-  type CurrencyCode,
   type ExchangeRatesState,
+  type ImageAttachment,
   type ItemChecklistEntry,
   type ItineraryItem,
   type KlookPackageOption,
@@ -154,11 +147,7 @@ export function ItemDetailModal({
     (pkg) => price && pkg.price === price.amount && pkg.currency === price.currency
   )?.id;
   const [budgetRefetching, setBudgetRefetching] = useState(false);
-  const [freshBudgetOffer, setFreshBudgetOffer] = useState<{
-    budget: BudgetValue;
-    sourceUrl?: string;
-    sourceLabel: string;
-  } | null>(null);
+  const [freshBudgetOffer, setFreshBudgetOffer] = useState<FreshBudgetOffer | null>(null);
 
   const [address, setAddress, addressChanged, clearAddress] = useDraftField(key, pin?.address ?? "");
   const [city, setCity, cityChanged, clearCity] = useDraftField(key, pin?.city ?? cityFallback?.city ?? "");
@@ -173,6 +162,13 @@ export function ItemDetailModal({
   const [checklistPending, setChecklistPending] = useState(false);
   const [attachments, setAttachments, photosChanged] = useDraftRows(key, item?.attachments);
   const [photoPending, setPhotoPending] = useState(false);
+  // Delete photos uploaded during this modal session if the user closes without saving/copying
+  const sessionUploadsRef = useRef<Map<string, { tripId: string; itemId: string; att: ImageAttachment }>>(new Map());
+  const savedOnActionRef = useRef(false);
+  const savedIdsByItemRef = useRef<Map<string, Set<string>>>(new Map());
+  if (item) {
+    savedIdsByItemRef.current.set(item.id, new Set((item.attachments ?? []).map((a) => a.id)));
+  }
   const [backup, setBackup, backupChanged] = useDraftField<StopBackup | undefined>(key, item?.backup);
   const dirty = backupChanged || renamed || retyped || moved || retimed || resized || allDayChanged || nightsChanged ||
     checkOutTimeChanged || lockChanged ||
@@ -181,7 +177,33 @@ export function ItemDetailModal({
   useEffect(() => {
     setCopying(false);
     setShowOptionalKlookInput(false);
+    savedOnActionRef.current = false;
+    const uploads = sessionUploadsRef.current;
+    return () => {
+      if (!savedOnActionRef.current) {
+        for (const { tripId: uploadTripId, itemId, att } of uploads.values()) {
+          if (!savedIdsByItemRef.current.get(itemId)?.has(att.id)) {
+            void deleteTripImage(uploadTripId, att.id, att.cloud);
+          }
+        }
+      }
+      savedOnActionRef.current = false;
+      uploads.clear();
+    };
   }, [key]);
+
+  function handleAttachmentsChange(next: ImageAttachment[]) {
+    if (item) {
+      const prevIds = new Set(attachments.map((a) => a.id));
+      const savedIds = savedIdsByItemRef.current.get(item.id);
+      for (const att of next) {
+        if (!prevIds.has(att.id) && !savedIds?.has(att.id)) {
+          sessionUploadsRef.current.set(att.id, { tripId, itemId: item.id, att });
+        }
+      }
+    }
+    setAttachments(next);
+  }
 
   // A lookup belongs to one stop and one query, including across a quick close and reopen.
   const lookup = useRef(0);
@@ -464,11 +486,13 @@ export function ItemDetailModal({
     const draft = buildDraftItem();
 
     if (copying || removed) {
+      savedOnActionRef.current = true;
       onCopy(draft);
       onClose();
       return;
     }
     if (!dirty && !checklistPending && draft.checklist?.length === checklist.length) return onClose();
+    savedOnActionRef.current = true;
     onSave(
       draft,
       `${locked === Boolean(item!.locked) ? "Updated" : locked ? "Locked" : "Unlocked"} ${draft.title}`,
@@ -539,7 +563,7 @@ export function ItemDetailModal({
               category={category}
               guideId={item.guideId}
               attachments={attachments}
-              onChange={setAttachments}
+              onChange={handleAttachmentsChange}
               onPending={setPhotoPending}
             >
               <input
@@ -635,206 +659,35 @@ export function ItemDetailModal({
         <div hidden={copying} className="space-y-3">
         <div className="slip">
         {/* CARD 1: BUDGET & PRICING (Category-Aware: Klook vs Non-Klook) */}
-        <More
-          label="Budget"
-          value={parsedAmount > 0 ? `${formatHome(phpPerPax, rates)} per person` : undefined}
-        >
-          <div className="space-y-1.5">
-          {/* Klook Packages (only when Klook applies & packages exist) */}
-          {hasKlookContext &&
-            item.klookPackages &&
-            item.klookPackages.length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-accent">
-                    Packages
-                  </span>
-                  {safeUrl(klookUrl) && (
-                    <a
-                      href={safeUrl(klookUrl)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
-                    >
-                      <KlookMark label="Open on Klook" />
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  {item.klookPackages.map((pkg) => {
-                    const isSelected = selectedPackageId === pkg.id;
-                    const pkgPhp = convertToPhp(
-                      pkg.price,
-                      pkg.currency,
-                      rates.toPhp
-                    );
-                    return (
-                      <button
-                        key={pkg.id}
-                        type="button"
-                        disabled={!canEdit || removed}
-                        aria-pressed={isSelected}
-                        onClick={() => handleSelectPackage(pkg)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition ${
-                          isSelected
-                            ? "bg-selected"
-                            : "bg-wash"
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-ink">
-                            {pkg.name}
-                          </p>
-                          {pkg.description && (
-                            <p className="mt-0.5 text-sm text-muted">
-                              {pkg.description}
-                            </p>
-                          )}
-                        </div>
-                        <div className="shrink-0 text-right tabular-nums">
-                          <p className="text-sm font-medium text-accent">
-                            {formatCurrency(pkg.price, pkg.currency)}
-                          </p>
-                          <p className="text-sm font-medium text-muted">
-                            {formatHome(pkgPhp, rates)} per person
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-          {/* Fresh Klook Comparison Banner */}
-          {freshBudgetOffer && (
-            <Offer onUse={applyFreshBudget} onKeep={() => setFreshBudgetOffer(null)}>
-                {freshBudgetOffer.sourceLabel}:{" "}
-                <span className="tabular-nums">
-                  {formatCurrency(
-                    freshBudgetOffer.budget.amount,
-                    freshBudgetOffer.budget.currency
-                  )}
-                </span>{" "}
-                (≈{" "}
-                {formatHome(
-                  convertToPhp(
-                    freshBudgetOffer.budget.amount,
-                    freshBudgetOffer.budget.currency,
-                    rates.toPhp
-                  ),
-                  rates
-                )}
-                )
-            </Offer>
-          )}
-
-          <div className="space-y-1.5">
-            <div className="slip">
-              <div className="slip-row slip-money">
-                <Field label="Amount">
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="any"
-                    placeholder="0"
-                    value={amount}
-                    onChange={(e) => {
-                      setAmount(e.target.value);
-                    }}
-                    className="tabular-nums"
-                  />
-                </Field>
-                <Field label="Currency">
-                  <select
-                    value={currency}
-                    onChange={(e) => {
-                      setCurrency(e.target.value as CurrencyCode);
-                    }}
-                  >
-                    {SUPPORTED_CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-              <FilterBar
-                label="Price is"
-                options={[
-                  { id: "per_person", label: "Per person" },
-                  { id: "group_total", label: "Whole group" },
-                ]}
-                value={unit}
-                onChange={(scope) => {
-                  setUnit(scope);
-                }}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-muted tabular-nums">
-                <strong className="text-ink">{formatHome(phpGroupTotal, rates)}</strong>{" "}
-                for {travelerCount} {travelerCount === 1 ? "traveler" : "travelers"}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {hasKlookContext && (
-                  <button
-                    type="button"
-                    onClick={() => void handleFetchFromKlook()}
-                    disabled={budgetRefetching || removed}
-                    className="text-action"
-                  >
-                    {budgetRefetching ? (
-                      <Dots />
-                    ) : (
-                      <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                    )}
-                    <span role="status">{foundNone === "price" ? "No price found" : "Compare estimate"}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Klook URL field: shown cleanly for Klook items, or opt-in toggle for restaurants/sights */}
-          {hasKlookContext || showOptionalKlookInput ? (
-            <div className="flex items-center gap-1.5">
-              <input
-                type="url"
-                value={klookUrl}
-                onChange={(e) => setKlookUrl(e.target.value)}
-                placeholder="Klook link"
-                className="sheet-field flex-1"
-              />
-              {safeUrl(klookUrl) && (
-                <a
-                  href={safeUrl(klookUrl)}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Open on Klook"
-                  className="icon-button"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowOptionalKlookInput(true)}
-              className="text-action"
-            >
-              <KlookMark label="" /> Add a Klook link
-            </button>
-          )}
-        </div>
-        </More>
+        <ItemBudgetSection
+          hasKlookContext={hasKlookContext}
+          klookPackages={item.klookPackages}
+          selectedPackageId={selectedPackageId || undefined}
+          canEdit={canEdit}
+          removed={removed}
+          parsedAmount={parsedAmount}
+          amount={amount}
+          onAmountChange={setAmount}
+          currency={currency}
+          onCurrencyChange={setCurrency}
+          unit={unit}
+          onUnitChange={setUnit}
+          klookUrl={klookUrl}
+          onKlookUrlChange={setKlookUrl}
+          showOptionalKlookInput={showOptionalKlookInput}
+          onShowOptionalKlookInput={() => setShowOptionalKlookInput(true)}
+          phpPerPax={phpPerPax}
+          phpGroupTotal={phpGroupTotal}
+          travelerCount={travelerCount}
+          rates={rates}
+          budgetRefetching={budgetRefetching}
+          foundNone={foundNone}
+          freshBudgetOffer={freshBudgetOffer}
+          onSelectPackage={handleSelectPackage}
+          onFetchFromKlook={() => void handleFetchFromKlook()}
+          onApplyFreshBudget={applyFreshBudget}
+          onDismissFreshBudget={() => setFreshBudgetOffer(null)}
+        />
 
         {bookable.length > 0 && (
           <More label="Klook" value={bookable[0].label}>
@@ -845,67 +698,21 @@ export function ItemDetailModal({
         {/* ============================================================ */}
         {/* CARD 2: LOCATION & PIN                                       */}
         {/* ============================================================ */}
-        <More label="Location" value={city || address}>
-          <div className="space-y-1.5">
-          {freshLocationOffer && (
-            <Offer onUse={applyFreshLocation} onKeep={() => setFreshLocationOffer(null)}>
-                {freshLocationOffer.address}
-            </Offer>
-          )}
-
-          <div className="slip">
-          <Field label="Address">
-            <input
-              type="text"
-              value={address}
-              onChange={(e) => {
-                setAddress(e.target.value);
-              }}
-              className="sheet-field w-full"
-            />
-          </Field>
-
-          <Field label="City">
-            <input
-              type="text"
-              value={city}
-              onChange={(e) => {
-                setCity(e.target.value);
-              }}
-              className="sheet-field w-full"
-            />
-          </Field>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <a
-              href={buildSinglePlaceMapsUrl(title || item.title, effLocForMaps)}
-              target="_blank"
-              rel="noreferrer"
-              className="text-action"
-            >
-              <span>Google Maps</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => void handleRefetchLocation()}
-                disabled={locationRefetching || removed}
-                className="text-action"
-              >
-                {locationRefetching ? (
-                  <Dots />
-                ) : (
-                  <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                )}
-                <span role="status">{foundNone === "address" ? "No address found" : "Find address"}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-        </More>
+        <ItemLocationSection
+          title={title || item.title}
+          address={address}
+          onAddressChange={setAddress}
+          city={city}
+          onCityChange={setCity}
+          mapsLocation={effLocForMaps}
+          removed={removed}
+          locationRefetching={locationRefetching}
+          foundNone={foundNone}
+          freshLocationOffer={freshLocationOffer}
+          onRefetchLocation={() => void handleRefetchLocation()}
+          onApplyFreshLocation={applyFreshLocation}
+          onDismissFreshLocation={() => setFreshLocationOffer(null)}
+        />
 
         {guide && (
           <GuideCard

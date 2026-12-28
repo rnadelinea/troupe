@@ -39,9 +39,8 @@ export function ChecklistSection({
   const listRef = useRef<HTMLDivElement>(null);
   useGlide(listRef);
   const [newText, setNewText] = useState("");
-  const [newAssigneeIds, setNewAssigneeIds] = useState<string[]>(() =>
-    members.map((m) => m.id)
-  );
+  // null means Everyone, dynamically including members who join later
+  const [newAssigneeIds, setNewAssigneeIds] = useState<string[] | null>(null);
   const [editingAssigneesId, setEditingAssigneesId] = useState<string | null>(
     null
   );
@@ -69,9 +68,14 @@ export function ChecklistSection({
   }
 
   const allMemberIds = members.map((m) => m.id);
+  const resolvedNewAssigneeIds =
+    newAssigneeIds === null
+      ? allMemberIds
+      : newAssigneeIds.filter((id) => allMemberIds.includes(id));
   const isAllSelectedForNew =
-    allMemberIds.length > 0 &&
-    allMemberIds.every((id) => newAssigneeIds.includes(id));
+    newAssigneeIds === null ||
+    (allMemberIds.length > 0 &&
+      allMemberIds.every((id) => newAssigneeIds.includes(id)));
 
   /** Only the item just tapped answers, not every done one on opening. `times` makes each tap a new one */
   const [tapped, setTapped] = useState<{ id: string; times: number } | null>(null);
@@ -91,11 +95,15 @@ export function ChecklistSection({
   }, [allDone, tapped]);
 
   function toggleNewAssignee(memberId: string) {
-    setNewAssigneeIds((prev) =>
-      prev.includes(memberId)
-        ? prev.filter((id) => id !== memberId)
-        : [...prev, memberId]
-    );
+    setNewAssigneeIds((prev) => {
+      const current = prev ?? allMemberIds;
+      const next = current.includes(memberId)
+        ? current.filter((id) => id !== memberId)
+        : [...current, memberId];
+      return allMemberIds.length > 0 && allMemberIds.every((id) => next.includes(id))
+        ? null
+        : next;
+    });
   }
 
   /** A pasted list becomes one item per line. */
@@ -104,14 +112,11 @@ export function ChecklistSection({
       .split(/\r?\n/)
       .map((line) => line.replace(/^\s*(?:[-*•–☐□✓]|\d{1,2}[.)]|\[[ x]?\])\s+/i, "").trim())
       .filter(Boolean);
-    const validAssignees = newAssigneeIds.filter((id) =>
-      allMemberIds.includes(id)
-    );
     return lines.map((line): ItemChecklistEntry => ({
       id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       text: line,
       done: false,
-      assigneeIds: validAssignees,
+      assigneeIds: resolvedNewAssigneeIds,
       checkedByIds: [],
       addedBy: currentUserId,
     }));
@@ -492,7 +497,7 @@ export function ChecklistSection({
             type="button"
             aria-pressed={isAllSelectedForNew}
             onClick={() =>
-              setNewAssigneeIds(isAllSelectedForNew ? [] : [...allMemberIds])
+              setNewAssigneeIds(isAllSelectedForNew ? [] : null)
             }
             className={`rounded-md px-2 py-0.5 text-sm font-medium transition ${
               isAllSelectedForNew
@@ -503,7 +508,7 @@ export function ChecklistSection({
             Everyone
           </button>
           {!isAllSelectedForNew && members.map((m) => {
-            const selected = newAssigneeIds.includes(m.id);
+            const selected = resolvedNewAssigneeIds.includes(m.id);
             return (
               <button
                 key={m.id}

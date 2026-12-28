@@ -28,9 +28,21 @@ function openApp(event: MouseEvent, link: MapLink) {
 }
 
 /** Opens directions in the map app where a phone can, else on its website */
-export function MapAnchor({ link, children }: { link: MapLink; children: ReactNode }) {
+export function MapAnchor({ link, className, ariaLabel, children }: {
+  link: MapLink;
+  className?: string;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
   return (
-    <a href={link.href} target="_blank" rel="noreferrer" aria-label={`Directions in ${link.app}`} onClick={(event) => openApp(event, link)}>
+    <a
+      className={className}
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={ariaLabel ?? `Directions in ${link.app}`}
+      onClick={(event) => openApp(event, link)}
+    >
       {children}
     </a>
   );

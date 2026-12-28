@@ -5,7 +5,7 @@ import { ChevronRight, Star } from "lucide-react";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { PlacePhoto } from "@/components/PlacePhoto";
-import { pictureNear, SaveButton } from "@/components/PlaceCard";
+import { pictureNear, plainName, SaveButton } from "@/components/PlaceCard";
 import { normalizeDestinationToken } from "@/lib/city-catalog";
 import type { PlaceSearchResult } from "@/lib/client-services";
 import { findGuide } from "@/lib/guide";
@@ -27,7 +27,6 @@ const photoRank = (item: PlaceSearchResult) => {
   const cover = findGuide(item)?.photos?.[0];
   return cover ? (cover.startsWith("ig_") ? 1 : 2) : 0;
 };
-const plainName = (name: string) => name.replace(/\s*\(.*?\)/g, "").trim() || name;
 
 /** "83.1K" as a number */
 export function reviewCount(option?: Pick<KlookOption, "reviews">): number {

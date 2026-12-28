@@ -7,6 +7,7 @@ import { IconButton } from "@/components/Shell";
 import { routeOf } from "@/components/plan/DayList";
 import { startPress } from "@/components/plan/drag";
 import { DaySky } from "@/components/plan/Weather";
+import { useCanEdit } from "@/lib/can-edit";
 import { useWeather } from "@/lib/use-weather";
 import type { Trip, TripDay } from "@/types/trip";
 
@@ -28,6 +29,7 @@ export function DayHeader({
 }) {
   const name = weekday.format(new Date(`${day.date}T12:00:00Z`));
   const weather = useWeather(trip, day).day;
+  const canEdit = useCanEdit();
   return (
     <header className="day-header winter">
       <h2>
@@ -42,8 +44,8 @@ export function DayHeader({
         </button>
       </h2>
       {weather && <DaySky weather={weather} />}
-      {!day.locked && <TransitButton onAdd={onAddTransit} />}
-      {!day.locked && <IconButton icon={Plus} label="Add place" onClick={onAdd} />}
+      {canEdit && !day.locked && <TransitButton onAdd={onAddTransit} />}
+      {canEdit && !day.locked && <IconButton icon={Plus} label="Add place" onClick={onAdd} />}
     </header>
   );
 }

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "maplibre-gl/dist/maplibre-gl.css";
 
 @import "../styles/base.css" layer(base);
 @import "../styles/navigation.css" layer(components);

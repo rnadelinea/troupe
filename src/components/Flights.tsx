@@ -8,7 +8,7 @@ import { Field, FIELD } from "@/components/Field";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { TicketReader } from "@/components/TicketReader";
-import { scanTicket } from "@/lib/scan";
+import { ScanError, scanTicket } from "@/lib/scan";
 import { useCanEdit } from "@/lib/can-edit";
 import { fillBlanks, missingFrom, pickFlight, savedFlight, type FoundFlight } from "@/lib/ticket";
 import type { ApplyPass } from "@/lib/edits/details";
@@ -327,13 +327,22 @@ export function FlightSheet({
     const say = (text: string, isProblem = false) =>
       setPass((p) => (p?.flightId === id ? { flightId: id, text, isProblem } : p));
     const found: FoundFlight[] = [];
+    let scanError: string | undefined;
     for (const file of files) {
-      found.push(...(await scanTicket(file, source.date).catch(() => [])));
+      try {
+        found.push(...(await scanTicket(file, source.date)));
+      } catch (err) {
+        if (err instanceof ScanError && err.message && !scanError) scanError = err.message;
+      }
       if (scans.current.get(id) !== request) return;
     }
     scans.current.delete(id);
     if (found.length === 0) {
-      say("Saved, but the flight on it couldn’t be read. Add a closer scan of your ticket to fill in the details.", true);
+      say(
+        scanError ??
+          "Saved, but the flight on it couldn’t be read. Add a closer scan of your ticket to fill in the details.",
+        true
+      );
       return;
     }
     const update = onReadPass(source, found, ids);

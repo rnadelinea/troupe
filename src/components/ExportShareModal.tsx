@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Dots } from "@/components/Dots";
 import { Download } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
 import { FilterBar } from "@/components/Shell";
 import { formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { downloadBlob } from "@/lib/download";
 import { downloadTripCalendar } from "@/lib/export-calendar";
 import { collectTripChecklist } from "@/lib/export-helpers";
 import {
@@ -18,6 +19,7 @@ import {
   type ExportOptions,
 } from "@/lib/export-image";
 import { getTripImageDataUrl } from "@/lib/image-store";
+import { copyTextToClipboard } from "@/lib/invite";
 import { writeTripFile } from "@/lib/trip-import";
 import { downloadTripSummaryPdf } from "@/lib/export-pdf";
 import { rideFacts, rideRoute, type RideMode } from "@/lib/ride";
@@ -75,7 +77,13 @@ export function ExportShareModal({
 
   const [preview, setPreview] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [copiedChat, setCopiedChat] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
 
   const allChecklist = collectTripChecklist(trip);
   const showChecklist = includeChecklist && allChecklist.length > 0;
@@ -83,6 +91,7 @@ export function ExportShareModal({
   useEffect(() => {
     if (!open) return;
     setTab(initialTab);
+    setError(null);
   }, [open, initialTab]);
 
   // Keep selectedCard valid when switching trips or toggles
@@ -123,9 +132,20 @@ export function ExportShareModal({
               ? renderDayImage(trip, day, rates, exportOpts)
               : renderTripImage(trip, rates, exportOpts)
           ).then((url) => [url]);
-    void drawn.then((urls) => {
-      if (!stale) setPreview(urls);
-    });
+    void drawn.then(
+      (urls) => {
+        if (!stale) {
+          setError(null);
+          setPreview(urls);
+        }
+      },
+      () => {
+        if (!stale) {
+          setPreview([]);
+          setError("Couldn’t render the preview. Try again.");
+        }
+      }
+    );
     return () => {
       stale = true;
     };
@@ -157,6 +177,7 @@ export function ExportShareModal({
 
   async function handleDownloadAllDays() {
     setBusy(true);
+    setError(null);
     try {
       for (const day of trip.days) {
         downloadDataUrl(await renderDayImage(trip, day, rates, exportOpts), dayName(day));
@@ -164,6 +185,8 @@ export function ExportShareModal({
         await new Promise((next) => setTimeout(next, 220));
       }
       onExportDone?.(`Saved ${trip.days.length} images`);
+    } catch {
+      setError("Couldn’t save all day images. Try again.");
     } finally {
       setBusy(false);
     }
@@ -171,9 +194,12 @@ export function ExportShareModal({
 
   async function handleDownloadPdf() {
     setBusy(true);
+    setError(null);
     try {
       const filename = await downloadTripSummaryPdf(trip, rates, exportOpts);
       onExportDone?.(`Downloaded ${filename}`);
+    } catch {
+      setError("Couldn’t create the PDF. Try again.");
     } finally {
       setBusy(false);
     }
@@ -181,17 +207,16 @@ export function ExportShareModal({
 
   async function handleSaveTripFile() {
     setBusy(true);
+    setError(null);
     try {
       const { text, missing } = await writeTripFile(trip, (photo) =>
         getTripImageDataUrl(trip.id, photo.id, photo.localDataUrl, photo.cloud)
       );
-      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${trip.title.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "trip"}.json`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const filename = `${trip.title.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "trip"}.json`;
+      downloadBlob(new Blob([text], { type: "application/json" }), filename);
       onExportDone?.(missing ? `Saved without ${missing} photo${missing > 1 ? "s" : ""}` : "Saved trip file");
+    } catch {
+      setError("Couldn’t save the trip file. Try again.");
     } finally {
       setBusy(false);
     }
@@ -268,13 +293,17 @@ export function ExportShareModal({
     return lines.join("\n");
   })();
 
-  function handleCopyChatSummary() {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(chatSummaryText);
+  async function handleCopyChatSummary() {
+    setError(null);
+    const ok = await copyTextToClipboard(chatSummaryText);
+    if (!ok) {
+      setError("Couldn’t copy automatically. Select the text above and copy it.");
+      return;
     }
     setCopiedChat(true);
     onExportDone?.("Copied trip summary for group chat");
-    setTimeout(() => setCopiedChat(false), 2200);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedChat(false), 2200);
   }
 
   return (
@@ -289,6 +318,7 @@ export function ExportShareModal({
           value={tab}
           onChange={(next) => {
             if (next !== tab) setPreview([]);
+            setError(null);
             setTab(next);
           }}
         />
@@ -363,7 +393,7 @@ export function ExportShareModal({
           {tab === "chat" && (
             <button
               type="button"
-              onClick={handleCopyChatSummary}
+              onClick={() => void handleCopyChatSummary()}
               className="primary flex-1"
             >
               {copiedChat ? (
@@ -483,6 +513,11 @@ export function ExportShareModal({
               {chatSummaryText}
             </pre>
           </div>
+        )}
+        {error && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {error}
+          </p>
         )}
       </div>
     </ModalSheet>

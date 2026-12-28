@@ -48,8 +48,9 @@ export function CheckOutFields({ days, checkIn, nights, time, optional, disabled
 
   function put(value: string) {
     const [date, at] = value.split("T");
+    if (!date) return;
     onNights(nightsUntil(days, checkIn, date));
-    onTime(at.slice(0, 5));
+    if (at) onTime(at.slice(0, 5));
   }
 
   return (

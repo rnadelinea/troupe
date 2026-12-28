@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { useCanEdit } from "@/lib/can-edit";
 import { flyToSaved, rememberPicture } from "@/lib/flight";
 import { calm, ease } from "@/lib/motion";
 import type { MouseEvent, ReactNode } from "react";
@@ -8,6 +9,8 @@ import { Bookmark } from "@/components/icons";
 import { KlookBadge } from "@/components/KlookOptions";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { getEffectiveField, type SavedPlace } from "@/types/trip";
+
+export const plainName = (name: string) => name.replace(/\s*\(.*?\)/g, "").trim() || name;
 
 /** The photo or drawing on the card around a button */
 export const pictureNear = (button: HTMLElement) =>
@@ -24,6 +27,8 @@ export function SaveButton({
   onToggle: () => void;
   onPhoto?: boolean;
 }) {
+  const canEdit = useCanEdit();
+  if (!canEdit) return null;
   const label = saved ? `Remove ${place.name} from Saved` : `Save ${place.name}`;
   return (
     <button
@@ -85,7 +90,7 @@ export const PlaceCard = memo(function PlaceCard({
     if (picture) rememberPicture(picture);
     onOpen(place);
   };
-  const name = (look && place.name.replace(/\s*\(.*?\)/g, "").trim()) || place.name;
+  const name = look ? plainName(place.name) : place.name;
   return (
     <article className={`guide-item ${look === "list" ? "compact" : ""}`}>
       <div className="guide-image">

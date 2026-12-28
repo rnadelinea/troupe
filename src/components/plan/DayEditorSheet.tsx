@@ -4,6 +4,7 @@ import { useDraftField } from "@/lib/use-draft";
 import { Field, FIELD } from "@/components/Field";
 import { LockSetting } from "@/components/Lock";
 import { ModalSheet } from "@/components/ModalSheet";
+import { useCanEdit } from "@/lib/can-edit";
 import { DEFAULT_WALK_MINUTES } from "@/lib/day-plan";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
 import type { TripDay } from "@/types/trip";
@@ -16,6 +17,7 @@ interface DayEditorSheetProps {
 }
 
 export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheetProps) {
+  const canEdit = useCanEdit();
   const [city, setCity, cityChanged] = useDraftField(day?.id, day?.city ?? "");
   const [transfer, setTransfer, transferChanged] = useDraftField(day?.id, day?.transferToCity ?? "");
   const [notes, setNotes, notesChanged] = useDraftField(day?.id, day?.notes ?? "");
@@ -27,7 +29,7 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!day || removed) return;
+    if (!canEdit || !day || removed) return;
     if (!dirty) return onClose();
     onSave({
       ...day,
@@ -50,16 +52,17 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
     <ModalSheet
       open={Boolean(day)}
       onClose={onClose}
-      dirty={dirty}
+      dirty={canEdit && dirty}
       notice={removed && "This day was removed. You can still copy your notes."}
       title={day ? `${formatDayWeekday(day.date)}, ${formatDayShortDate(day.date)}` : "Edit day"}
-      done={
+      done={canEdit ? (
         <button type="submit" form="day-editor" className="sheet-done" disabled={removed}>
           Save
         </button>
-      }
+      ) : undefined}
     >
-      <form id="day-editor" onSubmit={handleSubmit} className="space-y-3">
+      <form id="day-editor" onSubmit={handleSubmit}>
+        <fieldset disabled={!canEdit} className="space-y-3">
         <div className="slip">
         <div className="slip-row">
           <Field label="City">
@@ -124,6 +127,7 @@ export function DayEditorSheet({ day, removed, onClose, onSave }: DayEditorSheet
         <div className="slip">
           <LockSetting label="Lock day" locked={locked} onChange={setLocked} />
         </div>
+        </fieldset>
       </form>
     </ModalSheet>
   );

@@ -5,6 +5,7 @@ import { Globe, ZoomIn } from "lucide-react";
 import { Dots } from "@/components/Dots";
 import { Download, ImagePlus, Search, Trash2 } from "@/components/icons";
 import {
+  deleteTripImage,
   getTripImageDataUrl,
   importInternetPhotoToTrip,
   searchInternetPhotosClient,
@@ -156,6 +157,9 @@ export function ImageAttachmentsPanel({
       }
 
       const count = saved.length ? onChange({ kind: "add", photos: newlyUploaded, limit: maxImages }) : 0;
+      for (const rejected of newlyUploaded.slice(count)) {
+        void deleteTripImage(tripId, rejected.id, rejected.cloud);
+      }
       if (count) onAdded?.(saved.slice(0, count), newlyUploaded.slice(0, count).map((a) => a.id));
       if (failed) setErrorMsg(`${failed === 1 ? "One photo" : `${failed} photos`} couldn’t be saved. Try JPG, PNG or WebP.`);
       else if (count < files.length) setErrorMsg(`You can add up to ${maxImages} photos here.`);
@@ -243,6 +247,7 @@ export function ImageAttachmentsPanel({
       }
       setWebSearchOpen(false);
       if (!onChange({ kind: "add", photos: [att], limit: maxImages })) {
+        void deleteTripImage(tripId, att.id, att.cloud);
         setErrorMsg("That photo couldn’t be added.");
       }
     } catch {

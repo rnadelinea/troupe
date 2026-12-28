@@ -15,6 +15,7 @@ import {
   downloadKmlFile,
 } from "@/lib/google-maps";
 import { resolveCityMeta } from "@/lib/city-catalog";
+import { useCanEdit } from "@/lib/can-edit";
 import { useGlide } from "@/lib/motion";
 import { PLACE_LIST_TEMPLATES, type ListTemplate } from "@/lib/list-templates";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -77,6 +78,7 @@ export const SavedTab = memo(function SavedTab({
   onUpdateList,
   onDeleteList,
 }: SavedTabProps) {
+  const canEdit = useCanEdit();
   const [selectedListFilter, setSelectedListFilter] = useState<string>("all");
   const [filterText, setFilterText] = useState("");
   const [choosing, setChoosing] = useState(false);
@@ -125,9 +127,7 @@ export const SavedTab = memo(function SavedTab({
     return { place, text };
   }), [trip.savedPlaces]);
   const filtered = useMemo(() => searchable.filter(({ place, text }) => {
-    if (selectedListFilter === "unlisted") {
-      if (place.listIds?.length) return false;
-    } else if (selectedListFilter !== "all" && !place.listIds?.includes(selectedListFilter)) return false;
+    if (selectedListFilter !== "all" && !place.listIds?.includes(selectedListFilter)) return false;
     const scheduled = scheduledDaysByPlaceId.has(place.id);
     if (statusFilter === "unscheduled" && scheduled) return false;
     if (statusFilter === "scheduled" && !scheduled) return false;
@@ -235,11 +235,13 @@ export const SavedTab = memo(function SavedTab({
         title="Saved"
         tools={
           <>
-            <IconButton
-              icon={Plus}
-              label="Add a place"
-              onClick={() => onOpenAddPlace("places", activeList?.id ?? null)}
-            />
+            {canEdit && (
+              <IconButton
+                icon={Plus}
+                label="Add a place"
+                onClick={() => onOpenAddPlace("places", activeList?.id ?? null)}
+              />
+            )}
             <span className={statusFilter !== "all" ? "is-filtering" : undefined}>
               <IconButton
                 icon={SlidersHorizontal}
@@ -347,47 +349,51 @@ export const SavedTab = memo(function SavedTab({
               </select>
             </Field>
           </div>
-          <div className="slip">
-            {activeList && (
-              <button
-                type="button"
-                className="sheet-row"
-                onClick={() => {
-                  setChoosing(false);
-                  openEditList(activeList);
-                }}
-              >
-                Edit {activeList.name}
-              </button>
-            )}
-            <button
-              type="button"
-              className="sheet-row"
-              onClick={() => {
-                setChoosing(false);
-                openCreateList();
-              }}
-            >
-              New list
-            </button>
-            {multiStopMapsUrl && (
-              <a href={multiStopMapsUrl} target="_blank" rel="noreferrer" className="sheet-row">
-                {filtered.length > 10 ? "Open the first 10 in Google Maps" : "Open in Google Maps"}
-              </a>
-            )}
-            {filtered.length > 0 && (
-              <button
-                type="button"
-                className="sheet-row"
-                onClick={() => {
-                  setChoosing(false);
-                  handleExportKml();
-                }}
-              >
-                Export
-              </button>
-            )}
-          </div>
+          {(canEdit || multiStopMapsUrl || filtered.length > 0) && (
+            <div className="slip">
+              {canEdit && activeList && (
+                <button
+                  type="button"
+                  className="sheet-row"
+                  onClick={() => {
+                    setChoosing(false);
+                    openEditList(activeList);
+                  }}
+                >
+                  Edit {activeList.name}
+                </button>
+              )}
+              {canEdit && (
+                <button
+                  type="button"
+                  className="sheet-row"
+                  onClick={() => {
+                    setChoosing(false);
+                    openCreateList();
+                  }}
+                >
+                  New list
+                </button>
+              )}
+              {multiStopMapsUrl && (
+                <a href={multiStopMapsUrl} target="_blank" rel="noreferrer" className="sheet-row">
+                  {filtered.length > 10 ? "Open the first 10 in Google Maps" : "Open in Google Maps"}
+                </a>
+              )}
+              {filtered.length > 0 && (
+                <button
+                  type="button"
+                  className="sheet-row"
+                  onClick={() => {
+                    setChoosing(false);
+                    handleExportKml();
+                  }}
+                >
+                  Export
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </ModalSheet>
 

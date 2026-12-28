@@ -4,6 +4,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject, typ
 import { BedDouble, Lock, Plane } from "@/components/icons";
 import { useDropZone } from "@/components/plan/drag";
 import { slideMark, sliding, type Mark, type Slide, type Slip } from "@/lib/jelly";
+import { swallowClick } from "@/lib/motion";
 import type { Trip } from "@/types/trip";
 
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
@@ -141,13 +142,7 @@ export const DateGrid = memo(function DateGrid({ trip, activeDayId, onSelect }: 
         fromRef.current = heldAt(mark, held);
         onSelect(picked.id);
       } else slideRef.current = travel(mark, heldAt(mark, held));
-      // The release isn't also a tap
-      const swallow = (click: MouseEvent) => {
-        click.stopPropagation();
-        click.preventDefault();
-      };
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, true));
+      swallowClick();
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);

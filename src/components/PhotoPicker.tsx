@@ -5,6 +5,7 @@ import { Dots } from "@/components/Dots";
 import { ImagePlus } from "@/components/icons";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import {
+  deleteTripImage,
   importInternetPhotoToTrip,
   searchInternetPhotosClient,
   uploadTripImage,
@@ -80,7 +81,10 @@ export function PhotoPicker({
     setError("");
     try {
       const photo = await load();
-      if (turn !== request.current || !latest.current.canEdit) return;
+      if (turn !== request.current || !latest.current.canEdit) {
+        void deleteTripImage(tripId, photo.id, photo.cloud);
+        return;
+      }
       latest.current.onChange([photo, ...latest.current.attachments]);
       setOpen(false);
     } catch {

@@ -27,6 +27,7 @@ import {
 import { findGuide } from "@/lib/guide";
 import { placeMatchKey, savedPlaceLookup } from "@/lib/place-match";
 import { useGlide } from "@/lib/motion";
+import { safeStorageGet, safeStorageSet } from "@/lib/safe-storage";
 import { steady } from "@/lib/steady";
 import { useCatalog } from "@/lib/use-catalog";
 import { convertToPhp, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
@@ -109,7 +110,7 @@ export const ExploreTab = memo(function ExploreTab({
   const keepRef = useRef<Element | null>(null);
 
   useEffect(() => {
-    const last = LOOKS.find((l) => l.id === localStorage.getItem(LOOK_KEY));
+    const last = LOOKS.find((l) => l.id === safeStorageGet(LOOK_KEY));
     if (last) setLook(last.id);
   }, []);
 
@@ -122,7 +123,7 @@ export const ExploreTab = memo(function ExploreTab({
             (card) => card.getBoundingClientRect().bottom > 140
           ) ?? null)
         : null;
-    localStorage.setItem(LOOK_KEY, next);
+    safeStorageSet(LOOK_KEY, next);
     setLook(next);
   }
 

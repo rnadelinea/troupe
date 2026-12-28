@@ -13,14 +13,15 @@ import {
 } from "react";
 import { X } from "lucide-react";
 import { Bookmark } from "@/components/icons";
-import { pictureNear } from "@/components/PlaceCard";
+import { pictureNear, plainName } from "@/components/PlaceCard";
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { PlacesToCome } from "@/components/Postcards";
 import { PlacePhoto } from "@/components/PlacePhoto";
+import { useCanEdit } from "@/lib/can-edit";
 import { placeResultToSavedPlace, type PlaceSearchResult } from "@/lib/client-services";
 import { fly, hold, launch, settle, still, turn, type Body, type Point } from "@/lib/card-physics";
 import { rememberPicture } from "@/lib/flight";
-import { calm } from "@/lib/motion";
+import { calm, swallowClick } from "@/lib/motion";
 import {
   cardsLeft,
   citiesIn,
@@ -35,6 +36,7 @@ import {
   writeSkipped,
   type Choice,
 } from "@/lib/photo-cards";
+import { safeGetStorage, safeStorageGet, safeStorageSet } from "@/lib/safe-storage";
 import { useCatalog } from "@/lib/use-catalog";
 import type { SavedPlace, Trip } from "@/types/trip";
 
@@ -59,8 +61,6 @@ const FADE_MS = 120;
 const KNOWN_KEY = "troupe_photo_swipe_v1";
 /** The city last looked at in each trip, for coming back from another tab */
 const lastCity = new Map<string, string | null>();
-
-const plainName = (name: string) => name.replace(/\s*\(.*?\)/g, "").trim() || name;
 
 /** A card that isn't lying still on the deck */
 interface Moving {
@@ -105,6 +105,7 @@ export function PhotoCards({
   onToggleSave,
   onShowTab,
 }: PhotoCardsProps) {
+  const canEdit = useCanEdit();
   const catalog = useCatalog(cities, trip);
   const citiesKey = cities.join("|");
   const deck = useMemo(() => photoDeck(catalog ?? [], citiesKey.split("|")), [catalog, citiesKey]);
@@ -112,7 +113,10 @@ export function PhotoCards({
 
   const [picked, setPicked] = useState(() => lastCity.get(trip.id) ?? null);
   const city = picked && stops.includes(picked) ? picked : null;
-  const [skipped, setSkipped] = useState(() => readSkipped(localStorage, trip.id));
+  const [skipped, setSkipped] = useState(() => {
+    const store = safeGetStorage();
+    return store ? readSkipped(store, trip.id) : [];
+  });
   const [history, setHistory] = useState<Choice[]>([]);
   /** Cards on their way out, drawn over the rest until they are gone */
   const [leaving, setLeaving] = useState<Choice[]>([]);
@@ -148,9 +152,19 @@ export function PhotoCards({
     if (mode === "gone") return;
     const reach = (from: number) => Math.min(1, Math.max(0, (from - 14) / 60)).toFixed(3);
     // Setting these restyles the whole card, so not while they stay the same
-    for (const [name, value] of [["--save", reach(body.x)], ["--skip", reach(-body.x)]])
+    for (const [name, value] of [
+      ["--save", canEdit ? reach(body.x) : "0"],
+      ["--skip", reach(-body.x)],
+    ])
       if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
-    const pressed = Math.abs(body.x) < el.offsetWidth * FAR ? undefined : body.x > 0 ? "save" : "skip";
+    const pressed =
+      Math.abs(body.x) < el.offsetWidth * FAR
+        ? undefined
+        : body.x > 0
+          ? canEdit
+            ? "save"
+            : undefined
+          : "skip";
     if (pressed !== el.dataset.pressed) {
       if (!pressed) delete el.dataset.pressed;
       else {
@@ -219,21 +233,22 @@ export function PhotoCards({
   // Until someone has swiped, the top card leans each way to show what that does
   const ready = Boolean(top);
   useEffect(() => {
-    if (!ready || localStorage.getItem(KNOWN_KEY)) return;
+    if (!ready || safeStorageGet(KNOWN_KEY)) return;
     const lean = (x: number) => () => {
       const el = tableRef.current?.querySelector<HTMLElement>('[data-depth="0"]');
       if (!el || document.querySelector("dialog[open]")) return;
       if (calm()) {
-        el.style.setProperty("--save", x > 0 ? "1" : "0");
+        el.style.setProperty("--save", canEdit && x > 0 ? "1" : "0");
         el.style.setProperty("--skip", x < 0 ? "1" : "0");
         return;
       }
       run({ ...movingOf(el), mode: "home", to: x ? { x, y: 0, angle: x / 1800 } : HOME });
     };
-    lesson.current = [lean(76), lean(-76), lean(0)].map((show, i) => setTimeout(show, 900 + i * 1000));
+    const steps = canEdit ? [lean(76), lean(-76), lean(0)] : [lean(-76), lean(0)];
+    lesson.current = steps.map((show, i) => setTimeout(show, 900 + i * 1000));
     return () => lesson.current.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, [ready, canEdit]);
 
   function pickCity(next: string | null) {
     lastCity.set(trip.id, next);
@@ -243,17 +258,14 @@ export function PhotoCards({
 
   function keepSkipped(ids: string[]) {
     setSkipped(ids);
-    writeSkipped(localStorage, trip.id, ids);
+    const store = safeGetStorage();
+    if (store) writeSkipped(store, trip.id, ids);
   }
 
   /** Sends the top card off to its side. `speed` is how fast the finger was going. */
   function choose(way: Way, speed = 0) {
-    if (!top) return;
-    try {
-      localStorage.setItem(KNOWN_KEY, "1");
-    } catch {
-      // It shows how again next time
-    }
+    if (!top || (way === "save" && !canEdit)) return;
+    safeStorageSet(KNOWN_KEY, "1");
     lesson.current.forEach(clearTimeout);
     const card = cardOf(top.id);
     if (card) {
@@ -286,6 +298,7 @@ export function PhotoCards({
   function undo() {
     if (!last) return;
     const { item, way } = last.choice;
+    if (way === "save" && !canEdit) return;
     back.current = { id: item.id, way };
     setHistory(last.before);
     setLeaving((all) => all.filter((c) => c.item.id !== item.id));
@@ -335,7 +348,7 @@ export function PhotoCards({
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       const way = { ArrowRight: "save", ArrowLeft: "skip" }[e.key] as Way | undefined;
-      if (!way || e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (!way || (way === "save" && !canEdit) || e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if ((e.target as Element).closest?.("input, select, textarea, .filter-bar, .navigation") || document.querySelector("dialog[open]"))
         return;
       e.preventDefault();
@@ -343,7 +356,7 @@ export function PhotoCards({
     };
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
-  }, []);
+  }, [canEdit]);
 
   function grab(e: ReactPointerEvent<HTMLElement>) {
     // The screen's edges belong to the phone's own Back gesture
@@ -397,16 +410,12 @@ export function PhotoCards({
       stop();
       if (!held) return;
       // The release isn't also a tap
-      const swallow = (click: Event) => {
-        click.stopPropagation();
-        click.preventDefault();
-      };
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, true));
+      swallowClick();
 
       const first = trail.find((t) => ev.timeStamp - t.at < 90);
       const speed = first && ev.timeStamp > first.at ? (x - first.x) / (ev.timeStamp - first.at) : 0;
-      const way = ev.type === "pointerup" && card.isConnected ? wayOf(x, speed, width) : null;
+      const rawWay = ev.type === "pointerup" && card.isConnected ? wayOf(x, speed, width) : null;
+      const way = rawWay === "save" && !canEdit ? null : rawWay;
       held.mode = "home";
       held.to = HOME;
       if (way) latest.current(way, speed);
@@ -500,9 +509,11 @@ export function PhotoCards({
                     </span>
                     <Postmark />
                   </button>
-                  <span className="card-hint save" aria-hidden="true">
-                    <Bookmark fill="currentColor" /> Save
-                  </span>
+                  {canEdit && (
+                    <span className="card-hint save" aria-hidden="true">
+                      <Bookmark fill="currentColor" /> Save
+                    </span>
+                  )}
                   <span className="card-hint skip-hint" aria-hidden="true">
                     <X /> Skip
                   </span>
@@ -514,7 +525,7 @@ export function PhotoCards({
           <div className="photo-keys">
             <button type="button" disabled={!top} onClick={() => choose("skip")}>Skip</button>
             <button type="button" disabled={!last} onClick={undo}>Undo</button>
-            <button type="button" disabled={!top} onClick={() => choose("save")}>Save</button>
+            {canEdit && <button type="button" disabled={!top} onClick={() => choose("save")}>Save</button>}
           </div>
         </>
       ) : (

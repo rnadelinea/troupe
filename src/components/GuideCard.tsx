@@ -1,9 +1,8 @@
 "use client";
 
-import { useTripMedia } from "./TripMedia";
+import { GuideLinks } from "./GuideLinks";
 import { More } from "./More";
-import { Info, ArrowUpRight } from "lucide-react";
-import { Clapperboard } from "@/components/icons";
+import { Info } from "lucide-react";
 import { weeklyClosure, type GuideEntry } from "@/lib/guide";
 
 interface GuideCardProps {
@@ -15,7 +14,6 @@ interface GuideCardProps {
 
 export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
   const alert = inSeason || guide.closedMonths ? guide.alert : undefined;
-  const { paths } = useTripMedia();
   const reel = guide.reels?.[0];
   const facts = [
     ["Hours", guide.hours],
@@ -56,29 +54,13 @@ export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
           ))}
         </ul>
       )}
-      {(guide.links.length > 0 || showReel) && (
-        <nav className="resources mt-1 border-t border-line" aria-label="Visitor links">
-          {reel && !paths.has("ig-" + reel) && (
-            <a href={`https://www.instagram.com/reel/${reel}/`} target="_blank" rel="noreferrer">Original reel ↗</a>
-          )}
-          {reel && onWatchReel && paths.has("ig-" + reel) && (
-            <button
-              type="button"
-              onClick={() => onWatchReel(reel)}
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent"
-            >
-              <Clapperboard className="h-4 w-4" aria-hidden="true" />
-              Watch reel
-            </button>
-          )}
-          {guide.links.map((link) => (
-            <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-              {link.label}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          ))}
-        </nav>
-      )}
+      <GuideLinks
+        guide={guide}
+        onWatchReel={onWatchReel}
+        label="Visitor links"
+        className="resources mt-1 border-t border-line"
+        withIcons
+      />
     </More>
   );
 }

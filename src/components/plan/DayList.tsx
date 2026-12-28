@@ -94,7 +94,8 @@ export const DayList = memo(function DayList({
     .map((item) => [item.id, savedLegs(nets, item.ride, item.startMinutes) ?? undefined])), [trip, day, nets]);
   const lastWalks = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
     .map((item) => [item.id, walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets]);
-  const canAdd = useCanEdit() && !day.locked;
+  const canEdit = useCanEdit();
+  const canAdd = canEdit && !day.locked;
   const allDay = getDayAllDayItems(trip, day.id);
   const name = `${weekday.format(new Date(`${day.date}T12:00:00Z`))}, ${formatDayShortDate(day.date)}`;
 
@@ -170,11 +171,11 @@ export const DayList = memo(function DayList({
             </button>
           </h2>
           {weather.day && <DaySky weather={weather.day} />}
-          {!day.locked && <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={() => agenda.onAdd(day.id)} />}
+          {canAdd && <IconButton icon={Plus} label={`Add on ${formatDayShortDate(day.date)}`} onClick={() => agenda.onAdd(day.id)} />}
         </div>
       ) : (
         <>
-          {now !== null && !day.locked && stops.some((s) => !s.flightPart && s.startMinutes > now) && (
+          {now !== null && canAdd && stops.some((s) => !s.flightPart && s.startMinutes > now) && (
             <button type="button" className="own-note" onClick={onRunningLate}>
               <Timer aria-hidden="true" />
               Running late
@@ -201,7 +202,7 @@ export const DayList = memo(function DayList({
               key={item.id}
               data-stop={item.id}
               data-lifting={carried === item.id ? "" : undefined}
-              onPointerDown={item.locked ? undefined : (e) =>
+              onPointerDown={!canEdit || item.locked ? undefined : (e) =>
                 startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
               }
             >
@@ -243,6 +244,7 @@ export const DayList = memo(function DayList({
             shift={over?.shifts?.get(item.id) ?? 0}
             weather={weather.stops.get(item.id)}
             onSelect={onSelectItem}
+            canEdit={canEdit}
             onSwap={canAdd && !item.locked ? onSwapBackup : undefined}
           />
           {rides.has(item.id) && (
@@ -286,6 +288,7 @@ const Stop = memo(function Stop({
   when,
   shift,
   weather,
+  canEdit,
   onSelect,
   onSwap,
 }: {
@@ -304,6 +307,7 @@ const Stop = memo(function Stop({
   shift: number;
   /** The same one until the forecast or the plan changes */
   weather?: StopWeather;
+  canEdit: boolean;
   onSelect: (item: ItineraryItem) => void;
   /** Without it, the backup can't be swapped in */
   onSwap?: (itemId: string) => void;
@@ -338,7 +342,7 @@ const Stop = memo(function Stop({
       aria-current={when === "now" ? "time" : undefined}
       data-lifting={lifting ? "" : undefined}
       style={shift ? { transform: `translateY(${shift}px)` } : undefined}
-      onPointerDown={item.locked ? undefined : (e) =>
+      onPointerDown={!canEdit || item.locked ? undefined : (e) =>
         startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
       }
     >

@@ -301,21 +301,21 @@ h2 .lock-mark {
 }
 .tier-pin[data-tier="D"] .tier-pin-photo { width: 32px; height: 32px; }
 .tier-pin[data-tier="D"] .tier-pin-photo > * { filter: grayscale(1); opacity: .6; }
-.maplibregl-marker:is(:hover, :focus-within, [data-selected]) { z-index: 9 !important; }
+:is(.tier-map, .day-map) .maplibregl-marker:is(:hover, :focus-within, [data-selected]) { z-index: 9 !important; }
 .tier-pin[data-selected] .tier-pin-photo { scale: 1.15; }
 
-.maplibregl-map { font: inherit; }
-.maplibregl-ctrl-group:not(:empty) {
+:is(.tier-map, .day-map) .maplibregl-map { font: inherit; }
+:is(.tier-map, .day-map) .maplibregl-ctrl-group:not(:empty) {
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 2px 9px #08142129;
 }
-.maplibregl-ctrl-group button { width: 40px; height: 40px; }
-:root.dark .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
-.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); color: var(--muted); font-size: var(--size-tiny); }
-.maplibregl-ctrl-attrib a { color: inherit; }
-:root.dark .maplibregl-ctrl-attrib-button { filter: invert(1); }
+:is(.tier-map, .day-map) .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+:root.dark :is(.tier-map, .day-map) .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+:is(.tier-map, .day-map) .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); color: var(--muted); font-size: var(--size-tiny); }
+:is(.tier-map, .day-map) .maplibregl-ctrl-attrib a { color: inherit; }
+:root.dark :is(.tier-map, .day-map) .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
 /* What companions ranked it, in their own colors. The person's own rank has the other corner */
 .others-rank {

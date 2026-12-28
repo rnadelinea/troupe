@@ -9,6 +9,7 @@ import { LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { holdTitle } from "@/components/plan/useTuck";
 import { StretchHandle } from "@/components/plan/StretchHandle";
+import { useCanEdit } from "@/lib/can-edit";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
@@ -63,6 +64,7 @@ export const DaySchedule = memo(function DaySchedule({
   }, [day]);
 
   const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
+  const canEdit = useCanEdit();
   const allDay = getDayAllDayItems(trip, day.id);
   const lanes = useMemo(() => computeOverlapLayout(stops), [stops]);
   const from = Math.min(7, ...stops.map((s) => Math.floor(s.startMinutes / 60))) * 60;
@@ -97,7 +99,7 @@ export const DaySchedule = memo(function DaySchedule({
               data-category={item.category}
               aria-haspopup="dialog"
               data-stop={item.id}
-              onPointerDown={item.locked ? undefined : (e) =>
+              onPointerDown={!canEdit || item.locked ? undefined : (e) =>
                 startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
               }
               onClick={() => onSelectItem(item)}
@@ -136,16 +138,18 @@ export const DaySchedule = memo(function DaySchedule({
               : undefined
           }
         >
-          <button
-            type="button"
-            className="lane-add"
-            aria-label={`Add a place on ${formatDayShortDate(day.date)}`}
-            onClick={(e) => {
-              // The half hour under the finger. A keyboard press has no place
-              const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
-              onAdd(e.detail === 0 ? undefined : from + Math.floor((y / HOUR_PX) * 2) * 30);
-            }}
-          />
+          {canEdit && !day.locked && (
+            <button
+              type="button"
+              className="lane-add"
+              aria-label={`Add a place on ${formatDayShortDate(day.date)}`}
+              onClick={(e) => {
+                // The half hour under the finger. A keyboard press has no place
+                const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+                onAdd(e.detail === 0 ? undefined : from + Math.floor((y / HOUR_PX) * 2) * 30);
+              }}
+            />
+          )}
           {stops.map((item) => (
             <Block
               key={item.id}
@@ -154,6 +158,7 @@ export const DaySchedule = memo(function DaySchedule({
               item={item}
               top={px(item.startMinutes - from)}
               lane={lanes.get(item.id) ?? ALONE}
+              canEdit={canEdit}
               onSelect={onSelectItem}
               onResize={onResizeItem}
             />
@@ -184,6 +189,7 @@ const Block = memo(function Block({
   item,
   top,
   lane,
+  canEdit,
   onSelect,
   onResize,
 }: {
@@ -192,6 +198,7 @@ const Block = memo(function Block({
   item: ItineraryItem;
   top: number;
   lane: { lane: number; totalLanes: number };
+  canEdit: boolean;
   onSelect: (item: ItineraryItem) => void;
   onResize: (item: ItineraryItem, minutes: number) => void;
 }) {
@@ -223,7 +230,7 @@ const Block = memo(function Block({
         width: `calc(${width}% - ${lane.totalLanes > 1 ? 4 : 0}px)`,
       }}
       data-stop={item.id}
-      onPointerDown={item.locked ? undefined : (e) =>
+      onPointerDown={!canEdit || item.locked ? undefined : (e) =>
         startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes })
       }
     >
@@ -258,7 +265,7 @@ const Block = memo(function Block({
         </>}
       </button>
       {preview !== null && <span className="block-length">{formatDuration(preview)}</span>}
-      {!item.locked && <StretchHandle
+      {canEdit && !item.locked && <StretchHandle
         item={item}
         hourPx={HOUR_PX}
         onPreview={setPreview}

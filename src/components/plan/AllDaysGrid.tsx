@@ -9,6 +9,7 @@ import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag"
 import { DayLockMark, LockMark } from "@/components/Lock";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
+import { useCanEdit } from "@/lib/can-edit";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, minutesIfToday } from "@/lib/day-plan";
 import { computeOverlapLayout } from "@/lib/overlap";
@@ -56,6 +57,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
   onResizeItem,
 }: AllDaysGridProps) {
   const hasAnyAllDayItems = trip.items.some((i) => i.isAllDay);
+  const canEdit = useCanEdit();
   const scrollRef = useRef<HTMLDivElement>(null);
   // Early flights open the grid up earlier. It still opens on the morning
   const startHour = Math.min(
@@ -162,7 +164,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                         type="button"
                         data-stop={item.id}
                         data-category={item.category}
-                        onPointerDown={item.locked ? undefined : (e) =>
+                        onPointerDown={!canEdit || item.locked ? undefined : (e) =>
                           startPress(e, { kind: "stop", id: item.id, minutes: item.durationMinutes, allDay: true })
                         }
                         onClick={() => onSelectItem(item)}
@@ -245,6 +247,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                         top={topPx + 2}
                         left={leftPct}
                         width={widthPct}
+                        canEdit={canEdit}
                         onSelect={onSelectItem}
                         onResize={onResizeItem}
                       />
@@ -319,7 +322,7 @@ function GridDrop({
 }
 
 /** On its own, so stretching or carrying one stop doesn't redraw every day. */
-const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onSelect, onResize }: {
+const GridStop = memo(function GridStop({ trip, day, item, top, left, width, canEdit, onSelect, onResize }: {
   trip: Trip;
   day: TripDay;
   item: ItineraryItem;
@@ -327,6 +330,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
   /** In percent of the day's column */
   left: number;
   width: number;
+  canEdit: boolean;
   onSelect: (item: ItineraryItem) => void;
   onResize: (item: ItineraryItem, minutes: number) => void;
 }) {
@@ -342,7 +346,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
     <div
       data-stop={item.id}
       data-category={item.category}
-      onPointerDown={item.locked ? undefined : (e) =>
+      onPointerDown={!canEdit || item.locked ? undefined : (e) =>
         startPress(e, {
           kind: "stop",
           id: item.id,
@@ -396,7 +400,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, onS
       </p>
 
       </>}
-      {!item.locked && <StretchHandle
+      {canEdit && !item.locked && <StretchHandle
         item={item}
         hourPx={HOUR_HEIGHT_PX}
         onPreview={setPulling}

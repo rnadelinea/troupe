@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
-import { fadePopover } from "@/lib/motion";
+import { fadePopover, swallowClick } from "@/lib/motion";
 import { CalendarDays, Clock, Columns3, ListTree, MapFold, type Icon } from "@/components/icons";
 
 export type PlanView = "day" | "schedule" | "agenda" | "map" | "grid";
@@ -92,13 +92,7 @@ export function ViewMenu({
       const picked = VIEWS.find((v) => v.id === over?.dataset.view);
       menuRef.current?.hidePopover();
       if (ev.type === "pointerup" && picked) onChange(picked.id);
-      // The release isn't also a tap
-      const swallow = (click: MouseEvent) => {
-        click.stopPropagation();
-        click.preventDefault();
-      };
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, true));
+      swallowClick();
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);

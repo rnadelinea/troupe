@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Check, Info } from "lucide-react";
 import { CalendarCheck, CalendarPlus, MapPin } from "@/components/icons";
+import { GuideLinks } from "@/components/GuideLinks";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { KlookMark } from "@/components/KlookMark";
 import { KlookOptions } from "@/components/KlookOptions";
@@ -12,6 +13,7 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { SaveButton } from "@/components/PlaceCard";
 import { PlacePhoto } from "@/components/PlacePhoto";
 import { ScheduleDayButton } from "@/components/ScheduleDayButton";
+import { useCanEdit } from "@/lib/can-edit";
 import { convertToPhp, formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import type { PhotoChange } from "@/lib/edits/attachments";
@@ -53,6 +55,7 @@ interface PlaceSheetProps {
 
 export function PlaceSheet(props: PlaceSheetProps) {
   const { trip, saved, day, onClose, onToggleSave, onAddToDay, onRemoveStop, onOpenStop } = props;
+  const canEdit = useCanEdit();
   // Keeps the last place on screen while the sheet slides away
   const [shown, setShown] = useState(props.place);
   if (props.place && props.place !== shown) setShown(props.place);
@@ -84,16 +87,18 @@ export function PlaceSheet(props: PlaceSheetProps) {
             Google Maps
           </a>
           {!day ? (
-            <ScheduleDayButton
-              days={trip.days}
-              scheduledDayIds={stops.map((s) => s.dayId)}
-              fullWidth
-              onSelectDay={(dayId) => onAddToDay(place, dayId)}
-              onRemoveDay={(dayId) => {
-                const stop = stops.find((s) => s.dayId === dayId);
-                if (stop) onRemoveStop(stop.id);
-              }}
-            />
+            canEdit && (
+              <ScheduleDayButton
+                days={trip.days}
+                scheduledDayIds={stops.map((s) => s.dayId)}
+                fullWidth
+                onSelectDay={(dayId) => onAddToDay(place, dayId)}
+                onRemoveDay={(dayId) => {
+                  const stop = stops.find((s) => s.dayId === dayId);
+                  if (stop) onRemoveStop(stop.id);
+                }}
+              />
+            )
           ) : stopHere ? (
             <button
               type="button"
@@ -106,7 +111,7 @@ export function PlaceSheet(props: PlaceSheetProps) {
               <CalendarCheck aria-hidden="true" />
               Planned {formatDayShortDate(day.date)}
             </button>
-          ) : (
+          ) : canEdit ? (
             <button
               type="button"
               className="primary flex-1"
@@ -118,7 +123,7 @@ export function PlaceSheet(props: PlaceSheetProps) {
               <CalendarPlus aria-hidden="true" />
               Add to {formatDayShortDate(day.date)}
             </button>
-          )}
+          ) : null}
         </>
       }
     >
@@ -138,6 +143,7 @@ function PlaceBody({
   onUpdateAttachments,
   onWatchReel,
 }: PlaceSheetProps & { place: SavedPlace }) {
+  const canEdit = useCanEdit();
   const guide = findGuide({ guideId: place.guideId, name: place.name });
   const inSeason = inGuideSeason(trip);
   const location = getEffectiveField(place.location);
@@ -149,6 +155,7 @@ function PlaceBody({
   const shutThen = trip.days.some((d) => guide?.closed?.includes(d.date));
   const alert = inSeason || shutThen || guide?.closedMonths ? guide?.alert : undefined;
   const lists = trip.placeLists ?? [];
+  const visibleLists = canEdit ? lists : lists.filter((list) => place.listIds?.includes(list.id));
   const story = guide?.summary ?? place.notes;
   const price =
     budget && budget.amount > 0
@@ -184,9 +191,6 @@ function PlaceBody({
     ["Closed", weeklyClosure(guide) ?? weeklyClosure({ closedDays: official?.closedDays })],
     ["Good to know", official?.tip],
   ].filter(([, value]) => value);
-  const { paths } = useTripMedia();
-  const reel = guide?.reels?.[0];
-  const hasLinks = Boolean(reel || guide?.links.length);
 
   return (
     <div className="winter">
@@ -238,27 +242,11 @@ function PlaceBody({
             )}
           </More>
         )}
-        {hasLinks && (
-          <nav className="resources" aria-label="Related links">
-            {reel && !paths.has("ig-" + reel) && (
-              <a href={`https://www.instagram.com/reel/${reel}/`} target="_blank" rel="noreferrer">Original reel ↗</a>
-            )}
-            {reel && paths.has("ig-" + reel) && (
-              <button type="button" className="resource" onClick={() => onWatchReel(reel)}>
-                Watch reel
-              </button>
-            )}
-            {guide?.links.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-                {l.label}
-              </a>
-            ))}
-          </nav>
-        )}
-        {saved && lists.length > 0 && (
+        <GuideLinks guide={guide} onWatchReel={onWatchReel} />
+        {saved && visibleLists.length > 0 && (
           <More label="Lists">
             <ul className="list-choices">
-              {lists.map((list) => {
+              {visibleLists.map((list) => {
                 const chosen = Boolean(place.listIds?.includes(list.id));
                 return (
                   <li key={list.id}>
@@ -266,6 +254,7 @@ function PlaceBody({
                       type="button"
                       role="checkbox"
                       aria-checked={chosen}
+                      disabled={!canEdit}
                       onClick={() => onToggleList(place.id, list.id)}
                     >
                       <i style={{ backgroundColor: list.color }} aria-hidden="true" />
@@ -278,7 +267,7 @@ function PlaceBody({
             </ul>
           </More>
         )}
-        {saved && (
+        {saved && (canEdit || Boolean(place.attachments?.length)) && (
           <More label="Photos">
             <ImageAttachmentsPanel
               key={place.id}

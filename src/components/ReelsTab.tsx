@@ -16,8 +16,9 @@ import { guidePhotoUrl, type GuideEntry } from "@/lib/guide";
 import { usePlaceDetails } from "@/lib/place-details";
 import { checkedPhoto } from "@/lib/place-photos";
 import { savedPlaceLookup } from "@/lib/place-match";
+import { useCanEdit } from "@/lib/can-edit";
 import { copiedText } from "@/lib/copied-text";
-import { getTripImageDataUrl, uploadTripImage } from "@/lib/image-store";
+import { deleteTripImage, getTripImageDataUrl, uploadTripImage } from "@/lib/image-store";
 import { findReel, type FoundReel } from "@/lib/reel-lookup";
 import { buildReelFeed, linkIn, parseReel, plainReelTitle, reelApp, type ReelClip } from "@/lib/reels";
 import { useCatalog } from "@/lib/use-catalog";
@@ -47,7 +48,7 @@ interface ReelsTabProps {
   onWatch: (clipId: string) => void;
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
-  onAddLink: (link: SharedLink) => void;
+  onAddLink: (link: SharedLink) => boolean | void;
   onRemoveLink: (link: SharedLink) => void;
 }
 
@@ -64,6 +65,7 @@ export function ReelsTab({
   onAddLink,
   onRemoveLink,
 }: ReelsTabProps) {
+  const canEdit = useCanEdit();
   const feedRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState("all");
   const [index, setIndex] = useState(0);
@@ -82,6 +84,13 @@ export function ReelsTab({
   const filters = FILTERS.filter((f) => f.id === "all" || clips.some(f.test));
   const chosen = filters.find((f) => f.id === filter) ?? FILTERS[0];
   const visible = useMemo(() => clips.filter(chosen.test), [clips, chosen]);
+  const activeIndex = visible.length ? Math.min(index, visible.length - 1) : 0;
+
+  useLayoutEffect(() => {
+    if (!visible.length || index === activeIndex) return;
+    setIndex(activeIndex);
+    onWatch(visible[activeIndex].id);
+  }, [visible, index, activeIndex, onWatch]);
 
   function jump(to: number) {
     const feed = feedRef.current;
@@ -126,16 +135,18 @@ export function ReelsTab({
         ) : (
           <span />
         )}
-        <IconButton icon={Plus} label="Add a reel" onClick={() => setAdding(true)} />
+        {canEdit ? <IconButton icon={Plus} label="Add a reel" onClick={() => setAdding(true)} /> : <span />}
       </div>
 
       {visible.length === 0 ? (
         <div className="blank reel-blank">
           <Clapperboard aria-hidden="true" />
           <p>No reels yet</p>
-          <button type="button" className="secondary" onClick={() => setAdding(true)}>
-            Add a reel
-          </button>
+          {canEdit && (
+            <button type="button" className="secondary" onClick={() => setAdding(true)}>
+              Add a reel
+            </button>
+          )}
         </div>
       ) : (
         <div
@@ -151,14 +162,15 @@ export function ReelsTab({
               return;
             }
             const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
-            if (!by || !visible[index + by]) return;
+            if (!by || !visible[activeIndex + by]) return;
             e.preventDefault();
-            goTo(index + by);
+            goTo(activeIndex + by);
           }}
           onScroll={(e) => {
             const { scrollTop, clientHeight } = e.currentTarget;
+            if (clientHeight <= 0) return;
             const next = Math.round(scrollTop / clientHeight);
-            if (next === index || !visible[next]) return;
+            if (next === activeIndex || !visible[next]) return;
             setIndex(next);
             onWatch(visible[next].id);
           }}
@@ -168,8 +180,9 @@ export function ReelsTab({
               key={clip.id}
               tripId={trip.id}
               clip={clip}
-              active={i === index}
-              near={Math.abs(i - index) <= 1}
+              active={i === activeIndex}
+              near={Math.abs(i - activeIndex) <= 1}
+              canRemove={canEdit && clip.shared}
               placeFor={(guide) => placeForGuide(trip, catalog, currentUserId, guide)}
               onOpenPlace={onOpenPlace}
               onToggleSave={onToggleSave}
@@ -195,10 +208,13 @@ export function ReelsTab({
         onAdd={(link) => {
           const id = parseReel(link.url)?.id ?? null;
           // One that's already shared is shown instead of added again
-          if (!clips.some((c) => c.shared && c.id === id)) onAddLink(link);
+          const duplicate = clips.some((c) => c.shared && c.id === id);
+          const accepted = duplicate ? false : onAddLink(link);
+          if (!duplicate && accepted === false) return false;
           setAdding(false);
           setFilter("all");
           setGoal(id);
+          return !duplicate;
         }}
       />
     </section>
@@ -231,6 +247,7 @@ function Slide({
   clip,
   active,
   near,
+  canRemove,
   placeFor,
   onOpenPlace,
   onToggleSave,
@@ -240,6 +257,7 @@ function Slide({
   clip: ReelClip;
   active: boolean;
   near: boolean;
+  canRemove: boolean;
   placeFor: (guide: GuideEntry) => { place: SavedPlace; saved: boolean } | null;
   onOpenPlace: (place: SavedPlace) => void;
   onToggleSave: (place: SavedPlace) => void;
@@ -306,7 +324,7 @@ function Slide({
           >
             <ExternalLink aria-hidden="true" />
           </a>
-          {clip.shared && <IconButton icon={Trash2} label="Remove reel" onClick={onRemove} />}
+          {canRemove && <IconButton icon={Trash2} label="Remove reel" onClick={onRemove} />}
         </div>
 
         <div className="reel-caption">
@@ -433,7 +451,7 @@ function AddReelSheet({
   /** Whether the feed has this one already */
   known: (url: string) => boolean;
   onClose: () => void;
-  onAdd: (link: SharedLink) => void;
+  onAdd: (link: SharedLink) => boolean | void;
 }) {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -529,12 +547,32 @@ function AddReelSheet({
     setAdding(true);
     const found = await orAfter<FoundReel>(find(full), TITLE_WAIT_MS, { url: full, title: "" });
     const name = typed || found.title || plainReelTitle(found.url);
-    const cover = found.cover && !known(found.url)
-      ? await orAfter(keepCover(found.cover, name), COVER_WAIT_MS, undefined)
+    let kept = false;
+    let decided = false;
+    let uploadedCover: ImageAttachment | undefined;
+    const cleanupIfUnused = (img: ImageAttachment | undefined) => {
+      if (img && !kept) void deleteTripImage(tripId, img.id, img.cloud);
+    };
+    const coverPromise = found.cover && !known(found.url)
+      ? keepCover(found.cover, name)
       : undefined;
-    if (visit.current !== at) return;
+    coverPromise?.then(
+      (img) => {
+        uploadedCover = img;
+        if (decided) cleanupIfUnused(img);
+      },
+      () => {}
+    );
+    const cover = coverPromise
+      ? await orAfter(coverPromise, COVER_WAIT_MS, undefined)
+      : undefined;
+    if (visit.current !== at) {
+      decided = true;
+      cleanupIfUnused(uploadedCover);
+      return;
+    }
     setAdding(false);
-    onAdd({
+    const accepted = onAdd({
       id: `lnk-${Date.now()}`,
       url: found.url,
       title: name,
@@ -543,6 +581,9 @@ function AddReelSheet({
       addedBy: currentUserId,
       addedAt: new Date().toISOString(),
     });
+    if (cover && accepted !== false) kept = true;
+    decided = true;
+    if (!kept) cleanupIfUnused(uploadedCover);
     setUrl("");
     setTitle("");
     filled.current = "";

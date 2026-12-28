@@ -2,6 +2,7 @@
 
 import { ModalSheet } from "@/components/ModalSheet";
 import { Pencil, Trash2 } from "@/components/icons";
+import { useCanEdit } from "@/lib/can-edit";
 import { tripRoute } from "@/lib/trip-route";
 import type { Trip, TripMember } from "@/types/trip";
 import { Check, LogOut, Plus } from "lucide-react";
@@ -40,6 +41,7 @@ interface TripSwitcherProps {
 export function TripSwitcher({
   open, onClose, trips, activeTripId, isOwner, onOpenTrip, onEdit, onNew, onJoin, onImport, onConfirm,
 }: TripSwitcherProps) {
+  const canEdit = useCanEdit();
   return (
     <ModalSheet
       open={open}
@@ -92,7 +94,7 @@ export function TripSwitcher({
                   <p className="truncate font-medium text-ink">
                     {t.title}
                   </p>
-                  {isActive && (
+                  {isActive && canEdit && (
                     <Check className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden="true" />
                   )}
                 </div>
@@ -103,7 +105,7 @@ export function TripSwitcher({
               </button>
 
               <div className="flex shrink-0 items-center gap-1">
-                {isActive && (
+                {isActive && canEdit && (
                   <button
                     type="button"
                     onClick={() => {

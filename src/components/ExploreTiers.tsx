@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PlaceSearchResult as Result } from "@/lib/client-services";
 import type { Rank, SavedPlace, Trip, TripMember } from "@/types/trip";
 import { calm, ease } from "@/lib/motion";
+import { safeStorageGet, safeStorageSet } from "@/lib/safe-storage";
 import { PlacePhoto } from "./PlacePhoto";
 import { FilterBar } from "./Shell";
 import { OthersMark, sayOthers, TierPicker, useRanks } from "./TierPicker";
@@ -35,7 +36,7 @@ export function ExploreTiers({
 }) {
   const { ranks, others, group, assign, status } = useRanks(trip, userId, onRank);
   const [scope, setScope] = useState<Scope>(() =>
-    localStorage.getItem(SCOPE_KEY) === "mine" ? "mine" : "everyone"
+    safeStorageGet(SCOPE_KEY) === "mine" ? "mine" : "everyone"
   );
   const together = trip.members.length > 1 && scope === "everyone";
   const rankOf = (key: string) => (together ? group.get(key)?.rank : ranks[key]);
@@ -109,7 +110,7 @@ export function ExploreTiers({
         {trip.members.length > 1 && (
           <div className="tier-scope">
             <FilterBar label="Whose ranks" options={SCOPES} value={scope} onChange={next => {
-              localStorage.setItem(SCOPE_KEY, next);
+              safeStorageSet(SCOPE_KEY, next);
               setScope(next);
             }} />
           </div>

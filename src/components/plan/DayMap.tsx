@@ -7,7 +7,7 @@ import { Dots } from "@/components/Dots";
 import type { LngLatBoundsLike, Map as LiveMap, Marker } from "maplibre-gl";
 import { Footprints, TrainFront } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
-import { MapLinks } from "@/components/plan/MapLinks";
+import { MapAnchor, MapLinks } from "@/components/plan/MapLinks";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { RideMark } from "@/components/plan/TransitSheet";
 import { useCanEdit } from "@/lib/can-edit";
@@ -351,16 +351,10 @@ function Leg({ trip, city, from, to, km, ride, found }: {
     </>
   );
   return (
-    <a
-      className="route-leg"
-      href={links[0].href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-    >
+    <MapAnchor link={links[0]} className="route-leg" ariaLabel={label}>
       {mark}
       {text}
-    </a>
+    </MapAnchor>
   );
 }
 
