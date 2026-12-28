@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import test from "node:test";
 import { buildTripCalendar } from "@/lib/export-calendar";
-import { MAX_CANVAS_AREA, safeCanvasScale, wrap } from "@/lib/export-image";
+import { MAX_CANVAS_AREA, renderTripPages, safeCanvasScale, wrap } from "@/lib/export-image";
+
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "@/lib/brands") {
+      return {
+        url: "data:text/javascript," + encodeURIComponent("export const railwayLogo = () => undefined;"),
+        shortCircuit: true,
+      };
+    }
+    return next(specifier, context);
+  },
+});
 import { flightInstants, timeInAir } from "@/lib/flights";
 import {
   buildKmlForPlaces,
@@ -230,4 +243,78 @@ test("safeCanvasScale caps canvas pixel area under iOS Safari's limit", () => {
   const scaledCap = safeCanvasScale(1700, 12_000, 1.5);
   assert.ok(scaledCap < 1.5);
   assert.ok(Math.floor(1700 * scaledCap) * Math.floor(12_000 * scaledCap) <= MAX_CANVAS_AREA);
+});
+
+test("renderTripPages shows +2 for a +2 day flight", async () => {
+  const originalDocument = globalThis.document;
+  const noop = () => {};
+  const makeCtx = () => ({
+    font: "",
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    textAlign: "left",
+    scale: noop,
+    fillRect: noop,
+    fillText: noop,
+    beginPath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    stroke: noop,
+    setLineDash: noop,
+    measureText: (s: string) => ({ width: s.length * 10 }),
+  });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    writable: true,
+    value: {
+      fonts: { load: async () => [] },
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => makeCtx(),
+      }),
+    },
+  });
+  try {
+    const pages = await renderTripPages(
+      makeTrip([
+        makeFlight({
+          id: "f-plus2",
+          fromCode: "JFK",
+          toCode: "NRT",
+          date: "2027-01-10",
+          departTime: "22:00",
+          arriveTime: "02:00",
+        }),
+      ]),
+      RATES,
+      { includeBudget: false, includeNotes: false, includeFlights: true, includeChecklist: false }
+    );
+    assert.ok(
+      pages.some((p) => p.texts.some((t) => t.text.includes("02:00 +2"))),
+      "expected +2 arrival label in rendered flight line"
+    );
+  } finally {
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      writable: true,
+      value: originalDocument,
+    });
+  }
+});
+
+test("buildTripCalendar skips flights with malformed departTime or date instead of throwing", () => {
+  const ics = buildTripCalendar(
+    makeTrip([
+      makeFlight({ id: "bad-time", departTime: "not-a-time", arriveTime: "" }),
+      makeFlight({ id: "bad-date", date: "bad-date", departTime: "10:00", arriveTime: "" }),
+      makeFlight({ id: "ok", fromCode: "HND", toCode: "KIX", date: "2027-01-10", departTime: "10:00", arriveTime: "" }),
+    ]),
+    { includeNotes: false, includeFlights: true },
+    new Date("2027-01-01T00:00:00Z")
+  );
+  const events = ics.split("BEGIN:VEVENT").slice(1);
+  assert.equal(events.length, 1);
+  assert.ok(events[0].includes("UID:t1-ok@troupe"));
 });

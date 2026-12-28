@@ -1,6 +1,6 @@
 export interface StoreHandle {
   run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T | null>;
-  write(work: (store: IDBObjectStore) => IDBRequest<unknown>): Promise<boolean>;
+  write<T = unknown>(work: (store: IDBObjectStore) => IDBRequest<T>): Promise<boolean>;
   reset(): void;
 }
 
@@ -23,7 +23,6 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
     if (opening) return opening;
     const attempt = new Promise<IDBDatabase | null>((resolve) => {
       let settled = false;
-      let timedOut = false;
       const done = (db: IDBDatabase | null) => {
         if (settled) return;
         settled = true;
@@ -32,7 +31,6 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
         resolve(db);
       };
       const timer = setTimeout(() => {
-        timedOut = true;
         done(null);
       }, timeoutMs);
       try {
@@ -45,7 +43,7 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
         };
         request.onsuccess = () => {
           const db = request.result;
-          if (timedOut) {
+          if (settled) {
             try {
               db.close();
             } catch {
@@ -101,7 +99,7 @@ export function openStore(dbName: string, storeName: string, opts: StoreOptions 
     }
   };
 
-  const write = async (work: (store: IDBObjectStore) => IDBRequest<unknown>): Promise<boolean> => {
+  const write = async <T = unknown>(work: (store: IDBObjectStore) => IDBRequest<T>): Promise<boolean> => {
     const db = await database();
     if (!db) return false;
     try {

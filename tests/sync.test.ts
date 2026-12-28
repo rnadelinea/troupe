@@ -457,3 +457,52 @@ test("concurrent swap with scalar edit, checklist/attachment add, and concurrent
   assert.equal(doubleSwapped.backup?.title, origTitle);
   assert.equal(doubleSwapped.backup?.original, true);
 });
+
+test("legacy swapped backup edit keeps alt child lists and clears Place B-only fields from slot 0", () => {
+  const id = seed.items[1].id;
+  const origTitle = seed.items[1].title;
+  const { title: backupTitle, category, location, budget } = seed.items[2];
+  const baseTrip = plain(seed);
+  const cells: Cells = new Map();
+  apply(cells, changesBetween(null, {
+    ...baseTrip,
+    items: baseTrip.items.map((i) =>
+      i.id === id
+        ? {
+            ...i,
+            title: backupTitle,
+            category,
+            notes: "B before",
+            location,
+            budget,
+            savedPlaceId: "sp-b",
+            checklist: [{ id: "cb1", text: "B task", done: false }],
+          }
+        : i
+    ),
+  }, cells), firstStamp("a"));
+  cells.set(`items/${id}/backup`, [{
+    title: origTitle,
+    category: seed.items[1].category,
+    notes: "A stays",
+    location: seed.items[1].location,
+    budget: seed.items[1].budget,
+    original: true,
+  }, firstStamp("a")]);
+
+  const loaded = toTrip(cells);
+  const edited = editItem(id, { notes: "B after" })(loaded);
+  const delta = changesBetween(loaded, edited, cells);
+  apply(cells, delta, "000000002-a");
+
+  const next = toTrip(cells).items.find((i) => i.id === id)!;
+  assert.equal(next.title, backupTitle);
+  assert.equal(next.notes, "B after");
+  assert.equal(next.savedPlaceId, "sp-b");
+  assert.deepEqual(next.checklist?.map((c) => c.id), ["cb1"]);
+  assert.equal(next.backup?.original, true);
+  assert.equal(next.backup?.title, origTitle);
+  assert.equal(next.backup?.notes, "A stays");
+  assert.equal(next.backup?.savedPlaceId, undefined);
+  assert.deepEqual(next.backup?.checklist, []);
+});

@@ -37,10 +37,11 @@ import {
   type FirebaseAuthSummary,
 } from "@/lib/firebase";
 import {
-  createTripInFirestore,
+  createTripDocInFirestore,
   deleteTripFromFirestore,
   leaveTripInFirestore,
   resolveAndJoinTripByInviteCode,
+  saveInviteCode,
   type FirestoreTripDoc,
 } from "@/lib/firestore-sync";
 import {
@@ -708,10 +709,10 @@ export function TroupeApp() {
     }
     const { trip, memberId, photos } = imported;
     showToast(`Importing ${trip.title}…`);
-    let meta: Awaited<ReturnType<typeof createTripInFirestore>> = null;
+    let meta: Awaited<ReturnType<typeof createTripDocInFirestore>> = null;
     try {
       // The database only takes photos for a trip it already has
-      meta = uid ? await createTripInFirestore(trip, uid) : null;
+      meta = uid ? await createTripDocInFirestore(trip, uid) : null;
     } catch (err) {
       console.error("[Troupe] Failed to import trip:", err);
       showToast("Couldn’t import the trip. Check your connection and try again");
@@ -734,6 +735,13 @@ export function TroupeApp() {
     showTab("plan");
     if (uid && photos.some((p) => p.attachment.cloud)) {
       persistTripToCloud(saved, beforeWithMeta);
+    }
+    if (uid) {
+      // Keep invite code registration out of the import critical path; retry via outbox if transient.
+      void saveInviteCode(saved, uid).catch(() => {
+        outbox.markInvitePending(saved.id);
+        persistTripToCloud(saved, saved);
+      });
     }
     showToast(lost ? `Imported ${saved.title}, but ${lost} photo${lost > 1 ? "s" : ""} didn’t upload` : `Imported ${saved.title}`);
   }
@@ -1378,22 +1386,26 @@ export function TroupeApp() {
     });
     const left = withoutMember(heir ? withOwner(targetTrip, heir.id) : targetTrip, member.id);
     const after: Trip = { ...left, activityLog: [event, ...left.activityLog] };
-    leaveRoom(targetTrip, after, false);
-
     if (uid && memberUids) {
       const cloud = { ...after, memberUids: memberUids.filter((id) => id !== uid) } as FirestoreTripDoc;
       // Edits not sent yet go along
       const pendingBase = outbox.drop(targetTrip.id);
-      void leaveTripInFirestore(pendingBase ?? targetTrip, cloud, uid).catch((err) => {
-        console.error("[Troupe] Failed to leave trip in Firestore:", err);
-        if (!tripsRef.current.some((t) => t.id === targetTrip.id)) {
-          updateTripsState([targetTrip, ...tripsRef.current]);
-        }
-        if (pendingBase !== undefined) {
-          outbox.edited(targetTrip, pendingBase ?? targetTrip);
-        }
-        showToast(`Couldn’t leave ${targetTrip.title}. Try again`);
-      });
+      void leaveTripInFirestore(pendingBase ?? targetTrip, cloud, uid)
+        .then(() => {
+          leaveRoom(targetTrip, after, false);
+        })
+        .catch((err) => {
+          console.error("[Troupe] Failed to leave trip in Firestore:", err);
+          if (!tripsRef.current.some((t) => t.id === targetTrip.id)) {
+            updateTripsState([targetTrip, ...tripsRef.current]);
+          }
+          if (pendingBase !== undefined) {
+            outbox.restore(targetTrip, pendingBase);
+          }
+          showToast(`Couldn’t leave ${targetTrip.title}. Try again`);
+        });
+    } else {
+      leaveRoom(targetTrip, after, false);
     }
 
     dropTrip(targetTrip);

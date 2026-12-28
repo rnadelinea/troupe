@@ -93,6 +93,30 @@ test("invalid imported photos are rejected and localDataUrl is always stripped",
   assert.ok(!JSON.stringify(trip).includes("data:image"));
 });
 
+test("imported photos reject uppercase data URLs, malformed base64 padding, and extended-year dates", () => {
+  const { photos } = readTripFile(JSON.stringify({
+    ...JSON.parse(file),
+    items: [{
+      id: "i",
+      attachments: [
+        { id: "upper-scheme", localDataUrl: "DATA:image/jpeg;base64,AA==" },
+        { id: "upper-mime", localDataUrl: "data:IMAGE/JPEG;base64,AA==" },
+        { id: "upper-b64", localDataUrl: "data:image/jpeg;BASE64,AA==" },
+        { id: "bad-pad-1", localDataUrl: "data:image/jpeg;base64,AA=" },
+        { id: "bad-pad-2", localDataUrl: "data:image/jpeg;base64,AAAA==" },
+        { id: "neg-year", localDataUrl: "data:image/jpeg;base64,AA==", uploadedAt: "-002027-01-01" },
+        { id: "pos-year", localDataUrl: "data:image/jpeg;base64,AA==", uploadedAt: "+010000-01-01" },
+      ],
+    }],
+  }), { uid: "me", email: null });
+  assert.deepEqual(photos.map((p) => p.attachment.id), ["neg-year", "pos-year"]);
+  for (const photo of photos) {
+    assert.match(photo.attachment.uploadedAt, /^\d{4}-\d{2}-\d{2}T/);
+    assert.ok(!photo.attachment.uploadedAt.includes("002027"));
+    assert.ok(!photo.attachment.uploadedAt.includes("010000"));
+  }
+});
+
 test("only web links are opened", () => {
   assert.equal(safeUrl(" https://a.test/x "), "https://a.test/x");
   for (const bad of ["javascript:alert(1)", "java\nscript:alert(1)", "javascript://instagram.com/p/ABCdef12345", "data:text/html,x", "a.test", "", undefined]) {

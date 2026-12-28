@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { putCloudPhoto } from "@/lib/cloud-storage";
 import { peekTripImage, storeImportedImage, uploadTripImage } from "@/lib/image-store";
-import { MAX_DATA_URL_CHARS } from "@/lib/image-validation";
+import { MAX_DATA_URL_CHARS, normalizeImportedAttachment, parseImageDataUrl } from "@/lib/image-validation";
 import type { ImageAttachment } from "@/types/trip";
 
 function installImageMocks() {
@@ -104,6 +104,28 @@ test("storeImportedImage rejects SVG, oversized data URLs, and invalid IDs witho
     assert.equal(await peekTripImage("trip-1", "../bad/id"), null);
     assert.equal(images.size, 0);
     assert.equal(fetchCalls, 0);
+
+    // Uppercase scheme/MIME/base64 and malformed padding rejected
+    for (const [id, dataUrl] of [
+      ["img-upper-scheme", "DATA:image/webp;base64,AAAA"],
+      ["img-upper-mime", "data:IMAGE/WEBP;base64,AAAA"],
+      ["img-upper-b64", "data:image/webp;BASE64,AAAA"],
+      ["img-bad-pad-1", "data:image/webp;base64,AA="],
+      ["img-bad-pad-2", "data:image/webp;base64,AAAA=="],
+    ] as const) {
+      assert.equal(parseImageDataUrl(dataUrl), null, id);
+      await storeImportedImage("trip-1", "uid-1", makeAttachment(id), dataUrl);
+      assert.equal(await peekTripImage("trip-1", id), null, id);
+      assert.equal(images.has(`trip-1::${id}`), false, id);
+    }
+    assert.equal(fetchCalls, 0);
+
+    // Extended-year uploadedAt falls back to a standard 4-digit ISO year
+    for (const badDate of ["-002027-01-01", "+010000-01-01"]) {
+      const normalized = normalizeImportedAttachment({ ...makeAttachment("img-date"), uploadedAt: badDate }, "data:image/webp;base64,AA==");
+      assert.ok(normalized);
+      assert.match(normalized.uploadedAt, /^\d{4}-\d{2}-\d{2}T/);
+    }
 
     // Valid image IS stored
     await storeImportedImage("trip-1", null, makeAttachment("img-ok"), "data:image/webp;base64,AAAA");

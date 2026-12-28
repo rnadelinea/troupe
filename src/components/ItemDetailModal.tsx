@@ -87,9 +87,9 @@ interface ItemDetailModalProps {
     isRefetch?: boolean,
     nights?: number,
     checkOutStart?: number
-  ) => void;
+  ) => boolean | void;
   /** Adds the stop to another day and leaves the original alone */
-  onCopy: (copy: ItineraryItem) => void;
+  onCopy: (copy: ItineraryItem) => boolean | void;
   onDelete: (item: ItineraryItem) => void;
 }
 
@@ -486,20 +486,20 @@ export function ItemDetailModal({
     const draft = buildDraftItem();
 
     if (copying || removed) {
-      savedOnActionRef.current = true;
-      onCopy(draft);
+      const res = onCopy(draft);
+      savedOnActionRef.current = res !== false;
       onClose();
       return;
     }
     if (!dirty && !checklistPending && draft.checklist?.length === checklist.length) return onClose();
-    savedOnActionRef.current = true;
-    onSave(
+    const res = onSave(
       draft,
       `${locked === Boolean(item!.locked) ? "Updated" : locked ? "Locked" : "Unlocked"} ${draft.title}`,
       undefined,
       false,
       ...(checkOutChanged ? [nights, toMinutes(checkOutTime)] : [])
     );
+    savedOnActionRef.current = res !== false;
     onClose();
   }
 
@@ -549,7 +549,7 @@ export function ItemDetailModal({
         </button>
       )}
     >
-      <form id="edit-stop" onSubmit={handleSaveAll}>
+      <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-3">
         <fieldset disabled={!canEdit} className="min-w-0 space-y-3">
         {!copying && (
           <div className="slip">
@@ -713,15 +713,26 @@ export function ItemDetailModal({
           onApplyFreshLocation={applyFreshLocation}
           onDismissFreshLocation={() => setFreshLocationOffer(null)}
         />
+        </div>
+        </div>
+        </fieldset>
 
+        {/* Outside disabled fieldsets so viewers can still click "Watch reel" */}
         {guide && (
-          <GuideCard
-            guide={guide}
-            inSeason={guideInSeason}
-            onWatchReel={onWatchReel}
-          />
+          <div hidden={copying}>
+            <div className="slip">
+              <GuideCard
+                guide={guide}
+                inSeason={guideInSeason}
+                onWatchReel={onWatchReel}
+              />
+            </div>
+          </div>
         )}
 
+        <fieldset disabled={!canEdit} className="min-w-0 space-y-3">
+        <div hidden={copying} className="space-y-3">
+        <div className="slip">
         {canHaveBackup({ ...item, category }) && (canEdit || backup) && (
           <More label={backup?.original ? "Swapped with" : "Rainy-day backup"} value={backup?.title}>
             <BackupPicker

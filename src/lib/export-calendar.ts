@@ -139,6 +139,8 @@ export function buildTripCalendar(
     for (const f of trip.details?.flights ?? []) {
       if (!f.departTime) continue;
       const instants = flightInstants(f);
+      const departMin = toMinutes(f.departTime);
+      if (!instants && (!Number.isFinite(departMin) || !Number.isFinite(Date.parse(`${f.date}T00:00:00Z`)))) continue;
       const fromZone = zoneForAirport(f.fromCode);
       const who = [f.airline, f.flightNumber].map((s) => s?.trim()).filter(Boolean).join(" ");
       const route = `${f.fromCode} to ${f.toCode}`;
@@ -149,7 +151,7 @@ export function buildTripCalendar(
           now,
           instants
             ? [`DTSTART:${compact(instants.left)}`, `DTEND:${compact(instants.landed)}`]
-            : [`DTSTART:${stamp(f.date, toMinutes(f.departTime), fromZone)}`],
+            : [`DTSTART:${stamp(f.date, departMin, fromZone)}`],
           {
             title,
             location: f.fromCode,

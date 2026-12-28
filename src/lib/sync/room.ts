@@ -242,6 +242,7 @@ export class Room {
     const sent = [...this.unsent].map((path): [string, Cell] => [path, this.cells.get(path)!]);
     try {
       const answer = await exchange(this.key, { epoch: this.epoch, since: this.rev, cells: sent });
+      if (this.closed || this.leaving) return;
       const moved = answer.epoch !== this.epoch;
       for (const [path, cell] of sent) if (this.cells.get(path)?.[1] === cell[1]) this.unsent.delete(path);
       if (moved && this.epoch) {
@@ -292,7 +293,7 @@ export class Room {
       if (this.closed || this.stream !== stream) return;
       const news = JSON.parse(event.data) as { epoch: string | null; rev: number; online: string[] };
       this.online = news.online;
-      this.options.onStatus(this.status, this.online);
+      this.options.onStatus(this.status, this.status === "live" ? this.online : []);
       if (this.status !== "live" || news.rev !== this.rev || news.epoch !== this.epoch) this.soon(0);
     };
     stream.onerror = () => {

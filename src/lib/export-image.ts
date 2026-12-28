@@ -233,7 +233,8 @@ class Layout {
       this.blocks.push({
         height: 46,
         draw: (pen, y) => {
-          const plus = timeInAir(flight).nextDay ? " +1" : "";
+          const { dayOffset } = timeInAir(flight);
+          const plus = dayOffset > 0 ? ` +${dayOffset}` : "";
           pen.text(`${formatDayWeekday(flight.date)}, ${formatDayShortDate(flight.date)}`, this.left, y + 28, 27, { color: MUTED });
           pen.text(
             `${flight.fromCode} ${flight.departTime} → ${flight.toCode} ${flight.arriveTime}${plus}`,

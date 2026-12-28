@@ -13,6 +13,10 @@ const state = {
   updateDocCalls: [] as Array<{ path: string; data: Record<string, unknown> }>,
   updateDocError: null as (Error & { code?: string }) | null,
   setDocError: null as (Error & { code?: string }) | null,
+  deleteDocCalls: [] as string[],
+  deleteDocErrors: new Map<string, Error & { code?: string }>(),
+  txSetCalls: [] as Array<{ path: string; data: Record<string, unknown> }>,
+  txUpdateCalls: [] as Array<{ path: string; data: Record<string, unknown> }>,
 };
 
 function makeSnap(path: string): MockDoc {
@@ -44,10 +48,26 @@ Object.assign(globalThis, {
       if (state.updateDocError) throw state.updateDocError;
       state.updateDocCalls.push({ path, data });
     },
-    deleteDoc: async () => {},
+    deleteDoc: async (path: string) => {
+      const err = state.deleteDocErrors.get(path);
+      if (err) throw err;
+      state.deleteDocCalls.push(path);
+    },
     onSnapshot: () => () => {},
     query: () => ({}),
-    runTransaction: async () => {},
+    runTransaction: async (_: unknown, fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        get: async (path: string) => makeSnap(path),
+        set: (path: string, data: Record<string, unknown>) => {
+          state.txSetCalls.push({ path, data });
+          state.docs.set(path, data);
+        },
+        update: (path: string, data: Record<string, unknown>) => {
+          state.txUpdateCalls.push({ path, data });
+          const cur = state.docs.get(path) ?? {};
+          state.docs.set(path, { ...cur, ...data });
+        },
+      }),
     where: () => ({}),
   },
 });
@@ -73,6 +93,10 @@ function reset() {
   state.updateDocCalls = [];
   state.updateDocError = null;
   state.setDocError = null;
+  state.deleteDocCalls = [];
+  state.deleteDocErrors.clear();
+  state.txSetCalls = [];
+  state.txUpdateCalls = [];
 }
 
 const sampleTrip = {
@@ -168,4 +192,58 @@ test("resolveAndJoinTripByInviteCode handles permission-denied, not-found, and t
     () => resolveAndJoinTripByInviteCode({ inviteCode: "troupe-abc", uid: "u2", joinEvent }),
     /network/
   );
+});
+
+test("deleteTripFromFirestore ignores not-found invite codes but rethrows other errors before deleting trip", async () => {
+  reset();
+  const { deleteTripFromFirestore } = await import("@/lib/firestore-sync");
+
+  state.deleteDocErrors.set(
+    "inviteCodes/TROUPE-ABC",
+    Object.assign(new Error("missing"), { code: "not-found" })
+  );
+  await deleteTripFromFirestore("trip-1", "troupe-abc");
+  assert.deepEqual(state.deleteDocCalls, ["trips/trip-1"]);
+
+  reset();
+  state.deleteDocErrors.set(
+    "inviteCodes/TROUPE-ABC",
+    Object.assign(new Error("denied"), { code: "permission-denied" })
+  );
+  await assert.rejects(() => deleteTripFromFirestore("trip-1", "troupe-abc"), /denied/);
+  assert.deepEqual(state.deleteDocCalls, []);
+});
+
+test("createTripDocInFirestore rebases existing docs without overwriting and leaves invite code to createTripInFirestore", async () => {
+  reset();
+  const { createTripDocInFirestore, createTripInFirestore } = await import("@/lib/firestore-sync");
+
+  // Absent doc creates via tx.set and does not touch inviteCodes
+  const created = await createTripDocInFirestore(sampleTrip, "owner-1");
+  assert.equal(created?.ownerUid, "owner-1");
+  assert.equal(state.txSetCalls.length, 1);
+  assert.equal(state.setDocCalls.length, 0);
+
+  // Existing doc with a companion edit rebases via tx.update instead of tx.set
+  state.txSetCalls = [];
+  const base = { ...sampleTrip, title: "Base", subtitle: "Base sub" };
+  state.docs.set("trips/trip-1", {
+    ...base,
+    title: "Companion Title",
+    ownerUid: "owner-1",
+    memberUids: ["owner-1", "u2"],
+    updatedAt: "2027-01-01T00:00:00.000Z",
+    updatedByUid: "u2",
+  });
+  const mine = { ...base, subtitle: "My sub" };
+  const mergedMeta = await createTripDocInFirestore(mine, "owner-1", base);
+  assert.equal(state.txSetCalls.length, 0);
+  assert.equal(state.txUpdateCalls.length, 1);
+  assert.equal(state.txUpdateCalls[0].data.title, undefined);
+  assert.equal(state.txUpdateCalls[0].data.subtitle, "My sub");
+  assert.equal(mergedMeta?.ownerUid, "owner-1");
+
+  // createTripInFirestore also writes invite code for the owner
+  await createTripInFirestore(mine, "owner-1", base);
+  assert.equal(state.setDocCalls.some((c) => c.path === "inviteCodes/TROUPE-ABC"), true);
 });

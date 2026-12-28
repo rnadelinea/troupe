@@ -176,3 +176,90 @@ test("toTrip reads legacy backup blobs and migrates them to alt/swapped on next 
   assert.equal(migrated.items[0].backup?.title, "Original");
   assert.equal(migrated.items[0].backup?.original, true);
 });
+
+test("legacy swapped backup migrates cleanly on Place B edit, preserves existing alt cells, and omits broken swapped backup", () => {
+  const makeTrip = (items: ItineraryItem[]) =>
+    ({
+      id: "t1",
+      title: "Test",
+      days: [{ id: "d1", dayNumber: 1, date: "2026-12-01", city: "Kyoto" }],
+      members: [],
+      placeLists: [],
+      savedPlaces: [],
+      items,
+      activityLog: [],
+      travelSegments: {},
+      details: { flights: [], links: [], checklist: [], generalNotes: "" },
+    }) as unknown as Trip;
+
+  // (a) Legacy swapped item (Place B in slot 0, Place A in backup with original: true) edited on Place B
+  const placeB = {
+    ...stop("s1", { durationMinutes: 60 }),
+    ...place("Place B", { savedPlaceId: "sp-b", notes: "Old B note" }),
+  } as unknown as ItineraryItem;
+  const legacyOrigA = place("Place A", { notes: "Original A note", original: true });
+  const swappedCells: Cells = new Map();
+  apply(swappedCells, changesBetween(null, makeTrip([placeB]), swappedCells), firstStamp("a"));
+  swappedCells.set("items/s1/backup", [legacyOrigA, firstStamp("a")]);
+
+  const loadedSwapped = toTrip(swappedCells);
+  assert.equal(loadedSwapped.items[0].title, "Place B");
+  assert.equal(loadedSwapped.items[0].backup?.original, true);
+  assert.equal(loadedSwapped.items[0].backup?.title, "Place A");
+
+  const editedB = {
+    ...loadedSwapped,
+    items: [{ ...loadedSwapped.items[0], notes: "Edited B note" }],
+  };
+  const swapChanges = changesBetween(loadedSwapped, editedB, swappedCells);
+  assert.equal(swapChanges.get("items/s1/backup"), null);
+  assert.equal(swapChanges.get("items/s1/swapped"), true);
+  assert.equal(swapChanges.get("items/s1/savedPlaceId"), null);
+  apply(swappedCells, swapChanges, "000000002-a");
+
+  const afterMigration = toTrip(swappedCells);
+  assert.equal(afterMigration.items[0].title, "Place B");
+  assert.equal(afterMigration.items[0].notes, "Edited B note");
+  assert.equal(afterMigration.items[0].savedPlaceId, "sp-b");
+  assert.equal(afterMigration.items[0].backup?.original, true);
+  assert.equal(afterMigration.items[0].backup?.title, "Place A");
+  assert.equal(afterMigration.items[0].backup?.notes, "Original A note");
+  assert.equal(afterMigration.items[0].backup?.savedPlaceId, undefined);
+
+  // (b) Legacy non-swapped item with existing alt/notes cell must not overwrite alt/notes on Place A edit
+  const placeA = {
+    ...stop("s2", { durationMinutes: 60 }),
+    ...place("Place A", { notes: "A note" }),
+  } as unknown as ItineraryItem;
+  const legacyB = place("Place B", { notes: "Stale B note" });
+  const partialCells: Cells = new Map();
+  apply(partialCells, changesBetween(null, makeTrip([placeA]), partialCells), firstStamp("a"));
+  partialCells.set("items/s2/backup", [legacyB, firstStamp("a")]);
+  partialCells.set("items/s2/alt/notes", ["Newer alt note", "000000005-b"]);
+
+  const loadedPartial = toTrip(partialCells);
+  const editedA = {
+    ...loadedPartial,
+    items: [{ ...loadedPartial.items[0], notes: "Updated A note" }],
+  };
+  const partialChanges = changesBetween(loadedPartial, editedA, partialCells);
+  assert.equal(partialChanges.get("items/s2/backup"), null);
+  assert.equal(partialChanges.has("items/s2/alt/notes"), false);
+  assert.equal(partialChanges.get("items/s2/notes"), "Updated A note");
+  assert.equal(partialCells.get("items/s2/alt/notes")?.[0], "Newer alt note");
+
+  // (c) swapped === true with incomplete slot 0 omits broken backup
+  const brokenCells: Cells = new Map();
+  apply(brokenCells, changesBetween(null, makeTrip([placeA]), brokenCells), firstStamp("a"));
+  brokenCells.delete("items/s2/location");
+  brokenCells.set("items/s2/swapped", [true, "000000002-a"]);
+  brokenCells.set("items/s2/alt/title", ["Place B", "000000002-a"]);
+  brokenCells.set("items/s2/alt/category", ["sight", "000000002-a"]);
+  brokenCells.set("items/s2/alt/notes", ["", "000000002-a"]);
+  brokenCells.set("items/s2/alt/location", [{ auto: { city: "Kyoto" } }, "000000002-a"]);
+  brokenCells.set("items/s2/alt/budget", [{ auto: null }, "000000002-a"]);
+
+  const brokenLoaded = toTrip(brokenCells);
+  assert.equal(brokenLoaded.items[0].title, "Place B");
+  assert.equal(brokenLoaded.items[0].backup, undefined);
+});

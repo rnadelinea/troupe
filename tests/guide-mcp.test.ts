@@ -213,6 +213,12 @@ test("a quote can't be cut out of a longer number or time", () => {
   const times = rules.squash("Hours 09:00 17:00");
   assert.equal(rules.findQuote(times, "09:00"), null);
   assert.equal(rules.findQuote(times, "17:00"), null);
+  const timePrice = rules.squash("Open 09:00 500 yen");
+  assert.equal(rules.findQuote(timePrice, "09:00"), null);
+  assert.equal(rules.findQuote(timePrice, "500 yen"), null);
+  const datePrice = rules.squash("Date 2026-01-01 500 yen");
+  assert.equal(rules.findQuote(datePrice, "2026-01-01"), null);
+  assert.equal(rules.findQuote(datePrice, "500 yen"), null);
 });
 test("third-party and shared hosts are never official", () => {
   for (const host of [

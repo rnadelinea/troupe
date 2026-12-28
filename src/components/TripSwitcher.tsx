@@ -94,7 +94,7 @@ export function TripSwitcher({
                   <p className="truncate font-medium text-ink">
                     {t.title}
                   </p>
-                  {isActive && canEdit && (
+                  {isActive && (
                     <Check className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden="true" />
                   )}
                 </div>

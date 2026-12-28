@@ -355,3 +355,94 @@ test("Room.leave before start() finishes preserves hydrated pending cells and le
     globalThis.fetch = origFetch;
   }
 });
+
+test("Room.sync discards exchange responses after close/leave without clearing unsent or saving", async () => {
+  const key = "EEEEEEEEEEEEEEEEEEEEEEEEEE";
+  const trip = makeTrip(key);
+  let releaseExchange = () => {};
+  const origFetch = globalThis.fetch;
+  let postCount = 0;
+  globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+    if (init?.method === "POST") {
+      postCount += 1;
+      if (postCount === 2) {
+        await new Promise<void>((r) => { releaseExchange = r; });
+        return new Response(JSON.stringify({ epoch: "e1", rev: 2, cells: [] }), { status: 200 });
+      }
+    }
+    return new Response(JSON.stringify({ epoch: "e1", rev: 1, cells: [] }), { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    const room = new Room({
+      trip,
+      current: () => trip,
+      onTrip: () => {},
+      onStatus: () => {},
+      onGone: () => {},
+      isOut: () => false,
+      onOut: () => {},
+    });
+    await tick();
+    // Queue a local edit so unsent is non-empty when the second sync flies
+    const editedTrip = { ...trip, title: "Unsent Edit" };
+    room.edited(editedTrip);
+    const syncing = room.sync();
+    await tick(10);
+    const savedBeforeClose = env.getSaveCount();
+    const unsentBeforeClose = (env.getStore("troupe_sync_v1", "rooms").get(key) as SavedRoom).unsent;
+    assert.ok(unsentBeforeClose.includes("title"));
+
+    room.close();
+    releaseExchange();
+    await syncing;
+    await tick(10);
+    assert.equal(env.getSaveCount(), savedBeforeClose, "sync must not save after close");
+    const unsentAfterClose = (env.getStore("troupe_sync_v1", "rooms").get(key) as SavedRoom).unsent;
+    assert.ok(unsentAfterClose.includes("title"), "sync must not clear unsent after close");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test("SSE onmessage hides online list until room status is live", async () => {
+  const key = "FFFFFFFFFFFFFFFFFFFFFFFFFF";
+  const trip = makeTrip(key);
+  const statuses: Array<[string, string[]]> = [];
+  let releaseSync = () => {};
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    await new Promise<void>((r) => { releaseSync = r; });
+    return new Response(JSON.stringify({ epoch: "e1", rev: 1, cells: [] }), { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    const room = new Room({
+      trip,
+      current: () => trip,
+      onTrip: () => {},
+      onStatus: (status, online) => statuses.push([status, [...online]]),
+      onGone: () => {},
+      isOut: () => false,
+      onOut: () => {},
+    });
+    await tick();
+    room.listen("m1");
+    const stream = env.sources.at(-1)!;
+    assert.ok(stream);
+
+    // Status is still "connecting" while initial sync is in flight
+    stream.onmessage?.({ data: JSON.stringify({ epoch: "e1", rev: 1, online: ["m1", "m2"] }) });
+    assert.deepEqual(statuses.at(-1), ["connecting", []]);
+
+    // Once sync finishes and status becomes "live", online members are emitted
+    releaseSync();
+    await tick(30);
+    assert.deepEqual(statuses.at(-1), ["live", ["m1", "m2"]]);
+    stream.onmessage?.({ data: JSON.stringify({ epoch: "e1", rev: 1, online: ["m1"] }) });
+    assert.deepEqual(statuses.at(-1), ["live", ["m1"]]);
+    room.close();
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

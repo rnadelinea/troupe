@@ -110,13 +110,18 @@ function projectItem(raw: Loose): Loose {
   const base = withoutPlace(rest);
   if (hasPlace(alt)) {
     const slot1 = pickPlace(alt);
-    return swapped === true
-      ? { ...base, ...slot1, backup: { ...slot0, original: true } }
-      : { ...base, ...slot0, backup: slot1 };
+    if (swapped === true) {
+      return hasPlace(slot0)
+        ? { ...base, ...slot1, backup: { ...slot0, original: true } }
+        : { ...base, ...slot1 };
+    }
+    return { ...base, ...slot0, backup: slot1 };
   }
   if (hasPlace(legacyBackup)) {
     if (swapped === true && legacyBackup.original !== true) {
-      return { ...base, ...pickPlace(legacyBackup), backup: { ...slot0, original: true } };
+      return hasPlace(slot0)
+        ? { ...base, ...pickPlace(legacyBackup), backup: { ...slot0, original: true } }
+        : { ...base, ...pickPlace(legacyBackup) };
     }
     return { ...base, ...slot0, backup: legacyBackup };
   }
@@ -199,14 +204,35 @@ function compareList(
       const isItem = Boolean(shape.parts?.alt);
       const oldCanon = old && isItem ? canonicalizeItem(old) : old;
       const nextCanon = isItem ? canonicalizeItem(thing) : thing;
-      compare(oldCanon ?? {}, nextCanon, shape, base, out, cells);
       // Clear any legacy whole-object `backup` blob and populate `alt`/`swapped` once migrated.
-      if (isItem && cells.get(base + "backup")?.[0] != null) {
-        out.set(base + "backup", null);
-        if (nextCanon.alt) {
-          compare({}, nextCanon.alt as Loose, shape.parts!.alt, base + "alt/", out, cells);
+      const legacyBackup = isItem ? cells.get(base + "backup")?.[0] : undefined;
+      if (isItem && legacyBackup != null) {
+        let hasAltCells = false;
+        for (const p of cells.keys()) {
+          if (p.startsWith(base + "alt/")) {
+            hasAltCells = true;
+            break;
+          }
         }
-        if (nextCanon.swapped) out.set(base + "swapped", true);
+        if (old && isRecord(legacyBackup) && legacyBackup.original === true && !hasAltCells) {
+          // Raw cells still hold Place B in slot 0 with no alt/ cells; move Place A into slot 0 and Place B into alt/.
+          const { alt: nextAlt, swapped: nextSwapped, ...nextSlot0 } = nextCanon;
+          compare({ ...withoutPlace(old), ...pickPlace(old) }, nextSlot0, shape, base, out, cells);
+          if (nextAlt) compare({}, nextAlt as Loose, shape.parts!.alt, base + "alt/", out, cells);
+          if (nextSwapped) out.set(base + "swapped", true);
+          out.set(base + "backup", null);
+        } else {
+          compare(oldCanon ?? {}, nextCanon, shape, base, out, cells);
+          out.set(base + "backup", null);
+          if (nextCanon.alt && !hasAltCells) {
+            compare({}, nextCanon.alt as Loose, shape.parts!.alt, base + "alt/", out, cells);
+          }
+          if (nextCanon.swapped && cells.get(base + "swapped")?.[0] !== true) {
+            out.set(base + "swapped", true);
+          }
+        }
+      } else {
+        compare(oldCanon ?? {}, nextCanon, shape, base, out, cells);
       }
     }
   });

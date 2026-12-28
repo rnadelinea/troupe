@@ -43,13 +43,15 @@ export function findQuote(page, quote) {
   for (let i = page.indexOf(q); i >= 0; i = page.indexOf(q, i + 1)) {
     const before = page.slice(Math.max(0, i - 6), i);
     const after = page.slice(i + q.length, i + q.length + 6);
-    // Reject cuts inside digits, times, or space-separated thousands groups without breaking adjacent times like "09:00 17:00".
+    // Reject cuts inside digits, times, or space-separated thousands groups without breaking adjacent times/dates like "09:00 17:00".
     const badStart =
       /^\d/.test(q) &&
       (/(?:[\d.,:]|午前|午後|上午|下午|오전|오후|\b[ap]\.?m\.?)$/.test(before) ||
-        (/^\d{3}(?!\d)/.test(q) && /\d $/.test(before)));
+        (/^\d{3}(?!\d)/.test(q) && /\d $/.test(before) && !/(?::\d{2}|-\d{2}) $/.test(before)));
     const badEnd =
-      (/\d$/.test(q) && /^(?:\d| \d{3}(?!\d)|[.,:]\d|[ap]\.?m|時|시|万|만|千|천)/.test(after)) ||
+      (/\d$/.test(q) &&
+        (/^(?:\d|[.,:]\d|[ap]\.?m|時|시|万|만|千|천)/.test(after) ||
+          (/^ \d{3}(?!\d)/.test(after) && !/(?::\d{2}|-\d{2})$/.test(q)))) ||
       (/[時시h]$/.test(q) && /^(?:\d|半|반)/.test(after)) ||
       (/\d€$/.test(q) && /^\d\d(?![\d€])/.test(after));
     if (!badStart && !badEnd) return null;

@@ -102,20 +102,70 @@ function clamped(trip: Trip) {
 
 type TripMeta = Pick<FirestoreTripDoc, "ownerUid" | "memberUids" | "updatedAt" | "updatedByUid">;
 
-/** Puts a trip this account just made in the database, whole. */
-export async function createTripInFirestore(trip: Trip, uid: string): Promise<TripMeta | null> {
+function tripPatch(theirs: FirestoreTripDoc, merged: FirestoreTripDoc): Record<string, unknown> {
+  const payload = clamped(merged) as unknown as Record<string, unknown>;
+  const now = theirs as unknown as Record<string, unknown>;
+  const next = merged as unknown as Record<string, unknown>;
+  const patch: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(now), ...Object.keys(next)])) {
+    if (now[key] === next[key]) continue;
+    patch[key] = payload[key] === undefined ? deleteField() : stripForFirestore(payload[key]);
+  }
+  return patch;
+}
+
+/** Creates the trip doc in a transaction, rebasing instead of overwriting if it already exists. */
+export async function createTripDocInFirestore(
+  trip: Trip,
+  uid: string,
+  baseIfExists?: Trip | null
+): Promise<TripMeta | null> {
   const db = getFirestoreDb();
   if (!db) return null;
   const known = trip as Partial<FirestoreTripDoc>;
   const ownerUid = known.ownerUid ?? uid;
-  const meta: TripMeta = {
-    ownerUid,
-    memberUids: Array.from(new Set([...(known.memberUids ?? []), ownerUid, uid])),
-    updatedAt: new Date().toISOString(),
-    updatedByUid: uid,
-  };
-  await setDoc(doc(db, "trips", trip.id), stripForFirestore({ ...clamped(trip), ...meta }));
-  if (ownerUid === uid) await saveInviteCode(trip, uid);
+  const ref = doc(db, "trips", trip.id);
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    const updatedAt = new Date().toISOString();
+    if (!snap.exists()) {
+      const meta: TripMeta = {
+        ownerUid,
+        memberUids: Array.from(new Set([...(known.memberUids ?? []), ownerUid, uid])),
+        updatedAt,
+        updatedByUid: uid,
+      };
+      tx.set(ref, stripForFirestore({ ...clamped(trip), ...meta }));
+      return meta;
+    }
+    const theirs = snap.data() as FirestoreTripDoc;
+    const merged = rebase(theirs, baseIfExists ?? trip, trip);
+    if (merged !== theirs) {
+      tx.update(ref, { ...tripPatch(theirs, merged), updatedAt, updatedByUid: uid });
+      return {
+        ownerUid: theirs.ownerUid,
+        memberUids: merged.memberUids ?? theirs.memberUids,
+        updatedAt,
+        updatedByUid: uid,
+      };
+    }
+    return {
+      ownerUid: theirs.ownerUid,
+      memberUids: theirs.memberUids,
+      updatedAt: theirs.updatedAt,
+      updatedByUid: theirs.updatedByUid,
+    };
+  });
+}
+
+/** Puts a trip this account just made in the database, rebasing if a copy already arrived. */
+export async function createTripInFirestore(
+  trip: Trip,
+  uid: string,
+  baseIfExists?: Trip | null
+): Promise<TripMeta | null> {
+  const meta = await createTripDocInFirestore(trip, uid, baseIfExists);
+  if (meta && meta.ownerUid === uid) await saveInviteCode(trip, uid);
   return meta;
 }
 
@@ -133,15 +183,7 @@ async function mergeIntoFirestore(base: Trip, mine: Trip, uid: string): Promise<
     const theirs = snapshot.data() as FirestoreTripDoc;
     const merged = rebase(theirs, base, mine);
     if (merged === theirs) return;
-    const payload = clamped(merged) as unknown as Record<string, unknown>;
-    const now = theirs as unknown as Record<string, unknown>;
-    const next = merged as unknown as Record<string, unknown>;
-    const patch: Record<string, unknown> = {};
-    for (const key of new Set([...Object.keys(now), ...Object.keys(next)])) {
-      if (now[key] === next[key]) continue;
-      patch[key] = payload[key] === undefined ? deleteField() : stripForFirestore(payload[key]);
-    }
-    change.update(ref, { ...patch, updatedAt: new Date().toISOString(), updatedByUid: uid });
+    change.update(ref, { ...tripPatch(theirs, merged), updatedAt: new Date().toISOString(), updatedByUid: uid });
   });
 }
 
@@ -204,8 +246,8 @@ export async function deleteTripFromFirestore(
   if (inviteCode) {
     try {
       await deleteDoc(doc(db, "inviteCodes", inviteCode.toUpperCase()));
-    } catch {
-      // ignore if invite code doc was already removed
+    } catch (err) {
+      if (firestoreErrorCode(err) !== "not-found") throw err;
     }
   }
   await deleteDoc(doc(db, "trips", tripId));

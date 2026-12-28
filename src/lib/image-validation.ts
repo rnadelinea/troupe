@@ -1,6 +1,6 @@
 import type { ImageAttachment } from "../types/trip";
 
-export const IMAGE_DATA_URL_RE = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/]+={0,2})$/i;
+export const IMAGE_DATA_URL_RE = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/]+={0,2})$/;
 export const IMAGE_ID_RE = /^[\w-]{1,128}$/;
 export const MAX_DATA_URL_CHARS = 500_000;
 export const MAX_IMAGE_BYTES = 380_000;
@@ -23,6 +23,7 @@ export function parseImageDataUrl(dataUrl: unknown): ParsedImageDataUrl | null {
   const base64 = match[2];
   if (base64.length === 0 || base64.length % 4 === 1) return null;
   const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+  if (padding > 0 && base64.length % 4 !== 0) return null;
   const sizeBytes = Math.floor((base64.length * 3) / 4) - padding;
   if (sizeBytes < 1 || sizeBytes > MAX_IMAGE_BYTES) return null;
   return { mimeType, sizeBytes };
@@ -45,7 +46,10 @@ function clampDimension(value: unknown): number {
 function validIsoDate(value: unknown): string {
   if (typeof value === "string" && value.length >= 10 && value.length <= 40) {
     const parsed = Date.parse(value);
-    if (Number.isFinite(parsed)) return new Date(parsed).toISOString();
+    if (Number.isFinite(parsed)) {
+      const iso = new Date(parsed).toISOString();
+      if (/^\d{4}-/.test(iso)) return iso;
+    }
   }
   return new Date().toISOString();
 }

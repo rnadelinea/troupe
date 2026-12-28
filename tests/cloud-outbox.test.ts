@@ -372,3 +372,70 @@ test("openStore recovers after an IndexedDB open timeout instead of caching null
     });
   }
 });
+
+test("openStore closes late DB opened after onblocked", async () => {
+  const originalIdb = globalThis.indexedDB;
+  let closed = false;
+  try {
+    Object.defineProperty(globalThis, "indexedDB", {
+      configurable: true,
+      writable: true,
+      value: {
+        open() {
+          const req: Record<string, unknown> = {};
+          queueMicrotask(() => {
+            (req.onblocked as (() => void) | undefined)?.();
+          });
+          setTimeout(() => {
+            req.result = {
+              objectStoreNames: { contains: () => true },
+              close() { closed = true; },
+            };
+            (req.onsuccess as (() => void) | undefined)?.();
+          }, 20);
+          return req;
+        },
+      },
+    });
+    const store = openStore("troupe_blocked_test", "items", { timeoutMs: 200 });
+    const res = await store.run<string>("readonly", (s) => s.get("k1"));
+    assert.equal(res, null);
+    await new Promise((r) => setTimeout(r, 40));
+    assert.equal(closed, true, "late DB should be closed after onblocked");
+  } finally {
+    Object.defineProperty(globalThis, "indexedDB", {
+      configurable: true,
+      writable: true,
+      value: originalIdb,
+    });
+  }
+});
+
+test("unconfirmed fresh trip does not send, needsInvite is retained on !edited, and restore skips immediate send", async () => {
+  const { world, phone } = await start();
+  const made = { ...SEED_TRIPS[0], id: "trip-unconfirmed" } as Trip;
+  phone.trips = [made, ...phone.trips];
+  // Report trip-unconfirmed as pending write before local creation triggers send
+  phone.outbox.over([made], new Set(["trip-unconfirmed"]));
+  phone.outbox.edited(made);
+  phone.outbox.flush();
+  await settle();
+  assert.equal(world.sends, 0, "must not send unconfirmed fresh trip");
+
+  // Once confirmed with no edits, needsInvite keeps the entry alive until sent
+  phone.outbox.markInvitePending("trip-unconfirmed");
+  phone.outbox.over([{ ...made, ownerUid: "me", memberUids: ["me"], updatedAt: "1", updatedByUid: "me" }], new Set());
+  assert.equal(phone.outbox.waiting, true, "needsInvite must not be dropped on !edited");
+  assert.ok(world.disk.has("trip-unconfirmed"));
+
+  // restore() puts a dropped entry back in bases and disk without triggering an immediate send
+  const droppedBase = phone.outbox.drop("trip-unconfirmed")!;
+  assert.equal(world.disk.has("trip-unconfirmed"), false);
+  const sendsBeforeRestore = world.sends;
+  phone.outbox.restore(made, droppedBase);
+  await settle();
+  assert.equal(world.sends, sendsBeforeRestore, "restore must not trigger immediate send");
+  assert.equal(phone.outbox.waiting, true);
+  assert.ok(world.disk.has("trip-unconfirmed"));
+  phone.outbox.clear();
+});

@@ -584,10 +584,12 @@ function AddReelSheet({
     if (cover && accepted !== false) kept = true;
     decided = true;
     if (!kept) cleanupIfUnused(uploadedCover);
-    setUrl("");
-    setTitle("");
-    filled.current = "";
-    setError("");
+    if (accepted !== false || known(found.url)) {
+      setUrl("");
+      setTitle("");
+      filled.current = "";
+      setError("");
+    }
   }
 
   return (

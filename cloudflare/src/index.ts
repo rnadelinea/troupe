@@ -137,12 +137,19 @@ async function store(request: Request, env: Env, key: string, uid: string, types
   if (!request.body || !Number.isSafeInteger(bytes) || bytes <= 0) throw new Refusal(411, "Size missing");
   if (bytes > limit) throw new Refusal(413, "Too large");
   const stamp = await reserve(env, key, bytes, uid, tripId);
+  let written: R2Object | null;
   try {
-    // R2 refuses a body that isn't the length it was told
-    await env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
+    // R2 refuses a body that isn't the length it was told; never overwrite an existing object
+    written = await env.MEDIA.put(key, request.body, {
+      httpMetadata: { contentType: type },
+      onlyIf: { etagDoesNotMatch: "*" },
+    });
   } catch (error) {
     // Space stays booked if the file can't be removed, so the count is never too low
-    await env.MEDIA.delete(key);
+    const other = await env.LEDGER.prepare("SELECT 1 FROM objects WHERE key = ?1 AND created_at != ?2")
+      .bind(key, stamp)
+      .first();
+    if (!other) await env.MEDIA.delete(key);
     await release(env, key, stamp);
     throw error;
   }
@@ -152,9 +159,18 @@ async function store(request: Request, env: Env, key: string, uid: string, types
      AND (?3 = '' OR NOT EXISTS (SELECT 1 FROM usage WHERE scope = 'deleted:' || ?3))`
   ).bind(key, stamp, tripId).first();
   if (!stillBooked) {
-    await env.MEDIA.delete(key);
+    if (written) {
+      const other = await env.LEDGER.prepare("SELECT 1 FROM objects WHERE key = ?1 AND created_at != ?2")
+        .bind(key, stamp)
+        .first();
+      if (!other) await env.MEDIA.delete(key);
+    }
     await release(env, key, stamp);
     throw new Refusal(409, "Removed while uploading");
+  }
+  if (!written) {
+    await release(env, key, stamp);
+    throw new Refusal(409, "Already stored");
   }
   return Response.json({ key, bytes }, { status: 201 });
 }

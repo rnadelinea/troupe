@@ -265,6 +265,69 @@ test("Race A: deleting a trip during a delayed upload rolls back R2 and D1", asy
   assert.equal(await amount("user:ann"), 0);
 });
 
+test("stale PUT rollback does not delete a newer replacement at the same key", async () => {
+  const [ann, ben] = [await token("ann"), await token("ben")];
+  let controller;
+  const body = new ReadableStream({
+    start(c) {
+      controller = c;
+      c.enqueue(new Uint8Array(20).fill(1));
+    },
+  });
+  const put1Promise = mf.dispatchFetch("https://storage.test/v1/trips/trip-a/images/replace-race", {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + ann,
+      Origin: ORIGIN,
+      "Content-Type": "image/webp",
+      "Content-Length": "100",
+    },
+    body,
+    duplex: "half",
+  });
+  let booked = null;
+  for (let i = 0; i < 200 && !booked; i++) {
+    booked = await db.prepare("SELECT created_at FROM objects WHERE key = 'trips/trip-a/replace-race'").first();
+    if (!booked) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.ok(booked?.created_at, "PUT1 should have reserved space");
+  assert.equal(await status("DELETE", "trips/trip-a/images/replace-race", ann), 204);
+  const put2Res = await mf.dispatchFetch("https://storage.test/v1/trips/trip-a/images/replace-race", {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + ben,
+      Origin: ORIGIN,
+      "Content-Type": "image/webp",
+      "Content-Length": "60",
+    },
+    body: new Uint8Array(60).fill(2),
+  });
+  await put2Res.arrayBuffer();
+  assert.equal(put2Res.status, 201);
+  const row2 = await db.prepare("SELECT created_at, bytes, uid FROM objects WHERE key = 'trips/trip-a/replace-race'").first();
+  assert.ok(row2 && row2.created_at !== booked.created_at);
+
+  controller.enqueue(new Uint8Array(80).fill(1));
+  controller.close();
+  const put1Res = await put1Promise;
+  await put1Res.arrayBuffer();
+  assert.equal(put1Res.status, 409);
+
+  const got = await call("GET", "trips/trip-a/images/replace-race", ann);
+  assert.equal(got.status, 200);
+  const bytes = new Uint8Array(await got.arrayBuffer());
+  assert.equal(bytes.byteLength, 60);
+  assert.ok(bytes.every((b) => b === 2), "GET should return PUT2 bytes");
+  assert.deepEqual(
+    await db.prepare("SELECT created_at, bytes, uid FROM objects WHERE key = 'trips/trip-a/replace-race'").first(),
+    { created_at: row2.created_at, bytes: 60, uid: "ben" }
+  );
+  assert.equal(await amount("all"), 60);
+  assert.equal(await amount("user:ann"), 0);
+  assert.equal(await amount("user:ben"), 60);
+  assert.equal(await status("DELETE", "trips/trip-a/images/replace-race", ben), 204);
+});
+
 test("the monthly write cap holds, and deleting doesn't win writes back", async () => {
   const ann = await token("ann");
   await db.prepare("DELETE FROM usage WHERE scope LIKE 'day:%'").run();
