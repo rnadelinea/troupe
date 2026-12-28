@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { readTripFile } from "@/lib/trip-import";
 import { outsideGit, photosIn, plainFields, saveBackup, tripFile } from "../scripts/backup-cloud-trips.mjs";
 
@@ -36,7 +37,7 @@ test("a backed up trip comes back through the app's own import, photos included"
   const photoOf = async (id: string, p: { id: string }) => { asked.push(`${id}/${p.id}`); return webp; };
   const done = await saveBackup({ trips: [trip()], photoOf, into, now: new Date(2027, 0, 5) });
   assert.deepEqual(done, { day: "2027-01-05", trips: 1, added: 2, problems: [] });
-  assert.equal(statSync(join(into, "2027-01-05", "trip-a.json")).mode & 0o077, 0);
+  if (process.platform !== "win32") assert.equal(statSync(join(into, "2027-01-05", "trip-a.json")).mode & 0o077, 0);
   await saveBackup({ trips: [trip()], photoOf, into, now: new Date(2027, 0, 6) });
   assert.equal(asked.length, 2, "photos are only fetched once");
 
@@ -77,6 +78,6 @@ test("ids can't lead to another folder, and backups stay out of git", () => inFo
   assert.throws(() => tripFile(into, "2027-01-15", "../x"));
   assert.equal(photosIn(trip()).length, 2);
   assert.equal(outsideGit(join(into, "not", "made", "yet")), true);
-  assert.equal(outsideGit(new URL("../docs", import.meta.url).pathname), false);
+  assert.equal(outsideGit(fileURLToPath(new URL("../docs", import.meta.url))), false);
   assert.ok(readFileSync(new URL("../.gitignore", import.meta.url), "utf8").includes(".env*.local"));
 }));

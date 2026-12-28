@@ -97,7 +97,16 @@ const packPrefix = "troupe-pack-v1:" + root.pathname.replace(/\/$/, "") + ":";
 // Safari reads through a whole cache to open it: 0.8 seconds for a trip download of 1,600 photos. This one stays small
 const PHOTOS_KEPT = 300;
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-const photoPath = url => new URL(url).pathname.match(/^\/v1\/photos\/(.+\.webp)$/)?.[1];
+const photosOrigin = self.troupePhotosOrigin || "https://troupe-storage.troupe-07d.workers.dev";
+const photoPath = url => {
+  try {
+    const parsed = new URL(url);
+    if (parsed.origin !== photosOrigin) return undefined;
+    return parsed.pathname.match(/^\/v1\/photos\/(.+\.webp)$/)?.[1];
+  } catch {
+    return undefined;
+  }
+};
 
 /** Every photo in this phone's trip downloads, and where it is */
 let packs;
@@ -215,7 +224,7 @@ self.addEventListener("fetch", event => {
 body{margin:0;background:#192e4b;color:#fff;font:16px/1.45 system-ui;display:grid;place-items:center;min-height:100dvh;text-align:center}
 main{padding:24px}h1{font-size:24px}p{color:#d6e1f0}button{border:0;border-radius:24px;padding:12px 24px;font:inherit;color:#192e4b;background:#fff}
 </style>
-<main><h1>Can’t reach Troupe</h1><p>Check your internet and Tailscale connections.</p>
+<main><h1>Can’t reach Troupe</h1><p>Check your internet connection.</p>
 <button onclick="location.reload()">Try again</button></main>
 </html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } })));
 });

@@ -46,6 +46,7 @@ function worker(stores: Stores, site: Site | null, shell: { version: string; fil
     registration: { scope: ROOT },
     troupeAssets: assets,
     troupeShell: shell,
+    troupePhotosOrigin: "https://photos.test",
     addEventListener: (type: string, run: (event: unknown) => void) => { on[type] = run; },
     skipWaiting: async () => {},
     clients: { claim: async () => {} },
@@ -56,7 +57,7 @@ function worker(stores: Stores, site: Site | null, shell: { version: string; fil
     on[type]({ waitUntil: (p: Promise<unknown>) => { work = p; } });
     await work;
   };
-  const get = async (path: string, mode = "cors", destination = "") => {
+  const get = async (path: string, mode = "cors", destination = ""): Promise<string | undefined> => {
     let answer: Promise<Response> | undefined;
     let kept: Promise<unknown> | undefined;
     on.fetch({
@@ -64,7 +65,8 @@ function worker(stores: Stores, site: Site | null, shell: { version: string; fil
       respondWith: (p: Promise<Response>) => { answer = p; },
       waitUntil: (p: Promise<unknown>) => { kept = p; },
     });
-    const text = await (await answer!).text();
+    if (!answer) return undefined;
+    const text = await (await answer).text();
     await kept;
     return text;
   };
@@ -196,4 +198,20 @@ test("a photo that couldn't be loaded isn't kept", async () => {
   const stores: Stores = new Map();
   assert.equal(await see(worker(stores, new Map(), one.shell)), "missing");
   assert.equal(await see(worker(stores, new Map([[photo, "gion"]]), one.shell)), "gion");
+});
+
+test("photos from another origin are ignored", async () => {
+  const stores: Stores = new Map();
+  const other = "https://other.test/v1/photos/places/kyoto-gion.webp";
+  const sw = worker(stores, new Map([[other, "other"], [photo, "gion"]]), one.shell);
+  assert.equal(await sw.get(other, "no-cors", "image"), undefined);
+  assert.equal(await sw.get(photo, "no-cors", "image"), "gion");
+  assert.deepEqual(sw.asked, [photo]);
+});
+
+test("offline fallback page does not mention Tailscale", async () => {
+  const stores: Stores = new Map();
+  const html = await worker(stores, null, one.shell).get("", "navigate");
+  assert.ok(html && html.includes("Check your internet connection."));
+  assert.ok(!html.includes("Tailscale"));
 });

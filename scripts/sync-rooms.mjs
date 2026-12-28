@@ -49,8 +49,9 @@ export function createSync(dir) {
   /** Drops everything but the mark, which is how phones that were away find out. */
   function empty(key, room) {
     room.cells = new Map([[GONE, room.cells.get(GONE)]]);
+    const prefix = hash(key) + "-";
     for (const name of readdirSync(join(dir, "photos"))) {
-      if (name.startsWith(hash(key))) rmSync(join(dir, "photos", name), { force: true });
+      if (name.startsWith(prefix)) rmSync(join(dir, "photos", name), { force: true });
     }
     saveSoon(key, room);
   }
@@ -69,18 +70,42 @@ export function createSync(dir) {
   const close = () => {
     for (const [key, room] of rooms) {
       if (room.timer) { clearTimeout(room.timer); save(key, room); }
-      for (const res of room.listeners.keys()) res.end();
+      for (const [res, entry] of [...room.listeners]) {
+        entry.cleanup(false);
+        if (!res.destroyed && !res.writableEnded) {
+          try { res.end(); } catch {}
+        }
+      }
     }
   };
 
+  const safeWrite = (res, chunk) => {
+    if (res.destroyed || res.writableEnded) return false;
+    try {
+      res.write(chunk);
+      return true;
+    } catch {
+      return false;
+    }
+  };
   const news = (room) => JSON.stringify({
     epoch: room.epoch,
     rev: room.rev,
-    online: [...new Set(room.listeners.values())].filter(Boolean),
+    online: [...new Set([...room.listeners.values()].map((entry) => entry.member))].filter(Boolean),
   });
   const tell = (room) => {
     const text = `data: ${news(room)}\n\n`;
-    for (const res of room.listeners.keys()) res.write(text);
+    let broken = null;
+    for (const [res, entry] of room.listeners) {
+      if (!safeWrite(res, text)) {
+        broken ??= [];
+        broken.push(entry.cleanup);
+      }
+    }
+    if (broken) {
+      for (const cleanup of broken) cleanup(false);
+      if (room.listeners.size) tell(room);
+    }
   };
 
   const reply = (res, status, body) => {
@@ -107,18 +132,23 @@ export function createSync(dir) {
       }
       room.epoch = randomUUID();
     }
-    const fresh = [];
+    const fresh = new Map();
+    const sent = new Map();
     for (const entry of entries) {
       const [path, cell] = Array.isArray(entry) ? entry : [];
       if (typeof path !== "string" || !path || path.length > 400 || !Array.isArray(cell) || cell.length !== 2 ||
         typeof cell[1] !== "string" || !STAMP.test(cell[1])) {
         throw Object.assign(new Error("Not a change"), { status: 400 });
       }
-      const mine = room.cells.get(path);
-      if (!isGone(room) && (!mine || mine[1] < cell[1])) fresh.push([path, cell]);
+      const prevSent = sent.get(path);
+      if (!prevSent || prevSent[1] < cell[1]) sent.set(path, cell);
+      const mine = fresh.get(path) ?? room.cells.get(path);
+      if (!isGone(room) && (!mine || mine[1] < cell[1])) fresh.set(path, cell);
     }
-    if (room.cells.size + fresh.length > MAX_CELLS) throw Object.assign(new Error("Too large"), { status: 413 });
-    if (fresh.length) {
+    // Count only genuinely new keys (and exempt GONE so a full room can still be deleted)
+    const added = [...fresh.keys()].filter((path) => path !== GONE && !room.cells.has(path)).length;
+    if (added > 0 && room.cells.size + added > MAX_CELLS) throw Object.assign(new Error("Too large"), { status: 413 });
+    if (fresh.size) {
       room.rev += 1;
       for (const [path, [value, stamp]] of fresh) room.cells.set(path, [value, stamp, room.rev]);
       if (isGone(room)) empty(key, room);
@@ -127,7 +157,6 @@ export function createSync(dir) {
     }
     // A phone that last spoke to an older copy of this room gets everything
     const since = body.epoch === room.epoch && Number.isFinite(body.since) ? body.since : 0;
-    const sent = new Map(entries);
     const cells = [];
     for (const [path, [value, stamp, rev]] of room.cells) {
       if (rev > since && sent.get(path)?.[1] !== stamp) cells.push([path, [value, stamp]]);
@@ -139,15 +168,26 @@ export function createSync(dir) {
   function listen(key, req, res, member) {
     const room = open(key);
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no" });
-    room.listeners.set(res, member);
-    tell(room);
-    const beat = setInterval(() => res.write(": still here\n\n"), 20_000);
-    req.on("close", () => {
+    let done = false;
+    let beat;
+    const cleanup = (notify = true) => {
+      if (done) return;
+      done = true;
       clearInterval(beat);
       room.listeners.delete(res);
-      tell(room);
+      if (notify) tell(room);
       forget(key, room);
-    });
+    };
+    const onClose = () => cleanup(true);
+    beat = setInterval(() => {
+      if (!safeWrite(res, ": still here\n\n")) cleanup(true);
+    }, 20_000);
+    beat.unref?.();
+    room.listeners.set(res, { member, cleanup });
+    req.on("close", onClose);
+    res.on("close", onClose);
+    res.on("error", onClose);
+    tell(room);
   }
 
   /** Answers /api/sync requests. False means it's for something else. */
@@ -182,11 +222,17 @@ export function createSync(dir) {
           return data ? reply(res, 200, { data }) : reply(res, 404, {}), true;
         }
         if (req.method === "PUT") {
-          const { data } = JSON.parse(await read(req, MAX_PHOTO));
+          let parsed;
+          try { parsed = JSON.parse(await read(req, MAX_PHOTO)); } catch (error) {
+            throw error.status ? error : Object.assign(error, { status: 400 });
+          }
+          const data = parsed && typeof parsed === "object" ? parsed.data : undefined;
           if (typeof data !== "string" || !PHOTO.test(data)) return reply(res, 400, {}), true;
-          const mine = readdirSync(join(dir, "photos")).filter((name) => name.startsWith(hash(key))).length;
-          if (mine >= MAX_PHOTOS) return reply(res, 507, {}), true;
-          await writeFile(file, data);
+          const prefix = hash(key) + "-";
+          const fileName = prefix + hash(id);
+          const names = readdirSync(join(dir, "photos")).filter((name) => name.startsWith(prefix));
+          if (!names.includes(fileName) && names.length >= MAX_PHOTOS) return reply(res, 507, {}), true;
+          await writeFile(join(dir, "photos", fileName), data);
           return reply(res, 200, {}), true;
         }
       }

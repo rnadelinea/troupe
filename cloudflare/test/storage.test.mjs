@@ -9,9 +9,16 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
 
 const ORIGIN = "https://rnadelinea.github.io";
-const members = { "trip-a": ["ann", "ben"], "trip-b": ["ann"] };
-let mf, keys, stranger, jwks, db, asked = 0;
+const members = {
+  "trip-a": ["ann", "ben"],
+  "trip-b": ["ann"],
+  "trip-del": ["ann", "ben"],
+  "trip-race-a": ["ann", "ben"],
+  "trip-race-b": ["ann", "ben"],
+};
+let mf, keys, stranger, jwks, db, reelMod, asked = 0;
 const visited = [];
+let coverHits = 0;
 
 const token = (uid, { key = keys.privateKey, google = true, aud = "troupe-trip-planner", exp = "1h" } = {}) =>
   new SignJWT({ firebase: { identities: google ? { "google.com": ["1"] } : {} } })
@@ -29,8 +36,34 @@ function otherApp(url) {
     return Response.json({ title: "Snowy Kyoto ❄️\n#kyoto" });
   }
   if (url.hostname === "vt.tiktok.com") return go(url.pathname.includes("evil") ? "https://evil.test/x" : "https://www.tiktok.com/@ann.b/video/7498855915282615582?_r=1");
-  if (url.pathname.startsWith("/@")) return page(url.pathname.endsWith("7000000000000000001") ? '"webapp.video-detail":{"statusCode":10204,"statusMsg":"no"}' : '"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7498855915282615582","desc":"Say \\"hi\\" to \\u4eac\\u90fd","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fa.image?x=1"}}');
-  if (/tiktokcdn-eu|fbcdn/.test(url.hostname)) return new Response("JPEG", { headers: { "Content-Type": "image/jpeg" } });
+  if (url.pathname.startsWith("/@")) {
+    if (url.pathname.endsWith("7000000000000000001")) return page('"webapp.video-detail":{"statusCode":10204,"statusMsg":"no"}');
+    if (url.pathname.endsWith("7000000000000000002")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000002","desc":"Bad \\u12 escape","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fa.image?x=1"}}');
+    if (url.pathname.endsWith("7000000000000000003")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000003","desc":"Port cover","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com:8443\\u002Fblocked.image"}}');
+    if (url.pathname.endsWith("7000000000000000004")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000004","desc":"User cover","video":{"cover":"https:\\u002F\\u002Fuser@p16-sign.tiktokcdn-eu.com\\u002Fblocked.image"}}');
+    if (url.pathname.endsWith("7000000000000000005")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000005","desc":"Pass cover","video":{"cover":"https:\\u002F\\u002F:pass@p16-sign.tiktokcdn-eu.com\\u002Fblocked.image"}}');
+    if (url.pathname.endsWith("7000000000000000006")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000006","desc":"Huge cover","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fhuge.image"}}');
+    if (url.pathname.endsWith("7000000000000000007")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000007","desc":"Empty cover","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fempty.image"}}');
+    if (url.pathname.endsWith("7000000000000000008")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000008","desc":"Upper type","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fupper.image"}}');
+    if (url.pathname.endsWith("7000000000000000009")) return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7000000000000000009","desc":"Good caption","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002F\\u12"}}');
+    return page('"webapp.video-detail":{"itemInfo":{"itemStruct":{"id":"7498855915282615582","desc":"Say \\"hi\\" to \\u4eac\\u90fd","video":{"cover":"https:\\u002F\\u002Fp16-sign.tiktokcdn-eu.com\\u002Fa.image?x=1"}}');
+  }
+  if (/tiktokcdn-eu|fbcdn/.test(url.hostname)) {
+    if (url.pathname === "/blocked.image") { coverHits += 1; return new Response("JPEG", { headers: { "Content-Type": "image/jpeg" } }); }
+    if (url.pathname === "/empty.image") return new Response(new Uint8Array(0), { headers: { "Content-Type": "image/jpeg" } });
+    if (url.pathname === "/upper.image") return new Response("JPEG", { headers: { "Content-Type": " IMAGE/JPEG ; charset=utf-8" } });
+    if (url.pathname === "/huge.image") {
+      const chunk = new Uint8Array(200_000).fill(1);
+      const stream = new ReadableStream({
+        start(controller) {
+          for (let i = 0; i < 4; i++) controller.enqueue(chunk);
+          controller.close();
+        },
+      });
+      return new Response(stream, { headers: { "Content-Type": "image/jpeg" } });
+    }
+    return new Response("JPEG", { headers: { "Content-Type": "image/jpeg" } });
+  }
   if (url.pathname === "/share/v/signin1/") return go("https://www.facebook.com/login/?next=" + encodeURIComponent("https://www.facebook.com/reel/3786848554824562/?x=1"));
   if (url.pathname === "/share/v/plain12/") return new Response('<html><head><meta property="og:url" content="https://www.facebook.com/a/videos/b-c/3786848554824562/" /></head></html>');
   if (url.pathname === "/share/r/1ABCdefGhi/") return go("/reel/3786848554824562/?rdid=x");
@@ -47,6 +80,7 @@ before(async () => {
     entryPoints: [fileURLToPath(new URL("../src/" + file, import.meta.url))],
     bundle: true, write: false, format: "esm", target: "es2022", conditions: ["workerd"],
   })).outputFiles[0].text;
+  reelMod = await import("data:text/javascript;base64," + Buffer.from(await bundled("reel.ts")).toString("base64"));
   mf = new Miniflare(convertV4MiniflareOptions({ workers: [{
     name: "storage",
     modules: true,
@@ -168,18 +202,67 @@ test("wrong files are refused before anything is stored", async () => {
 test("the caps hold when uploads arrive together, and deleting a trip frees its space", async () => {
   const [ann, ben] = [await token("ann"), await token("ben")];
   const many = (who, name) => Promise.all(Array.from({ length: 8 }, (_, i) =>
-    status("PUT", `trips/trip-a/images/${name}${i}`, who, { size: 100 })));
+    status("PUT", `trips/trip-del/images/${name}${i}`, who, { size: 100 })));
   const mine = await many(ann, "a");
   assert.equal(mine.filter((s) => s === 201).length, 5, "500 bytes each");
   assert.equal(mine.filter((s) => s === 507).length, 3);
   assert.equal((await many(ben, "b")).filter((s) => s === 201).length, 5);
   assert.equal(await amount("all"), 1000);
   assert.equal(await status("PUT", "photos/places/full.webp", "test-admin", { size: 1 }), 507);
-  assert.equal(await status("DELETE", "trips/trip-a", ben), 403, "only the owner");
+  assert.equal(await status("DELETE", "trips/trip-del", ben), 403, "only the owner");
   assert.equal(await amount("all"), 1000);
-  assert.equal(await status("DELETE", "trips/trip-a", ann), 204);
+  assert.equal(await status("DELETE", "trips/trip-del", ann), 204);
   assert.equal(await amount("all"), 0);
   assert.equal((await (await mf.getR2Bucket("MEDIA")).list()).objects.length, 0);
+});
+
+test("Race B: uploading to a deleted trip is rejected with 410 and leaves no residue", async () => {
+  const ann = await token("ann");
+  assert.equal(await status("DELETE", "trips/trip-race-b", ann), 204);
+  assert.equal(await status("PUT", "trips/trip-race-b/images/late", ann, { size: 10 }), 410);
+  assert.equal(await db.prepare("SELECT 1 FROM objects WHERE key = 'trips/trip-race-b/late'").first(), null);
+  assert.equal(await (await mf.getR2Bucket("MEDIA")).get("trips/trip-race-b/late"), null);
+  assert.equal(await amount("all"), 0);
+  assert.equal(await amount("user:ann"), 0);
+});
+
+test("Race A: deleting a trip during a delayed upload rolls back R2 and D1", async () => {
+  const ann = await token("ann");
+  let controller;
+  const body = new ReadableStream({
+    start(c) {
+      controller = c;
+      c.enqueue(new Uint8Array(20).fill(5));
+    },
+  });
+  const putPromise = mf.dispatchFetch("https://storage.test/v1/trips/trip-race-a/images/inflight", {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + ann,
+      Origin: ORIGIN,
+      "Content-Type": "image/webp",
+      "Content-Length": "100",
+    },
+    body,
+    duplex: "half",
+  });
+  // Wait until reserve() commits before deleting the trip
+  let booked = null;
+  for (let i = 0; i < 200 && !booked; i++) {
+    booked = await db.prepare("SELECT 1 FROM objects WHERE key = 'trips/trip-race-a/inflight'").first();
+    if (!booked) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.ok(booked, "upload should have reserved space");
+  assert.equal(await status("DELETE", "trips/trip-race-a", ann), 204);
+  controller.enqueue(new Uint8Array(80).fill(5));
+  controller.close();
+  const res = await putPromise;
+  await res.arrayBuffer();
+  assert.equal(res.status, 409);
+  assert.equal(await db.prepare("SELECT 1 FROM objects WHERE key = 'trips/trip-race-a/inflight'").first(), null);
+  assert.equal(await (await mf.getR2Bucket("MEDIA")).get("trips/trip-race-a/inflight"), null);
+  assert.equal(await amount("all"), 0);
+  assert.equal(await amount("user:ann"), 0);
 });
 
 test("the monthly write cap holds, and deleting doesn't win writes back", async () => {
@@ -241,12 +324,89 @@ test("a reel's caption and full link are found for someone signed in", async () 
   assert.equal(await look("https://www.facebook.com/share/r/loop123/"), 404);
 
   assert.equal(await look("https://vt.tiktok.com/evil123/"), 404);
-  for (const bad of ["https://evil.test/", "https://facebook.com.evil.test/reel/3786848554824562", "https://x@www.facebook.com/reel/1", "https://www.facebook.com:8443/", "ftp://www.facebook.com/", ""])
+  for (const bad of ["https://evil.test/", "https://facebook.com.evil.test/reel/3786848554824562", "https://x@www.facebook.com/reel/1", "https://:pass@www.facebook.com/reel/12345678/", "https://www.facebook.com:8443/", "ftp://www.facebook.com/", ""])
     assert.equal(await look(bad), 400, bad);
   assert.ok(!visited.includes("evil.test"), "never leaves those sites");
   const asked = visited.length;
   assert.equal(await status("GET", "reel?url=" + encodeURIComponent(instagram)), 401);
   assert.equal(visited.length, asked);
+});
+
+test("coverImage checks URL parts, normalizes content type, rejects empty bodies and aborts oversized streams", async () => {
+  const eve = await token("eve");
+  const lookOk = async (url) => {
+    const res = await call("GET", "reel?url=" + encodeURIComponent(url), eve);
+    assert.equal(res.status, 200, url);
+    return res.json();
+  };
+  coverHits = 0;
+  for (const id of ["7000000000000000003", "7000000000000000004", "7000000000000000005"]) {
+    const result = await lookOk(`https://www.tiktok.com/@a/video/${id}`);
+    assert.equal(result.cover, undefined, id);
+  }
+  assert.equal(coverHits, 0, "cover URLs with port, username, or password are never fetched");
+
+  const huge = await lookOk("https://www.tiktok.com/@a/video/7000000000000000006");
+  assert.equal(huge.cover, undefined);
+
+  const empty = await lookOk("https://www.tiktok.com/@a/video/7000000000000000007");
+  assert.equal(empty.cover, undefined);
+
+  const upper = await lookOk("https://www.tiktok.com/@a/video/7000000000000000008");
+  assert.equal(upper.cover, "data:image/jpeg;base64," + btoa("JPEG"));
+
+  // Direct check proves the reader is canceled right after crossing MAX_COVER (600_000)
+  // without buffering the rest of a chunked stream (Miniflare's HTTP bridge buffers outbound bodies)
+  const originalFetch = globalThis.fetch;
+  try {
+    let fetchCalls = 0;
+    globalThis.fetch = async () => { fetchCalls += 1; throw new Error("should not fetch"); };
+    const signal = new AbortController().signal;
+    for (const bad of [
+      "https://p16-sign.tiktokcdn-eu.com:8443/a.image",
+      "https://user@p16-sign.tiktokcdn-eu.com/a.image",
+      "https://:pass@p16-sign.tiktokcdn-eu.com/a.image",
+    ]) assert.equal(await reelMod.coverImage(bad, signal), undefined, bad);
+    assert.equal(fetchCalls, 0);
+
+    let chunks = 0;
+    let canceled = false;
+    globalThis.fetch = async () => new Response(new ReadableStream({
+      pull(controller) {
+        if (chunks >= 10) { controller.close(); return; }
+        chunks += 1;
+        controller.enqueue(new Uint8Array(200_000).fill(1));
+      },
+      cancel() { canceled = true; },
+    }, { highWaterMark: 0 }), { headers: { "Content-Type": "image/jpeg" } });
+    assert.equal(await reelMod.coverImage("https://p16-sign.tiktokcdn-eu.com/huge.image", signal), undefined);
+    assert.equal(canceled, true, "oversized stream must be canceled");
+    assert.equal(chunks, 4, "must stop on the first chunk that pushes total over MAX_COVER");
+
+    globalThis.fetch = async () => ({ ok: true, headers: new Headers({ "Content-Type": "image/jpeg" }), body: null });
+    assert.equal(await reelMod.coverImage("https://p16-sign.tiktokcdn-eu.com/nobody.image", signal), undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("TikTok malformed escape returns partial metadata instead of dropping the lookup", async () => {
+  const fay = await token("fay");
+  const lookOk = async (url) => {
+    const res = await call("GET", "reel?url=" + encodeURIComponent(url), fay);
+    assert.equal(res.status, 200, url);
+    return res.json();
+  };
+  const cover = "data:image/jpeg;base64," + btoa("JPEG");
+  assert.deepEqual(await lookOk("https://www.tiktok.com/@a/video/7000000000000000002"), {
+    url: "https://www.tiktok.com/@a/video/7000000000000000002",
+    caption: "",
+    cover,
+  });
+  assert.deepEqual(await lookOk("https://www.tiktok.com/@a/video/7000000000000000009"), {
+    url: "https://www.tiktok.com/@a/video/7000000000000000009",
+    caption: "Good caption",
+  });
 });
 
 test("one person's daily lookups stop at their own cap", async () => {

@@ -93,6 +93,7 @@ service cloud.firestore {
     // After a handover the code's own ownerUid still names the previous owner.
     function isInvitedTripOwner() {
       return isAuthenticated() &&
+             exists(/databases/$(database)/documents/trips/$(resource.data.tripId)) &&
              request.auth.uid == get(/databases/$(database)/documents/trips/$(resource.data.tripId)).data.ownerUid;
     }
 
@@ -200,15 +201,17 @@ service cloud.firestore {
              hasRequiredFields(data, fields) &&
              isValidString(data.id, 1, 128) &&
              data.id == imageId &&
+             data.id.matches('^[A-Za-z0-9_-]{1,128}$') &&
              isValidString(data.tripId, 1, 128) &&
              data.tripId == tripId &&
              isValidString(data.label, 1, 120) &&
-             isValidString(data.dataUrl, 20, 500000) &&
-             data.dataUrl.matches('^data:image/(webp|jpeg|png);base64,.*') &&
              data.mimeType in ['image/webp', 'image/jpeg', 'image/png'] &&
+             isValidString(data.dataUrl, 20, 500000) &&
+             data.dataUrl.matches('^data:' + data.mimeType + ';base64,[A-Za-z0-9+/].*') &&
              data.width is int && data.width > 0 && data.width <= 4096 &&
              data.height is int && data.height > 0 && data.height <= 4096 &&
              data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 450000 &&
+             data.sizeBytes <= data.dataUrl.size() &&
              isValidString(data.uploadedBy, 1, 128) &&
              isValidString(data.uploadedByUid, 1, 128) &&
              data.uploadedByUid == request.auth.uid &&
@@ -405,15 +408,18 @@ service cloud.firestore {
       allow create: if isAuthenticated() &&
                        isValidInviteCode(request.resource.data, code) &&
                        uidUnchanged() &&
+                       exists(/databases/$(database)/documents/trips/$(request.resource.data.tripId)) &&
                        request.auth.uid == get(/databases/$(database)/documents/trips/$(request.resource.data.tripId)).data.ownerUid;
 
-      // Only the owner may update (e.g., tripTitle), preserving immutable fields
-      allow update: if (isDocOwner() || isInvitedTripOwner()) &&
+      // Only the current trip owner may update (e.g., tripTitle), preserving immutable fields.
+      // After a handover the code's own ownerUid still names the previous owner.
+      allow update: if isInvitedTripOwner() &&
                        isValidInviteCode(request.resource.data, code) &&
                        areImmutableFieldsUnchanged(['tripId', 'ownerUid', 'createdAt']);
 
-      // Only the owner may delete the invite code
-      allow delete: if isDocOwner() || isInvitedTripOwner();
+      // Current trip owner may delete, or the original code owner if the trip doc is already gone.
+      allow delete: if isInvitedTripOwner() ||
+                       (!exists(/databases/$(database)/documents/trips/$(resource.data.tripId)) && isDocOwner());
     }
 
     // Default deny-all fallback for all other collections and subcollections

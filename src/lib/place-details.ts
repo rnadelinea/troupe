@@ -14,9 +14,23 @@ export interface CityDetails {
 }
 
 const loading = new Map<string, Promise<void>>();
+const pendingRetry = new Set<string>();
+let listeningOnline = false;
 const waiting = new Set<() => void>();
 let version = 0;
 let telling: ReturnType<typeof setTimeout> | undefined;
+
+function scheduleRetry(slug: string) {
+  pendingRetry.add(slug);
+  if (listeningOnline || typeof window === "undefined") return;
+  listeningOnline = true;
+  window.addEventListener("online", () => {
+    listeningOnline = false;
+    const slugs = [...pendingRetry];
+    pendingRetry.clear();
+    slugs.forEach((s) => void loadCityDetails(s));
+  }, { once: true });
+}
 
 /** From here on checkedPhoto, placeFacts and klookOptions know the city's places */
 export function addPlaceDetails({ city, photos, facts, klook }: CityDetails) {
@@ -43,16 +57,17 @@ export function loadCityDetails(slug: string): Promise<void> {
     task = fetch(url)
       .then(async (res) => {
         if (!res.ok) throw new Error(`${res.status}`);
+        pendingRetry.delete(slug);
         addPlaceDetails(await res.json());
         // The first time the app opens, its worker isn't there yet to keep the file for later without a connection
-        const worker = navigator.serviceWorker;
+        const worker = typeof navigator !== "undefined" ? navigator.serviceWorker : undefined;
         if (worker && !worker.controller) {
           worker.addEventListener("controllerchange", () => void fetch(url).catch(() => {}), { once: true });
         }
       })
       .catch(() => {
         loading.delete(slug);
-        window.addEventListener("online", () => void loadCityDetails(slug), { once: true });
+        scheduleRetry(slug);
       });
     loading.set(slug, task);
   }

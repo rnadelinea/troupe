@@ -56,6 +56,10 @@ jobs:
         continue-on-error: true
         run: node scripts/check-fares.mjs
 
+      - name: Put back fares that weren't right
+        if: steps.fares.outcome == 'failure'
+        run: git checkout -- public/transit/fares.json
+
       - name: Rebuild timetables and buses
         id: files
         timeout-minutes: 20
@@ -78,6 +82,10 @@ jobs:
         if: env.EVERYTHING == 'true'
         continue-on-error: true
         run: node scripts/build-walks.mjs
+
+      - name: Put back walks that weren't right
+        if: steps.walks.outcome == 'failure'
+        run: git checkout -- public/transit/seoul-walks.json public/transit/busan-walks.json
 
       - name: Check when manually collected times expire
         id: manual

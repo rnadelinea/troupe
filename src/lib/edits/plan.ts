@@ -158,33 +158,50 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
 
   /** Trades a stop with its backup. Doing it again trades them back */
   function handleSwapBackup(itemId: string) {
-    const item = activeTrip.items.find((i) => i.id === itemId);
-    if (!item) return showToast("That stop was removed.");
-    if (!item.backup) return showToast("That backup was removed.");
-    if (item.locked || activeTrip.days.find((d) => d.id === item.dayId)?.locked) {
-      return showToast(`Unlock ${item.locked ? item.title : "the day"} to swap it`);
-    }
-    const { title } = item.backup;
-    const event = createActivityEvent({
-      tripId: activeTrip.id,
-      actorId: currentUser.id,
-      actionType: "item_updated",
-      dayId: item.dayId,
-      entityTitle: title,
-      summary: `swapped ${item.title} for ${title}`,
+    let beforeTrip: Trip | null = null;
+    let swappedTo: string | null = null;
+    let swappedDayId: string | null = null;
+    let blocked: string | null = null;
+    const saved = mutateActiveTrip((t) => {
+      const live = t.items.find((i) => i.id === itemId);
+      if (!live) {
+        blocked = "That stop was removed.";
+        return t;
+      }
+      if (!live.backup) {
+        blocked = "That backup was removed.";
+        return t;
+      }
+      if (live.locked || t.days.find((d) => d.id === live.dayId)?.locked) {
+        blocked = `Unlock ${live.locked ? live.title : "the day"} to swap it`;
+        return t;
+      }
+      beforeTrip = t;
+      swappedTo = live.backup.title;
+      swappedDayId = live.dayId;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "item_updated",
+        dayId: live.dayId,
+        entityTitle: swappedTo,
+        summary: `swapped ${live.title} for ${swappedTo}`,
+      });
+      return {
+        ...t,
+        items: t.items.map((i) => i.id === itemId
+          ? { ...withBackupIn(i), updatedBy: currentUser.id, updatedAt: new Date().toISOString() }
+          : i),
+        activityLog: [event, ...t.activityLog],
+      };
     });
-    const saved = mutateActiveTrip((t) => ({
-      ...t,
-      items: t.items.map((i) => i.id === itemId
-        ? { ...withBackupIn(i), updatedBy: currentUser.id, updatedAt: new Date().toISOString() }
-        : i),
-      activityLog: [event, ...t.activityLog],
-    }));
+    if (blocked) return showToast(blocked);
+    if (!saved || !swappedTo || !swappedDayId || !beforeTrip) return;
     // A planned ride keeps going to the place that was there before
-    const day = saved ? getSortedDayTimedItems(saved, item.dayId) : [];
+    const day = getSortedDayTimedItems(saved, swappedDayId);
     const at = day.findIndex((i) => i.id === itemId);
-    const rides = [day[at - 1], day[at + 1]].some((i) => i?.ride);
-    if (saved) showToast(rides ? "Swapped. Check your rides" : withRideNote(`Swapped to ${title}`, activeTrip, saved), true);
+    const rides = at >= 0 && [day[at - 1], day[at + 1]].some((i) => i?.ride);
+    showToast(rides ? "Swapped. Check your rides" : withRideNote(`Swapped to ${swappedTo}`, beforeTrip, saved), true);
   }
 
   /** Looks up where a stop typed by hand is, so it can go on the map. An address typed for it says more than its name */

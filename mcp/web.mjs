@@ -166,7 +166,7 @@ export function createWeb({ resolve, allow = [], port, plainHttp = false, delay 
 
   async function dial(url, secure) {
     const host = url.hostname;
-    if (isIP(host.replace(/^\[|\]$/g, "")) || !host.includes(".") || /\.(?:local|localhost|internal|lan|home|arpa)\.?$/.test(host)) {
+    if (isIP(host.replace(/^\[|\]$/g, "")) || !host.includes(".") || /(?:^|\.)(?:local|localhost|internal|lan|home|arpa)\.?$/.test(host)) {
       throw new Unusable("refused", "That address isn't a public website.");
     }
     const answers = await find(host).catch(() => {

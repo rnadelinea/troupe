@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cellOf, dayWeather, forecastUrl, inReach, readForecasts, skyOf, stopWeather, weatherSpots, type Forecast } from "@/lib/weather";
+import { acquireCells, parseCachedForecasts, releaseCells } from "@/lib/use-weather";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import type { ItineraryItem, Trip, TripDay } from "@/types/trip";
 
@@ -103,4 +104,39 @@ test("each stop goes by where it is", () => {
   assert.equal(stops.has("ride"), false);
   assert.equal(stops.get("leave"), "14.51,121.02");
   assert.equal(stops.has("air"), false);
+});
+
+test("wanted cells are ref-counted so releasing one consumer keeps shared cells", () => {
+  const counts = new Map<string, number>();
+  acquireCells(["35.01,135.77", "34.69,135.50"], counts);
+  acquireCells(["35.01,135.77"], counts);
+  assert.equal(counts.get("35.01,135.77"), 2);
+  assert.equal(counts.get("34.69,135.50"), 1);
+
+  releaseCells(["35.01,135.77", "34.69,135.50"], counts);
+  assert.equal(counts.get("35.01,135.77"), 1);
+  assert.equal(counts.has("34.69,135.50"), false);
+
+  releaseCells(["35.01,135.77", "missing"], counts);
+  assert.equal(counts.size, 0);
+});
+
+test("malformed cached weather entries are skipped without throwing", () => {
+  const now = 1_700_000_000_000;
+  const good: Forecast = { at: now - 1000, start: START, temps: [5], codes: [0], light: [1] };
+  const raw = JSON.stringify({
+    good,
+    nullEntry: null,
+    missingAt: { start: START, temps: [5], codes: [0], light: [1] },
+    badAtType: { at: "yesterday", start: START, temps: [5], codes: [0], light: [1] },
+    missingStart: { at: now - 1000, temps: [5], codes: [0], light: [1] },
+    badArrays: { at: now - 1000, start: START, temps: null, codes: [0], light: [1] },
+    stale: { at: now - 25 * 3_600_000, start: START, temps: [5], codes: [0], light: [1] },
+  });
+  const parsed = parseCachedForecasts(raw, now);
+  assert.deepEqual([...parsed.keys()], ["good"]);
+  assert.deepEqual(parsed.get("good"), good);
+  assert.equal(parseCachedForecasts("not json", now).size, 0);
+  assert.equal(parseCachedForecasts("[]", now).size, 0);
+  assert.equal(parseCachedForecasts(null, now).size, 0);
 });

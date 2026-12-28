@@ -37,11 +37,9 @@
 - **Multi-Currency → PHP (`₱`) Rollups:** Enter or fetch estimates in 12 currencies (`PHP`, `JPY`, `KRW`, `USD`, `SGD`, `THB`, `TWD`, `HKD`, `EUR`, `GBP`, `AUD`, `VND`) and automatically convert per-person and group totals to **PHP** using live exchange rates.
 - **Overview Timeline & Responsive Table:** Review total stops, multi-currency breakdowns, and category rollups in either a chronological Timeline or a mobile-stacked Table view.
 
-### Offline Summary Exports (PNG Cards, PDF) & Google Slides Deck
+### Offline Summary Exports (PNG Cards, PDF & Calendar)
 - **At-a-Glance PNG Cards:** Render crisp 1080px phone-friendly PNG summary cards (Full Trip Glance or individual Day cards) to save in your photo gallery for instant offline reference while traveling.
 - **Offline Travel PDF:** Download a clean multi-page A4 `.pdf` itinerary with PHP multi-currency budget rollups, flights/PNRs, notes, and pre-trip checklists.
-- **Google Slides Presentation (`.pptx`):** Generate a styled 16:9 presentation deck (Cover, PHP Budget Overview, Flights & Checklist, 1 slide per day, Saved Places & clickable Reels/Links) ready to import directly into Google Slides at **\$0 cost**.
-
 - **Calendar File (`.ics`):** Import every stop into a phone calendar in the destination's time zone, with an alert before the last train home.
 
 ### Japan Winter Guide & On-the-Day Tools
@@ -139,7 +137,7 @@ src/
 │   ├── ActivityTab.tsx      # Companions management, invite link & filterable Activity Log
 │   ├── ChecklistSection.tsx # Reusable multi-assignee collaborative checklist with per-person ticks
 │   ├── IdentityModal.tsx    # Locked per-device identity, invite join flow & 2-step profile switch
-│   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & Google Slides deck exporter
+│   ├── ExportShareModal.tsx # Offline PNG glance cards, PDF itinerary & .ics calendar exporter
 │   ├── AddPlaceModal.tsx    # Places search, Klook URL/search & custom place sheet
 │   ├── GuideCard.tsx        # Hours, access, alerts and links from the place guide
 │   ├── ReelsTab.tsx         # Feed of shared and guide reels

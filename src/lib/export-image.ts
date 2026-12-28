@@ -1,4 +1,3 @@
-import { railwayLogo } from "@/lib/brands";
 import { tripRoute } from "@/lib/trip-route";
 import { withFlightStops } from "@/lib/bookings";
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
@@ -37,6 +36,14 @@ export const EDGE = "#d3d4ce";
 const LINE = "#e3e3dd";
 const RIDE_INK = "#243a5e";
 const FAMILY = 'Familjen, -apple-system, "Segoe UI", system-ui, sans-serif';
+export const MAX_CANVAS_AREA = 16_000_000;
+
+/** Caps canvas pixel area under mobile Safari's ~16M px^2 limit. */
+export function safeCanvasScale(width: number, height: number, scale = 1): number {
+  const area = width * height * scale * scale;
+  if (!Number.isFinite(area) || area <= 0 || area <= MAX_CANVAS_AREA) return scale;
+  return Math.sqrt(MAX_CANVAS_AREA / (width * height));
+}
 
 export interface PlacedText {
   text: string;
@@ -55,13 +62,18 @@ interface Block {
   height: number;
   /** Stays on the same page as the block after it */
   keep?: boolean;
+  /** Vertical spacer only; a page with nothing else is dropped */
+  blank?: boolean;
   draw: (pen: Pen, y: number) => void;
 }
 type Weight = 400 | 500 | 600 | 700;
 
 class Pen {
   texts: PlacedText[] = [];
-  constructor(readonly ctx: CanvasRenderingContext2D) {}
+  readonly ctx: CanvasRenderingContext2D;
+  constructor(ctx: CanvasRenderingContext2D) {
+    this.ctx = ctx;
+  }
 
   text(
     text: string,
@@ -103,8 +115,8 @@ class Pen {
 }
 
 /** Breaks text to a width. Past `max` lines it ends in an ellipsis. */
-function wrap(
-  ctx: CanvasRenderingContext2D,
+export function wrap(
+  ctx: { font: string; measureText(text: string): { width: number } },
   text: string,
   width: number,
   size: number,
@@ -117,6 +129,7 @@ function wrap(
   for (const paragraph of text.split(/\n+/)) {
     let line = "";
     for (const word of paragraph.trim().split(/\s+/)) {
+      if (!word) continue;
       const longer = line ? `${line} ${word}` : word;
       if (fits(longer)) {
         line = longer;
@@ -125,19 +138,22 @@ function wrap(
       if (line) lines.push(line);
       line = word;
       // Japanese and long addresses have no spaces to break at
-      while (!fits(line)) {
-        let cut = line.length - 1;
-        while (cut > 1 && !fits(line.slice(0, cut))) cut--;
-        lines.push(line.slice(0, cut));
-        line = line.slice(cut);
+      while (line.length > 1 && !fits(line)) {
+        const chars = [...line];
+        if (chars.length <= 1) break;
+        let cut = chars.length - 1;
+        while (cut > 1 && !fits(chars.slice(0, cut).join(""))) cut--;
+        cut = Math.max(1, cut);
+        lines.push(chars.slice(0, cut).join(""));
+        line = chars.slice(cut).join("");
       }
     }
     if (line) lines.push(line);
   }
   if (lines.length <= max) return lines;
-  let last = lines[max - 1];
-  while (last && !fits(`${last}…`)) last = last.slice(0, -1);
-  return [...lines.slice(0, max - 1), `${last.trimEnd()}…`];
+  const lastChars = [...lines[max - 1]];
+  while (lastChars.length > 0 && !fits(`${lastChars.join("")}…`)) lastChars.pop();
+  return [...lines.slice(0, max - 1), `${lastChars.join("").trimEnd()}…`];
 }
 
 const cityLine = (day: TripDay) =>
@@ -150,24 +166,34 @@ const longDay = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "U
 class Layout {
   readonly blocks: Block[] = [];
   private readonly measure = document.createElement("canvas").getContext("2d")!;
+  readonly trip: Trip;
+  readonly rates: ExchangeRatesState;
+  readonly options: ExportOptions;
+  readonly width: number;
+  readonly logos: Map<string, HTMLImageElement>;
   readonly left: number;
   readonly right: number;
   private readonly planned: Trip;
 
   constructor(
-    readonly trip: Trip,
-    readonly rates: ExchangeRatesState,
-    readonly options: ExportOptions,
-    readonly width: number,
-    readonly logos: Map<string, HTMLImageElement> = new Map()
+    trip: Trip,
+    rates: ExchangeRatesState,
+    options: ExportOptions,
+    width: number,
+    logos: Map<string, HTMLImageElement> = new Map()
   ) {
+    this.trip = trip;
+    this.rates = rates;
+    this.options = options;
+    this.width = width;
+    this.logos = logos;
     this.planned = options.includeFlights ? withFlightStops(trip) : trip;
     this.left = Math.round(width * 0.06);
     this.right = width - this.left;
   }
 
   gap(height: number, keep = false) {
-    this.blocks.push({ height, keep, draw: () => {} });
+    this.blocks.push({ height, keep, blank: true, draw: () => {} });
   }
 
   header(title: string, facts: string[]) {
@@ -285,7 +311,7 @@ class Layout {
     const { left, right, measure } = this;
     const size = 23;
     const known = Boolean(ride.from && ride.to);
-    const logo = this.logos.get(logoOf(item) ?? "");
+    const logo = this.logos.get(item.id);
     const times = `${ride.departs}–${ride.arrives}`;
     const lead = [ride.duration, price].filter(Boolean).join(" · ");
     const inner = column + 42;
@@ -295,7 +321,7 @@ class Layout {
     const start = inner + (lead ? measure.measureText(lead).width + 14 : 0);
     const way = known ? [ride.service, `${ride.from} → ${ride.to}`].filter(Boolean).join(" · ") : ride.service || ride.label;
     // Paper can't be tapped for the rest, so a long one goes on to a second line
-    const lines = wrap(measure, way, right - timesWidth - 24 - start, size, 400, 2);
+    const lines = wrap(measure, way, Math.max(size * 2, right - timesWidth - 24 - start), size, 400, 2);
     const notes = detail && this.options.includeNotes && item.notes?.trim()
       ? wrap(measure, item.notes, right - inner, 22, 400, 2)
       : [];
@@ -413,7 +439,7 @@ class Layout {
       if (pageHeight) {
         let needed = block.height;
         for (let n = i; this.blocks[n]?.keep; n++) needed += this.blocks[n + 1]?.height ?? 0;
-        if (used + needed > pageHeight - margin) {
+        if (sheets[sheets.length - 1].length > 0 && used + needed > pageHeight - margin) {
           sheets.push([]);
           used = margin;
         }
@@ -423,13 +449,14 @@ class Layout {
     });
     const height = pageHeight ?? Math.ceil(used + 30);
     // A page holding only the space after the last block
-    const kept = sheets.filter((s, i) => i === 0 || s.some((b) => b.draw.length > 0));
+    const kept = sheets.filter((s, i) => i === 0 || s.some((b) => !b.blank));
+    const effectiveScale = safeCanvasScale(this.width, height, scale);
     return kept.map((sheet, i) => {
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(this.width * scale);
-      canvas.height = Math.round(height * scale);
+      canvas.width = Math.max(1, Math.floor(this.width * effectiveScale));
+      canvas.height = Math.max(1, Math.floor(height * effectiveScale));
       const pen = new Pen(canvas.getContext("2d")!);
-      pen.ctx.scale(scale, scale);
+      pen.ctx.scale(canvas.width / this.width, canvas.height / height);
       pen.ctx.fillStyle = PAPER;
       pen.ctx.fillRect(0, 0, this.width, height);
       let y = i === 0 ? 0 : margin;
@@ -453,15 +480,16 @@ async function fontsReady() {
   ).catch(() => {});
 }
 
-const logoOf = (item: ItineraryItem) =>
-  item.flightPart || (item.ride && item.ride.mode !== "rail")
-    ? undefined
-    : railwayLogo(item.ride ? `${item.ride.operator ?? ""} ${item.ride.line ?? ""}` : item.title);
-
 /** The railways' logos, loaded before anything is drawn. A missing one leaves the plain train. */
 async function loadLogos(trip: Trip): Promise<Map<string, HTMLImageElement>> {
-  const urls = new Set(trip.items.filter((i) => i.category === "transit").map(logoOf));
-  const loaded = new Map<string, HTMLImageElement>();
+  const { railwayLogo } = await import("@/lib/brands");
+  const logoOf = (item: ItineraryItem) =>
+    item.flightPart || (item.ride && item.ride.mode !== "rail")
+      ? undefined
+      : railwayLogo(item.ride ? `${item.ride.operator ?? ""} ${item.ride.line ?? ""}` : item.title);
+  const transit = trip.items.filter((i) => i.category === "transit");
+  const urls = new Set(transit.map(logoOf));
+  const byUrl = new Map<string, HTMLImageElement>();
   await Promise.all(
     [...urls].map(async (url) => {
       if (!url) return;
@@ -469,10 +497,16 @@ async function loadLogos(trip: Trip): Promise<Map<string, HTMLImageElement>> {
       image.src = url;
       try {
         await image.decode();
-        loaded.set(url, image);
+        byUrl.set(url, image);
       } catch {}
     })
   );
+  const loaded = new Map<string, HTMLImageElement>();
+  for (const item of transit) {
+    const url = logoOf(item);
+    const image = url ? byUrl.get(url) : undefined;
+    if (image) loaded.set(item.id, image);
+  }
   return loaded;
 }
 

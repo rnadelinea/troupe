@@ -15,11 +15,40 @@ const NONE: Network[] = [];
 
 const nets = new Map<string, Network>();
 let fares: Fares | undefined;
+let faresTask: Promise<Fares> | undefined;
 /** One for each set of fares, and the same one every time, or everything drawn from it would be worked out again */
 const pricedNets = new Map<string, Network>();
 const loading = new Map<string, Promise<void>>();
+const pendingRetry = new Set<string>();
+let listeningOnline = false;
 const waiting = new Set<() => void>();
 let version = 0;
+
+function loadFares(): Promise<Fares> {
+  if (fares) return Promise.resolve(fares);
+  faresTask ??= read<Fares>("fares")
+    .then((prices) => {
+      fares = prices;
+      return prices;
+    })
+    .catch((error) => {
+      faresTask = undefined;
+      throw error;
+    });
+  return faresTask;
+}
+
+function scheduleRetry(slug: string) {
+  pendingRetry.add(slug);
+  if (listeningOnline || typeof window === "undefined") return;
+  listeningOnline = true;
+  window.addEventListener("online", () => {
+    listeningOnline = false;
+    const slugs = [...pendingRetry];
+    pendingRetry.clear();
+    slugs.forEach((s) => void load(s));
+  }, { once: true });
+}
 
 const slugsOf = (day?: Day) =>
   [...new Set([day?.city, day?.transferToCity].map((city) => resolveCityMeta(city)?.slug))]
@@ -37,16 +66,17 @@ const current = <T extends { until: string }>(net?: T) => (net && isCurrent(net)
  * Fetches a city's transit once. Never fails: without it there's nothing to suggest.
  * Its parts are shown together, or a suggestion would change to another as each arrives.
  */
-function load(slug: string): Promise<void> {
+export function load(slug: string): Promise<void> {
   let task = loading.get(slug);
   if (!task) {
     task = Promise.all([
       read<Network>(slug),
       BY_BUS.has(slug) ? read<BusNet>(`${slug}-buses`) : undefined,
       read<WalkNet>(`${slug}-walks`),
-      fares ?? read<Fares>("fares"),
+      loadFares(),
     ])
       .then(([net, buses, walks, prices]) => {
+        pendingRetry.delete(slug);
         fares = prices;
         if (!current(net)) return;
         // Past its date, a line whose times were read by hand is only a guess
@@ -57,7 +87,7 @@ function load(slug: string): Promise<void> {
       })
       .catch(() => {
         loading.delete(slug);
-        window.addEventListener("online", () => void load(slug), { once: true });
+        scheduleRetry(slug);
       });
     loading.set(slug, task);
   }

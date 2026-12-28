@@ -1,4 +1,6 @@
 import { lastTrainTimes, leaveLabel, toMinutes, walkTo } from "@/lib/day-plan";
+import { downloadBlob } from "@/lib/download";
+import { addDays, flightInstants } from "@/lib/flights";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import { rideDirectionsUrl, rideFacts, rideRoute } from "@/lib/ride";
 import { zonedInstant, zoneForAirport, zoneForCity } from "@/lib/timezones";
@@ -36,11 +38,7 @@ function stamp(date: string, minutes: number, zone: string | null): string {
   ).replace("Z", "");
 }
 
-function nextDate(date: string): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-}
+const nextDate = (date: string): string => addDays(date, 1);
 
 function event(
   uid: string,
@@ -140,20 +138,20 @@ export function buildTripCalendar(
   if (opts.includeFlights) {
     for (const f of trip.details?.flights ?? []) {
       if (!f.departTime) continue;
-      const arriveDate =
-        f.arriveTime && f.arriveTime < f.departTime ? nextDate(f.date) : f.date;
+      const instants = flightInstants(f);
+      const fromZone = zoneForAirport(f.fromCode);
+      const who = [f.airline, f.flightNumber].map((s) => s?.trim()).filter(Boolean).join(" ");
+      const route = `${f.fromCode} to ${f.toCode}`;
+      const title = who ? `${who}, ${route}` : route;
       lines.push(
         ...event(
           `${trip.id}-${f.id}`,
           now,
-          [
-            `DTSTART:${stamp(f.date, toMinutes(f.departTime), zoneForAirport(f.fromCode))}`,
-            ...(f.arriveTime && zoneForAirport(f.fromCode) && zoneForAirport(f.toCode)
-              ? [`DTEND:${stamp(arriveDate, toMinutes(f.arriveTime), zoneForAirport(f.toCode))}`]
-              : []),
-          ],
+          instants
+            ? [`DTSTART:${compact(instants.left)}`, `DTEND:${compact(instants.landed)}`]
+            : [`DTSTART:${stamp(f.date, toMinutes(f.departTime), fromZone)}`],
           {
-            title: `${f.airline} ${f.flightNumber}, ${f.fromCode} to ${f.toCode}`.trim(),
+            title,
             location: f.fromCode,
             details: [
               f.bookingRef ? `Booking reference: ${f.bookingRef}` : undefined,
@@ -177,14 +175,11 @@ export function downloadTripCalendar(
   trip: Trip,
   opts: { includeNotes: boolean; includeFlights: boolean }
 ): void {
-  const url = URL.createObjectURL(
+  const filename = `${trip.title.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "trip"}.ics`;
+  downloadBlob(
     new Blob([buildTripCalendar(trip, opts)], {
       type: "text/calendar;charset=utf-8",
-    })
+    }),
+    filename
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${trip.title.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "trip"}.ics`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

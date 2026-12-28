@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { canHaveBackup, lockedDayTouched, stopPhotos, withBackupIn, withDayLocks, withoutStops, withSameLock } from "@/lib/stops";
+import { apply, changesBetween, firstStamp, rebase, toTrip, undoEdit, type Cells } from "@/lib/sync/cells";
 import type { ItineraryItem, Trip } from "@/types/trip";
 
 const stop = (id: string, more: Partial<ItineraryItem> = {}) =>
@@ -80,4 +81,98 @@ test("hotels, flights and rides have no backup", () => {
   assert.equal(canHaveBackup({ category: "stay" }), false);
   assert.equal(canHaveBackup({ category: "transit" }), false);
   assert.equal(canHaveBackup({ category: "other", flightPart: "in" }), false);
+});
+
+test("rebase and undoEdit handle concurrent swap + edit cleanly", () => {
+  const baseItem = {
+    ...stop("s1", { durationMinutes: 60 }),
+    ...place("Original", { savedPlaceId: "sp-1", notes: "Early" }),
+    backup: place("Rainy Backup", { savedPlaceId: "sp-2", notes: "Indoor" }),
+  } as unknown as ItineraryItem;
+  const base = {
+    id: "t1",
+    title: "Test",
+    days: [{ id: "d1", dayNumber: 1, date: "2026-12-01", city: "Kyoto" }],
+    members: [],
+    placeLists: [],
+    savedPlaces: [],
+    items: [baseItem],
+    activityLog: [],
+    travelSegments: {},
+    details: { flights: [], links: [], checklist: [], generalNotes: "" },
+  } as unknown as Trip;
+
+  // Companion swapped; local edited original stop's notes -> rebase keeps swap AND puts note on original
+  const theirs = { ...base, items: [withBackupIn(baseItem)] };
+  const mine = { ...base, items: [{ ...baseItem, notes: "Updated original note" }] };
+  const rebased = rebase(theirs, base, mine);
+  assert.equal(rebased.items[0].title, "Rainy Backup");
+  assert.equal(rebased.items[0].backup?.original, true);
+  assert.equal(rebased.items[0].backup?.title, "Original");
+  assert.equal(rebased.items[0].backup?.notes, "Updated original note");
+  assert.equal(rebased.items[0].savedPlaceId, "sp-2");
+  assert.equal(rebased.items[0].backup?.savedPlaceId, "sp-1");
+
+  // undoEdit undoes the swap while preserving a concurrent edit to the original slot
+  const swapped = withBackupIn(baseItem);
+  const now = {
+    ...base,
+    items: [{ ...swapped, backup: { ...swapped.backup!, notes: "Companion note" } }],
+  };
+  const undone = undoEdit(now, base, theirs);
+  assert.equal(undone.items[0].title, "Original");
+  assert.equal(undone.items[0].notes, "Companion note");
+  assert.equal(undone.items[0].backup?.title, "Rainy Backup");
+  assert.equal(undone.items[0].backup?.original, undefined);
+
+  // undoEdit undoes a scalar edit on the original slot even if someone swapped it since
+  const editedOrig = { ...base, items: [{ ...baseItem, notes: "My edit" }] };
+  const swappedAfterEdit = { ...base, items: [withBackupIn(editedOrig.items[0])] };
+  const undoneEdit = undoEdit(swappedAfterEdit, base, editedOrig);
+  assert.equal(undoneEdit.items[0].title, "Rainy Backup");
+  assert.equal(undoneEdit.items[0].backup?.original, true);
+  assert.equal(undoneEdit.items[0].backup?.notes, "Early");
+});
+
+test("toTrip reads legacy backup blobs and migrates them to alt/swapped on next write", () => {
+  const item = {
+    ...stop("s1", { durationMinutes: 60 }),
+    ...place("Original"),
+  } as unknown as ItineraryItem;
+  const legacyBackup = place("Legacy Backup", { savedPlaceId: "sp-old" });
+  const trip = {
+    id: "t1",
+    title: "Test",
+    days: [{ id: "d1", dayNumber: 1, date: "2026-12-01", city: "Kyoto" }],
+    members: [],
+    placeLists: [],
+    savedPlaces: [],
+    items: [item],
+    activityLog: [],
+    travelSegments: {},
+    details: { flights: [], links: [], checklist: [], generalNotes: "" },
+  } as unknown as Trip;
+
+  const cells: Cells = new Map();
+  apply(cells, changesBetween(null, trip, cells), firstStamp("a"));
+  cells.set("items/s1/backup", [legacyBackup, firstStamp("a")]);
+
+  const loaded = toTrip(cells);
+  assert.equal(loaded.items[0].title, "Original");
+  assert.equal(loaded.items[0].backup?.title, "Legacy Backup");
+  assert.equal(loaded.items[0].backup?.savedPlaceId, "sp-old");
+
+  // Swapping writes canonical alt + swapped and clears legacy backup blob
+  const afterSwap = { ...loaded, items: [withBackupIn(loaded.items[0])] };
+  const changes = changesBetween(loaded, afterSwap, cells);
+  assert.equal(changes.get("items/s1/backup"), null);
+  assert.equal(changes.get("items/s1/swapped"), true);
+  assert.equal(changes.get("items/s1/alt/title"), "Legacy Backup");
+  assert.equal(changes.get("items/s1/alt/savedPlaceId"), "sp-old");
+  apply(cells, changes, "000000001-a");
+  const migrated = toTrip(cells);
+  assert.equal(migrated.items[0].title, "Legacy Backup");
+  assert.equal(migrated.items[0].savedPlaceId, "sp-old");
+  assert.equal(migrated.items[0].backup?.title, "Original");
+  assert.equal(migrated.items[0].backup?.original, true);
 });

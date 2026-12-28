@@ -1,5 +1,8 @@
 /** Places found on the web are only shown when a traveler could want to go there. Hand-picked ones skip this. */
-const plain = (text) => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+/** Fold accents and lowercase while keeping punctuation so patterns like "7-eleven" still match. */
+export const foldAccents = (text) =>
+  String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+const plain = foldAccents;
 
 // Wikipedia: has to say it's a sight, and nothing that says it isn't
 const SIGHT =

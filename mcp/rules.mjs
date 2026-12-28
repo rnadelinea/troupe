@@ -42,10 +42,16 @@ export function findQuote(page, quote) {
   let cut = false;
   for (let i = page.indexOf(q); i >= 0; i = page.indexOf(q, i + 1)) {
     const before = page.slice(Math.max(0, i - 6), i);
-    const after = page.slice(i + q.length, i + q.length + 4);
-    const badStart = /^\d/.test(q) && /(?:[\d.,:]|午前|午後|上午|下午|오전|오후|\b[ap]\.?m\.?)$/.test(before);
+    const after = page.slice(i + q.length, i + q.length + 6);
+    // Reject cuts inside digits, times, or space-separated thousands groups without breaking adjacent times like "09:00 17:00".
+    const badStart =
+      /^\d/.test(q) &&
+      (/(?:[\d.,:]|午前|午後|上午|下午|오전|오후|\b[ap]\.?m\.?)$/.test(before) ||
+        (/^\d{3}(?!\d)/.test(q) && /\d $/.test(before)));
     const badEnd =
-      (/\d$/.test(q) && /^(?:\d|[.,:]\d|[ap]\.?m|時|시|万|만|千|천)/.test(after)) || (/[時시h]$/.test(q) && /^(?:\d|半|반)/.test(after)) || (/\d€$/.test(q) && /^\d\d(?![\d€])/.test(after));
+      (/\d$/.test(q) && /^(?:\d| \d{3}(?!\d)|[.,:]\d|[ap]\.?m|時|시|万|만|千|천)/.test(after)) ||
+      (/[時시h]$/.test(q) && /^(?:\d|半|반)/.test(after)) ||
+      (/\d€$/.test(q) && /^\d\d(?![\d€])/.test(after));
     if (!badStart && !badEnd) return null;
     cut = true;
   }
@@ -280,8 +286,10 @@ const THIRD_PARTY = (
   "blog blogspot blogger wordpress medium.com tistory note.com ameblo ameba hatenablog livedoor fc2 substack tumblr " +
   "archive.org archive.today archive.ph bit.ly t.co linktr.ee tinyurl chatgpt openai perplexity claude.ai"
 ).split(" ");
-export const isThirdParty = (host) =>
-  THIRD_PARTY.some((d) => (d.startsWith(".") ? host.endsWith(d) : d.includes(".") ? host === d || host.endsWith("." + d) : host.split(".").includes(d)));
+export const isThirdParty = (host) => {
+  const h = host.toLowerCase().replace(/\.+$/, "");
+  return THIRD_PARTY.some((d) => (d.startsWith(".") ? h.endsWith(d) : d.includes(".") ? h === d || h.endsWith("." + d) : h.split(".").includes(d)));
+};
 // Shared by unrelated sites, so never one place's own host.
 const SHARED = /^(?:(?:co|or|ne|ac|go|lg|ed|gr|ad|com|org|net|gov|gouv|gob|gub|edu|re|pe)\.[a-z]{2}|[a-z-]+\.lg\.jp|wixsite\.com|github\.io|jimdofree\.com|jimdosite\.com|web\.app|netlify\.app|vercel\.app|pages\.dev|weebly\.com|modoo\.at|cafe24\.com|sakura\.ne\.jp|stores\.jp|base\.shop|amebaownd\.com|studio\.site)$/;
 export function readUrl(value, label = "url") {
@@ -292,6 +300,8 @@ export function readUrl(value, label = "url") {
     fail(`${label} must be a full web address, such as https://www.example.jp/visit.`);
   }
   if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port || url.href.length > 500) fail(`${label} must be a plain https address.`);
+  if (url.hostname.endsWith(".")) url.hostname = url.hostname.slice(0, -1);
+  if (!url.hostname || url.hostname.endsWith(".")) fail(`${label} must be a plain https address.`);
   url.hash = "";
   return url;
 }

@@ -1,3 +1,4 @@
+import { PLACE_FIELDS } from "@/lib/stops";
 import type { Trip } from "@/types/trip";
 
 /*
@@ -31,7 +32,11 @@ const TRIP: Shape = {
     days: { needs: ["date", "city"], sort: (a, b) => String(a.date).localeCompare(String(b.date)) },
     placeLists: { needs: ["name"] },
     savedPlaces: { needs: ["name", "location", "budget"], lists: extras },
-    items: { needs: ["title", "dayId", "startMinutes", "durationMinutes", "location", "budget"], lists: extras },
+    items: {
+      needs: ["title", "dayId", "startMinutes", "durationMinutes", "location", "budget"],
+      lists: extras,
+      parts: { alt: { lists: extras } },
+    },
     activityLog: {
       whole: true,
       sort: (a, b) => String(b.createdAt).localeCompare(String(a.createdAt)),
@@ -61,6 +66,62 @@ const enc = encodeURIComponent;
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 const asList = (value: unknown) => (Array.isArray(value) ? (value as Array<Loose & { id: string }>) : []);
+
+const PLACE_KEY_SET = new Set<string>(PLACE_FIELDS);
+const isRecord = (v: unknown): v is Loose => Boolean(v && typeof v === "object" && !Array.isArray(v));
+const hasPlace = (v: unknown): v is Loose =>
+  isRecord(v) && v.title !== undefined && v.location !== undefined && v.budget !== undefined;
+
+function pickPlace(source: Loose): Loose {
+  const out: Loose = {};
+  for (const key of PLACE_FIELDS) {
+    if (source[key] !== undefined) out[key] = source[key];
+  }
+  return out;
+}
+
+function withoutPlace(source: Loose): Loose {
+  const out: Loose = {};
+  for (const key of Object.keys(source)) {
+    if (!PLACE_KEY_SET.has(key) && source[key] !== undefined) out[key] = source[key];
+  }
+  return out;
+}
+
+/**
+ * Normalizes a stop into slot-based cells so concurrent swap + edit merge without scrambling:
+ * slot 0 (top-level StopPlace fields) is always the original plan, `alt` is always the backup,
+ * and `swapped` flips which one is currently active.
+ */
+function canonicalizeItem(item: Loose): Loose {
+  const { backup, alt: _alt, swapped: _swapped, ...rest } = item;
+  const base = withoutPlace(rest);
+  if (!isRecord(backup)) return { ...base, ...pickPlace(rest) };
+  if (backup.original === true) {
+    return { ...base, ...pickPlace(backup), alt: pickPlace(rest), swapped: true };
+  }
+  return { ...base, ...pickPlace(rest), alt: pickPlace(backup) };
+}
+
+/** Projects canonical slot-based cells (or a legacy `backup` blob) back into an ItineraryItem. */
+function projectItem(raw: Loose): Loose {
+  const { alt, swapped, backup: legacyBackup, ...rest } = raw;
+  const slot0 = pickPlace(rest);
+  const base = withoutPlace(rest);
+  if (hasPlace(alt)) {
+    const slot1 = pickPlace(alt);
+    return swapped === true
+      ? { ...base, ...slot1, backup: { ...slot0, original: true } }
+      : { ...base, ...slot0, backup: slot1 };
+  }
+  if (hasPlace(legacyBackup)) {
+    if (swapped === true && legacyBackup.original !== true) {
+      return { ...base, ...pickPlace(legacyBackup), backup: { ...slot0, original: true } };
+    }
+    return { ...base, ...slot0, backup: legacyBackup };
+  }
+  return { ...base, ...slot0 };
+}
 
 /** A value sent whole, such as a stop's backup, leaves what's private inside it behind too */
 const shareable = (value: unknown): unknown =>
@@ -135,7 +196,18 @@ function compareList(
     if (shape.whole) {
       if (!same(old, thing)) out.set(base + WHOLE, thing);
     } else {
-      compare(old ?? {}, thing, shape, base, out, cells);
+      const isItem = Boolean(shape.parts?.alt);
+      const oldCanon = old && isItem ? canonicalizeItem(old) : old;
+      const nextCanon = isItem ? canonicalizeItem(thing) : thing;
+      compare(oldCanon ?? {}, nextCanon, shape, base, out, cells);
+      // Clear any legacy whole-object `backup` blob and populate `alt`/`swapped` once migrated.
+      if (isItem && cells.get(base + "backup")?.[0] != null) {
+        out.set(base + "backup", null);
+        if (nextCanon.alt) {
+          compare({}, nextCanon.alt as Loose, shape.parts!.alt, base + "alt/", out, cells);
+        }
+        if (nextCanon.swapped) out.set(base + "swapped", true);
+      }
     }
   });
 }
@@ -203,7 +275,8 @@ function build(node: Node, shape: Shape): Loose {
     const rows: Array<{ thing: Loose; place: number; id: string }> = [];
     for (const [id, row] of things) {
       if (typeof row.place !== "number") continue;
-      const thing = sub.whole ? (row.whole as Loose | undefined) : { id, ...build(row, sub) };
+      const raw = sub.whole ? (row.whole as Loose | undefined) : { id, ...build(row, sub) };
+      const thing = raw && sub.parts?.alt ? projectItem(raw) : raw;
       if (!thing || typeof thing !== "object" || sub.needs?.some((need) => thing[need] === undefined)) continue;
       rows.push({ thing, place: row.place, id });
     }
@@ -361,7 +434,15 @@ export function undoEdit(now: Trip, before: Trip, after: Trip): Trip {
     return next;
   }
 
-  const next = restore(now as unknown as Loose, before as unknown as Loose, after as unknown as Loose, TRIP) as unknown as Trip;
+  const canonTrip = (trip: Trip): Loose => ({
+    ...(trip as unknown as Loose),
+    items: trip.items.map((item) => canonicalizeItem(item as unknown as Loose)),
+  });
+  const restored = restore(canonTrip(now), canonTrip(before), canonTrip(after), TRIP);
+  const next = {
+    ...restored,
+    items: asList(restored.items).map(projectItem),
+  } as unknown as Trip;
   if (conflict) return now;
   // A companion may have started using a day, place or list that this edit added.
   const removed = (from: { id: string }[], to: { id: string }[]) => {

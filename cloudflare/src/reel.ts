@@ -35,24 +35,43 @@ export function allowedLink(raw: string, base?: string): URL | null {
   try {
     const url = new URL(raw, base);
     if (url.protocol === "http:") url.protocol = "https:";
-    return url.protocol === "https:" && !url.port && !url.username && HOSTS.test(url.hostname) ? url : null;
+    return url.protocol === "https:" && !url.port && !url.username && !url.password && HOSTS.test(url.hostname) ? url : null;
   } catch {
     return null;
   }
 }
 
 /** A cover as a data: URL, so the app can keep it. The addresses these sites give stop working after a day or two. */
-async function coverImage(address: string, signal: AbortSignal): Promise<string | undefined> {
+export async function coverImage(address: string, signal: AbortSignal): Promise<string | undefined> {
   const url = new URL(address);
-  if (url.protocol !== "https:" || !COVER_HOSTS.test(url.hostname)) return;
+  if (url.protocol !== "https:" || url.port || url.username || url.password || !COVER_HOSTS.test(url.hostname)) return;
   const res = await fetch(url, { redirect: "manual", signal });
-  const type = res.headers.get("Content-Type")?.split(";")[0] ?? "";
-  if (!res.ok || !/^image\/(?:jpeg|webp|png)$/.test(type) || Number(res.headers.get("Content-Length")) > MAX_COVER) {
+  const type = res.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() ?? "";
+  if (!res.ok || !res.body || !/^image\/(?:jpeg|webp|png)$/.test(type) || Number(res.headers.get("Content-Length")) > MAX_COVER) {
     await res.body?.cancel();
     return;
   }
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  if (!bytes.length || bytes.length > MAX_COVER) return;
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_COVER) return;
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  if (!total) return;
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
   let text = "";
   for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return `data:${type};base64,${btoa(text)}`;
@@ -124,7 +143,14 @@ function videoAt({ hostname, pathname, searchParams }: URL): Video | null {
         const res = await ask(url, signal);
         const page = await after(res, '"webapp.video-detail":', 9000);
         const text = page.split(`"id":"${id}","desc":"`)[1] ?? "";
-        const quoted = (part?: string) => (part ? (JSON.parse(`"${part}"`) as string) : "");
+        const quoted = (part?: string) => {
+          if (!part) return "";
+          try {
+            return JSON.parse(`"${part}"`) as string;
+          } catch {
+            return "";
+          }
+        };
         return {
           caption: quoted(text.match(/^(?:[^"\\]|\\.)*(?=")/)?.[0]),
           cover: quoted(text.match(/"cover":"((?:[^"\\]|\\.)+)"/)?.[1]) || undefined,

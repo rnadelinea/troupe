@@ -1,3 +1,4 @@
+import { openStore } from "@/lib/idb";
 import { edited, keep, rebase } from "@/lib/sync/cells";
 import type { Trip } from "@/types/trip";
 
@@ -13,6 +14,8 @@ export interface Unsent {
   id: string;
   uid: string;
   base: Base;
+  /** True while the database has not yet confirmed the initial copy of an offline-created trip */
+  fresh?: boolean;
 }
 export interface UnsentStore {
   all: () => Promise<Unsent[]>;
@@ -52,6 +55,8 @@ export class Outbox {
   private options: OutboxOptions;
   private uid: string | null = null;
   private bases = new Map<string, Base>();
+  /** Trips created offline whose initial write has not yet been confirmed by the database */
+  private fresh = new Set<string>();
   private sending = new Set<string>();
   /** Edited again while being sent */
   private again = new Set<string>();
@@ -67,10 +72,15 @@ export class Outbox {
   /** Picks up what this account left unsent last time. */
   async open(uid: string) {
     const left = await this.options.store.all().catch(() => []);
-    for (const { id, uid: whose, base } of left) {
+    for (const { id, uid: whose, base, fresh } of left) {
       // Older than anything typed since, so it holds those edits too
-      if (whose === uid) this.bases.set(id, base);
-      else void this.options.store.drop(id);
+      if (whose === uid) {
+        this.bases.set(id, base);
+        if (fresh) this.fresh.add(id);
+        else this.fresh.delete(id);
+      } else {
+        void this.options.store.drop(id);
+      }
     }
     this.uid = uid;
     this.answered = false;
@@ -89,14 +99,19 @@ export class Outbox {
   }
 
   private store(id: string) {
-    if (this.uid) void this.options.store.put({ id, uid: this.uid, base: this.bases.get(id) ?? null });
+    if (!this.uid) return;
+    const entry: Unsent = { id, uid: this.uid, base: this.bases.get(id) ?? null };
+    if (this.fresh.has(id)) entry.fresh = true;
+    void this.options.store.put(entry);
   }
 
   /** Notes an edit and sends it. Without `before`, the trip is checked but counts as unchanged. */
   edited(trip: Trip, before: Trip = trip) {
     if (this.sending.has(trip.id)) this.again.add(trip.id);
     if (!this.bases.has(trip.id)) {
-      this.bases.set(trip.id, before.id === trip.id && inDatabase(before) ? before : null);
+      const existing = before.id === trip.id && inDatabase(before);
+      this.bases.set(trip.id, before.id === trip.id ? before : trip);
+      if (!existing) this.fresh.add(trip.id);
       this.store(trip.id);
     }
     void this.send(trip.id);
@@ -104,17 +119,26 @@ export class Outbox {
 
   /** The database's trips with the unsent edits on top, and the ones it doesn't have yet. */
   over<T extends Trip>(cloud: T[], unconfirmed: Set<string>): T[] {
-    const waiting = [...this.bases.keys()].filter((id) => !cloud.some((t) => t.id === id) && this.bases.get(id) === null);
+    const waiting = [...this.bases.keys()].filter(
+      (id) => !cloud.some((t) => t.id === id) && (this.fresh.has(id) || this.bases.get(id) === null)
+    );
     const fresh = waiting.map((id) => this.options.current(id) as T | undefined).filter((t) => t !== undefined);
     return [...fresh, ...cloud.map((theirs) => {
       const mine = this.options.current(theirs.id);
       if (!mine) return theirs;
       let next = theirs;
       if (this.bases.has(theirs.id)) {
-        next = rebase(theirs, this.bases.get(theirs.id)!, mine);
+        const base = this.bases.get(theirs.id)!;
+        // Legacy entries with null base can't distinguish pre-creation from post-creation edits
+        if (base !== null) next = rebase(theirs, base, mine);
         if (!unconfirmed.has(theirs.id)) {
-          this.bases.set(theirs.id, theirs);
-          this.store(theirs.id);
+          this.fresh.delete(theirs.id);
+          if (!edited(theirs, next)) {
+            this.drop(theirs.id);
+          } else {
+            this.bases.set(theirs.id, theirs);
+            this.store(theirs.id);
+          }
         }
       }
       // Unchanged parts stay the same objects, so nothing redraws for them
@@ -126,6 +150,7 @@ export class Outbox {
   drop(id: string): Base | undefined {
     const base = this.bases.get(id);
     this.bases.delete(id);
+    this.fresh.delete(id);
     this.again.delete(id);
     void this.options.store.drop(id);
     return base;
@@ -160,16 +185,20 @@ export class Outbox {
       return;
     }
     const base = this.bases.get(id)!;
+    const isFresh = this.fresh.has(id) || base === null;
     // Sending a new trip replaces the whole of it. One that did arrive last time may have been edited since
-    if (base === null && !this.answered) return;
+    if (isFresh && !this.answered) return;
     this.sending.add(id);
     this.again.delete(id);
     try {
-      const added = await this.options.send(base, mine, uid);
+      const added = await this.options.send(isFresh ? null : base, mine, uid);
       if (this.uid !== uid || !this.bases.has(id)) return;
       this.fails = 0;
       // Edits made meanwhile were made on what was just sent, or on a newer copy that has arrived
-      if (this.bases.get(id) === base) this.bases.set(id, mine);
+      if (this.bases.get(id) === base) {
+        this.bases.set(id, mine);
+        this.fresh.delete(id);
+      }
       const now = this.options.current(id);
       const more = this.again.has(id) && now && edited(this.bases.get(id) ?? mine, now);
       if (more) this.store(id);
@@ -195,47 +224,10 @@ export class Outbox {
   }
 }
 
-let opening: Promise<IDBDatabase | null> | null = null;
-function database() {
-  opening ??= new Promise((resolve) => {
-    // Opening the app never waits for a stuck database
-    setTimeout(() => resolve(null), 3000);
-    try {
-      const request = indexedDB.open("troupe_unsent_v1", 1);
-      request.onupgradeneeded = () => request.result.createObjectStore("trips", { keyPath: "id" });
-      request.onsuccess = () => {
-        // iOS drops open databases in the background, so the next use opens it again
-        request.result.onclose = () => { opening = null; };
-        request.result.onversionchange = () => { request.result.close(); opening = null; };
-        resolve(request.result);
-      };
-      request.onerror = () => { opening = null; resolve(null); };
-    } catch {
-      opening = null;
-      resolve(null);
-    }
-  });
-  return opening;
-}
-
-async function run<T>(mode: IDBTransactionMode, work: (trips: IDBObjectStore) => IDBRequest<T>): Promise<T | null> {
-  const db = await database();
-  if (!db) return null;
-  return new Promise((resolve) => {
-    try {
-      const change = db.transaction("trips", mode);
-      const request = work(change.objectStore("trips"));
-      change.oncomplete = () => resolve(request.result);
-      change.onabort = change.onerror = () => resolve(null);
-    } catch {
-      opening = null;
-      resolve(null);
-    }
-  });
-}
+const unsentStore = openStore("troupe_unsent_v1", "trips", { keyPath: "id" });
 
 export const unsentOnDevice: UnsentStore = {
-  all: async () => (await run<Unsent[]>("readonly", (trips) => trips.getAll())) ?? [],
-  put: (unsent) => run("readwrite", (trips) => trips.put(unsent)),
-  drop: (id) => run("readwrite", (trips) => trips.delete(id)),
+  all: async () => (await unsentStore.run<Unsent[]>("readonly", (trips) => trips.getAll())) ?? [],
+  put: (unsent) => unsentStore.write((trips) => trips.put(unsent) as IDBRequest<unknown>),
+  drop: (id) => unsentStore.write((trips) => trips.delete(id) as IDBRequest<unknown>),
 };

@@ -206,10 +206,22 @@ test("a quote can't be cut out of a longer number or time", () => {
   assert.match(rules.findQuote(page, "5時 Floor")!, /cuts/);
   assert.match(rules.findQuote(page, "1500 yen")!, /isn't on the page/);
   assert.match(rules.findQuote(page, "yen, 10:30")!, /cuts/);
+  const spaced = rules.squash("Price 1 500 yen");
+  assert.equal(rules.findQuote(spaced, "1 500 yen"), null);
+  assert.match(rules.findQuote(spaced, "500 yen")!, /cuts/);
+  assert.match(rules.findQuote(spaced, "Price 1")!, /cuts/);
+  const times = rules.squash("Hours 09:00 17:00");
+  assert.equal(rules.findQuote(times, "09:00"), null);
+  assert.equal(rules.findQuote(times, "17:00"), null);
 });
 test("third-party and shared hosts are never official", () => {
-  for (const host of ["www.tripadvisor.jp", "ja.wikipedia.org", "sites.google.com", "kyoto.travel", "foo.blogspot.com", "x.com"]) assert.ok(rules.isThirdParty(host), host);
+  for (const host of [
+    "www.tripadvisor.jp", "ja.wikipedia.org", "sites.google.com", "kyoto.travel", "foo.blogspot.com", "x.com",
+    "x.com.", "booking.com.", "kyoto.travel.", "en.namu.wiki.", "note.com.",
+  ]) assert.ok(rules.isThirdParty(host), host);
   for (const host of ["kiyomizudera.or.jp", "booking.museum.jp", "netflix.com"]) assert.ok(!rules.isThirdParty(host), host);
+  assert.throws(() => rules.readUrl("https://x.com../"));
+  assert.throws(() => rules.readHost("https://x.com./"));
   assert.throws(() => rules.readHost("https://co.jp/"));
   assert.throws(() => rules.readHost("https://127.0.0.1/"));
   assert.ok(!rules.onHost("evilshrine.example", "shrine.example"));
@@ -221,9 +233,11 @@ test("private addresses are refused, also behind a name or a redirect", async ()
   assert.ok(isPublic("93.184.216.34") && isPublic("2606:4700::1111"));
   put("www.shrine.example/away", { status: 302, headers: { location: "https://inside.example/secret" } });
   put("www.shrine.example/meta", { status: 302, headers: { location: "http://169.254.169.254/latest" } });
+  put("www.shrine.example/thirdparty-dot", { status: 302, headers: { location: "https://x.com./post" } });
   const page = web();
   for (const url of ["https://inside.example/", "https://mixed.example/", "https://www.shrine.example/away"]) assert.match((await page(url)).reason, /private network/, url);
-  for (const url of ["https://127.0.0.1/", "https://0x7f.1/", "https://[::1]/", "https://localhost/", "https://www.shrine.example/meta"]) assert.match((await page(url)).reason, /isn't a public website/, url);
+  for (const url of ["https://127.0.0.1/", "https://0x7f.1/", "https://[::1]/", "https://localhost/", "https://localhost./", "https://www.shrine.example/meta"]) assert.match((await page(url)).reason, /isn't a public website/, url);
+  assert.match((await page("https://www.shrine.example/thirdparty-dot")).reason, /listing, encyclopedia, blog, social or booking site/);
   await assert.rejects(async () => page("file:///etc/passwd"));
   // as shipped, without the tests' exception
   assert.match((await createWeb({ resolve, port, plainHttp: true } as Json)("https://www.shrine.example/visit") as Json).reason, /private network/);

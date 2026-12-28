@@ -153,8 +153,14 @@ export async function saveTripEdits(base: Trip, mine: Trip, uid: string): Promis
   }
 }
 
+function firestoreErrorCode(err: unknown): string | undefined {
+  if (!err || typeof err !== "object") return undefined;
+  const code = (err as { code?: unknown }).code;
+  return typeof code === "string" ? code : undefined;
+}
+
 /** Keeps the record an invite link is looked up by. Only the trip's owner can. */
-async function saveInviteCode(trip: Trip, uid: string): Promise<void> {
+export async function saveInviteCode(trip: Trip, uid: string): Promise<void> {
   const db = getFirestoreDb();
   if (!db || !trip.inviteCode) return;
   const { title } = clamped(trip);
@@ -168,11 +174,17 @@ async function saveInviteCode(trip: Trip, uid: string): Promise<void> {
         ownerUid: uid,
         createdAt: new Date().toISOString(),
       });
+    } else if (existingInvite.data()?.tripId !== trip.id) {
+      console.warn("Invite code already belongs to another trip", trip.inviteCode.toUpperCase());
+      return;
     } else if (existingInvite.data()?.tripTitle !== title) {
       await updateDoc(codeRef, { tripTitle: title });
     }
-  } catch {
-    // Ignore if invite code already belongs to another trip
+  } catch (err) {
+    // Only ignore permission-denied (race where another trip owns the code); rethrow transient errors so Outbox retries.
+    if (firestoreErrorCode(err) === "permission-denied") return;
+    console.warn("Failed to save invite code", err);
+    throw err;
   }
 }
 
@@ -188,7 +200,7 @@ export async function deleteTripFromFirestore(
     .then((found) => Promise.all(found.docs.map((image) => deleteDoc(image.ref))))
     .catch(() => null);
   await Promise.all([deleteCloudTrip(tripId), images]);
-  await deleteDoc(doc(db, "trips", tripId));
+  // Remove invite code while the trip still exists so post-handover owners pass isInvitedTripOwner().
   if (inviteCode) {
     try {
       await deleteDoc(doc(db, "inviteCodes", inviteCode.toUpperCase()));
@@ -196,6 +208,7 @@ export async function deleteTripFromFirestore(
       // ignore if invite code doc was already removed
     }
   }
+  await deleteDoc(doc(db, "trips", tripId));
 }
 
 /** Turns an invite link off. */
@@ -250,8 +263,9 @@ export async function resolveAndJoinTripByInviteCode(params: {
     if (existingTripSnap.exists()) {
       return { tripId, tripTitle, alreadyMember: true };
     }
-  } catch {
-    // Expected permission-denied when this UID has not joined yet
+  } catch (err) {
+    // Expected permission-denied when this UID has not joined yet; rethrow transient errors.
+    if (firestoreErrorCode(err) !== "permission-denied") throw err;
   }
 
   const updatePayload: Record<string, unknown> = {
@@ -268,7 +282,13 @@ export async function resolveAndJoinTripByInviteCode(params: {
   updatePayload.activityLog = arrayUnion(stripForFirestore(joinEvent));
 
   // Self-join: append uid to memberUids & optionally append member + activity entry
-  await updateDoc(doc(db, "trips", tripId), updatePayload);
+  try {
+    await updateDoc(doc(db, "trips", tripId), updatePayload);
+  } catch (err) {
+    const code = firestoreErrorCode(err);
+    if (code === "not-found" || code === "permission-denied") return null;
+    throw err;
+  }
 
   return { tripId, tripTitle, alreadyMember: false };
 }

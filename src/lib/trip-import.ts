@@ -1,4 +1,6 @@
+import { normalizeImportedAttachment } from "@/lib/image-validation";
 import { newInviteCode } from "@/lib/members";
+import { safeUrl } from "@/lib/safe-url";
 import type { ImageAttachment, Trip, TripMember } from "@/types/trip";
 
 /** What a saved trip holds. Anything else in the file is left out, since the database refuses it. */
@@ -27,24 +29,25 @@ export interface ImportedPhoto {
  * Who owns it and the invite stay behind.
  */
 export async function writeTripFile(trip: Trip, photoOf: (photo: ImageAttachment) => Promise<string | null>) {
-  const copy = JSON.parse(
-    JSON.stringify(
-      Object.fromEntries(FIELDS.filter((key) => key in trip).map((key) => [key, trip[key]])),
-      (key, value) => (key === "uid" || key === "cloud" ? undefined : value)
-    )
-  ) as Trip;
-
   // Where each photo was kept is only known on the original
   const originals = new Map<string, ImageAttachment>();
-  JSON.stringify(trip, (_, value) => {
-    if (value?.mimeType?.startsWith("image/")) originals.set(value.id, value);
-    return value;
-  });
+  const serialized = JSON.stringify(
+    Object.fromEntries(FIELDS.filter((key) => key in trip).map((key) => [key, trip[key]])),
+    (key, value) => {
+      if (key === "uid" || key === "cloud" || key === "code") return undefined;
+      if (value && typeof value === "object" && typeof value.mimeType === "string" && value.mimeType.startsWith("image/") && typeof value.id === "string") {
+        originals.set(value.id, value);
+      }
+      return value;
+    }
+  );
   const found: ImageAttachment[] = [];
-  JSON.stringify(copy, (_, value) => {
-    if (value?.mimeType?.startsWith("image/")) found.push(value);
+  const copy = JSON.parse(serialized, (_, value) => {
+    if (value && typeof value === "object" && typeof value.mimeType === "string" && value.mimeType.startsWith("image/")) {
+      found.push(value);
+    }
     return value;
-  });
+  }) as Trip;
 
   let missing = 0;
   for (const photo of found) {
@@ -74,22 +77,32 @@ export function readTripFile(text: string, me: { uid: string | null; email: stri
   }
 
   const id = `trip-${random(10).toLowerCase()}`;
+  const rawPhotoDataUrls = new WeakMap<object, string>();
   const photos: ImportedPhoto[] = [];
   // Photos travel inside the file and are stored on their own once the trip exists
   const copy = JSON.parse(
     JSON.stringify(Object.fromEntries(FIELDS.filter((key) => key in raw).map((key) => [key, raw[key]]))),
     function (key, value) {
       if (key === "tripId") return id;
-      if (key === "cloud") return undefined;
+      if (key === "cloud" || key === "code") return undefined;
       // A link that runs code instead of opening a page
-      if (typeof value === "string" && /url$/i.test(key) && key !== "localDataUrl" && /^\s*(?:javascript|data|vbscript):/i.test(value)) {
-        return undefined;
+      if (typeof value === "string" && /url$/i.test(key) && key !== "localDataUrl") {
+        return safeUrl(value);
       }
       if (key === "localDataUrl") {
-        if (typeof value === "string" && value.startsWith("data:image/")) {
-          photos.push({ attachment: this as ImageAttachment, dataUrl: value });
+        if (typeof value === "string" && this && typeof this === "object") {
+          rawPhotoDataUrls.set(this as object, value);
         }
         return undefined;
+      }
+      // Normalize after all sibling metadata fields have been parsed (JSON key order is arbitrary).
+      if (key !== "" && value && typeof value === "object" && !Array.isArray(value) && rawPhotoDataUrls.has(value)) {
+        const dataUrl = rawPhotoDataUrls.get(value)!;
+        const normalized = normalizeImportedAttachment(value, dataUrl);
+        if (normalized) {
+          photos.push({ attachment: normalized, dataUrl });
+          return normalized;
+        }
       }
       return value;
     }

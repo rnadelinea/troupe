@@ -22,6 +22,22 @@ export function withDayLocks(trip: Trip): Trip {
   return { ...trip, items: trip.items.map((i) => (locked.has(i.dayId) && !i.locked ? { ...i, locked: true } : i)) };
 }
 
+/** Fields traded between a stop and its backup; shared with cell sync projection */
+export const PLACE_FIELDS = [
+  "title",
+  "category",
+  "savedPlaceId",
+  "guideId",
+  "notes",
+  "checklist",
+  "savedLinks",
+  "attachments",
+  "location",
+  "budget",
+  "klookUrl",
+  "klookPackages",
+] as const satisfies readonly (keyof StopPlace)[];
+
 /** A saved place as a stop */
 export function stopFrom(place: SavedPlace): StopPlace {
   return {

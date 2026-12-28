@@ -17,23 +17,61 @@ const REST = 60_000;
 const AT_ONCE = 50;
 
 let known: Map<string, Forecast> | undefined;
-const wanted = new Set<string>();
+const wanted = new Map<string, number>();
 const asking = new Set<string>();
 const waiting = new Set<() => void>();
 let restUntil = 0;
 let queued = false;
 let version = 0;
 
+/** Ref-counts requested forecast cells across mounted days so unmounting one doesn't drop shared cells. */
+export function acquireCells(cells: Iterable<string>, counts = wanted): void {
+  for (const cell of cells) {
+    if (!cell) continue;
+    counts.set(cell, (counts.get(cell) ?? 0) + 1);
+  }
+}
+
+export function releaseCells(cells: Iterable<string>, counts = wanted): void {
+  for (const cell of cells) {
+    if (!cell) continue;
+    const next = (counts.get(cell) ?? 0) - 1;
+    if (next <= 0) counts.delete(cell);
+    else counts.set(cell, next);
+  }
+}
+
+/** Parses persisted weather cache JSON, skipping malformed or stale entries. */
+export function parseCachedForecasts(raw: string | null, now = Date.now()): Map<string, Forecast> {
+  const result = new Map<string, Forecast>();
+  if (!raw) return result;
+  try {
+    const saved = JSON.parse(raw) as unknown;
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return result;
+    for (const [cell, one] of Object.entries(saved as Record<string, Partial<Forecast> | null>)) {
+      if (
+        one &&
+        typeof one === "object" &&
+        typeof one.at === "number" &&
+        typeof one.start === "string" &&
+        now - one.at < KEEP &&
+        [one.temps, one.codes, one.light].every(Array.isArray)
+      ) {
+        result.set(cell, one as Forecast);
+      }
+    }
+  } catch {}
+  return result;
+}
+
 /** What this device already has */
 function forecasts(): Map<string, Forecast> {
   if (known) return known;
-  known = new Map();
   try {
-    const saved = JSON.parse(localStorage.getItem(WEATHER_KEY) ?? "{}") as Record<string, Forecast>;
-    for (const [cell, one] of Object.entries(saved)) {
-      if (Date.now() - one.at < KEEP && [one.temps, one.codes, one.light].every(Array.isArray)) known.set(cell, one);
-    }
-  } catch {}
+    known = parseCachedForecasts(localStorage.getItem(WEATHER_KEY));
+  } catch {
+    known = new Map();
+  }
   return known;
 }
 
@@ -41,8 +79,8 @@ const isDue = (cell: string) => !asking.has(cell) && Date.now() - (forecasts().g
 
 async function fetchDue() {
   queued = false;
-  if (Date.now() < restUntil || !navigator.onLine) return;
-  const due = [...wanted].filter(isDue);
+  if (Date.now() < restUntil || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+  const due = [...wanted.keys()].filter(isDue);
   for (let i = 0; i < due.length; i += AT_ONCE) void ask(due.slice(i, i + AT_ONCE));
 }
 
@@ -55,10 +93,19 @@ async function ask(cells: string[]) {
     const res = await fetch(forecastUrl(cells), { signal: timeout.signal });
     if (!res.ok) throw new Error(`${res.status}`);
     const all = forecasts();
-    readForecasts(await res.json(), Date.now()).forEach((one, i) => {
-      if (one && cells[i]) all.set(cells[i], one);
+    const now = Date.now();
+    let parsed = 0;
+    readForecasts(await res.json(), now).forEach((one, i) => {
+      if (one && cells[i]) {
+        all.set(cells[i], one);
+        parsed++;
+      }
     });
-    for (const [cell, one] of all) if (Date.now() - one.at > KEEP) all.delete(cell);
+    if (parsed === 0) {
+      restUntil = now + REST;
+      return;
+    }
+    for (const [cell, one] of all) if (now - one.at > KEEP) all.delete(cell);
     version++;
     waiting.forEach((tell) => tell());
     try {
@@ -146,8 +193,10 @@ export function useWeather(trip: Trip, day: TripDay): { day: DayWeather | null; 
   const cells = spots ? [...new Set([...(spots.day ? [spots.day] : []), ...spots.stops.values()])].join("|") : "";
   useEffect(() => {
     if (!cells) return;
-    cells.split("|").forEach((cell) => wanted.add(cell));
+    const list = cells.split("|");
+    acquireCells(list);
     queue();
+    return () => releaseCells(list);
   }, [cells]);
   return useMemo(() => {
     if (!spots || typeof window === "undefined") return { day: null, stops: NO_STOPS };

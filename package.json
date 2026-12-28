@@ -11,11 +11,11 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/hooks.mjs --test \"tests/*.test.ts\"",
-    "trips:backup": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs backup",
+    "trips:backup": "node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs backup",
     "trips:restore": "node --env-file-if-exists=.env.local scripts/backup-cloud-trips.mjs restore",
-    "photos:download": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node scripts/photos.mjs download",
+    "photos:download": "node scripts/photos.mjs download",
     "photos:index": "node scripts/photos.mjs index",
-    "photos:upload": "NODE_EXTRA_CA_CERTS=/etc/ssl/cert.pem node scripts/photos.mjs upload",
+    "photos:upload": "node scripts/photos.mjs upload",
     "photos:colors": "node scripts/photo-colors.mjs",
     "catalog:build": "node scripts/refresh-catalog.mjs",
     "klook:refresh": "node scripts/refresh-klook.mjs",
@@ -30,7 +30,6 @@
     "maplibre-gl": "^6.23.1",
     "next": "^15.3.0",
     "pdfjs-dist": "^6.5.438",
-    "pptxgenjs": "^4.0.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tesseract.js": "^7.0.0",
@@ -48,9 +47,6 @@
   "overrides": {
     "next": {
       "postcss": "^8.5.23"
-    },
-    "pptxgenjs": {
-      "image-size": "~2.0.3"
     }
   }
 }

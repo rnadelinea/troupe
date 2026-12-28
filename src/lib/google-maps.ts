@@ -1,4 +1,5 @@
 import { formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
+import { downloadBlob } from "@/lib/download";
 import { googleStop, knownAs } from "@/lib/map-links";
 import {
   getEffectiveField,
@@ -8,11 +9,20 @@ import {
   type SavedPlace,
 } from "@/types/trip";
 
+const hasValidCoords = (loc: LocationValue | null | undefined): loc is LocationValue =>
+  Boolean(
+    loc &&
+      Number.isFinite(loc.lat) &&
+      Number.isFinite(loc.lng) &&
+      !(loc.lat === 0 && loc.lng === 0)
+  );
+
 export function buildSinglePlaceMapsUrl(
   name: string,
   loc: LocationValue | null
 ): string {
-  const query = loc ? `${name}, ${loc.address || loc.city}` : name;
+  const extra = loc ? (loc.address || loc.city || "").trim() : "";
+  const query = extra ? `${name}, ${extra}` : name;
   return `https://www.google.com/maps/search/?api=1&hl=en&query=${encodeURIComponent(
     query
   )}`;
@@ -28,7 +38,7 @@ export function buildMultiStopMapsUrl(places: SavedPlace[]): string | null {
       known: knownAs(p),
       loc: getEffectiveField(p.location),
     }))
-    .filter((x): x is { name: string; known: string | undefined; loc: LocationValue } => Boolean(x.loc))
+    .filter((x): x is { name: string; known: string | undefined; loc: LocationValue } => hasValidCoords(x.loc))
     .slice(0, 10);
 
   if (valid.length === 0) return null;
@@ -44,6 +54,7 @@ export function buildMultiStopMapsUrl(places: SavedPlace[]): string | null {
 
 function escapeXml(str: string): string {
   return str
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -66,7 +77,7 @@ export function buildKmlForPlaces(params: {
 
   const renderPlacemark = (place: SavedPlace) => {
     const loc = getEffectiveField(place.location);
-    if (!loc) return "";
+    if (!hasValidCoords(loc)) return "";
     const budget = getEffectiveField(place.budget);
     const phpVal = getBudgetPhpPerPerson(budget, travelerCount, rates.toPhp);
 
@@ -142,12 +153,5 @@ export function downloadKmlFile(filename: string, kmlContent: string): void {
   const blob = new Blob([kmlContent], {
     type: "application/vnd.google-earth.kml+xml;charset=utf-8",
   });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${safeName}.kml`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, `${safeName}.kml`);
 }

@@ -1,6 +1,8 @@
 import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 import { deleteCloudPhoto, getCloudPhoto, putCloudPhoto } from "@/lib/cloud-storage";
 import { getFirestoreDb } from "@/lib/firebase";
+import { openStore } from "@/lib/idb";
+import { normalizeImportedAttachment, parseImageDataUrl } from "@/lib/image-validation";
 import type { ImageAttachment, Trip } from "@/types/trip";
 
 const IDB_NAME = "troupe_images_v1";
@@ -30,77 +32,19 @@ function cacheKey(tripId: string, imageId: string): string {
   return `${tripId}::${imageId}`;
 }
 
-let opened: Promise<IDBDatabase | null> | null = null;
-function openImageDb(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === "undefined") return Promise.resolve(null);
-  opened ??= new Promise((resolve) => {
-    try {
-      const req = indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(IDB_STORE)) {
-          db.createObjectStore(IDB_STORE);
-        }
-      };
-      req.onsuccess = () => {
-        // iOS drops open databases in the background, so the next use opens it again
-        req.result.onclose = () => { opened = null; };
-        resolve(req.result);
-      };
-      req.onerror = () => { opened = null; resolve(null); };
-    } catch {
-      opened = null;
-      resolve(null);
-    }
-  });
-  return opened;
-}
+const imageStore = openStore(IDB_NAME, IDB_STORE);
 
 async function idbGet(key: string): Promise<string | null> {
-  const db = await openImageDb();
-  if (!db) return null;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, "readonly");
-      const req = tx.objectStore(IDB_STORE).get(key);
-      req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
-      req.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
+  const result = await imageStore.run<unknown>("readonly", (store) => store.get(key));
+  return typeof result === "string" ? result : null;
 }
 
 /** True once it's safely stored */
-async function idbSet(key: string, dataUrl: string): Promise<boolean> {
-  const db = await openImageDb();
-  if (!db) return false;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(dataUrl, key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = tx.onabort = () => resolve(false);
-    } catch {
-      opened = null;
-      resolve(false);
-    }
-  });
-}
+const idbSet = (key: string, dataUrl: string): Promise<boolean> =>
+  imageStore.write((store) => store.put(dataUrl, key) as IDBRequest<unknown>);
 
 async function idbDelete(key: string): Promise<void> {
-  const db = await openImageDb();
-  if (!db) return;
-  await new Promise<void>((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).delete(key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
+  await imageStore.write((store) => store.delete(key) as IDBRequest<unknown>);
 }
 
 function loadImageElement(file: File): Promise<HTMLImageElement> {
@@ -206,6 +150,23 @@ export async function uploadTripImage(params: {
   remember(key, compressed.dataUrl);
   const stored = await idbSet(key, compressed.dataUrl);
 
+  const baseAttachment: ImageAttachment = {
+    id,
+    label: cleanLabel,
+    mimeType: compressed.mimeType,
+    width: compressed.width,
+    height: compressed.height,
+    sizeBytes: compressed.sizeBytes,
+    uploadedBy: params.uploadedBy,
+    uploadedAt: now,
+    // Only when there's nowhere better: photos inside the trip soon fill its storage
+    ...(stored ? {} : { localDataUrl: compressed.dataUrl }),
+  };
+
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return baseAttachment;
+  }
+
   const db = getFirestoreDb();
   const cloud = Boolean(params.firebaseUid) &&
     (await putCloudPhoto(params.tripId, id, compressed.dataUrl));
@@ -231,19 +192,7 @@ export async function uploadTripImage(params: {
     }
   }
 
-  return {
-    id,
-    label: cleanLabel,
-    mimeType: compressed.mimeType,
-    width: compressed.width,
-    height: compressed.height,
-    sizeBytes: compressed.sizeBytes,
-    uploadedBy: params.uploadedBy,
-    uploadedAt: now,
-    ...(cloud ? { cloud: true as const } : {}),
-    // Only when there's nowhere better: photos inside the trip soon fill its storage
-    ...(stored ? {} : { localDataUrl: compressed.dataUrl }),
-  };
+  return cloud ? { ...baseAttachment, cloud: true as const } : baseAttachment;
 }
 
 /** Stores a photo that arrived inside a trip file, under the id it already has. */
@@ -253,15 +202,19 @@ export async function storeImportedImage(
   attachment: ImageAttachment,
   dataUrl: string
 ): Promise<void> {
-  const key = cacheKey(tripId, attachment.id);
+  if (!parseImageDataUrl(dataUrl)) return;
+  const normalized = normalizeImportedAttachment(attachment, dataUrl);
+  if (!normalized) return;
+
+  const key = cacheKey(tripId, normalized.id);
   remember(key, dataUrl);
   missing.delete(key);
   const stored = await idbSet(key, dataUrl);
   const db = getFirestoreDb();
-  if (firebaseUid && (await putCloudPhoto(tripId, attachment.id, dataUrl))) {
+  if (firebaseUid && (await putCloudPhoto(tripId, normalized.id, dataUrl))) {
     attachment.cloud = true;
   } else if (db && firebaseUid) {
-    const { id, label, mimeType, width, height, sizeBytes, uploadedBy, uploadedAt } = attachment;
+    const { id, label, mimeType, width, height, sizeBytes, uploadedBy, uploadedAt } = normalized;
     await setDoc(doc(db, "trips", tripId, "images", id), {
       id, tripId, label, dataUrl, mimeType, width, height, sizeBytes,
       uploadedBy, uploadedByUid: firebaseUid, uploadedAt,

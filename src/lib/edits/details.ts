@@ -127,7 +127,7 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
     showToast(`Removed ${flight.fromCode} to ${flight.toCode}`, true);
   }
 
-  function handleAddLink(link: SharedLink) {
+  function handleAddLink(link: SharedLink): boolean {
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -136,15 +136,21 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
       summary: `shared ${link.title}`,
       detail: link.note,
     });
-    mutateActiveTrip((t) => ({
-      ...t,
-      details: {
-        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
-        links: [link, ...(t.details?.links ?? [])],
-      },
-      activityLog: [event, ...t.activityLog],
-    }));
+    let added = false;
+    const saved = mutateActiveTrip((t) => {
+      added = true;
+      return {
+        ...t,
+        details: {
+          ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
+          links: [link, ...(t.details?.links ?? [])],
+        },
+        activityLog: [event, ...t.activityLog],
+      };
+    });
+    if (!added || !saved) return false;
     showToast(`Shared "${link.title}"`, true);
+    return true;
   }
 
   function handleRemoveLink(link: SharedLink) {

@@ -224,3 +224,14 @@ export function useGlide(
     }
   });
 }
+
+/** Suppresses the synthetic click event fired after a drag or swipe gesture. */
+export function swallowClick(ms = 0): void {
+  const stop = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  window.addEventListener("click", stop, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener("click", stop, { capture: true }), ms);
+}
+

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { SEED_TRIPS } from "@/data/seed";
 import { newDayId, withDates } from "@/lib/bookings";
 import { Outbox, withUnanswered, type Unsent, type UnsentStore } from "@/lib/cloud-outbox";
+import { openStore } from "@/lib/idb";
 import { rebase } from "@/lib/sync/cells";
 import type { Trip } from "@/types/trip";
 
@@ -256,4 +257,118 @@ test("a new trip left unsent waits to hear whether it did arrive", async () => {
   await settle();
   assert.equal(titleOf(world.cloud.get("trip-new"), one), "Theirs", "not written over before the server answers");
   assert.equal(reopened.outbox.waiting, true);
+});
+
+test("offline-created trip edited by a companion preserves companion edits across hear, serverAnswered, and settle", async () => {
+  const { world, phone } = await start();
+  world.online = false;
+  const made = { ...SEED_TRIPS[0], id: "trip-fresh" } as Trip;
+  phone.trips = [made, ...phone.trips];
+  phone.outbox.edited(made);
+  await settle();
+  // Local post-creation edit while still offline
+  phone.edit((t) => retitle(t, two, "Mine After Create"), "trip-fresh");
+  await settle();
+  assert.equal(world.disk.get("trip-fresh")?.fresh, true);
+  assert.ok(world.disk.get("trip-fresh")?.base, "base stores initial local snapshot");
+
+  // Reopen app; meanwhile the initial write did reach Firestore and a companion edited stop `one`
+  const disk = new Map(world.disk);
+  const localSaved = phone.trips;
+  phone.outbox.clear();
+  world.disk = disk;
+  world.cloud.set("trip-fresh", {
+    ...retitle(made, one, "Companion Edit"),
+    ownerUid: "me",
+    memberUids: ["me", "them"],
+    updatedAt: "2",
+    updatedByUid: "them",
+  });
+  world.online = true;
+
+  const reopened = new Phone(world, localSaved);
+  await reopened.outbox.open("me");
+  reopened.hear();
+  const merged = reopened.trips.find((t) => t.id === "trip-fresh");
+  assert.equal(titleOf(merged, one), "Companion Edit");
+  assert.equal(titleOf(merged, two), "Mine After Create");
+
+  reopened.outbox.serverAnswered();
+  await settle();
+  assert.equal(titleOf(world.cloud.get("trip-fresh"), one), "Companion Edit");
+  assert.equal(titleOf(world.cloud.get("trip-fresh"), two), "Mine After Create");
+  assert.equal(reopened.outbox.waiting, false);
+  assert.equal(world.disk.size, 0);
+});
+
+test("openStore recovers after an IndexedDB open timeout instead of caching null forever", async () => {
+  const originalIdb = globalThis.indexedDB;
+  let attempts = 0;
+  try {
+    Object.defineProperty(globalThis, "indexedDB", {
+      configurable: true,
+      writable: true,
+      value: {
+        open() {
+          attempts += 1;
+          const req: Record<string, unknown> = {};
+          if (attempts === 1) {
+            // Simulate a hung open that fires onsuccess AFTER the timeout
+            setTimeout(() => {
+              let closed = false;
+              req.result = {
+                objectStoreNames: { contains: () => true },
+                close() { closed = true; },
+              };
+              (req.onsuccess as (() => void) | undefined)?.();
+              assert.equal(closed, true, "late DB should be closed after timeout");
+            }, 60);
+            return req;
+          }
+          setTimeout(() => {
+            const values = new Map<string, unknown>([["k1", "ok"]]);
+            req.result = {
+              objectStoreNames: { contains: () => true },
+              onclose: null,
+              onversionchange: null,
+              close() {},
+              transaction() {
+                const tx: Record<string, unknown> = {
+                  objectStore() {
+                    return {
+                      get(key: string) {
+                        const r: Record<string, unknown> = {};
+                        queueMicrotask(() => {
+                          r.result = values.get(key);
+                          (r.onsuccess as (() => void) | undefined)?.();
+                          (tx.oncomplete as (() => void) | undefined)?.();
+                        });
+                        return r;
+                      },
+                    };
+                  },
+                };
+                return tx;
+              },
+            };
+            (req.onsuccess as (() => void) | undefined)?.();
+          }, 5);
+          return req;
+        },
+      },
+    });
+    const store = openStore("troupe_timeout_test", "items", { timeoutMs: 25 });
+    const first = await store.run<string>("readonly", (s) => s.get("k1"));
+    assert.equal(first, null);
+    await new Promise((r) => setTimeout(r, 80));
+    const second = await store.run<string>("readonly", (s) => s.get("k1"));
+    assert.equal(second, "ok");
+    assert.equal(attempts, 2);
+  } finally {
+    Object.defineProperty(globalThis, "indexedDB", {
+      configurable: true,
+      writable: true,
+      value: originalIdb,
+    });
+  }
 });

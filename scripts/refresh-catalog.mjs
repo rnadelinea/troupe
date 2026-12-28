@@ -9,11 +9,11 @@
  */
 
 import { overpass, requestJson } from "./refresh-http.mjs";
-import { mergeOverlay } from "../mcp/rules.mjs";
-import { worthShowing } from "./place-filter.mjs";
+import { kmBetween, mergeOverlay } from "../mcp/rules.mjs";
+import { foldAccents, worthShowing } from "./place-filter.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,11 +35,7 @@ const CATEGORY_CAPS = {
 };
 
 function normalizeName(str) {
-  return String(str || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
+  return foldAccents(str)
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -49,18 +45,7 @@ function slugify(str) {
   return normalizeName(str).replace(/\s+/g, "-") || "place";
 }
 
-function haversineMeters(lat1, lng1, lat2, lng2) {
-  const R = 6371000;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function isDuplicate(candidate, existing) {
+export function isDuplicate(candidate, existing) {
   const cNorm = normalizeName(candidate.name);
   if (!cNorm) return true;
   for (const item of existing) {
@@ -73,7 +58,7 @@ function isDuplicate(candidate, existing) {
       Number.isFinite(candidate.lng) &&
       Number.isFinite(item.lat) &&
       Number.isFinite(item.lng) &&
-      haversineMeters(candidate.lat, candidate.lng, item.lat, item.lng) < 120
+      kmBetween(candidate, item) < 0.12
     ) {
       if (eNorm.includes(cNorm) || cNorm.includes(eNorm)) return true;
       const cWords = new Set(cNorm.split(" ").filter((w) => w.length > 2));
@@ -448,7 +433,9 @@ async function main() {
   if (IS_LIVE) reportRefresh(liveCities, failures, updatedCount);
 }
 
-main().catch((err) => {
-  console.error("Catalog refresh failed:", err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error("Catalog refresh failed:", err);
+    process.exit(1);
+  });
+}

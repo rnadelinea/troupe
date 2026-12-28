@@ -5,7 +5,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const LIST = "data/photos.json";
 const DIR = "photos/";
@@ -14,20 +15,23 @@ const FOLDERS = ["guide", "places", "non-commercial-photos"];
 const hash = (kind, data) => createHash(kind).update(data).digest("hex");
 const versionOf = (data) => hash("sha256", data).slice(0, 16);
 
-function index() {
-  if (!existsSync(DIR)) throw new Error("No photos folder here. Run npm run photos:download first");
-  const covers = new Set(JSON.parse(readFileSync("data/guide.json", "utf8")).map((entry) => entry.photos?.[0]));
+export function index({ dir = DIR, list = LIST, guide = "data/guide.json" } = {}) {
+  if (!existsSync(dir)) throw new Error("No photos folder here. Run npm run photos:download first");
+  const covers = new Set(JSON.parse(readFileSync(guide, "utf8")).map((entry) => entry.photos?.[0]));
   const found = {};
   for (const folder of [...FOLDERS, ...["small", "card"].flatMap((size) => FOLDERS.map((name) => `thumbs/${size}/${name}`))]) {
-    for (const name of readdirSync(DIR + folder).filter((n) => n.endsWith(".webp")).sort()) {
+    const folderPath = join(dir, folder);
+    if (!existsSync(folderPath)) continue;
+    for (const name of readdirSync(folderPath).filter((n) => n.endsWith(".webp")).sort()) {
       // Thumbnails left from a photo that is gone, or that is never shown small
       if (folder.startsWith("thumbs/") && (!found[`${folder.split("/")[2]}/${name}`] || (folder.endsWith("/guide") && !covers.has(name)))) continue;
-      const data = readFileSync(`${DIR}${folder}/${name}`);
+      const data = readFileSync(join(folderPath, name));
       found[`${folder}/${name}`] = [data.length, versionOf(data)];
     }
   }
-  writeFileSync(LIST, JSON.stringify(found).replaceAll("],", "],\n") + "\n");
+  writeFileSync(list, JSON.stringify(found).replaceAll("],", "],\n") + "\n");
   console.log(`${Object.keys(found).length} files listed`);
+  return found;
 }
 
 async function download() {
@@ -51,7 +55,7 @@ async function download() {
 }
 
 async function upload() {
-  const tokenFile = homedir() + "/.config/troupe/admin-token";
+  const tokenFile = join(homedir(), ".config", "troupe", "admin-token");
   const token = process.env.TROUPE_ADMIN_TOKEN ?? (existsSync(tokenFile) ? readFileSync(tokenFile, "utf8").trim() : "");
   if (!token) throw new Error(`No admin token at ${tokenFile}. cloudflare/README.md says how to make it`);
 
@@ -107,9 +111,11 @@ async function upload() {
   console.log(`All ${wanted.size} are stored and match`);
 }
 
-const run = { download, index, upload }[process.argv[2]];
-if (!run) throw new Error("Use download, index or upload");
-await Promise.resolve().then(run).catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const run = { download, index, upload }[process.argv[2]];
+  if (!run) throw new Error("Use download, index or upload");
+  await Promise.resolve().then(run).catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

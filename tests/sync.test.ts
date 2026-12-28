@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -276,4 +277,183 @@ test("a swap reaches the others whole, keeps their edits, and undoes in one step
   const undone = undoEdit(a.trip, before, after).items.find((i) => i.id === id)!;
   assert.deepEqual([undone.title, undone.startMinutes, undone.backup?.title], [seed.items[1].title, 1000, title]);
   assert.equal(undone.attachments?.[0].id, "p1");
+});
+
+test("server deduplicates same-batch stamps, handles MAX_CELLS/MAX_PHOTOS overwrites, bad photo JSON, and broken SSE listeners", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "troupe-sync-edge-"));
+  const sync = createSync(dir);
+  const server = createServer(async (req, res) => { if (!(await sync.handle(req, res))) res.writeHead(404).end(); });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/sync`;
+  const key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 40);
+  const post = async (body: unknown) => {
+    const res = await fetch(`${url}/${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  try {
+    // Same-batch older stamp second must keep the newer stamp and not echo it back
+    const batch = await post({
+      cells: [
+        ["title", ["New", "000000002-a"]],
+        ["title", ["Old", "000000001-a"]],
+      ],
+    });
+    assert.equal(batch.status, 200);
+    assert.deepEqual(batch.body.cells, []);
+    const reader = await post({ since: 0 });
+    assert.deepEqual(reader.body.cells, [["title", ["New", "000000002-a"]]]);
+
+    // Bad JSON and non-object JSON on PUT /photos/:id return 400 without crashing
+    const putRaw = (body: string) => fetch(`${url}/${key}/photos/img-1`, { method: "PUT", body });
+    assert.equal((await putRaw("{not json")).status, 400);
+    assert.equal((await putRaw("null")).status, 400);
+    assert.equal((await putRaw("123")).status, 400);
+
+    // Overwriting an existing photo at MAX_PHOTOS succeeds; adding a new photo fails with 507
+    const photo = "data:image/webp;base64,AAAA";
+    const prefix = hash(key) + "-";
+    const existingName = prefix + hash("img-keep");
+    writeFileSync(join(dir, "photos", existingName), photo);
+    for (let i = 1; i < 1000; i++) {
+      writeFileSync(join(dir, "photos", prefix + hash(`fill-${i}`)), photo);
+    }
+    assert.equal((await fetch(`${url}/${key}/photos/img-keep`, { method: "PUT", body: JSON.stringify({ data: "data:image/webp;base64,BBBB" }) })).status, 200);
+    assert.equal((await fetch(`${url}/${key}/photos/img-extra`, { method: "PUT", body: JSON.stringify({ data: photo }) })).status, 507);
+
+    // Broken SSE listener is cleaned up without crashing or blocking broadcasts to healthy listeners
+    const controller = new AbortController();
+    const sse = await fetch(`${url}/${key}/events?as=live`, { signal: controller.signal });
+    const streamReader = sse.body!.getReader();
+    const firstChunk = new TextDecoder().decode((await streamReader.read()).value);
+    assert.match(firstChunk, /"online":\["live"\]/);
+
+    // Simulate a broken response object directly via handle()
+    const { EventEmitter } = await import("node:events");
+    const fakeReq = new EventEmitter();
+    Object.assign(fakeReq, { method: "GET", url: `/api/sync/${key}/events?as=dead`, headers: {} });
+    const fakeRes = new EventEmitter();
+    Object.assign(fakeRes, {
+      destroyed: false,
+      writableEnded: false,
+      headersSent: false,
+      writeHead() { this.headersSent = true; },
+      write() { throw new Error("EPIPE"); },
+      end() { this.writableEnded = true; },
+      destroy() { this.destroyed = true; },
+    });
+    await sync.handle(fakeReq as never, fakeRes as never);
+
+    // Broadcast should succeed for the live listener despite the dead one throwing
+    const update = await post({ cells: [["title", ["AfterDead", "000000003-a"]]] });
+    assert.equal(update.status, 200);
+    let sawUpdate = false;
+    const decoder = new TextDecoder();
+    for (let i = 0; i < 5 && !sawUpdate; i++) {
+      const chunk = decoder.decode((await streamReader.read()).value);
+      if (chunk.includes(`"rev":${update.body.rev}`)) sawUpdate = true;
+    }
+    assert.equal(sawUpdate, true);
+    controller.abort();
+  } finally {
+    sync.close();
+    server.closeAllConnections();
+    await new Promise((done) => server.close(done));
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  // Overwrites and GONE are allowed at MAX_CELLS; genuinely new keys return 413
+  const fullDir = mkdtempSync(join(tmpdir(), "troupe-sync-full-"));
+  const fullSync = createSync(fullDir);
+  const fullServer = createServer(async (req, res) => { if (!(await fullSync.handle(req, res))) res.writeHead(404).end(); });
+  await new Promise<void>((done) => fullServer.listen(0, "127.0.0.1", done));
+  const fullUrl = `http://127.0.0.1:${(fullServer.address() as AddressInfo).port}/api/sync/${key}`;
+  const sendFull = async (cells: unknown[]) => {
+    const res = await fetch(fullUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cells }),
+    });
+    return { status: res.status };
+  };
+  try {
+    const fill = Array.from({ length: 60_000 }, (_, i) => [`k${i}`, [1, "000000001-a"]]);
+    assert.equal((await sendFull(fill)).status, 200);
+    assert.equal((await sendFull([["k0", [2, "000000002-a"]]])).status, 200, "overwrite at MAX_CELLS allowed");
+    assert.equal((await sendFull([["k60000", [1, "000000002-a"]]])).status, 413, "new key at MAX_CELLS rejected");
+    assert.equal((await sendFull([["gone", [1, "000000003-a"]]])).status, 200, "GONE allowed at MAX_CELLS");
+  } finally {
+    fullSync.close();
+    fullServer.closeAllConnections();
+    await new Promise((done) => fullServer.close(done));
+    rmSync(fullDir, { recursive: true, force: true });
+  }
+});
+
+test("concurrent swap with scalar edit, checklist/attachment add, and concurrent swap converge in any order", () => {
+  const id = seed.items[1].id;
+  const origTitle = seed.items[1].title;
+  const { title: backupTitle, category, notes, location, budget } = seed.items[2];
+  const photo = { id: "p2", label: "Ticket", mimeType: "image/png" as const, width: 10, height: 10, sizeBytes: 12, uploadedBy: "u1", uploadedAt: "2026-01-01T00:00:00.000Z" };
+  const start = plain(editItem(id, {
+    savedPlaceId: "sp-orig",
+    checklist: [{ id: "c1", text: "Existing", done: false }],
+    backup: { title: backupTitle, category, notes, location, budget },
+  })(seed));
+
+  // Concurrent swap + scalar edit (both merge orders)
+  const runOrder = (aFirst: boolean) => {
+    const a = new Phone("a", start);
+    const b = new Phone("b", start);
+    a.edit((t) => ({ ...t, items: t.items.map((i) => (i.id === id ? withBackupIn(i) : i)) }));
+    b.edit(editItem(id, { title: `${origTitle} (edited)`, notes: "Bring umbrella" }));
+    if (aFirst) { a.hear(b); b.hear(a); } else { b.hear(a); a.hear(b); }
+    assert.deepEqual(plain(a.trip), plain(b.trip));
+    const item = a.trip.items.find((i) => i.id === id)!;
+    assert.equal(item.title, backupTitle);
+    assert.equal(item.backup?.original, true);
+    assert.equal(item.backup?.title, `${origTitle} (edited)`);
+    assert.equal(item.backup?.notes, "Bring umbrella");
+    assert.equal(item.savedPlaceId, undefined);
+    assert.equal(item.backup?.savedPlaceId, "sp-orig");
+  };
+  runOrder(true);
+  runOrder(false);
+
+  // Concurrent swap + checklist/attachment add on the original slot
+  const s = new Phone("a", start);
+  const e = new Phone("b", start);
+  s.edit((t) => ({ ...t, items: t.items.map((i) => (i.id === id ? withBackupIn(i) : i)) }));
+  e.edit((t) => ({
+    ...t,
+    items: t.items.map((i) =>
+      i.id === id
+        ? { ...i, checklist: [...(i.checklist ?? []), { id: "c2", text: "Pack raincoat", done: false }], attachments: [photo] }
+        : i
+    ),
+  }));
+  meet(s, e);
+  assert.deepEqual(plain(s.trip), plain(e.trip));
+  const merged = s.trip.items.find((i) => i.id === id)!;
+  assert.equal(merged.title, backupTitle);
+  assert.deepEqual(merged.checklist, undefined);
+  assert.deepEqual(merged.attachments, undefined);
+  assert.deepEqual(merged.backup?.checklist?.map((c) => c.id), ["c1", "c2"]);
+  assert.deepEqual(merged.backup?.attachments?.map((p) => p.id), ["p2"]);
+
+  // Concurrent swap + swap stays cleanly swapped instead of scrambling back and forth
+  const x = new Phone("a", start);
+  const y = new Phone("b", start);
+  x.edit((t) => ({ ...t, items: t.items.map((i) => (i.id === id ? withBackupIn(i) : i)) }));
+  y.edit((t) => ({ ...t, items: t.items.map((i) => (i.id === id ? withBackupIn(i) : i)) }));
+  meet(x, y);
+  assert.deepEqual(plain(x.trip), plain(y.trip));
+  const doubleSwapped = x.trip.items.find((i) => i.id === id)!;
+  assert.equal(doubleSwapped.title, backupTitle);
+  assert.equal(doubleSwapped.backup?.title, origTitle);
+  assert.equal(doubleSwapped.backup?.original, true);
 });

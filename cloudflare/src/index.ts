@@ -78,7 +78,7 @@ const LATELY_MS = 60_000;
 /** Asks Firestore for the trip as this person, so firestore.rules alone decide who's in it.
  * Only looking at photos may rely on a recent answer. */
 async function mustBeInTrip(request: Request, env: Env, tripId: string, uid: string) {
-  const pair = `${uid} ${tripId}`;
+  const pair = `${tripId}:${uid}`;
   if (request.method === "GET" && (lately.get(pair) ?? 0) > Date.now()) return;
   const res = await fetch(
     `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/trips/${tripId}?mask.fieldPaths=ownerUid`,
@@ -101,8 +101,9 @@ async function mustBeInTrip(request: Request, env: Env, tripId: string, uid: str
 
 /** Books the space. Files are never overwritten, so replacing one means deleting it first. Done
  * before the upload, in one statement so uploads at once can't pass a cap together. */
-async function reserve(env: Env, key: string, bytes: number, uid: string) {
-  const now = new Date().toISOString();
+async function reserve(env: Env, key: string, bytes: number, uid: string, tripId = ""): Promise<string> {
+  // UUID suffix keeps each reservation distinct even when two share a millisecond
+  const createdAt = `${new Date().toISOString()}#${crypto.randomUUID().slice(0, 8)}`;
   const used = (scope: string) => `COALESCE((SELECT amount FROM usage WHERE scope = ${scope}), 0)`;
   const booked = await env.LEDGER.prepare(
     `INSERT INTO objects (key, bytes, uid, created_at) SELECT ?1, ?2, ?3, ?4
@@ -110,37 +111,61 @@ async function reserve(env: Env, key: string, bytes: number, uid: string) {
        AND (?3 = '${ADMIN}' OR ${used("'user:' || ?3")} + ?2 <= ?6)
        AND ${used("'writes:' || substr(?4, 1, 7)")} < ?7
        AND (?3 = '${ADMIN}' OR ${used("'day:' || ?3 || ':' || substr(?4, 1, 10)")} < ?8)
+       AND (?9 = '' OR NOT EXISTS (SELECT 1 FROM usage WHERE scope = 'deleted:' || ?9))
      ON CONFLICT (key) DO NOTHING RETURNING key`
-  ).bind(key, bytes, uid, now, +env.MAX_TOTAL_BYTES, +env.MAX_USER_BYTES, +env.MAX_WRITES_PER_MONTH,
-    +env.MAX_USER_WRITES_PER_DAY).first();
-  if (booked) return;
+  ).bind(key, bytes, uid, createdAt, +env.MAX_TOTAL_BYTES, +env.MAX_USER_BYTES, +env.MAX_WRITES_PER_MONTH,
+    +env.MAX_USER_WRITES_PER_DAY, tripId).first();
+  if (booked) return createdAt;
+  if (tripId) {
+    const deleted = await env.LEDGER.prepare("SELECT 1 FROM usage WHERE scope = ?1")
+      .bind(`deleted:${tripId}`).first();
+    if (deleted) throw new Refusal(410, "Trip was deleted");
+  }
   const taken = await env.LEDGER.prepare("SELECT 1 FROM objects WHERE key = ?").bind(key).first();
   throw taken ? new Refusal(409, "Already stored") : new Refusal(507, "Storage is full");
 }
 
-const release = (env: Env, key: string) =>
-  env.LEDGER.prepare("DELETE FROM objects WHERE key = ?").bind(key).run();
+const release = (env: Env, key: string, createdAt?: string) =>
+  createdAt
+    ? env.LEDGER.prepare("DELETE FROM objects WHERE key = ?1 AND created_at = ?2").bind(key, createdAt).run()
+    : env.LEDGER.prepare("DELETE FROM objects WHERE key = ?").bind(key).run();
 
-async function store(request: Request, env: Env, key: string, uid: string, types: string[], limit: number) {
+async function store(request: Request, env: Env, key: string, uid: string, types: string[], limit: number, tripId = "") {
   const type = request.headers.get("Content-Type") ?? "";
   if (!types.includes(type)) throw new Refusal(415, "Wrong kind of file");
   const bytes = Number(request.headers.get("Content-Length"));
   if (!request.body || !Number.isSafeInteger(bytes) || bytes <= 0) throw new Refusal(411, "Size missing");
   if (bytes > limit) throw new Refusal(413, "Too large");
-  await reserve(env, key, bytes, uid);
+  const stamp = await reserve(env, key, bytes, uid, tripId);
   try {
     // R2 refuses a body that isn't the length it was told
     await env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
   } catch (error) {
     // Space stays booked if the file can't be removed, so the count is never too low
     await env.MEDIA.delete(key);
-    await release(env, key);
+    await release(env, key, stamp);
     throw error;
+  }
+  // A delete may have finished while the body was streaming
+  const stillBooked = await env.LEDGER.prepare(
+    `SELECT 1 FROM objects WHERE key = ?1 AND created_at = ?2
+     AND (?3 = '' OR NOT EXISTS (SELECT 1 FROM usage WHERE scope = 'deleted:' || ?3))`
+  ).bind(key, stamp, tripId).first();
+  if (!stillBooked) {
+    await env.MEDIA.delete(key);
+    await release(env, key, stamp);
+    throw new Refusal(409, "Removed while uploading");
   }
   return Response.json({ key, bytes }, { status: 201 });
 }
 
 async function removeTrip(env: Env, tripId: string) {
+  // Tombstone first so concurrent uploads fail in reserve() or roll back after MEDIA.put()
+  await env.LEDGER.prepare("INSERT OR REPLACE INTO usage (scope, amount) VALUES (?1, ?2)")
+    .bind(`deleted:${tripId}`, Date.now()).run();
+  for (const key of lately.keys()) {
+    if (key.startsWith(`${tripId}:`)) lately.delete(key);
+  }
   // "0" comes right after "/", so this is every key that starts with the trip's folder
   const page = env.LEDGER.prepare("SELECT key FROM objects WHERE key > ? AND key < ? LIMIT 1000")
     .bind(`trips/${tripId}/`, `trips/${tripId}0`);
@@ -219,7 +244,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const key = `trips/${photo[1]}/${photo[2]}`;
     if (method === "GET") return send(request, env, key, "private");
     if (method === "PUT") {
-      const stored = store(request, env, key, uid, PHOTO_TYPES, MAX_PHOTO);
+      const stored = store(request, env, key, uid, PHOTO_TYPES, MAX_PHOTO, photo[1]);
       // A phone that hangs up halfway would otherwise stop the clean-up and leave its space booked
       ctx.waitUntil(stored.catch(() => {}));
       return stored;

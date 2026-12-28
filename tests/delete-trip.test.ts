@@ -30,10 +30,10 @@ registerHooks({
   },
 });
 
-test("a deleted trip's photos go first, while its members may still remove them", async () => {
+test("a deleted trip's photos and invite code go before the trip", async () => {
   const { deleteTripFromFirestore } = await import("@/lib/firestore-sync");
   await deleteTripFromFirestore("trip-x", "abc123");
-  assert.deepEqual(log, ["trips/trip-x/images/a", "trips/trip-x/images/b", "trips/trip-x", "inviteCodes/ABC123"]);
+  assert.deepEqual(log, ["trips/trip-x/images/a", "trips/trip-x/images/b", "inviteCodes/ABC123", "trips/trip-x"]);
   // Photos that can't be removed don't keep the trip
   log.length = 0;
   refuse = true;

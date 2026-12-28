@@ -17,13 +17,14 @@ const photoPath = (tripId: string, imageId: string) =>
 
 /** False when it wasn't stored, such as when the free space is used up. */
 export async function putCloudPhoto(tripId: string, imageId: string, dataUrl: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   try {
     const blob = await (await fetch(dataUrl)).blob();
     const res = await cloudFetch(photoPath(tripId, imageId), {
       method: "PUT",
       headers: { "Content-Type": blob.type },
       body: blob,
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(10_000),
     });
     return res?.ok ?? false;
   } catch {

@@ -1,0 +1,70 @@
+import type { ImageAttachment } from "../types/trip";
+
+export const IMAGE_DATA_URL_RE = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/]+={0,2})$/i;
+export const IMAGE_ID_RE = /^[\w-]{1,128}$/;
+export const MAX_DATA_URL_CHARS = 500_000;
+export const MAX_IMAGE_BYTES = 380_000;
+
+export type AllowedImageMime = ImageAttachment["mimeType"];
+
+export interface ParsedImageDataUrl {
+  mimeType: AllowedImageMime;
+  sizeBytes: number;
+}
+
+/** Validates an inline image data URL against Firestore and Cloudflare photo limits. */
+export function parseImageDataUrl(dataUrl: unknown): ParsedImageDataUrl | null {
+  if (typeof dataUrl !== "string" || dataUrl.length === 0 || dataUrl.length > MAX_DATA_URL_CHARS) {
+    return null;
+  }
+  const match = IMAGE_DATA_URL_RE.exec(dataUrl);
+  if (!match) return null;
+  const mimeType = match[1].toLowerCase() as AllowedImageMime;
+  const base64 = match[2];
+  if (base64.length === 0 || base64.length % 4 === 1) return null;
+  const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+  const sizeBytes = Math.floor((base64.length * 3) / 4) - padding;
+  if (sizeBytes < 1 || sizeBytes > MAX_IMAGE_BYTES) return null;
+  return { mimeType, sizeBytes };
+}
+
+function clampText(value: unknown, fallback: string, maxLen: number): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().slice(0, maxLen);
+  return trimmed.length > 0 ? trimmed : fallback;
+}
+
+function clampDimension(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 1;
+  const rounded = Math.round(value);
+  if (rounded < 1) return 1;
+  if (rounded > 4096) return 4096;
+  return rounded;
+}
+
+function validIsoDate(value: unknown): string {
+  if (typeof value === "string" && value.length >= 10 && value.length <= 40) {
+    const parsed = Date.parse(value);
+    if (Number.isFinite(parsed)) return new Date(parsed).toISOString();
+  }
+  return new Date().toISOString();
+}
+
+/** Sanitizes an imported ImageAttachment against its inline data URL; returns null if unusable. */
+export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): ImageAttachment | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const parsed = parseImageDataUrl(dataUrl);
+  if (!parsed) return null;
+  const source = raw as Record<string, unknown>;
+  if (typeof source.id !== "string" || !IMAGE_ID_RE.test(source.id)) return null;
+  return {
+    id: source.id,
+    label: clampText(source.label, "Photo", 120),
+    mimeType: parsed.mimeType,
+    width: clampDimension(source.width),
+    height: clampDimension(source.height),
+    sizeBytes: parsed.sizeBytes,
+    uploadedBy: clampText(source.uploadedBy, "Imported", 128),
+    uploadedAt: validIsoDate(source.uploadedAt),
+  };
+}

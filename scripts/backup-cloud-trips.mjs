@@ -8,7 +8,7 @@ import { createSign } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const KEEP_DAYS = 14;
@@ -113,6 +113,11 @@ export function tripFile(into, day, tripId) {
   return { title: String(trip.title), text, missing };
 }
 
+/** Expand a leading "~/" or "~\" to the user's home folder. */
+export function expandHome(path) {
+  return path.replace(/^~(?=[/\\])/, homedir());
+}
+
 /** Trips are private, and everything in this repository can end up on GitHub */
 export function outsideGit(path) {
   for (let at = resolve(path); ; at = dirname(at)) {
@@ -165,11 +170,12 @@ function firestore(project, token) {
 
 /** Straight from the bucket, with this computer's own `wrangler login` */
 async function bucketPhoto(tripId, photoId) {
-  const folder = new URL("../cloudflare/", import.meta.url);
+  const folder = fileURLToPath(new URL("../cloudflare/", import.meta.url));
+  const wrangler = fileURLToPath(new URL("../cloudflare/node_modules/wrangler/bin/wrangler.js", import.meta.url));
   const file = join(tmpdir(), `troupe-${process.pid}-${photoId}`);
   try {
-    await promisify(execFile)("node_modules/.bin/wrangler",
-      ["r2", "object", "get", `troupe-media/trips/${tripId}/${photoId}`, "--remote", "--file", file],
+    await promisify(execFile)(process.execPath,
+      [wrangler, "r2", "object", "get", `troupe-media/trips/${tripId}/${photoId}`, "--remote", "--file", file],
       { cwd: folder, timeout: 60_000, env: { ...process.env, WRANGLER_HIDE_BANNER: "true" } }
     ).catch(() => { throw new Error("Cloudflare didn’t give it. Try npx wrangler login in the cloudflare folder"); });
     return readFileSync(file);
@@ -179,7 +185,7 @@ async function bucketPhoto(tripId, photoId) {
 }
 
 async function main([command, day, tripId]) {
-  const into = process.env.TROUPE_BACKUP_DIR?.replace(/^~(?=\/)/, homedir());
+  const into = process.env.TROUPE_BACKUP_DIR && expandHome(process.env.TROUPE_BACKUP_DIR);
   if (!into) throw new Error("Set TROUPE_BACKUP_DIR in .env.local to the folder for the backups");
   if (!outsideGit(into)) throw new Error("The backup folder is inside a git repository. Pick one that isn’t");
 
@@ -198,10 +204,11 @@ async function main([command, day, tripId]) {
     return;
   }
 
-  const keyPath = (process.env.TROUPE_BACKUP_KEY ?? "~/.config/troupe/firebase-backup-key.json").replace(/^~(?=\/)/, homedir());
+  const keyPath = expandHome(process.env.TROUPE_BACKUP_KEY ?? "~/.config/troupe/firebase-backup-key.json");
   if (!existsSync(keyPath)) throw new Error(`No key at ${keyPath}`);
   if (!outsideGit(keyPath)) throw new Error("The key is inside a git repository. Move it out");
-  if (statSync(keyPath).mode & 0o077) throw new Error(`Other accounts can read the key. Run: chmod 600 "${keyPath}"`);
+  // Windows file modes always report group/other bits; rely on NTFS ACLs there instead.
+  if (process.platform !== "win32" && (statSync(keyPath).mode & 0o077)) throw new Error(`Other accounts can read the key. Run: chmod 600 "${keyPath}"`);
   const key = JSON.parse(readFileSync(keyPath, "utf8"));
   const store = firestore(key.project_id, await signIn(key));
   const done = await saveBackup({
@@ -214,7 +221,7 @@ async function main([command, day, tripId]) {
   if (done.problems.length) process.exitCode = 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main(process.argv.slice(2)).catch((error) => {
     console.error(error.message);
     process.exitCode = 1;

@@ -3,17 +3,11 @@
 // a change. The text uses this computer's Helvetica Neue, so look at the results after running it:
 //   node --import ./tests/hooks.mjs scripts/share-image.mjs
 import { mkdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
-import ts from "typescript";
 import { INVITE_COUNTRIES } from "../src/lib/invite.ts";
+import { flagSvg, loadFlags } from "./load-flags.mjs";
 
-const { outputText } = ts.transpileModule(readFileSync("src/components/flags.tsx", "utf8"), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-});
-const flags = {};
-new Function("require", "exports", outputText)(createRequire(import.meta.url), flags);
+const FLAGS = loadFlags();
 
 /** The sky, the plane, the tear-off side, then the emblem's colours and where it sits */
 const LOOKS = {
@@ -40,11 +34,8 @@ function emblem(country) {
       .map(([fill, height]) => `<rect y="${510 - height}" width="400" height="${height}" fill="${fill}"/>`).join("");
   }
   const { side, fill, second, x = 290, y = 400, size = 560 } = LOOKS[country];
-  const { box, art } = flags.FLAGS[country];
-  const [, , boxWidth, boxHeight] = box.split(" ").map(Number);
-  const width = (size * boxWidth) / boxHeight;
-  return `<rect width="400" height="510" fill="${side}"/><svg x="${x - width / 2}" y="${y - size / 2}" width="${width}" height="${size}" viewBox="${box}" fill="${fill}">${
-    renderToStaticMarkup(art).replaceAll('class="second"', `fill="${second}"`)}</svg>`;
+  const { box, width, shapes } = flagSvg(FLAGS[country], { height: size, second });
+  return `<rect width="400" height="510" fill="${side}"/><svg x="${x - width / 2}" y="${y - size / 2}" width="${width}" height="${size}" viewBox="${box}" fill="${fill}">${shapes}</svg>`;
 }
 
 const cloud = (x, y, scale) => `<path transform="translate(${x} ${y}) scale(${scale})" fill="#fff" d="M20 50a20 20 0 0 1 4-39.6A28 28 0 0 1 76 14a18 18 0 0 1 8 36z"/>`;

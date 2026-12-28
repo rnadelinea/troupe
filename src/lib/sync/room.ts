@@ -102,10 +102,12 @@ export class Room {
   private cells: Cells = new Map();
   private unsent = new Set<string>();
   private photos = new Set<string>();
+  private sendingPhotos = new Set<string>();
   private epoch: string | null = null;
   private rev = 0;
   /** What the cells already include */
   private known: Trip;
+  private started: Promise<void>;
   private ready = false;
   private closed = false;
   private leaving = false;
@@ -115,6 +117,7 @@ export class Room {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private saving = false;
   private dirty = false;
+  private saveLoop: Promise<void> | null = null;
   private stream: EventSource | null = null;
   private online: string[] = [];
   private status: RoomStatus = "connecting";
@@ -129,12 +132,12 @@ export class Room {
       this.tabs = new BroadcastChannel("troupe-" + this.key);
       this.tabs.onmessage = (event) => this.take(event.data as Array<[string, Cell]>, true);
     }
-    void this.start(options.trip);
+    this.started = this.start(options.trip);
   }
 
   private async start(first: Trip) {
     const saved = await loadRoom(this.key);
-    if (this.closed) return;
+    if (this.closed && !this.leaving) return;
     if (saved) {
       this.cells = new Map(saved.cells);
       this.unsent = new Set(saved.unsent);
@@ -148,6 +151,7 @@ export class Room {
     }
     this.ready = true;
     this.known = first;
+    if (this.leaving) return;
     this.edited(this.options.current() ?? first);
     if (saved) this.show();
     this.save();
@@ -285,15 +289,19 @@ export class Room {
     const stream = new EventSource(`${API()}/${this.key}/events?as=${encodeURIComponent(memberId)}`);
     this.stream = stream;
     stream.onmessage = (event) => {
+      if (this.closed || this.stream !== stream) return;
       const news = JSON.parse(event.data) as { epoch: string | null; rev: number; online: string[] };
       this.online = news.online;
       this.options.onStatus(this.status, this.online);
-      if (news.rev !== this.rev || news.epoch !== this.epoch) this.soon(0);
+      if (this.status !== "live" || news.rev !== this.rev || news.epoch !== this.epoch) this.soon(0);
     };
     stream.onerror = () => {
+      if (this.closed || this.stream !== stream) return;
+      const wasLive = this.status === "live";
       this.say("offline");
-      if (stream.readyState === EventSource.CLOSED && this.stream === stream) this.stream = null;
-      this.soon(1500);
+      if (stream.readyState === EventSource.CLOSED) this.stream = null;
+      // Preserve exponential backoff when already offline or mid-retry
+      if (wasLive && !this.busy && this.fails === 0) this.soon(1500);
     };
   }
 
@@ -307,7 +315,7 @@ export class Room {
     this.dirty = true;
     if (this.saving) return;
     this.saving = true;
-    void (async () => {
+    this.saveLoop = (async () => {
       while (this.dirty) {
         this.dirty = false;
         if (this.closed && !this.leaving) break;
@@ -317,6 +325,7 @@ export class Room {
         });
       }
       this.saving = false;
+      this.saveLoop = null;
     })();
   }
 
@@ -330,35 +339,69 @@ export class Room {
       ...trip.details.links.flatMap((l) => l.cover ?? []),
     ];
     for (const photo of all) {
-      if (this.photos.has(photo.id) || this.closed) continue;
-      this.photos.add(photo.id);
-      const data = photo.localDataUrl ?? (await peekTripImage(trip.id, photo.id));
-      // Someone else's photo, not opened here yet
-      if (!data) continue;
-      const sent = await fetch(`${API()}/${this.key}/photos/${encodeURIComponent(photo.id)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data }),
-      }).then((res) => res.ok || res.status === 400 || res.status === 413, () => false);
-      if (!sent) {
-        this.photos.delete(photo.id);
-        return;
+      if (this.closed) return;
+      if (this.photos.has(photo.id) || this.sendingPhotos.has(photo.id)) continue;
+      this.sendingPhotos.add(photo.id);
+      try {
+        const data = photo.localDataUrl ?? (await peekTripImage(trip.id, photo.id));
+        if (this.closed) return;
+        // Someone else's photo, not opened here yet — retry on a later sync
+        if (!data) continue;
+        const sent = await fetch(`${API()}/${this.key}/photos/${encodeURIComponent(photo.id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data }),
+        }).then((res) => res.ok || res.status === 400 || res.status === 413, () => false);
+        if (this.closed) return;
+        if (!sent) return;
+        this.photos.add(photo.id);
+        this.save();
+      } finally {
+        this.sendingPhotos.delete(photo.id);
       }
-      this.save();
     }
   }
 
-  /** Stops here and tells the others, now or the next time there's a connection. */
-  leave(last: Trip, deleteForAll: boolean) {
-    this.edited(last);
+  private async persistLeave(last: Trip, deleteForAll: boolean) {
+    const changes = changesBetween(this.known, last, this.cells);
+    this.known = last;
+    if (changes.size) {
+      apply(this.cells, changes, this.clock.tick());
+      for (const path of changes.keys()) this.unsent.add(path);
+    }
     if (deleteForAll) {
       apply(this.cells, new Map([[GONE, 1]]), this.clock.tick());
       this.unsent.add(GONE);
     }
+    this.closed = true;
+    if (this.saveLoop) await this.saveLoop;
+    await saveRoom({
+      key: this.key,
+      epoch: this.epoch,
+      rev: this.rev,
+      cells: [...this.cells],
+      unsent: [...this.unsent],
+      photos: [...this.photos],
+      leaving: true,
+    });
+    await finishLeaving();
+  }
+
+  /** Stops here and tells the others, now or the next time there's a connection. */
+  leave(last: Trip, deleteForAll: boolean) {
+    if (this.leaving) return;
     this.leaving = true;
-    this.close();
-    this.save();
-    void finishLeaving();
+    clearTimeout(this.timer);
+    clearInterval(this.waiting);
+    this.stream?.close();
+    this.stream = null;
+    this.tabs?.close();
+    if (!this.ready) {
+      // Wait for start() to hydrate saved cells/unsent/epoch/rev/clock before persisting leave
+      void this.started.then(() => this.persistLeave(last, deleteForAll));
+      return;
+    }
+    void this.persistLeave(last, deleteForAll);
   }
 
   close() {
@@ -373,8 +416,6 @@ export class Room {
 
 /** Tells the others about trips left while offline. */
 export async function finishLeaving() {
-  // The last save of a room just left
-  await new Promise((done) => setTimeout(done, 50));
   for (const room of await allRooms()) {
     if (!room.leaving) continue;
     const cells: Cells = new Map(room.cells);
