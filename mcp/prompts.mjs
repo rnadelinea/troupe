@@ -44,8 +44,9 @@ ${FIELD_LIST}`,
 1. Call recheck${city ? ` with city "${city}"` : ""}, and again until pages_left is 0. It refreshes facts whose quote is still on the page and hides the others.
 2. For everything it hid (also in needs_review, kind stale), research the place again and have a separate agent try to disprove the new value, as in the update_content prompt. Then write it with update_facts.
 3. Look at needs_review for kind hacked: read the site again another day, and trust nothing on it until the spam is gone.
-4. Run check_guide and fix its errors.
-5. Report: how many facts were refreshed, what changed (old and new), what is hidden now, and what the user should decide.
+4. search_places with needs "expired" lists places whose season or closing dates are over. Look for the new ones, and take down old ones with value null and replace: true.
+5. Run check_guide and fix its errors.
+6. Report: how many facts were refreshed, what changed (old and new), what is hidden now, and what the user should decide.
 
 ${RULES}`,
   },

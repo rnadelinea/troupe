@@ -3,6 +3,7 @@ import http from "node:http";
 import https from "node:https";
 import { BlockList, isIP } from "node:net";
 import zlib from "node:zlib";
+import { pdfText } from "./pdf.mjs";
 import { isThirdParty, looksHacked, readUrl, squash } from "./rules.mjs";
 
 // Downloads pages for checking quotes. Addresses come from agents and pages, so nothing here trusts them.
@@ -155,7 +156,7 @@ function robotsAllow(rules, path) {
  * The options exist for the tests, which run a small site on this computer. The server passes none,
  * and reads none from tool calls, arguments or the environment.
  */
-export function createWeb({ resolve, allow = [], port, plainHttp = false, delay = 1500, cacheMs = 600000, timeout = 15000, maxBytes = 3e6 } = {}) {
+export function createWeb({ resolve, allow = [], port, plainHttp = false, delay = 1500, cacheMs = 600000, timeout = 15000, maxBytes = 3e6, maxPdf = 12e6 } = {}) {
   const find = resolve ?? ((host) => dnsLookup(host, { all: true }));
   const cache = new Map();
   const robots = new Map();
@@ -184,7 +185,7 @@ export function createWeb({ resolve, allow = [], port, plainHttp = false, delay 
           servername: host,
           port: port ?? (secure ? 443 : 80),
           path: url.pathname + url.search,
-          headers: { "user-agent": AGENT, accept: "text/html,application/xhtml+xml,text/plain;q=0.8", "accept-language": "ja,ko,en;q=0.8", "accept-encoding": "gzip, deflate, br" },
+          headers: { "user-agent": AGENT, accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.8", "accept-language": "ja,ko,en;q=0.8", "accept-encoding": "gzip, deflate, br" },
           lookup: (_name, options, cb) => (options.all ? cb(null, [pinned]) : cb(null, pinned.address, pinned.family)),
           agent: false,
           signal: AbortSignal.timeout(timeout),
@@ -203,11 +204,12 @@ export function createWeb({ resolve, allow = [], port, plainHttp = false, delay 
           ]?.();
           const stream = unzip ? response.pipe(unzip) : response;
           const chunks = [];
+          const most = /pdf/i.test(headers["content-type"] ?? "") ? maxPdf : maxBytes;
           let size = 0;
           stream.on("error", stop);
           stream.on("data", (chunk) => {
             size += chunk.length;
-            if (size > maxBytes) {
+            if (size > most) {
               stop(new Unusable("unreadable", "That page is too large to check."));
               return request.destroy();
             }
@@ -273,6 +275,10 @@ export function createWeb({ resolve, allow = [], port, plainHttp = false, delay 
     robots.set(url.host, { at: Date.now(), rules });
     return rules;
   }
+  function checkSpam(text) {
+    const spam = looksHacked(text);
+    if (spam) throw new Unusable("hacked", `The page carries spam text ("${spam}"), so the site looks hacked. Nothing on it can be trusted for now.`);
+  }
   async function download(start) {
     let url = start;
     for (let hops = 0; hops < 6; hops++) {
@@ -288,7 +294,12 @@ export function createWeb({ resolve, allow = [], port, plainHttp = false, delay 
       if ([401, 403, 407, 429, 451].includes(status)) throw new Unusable("unreadable", `The site refuses automated reading (${status}). Don't work around it.`);
       if (status !== 200) throw new Unusable("retry", `The site answered with an error (${status}). Try another day.`);
       const type = headers["content-type"] ?? "";
-      if (/pdf/i.test(type) || body.subarray(0, 5).toString("latin1") === "%PDF-") throw new Unusable("unreadable", "The server can't verify a PDF. Look for the same fact on a web page.");
+      if (/pdf/i.test(type) || body.subarray(0, 5).toString("latin1") === "%PDF-") {
+        const text = await pdfText(body);
+        if (!text) throw new Unusable("unreadable", "The server found no text in that PDF. It may be a scan. Look for the same fact on a web page.");
+        checkSpam(text);
+        return { url: url.href, host: url.hostname, text, norm: squash(text), links: [], scripted: false, pdf: true };
+      }
       if (type && !/html|xml|text\/plain/i.test(type)) throw new Unusable("unreadable", "The server can't verify that kind of file. Use a web page.");
       let html;
       try {
@@ -300,8 +311,7 @@ export function createWeb({ resolve, allow = [], port, plainHttp = false, delay 
       if (text.length < 1500 && /captcha|just a moment|are you (?:a )?(?:human|robot)|verify you are|access denied|cf-challenge/i.test(html)) {
         throw new Unusable("unreadable", "The site shows a check for robots. Don't work around it.");
       }
-      const spam = looksHacked(text);
-      if (spam) throw new Unusable("hacked", `The page carries spam text ("${spam}"), so the site looks hacked. Nothing on it can be trusted for now.`);
+      checkSpam(text);
       const scripted = text.length < 200 && /<script/i.test(html);
       return { url: url.href, host: url.hostname, text, norm: squash(text), links, scripted };
     }

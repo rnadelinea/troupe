@@ -45,7 +45,7 @@ export function findQuote(page, quote) {
     const after = page.slice(i + q.length, i + q.length + 4);
     const badStart = /^\d/.test(q) && /(?:[\d.,:]|午前|午後|上午|下午|오전|오후|\b[ap]\.?m\.?)$/.test(before);
     const badEnd =
-      (/\d$/.test(q) && /^(?:\d|[.,:]\d|[ap]\.?m|時|시|万|만|千|천)/.test(after)) || (/[時시h]$/.test(q) && /^(?:\d|半|반)/.test(after));
+      (/\d$/.test(q) && /^(?:\d|[.,:]\d|[ap]\.?m|時|시|万|만|千|천)/.test(after)) || (/[時시h]$/.test(q) && /^(?:\d|半|반)/.test(after)) || (/\d€$/.test(q) && /^\d\d(?![\d€])/.test(after));
     if (!badStart && !badEnd) return null;
     cut = true;
   }
@@ -82,14 +82,18 @@ export function timesIn(text) {
   if (/\bmidnight\b|자정|深夜0時/.test(s)) out.add("00:00");
   return out;
 }
-/** Every amount a piece of text states. */
+/** Every amount a piece of text states. Cents come after a point or a comma, thousands always have three digits. */
 export function amountsIn(text) {
   const out = new Set();
-  for (const [, n, times] of fold(text).matchAll(/(?<![\d.,])(\d+(?:[,.]\d{3})+(?!\d)|\d+(?:\.\d{1,2})?)\s*([万만千천])?/g)) {
-    out.add(Number(/[,.]\d{3}(?!\d)/.test(n) ? n.replace(/[,.]/g, "") : n) * (!times ? 1 : /[万만]/.test(times) ? 10000 : 1000));
+  const s = fold(text).replace(/(\d)€(\d\d)(?![\d€])/g, "$1,$2€"); // 12€50
+  for (const [, whole, cents, times] of s.matchAll(/(?<![\d.,])(\d+(?:[,.]\d{3})+(?!\d)|\d+)(?:[.,](\d{1,2})(?!\d))?\s*([万만千천])?/g)) {
+    out.add(Number(whole.replace(/[,.]/g, "") + "." + (cents ?? 0)) * (!times ? 1 : /[万만]/.test(times) ? 10000 : 1000));
   }
   return out;
 }
+/** Whole words in any alphabet: \b stops at é and ì. */
+const words = (list) => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, "u");
+// Only currencies the app can show (CURRENCY_META in src/lib/currency.ts)
 const MONEY = {
   JPY: /¥|円|\byen\b|jpy|엔/,
   KRW: /₩|원|\bwon\b|krw/,
@@ -99,12 +103,18 @@ const MONEY = {
   SGD: /\$|sgd/,
   HKD: /\$|hkd|元/,
   PHP: /₱|php|\bpesos?\b/,
+  EUR: /€|\beur(?:os?)?\b/,
+  GBP: /£|\bgbp\b|\bpounds?\b/,
+  USD: /\$|\busd\b|\bdollars?\b/,
+  AUD: /\$|\baud\b|\bdollars?\b/,
 };
-const SHUT = /休|clos|holiday|shut|휴|nghỉ|đóng cửa|not open/;
-const DAILY = /無休|毎日|every ?day|\bdaily\b|all year|year[- ]round|365|7 days|seven days|연중무휴|매일|hàng ngày|mỗi ngày|每日|每天/;
-const ANY_HOUR = /24 ?時間|終日|24 ?hours?|24\/7|always open|open at all (?:hours|times)|at any time|any hour|常時|24시간|상시|24 ?小時|24\/24/;
-const FREE = /無料|무료|免費|免费|miễn phí|(?<!feel |barrier[- ]|tax[- ]|duty[- ]|wi-?fi |smoke[- ])\bfree\b(?! ?wi-?fi)/;
-const BOOK = /予約|reserv|\bbook|in advance|예약|đặt|預約|预约/;
+const SHUT = /休|clos|holiday|shut|휴|nghỉ|đóng cửa|not open|fermé|fermeture|ferme (?:le|les|tous)|clôtur|chius|chiude|cerrad|cierra|tancat|tutup|ปิด/;
+const DAILY = /tous les jours|7 ?j(?:ours)? ?(?:\/|sur) ?7|tutti i giorni|ogni giorno|todos los días|cada día|cada dia|tots els dies|setiap hari|ทุกวัน|無休|毎日|every ?day|\bdaily\b|all year|year[- ]round|365|7 days|seven days|연중무휴|매일|hàng ngày|mỗi ngày|每日|每天/;
+/** "24 hours in advance" is about booking, not opening */
+const NOTICE = /24 ?(?:hours?|hrs?|h|heures?|ore|horas|jam|時間|시간|小時)(?![a-z])[^.。;]{0,12}?(?:advance|before|notice|prior|avant|à l'avance|prima|antes|anticip|antelaci|sebelum|前|전)/g;
+const ANY_HOUR = /24 ?h(?:eures)? ?(?:\/|sur) ?24|à toute heure|24 ore(?![a-z])|24 horas|24 jam(?![a-z])|24 ชั่วโมง|24 ?時間|終日|24 ?hours?|24\/7|always open|open at all (?:hours|times)|at any time|any hour|常時|24시간|상시|24 ?小時|24\/24/;
+const FREE = /無料|무료|免費|免费|miễn phí|(?<!feel |barrier[- ]|tax[- ]|duty[- ]|wi-?fi |smoke[- ])\bfree\b(?! ?wi-?fi)|(?<!wi-?fi )(?:gratuit|gratis|gratuït)(?! wi-?fi)|percuma|ฟรี/;
+const BOOK = /予約|reserv|\bbook|in advance|예약|đặt|預約|预约|réserv|prenota|pemesanan|tempahan|จอง/;
 const DAYS = [
   /\bsun(?:days?)?\b|일요일|chủ nhật|(?:週|周|星期|禮拜|礼拜)[日天]/,
   /\bmon(?:days?)?\b|월요일|thứ (?:hai|2)|(?:週|周|星期|禮拜|礼拜)一/,
@@ -114,10 +124,21 @@ const DAYS = [
   /\bfri(?:days?)?\b|금요일|thứ (?:sáu|6)|(?:週|周|星期|禮拜|礼拜)五/,
   /\bsat(?:urdays?)?\b|토요일|thứ (?:bảy|7)|(?:週|周|星期|禮拜|礼拜)六/,
 ];
+// French; Italian; Spanish; Catalan; Indonesian and Malay; Thai
+const MORE_DAYS = [
+  "dimanches?|domenic(?:a|he)|domingos?|diumenges?|(?<!per |se|tiap )minggu|ahad",
+  "lundis?|lunedì|lunes|dilluns|senin|isnin",
+  "mardis?|martedì|martes|dimarts|selasa",
+  "mercredis?|mercoledì|miércoles|dimecres|rabu",
+  "jeudis?|giovedì|jueves|dijous|kamis|khamis",
+  "vendredis?|venerdì|viernes|divendres|jumat|jumaat",
+  "samedis?|sabat[oi]|sábados?|dissabtes?|sabtu",
+].map(words);
+const THAI_DAYS = "อาทิตย์ จันทร์ อังคาร พุธ พฤหัส ศุกร์ เสาร์".split(" ").map((d) => fold("วัน" + d));
 const RUN = /\(?(?<![\d年毎])([日月火水木金土일월화수목금토])(?:曜日?|요일)?(?:\s*[・·、,/と]\s*[日月火水木金土일월화수목금토](?:曜日?|요일)?(?!\d))*\)?/g;
 export function daysIn(text) {
   const s = fold(text);
-  const out = new Set(DAYS.flatMap((re, i) => (re.test(s) ? [i] : [])));
+  const out = new Set(DAYS.flatMap((re, i) => (re.test(s) || MORE_DAYS[i].test(s) || s.includes(THAI_DAYS[i]) ? [i] : [])));
   for (const [run] of s.matchAll(RUN)) {
     if (!/曜|요일|[・·、,/と]|^\(.*\)$/.test(run)) continue;
     for (const c of run.replace(/曜日?|요일/g, "")) {
@@ -127,12 +148,28 @@ export function daysIn(text) {
   }
   return out;
 }
-const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+// By how they begin. "mar" is spelled out, since mardi and martes are Tuesdays
+const MONTHS = [
+  "jan|genn|enero|gener", "feb|fév", "mar(?:s|zo|ch|et|ç)?(?!\\p{L})|mac(?!\\p{L})", "apr|avr|abr", "may|mai(?!\\p{L})|mei(?!\\p{L})|magg|maig", "jun|juin|giugno",
+  "jul|juil|luglio", "aug|août|agosto|agost|agustus|ogos", "sep|sett|setembre", "oct|ott|okt", "nov", "dec|déc|dic|desember|desembre|disember",
+].map((m) => new RegExp(`(?<!\\p{L})(?:${m})`, "u"));
+const THAI_MONTHS = "มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม".split(" ").map(fold);
 function hasDate(text, date) {
   const s = fold(text);
   const [, m, d] = date.split("-").map(Number);
   if (new RegExp(`(?<!\\d)0?${m}\\s?[/.-]\\s?0?${d}(?!\\d)`).test(s)) return true;
-  return new RegExp(`(?<!\\d)0?${m}\\s?[月월]|\\b${MONTHS[m - 1]}`).test(s) && new RegExp(`(?<!\\d)0?${d}(?:st|nd|rd|th)?(?!\\d|\\s?[月월:])`).test(s);
+  const month = new RegExp(`(?<!\\d)0?${m}\\s?[月월]`).test(s) || MONTHS[m - 1].test(s) || s.includes(THAI_MONTHS[m - 1]);
+  return month && new RegExp(`(?<!\\d)0?${d}(?:st|nd|rd|th)?(?!\\d|\\s?[月월:])`).test(s);
+}
+/** Whether a date falls in the one period a quote gives with both years, as "2026年9月1日～2027年1月5日". */
+function inPeriod(text, date) {
+  const s = fold(text);
+  const found = [...s.matchAll(/(?<!\d)(\d{4})\s?[年년./-]\s?(\d{1,2})\s?[月월./-]\s?(\d{1,2})(?!\d)/g)];
+  if (found.length !== 2) return false;
+  const between = s.slice(found[0].index + found[0][0].length, found[1].index);
+  if (!/^\s?[日일]?\s?(?:\([^()]{1,8}\))?\s?(?:[~-]|から|부터|to|until)\s?$/.test(between)) return false;
+  const [from, to] = found.map(([, y, m, d]) => `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`);
+  return from <= date && date <= to;
 }
 const nextDay = (date) => new Date(Date.parse(date) + 864e5).toISOString().slice(0, 10);
 
@@ -145,7 +182,7 @@ export function quoteStates(field, value, quote) {
     case "last_entry":
       return timesIn(quote).has(value) ? null : `The quote doesn't state ${value}. Quote the time itself, with its am/pm.`;
     case "always_open":
-      return ANY_HOUR.test(s) ? null : "The quote doesn't say it is open at all hours.";
+      return ANY_HOUR.test(s.replace(NOTICE, "")) ? null : "The quote doesn't say it is open at all hours.";
     case "closed_days": {
       if (!value.length) return DAILY.test(s) ? null : "The quote doesn't say it is open every day.";
       if (!SHUT.test(s)) return "The quote doesn't say it is about closing. Include the word for closed.";
@@ -156,7 +193,7 @@ export function quoteStates(field, value, quote) {
       if (!value.length) return "Leave closed_dates out when none are announced.";
       if (!SHUT.test(s)) return "The quote doesn't say it is about closing. Include the word for closed.";
       const ends = value.filter((d) => !value.includes(nextDay(d)) || !value.some((x) => nextDay(x) === d));
-      return ends.every((d) => hasDate(quote, d)) ? null : "The quote doesn't show the first and last closing date in the value.";
+      return ends.every((d) => hasDate(quote, d) || inPeriod(quote, d)) ? null : "The quote doesn't show the first and last closing date in the value.";
     }
     case "price":
       if (value.amount === 0) return FREE.test(s) ? null : "The quote doesn't say it is free.";
@@ -234,6 +271,7 @@ export const looksHacked = (text) => SPAM.exec(fold(text))?.[0] ?? null;
 
 // ---- sources
 const THIRD_PARTY = (
+  "tiqets headout civitatis musement feverup traveloka parisinfo parisjetaime visitlondon visitbritain spain.info discoverhongkong visitsingapore " +
   "tripadvisor klook kkday viator getyourguide agoda expedia airbnb hotels.com booking.com trip.com hostelworld rakuten jalan ikyu asoview veltra navitime " +
   "google bing yahoo naver kakao daum tabelog gnavi hotpepper retty yelp foursquare opentable catchtable " +
   "wikipedia wikivoyage wikidata wikimedia fandom namu.wiki .wiki openstreetmap " +
@@ -245,7 +283,7 @@ const THIRD_PARTY = (
 export const isThirdParty = (host) =>
   THIRD_PARTY.some((d) => (d.startsWith(".") ? host.endsWith(d) : d.includes(".") ? host === d || host.endsWith("." + d) : host.split(".").includes(d)));
 // Shared by unrelated sites, so never one place's own host.
-const SHARED = /^(?:(?:co|or|ne|ac|go|lg|ed|gr|ad|com|org|net|gov|edu|re|pe)\.[a-z]{2}|[a-z-]+\.lg\.jp|wixsite\.com|github\.io|jimdofree\.com|jimdosite\.com|web\.app|netlify\.app|vercel\.app|pages\.dev|weebly\.com|modoo\.at|cafe24\.com|sakura\.ne\.jp|stores\.jp|base\.shop|amebaownd\.com|studio\.site)$/;
+const SHARED = /^(?:(?:co|or|ne|ac|go|lg|ed|gr|ad|com|org|net|gov|gouv|gob|gub|edu|re|pe)\.[a-z]{2}|[a-z-]+\.lg\.jp|wixsite\.com|github\.io|jimdofree\.com|jimdosite\.com|web\.app|netlify\.app|vercel\.app|pages\.dev|weebly\.com|modoo\.at|cafe24\.com|sakura\.ne\.jp|stores\.jp|base\.shop|amebaownd\.com|studio\.site)$/;
 export function readUrl(value, label = "url") {
   let url;
   try {
