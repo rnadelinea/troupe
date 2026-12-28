@@ -246,7 +246,30 @@ test("legacy swapped backup migrates cleanly on Place B edit, preserves existing
   assert.equal(partialChanges.get("items/s2/backup"), null);
   assert.equal(partialChanges.has("items/s2/alt/notes"), false);
   assert.equal(partialChanges.get("items/s2/notes"), "Updated A note");
-  assert.equal(partialCells.get("items/s2/alt/notes")?.[0], "Newer alt note");
+  assert.equal(partialChanges.get("items/s2/alt/title"), "Place B");
+  apply(partialCells, partialChanges, "000000006-a");
+  const afterPartial = toTrip(partialCells);
+  assert.equal(afterPartial.items[0].title, "Place A");
+  assert.equal(afterPartial.items[0].notes, "Updated A note");
+  assert.equal(afterPartial.items[0].backup?.title, "Place B");
+  assert.equal(afterPartial.items[0].backup?.notes, "Newer alt note");
+
+  // (b2) Legacy swapped item with partial alt/notes preserves Place A in backup and Place B active
+  const partialSwapped: Cells = new Map();
+  apply(partialSwapped, changesBetween(null, makeTrip([place("Place B", { notes: "B note" }) as unknown as ItineraryItem].map((p) => ({ ...stop("s3", { durationMinutes: 60 }), ...p }) as ItineraryItem)), partialSwapped), firstStamp("a"));
+  partialSwapped.set("items/s3/backup", [{ ...place("Place A", { notes: "A note" }), original: true }, firstStamp("a")]);
+  partialSwapped.set("items/s3/alt/notes", ["Newer B alt note", "000000005-b"]);
+  const loadedPartialSwapped = toTrip(partialSwapped);
+  const editedPartialSwapped = {
+    ...loadedPartialSwapped,
+    items: [{ ...loadedPartialSwapped.items[0], notes: "Edited B note" }],
+  };
+  apply(partialSwapped, changesBetween(loadedPartialSwapped, editedPartialSwapped, partialSwapped), "000000006-a");
+  const afterPartialSwapped = toTrip(partialSwapped);
+  assert.equal(afterPartialSwapped.items[0].title, "Place B");
+  assert.equal(afterPartialSwapped.items[0].notes, "Edited B note");
+  assert.equal(afterPartialSwapped.items[0].backup?.title, "Place A");
+  assert.equal(afterPartialSwapped.items[0].backup?.original, true);
 
   // (c) swapped === true with incomplete slot 0 omits broken backup
   const brokenCells: Cells = new Map();

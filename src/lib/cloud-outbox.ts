@@ -16,6 +16,8 @@ export interface Unsent {
   base: Base;
   /** True while the database has not yet confirmed the initial copy of an offline-created trip */
   fresh?: boolean;
+  /** True while inviteCodes/{code} still needs to be written even if the trip doc matches */
+  needsInvite?: boolean;
 }
 export interface UnsentStore {
   all: () => Promise<Unsent[]>;
@@ -28,7 +30,7 @@ interface OutboxOptions {
   /** The trip as it is right now */
   current: (id: string) => Trip | undefined;
   /** Resolves once the database has it. A new trip's answer is what the database added to it. */
-  send: (base: Base, mine: Trip, uid: string, baseIfExists?: Trip) => Promise<object | null | void>;
+  send: (base: Base, mine: Trip, uid: string, baseIfExists?: Trip, forceInvite?: boolean) => Promise<object | null | void>;
   onSent: (id: string, added: object | null) => void;
   /** `refused` when trying again wouldn't help */
   onFailed: (err: unknown, refused: boolean) => void;
@@ -61,6 +63,8 @@ export class Outbox {
   private unconfirmed = new Set<string>();
   /** Trips whose invite code still needs to be written even if the trip doc matches */
   private needsInvite = new Set<string>();
+  /** Monotonic generation per trip so an older in-flight send can't clear a newer markInvitePending */
+  private inviteGen = new Map<string, number>();
   private sending = new Set<string>();
   /** Edited again while being sent */
   private again = new Set<string>();
@@ -76,12 +80,14 @@ export class Outbox {
   /** Picks up what this account left unsent last time. */
   async open(uid: string) {
     const left = await this.options.store.all().catch(() => []);
-    for (const { id, uid: whose, base, fresh } of left) {
+    for (const { id, uid: whose, base, fresh, needsInvite } of left) {
       // Older than anything typed since, so it holds those edits too
       if (whose === uid) {
         this.bases.set(id, base);
         if (fresh) this.fresh.add(id);
         else this.fresh.delete(id);
+        if (needsInvite) this.needsInvite.add(id);
+        else this.needsInvite.delete(id);
       } else {
         void this.options.store.drop(id);
       }
@@ -106,6 +112,7 @@ export class Outbox {
     if (!this.uid) return;
     const entry: Unsent = { id, uid: this.uid, base: this.bases.get(id) ?? null };
     if (this.fresh.has(id)) entry.fresh = true;
+    if (this.needsInvite.has(id)) entry.needsInvite = true;
     void this.options.store.put(entry);
   }
 
@@ -124,6 +131,8 @@ export class Outbox {
   /** Keeps a trip in the outbox until its invite code is saved. */
   markInvitePending(id: string) {
     this.needsInvite.add(id);
+    this.inviteGen.set(id, (this.inviteGen.get(id) ?? 0) + 1);
+    if (this.bases.has(id)) this.store(id);
   }
 
   /** Puts a dropped entry back in the outbox and on disk without sending immediately. */
@@ -170,6 +179,7 @@ export class Outbox {
     this.bases.delete(id);
     this.fresh.delete(id);
     this.needsInvite.delete(id);
+    this.inviteGen.delete(id);
     this.again.delete(id);
     void this.options.store.drop(id);
     return base;
@@ -189,6 +199,7 @@ export class Outbox {
     for (const id of [...this.bases.keys()]) this.drop(id);
     this.unconfirmed.clear();
     this.needsInvite.clear();
+    this.inviteGen.clear();
     this.uid = null;
   }
 
@@ -209,21 +220,25 @@ export class Outbox {
     const isFresh = this.fresh.has(id) || base === null;
     // Sending a new trip replaces the whole of it. One that did arrive last time may have been edited since
     if (isFresh && (!this.answered || this.unconfirmed.has(id))) return;
+    const sentInviteGen = this.inviteGen.get(id) ?? 0;
+    const forceInvite = this.needsInvite.has(id);
     this.sending.add(id);
     this.again.delete(id);
     try {
       const baseIfExists = isFresh && base !== null ? base : undefined;
-      const added = await this.options.send(isFresh ? null : base, mine, uid, baseIfExists);
+      const added = await this.options.send(isFresh ? null : base, mine, uid, baseIfExists, forceInvite);
       if (this.uid !== uid || !this.bases.has(id)) return;
       this.fails = 0;
-      this.needsInvite.delete(id);
+      if (forceInvite && (this.inviteGen.get(id) ?? 0) === sentInviteGen) {
+        this.needsInvite.delete(id);
+      }
       // Edits made meanwhile were made on what was just sent, or on a newer copy that has arrived
       if (this.bases.get(id) === base) {
         this.bases.set(id, mine);
         this.fresh.delete(id);
       }
       const now = this.options.current(id);
-      const more = this.again.has(id) && now && edited(this.bases.get(id) ?? mine, now);
+      const more = (this.again.has(id) && now && edited(this.bases.get(id) ?? mine, now)) || this.needsInvite.has(id);
       if (more) this.store(id);
       else this.drop(id);
       this.options.onSent(id, added ?? null);

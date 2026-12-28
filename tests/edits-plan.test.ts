@@ -149,3 +149,24 @@ test("handleAddLink returns true when applied and false when refused for viewers
   assert.equal(detailEdits(viewer.ctx).handleAddLink(link), false);
   assert.equal(viewer.toasts.length, 0);
 });
+
+test("handleSaveItemDetail and scheduleItem return boolean reflecting whether the edit applied", () => {
+  const base = makeBaseTrip();
+  const item = base.items[0];
+  const editedItem = { ...item, title: "Updated Stop" };
+
+  const editor = makeHarness(base);
+  assert.equal(planEdits(editor.ctx).handleSaveItemDetail(editedItem, "updated stop"), true);
+  assert.equal(editor.getTrip().items[0].title, "Updated Stop");
+  assert.equal(planEdits(editor.ctx).handleSaveItemDetail({ ...item, id: "missing" }, "missing"), false);
+
+  const viewer = makeHarness(base, { viewer: true });
+  assert.equal(planEdits(viewer.ctx).handleSaveItemDetail(editedItem, "updated stop"), false);
+
+  const copyEditor = makeHarness(base);
+  assert.equal(planEdits(copyEditor.ctx).scheduleItem(item, false), true);
+  assert.equal(planEdits(copyEditor.ctx).scheduleItem({ ...item, dayId: "no-such-day" }, false), false);
+
+  const copyViewer = makeHarness(base, { viewer: true });
+  assert.equal(planEdits(copyViewer.ctx).scheduleItem(item, false), false);
+});

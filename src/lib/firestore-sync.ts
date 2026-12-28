@@ -187,10 +187,10 @@ async function mergeIntoFirestore(base: Trip, mine: Trip, uid: string): Promise<
   });
 }
 
-export async function saveTripEdits(base: Trip, mine: Trip, uid: string): Promise<void> {
+export async function saveTripEdits(base: Trip, mine: Trip, uid: string, forceInvite = false): Promise<void> {
   await mergeIntoFirestore(base, mine, uid);
   const owner = (mine as Partial<FirestoreTripDoc>).ownerUid;
-  if (owner === uid && (base === mine || base.title !== mine.title || base.inviteCode !== mine.inviteCode)) {
+  if (owner === uid && (forceInvite || base === mine || base.title !== mine.title || base.inviteCode !== mine.inviteCode)) {
     await saveInviteCode(mine, uid);
   }
 }

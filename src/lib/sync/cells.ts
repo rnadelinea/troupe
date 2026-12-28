@@ -207,26 +207,33 @@ function compareList(
       // Clear any legacy whole-object `backup` blob and populate `alt`/`swapped` once migrated.
       const legacyBackup = isItem ? cells.get(base + "backup")?.[0] : undefined;
       if (isItem && legacyBackup != null) {
-        let hasAltCells = false;
-        for (const p of cells.keys()) {
-          if (p.startsWith(base + "alt/")) {
-            hasAltCells = true;
-            break;
+        const altComplete =
+          cells.get(base + "alt/title")?.[0] != null &&
+          cells.get(base + "alt/location")?.[0] != null &&
+          cells.get(base + "alt/budget")?.[0] != null;
+        const fillMissingAlt = (oldAlt: Loose | undefined, nextAlt: Loose | undefined) => {
+          if (!nextAlt || altComplete) return;
+          const altChanges: Changes = new Map();
+          compare({}, nextAlt, shape.parts!.alt, base + "alt/", altChanges, cells);
+          // Always emit fields the user actually changed; preserve existing cells for unedited fields.
+          const editedAlt: Changes = new Map();
+          if (oldAlt) compare(oldAlt, nextAlt, shape.parts!.alt, base + "alt/", editedAlt, cells);
+          for (const [k, v] of altChanges) {
+            if (cells.get(k)?.[0] == null) out.set(k, v);
           }
-        }
-        if (old && isRecord(legacyBackup) && legacyBackup.original === true && !hasAltCells) {
-          // Raw cells still hold Place B in slot 0 with no alt/ cells; move Place A into slot 0 and Place B into alt/.
+          for (const [k, v] of editedAlt) out.set(k, v);
+        };
+        if (old && isRecord(legacyBackup) && legacyBackup.original === true && !altComplete) {
+          // Raw cells still hold Place B in slot 0 without a complete alt/; move Place A into slot 0 and fill missing alt/ cells.
           const { alt: nextAlt, swapped: nextSwapped, ...nextSlot0 } = nextCanon;
           compare({ ...withoutPlace(old), ...pickPlace(old) }, nextSlot0, shape, base, out, cells);
-          if (nextAlt) compare({}, nextAlt as Loose, shape.parts!.alt, base + "alt/", out, cells);
-          if (nextSwapped) out.set(base + "swapped", true);
+          fillMissingAlt(oldCanon?.alt as Loose | undefined, nextAlt as Loose | undefined);
+          if (nextSwapped && cells.get(base + "swapped")?.[0] !== true) out.set(base + "swapped", true);
           out.set(base + "backup", null);
         } else {
           compare(oldCanon ?? {}, nextCanon, shape, base, out, cells);
           out.set(base + "backup", null);
-          if (nextCanon.alt && !hasAltCells) {
-            compare({}, nextCanon.alt as Loose, shape.parts!.alt, base + "alt/", out, cells);
-          }
+          fillMissingAlt(oldCanon?.alt as Loose | undefined, nextCanon.alt as Loose | undefined);
           if (nextCanon.swapped && cells.get(base + "swapped")?.[0] !== true) {
             out.set(base + "swapped", true);
           }

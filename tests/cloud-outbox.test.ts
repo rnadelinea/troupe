@@ -439,3 +439,41 @@ test("unconfirmed fresh trip does not send, needsInvite is retained on !edited, 
   assert.ok(world.disk.has("trip-unconfirmed"));
   phone.outbox.clear();
 });
+
+test("markInvitePending persists in store, passes forceInvite, and isn't cleared by an older in-flight send", async () => {
+  const { Outbox: LocalOutbox } = await import("@/lib/cloud-outbox");
+  const savedEntries = new Map<string, { id: string; uid: string; base: Trip | null; fresh?: boolean; needsInvite?: boolean }>();
+  const forceFlags: boolean[] = [];
+  let releaseFirstSend!: () => void;
+  let sendCount = 0;
+  const currentTrip = { ...SEED_TRIPS[0], id: "trip-invite-race", updatedAt: "2026-01-01T00:00:00.000Z" } as Trip;
+  const inviteOutbox = new LocalOutbox({
+    store: {
+      all: async () => [...savedEntries.values()],
+      put: (entry) => { savedEntries.set(entry.id, entry); },
+      drop: (id) => { savedEntries.delete(id); },
+    },
+    current: (id) => (id === currentTrip.id ? currentTrip : undefined),
+    send: async (_base, _mine, _uid, _baseIfExists, forceInvite) => {
+      sendCount += 1;
+      forceFlags.push(Boolean(forceInvite));
+      if (sendCount === 1) await new Promise<void>((r) => { releaseFirstSend = r; });
+      return null;
+    },
+    onSent: () => {},
+    onFailed: () => {},
+  });
+  await inviteOutbox.open("uid-1");
+  inviteOutbox.serverAnswered();
+  const baseTrip = { ...currentTrip, title: "Old" };
+  inviteOutbox.edited(currentTrip, baseTrip);
+  // markInvitePending fires while send #1 (with forceInvite=false) is in flight
+  inviteOutbox.markInvitePending(currentTrip.id);
+  assert.equal(savedEntries.get(currentTrip.id)?.needsInvite, true);
+  inviteOutbox.edited(currentTrip, currentTrip);
+  releaseFirstSend();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.deepEqual(forceFlags, [false, true], "second send must run with forceInvite=true");
+  assert.equal(inviteOutbox.waiting, false);
+  assert.equal(savedEntries.has(currentTrip.id), false);
+});

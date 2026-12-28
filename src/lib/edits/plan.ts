@@ -123,10 +123,13 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     /** Moves a hotel's check-out, or adds one */
     nights?: number,
     checkOutStart?: number
-  ) {
+  ): boolean {
     const original = activeTrip.items.find((i) => i.id === updated.id);
-    if (!original) return showToast("That stop was removed.");
-    if (!canSchedule(original, updated.dayId)) return;
+    if (!original) {
+      showToast("That stop was removed.");
+      return false;
+    }
+    if (!canSchedule(original, updated.dayId)) return false;
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -148,12 +151,14 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     });
 
     showToast(withRideNote(changeSummary, activeTrip, saved), true);
-    if (!saved || updated.ride) return;
+    if (!saved) return false;
+    if (updated.ride) return true;
     // Now it's somewhere else, and a ride there needs to know where
     const renamed = stopName(updated) !== stopName(original);
     const by = updated.location === original.location ? renamed && !updated.stay && "newName"
       : updated.location.isOverridden && !spotOf(updated.location.manual) && (renamed ? "both" : "address");
     if (by) void handleFindSpot(updated, by).catch(() => false);
+    return true;
   }
 
   /** Trades a stop with its backup. Doing it again trades them back */
@@ -258,9 +263,9 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     addingRide: boolean,
     /** Later stops that make room for a ride */
     moved: Map<string, number> = new Map()
-  ) {
+  ): boolean {
     const day = activeTrip.days.find((d) => d.id === draft.dayId);
-    if (!day) return;
+    if (!day) return false;
     const copy: ItineraryItem = addingRide ? draft : {
       ...draft,
       id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -298,7 +303,9 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     if (saved) {
       showToast(moved.size ? `Added transit and moved ${movedNames} back`
         : `${addingRide ? "Added" : "Copied"} ${copy.title} to ${formatDayShortDate(day.date)}`, true);
+      return true;
     }
+    return false;
   }
 
   function handleDeleteItem(item: ItineraryItem) {

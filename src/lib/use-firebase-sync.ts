@@ -61,8 +61,8 @@ export function useFirebaseSync(options: {
       new Outbox({
         store: unsentOnDevice,
         current: (id) => tripsRef.current.find((t) => t.id === id),
-        send: (base, mine, uid, baseIfExists) =>
-          base ? saveTripEdits(base, mine, uid) : createTripInFirestore(mine, uid, baseIfExists),
+        send: (base, mine, uid, baseIfExists, forceInvite) =>
+          base ? saveTripEdits(base, mine, uid, forceInvite) : createTripInFirestore(mine, uid, baseIfExists),
         onSent: (id, added) => {
           // Who owns a new trip, so the next edit is known to be to one the database has
           if (added) {

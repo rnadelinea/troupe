@@ -1392,7 +1392,12 @@ export function TroupeApp() {
       const pendingBase = outbox.drop(targetTrip.id);
       void leaveTripInFirestore(pendingBase ?? targetTrip, cloud, uid)
         .then(() => {
+          // Leave the room before dropping the trip so useSharedTrips doesn't close it first.
           leaveRoom(targetTrip, after, false);
+          dropTrip(targetTrip);
+          setConfirmTripAction(null);
+          setTripSwitcherOpen(false);
+          showToast(heir ? `Left ${targetTrip.title}. ${heir.name} is the owner now` : `Left ${targetTrip.title}`);
         })
         .catch((err) => {
           console.error("[Troupe] Failed to leave trip in Firestore:", err);
@@ -1404,10 +1409,10 @@ export function TroupeApp() {
           }
           showToast(`Couldn’t leave ${targetTrip.title}. Try again`);
         });
-    } else {
-      leaveRoom(targetTrip, after, false);
+      return;
     }
 
+    leaveRoom(targetTrip, after, false);
     dropTrip(targetTrip);
     setConfirmTripAction(null);
     setTripSwitcherOpen(false);
