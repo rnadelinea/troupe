@@ -5,7 +5,7 @@ on:
   # The deploy checks the app itself. This adds the storage Worker, which isn't deployed from here
   push:
     branches: ["main"]
-    paths: ["cloudflare/**", ".github/workflows/check.yml"]
+    paths: ["cloudflare/**", "package.json", "package-lock.json", ".github/workflows/check.yml"]
 
 permissions:
   contents: read
