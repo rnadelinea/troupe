@@ -74,7 +74,7 @@
 
 - **Framework:** Next.js 15 (App Router), React 19, TypeScript
 - **Styling:** Tailwind CSS v4 + native HTML `<dialog>` bottom sheets & container-query responsive tables
-- **Maps (\$0 / No API Key):** MapLibre GL JS + OpenFreeMap vector tiles (English labels), OpenStreetMap Nominatim search, OSRM routing, Google Maps URL deep links, and `.KML` export
+- **Maps:** MapLibre GL JS with OpenFreeMap vector tiles, Photon and Nominatim place search, Google Maps and NAVER Map directions links, and `.KML` export
 - **Icons:** Lucide React
 - **Real-Time Multi-User Sync:** Firebase Firestore (`onSnapshot`) + Firebase Auth (Google Sign-In only) with member-scoped `firestore.rules` (automatic offline fallback to `localStorage`)
 - **Hosting (\$0):** Static Next.js export deployed via GitHub Actions to **GitHub Pages** (`https://rnadelinea.github.io/troupe/`)
@@ -111,15 +111,9 @@ The workflows queue behind each other. If the source files changed on `main` dur
 
 ---
 
-## API Routes
+## APIs and services
 
-| Endpoint | Method | Description |
-| :--- | :--- | :--- |
-| `/api/exchange-rates` | `GET` | Fetches live foreign currency → `PHP` exchange rates (with cached fallback) |
-| `/api/klook/lookup` | `POST` | Parses pasted `klook.com` URLs or searches Klook activities |
-| `/api/places/search` | `GET` | Searches destinations via OpenStreetMap Nominatim + curated travel POIs |
-| `/api/travel-time` | `POST` | Computes walking/driving (OSRM) and transit travel times between stops |
-| `/api/maplibre-worker` | `GET` | Serves the MapLibre GL Web Worker bundle with proper JS MIME headers |
+See the [master service inventory](docs/SERVICES.md) for endpoints, quotas, paid plans, free allowances, and trials.
 
 ---
 
@@ -128,7 +122,6 @@ The workflows queue behind each other. If the source files changed on `main` dur
 ```text
 src/
 ├── app/
-│   ├── api/                 # Next.js API routes (FX, Klook, Places, Travel, MapLibre worker)
 │   ├── globals.css          # Tailwind theme mapping, native <dialog> & responsive table styles
 │   ├── layout.tsx           # Root layout + PWA manifest metadata
 │   └── page.tsx             # App entry point
