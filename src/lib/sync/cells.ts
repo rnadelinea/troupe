@@ -228,7 +228,11 @@ function compareList(
           const { alt: nextAlt, swapped: nextSwapped, ...nextSlot0 } = nextCanon;
           compare({ ...withoutPlace(old), ...pickPlace(old) }, nextSlot0, shape, base, out, cells);
           fillMissingAlt(oldCanon?.alt as Loose | undefined, nextAlt as Loose | undefined);
-          if (nextSwapped && cells.get(base + "swapped")?.[0] !== true) out.set(base + "swapped", true);
+          if (nextSwapped) {
+            if (cells.get(base + "swapped")?.[0] !== true) out.set(base + "swapped", true);
+          } else if (cells.get(base + "swapped")?.[0] === true) {
+            out.set(base + "swapped", null);
+          }
           out.set(base + "backup", null);
         } else {
           compare(oldCanon ?? {}, nextCanon, shape, base, out, cells);

@@ -271,6 +271,25 @@ test("legacy swapped backup migrates cleanly on Place B edit, preserves existing
   assert.equal(afterPartialSwapped.items[0].backup?.title, "Place A");
   assert.equal(afterPartialSwapped.items[0].backup?.original, true);
 
+  // (b3) Unswapping a legacy swapped item with partial alt/ and swapped=true clears swapped
+  const unswapCells: Cells = new Map();
+  apply(unswapCells, changesBetween(null, makeTrip([{ ...stop("s4", { durationMinutes: 60 }), ...place("Place B", { notes: "B note" }) } as ItineraryItem]), unswapCells), firstStamp("a"));
+  unswapCells.set("items/s4/backup", [{ ...place("Place A", { notes: "A note" }), original: true }, firstStamp("a")]);
+  unswapCells.set("items/s4/swapped", [true, "000000003-a"]);
+  unswapCells.set("items/s4/alt/notes", ["Newer B alt note", "000000005-b"]);
+  const loadedUnswap = toTrip(unswapCells);
+  const unswappedTrip = {
+    ...loadedUnswap,
+    items: [withBackupIn(loadedUnswap.items[0])],
+  };
+  const unswapChanges = changesBetween(loadedUnswap, unswappedTrip, unswapCells);
+  assert.equal(unswapChanges.get("items/s4/swapped"), null);
+  apply(unswapCells, unswapChanges, "000000006-a");
+  const afterUnswap = toTrip(unswapCells);
+  assert.equal(afterUnswap.items[0].title, "Place A");
+  assert.equal(afterUnswap.items[0].backup?.title, "Place B");
+  assert.equal(afterUnswap.items[0].backup?.original, undefined);
+
   // (c) swapped === true with incomplete slot 0 omits broken backup
   const brokenCells: Cells = new Map();
   apply(brokenCells, changesBetween(null, makeTrip([placeA]), brokenCells), firstStamp("a"));
