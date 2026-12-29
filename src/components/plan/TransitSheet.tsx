@@ -202,7 +202,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const walkThere = useMemo(
     () => mode === "rail" && day ? walkToStation(planned, day, nets, train?.from ?? from, minutes(depart), item?.id) : undefined,
     [mode, train, from, planned, day, nets, depart, item?.id]);
-  const autoWalk = train ? walkThere?.minutes : byRoad?.walk;
+  // From another train's station there's no place before it to walk from, but the way there knows
+  const autoWalk = train ? walkThere?.minutes ?? (way?.mode === "rail" ? way.walk : undefined) : byRoad?.walk;
   const [walk, setWalk, walkChanged] = useDraftField(key, autoWalk ?? saved?.walkMinutes ?? 0);
   const operator = operatorChanged ? pickedOperator : auto?.operator ?? pickedOperator;
   const [line, setLine, lineChanged, clearLine] = useDraftField(key, auto?.line ?? savedLine);

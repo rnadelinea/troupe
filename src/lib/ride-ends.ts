@@ -29,21 +29,32 @@ function daysOf(trip: Trip) {
 }
 type Days = ReturnType<typeof daysOf>;
 
+/** A train someone added themselves. A suggested ride can lead to its station, or on from it */
+const isTrain = (item?: ItineraryItem) => item?.ride?.mode === "rail" && !item.suggested;
+
 /** A ride added as it was suggested belongs to the two places around it. Null once they're no longer next to each other */
 function followed(was: ItineraryItem, ride: ItineraryItem, day: TripDay, oldDay: TripDay, before: Days, after: Days, nets: Network[]): ItineraryItem | null {
   const { order, stops } = before.on(oldDay);
   const at = order.findIndex((i) => i.id === was.id);
-  const [from, to] = [order[at - 1], order[at + 1]].map((i) => i && stops.find((s) => s.item.id === i.id));
+  const beside = [order[at - 1], order[at + 1]];
+  const [from, to] = beside.map((i): RouteStop | undefined => i && (stops.find((s) => s.item.id === i.id) ?? (isTrain(i) ? { item: i, spot: null } : undefined)));
+  const trains = beside.filter(isTrain).length;
   // Part of a longer journey someone put together
-  if (!from?.spot || !to?.spot) return ride;
-  const placed = after.on(day).stops.filter((s) => s.spot);
+  if (!from || !to || trains > 1 || (!from.spot && !isTrain(from.item)) || (!to.spot && !isTrain(to.item))) return ride;
+  const now = after.on(day);
+  const places = now.stops.filter((s) => s.spot);
+  const placed = !trains ? places : now.order.flatMap((item): RouteStop[] =>
+    isTrain(item) ? [{ item, spot: null }] : places.filter((s) => s.item.id === item.id));
   const i = placed.findIndex((s) => s.item.id === from.item.id);
   const [nowFrom, nowTo] = [placed[i], placed[i + 1]];
   if (i < 0 || !samePlace(from, nowFrom) || !samePlace(to, nowTo)) return null;
+  if (from.item.ride?.to !== nowFrom.item.ride?.to || to.item.ride?.from !== nowTo.item.ride?.from) return null;
   // It leaves after the first place, so it moves along when that ends at another time
   const startMinutes = ride.startMinutes !== was.startMinutes ? ride.startMinutes
     : ride.startMinutes + endOf(nowFrom.item) - endOf(from.item);
   if (startMinutes < nowFrom.item.startMinutes || startMinutes >= nowTo.item.startMinutes) return null;
+  // A train doesn't wait
+  if (nowTo.item.ride && startMinutes + ride.durationMinutes > nowTo.item.startMinutes) return null;
   // A bus with a timetable doesn't move along. The next one is another suggestion
   if (startMinutes !== ride.startMinutes && ride.ride?.mode === "bus" && nets.some((net) => net.timed)) return null;
   return startMinutes === ride.startMinutes ? ride : { ...ride, startMinutes };

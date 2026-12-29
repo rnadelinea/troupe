@@ -70,7 +70,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   const nets = useNetworks(trip, day);
   const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
   const lastWalks = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
-    .map((item) => [item.id, walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets]);
+    .map((item) => [item.id, rides.has(item.id) ? undefined : walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets, rides]);
   const placed = useMemo(() => stops.filter((s): s is Placed => s.spot !== null), [stops]);
   const shape = JSON.stringify(placed.map((s) => [s.item.id, s.spot.lat, s.spot.lng]));
   const byId = new Map(placed.map((s) => [s.item.id, s]));

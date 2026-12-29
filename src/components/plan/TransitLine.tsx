@@ -72,7 +72,7 @@ export function SuggestedLine({ ride, onAdd }: { ride: RideSuggestion; onAdd?: (
   const detail = [
     ride.operator, `${ride.from} → ${ride.to}`, ride.mode === "bus" && `Bus ${ride.line}`, ride.timed && formatMinutesToTime(ride.start), `Est. ${formatDuration(ride.minutes)}`,
     ride.walk > 0 && `${formatDuration(ride.walk)} walk`, fare,
-    ride.changes.length > 0 && `Transfer at ${ride.changes.join(" and ")}`, `${walkFrom(ride.after.exit, ride.mode)}, ${formatDuration(ride.after.minutes)}`,
+    ride.changes.length > 0 && `Transfer at ${ride.changes.join(" and ")}`, !ride.toTrain && `${walkFrom(ride.after.exit, ride.mode)}, ${formatDuration(ride.after.minutes)}`,
   ].filter(Boolean).join(" · ");
   const lines = <>
     {ride.walk > 0 && <Walk minutes={ride.walk} label={`Walk to ${ride.from}`} />}
@@ -84,7 +84,7 @@ export function SuggestedLine({ ride, onAdd }: { ride: RideSuggestion; onAdd?: (
       {ride.timed && <time>{formatMinutesToTime(ride.start)}</time>}
       {onAdd && <Plus size={15} aria-hidden="true" />}
     </span>
-    <Walk minutes={ride.after.minutes} label={walkFrom(ride.after.exit, ride.mode)} />
+    {!ride.toTrain && <Walk minutes={ride.after.minutes} label={walkFrom(ride.after.exit, ride.mode)} />}
   </>;
   return onAdd
     ? <button type="button" className="transit-action" aria-haspopup="dialog" aria-label={`Add ${detail}`} onClick={() => onAdd(ride)}>{lines}</button>

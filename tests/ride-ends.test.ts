@@ -90,6 +90,21 @@ test("a ride that's part of a longer journey stays", () => {
   assert.ok(rideIn(edit(both, both.items.filter((i) => i.id !== "b"))));
 });
 
+test("a suggested ride to or from a train someone added goes when the train or the place does", () => {
+  const ktx = (more: object = {}, way: object = {}) => stop("ktx", 780, undefined, { category: "transit", durationMinutes: 120, ride: { mode: "rail", from: "Seoul Station", to: "Busan Station", ...way }, ...more });
+  const to = tripOf([a, ride(), ktx()]);
+  assert.ok(rideIn(edit(to, change(to, "ktx", { notes: "x" }))));
+  assert.ok(rideIn(edit(to, [...to.items, stop("c", 1000, hongdae)])), "after both");
+  assert.equal(rideIn(edit(to, [a, ride()])), undefined);
+  assert.equal(rideIn(edit(to, [ride(), ktx()])), undefined);
+  assert.equal(rideIn(edit(to, [a, ride(), ktx({}, { from: "Yongsan Station" })])), undefined, "another station");
+  assert.equal(rideIn(edit(to, change(to, "ktx", { startMinutes: 690 }))), undefined, "it would miss the train");
+  assert.equal(rideIn(edit(to, change(to, "a", { durationMinutes: 90 })))?.startMinutes, 700);
+  const from = tripOf([ktx({ startMinutes: 540 }), ride(), b]);
+  assert.equal(rideIn(edit(from, change(from, "ktx", { startMinutes: 560 })))?.startMinutes, 690, "the train is later");
+  assert.equal(rideIn(edit(from, [ktx({ startMinutes: 540 }), ride()])), undefined);
+});
+
 test("a locked day is left alone, and so is an edit to something else", () => {
   const trip = tripOf([a, ride(), b]);
   const locked = { ...trip, days: trip.days.map((d) => ({ ...d, locked: true })) };

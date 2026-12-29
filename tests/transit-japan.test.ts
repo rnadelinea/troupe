@@ -123,6 +123,32 @@ test("a day uses the trains of the cities its stops are in, whatever it's called
   assert.deepEqual(citiesOf(plan(at(35.68, 139.76, "Tokyo")), day), ["kyoto"]);
 });
 
+test("a train someone added is reached from the place before it, and left for the one after", () => {
+  const FUSHIMI = { lat: 34.9671, lng: 135.7727 }, NISHIKI = { lat: 35.00503, lng: 135.76471 }, CASTLE = { lat: 34.6873, lng: 135.5262 };
+  const day = { id: "d", date: "2027-02-05", city: "Kyoto", dayNumber: 1 };
+  const place = (id: string, startMinutes: number, spot: object) => ({ id, dayId: "d", title: id, startMinutes, durationMinutes: 60, location: { auto: { ...spot, address: "", city: "x" }, manual: null, isOverridden: false } });
+  const train = (more: object = {}, ride: object = {}) => ({ id: "train", dayId: "d", title: "train", startMinutes: 720, durationMinutes: 30, location: { auto: null, manual: null, isOverridden: false }, ride: { mode: "rail", from: "Kyoto Station", to: "Osaka Station", ...ride }, ...more });
+  const rides = (...items: object[]) => suggestRides({ days: [day], items, savedPlaces: [] } as unknown as Trip, day, [kyoto, osaka]);
+  const [market, castle] = [place("market", 600, NISHIKI), place("castle", 840, CASTLE)];
+
+  const found = rides(market, train(), castle);
+  assert.equal(found.get("market")?.to, "Kyoto Station");
+  assert.ok(found.get("market")!.after.minutes >= 5, "time to get through the station");
+  assert.deepEqual([found.get("market")!.toTrain, found.get("train")!.toTrain], [true, undefined]);
+  assert.equal(found.get("train")?.from, "Osaka Station");
+  assert.ok(found.get("train")!.walk >= 5 && found.get("train")!.start >= 755, "once the train is in");
+  // The form offers the same ones
+  const plan = { days: [day], items: [market, train(), castle], savedPlaces: [] } as unknown as Trip;
+  assert.equal(waysAround(plan, day, [kyoto, osaka], found.get("train")!.start)[0]?.to, found.get("train")!.to);
+
+  assert.equal(rides(market, train({ suggested: true }), castle).size, 0, "ours already starts by its place");
+  assert.equal(rides(market, train({}, { walkMinutes: 9 })).size, 0, "the walk there is planned");
+  assert.equal(rides(market, train({}, { mode: "car" }), castle).size, 0);
+  assert.equal(rides(market, train({}, { from: "Somewhere", to: "Elsewhere" }), castle).size, 0);
+  assert.equal(rides(market, train({ startMinutes: 675 })).size, 0, "it's gone by then");
+  assert.equal(rides(place("shrine", 600, FUSHIMI), train({}, { from: "Inari Station" })).size, 0, "it's a short walk");
+});
+
 /** Two stops on a street, with a bus at 9:00 and 9:40 on the first day and none on the second */
 const street: TimedBusNet = {
   city: "Takayama", source: "Nohi Bus", updated: TODAY, from: "2027-01-10", until: "2027-04-01", days: ["10"], paces: ["57"],

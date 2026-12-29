@@ -34,6 +34,8 @@ export interface RideSuggestion extends Way {
   /** The stops it's between */
   fromId: string;
   toId: string;
+  /** It leads to a train that's already planned, so there's no walk from the station */
+  toTrain?: boolean;
 }
 
 /** A hidden suggestion stays hidden for these two stops, and any other pair still gets one */
@@ -51,6 +53,9 @@ export const doorToDoor = (minutes: number, walk: number | undefined, after: Wal
 
 const walkOf = ({ seconds, exit }: OnFoot): Walk => ({ minutes: Math.max(1, Math.round(seconds / 60)), exit });
 
+/** Minutes from one railway's platform to another's, where the map says it's the same place */
+const THROUGH_STATION = 5;
+
 /** A bus can get stuck and a train can't, so it has to be this much quicker, in seconds */
 const SURER = 3 * 60;
 
@@ -59,12 +64,19 @@ type Placed = RouteStop & { spot: Spot };
 /** Every way that's known from one stop to the next, leaving at `leave`, or already at the bus stop then when `waiting`. `best` is the one to suggest, if any is good enough */
 function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave: number, waiting = false): { ways: Way[]; best?: Way } {
   const ways: Way[] = [];
+  /** The walks at both ends, with the way through the station where one is a train's */
+  const onFootOf = ([a, b]: OnFoot[]): [Walk, Walk] => {
+    const [there, after] = [walkOf(a), walkOf(b)];
+    if (from.item.ride) there.minutes = Math.max(there.minutes, THROUGH_STATION);
+    if (to.item.ride) after.minutes = Math.max(after.minutes, THROUGH_STATION);
+    return [there, after];
+  };
   const boardAt = (walk: number) => Math.ceil((leave + walk) / STEP) * STEP;
   const train = rideNear(net, from.spot, to.spot);
   if (train) {
     const { walks, ...ride } = train;
-    const walk = walkOf(walks[0]).minutes;
-    if (runsAt(boardAt(walk), ride.minutes)) ways.push({ ...ride, mode: "rail", walk, after: walkOf(walks[1]), start: boardAt(walk) });
+    const [{ minutes: walk }, after] = onFootOf(walks);
+    if (runsAt(boardAt(walk), ride.minutes)) ways.push({ ...ride, mode: "rail", walk, after, start: boardAt(walk) });
   }
   const bus = net.buses && busNear(net.buses, from.spot, to.spot, leave, day.date.slice(0, 10));
   if (bus) {
@@ -92,22 +104,47 @@ const runsAt = (start: number, minutes: number) => start >= RUNS.from && start +
 const placed = (stop?: RouteStop): stop is Placed => Boolean(stop?.spot);
 const endOf = ({ item }: RouteStop) => item.startMinutes + item.durationMinutes;
 
-/** The best way between each two stops with nothing planned between them, by the id of the stop it leaves from. `hidden`: also the ones someone hid */
+/**
+ * The two ends of a gap in the day. Next to a train someone added, that's the station it leaves from or gets to.
+ * Undefined where either isn't known, or there's nothing to get between.
+ */
+function endsOf(stops: RouteStop[], nets: Network[], before?: ItineraryItem, after?: ItineraryItem): [Placed, Placed] | undefined {
+  if (!before || !after || (before.ride && after.ride)) return undefined;
+  const stop = (item: ItineraryItem) => stops.find((s) => s.item.id === item.id);
+  const [from, to] = [before, after].map((item) => item.ride ? undefined : stop(item));
+  if (placed(from) && placed(to)) return [from, to];
+  const [item, other] = before.ride ? [before, to] : [after, from];
+  if (!item.ride || !placed(other)) return undefined;
+  // A ride of ours already starts and ends by its places. One with its walk filled in has been seen to
+  if (item.ride.mode !== "rail" || item.suggested || (item === after && item.ride.walkMinutes)) return undefined;
+  const name = item === before ? item.ride.to : item.ride.from;
+  const [spot] = nets.flatMap((net) => {
+    const at = stationNamed(net, name, other.spot);
+    return at === null ? [] : [{ lat: net.stations[at][2], lng: net.stations[at][3] }];
+  }).sort((a, b) => km(a, other.spot) - km(b, other.spot));
+  if (!spot) return undefined;
+  const station: Placed = { item, spot };
+  return item === before ? [station, other] : [other, station];
+}
+
+/** The best way across each gap in the day, by the id of what's before it. `hidden`: also the ones someone hid */
 export function suggestRides(trip: Trip, day: TripDay, nets: Network[], hidden = false): Map<string, RideSuggestion> {
   const found = new Map<string, RideSuggestion>();
   if (!nets.length) return found;
-  const order = getSortedDayTimedItems(trip, day.id).map((item) => item.id);
   const stops = dayRoute(trip, day);
-  stops.forEach((to, i) => {
-    const from = stops[i - 1];
-    if (!placed(from) || !placed(to) || to.ride) return;
-    // Something that isn't on the map, such as the flight itself, is in between
-    if (order.indexOf(to.item.id) !== order.indexOf(from.item.id) + 1) return;
-    const ends = { fromId: from.item.id, toId: to.item.id };
-    if (!hidden && day.hiddenRides?.includes(rideKey(ends))) return;
+  // Side by side, so nothing that isn't on the map, such as the flight itself, is in between
+  getSortedDayTimedItems(trip, day.id).forEach((after, i, order) => {
+    const ends = endsOf(stops, nets, order[i - 1], after);
+    if (!ends) return;
+    const [from, to] = ends;
+    const pair = { fromId: from.item.id, toId: to.item.id };
+    if (!hidden && day.hiddenRides?.includes(rideKey(pair))) return;
     for (const net of nets) {
       const { best } = waysBetween(net, day, from, to, endOf(from));
-      if (best) return void found.set(from.item.id, { ...best, dayId: day.id, ...ends });
+      if (!best) continue;
+      // Getting there after the train has left is no way to get to it
+      if (!to.item.ride || best.start + best.minutes + best.after.minutes <= to.item.startMinutes) found.set(from.item.id, { ...best, dayId: day.id, ...pair, ...(to.item.ride && { toTrain: true }) });
+      return;
     }
   });
   return found;
@@ -141,8 +178,10 @@ export function mapEnds(trip: Trip, day: TripDay, nets: Network[], ride: Pick<Tr
 
 /** Every way between the stops on either side of a ride. Leaving after the first one, or at `depart` when that was typed */
 export function waysAround(trip: Trip, day: TripDay, nets: Network[], start: number, rideId?: string, depart?: number): Way[] {
-  const [from, to] = stopsAround(trip, day, start, rideId);
-  if (!placed(from) || !placed(to)) return [];
+  const others = getSortedDayTimedItems(trip, day.id).filter((item) => item.id !== rideId);
+  const ends = endsOf(dayRoute(trip, day), nets, others.filter((item) => item.startMinutes < start).at(-1), others.find((item) => item.startMinutes >= start));
+  if (!ends) return [];
+  const [from, to] = ends;
   for (const net of nets) {
     const { ways } = waysBetween(net, day, from, to, depart ?? endOf(from), depart !== undefined);
     if (ways.length) return ways;
