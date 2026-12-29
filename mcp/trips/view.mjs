@@ -8,14 +8,31 @@ const effective = (field) => field?.isOverridden ? field.manual ?? field.auto : 
 const category = (item) => ["activity", "food", "sight", "stay", "transit"].includes(item.category) ? item.category : "other";
 const clock = (n) => [Math.floor(n / 60) % 24, n % 60].map((v) => String(v).padStart(2, "0")).join(":");
 
+const MOST_TEXT = 40_000;
+const MOST_CONFLICTS = 50;
+const inOrder = (trip) => rows(trip.days).slice().sort((a, b) => a.dayNumber - b.dayNumber);
+
 export function summary(trip, handle) {
-  return { trip_id: handle, title: label(trip.title), start: date(trip.startDate), end: date(trip.endDate) };
+  const cities = inOrder(trip).flatMap((day) => [label(day.city, 60), label(day.transferToCity, 60)])
+    .filter((city) => city && city.toLowerCase() !== "destination");
+  return { trip_id: handle, title: label(trip.title), start: date(trip.startDate), end: date(trip.endDate), cities: [...new Set(cities)] };
 }
 
 function stop(item) {
   const start = minutes(item.startMinutes);
   const duration = minutes(item.durationMinutes);
   const result = { title: label(item.title), category: category(item), all_day: item.isAllDay === true };
+  if (item.stay === "in" || item.stay === "out") result.hotel = item.stay === "in" ? "check in" : "check out";
+  if (item.locked === true) result.locked = true;
+  const backup = label(item.backup?.title);
+  if (backup) result.rainy_day_backup = backup;
+  if (item.ride && typeof item.ride === "object") {
+    const { mode, line, from, to, walkMinutes } = item.ride;
+    result.ride = {
+      mode: ["rail", "bus", "car", "walk", "ferry"].includes(mode) ? mode : undefined,
+      line: label(line, 60) || undefined, from: label(from), to: label(to), walk_minutes: minutes(walkMinutes),
+    };
+  }
   if (result.all_day) return result;
   if (start !== undefined && start < 1440) {
     result.start = clock(start);
@@ -34,7 +51,7 @@ function flight(f) {
 }
 
 function plan(trip) {
-  const days = rows(trip.days).slice().sort((a, b) => a.dayNumber - b.dayNumber);
+  const days = inOrder(trip);
   const items = rows(trip.items);
   const flights = rows(trip.details?.flights).map(flight);
   return days.map((day, i) => {
@@ -42,6 +59,7 @@ function plan(trip) {
       .sort((a, b) => Number(b.isAllDay === true) - Number(a.isAllDay === true) || a.startMinutes - b.startMinutes);
     return {
       day: i + 1, date: date(day.date), city: label(day.city, 60),
+      moves_to: label(day.transferToCity, 60) || undefined, last_train: time(day.lastTrain?.time),
       stops: stops.map(stop), flights: flights.filter((f) => f.date && f.date === day.date),
     };
   });
@@ -49,6 +67,7 @@ function plan(trip) {
 
 function analyze(days) {
   const overlaps = [];
+  const flights = [];
   let incomplete = 0;
   const timed = [];
   for (const day of days) {
@@ -63,6 +82,16 @@ function analyze(days) {
     }
   }
   timed.sort((a, b) => a.start - b.start);
+  // A departure is in the time of the city being left, so only stops begun before it can be compared
+  for (const day of days) {
+    for (const f of day.flights) {
+      const leaves = f.depart && Date.parse(f.date + "T" + f.depart + ":00Z") / 60000;
+      if (!leaves) continue;
+      for (const item of timed) {
+        if (item.start <= leaves && item.end > leaves) flights.push({ day: item.day, stop: item.title, departs: f.depart, from: f.from, minutes: item.end - leaves });
+      }
+    }
+  }
   let latest;
   for (const item of timed) {
     if (latest && item.start < latest.end) {
@@ -71,26 +100,40 @@ function analyze(days) {
     }
     if (!latest || item.end > latest.end) latest = item;
   }
-  return { scope: "One conflict per overlapping timed stop, in local schedule time. Excludes flights and all-day entries.", incomplete, overlaps };
+  return { scope: "One conflict per overlapping timed stop, and stops still going when a flight departs, in local schedule time. Excludes all-day entries, airport time and travel between stops.",
+    incomplete, overlaps_total: overlaps.length, overlaps: overlaps.slice(0, MOST_CONFLICTS),
+    flight_conflicts_total: flights.length, flight_conflicts: flights.slice(0, MOST_CONFLICTS),
+    empty_days: days.filter((day) => !day.stops.length && !day.flights.length).map((day) => day.day) };
 }
 
 function budget(trip) {
   const travelers = Math.max(1, rows(trip.members).length);
   const totals = new Map();
-  function add(value, perPerson) {
+  const kinds = new Map();
+  let unpriced = 0;
+  function add(value, perPerson, kind) {
     if (!value || !Number.isFinite(value.amount) || value.amount <= 0 || value.amount > 1e12) return;
     if (!["PHP","JPY","KRW","USD","SGD","THB","TWD","HKD","EUR","GBP","AUD","VND"].includes(value.currency)) return;
     const amount = value.amount * (perPerson ? travelers : 1);
     totals.set(value.currency, (totals.get(value.currency) ?? 0) + amount);
+    const key = kind + " " + value.currency;
+    kinds.set(key, (kinds.get(key) ?? 0) + amount);
   }
   for (const item of rows(trip.items)) {
     const value = effective(item.budget);
-    if (value?.unit === "per_person" || value?.unit === "group_total") add(value, value.unit === "per_person");
+    if (value?.unit === "per_person" || value?.unit === "group_total") add(value, value.unit === "per_person", category(item));
+    // Zero is a price: it's free
+    if (!Number.isFinite(value?.amount)) unpriced++;
   }
-  for (const f of rows(trip.details?.flights)) add(f.fare, true);
+  for (const f of rows(trip.details?.flights)) add(f.fare, true, "flight");
   const round = (v) => Math.round(v * 100) / 100;
   return { travelers, scope: "Positive stop estimates and flight fares in original currencies.",
-    totals: [...totals].map(([currency, total]) => ({ currency, group: round(total), per_person: round(total / travelers) })) };
+    totals: [...totals].map(([currency, total]) => ({ currency, group: round(total), per_person: round(total / travelers) })),
+    by_category: [...kinds].map(([key, total]) => {
+      const [kind, currency] = key.split(" ");
+      return { category: kind, currency, group: round(total), per_person: round(total / travelers) };
+    }),
+    stops_without_cost: unpriced };
 }
 
 function checklist(trip) {
@@ -113,7 +156,12 @@ export function project(trip, name, args, grants) {
   const info = summary(trip, args.trip_id);
   const page = (field, all, limit) => {
     const start = args.offset ?? 0;
-    const end = start + limit;
+    // A crowded page ends early, so one reply can't flood the assistant. It always holds at least one
+    let end = start;
+    for (let size = 0; end < all.length && end < start + limit; end++) {
+      size += JSON.stringify(all[end]).length;
+      if (size > MOST_TEXT && end > start) break;
+    }
     return { ...info, total: all.length, [field]: all.slice(start, end), ...(end < all.length ? { next_offset: end } : {}) };
   };
   switch (name) {
@@ -122,10 +170,13 @@ export function project(trip, name, args, grants) {
       const day = plan(trip)[args.day - 1];
       return day ? { ...info, ...day } : { error: "Day outside the trip." };
     }
-    case "get_saved_places": return page("places", rows(trip.savedPlaces).map((p) => ({
-      name: label(p.name), city: label(effective(p.location)?.city, 60), category: category(p),
-      duration_minutes: minutes(p.defaultDurationMinutes),
-    })), 50);
+    case "get_saved_places": {
+      const planned = new Set(rows(trip.items).map((item) => item.savedPlaceId).filter(Boolean));
+      return page("places", rows(trip.savedPlaces).filter((p) => !args.unplanned_only || !planned.has(p.id)).map((p) => ({
+        name: label(p.name), city: label(effective(p.location)?.city, 60), category: category(p),
+        duration_minutes: minutes(p.defaultDurationMinutes), planned: planned.has(p.id),
+      })), 50);
+    }
     case "get_trip_checklist":
       if (grants.checklist) return page("tasks", checklist(trip).filter((task) => !args.pending_only || !task.done), 50);
       break;
@@ -134,5 +185,5 @@ export function project(trip, name, args, grants) {
       break;
     case "analyze_itinerary": return { ...info, ...analyze(plan(trip)) };
   }
-  return { error: "This session does not include that permission." };
+  return { error: "The user didn’t share that. To add it, call disconnect_trips, then connect_trips for a new link." };
 }

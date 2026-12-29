@@ -1,12 +1,15 @@
 import { project, summary } from "./view.mjs";
 
+const MOST = 10;
 const element = (id) => document.getElementById(id);
 const status = element("status");
+const problem = element("problem");
 const signIn = element("signin");
 const form = element("consent");
 const stop = element("stop");
 const challenge = location.hash.slice(1);
 history.replaceState(null, "", "/");
+// Each checkbox, with its trip's document and name
 const choices = new Map();
 const selected = new Map();
 let key;
@@ -14,6 +17,41 @@ let auth;
 let database;
 let uid;
 let ended = false;
+
+/** Moves to the next screen: its heading and the line under it */
+function show(title, line) {
+  element("title").textContent = title;
+  status.textContent = line;
+  complain();
+  scrollTo(0, 0);
+  element("title").focus({ preventScroll: true });
+}
+function complain(text = "") {
+  problem.textContent = text;
+  problem.hidden = !text;
+}
+function busy(on) {
+  signIn.disabled = on;
+  element("busy").toggleAttribute("hidden", !on);
+  element("google").toggleAttribute("hidden", on);
+}
+const written = (value) => new Date(value + "T00:00:00Z");
+const dates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+function when({ start, end }) {
+  if (!start) return "";
+  return end && end > start ? dates.formatRange(written(start), written(end)) : dates.format(written(start));
+}
+/** A trip's name over its cities and dates, as in the app's list of trips */
+function named(info) {
+  const text = document.createElement("span");
+  const name = document.createElement("b");
+  const about = document.createElement("span");
+  name.textContent = info.title || "Untitled trip";
+  about.className = "meta";
+  about.textContent = [info.cities.join(" → "), when(info)].filter(Boolean).join(", ");
+  text.append(name, about);
+  return text;
+}
 
 async function post(path, body) {
   const response = await fetch("/" + path, {
@@ -25,16 +63,17 @@ async function post(path, body) {
   return response.json();
 }
 
-function disconnect(message = "Disconnected. You can close this tab.") {
+function disconnect(message = "You can close this tab.", title = "Sharing has ended") {
   if (ended) return;
   ended = true;
   if (key) void post("disconnect", {}).catch(() => {});
   selected.clear();
   choices.clear();
   element("choices").replaceChildren();
+  element("shared").replaceChildren();
   if (auth) void auth.signOut().catch(() => {});
-  form.hidden = signIn.hidden = stop.hidden = true;
-  status.textContent = message;
+  form.hidden = stop.hidden = element("welcome").hidden = element("shared").hidden = true;
+  show(title, message);
 }
 
 async function read(request) {
@@ -54,12 +93,11 @@ async function read(request) {
     selected.delete(handle);
   }
   if (name === "list_my_trips") {
-    const trips = [];
-    for (const handle of selected.keys()) {
+    const found = await Promise.all([...selected.keys()].map(async (handle) => {
       const trip = await load(handle);
-      if (trip) trips.push(summary(trip, handle));
-    }
-    return { trips };
+      return trip && summary(trip, handle);
+    }));
+    return { trips: found.filter(Boolean), access: grants };
   }
   const trip = await load(args.trip_id);
   if (!trip) return { error: "Trip unavailable or access has ended." };
@@ -71,67 +109,90 @@ async function serve() {
   while (!ended) {
     const request = await post("next", {});
     if (!request.id) continue;
-    const result = await read(request);
+    // A dropped connection fails this one read. The next may work
+    const result = await read(request).catch(() => ({ error: "Couldn’t load the trip. Check this computer’s internet connection and try again." }));
     if (ended || auth.currentUser?.uid !== uid) return disconnect();
     await post("answer", { id: request.id, result });
   }
 }
 
 form.onchange = () => {
-  const count = [...choices.keys()].filter((box) => box.checked).length;
-  element("share").disabled = count < 1 || count > 10;
-  if (count > 10) status.textContent = "Select up to 10 trips.";
+  const boxes = [...choices.keys()];
+  const count = boxes.filter((box) => box.checked).length;
+  for (const box of boxes) box.disabled = count >= MOST && !box.checked;
+  element("share").disabled = !count;
+  element("share").textContent = !count ? "Choose a trip" : count === 1 ? "Share 1 trip" : "Share " + count + " trips";
 };
 form.onsubmit = async (event) => {
   event.preventDefault();
   if (ended || grants) return;
   const entries = [...choices].filter(([box]) => box.checked);
-  if (entries.length < 1 || entries.length > 10) return;
-  for (const [, ref] of entries) selected.set(crypto.randomUUID(), ref);
+  if (entries.length < 1 || entries.length > MOST) return;
+  for (const [, { ref, info }] of entries) {
+    selected.set(crypto.randomUUID(), ref);
+    const row = document.createElement("div");
+    row.className = "pick";
+    row.append(named(info));
+    element("shared").append(row);
+  }
   grants = { budget: element("budget").checked, checklist: element("checklist").checked };
   form.hidden = true;
   try {
     const { until } = await post("approve", {});
-    status.textContent = "Sharing " + selected.size + " trip(s) until " + new Date(until).toLocaleTimeString() + ". Return to your assistant.";
-    setTimeout(() => disconnect(), Math.max(0, until - Date.now()));
+    if (ended) return;
+    const end = new Date(until).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    element("shared").hidden = false;
+    stop.textContent = "Stop sharing";
+    show("Go back to your assistant", "Keep this tab open. Sharing ends at " + end + ".");
+    setTimeout(() => disconnect("Time’s up. Ask your assistant for a new link to share again."), Math.max(0, until - Date.now()));
     await serve();
   } catch {
-    disconnect("Access ended. Reconnect from your assistant to continue.");
+    disconnect("Ask your assistant for a new link to share again.");
   }
 };
-stop.onclick = () => disconnect();
+stop.onclick = () => grants ? disconnect() : disconnect("You can close this tab.", "Nothing was shared");
 window.addEventListener("pagehide", () => disconnect());
 
+const INVITE = "Sign in and pick the trips it can read for 15 minutes.";
 signIn.onclick = async () => {
-  signIn.disabled = true;
+  busy(true);
+  complain();
   try {
     const { user } = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
     if (ended) return;
     uid = user.uid;
-    signIn.hidden = true;
-    stop.hidden = false;
-    status.textContent = "Loading trips…";
+    status.textContent = "Loading your trips…";
     const result = await database.collection("trips").where("memberUids", "array-contains", uid).get({ source: "server" });
     if (ended) return;
-    for (const doc of result.docs) {
-      const trip = doc.data();
-      if (!Array.isArray(trip.memberUids) || !trip.memberUids.includes(uid)) continue;
+    const found = result.docs
+      .filter((doc) => doc.data().memberUids?.includes?.(uid))
+      .map((doc) => ({ ref: doc.ref, info: summary(doc.data()) }))
+      // The latest trip is the one most likely wanted
+      .sort((a, b) => (b.info.start ?? "").localeCompare(a.info.start ?? ""));
+    for (const one of found) {
       const box = document.createElement("input");
       box.type = "checkbox";
       const label = document.createElement("label");
-      const info = summary(trip);
-      label.append(box, info.title + " · " + (info.start ?? "") + " – " + (info.end ?? ""));
+      label.className = "pick";
+      label.append(box, named(one.info));
       element("choices").append(label);
-      choices.set(box, doc.ref);
+      choices.set(box, one);
     }
-    status.textContent = choices.size ? "Signed in as " + user.email + ". Select up to 10 trips." : "This account has no shared or synced trips.";
-    form.hidden = !choices.size;
+    if (!choices.size) return disconnect(user.email + " has no synced trips. Ask your assistant for a new link to try another account.", "No trips to share");
+    element("welcome").hidden = true;
+    form.hidden = stop.hidden = false;
+    // Smaller, so more trips fit
+    element("cards").dataset.small = "";
+    show("Choose what to share", "Signed in as " + user.email + (choices.size > MOST ? ". Pick up to " + MOST + " trips." : ""));
   } catch (error) {
     if (ended) return;
-    if (error.code === "auth/popup-closed-by-user" || error.code === "auth/popup-blocked") {
-      status.textContent = "Allow the Google sign-in popup and try again.";
-      signIn.disabled = false;
-    } else disconnect("Couldn’t verify this Google account or load trips. Reconnect from your assistant.");
+    // Nothing is shared yet, so any of these can be tried again on the same link
+    status.textContent = INVITE;
+    complain(
+      ["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(error.code) ? "The Google window closed before you signed in."
+        : error.code === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow popups for this page and try again."
+          : "Couldn’t sign in or load your trips. Check your connection and try again.");
+    busy(false);
   }
 };
 
@@ -142,9 +203,9 @@ try {
   auth = app.auth();
   database = app.firestore();
   await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
-  status.textContent = "Sign in to choose which trips the assistant can read.";
-  signIn.disabled = false;
-  setTimeout(() => { if (!grants) disconnect("This invitation expired. Request a new connection."); }, 300_000);
+  status.textContent = INVITE;
+  busy(false);
+  setTimeout(() => { if (!grants) disconnect("Ask your assistant for a new one.", "This link has expired"); }, Math.max(0, session.until - Date.now()));
 } catch {
-  disconnect("This connection is invalid or expired. Request a new link from your assistant.");
+  disconnect("Each link opens once. Ask your assistant for a new one.", "This link doesn’t work anymore");
 }

@@ -1,0 +1,69 @@
+/* Only what this page adds. The rest is Troupe's own stylesheets, which session.mjs serves beside it */
+* {
+  box-sizing: border-box;
+}
+.no-trips > *:not(.postcards) {
+  width: 100%;
+}
+.no-trips h1:focus {
+  outline: none;
+}
+.no-trips > .problem {
+  margin-top: 0;
+  color: var(--danger);
+  font-size: var(--size-text);
+}
+.no-trips .primary,
+.no-trips .secondary {
+  width: 100%;
+}
+.actions {
+  display: grid;
+  gap: 10px;
+}
+#consent {
+  display: grid;
+  gap: 18px;
+  text-align: left;
+}
+#consent fieldset {
+  border: 0;
+  min-width: 0;
+}
+#consent legend {
+  padding: 0 0 8px;
+  font-size: var(--size-text);
+  font-weight: 600;
+}
+.slip {
+  text-align: left;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding-block: 9px;
+}
+label.pick {
+  cursor: pointer;
+}
+.pick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.pick > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pick b {
+  display: block;
+  line-height: 1.3;
+}
+.pick:has(:disabled) {
+  cursor: default;
+  opacity: 0.45;
+}

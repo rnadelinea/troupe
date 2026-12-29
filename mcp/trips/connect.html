@@ -2,37 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Troupe · Private trip access</title>
-<style>
-:root{font:16px/1.55 system-ui;color:#172f37;background:#f6f5f0}
-body{max-width:32rem;margin:8vh auto;padding:0 1.5rem}
-h1{font-size:1.8rem;line-height:1.2} h2{font-size:1.1rem}
-section{padding:1.25rem;background:white;border:1px solid #d7dcd7;border-radius:16px}
-button{background:#145449;color:white;font:inherit;font-weight:600;border:none;border-radius:10px;padding:.7rem 1.2rem;cursor:pointer}
-button:disabled{opacity:.45} label{display:block;padding:.55rem 0;overflow-wrap:anywhere}
-input{accent-color:#145449;margin-right:.65rem} #stop{background:#943e2b} p{overflow-wrap:anywhere}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Troupe · Share trips with your assistant</title>
+<link rel="icon" href="/troupe.svg">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/styles/base.css">
+<link rel="stylesheet" href="/styles/plan.css">
+<link rel="stylesheet" href="/styles/legal.css">
+<link rel="stylesheet" href="/styles/sheets.css">
+<link rel="stylesheet" href="/styles/motion.css">
+<link rel="stylesheet" href="/styles/opening.css">
+<link rel="stylesheet" href="/styles/opening-scenes.css">
+<link rel="stylesheet" href="/connect.css">
 </head>
 <body>
-<h1>Share trips with your AI assistant</h1>
-<p>Only continue if you started this connection from a trusted local MCP client. The assistant can read your selected trips for 15 minutes. Its chat history may retain the answers.</p>
-<section>
-<p id="status" role="status">Preparing Google sign-in…</p>
-<button id="signin" disabled>Sign in with Google</button>
+<main class="no-trips winter">
+<!-- The drawings on Troupe's welcome page, from src/lib/place-art.ts -->
+<div id="cards" class="postcards" aria-hidden="true">
+<span><svg viewBox="0 0 48 48"><path fill="#3b7c59" d="M0 0h48v48H0z"/><linearGradient id="c0-0" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#e29f33"/><stop offset=".5" stop-color="#be862b"/></linearGradient><linearGradient id="c0-1" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#7c4a32"/><stop offset=".5" stop-color="#643926"/></linearGradient><linearGradient id="c0-2" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#f7bb45"/><stop offset=".5" stop-color="#e29f33"/></linearGradient><linearGradient id="c0-3" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#a6d5e7"/><stop offset=".5" stop-color="#8bc0d6"/></linearGradient><path fill="url(#c0-0)" stroke="url(#c0-0)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M17.7 16L30.3 16Q31.6 16 31.6 17.3L31.6 21.7Q31.6 23 30.3 23L17.7 23Q16.4 23 16.4 21.7L16.4 17.3Q16.4 16 17.7 16zM13.3 26L34.7 26Q36 26 36 27.3L36 32.7Q36 34 34.7 34L13.3 34Q12 34 12 32.7L12 27.3Q12 26 13.3 26z"/><path fill="url(#c0-1)" stroke="url(#c0-1)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M18.6 18.6L20.2 18.6A0.6 0.6 0 0 1 20.8 19.2L20.8 21A0.6 0.6 0 0 1 20.2 21.6L18.6 21.6A0.6 0.6 0 0 1 18 21L18 19.2A0.6 0.6 0 0 1 18.6 18.6zM23.2 18.6L24.8 18.6A0.6 0.6 0 0 1 25.4 19.2L25.4 21A0.6 0.6 0 0 1 24.8 21.6L23.2 21.6A0.6 0.6 0 0 1 22.6 21L22.6 19.2A0.6 0.6 0 0 1 23.2 18.6zM27.8 18.6L29.4 18.6A0.6 0.6 0 0 1 30 19.2L30 21A0.6 0.6 0 0 1 29.4 21.6L27.8 21.6A0.6 0.6 0 0 1 27.2 21L27.2 19.2A0.6 0.6 0 0 1 27.8 18.6zM14.6 28.8L16.4 28.8A0.6 0.6 0 0 1 17 29.4L17 32.2A0.6 0.6 0 0 1 16.4 32.8L14.6 32.8A0.6 0.6 0 0 1 14 32.2L14 29.4A0.6 0.6 0 0 1 14.6 28.8zM19.2 28.8L21 28.8A0.6 0.6 0 0 1 21.6 29.4L21.6 32.2A0.6 0.6 0 0 1 21 32.8L19.2 32.8A0.6 0.6 0 0 1 18.6 32.2L18.6 29.4A0.6 0.6 0 0 1 19.2 28.8zM27 28.8L28.8 28.8A0.6 0.6 0 0 1 29.4 29.4L29.4 32.2A0.6 0.6 0 0 1 28.8 32.8L27 32.8A0.6 0.6 0 0 1 26.4 32.2L26.4 29.4A0.6 0.6 0 0 1 27 28.8zM31.6 28.8L33.4 28.8A0.6 0.6 0 0 1 34 29.4L34 32.2A0.6 0.6 0 0 1 33.4 32.8L31.6 32.8A0.6 0.6 0 0 1 31 32.2L31 29.4A0.6 0.6 0 0 1 31.6 28.8z"/><path fill="url(#c0-2)" stroke="url(#c0-2)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M10.5 15Q14.3 16.2 21.6 10L26.4 10Q33.7 16.2 37.5 15Q36.5 17.6 33.5 17.6L14.5 17.6Q11.5 17.6 10.5 15zM6.2 24.8Q11.2 26 14.4 21.8L33.6 21.8Q36.8 26 41.8 24.8Q40.8 27.4 37.8 27.4L10.2 27.4Q7.2 27.4 6.2 24.8zM10 33.4L38 33.4A1 1 0 0 1 39 34.4L39 35A1 1 0 0 1 38 36L10 36A1 1 0 0 1 9 35L9 34.4A1 1 0 0 1 10 33.4zM22.4 6.4A1.6 1.6 0 1 1 25.6 6.4A1.6 1.6 0 1 1 22.4 6.4zM23.64 7L24.36 7Q24.7 7 24.7 7.34L24.7 10.66Q24.7 11 24.36 11L23.64 11Q23.3 11 23.3 10.66L23.3 7.34Q23.3 7 23.64 7z"/><path fill="none" stroke="url(#c0-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 40.5Q12.75 38.5 16.5 40.5T24 40.5T31.5 40.5T39 40.5"/></svg></span>
+<span><svg viewBox="0 0 48 48"><path fill="#f9dc92" d="M0 0h48v48H0z"/><linearGradient id="c1-0" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#fff5e2"/><stop offset=".5" stop-color="#efdcbc"/></linearGradient><linearGradient id="c1-1" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#8f2820"/><stop offset=".5" stop-color="#7a211a"/></linearGradient><linearGradient id="c1-2" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#b63626"/><stop offset=".5" stop-color="#992d20"/></linearGradient><linearGradient id="c1-3" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#2b3660"/><stop offset=".5" stop-color="#20294b"/></linearGradient><linearGradient id="c1-4" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#d8452f"/><stop offset=".5" stop-color="#b63626"/></linearGradient><linearGradient id="c1-5" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#f7bb45"/><stop offset=".5" stop-color="#e29f33"/></linearGradient><path fill="#e0b55e" stroke="#e0b55e" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M8.8 41.3a15.2 1.5 0 1 1 30.4 0a15.2 1.5 0 1 1 -30.4 0z"/><path fill="url(#c1-0)" stroke="url(#c1-0)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M22.96 30L25.04 30Q26 30 26.43 30.86L30.92 39.84Q31.5 41 30.2 41L17.8 41Q16.5 41 17.08 39.84L21.57 30.86Q22 30 22.96 30z"/><path fill="url(#c1-1)" stroke="url(#c1-1)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M21.46 33L22.24 33Q22.6 33 22.6 33.36L22.6 37.04Q22.6 37.4 22.24 37.4L21.46 37.4Q21.1 37.4 21.1 37.04L21.1 33.36Q21.1 33 21.46 33zM25.76 33L26.54 33Q26.9 33 26.9 33.36L26.9 37.04Q26.9 37.4 26.54 37.4L25.76 37.4Q25.4 37.4 25.4 37.04L25.4 33.36Q25.4 33 25.76 33zM19.8 30.6Q24 31.4 28.2 30.6L27.8 32.4Q24 33 20.2 32.4L19.8 30.6z"/><path fill="url(#c1-2)" stroke="url(#c1-2)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M19.45 26.6L20.65 26.6Q21.2 26.6 21.2 27.15L21.2 38.05Q21.2 38.6 20.65 38.6L19.45 38.6Q18.9 38.6 18.9 38.05L18.9 27.15Q18.9 26.6 19.45 26.6zM27.35 26.6L28.55 26.6Q29.1 26.6 29.1 27.15L29.1 38.05Q29.1 38.6 28.55 38.6L27.35 38.6Q26.8 38.6 26.8 38.05L26.8 27.15Q26.8 26.6 27.35 26.6zM16.5 24.6Q24 26.2 31.5 24.6L30.9 27.3Q24 28.4 17.1 27.3L16.5 24.6z"/><path fill="none" stroke="url(#c1-3)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M16.5 24.6Q24 26.2 31.5 24.6"/><path fill="url(#c1-4)" stroke="url(#c1-4)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M12.55 11L15.05 11Q16.2 11 16.2 12.15L16.2 37.85Q16.2 39 15.05 39L12.55 39Q11.4 39 11.4 37.85L11.4 12.15Q11.4 11 12.55 11zM32.95 11L35.45 11Q36.6 11 36.6 12.15L36.6 37.85Q36.6 39 35.45 39L32.95 39Q31.8 39 31.8 37.85L31.8 12.15Q31.8 11 32.95 11zM9.9 18.4L38.1 18.4A1.2 1.2 0 0 1 39.3 19.6L39.3 21A1.2 1.2 0 0 1 38.1 22.2L9.9 22.2A1.2 1.2 0 0 1 8.7 21L8.7 19.6A1.2 1.2 0 0 1 9.9 18.4z"/><path fill="url(#c1-3)" stroke="url(#c1-3)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M11.4 37L15.2 37A1.4 1.4 0 0 1 16.6 38.4L16.6 40A1.4 1.4 0 0 1 15.2 41.4L11.4 41.4A1.4 1.4 0 0 1 10 40L10 38.4A1.4 1.4 0 0 1 11.4 37zM32.8 37L36.6 37A1.4 1.4 0 0 1 38 38.4L38 40A1.4 1.4 0 0 1 36.6 41.4L32.8 41.4A1.4 1.4 0 0 1 31.4 40L31.4 38.4A1.4 1.4 0 0 1 32.8 37z"/><path fill="url(#c1-4)" stroke="url(#c1-4)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M5.5 7Q24 11 42.5 7L40.9 12.8Q24 15.8 7.1 12.8L5.5 7z"/><path fill="url(#c1-5)" stroke="url(#c1-5)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M22.6 12.6L25.4 12.6A1 1 0 0 1 26.4 13.6L26.4 17A1 1 0 0 1 25.4 18L22.6 18A1 1 0 0 1 21.6 17L21.6 13.6A1 1 0 0 1 22.6 12.6z"/><path fill="none" stroke="url(#c1-3)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5.5 7Q24 11 42.5 7"/></svg></span>
+<span><svg viewBox="0 0 48 48"><path fill="#a6d5e7" d="M0 0h48v48H0z"/><linearGradient id="c2-0" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#fff5e2"/><stop offset=".5" stop-color="#efdcbc"/></linearGradient><linearGradient id="c2-1" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#929cab"/><stop offset=".5" stop-color="#798494"/></linearGradient><linearGradient id="c2-2" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#798494"/><stop offset=".5" stop-color="#666f7c"/></linearGradient><linearGradient id="c2-3" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#3b7c59"/><stop offset=".5" stop-color="#2d6446"/></linearGradient><linearGradient id="c2-4" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#f7bb45"/><stop offset=".5" stop-color="#e29f33"/></linearGradient><linearGradient id="c2-5" gradientUnits="userSpaceOnUse" x2="48"><stop offset=".5" stop-color="#2b3660"/><stop offset=".5" stop-color="#20294b"/></linearGradient><path fill="#8bc0d6" stroke="#8bc0d6" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M7.899999999999999 42.3a16.1 1.5 0 1 1 32.2 0a16.1 1.5 0 1 1 -32.2 0z"/><path fill="url(#c2-0)" stroke="url(#c2-0)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M16.8 25L31.2 25Q32.5 25 32.5 26.3L32.5 32.7Q32.5 34 31.2 34L16.8 34Q15.5 34 15.5 32.7L15.5 26.3Q15.5 25 16.8 25zM19.8 14L28.2 14Q29.5 14 29.5 15.3L29.5 19.7Q29.5 21 28.2 21L19.8 21Q18.5 21 18.5 19.7L18.5 15.3Q18.5 14 19.8 14z"/><path fill="url(#c2-1)" stroke="url(#c2-1)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M10.99 40.8L13.71 34.2Q14.2 33 15.5 33L32.5 33Q33.8 33 34.29 34.2L37.01 40.8Q37.5 42 36.2 42L11.8 42Q10.5 42 10.99 40.8z"/><path fill="none" stroke="url(#c2-2)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M15 36.4L20 36.4M24 36.4L30 36.4M18 39.4L24 39.4M28 39.4L33 39.4"/><path fill="url(#c2-3)" stroke="url(#c2-3)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M7.2 24Q11.9 25.2 16 18.6L32 18.6Q36.1 25.2 40.8 24Q39.8 26.6 36.8 26.6L11.2 26.6Q8.2 26.6 7.2 24zM11.4 13Q14.9 14.2 19 7L29 7Q33.1 14.2 36.6 13Q35.6 15.6 32.6 15.6L15.4 15.6Q12.4 15.6 11.4 13z"/><path fill="url(#c2-4)" stroke="url(#c2-4)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M18.1 6.4A1.5 1.5 0 1 1 21.1 6.4A1.5 1.5 0 1 1 18.1 6.4zM26.9 6.4A1.5 1.5 0 1 1 29.9 6.4A1.5 1.5 0 1 1 26.9 6.4z"/><path fill="url(#c2-0)" stroke="url(#c2-0)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M24.85 19.59L29.15 24.61Q30 25.6 28.7 25.6L19.3 25.6Q18 25.6 18.85 24.61L23.15 19.59Q24 18.6 24.85 19.59z"/><path fill="url(#c2-5)" stroke="url(#c2-5)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M18.2 28L19.6 28A0.6 0.6 0 0 1 20.2 28.6L20.2 30.8A0.6 0.6 0 0 1 19.6 31.4L18.2 31.4A0.6 0.6 0 0 1 17.6 30.8L17.6 28.6A0.6 0.6 0 0 1 18.2 28zM23.3 28L24.7 28A0.6 0.6 0 0 1 25.3 28.6L25.3 30.8A0.6 0.6 0 0 1 24.7 31.4L23.3 31.4A0.6 0.6 0 0 1 22.7 30.8L22.7 28.6A0.6 0.6 0 0 1 23.3 28zM28.4 28L29.8 28A0.6 0.6 0 0 1 30.4 28.6L30.4 30.8A0.6 0.6 0 0 1 29.8 31.4L28.4 31.4A0.6 0.6 0 0 1 27.8 30.8L27.8 28.6A0.6 0.6 0 0 1 28.4 28zM20.9 16.6L22.1 16.6A0.5 0.5 0 0 1 22.6 17.1L22.6 18.7A0.5 0.5 0 0 1 22.1 19.2L20.9 19.2A0.5 0.5 0 0 1 20.4 18.7L20.4 17.1A0.5 0.5 0 0 1 20.9 16.6zM25.9 16.6L27.1 16.6A0.5 0.5 0 0 1 27.6 17.1L27.6 18.7A0.5 0.5 0 0 1 27.1 19.2L25.9 19.2A0.5 0.5 0 0 1 25.4 18.7L25.4 17.1A0.5 0.5 0 0 1 25.9 16.6z"/></svg></span>
+</div>
+<h1 id="title" tabindex="-1">Share trips with your assistant</h1>
+<p id="status" role="status">Getting ready…</p>
+<p id="problem" class="problem" role="alert" hidden></p>
+<div id="welcome" class="actions">
+<button type="button" id="signin" class="secondary" disabled>
+<svg id="busy" class="dots" viewBox="0 8 96 72" aria-hidden="true"><circle cx="18" cy="51" r="11"/><circle cx="48" cy="51" r="11"/><circle cx="78" cy="51" r="11"/></svg>
+<svg id="google" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+<span>Continue with Google</span>
+</button>
+<p class="legal-links">Only continue if you asked your assistant for this link.</p>
+</div>
 <form id="consent" hidden>
-<h2>Choose trips</h2>
-<p>Includes trip titles, dates, cities, stop names, schedules, flight routes and times, and saved places. Check names for private details before sharing.</p>
-<div id="choices"></div>
-<h2>Optional access for these trips</h2>
-<label><input type="checkbox" id="budget">Budget totals and traveler count</label>
-<label><input type="checkbox" id="checklist">Checklist text and completion status</label>
-<p>Checklist text may contain personal information.</p>
-<button id="share" disabled>Allow read-only access</button>
+<fieldset>
+<legend>Trips</legend>
+<div id="choices" class="slip"></div>
+</fieldset>
+<fieldset>
+<legend>Also share</legend>
+<div class="slip">
+<label class="pick"><input type="checkbox" id="budget"><span><b>Costs</b><span class="meta">Totals and how many are going</span></span></label>
+<label class="pick"><input type="checkbox" id="checklist"><span><b>Checklists</b><span class="meta">Tasks and whether they’re done</span></span></label>
+</div>
+</fieldset>
+<p class="legal-links">Your assistant can see trip names, dates, cities, stops, backups, rides, hotels, flight times and saved places. It can’t change anything. It can’t see notes, links, photos, booking references or who’s going. What it reads may stay in your chat history.</p>
+<button id="share" class="primary" disabled>Choose a trip</button>
 </form>
-<button id="stop" hidden>Disconnect</button>
-</section>
-<p>Keep this tab open while you use the assistant. Closing it ends access.</p>
+<div id="shared" class="slip" hidden></div>
+<button type="button" id="stop" class="secondary" hidden>Cancel</button>
+</main>
 <script src="/app.js"></script>
 <script src="/auth.js"></script>
 <script src="/firestore.js"></script>

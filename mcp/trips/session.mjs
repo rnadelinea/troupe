@@ -3,14 +3,25 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { parseEnv } from "node:util";
 
+/** Something the person can fix, in words safe to show */
+export class SetupError extends Error {}
+
 const secret = () => randomBytes(32).toString("hex");
 const root = new URL("../../", import.meta.url);
 const assets = new Map([
   ["/", "mcp/trips/connect.html"],
   ["/connect.mjs", "mcp/trips/connect.mjs"],
   ["/view.mjs", "mcp/trips/view.mjs"],
+  ["/connect.css", "mcp/trips/connect.css"],
+  ["/theme.js", "mcp/trips/theme.js"],
+  ["/troupe.svg", "public/troupe.svg"],
+  // The app's own styles, so this page keeps looking like it
+  ...["base", "plan", "legal", "sheets", "motion", "opening", "opening-scenes"].map((name) => ["/styles/" + name + ".css", "src/styles/" + name + ".css"]),
+  ...["latin", "latin-ext", "vietnamese"].map((set) => "fonts/familjen-grotesk-" + set + "-wght-normal.woff2").map((file) => ["/styles/" + file, "src/styles/" + file]),
   ...["app", "auth", "firestore"].map((name) => ["/" + name + ".js", "node_modules/firebase/firebase-" + name + "-compat.js"]),
 ]);
+
+const types = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", svg: "image/svg+xml", woff2: "font/woff2" };
 
 function config() {
   const settings = {};
@@ -24,9 +35,11 @@ function config() {
   const get = (name) => process.env["NEXT_PUBLIC_FIREBASE_" + name] || settings["NEXT_PUBLIC_FIREBASE_" + name];
   const projectId = "troupe-trip-planner";
   const authDomain = projectId + ".firebaseapp.com";
-  if (get("PROJECT_ID") !== projectId || get("AUTH_DOMAIN") !== authDomain || !get("API_KEY") || !get("APP_ID")) {
-    throw new Error("Missing Troupe web configuration");
-  }
+  const wrong = ["API_KEY", "APP_ID"].filter((name) => !get(name));
+  if (get("PROJECT_ID") !== projectId) wrong.push("PROJECT_ID");
+  if (get("AUTH_DOMAIN") !== authDomain) wrong.push("AUTH_DOMAIN");
+  // Names only. The values never leave this process
+  if (wrong.length) throw new SetupError("Set " + wrong.map((name) => "NEXT_PUBLIC_FIREBASE_" + name).join(", ") + " in .env.trips.local. See docs/TRIP-MCP.md.");
   return { projectId, authDomain, apiKey: get("API_KEY"), appId: get("APP_ID") };
 }
 
@@ -35,7 +48,7 @@ const policy = [
   "script-src 'self' https://apis.google.com https://www.gstatic.com",
   "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://apis.google.com",
   "frame-src https://troupe-trip-planner.firebaseapp.com https://accounts.google.com",
-  "style-src 'unsafe-inline'", "img-src 'self' data: https://www.gstatic.com",
+  "style-src 'self' 'unsafe-inline'", "font-src 'self'", "img-src 'self' data: https://www.gstatic.com",
 ].join("; ");
 
 function send(res, body = {}, code = 200) {
@@ -59,6 +72,7 @@ export async function openSession() {
   const challenge = secret();
   const key = secret();
   const pending = new Map();
+  const waiting = new Set();
   let phase = "invited";
   let until;
   let timer;
@@ -75,9 +89,14 @@ export async function openSession() {
     timer.unref();
   }
 
+  function settle() {
+    for (const done of waiting) done();
+  }
+
   function close() {
     if (phase === "closed") return;
     phase = "closed";
+    settle();
     clearTimeout(timer);
     if (poll) send(poll, {}, 410);
     for (const entry of pending.values()) entry.finish({ error: "Session ended." });
@@ -102,15 +121,16 @@ export async function openSession() {
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     if ("http://" + req.headers.host !== origin || phase === "closed" || Date.now() >= until) return send(res, {}, 403);
     if (req.method === "GET" && assets.has(req.url)) {
-      const file = readFileSync(new URL(assets.get(req.url), root));
-      res.setHeader("Content-Type", req.url === "/" ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8");
+      const name = assets.get(req.url);
+      const file = readFileSync(new URL(name, root));
+      res.setHeader("Content-Type", types[name.split(".").pop()]);
       return res.end(file);
     }
     if (req.method !== "POST" || req.headers.origin !== origin || req.headers["content-type"] !== "application/json") return send(res, {}, 403);
     const token = req.headers["x-trip-session"];
     if (req.url === "/claim" && phase === "invited" && token === challenge) {
       phase = "choosing";
-      return send(res, { key, config: settings });
+      return send(res, { key, config: settings, until });
     }
     if (token !== key || phase === "invited") return send(res, {}, 403);
     if (req.url === "/disconnect") {
@@ -120,6 +140,7 @@ export async function openSession() {
     if (req.url === "/approve" && phase === "choosing") {
       phase = "approved";
       expire(15 * 60_000);
+      settle();
       return send(res, { until });
     }
     if (phase !== "approved") return send(res, {}, 403);
@@ -157,9 +178,25 @@ export async function openSession() {
     close,
     get closed() { return phase === "closed"; },
     status() {
-      if (phase === "invited") return { url: origin + "/#" + challenge, instruction: "Open this one-use link on this computer within five minutes. Sign in and choose trips." };
-      if (phase === "choosing") return { instruction: "Finish approval in the browser tab." };
+      if (phase === "closed") return { connected: false, instruction: "The user cancelled, or the link expired. Call connect_trips again for a new link only if they want one." };
+      if (phase === "invited") return { url: origin + "/#" + challenge, instruction: "Open this one-use link on this computer within five minutes. Sign in and choose trips. After showing it, call connect_trips with wait true." };
+      if (phase === "choosing") return { instruction: "The link is open. The user still has to choose trips and approve in the browser tab." };
       return { connected: phase === "approved", expires: new Date(until).toISOString() };
+    },
+    /** Until the user approves or ends it, or the time is up */
+    wait(signal, ms = 45_000) {
+      if (phase === "approved" || phase === "closed") return Promise.resolve();
+      return new Promise((resolve) => {
+        const timeout = setTimeout(done, ms);
+        function done() {
+          clearTimeout(timeout);
+          waiting.delete(done);
+          signal.removeEventListener("abort", done);
+          resolve();
+        }
+        waiting.add(done);
+        signal.addEventListener("abort", done, { once: true });
+      });
     },
     request(name, args, signal) {
       if (phase !== "approved" || Date.now() >= until) return { error: "Use connect_trips and approve access in your browser first." };
