@@ -17,6 +17,13 @@ const slot = (field, f) => [field, f.from ?? "", f.to ?? "", field === "price" ?
 const periodOf = (f) => (f.from || f.to ? { from: f.from, to: f.to } : {});
 const clip = (text, max) => (text.length > max ? text.slice(0, max - 1) + "…" : text);
 
+/** Some hours notes list shuttle departures alongside the venue's opening hours. */
+function venueTimes(hours) {
+  const notes = fold(hours).split(/[;|\n]/);
+  const departures = /^(?:shuttle(?: bus)?(?: departures?)?\s*:?\s*)?\d{1,2}:\d{2}(?:\s*[/,]\s*\d{1,2}:\d{2})+(?:\s*shuttle(?: bus)?)?$/i;
+  return timesIn(notes.filter((note) => !(/\bshuttle\b/i.test(note) && departures.test(note.trim()))).join(" "));
+}
+
 export function createGuide({ dir, store, page, now = () => new Date(), fetcher = fetch, askUser = async () => null, progress = () => {} }) {
   const today = () => now().toISOString().slice(0, 10);
   const age = (date) => Math.floor((Date.parse(today()) - Date.parse(date)) / DAY);
@@ -29,14 +36,24 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
     return cached.get(name).value;
   }
   const placesOf = (docs) => mergeOverlay(data("curated-places"), docs.overlay);
-  const guideOf = (id, docs) => ({ ...data("guide").find((g) => g.id === id), ...docs.overlay.places[id]?.guide });
+  // One lookup index per store snapshot. A later request still sees edits made outside the server.
+  const lookups = new WeakMap();
+  function lookup(docs) {
+    if (!lookups.has(docs)) lookups.set(docs, {
+      guides: new Map(data("guide").map((g) => [g.id, g])),
+      photos: data("place-photos"),
+      otherPhotos: data("non-commercial-photos"),
+    });
+    return lookups.get(docs);
+  }
+  const guideOf = (id, docs) => ({ ...lookup(docs).guides.get(id), ...docs.overlay.places[id]?.guide });
   const cityOf = (place) => data("cities").find((c) => plain(c.city) === plain(place.city));
   const need = (places, id) => places.find((p) => p.id === id) ?? fail(`There's no place with the id "${id}". Use search_places to find it.`);
   const factsOf = (docs, id) => docs.facts.places[id]?.facts ?? {};
   const isKnown = (facts, field) => !!facts[field]?.length || ((field === "open" || field === "close") && !!facts.always_open?.length);
   /** A season that ended, or announced closing dates that all went by. */
   const isOver = (field, f) => (f.to && f.to < today()) || (field === "closed_dates" && f.value.every((d) => d < today()));
-  const hasPhoto = (place, docs) => !!(docs.overlay.places[place.id]?.photo || data("place-photos")[place.id]?.page || data("non-commercial-photos")[place.id] || guideOf(place.id, docs).photos?.length);
+  const hasPhoto = ({ id }, docs) => !!(docs.overlay.places[id]?.photo || lookup(docs).photos[id]?.page || lookup(docs).otherPhotos[id] || guideOf(id, docs).photos?.length);
   const pageOf = (list, offset = 0, limit = 20) => ({
     total: list.length,
     items: list.slice(offset, offset + limit),
@@ -275,7 +292,10 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
   // ---- looking around
   async function searchPlaces({ query = "", city, country, needs, offset, limit }) {
     const docs = await store.view();
-    const words = plain(query).split(" ").filter(Boolean);
+    const phrase = plain(query);
+    if (query && !phrase) fail("Enter a place name, ID or location with at least one letter or number.");
+    const words = phrase.split(" ").filter(Boolean);
+    const inCity = plain(city), inCountry = plain(country);
     const wants = {
       facts: (p) => !Object.keys(factsOf(docs, p.id)).length,
       hours: (p) => !["open", "close"].every((f) => isKnown(factsOf(docs, p.id), f)),
@@ -286,15 +306,24 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
       review: (p) => !!docs.review.places[p.id],
       expired: (p) => Object.entries(factsOf(docs, p.id)).some(([field, list]) => list.some((f) => isOver(field, f))),
     }[needs];
-    const must = new Set(data("guide").filter((g) => g.must).map((g) => g.id));
-    const guided = new Set(data("guide").map((g) => g.id));
-    const rank = (p) => (must.has(p.id) ? 0 : guided.has(p.id) ? 1 : 2);
-    const found = placesOf(docs)
-      .filter((p) => (!city || plain(p.city) === plain(city)) && (!country || plain(p.country) === plain(country)) && (!wants || wants(p)))
-      .filter((p) => words.every((w) => plain([p.id, p.name, p.city, p.address].join(" ")).includes(w)))
-      .sort((a, b) => rank(a) - rank(b));
+    const { guides } = lookup(docs);
+    const found = [];
+    for (const p of placesOf(docs)) {
+      if ((city && plain(p.city) !== inCity) || (country && plain(p.country) !== inCountry) || (wants && !wants(p))) continue;
+      let relevance = 0;
+      if (phrase) {
+        const searchable = plain([p.id, p.name, p.city, p.country, p.address].join(" "));
+        if (!words.every((word) => searchable.includes(word))) continue;
+        const name = plain(p.name), id = plain(p.id);
+        relevance = p.id === query.trim() ? 0 : name === phrase || id === phrase ? 1
+          : name.startsWith(phrase) ? 2 : name.includes(phrase) ? 3 : 4;
+      }
+      const guide = guides.get(p.id);
+      found.push({ place: p, relevance, rank: guide?.must ? 0 : guide ? 1 : 2 });
+    }
+    found.sort((a, b) => a.relevance - b.relevance || a.rank - b.rank);
     const { items, ...rest } = pageOf(found, offset, limit);
-    return { ...rest, places: items.map((p) => ({ id: p.id, name: p.name, city: p.city, facts: NAMES.filter((f) => factsOf(docs, p.id)[f]).length })) };
+    return { ...rest, places: items.map(({ place: p }) => ({ id: p.id, name: p.name, city: p.city, country: p.country, facts: NAMES.filter((f) => factsOf(docs, p.id)[f]?.length).length })) };
   }
   async function getPlace({ id }) {
     const docs = await store.view();
@@ -313,16 +342,23 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
   async function coverage({ country, city, by = "city", offset, limit }) {
     const docs = await store.view();
     const groups = new Map();
+    const inCity = plain(city), inCountry = plain(country);
     for (const p of placesOf(docs)) {
-      if ((country && plain(p.country) !== plain(country)) || (city && plain(p.city) !== plain(city))) continue;
-      for (const key of ["All", by === "city" ? p.city : p.country]) groups.set(key, [...(groups.get(key) ?? []), p]);
+      if ((country && plain(p.country) !== inCountry) || (city && plain(p.city) !== inCity)) continue;
+      const facts = factsOf(docs, p.id);
+      const known = NAMES.filter((f) => isKnown(facts, f));
+      if (hasPhoto(p, docs)) known.push("photo");
+      for (const key of ["All", p[by]]) {
+        if (!groups.has(key)) groups.set(key, { places: 0, counts: new Map() });
+        const group = groups.get(key);
+        group.places++;
+        for (const field of known) group.counts.set(field, (group.counts.get(field) ?? 0) + 1);
+      }
     }
-    const share = (list, ok) => Math.round((100 * list.filter(ok).length) / list.length);
-    const rows = [...groups].map(([name, list]) => ({
+    const rows = [...groups].map(([name, { places, counts }]) => ({
       [by]: name,
-      places: list.length,
-      ...Object.fromEntries(NAMES.map((f) => [f, share(list, (p) => isKnown(factsOf(docs, p.id), f))])),
-      photo: share(list, (p) => hasPhoto(p, docs)),
+      places,
+      ...Object.fromEntries([...NAMES, "photo"].map((f) => [f, Math.round(100 * (counts.get(f) ?? 0) / places)])),
     }));
     const { items, ...rest } = pageOf(rows, offset, limit);
     return { ...rest, note: "Percent of places with each fact.", rows: items };
@@ -638,11 +674,16 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
     const base = data("curated-places");
     const places = placesOf(docs);
     const byId = new Map();
+    const cities = new Map();
+    for (const city of data("cities")) {
+      const key = plain(city.city);
+      if (!cities.has(key)) cities.set(key, city);
+    }
     for (const p of places) {
       if (byId.has(p.id)) errors.push(`${p.id}: the id is used twice`);
       byId.set(p.id, p);
       for (const key of ["id", "name", "city", "country", "category"]) if (!p[key]) errors.push(`${p.id}: ${key} is missing`);
-      const city = cityOf(p);
+      const city = cities.get(plain(p.city));
       if (!city) errors.push(`${p.id}: unknown city ${p.city}`);
       else if (!(kmBetween(p, city) <= 150)) errors.push(`${p.id}: coordinates are far from ${p.city}`);
     }
@@ -683,7 +724,7 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
       const problem = clash(entry.facts ?? {});
       if (problem) errors.push(`${id}: ${problem}`);
       const written = guideOf(id, docs).hours;
-      const stated = written && timesIn(written);
+      const stated = written && venueTimes(written);
       for (const f of ["open", "close"]) {
         const value = entry.facts?.[f]?.find((x) => !x.from && !x.to)?.value;
         if (value && stated?.size && !stated.has(value)) warnings.push(`${id}: guide.json says "${clip(fold(written), 50)}", the checked ${f} is ${value}`);

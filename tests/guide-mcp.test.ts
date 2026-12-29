@@ -325,6 +325,20 @@ test("protocol: handshake, lists, prompts and bad messages", async (t) => {
   assert.match(await s.refused("update_facts", facts([])), /needs at least 1/);
   assert.match(await s.refused("get_place", { id: "../../secret" }), /no place/);
 });
+test("malformed requests get actionable errors and leave the connection usable", async (t) => {
+  const s = start(t, folder(t));
+  await s.ready;
+  for (const bad of [{ id: "bad", method: "ping" }, { jsonrpc: "2.0", id: [], method: "ping" }, { jsonrpc: "2.0", id: 0 }]) {
+    s.child.stdin.write(JSON.stringify(bad) + "\n");
+  }
+  assert.equal((await s.rpc("tools/list", [])).error.code, -32602);
+  assert.equal((await s.rpc("server/discover", modern({}, []))).error.code, -32602);
+  assert.deepEqual(s.orphans.map((o) => [o.id, o.error.code]), [["bad", -32600], [null, -32600], [0, -32600]]);
+  assert.deepEqual((await s.rpc("ping")).result, {});
+  const { tools } = (await s.rpc("tools/list")).result;
+  assert.equal(tools.find((tool: Json) => tool.name === "undo_last_change").annotations.destructiveHint, true);
+});
+
 const META = "io.modelcontextprotocol/";
 const modern = (more: Json = {}, can: Json = {}) => ({ ...more, _meta: { [META + "protocolVersion"]: "2026-07-28", [META + "clientCapabilities"]: can, ...more._meta } });
 test("protocol 2026-07-28: no handshake, each request speaks for itself", async (t) => {
@@ -373,6 +387,47 @@ test("long calls report progress, and a cancelled one saves nothing", async (t) 
   assert.ok(!existsSync(join(dir, "place-facts.json")));
   assert.deepEqual(s.orphans, []);
 });
+test("search ranks exact names and IDs ahead of popular places and pages country matches", async (t) => {
+  const dir = folder(t);
+  const extra = { ...PLACES[1], id: "shrine", name: "Shrine", city: "Nara" };
+  writeFileSync(join(dir, "curated-places.json"), JSON.stringify([...PLACES, extra]));
+  const s = start(t, dir);
+  assert.match(await s.refused("search_places", { query: "---" }), /letter or number/);
+  assert.equal((await s.call("search_places")).places[0].id, "kyoto-shrine");
+  assert.equal((await s.call("search_places", { query: "SHRINE" })).places[0].id, "shrine");
+  assert.equal((await s.call("search_places", { query: "kyoto-bar" })).places[0].id, "kyoto-bar");
+  const first = await s.call("search_places", { query: "Japan shrine", limit: 1 });
+  assert.equal(first.total, 2);
+  assert.equal(first.places[0].country, "Japan");
+  const next = await s.call("search_places", { query: "Japan shrine", limit: 1, offset: first.next_offset });
+  assert.notEqual(next.places[0].id, first.places[0].id);
+  assert.equal(next.next_offset, undefined);
+  const report = await s.call("coverage", { country: "Japan" });
+  assert.deepEqual(report.rows.map((r: Json) => [r.city, r.places, r.photo]), [["All", 3, 0], ["Kyoto", 2, 0], ["Nara", 1, 0]]);
+  writeFileSync(join(dir, "place-photos.json"), JSON.stringify({ shrine: { page: "https://example.org/photo" } }));
+  const after = await s.call("coverage", { by: "country" });
+  assert.deepEqual(after.rows.map((r: Json) => [r.country, r.places, r.photo]), [["All", 3, 33], ["Japan", 3, 33]]);
+});
+
+test("cancelling an undo queued behind another writer preserves the last change", async (t) => {
+  const dir = folder(t);
+  const s = start(t, dir);
+  await s.call("update_facts", facts([OPEN]));
+  const lock = join(dir, ".guide-mcp", "lock");
+  writeFileSync(lock, `${process.pid} held`, { flag: "wx" });
+  const request = { jsonrpc: "2.0", id: "queued", method: "tools/call", params: { name: "undo_last_change" } };
+  s.child.stdin.write(JSON.stringify(request) + "\n");
+  await s.rpc("ping");
+  s.child.stdin.write(JSON.stringify(request) + "\n");
+  s.child.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: "queued" } }) + "\n");
+  await s.rpc("ping");
+  rmSync(lock);
+  assert.equal((await s.call("history")).total, 1);
+  assert.equal(read(dir, "place-facts").places["kyoto-shrine"].facts.open[0].value, "09:00");
+  assert.deepEqual(s.orphans.map((o) => [o.id, o.error.code]), [["queued", -32600]]);
+  assert.equal((await s.call("undo_last_change")).undone.tool, "update_facts");
+});
+
 test("places with a season or closing dates that are over can be listed", async (t) => {
   const dir = folder(t);
   put("www.shrine.example/closed", "<p>休館 1月11日～12日</p>");
@@ -431,6 +486,22 @@ test("what fails the checks is refused, with the fix", async (t) => {
   assert.match((await s.call("update_facts", facts([OPEN, { ...OPEN, field: "last_entry", value: "17:00", quote: "午前9時～午後5時" }, { ...OPEN, field: "close", value: "10:00", quote: "open 10:00 - 16:00" }]))).places[0].error, /outside/);
   assert.ok(!existsSync(join(dir, "place-facts.json")));
 });
+test("guide checks separate shuttle departures from conflicting venue hours", async (t) => {
+  const dir = folder(t);
+  const s = start(t, dir);
+  await s.call("update_facts", facts([OPEN]));
+  const [entry] = read(dir, "guide");
+  const warnings = async (hours: string) => {
+    writeFileSync(join(dir, "guide.json"), JSON.stringify([{ ...entry, hours }]));
+    return (await s.call("check_guide")).warnings;
+  };
+  assert.deepEqual(await warnings("17:30 / 18:10 shuttle"), []);
+  assert.deepEqual(await warnings("Shuttle bus: 17:30, 18:10"), []);
+  assert.deepEqual(await warnings("09:00–17:00; 17:30 / 18:10 shuttle"), []);
+  assert.match((await warnings("10:00–17:00; 17:30 / 18:10 shuttle"))[0], /checked open is 09:00/);
+  assert.match((await warnings("10:00–17:00"))[0], /checked open is 09:00/);
+});
+
 test("a different value needs replace, and undo brings the old one back", async (t) => {
   const dir = folder(t);
   const s = start(t, dir);

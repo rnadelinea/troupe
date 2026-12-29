@@ -23,7 +23,7 @@ const read = (file) => {
  * Changes are all or nothing: the new files go into a journal first, and a journal found later is finished.
  * A lock file makes several server processes take turns, and each turn starts from what is on disk.
  */
-export function openStore(dir, { keep = 60, now = () => new Date(), onWrite = () => {} } = {}) {
+export function openStore(dir, { keep = 60, now = () => new Date(), onWrite = () => {}, cancelled = () => false } = {}) {
   const home = join(dir, ".guide-mcp");
   const history = join(home, "history");
   const temp = join(home, "tmp");
@@ -87,9 +87,13 @@ export function openStore(dir, { keep = 60, now = () => new Date(), onWrite = ()
       return error.code === "EPERM";
     }
   };
+  function checkCancelled() {
+    if (cancelled()) fail("Cancelled. Nothing was saved.");
+  }
   async function acquire() {
     const token = `${process.pid} ${Math.random().toString(36).slice(2)}`;
     for (const start = Date.now(); Date.now() - start < 20000; await pause(20 + Math.random() * 40)) {
+      checkCancelled();
       try {
         writeFileSync(lock, token, { flag: "wx" });
         return token;
@@ -115,6 +119,7 @@ export function openStore(dir, { keep = 60, now = () => new Date(), onWrite = ()
       if (!existsSync(join(home, ".gitignore"))) writeFileSync(join(home, ".gitignore"), "*\n");
       const token = await acquire();
       try {
+        checkCancelled();
         finish();
         for (const f of readdirSync(temp)) rmSync(join(temp, f), { force: true });
         return work(() => read(lock) === token || fail("Lost the turn to another copy of this server. Try again."));
@@ -127,6 +132,7 @@ export function openStore(dir, { keep = 60, now = () => new Date(), onWrite = ()
   }
   const everything = () => Object.fromEntries(Object.keys(FILES).map((doc) => [doc, load(doc)]));
   function commit(files, rest, mine) {
+    checkCancelled();
     mine();
     put(journal, JSON.stringify({ files, ...rest }));
     finish();

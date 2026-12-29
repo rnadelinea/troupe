@@ -25,7 +25,9 @@ A different value already there comes back as old and new, and needs `replace: t
 
 Quotes are understood in English, Japanese, Korean, Chinese, Vietnamese, French, Italian, Spanish, Catalan, Indonesian, Malay and Thai. Prices can only be in a currency the app shows (`CURRENCY_META`), so rupiah, ringgit and pataca are refused.
 
-`search_places` with `needs: "expired"` lists places whose season or closing dates are over.
+`search_places` accepts words from the name, ID, city, country or address. An exact ID or name takes priority over popularity. Combine a query such as `Japan shrine` with `city` or `needs` to narrow the results. Omit the query to browse by popularity. Pass `next_offset` back as `offset` for the next page.
+
+`search_places` with `needs: "expired"` lists places whose season or closing dates are over. `coverage` reports percentages by city or country. `check_guide` flags conflicting venue hours and skips separately labeled lists of shuttle departures.
 
 ## What it can't promise
 

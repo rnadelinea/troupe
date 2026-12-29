@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { createGuide } from "./guide.mjs";
 import { PROMPTS } from "./prompts.mjs";
-import { FIELDS, Problem, fail, same } from "./rules.mjs";
+import { FIELDS, Problem, same } from "./rules.mjs";
 import { mismatch } from "./schema.mjs";
 import { openStore } from "./store.mjs";
 import { createWeb } from "./web.mjs";
@@ -52,14 +52,14 @@ const source = text("The page this rests on, the official site if there is one",
 
 const READ = { readOnlyHint: true, openWorldHint: false };
 const WEB = { readOnlyHint: true, openWorldHint: true };
-const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
+const WRITE = { readOnlyHint: false, destructiveHint: true, openWorldHint: true };
 const tool = (name, annotations, description, inputSchema, run) => ({
   name, title: name[0].toUpperCase() + name.slice(1).replaceAll("_", " "), description, inputSchema, annotations, run,
 });
 
 const toolsFor = (guide) => [
-  tool("search_places", READ, "Find places in the guide, best known first. Use needs to list what is missing something.", object({
-    query: text("Words from the name, id or address"),
+  tool("search_places", READ, "Find places by exact ID or name first, then by matching words. Without a query, best known first. Use needs to find gaps.", object({
+    query: text("Words from the name, ID, city, country or address"),
     city: text("Only this city", 60),
     country: text("Only this country", 60),
     needs: { type: "string", enum: ["facts", "hours", "price", "closed_days", "description", "photo", "review", "expired"], description: "Only places without this. facts = none at all; review = something waits for the user; expired = a season or closing dates that are over" },
@@ -171,14 +171,19 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
   const askUser = (message) => {
     const call = calls.getStore();
     if (!(call.modern ? call.canAsk : canAsk)) return null;
+    if (call.cancelled) return false;
     if (call.modern) return askByRetry(call, message);
-    const id = `ask-${asked.size + 1}-${Date.now()}`;
+    const id = `ask-${randomUUID()}`;
     return new Promise((done) => {
-      const timer = setTimeout(() => asked.delete(id) && done(false), 300000);
-      asked.set(id, (reply) => {
+      const finish = (reply) => {
+        asked.delete(id);
+        delete call.cancelQuestion;
         clearTimeout(timer);
         done(isYes(reply));
-      });
+      };
+      const timer = setTimeout(finish, 300000);
+      call.cancelQuestion = () => finish();
+      asked.set(id, finish);
       send({ id, method: "elicitation/create", params: question(message) });
     });
   };
@@ -186,9 +191,8 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
     const call = calls.getStore();
     if (call.token !== undefined && !call.cancelled) send({ method: "notifications/progress", params: { progressToken: call.token, progress: done, total, message } });
   };
-  const files = openStore(dir, { now, ...store });
-  const change = (...args) => (calls.getStore().cancelled ? fail("Cancelled. Nothing was saved.") : files.change(...args));
-  const guide = createGuide({ dir, store: { ...files, change }, page: createWeb(web), now, fetcher, askUser, progress });
+  const files = openStore(dir, { now, ...store, cancelled: () => calls.getStore()?.cancelled === true });
+  const guide = createGuide({ dir, store: files, page: createWeb(web), now, fetcher, askUser, progress });
   const tools = toolsFor(guide);
 
   const wrong = (message, code = -32602, data) => Object.assign(new Error(message), { code, data });
@@ -240,7 +244,7 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
       const can = meta[META + "clientCapabilities"];
       if (typeof version !== "string") throw wrong(`_meta needs ${META}protocolVersion.`);
       if (version !== MODERN) throw wrong("Unsupported protocol version", -32022, { supported: [MODERN], requested: version });
-      if (!can || typeof can !== "object") throw wrong(`_meta needs ${META}clientCapabilities.`);
+      if (!can || typeof can !== "object" || Array.isArray(can)) throw wrong(`_meta needs ${META}clientCapabilities.`);
       Object.assign(call, { canAsk: showsForms(can), retry: { state: params.requestState, answers: params.inputResponses } });
     }
     if (!known) throw wrong("Method not found: " + method, -32601);
@@ -262,19 +266,31 @@ export function serve({ dir, web = {}, store = {}, now, fetcher, input = process
     }
     if (!message || typeof message !== "object" || Array.isArray(message)) return send({ id: null, error: { code: -32600, message: "Send one JSON-RPC message per line." } });
     const { id, method, params } = message;
+    const validId = typeof id === "string" || Number.isSafeInteger(id);
+    if (message.jsonrpc !== "2.0" || (id !== undefined && !validId) ||
+        (method !== undefined && typeof method !== "string") ||
+        (method === undefined && !("result" in message || "error" in message))) {
+      return send({ id: validId ? id : null, error: { code: -32600, message: "Invalid JSON-RPC request." } });
+    }
     if (method === undefined && asked.has(id)) {
       const answer = asked.get(id);
-      asked.delete(id);
-      return answer(message.result);
+      return answer(message.error ? undefined : message.result);
     }
     if (method === "notifications/cancelled" && id === undefined) {
       const call = running.get(params?.requestId);
-      if (call) call.cancelled = true;
+      if (call) {
+        call.cancelled = true;
+        call.cancelQuestion?.();
+      }
       return;
     }
     if (id == null || method === undefined) return;
     let call;
     try {
+      if (running.has(id)) throw wrong("Request ID already in use.", -32600);
+      if (params !== undefined && (!params || typeof params !== "object" || Array.isArray(params))) {
+        throw wrong("params must be an object.");
+      }
       call = read(method, params ?? {});
       running.set(id, call);
       const result = await methods[method](params ?? {}, call);
