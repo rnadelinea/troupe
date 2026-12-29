@@ -12,12 +12,14 @@ import {
   uploadTripImage,
   type InternetPhotoCandidate,
 } from "@/lib/image-store";
+import { isPdf, pdfPictures, ScanError } from "@/lib/scan";
 import { Field } from "@/components/Field";
 import { useCanEdit } from "@/lib/can-edit";
 import type { PhotoChange } from "@/lib/edits/attachments";
 import { useDraftField } from "@/lib/use-draft";
 import { ModalSheet } from "@/components/ModalSheet";
 import { IconButton } from "@/components/Shell";
+import type { StayBooking } from "@/lib/stay-reader";
 import type { ImageAttachment } from "@/types/trip";
 
 interface ImageAttachmentsPanelProps {
@@ -36,6 +38,10 @@ interface ImageAttachmentsPanelProps {
   compact?: boolean;
   maxImages?: number;
   kind?: "photo" | "pass";
+  /** Also takes PDFs, saving each page as a picture */
+  acceptPdf?: boolean;
+  /** A PDF confirmed a hotel stay. The ids are its saved pages */
+  onStay?: (stay: StayBooking, ids: string[]) => void;
 }
 
 export function ImageAttachmentsPanel({
@@ -52,6 +58,8 @@ export function ImageAttachmentsPanel({
   compact = false,
   maxImages = 12,
   kind = "photo",
+  acceptPdf = false,
+  onStay,
 }: ImageAttachmentsPanelProps) {
   const canEdit = useCanEdit();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -135,7 +143,24 @@ export function ImageAttachmentsPanel({
       const newlyUploaded: ImageAttachment[] = [];
       const saved: File[] = [];
       let failed = 0;
+      let problem = "";
+      const pictures: File[] = [];
+      let booked: { stay: StayBooking; pictures: File[] } | undefined;
       for (const file of files) {
+        if (!acceptPdf || !isPdf(file)) {
+          pictures.push(file);
+          continue;
+        }
+        try {
+          const pdf = await pdfPictures(file);
+          pictures.push(...pdf.pictures);
+          if (pdf.stay) booked ??= { stay: pdf.stay, pictures: pdf.pictures };
+          if (pdf.left) problem = `Only the first ${pdf.pictures.length} pages of that PDF were added.`;
+        } catch (e) {
+          problem = e instanceof ScanError ? e.message : "Couldn’t read that PDF. Check your connection and try again.";
+        }
+      }
+      for (const file of pictures) {
         if (newlyUploaded.length >= remaining) break;
         if (!file.type.startsWith("image/")) {
           failed++;
@@ -164,8 +189,13 @@ export function ImageAttachmentsPanel({
         void deleteTripImage(tripId, rejected.id, rejected.cloud);
       }
       if (count) onAdded?.(saved.slice(0, count), newlyUploaded.slice(0, count).map((a) => a.id));
-      if (failed) setErrorMsg(`${failed === 1 ? "One photo" : `${failed} photos`} couldn’t be saved. Try JPG, PNG or WebP.`);
-      else if (count < files.length) setErrorMsg(`You can add up to ${maxImages} photos here.`);
+      if (booked) {
+        const ids = newlyUploaded.slice(0, count).filter((_, i) => booked.pictures.includes(saved[i])).map((a) => a.id);
+        if (ids.length) onStay?.(booked.stay, ids);
+      }
+      if (problem) setErrorMsg(problem);
+      else if (failed) setErrorMsg(`${failed === 1 ? "One photo" : `${failed} photos`} couldn’t be saved. Try JPG, PNG or WebP.`);
+      else if (count < pictures.length) setErrorMsg(`You can add up to ${maxImages} photos here.`);
     } finally {
       setUploading(false);
     }
@@ -182,7 +212,7 @@ export function ImageAttachmentsPanel({
     const items = Array.from(e.clipboardData?.items ?? []);
     const imageFiles: File[] = [];
     for (const item of items) {
-      if (item.type.startsWith("image/")) {
+      if (item.type.startsWith("image/") || (acceptPdf && item.type === "application/pdf")) {
         const f = item.getAsFile();
         if (f) imageFiles.push(f);
       }
@@ -351,7 +381,7 @@ export function ImageAttachmentsPanel({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept={acceptPdf ? "image/*,application/pdf" : "image/*"}
             multiple
             onChange={(e) => void handleFilePicked(e)}
             className="hidden"

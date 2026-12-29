@@ -54,6 +54,7 @@ interface TripTabProps {
   onRemoveFlight: DetailsProps["onRemoveFlight"];
   onUpdateFlightAttachments: DetailsProps["onUpdateFlightAttachments"];
   onUpdateBookingScreenshots: DetailsProps["onUpdateBookingScreenshots"];
+  onStayBooked: DetailsProps["onStayBooked"];
   onUpdateGeneralNotes: DetailsProps["onUpdateGeneralNotes"];
   onUpdateChecklist: DetailsProps["onUpdateChecklist"];
   onLogEmailInvite: ActivityProps["onLogEmailInvite"];
@@ -92,6 +93,7 @@ export function TripTab({
   onRemoveFlight,
   onUpdateFlightAttachments,
   onUpdateBookingScreenshots,
+  onStayBooked,
   onUpdateGeneralNotes,
   onUpdateChecklist,
   onLogEmailInvite,
@@ -167,6 +169,7 @@ export function TripTab({
               onRemoveFlight={onRemoveFlight}
               onUpdateFlightAttachments={onUpdateFlightAttachments}
               onUpdateBookingScreenshots={onUpdateBookingScreenshots}
+              onStayBooked={onStayBooked}
               onUpdateGeneralNotes={onUpdateGeneralNotes}
               onUpdateChecklist={onUpdateChecklist}
             />

@@ -30,7 +30,7 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
     /** For a hotel */
     nights?: number,
     checkOutStart?: number
-  ) {
+  ): string | undefined {
     const resolvedDayId =
       typeof scheduleDayId === "string" && scheduleDayId.trim()
         ? scheduleDayId
@@ -149,6 +149,7 @@ export function placeEdits({ activeTrip, activeDay, currentUser, mutateActiveTri
       ),
       true
     );
+    return snap ? newItem.id : undefined;
   }
 
   function handleToggleSave(place: SavedPlace) {

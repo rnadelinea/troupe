@@ -10,6 +10,7 @@ import {
 } from "@/components/ChecklistSection";
 import { useCanEdit } from "@/lib/can-edit";
 import type { PhotoChange } from "@/lib/edits/attachments";
+import type { StayBooking } from "@/lib/stay-reader";
 import type { ApplyPass } from "@/lib/edits/details";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { FlightSheet, FlightTicket } from "@/components/Flights";
@@ -31,6 +32,7 @@ interface DetailsTabProps {
   onRemoveFlight: (flight: FlightDetail) => void;
   onUpdateFlightAttachments: (flightId: string, edit: PhotoChange) => number;
   onUpdateBookingScreenshots: (edit: PhotoChange) => number;
+  onStayBooked: (stay: StayBooking, photoIds: string[]) => void;
   onUpdateGeneralNotes: (notes: string) => void;
   onUpdateChecklist: (items: ItemChecklistEntry[]) => void;
 }
@@ -45,6 +47,7 @@ export const DetailsTab = memo(function DetailsTab({
   onRemoveFlight,
   onUpdateFlightAttachments,
   onUpdateBookingScreenshots,
+  onStayBooked,
   onUpdateGeneralNotes,
   onUpdateChecklist,
 }: DetailsTabProps) {
@@ -125,6 +128,8 @@ export const DetailsTab = memo(function DetailsTab({
           attachments={details.bookingScreenshots ?? []}
           maxImages={40}
           kind="pass"
+          acceptPdf
+          onStay={onStayBooked}
           onChange={onUpdateBookingScreenshots}
         />
       </section>

@@ -1,3 +1,4 @@
+import { readStay, type StayBooking } from "@/lib/stay-reader";
 import { isSureRef, layoutText, mergeFlights, readPass, readPrint, type FoundFlight, type Word } from "@/lib/ticket";
 import { bytesToBase64, SUPPORTED_PASS_FORMATS } from "@/lib/pass-code";
 import type { PassCodeFormat } from "@/types/trip";
@@ -131,7 +132,7 @@ interface PdfJs {
   };
 }
 
-async function readPdf(file: File): Promise<{ text: string; pages: HTMLCanvasElement[] }> {
+async function readPdf(file: File): Promise<{ text: string; words: Word[][]; pages: HTMLCanvasElement[]; total: number }> {
   const pdfjs = (await import(/* webpackIgnore: true */ `${files()}/pdf.min.mjs`)) as PdfJs;
   pdfjs.GlobalWorkerOptions.workerSrc = `${files()}/pdf.worker.min.mjs`;
   const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
@@ -144,6 +145,7 @@ async function readPdf(file: File): Promise<{ text: string; pages: HTMLCanvasEle
       );
     });
     let text = "";
+    const printed: Word[][] = [];
     const pages: HTMLCanvasElement[] = [];
     for (let n = 1; n <= Math.min(pdf.numPages, MAX_PAGES); n++) {
       const page = await pdf.getPage(n);
@@ -153,6 +155,7 @@ async function readPdf(file: File): Promise<{ text: string; pages: HTMLCanvasEle
         // PDFs place text by its baseline, counting up from the bottom
         words.push({ text: str.trim(), x: transform[4], y: -transform[5] - height, width, height });
       }
+      printed.push(words);
       text += layoutText(words);
       text += "\n";
       const size = page.getViewport({ scale: 1 });
@@ -163,23 +166,42 @@ async function readPdf(file: File): Promise<{ text: string; pages: HTMLCanvasEle
       await page.render({ canvas, viewport }).promise;
       pages.push(canvas);
     }
-    return { text, pages };
+    return { text, words: printed, pages, total: pdf.numPages };
   } finally {
     void task.destroy();
   }
+}
+
+export const isPdf = (file: File) => file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+
+/** A PDF's pages as pictures, so it is kept and shared like any other booking photo,
+ * and the hotel stay it confirms, if it clearly does. */
+export async function pdfPictures(file: File): Promise<{ pictures: File[]; left: number; stay?: StayBooking }> {
+  const { words, pages, total } = await readPdf(file);
+  const stay = words.map(readStay).find((s) => s !== null);
+  const name = stay?.name ?? file.name.replace(/\.pdf$/i, "");
+  const pictures = await Promise.all(
+    pages.map(async (page, i) => {
+      const blob = await new Promise<Blob | null>((done) => page.toBlob(done, "image/jpeg", 0.95));
+      if (!blob) throw new ScanError("Can’t open that PDF. Try a screenshot of it.");
+      const part = pages.length > 1 ? ` (${i + 1})` : "";
+      return new File([blob], `${name}${part}.jpg`, { type: "image/jpeg" });
+    })
+  );
+  return { pictures, left: total - pages.length, ...(stay ? { stay } : {}) };
 }
 
 const complete = (f: FoundFlight) => Boolean(f.fromCode && f.date && f.departTime && f.arriveTime);
 
 /** The flights on a boarding pass or ticket, from its barcode first and its text second. */
 export async function scanTicket(file: File, near: string): Promise<FoundFlight[]> {
-  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  const { text, pages } = isPdf ? await readPdf(file) : { text: "", pages: [await imageOf(file)] };
+  const pdf = isPdf(file);
+  const { text, pages } = pdf ? await readPdf(file) : { text: "", pages: [await imageOf(file)] };
 
   const passes: FoundFlight[] = [];
   const straight: HTMLCanvasElement[] = [];
   for (const picture of pages) {
-    const read = await passesIn(picture, near, isPdf ? [0] : TILTS).catch(() => ({ passes: [], page: picture }));
+    const read = await passesIn(picture, near, pdf ? [0] : TILTS).catch(() => ({ passes: [], page: picture }));
     passes.push(...read.passes);
     straight.push(read.page);
   }
@@ -244,12 +266,12 @@ export async function scanPassCodesFromImageData(image: ImageData): Promise<Scan
 
 /** Reads all 2D ticket codes from a photo, screenshot or PDF on-device. */
 export async function scanPassCodesFromFile(file: File): Promise<ScannedPassCode[]> {
-  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  const pages = isPdf ? (await readPdf(file)).pages : [await imageOf(file)];
+  const pdf = isPdf(file);
+  const pages = pdf ? (await readPdf(file)).pages : [await imageOf(file)];
   const out: ScannedPassCode[] = [];
   const seen = new Set<string>();
   for (const picture of pages) {
-    for (const degrees of isPdf ? [0] : TILTS) {
+    for (const degrees of pdf ? [0] : TILTS) {
       const page = degrees === 0 ? picture : tilted(picture, degrees);
       const image = page.getContext("2d")!.getImageData(0, 0, page.width, page.height);
       const found = await scanPassCodesFromImageData(image).catch(() => []);

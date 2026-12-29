@@ -15,6 +15,7 @@ import { KlookSearchPane } from "@/components/add-place/KlookSearchPane";
 import { CustomPlaceForm } from "@/components/add-place/CustomPlaceForm";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedPlaceLookup } from "@/lib/place-match";
+import type { StayDraft } from "@/lib/stay-reader";
 import {
   placeResultToSavedPlace,
   searchPlacesClient,
@@ -59,6 +60,8 @@ interface AddPlaceModalProps {
   tripDays: TripDay[];
   /** When a hotel added here would start */
   checkInStart: number;
+  /** A stay read from a booking, filled in to be checked */
+  draft?: StayDraft | null;
   onSavePlace: (
     place: SavedPlace,
     scheduleDayId?: string | null,
@@ -86,6 +89,7 @@ export function AddPlaceModal({
   initialMode = "places",
   tripDays,
   checkInStart,
+  draft,
   onSavePlace,
 }: AddPlaceModalProps) {
   const [mode, setMode] = useState<"places" | "klook" | "custom">(initialMode);
@@ -178,6 +182,14 @@ export function AddPlaceModal({
     setCustomCity(activeCity);
     setCustomCurrency(resolveCityMeta(activeCity)?.currency ?? rates.home);
     setSelectedListId(defaultListId ?? "");
+    if (draft) {
+      setMode("custom");
+      pickedRef.current.category = true;
+      setCustomName(draft.name);
+      setCustomCategory("stay");
+      setCustomAddress(draft.address ?? "");
+      setCustomNights(draft.nights);
+    }
     setPlaceQuery("");
     setKlookInput("");
     setKlookNotice(null);
@@ -349,6 +361,9 @@ export function AddPlaceModal({
         manual: {
           address: customAddress.trim() || `${customCity.trim() || activeCity}`,
           city: customCity.trim() || activeCity,
+          // What the booking printed in the hotel's script, while it is still about this hotel
+          ...(draft?.localName && customName.trim() === draft.name ? { localName: draft.localName } : {}),
+          ...(draft?.localAddress && customAddress.trim() === draft.address ? { localAddress: draft.localAddress } : {}),
           lat: resolvedMeta?.lat ?? 0,
           lng: resolvedMeta?.lng ?? 0,
         },

@@ -108,6 +108,7 @@ import {
   tripLockIds,
 } from "@/lib/pass-lock";
 import { stopName } from "@/lib/day-route";
+import { placeStay, type StayBooking, type StayDraft } from "@/lib/stay-reader";
 import { allPassPhotos, stayKey, type ActiveStay, type DayPassLine, type PassTicket } from "@/lib/passes";
 import { loadHiddenWalletStays, saveHiddenWalletStays } from "@/lib/wallet";
 import { steady } from "@/lib/steady";
@@ -228,6 +229,7 @@ export function TroupeApp() {
   /** The time tapped in the schedule */
   const [rideDraft, setRideDraft] = useState<RideDraft | null>(null);
   const [addPlaceStart, setAddPlaceStart] = useState<number | undefined>();
+  const [stayDraft, setStayDraft] = useState<StayDraft | null>(null);
   const [addPlaceMode, setAddPlaceMode] = useState<
     "places" | "klook" | "custom"
   >("places");
@@ -1203,6 +1205,7 @@ export function TroupeApp() {
     handleResetInvite,
   } = memberEdits(edit);
 
+  const draftDay = stayDraft && activeTrip.days.find((d) => d.id === stayDraft.dayId);
   const activeCityForModal =
     activeDay?.city && activeDay.city.toLowerCase() !== "destination"
       ? activeDay.city
@@ -1742,10 +1745,23 @@ export function TroupeApp() {
     defaultListId: string | null = null,
     startMinutes?: number
   ) => {
+    setStayDraft(null);
     setAddPlaceStart(startMinutes);
     setAddPlaceMode(mode);
     setAddPlaceDefaultListId(defaultListId);
     setAddPlaceOpen(true);
+  };
+  /** A hotel confirmation was uploaded: its pictures go with the stay, which is offered if missing */
+  const offerStay = (stay: StayBooking, photoIds: string[]) => {
+    const plan = placeStay(activeTrip, stay);
+    if (plan.kind === "outside") {
+      showToast(`Not added to the plan: ${formatDayShortDate(stay.checkIn)} isn’t a night of this trip`);
+    } else if (plan.kind === "there") {
+      handleUpdateBookingScreenshots({ kind: "link", ids: photoIds, stopId: plan.itemId });
+    } else {
+      openAddPlace("custom");
+      setStayDraft({ ...stay, dayId: plan.dayId, nights: plan.nights, city: plan.city, photoIds });
+    }
   };
   const openExport = async () => {
     if (!ExportSheet) {
@@ -1840,6 +1856,7 @@ export function TroupeApp() {
     saveFlight: (flight: FlightDetail) => handleUpdateFlight(flight),
     readPass: handleReadPass,
     savePlace: handleSavePlace,
+    stayBooked: offerStay,
     searchPlaces: () => openAddPlace(),
     swapBackup: handleSwapBackup,
     switchTrip: () => setTripSwitcherOpen(true),
@@ -2029,6 +2046,7 @@ export function TroupeApp() {
               onRemoveFlight={on.removeFlight}
               onUpdateFlightAttachments={on.updateFlightAttachments}
               onUpdateBookingScreenshots={on.updateBookingScreenshots}
+              onStayBooked={on.stayBooked}
               onUpdateGeneralNotes={on.updateGeneralNotes}
               onUpdateChecklist={on.updateChecklist}
               onLogEmailInvite={on.logEmailInvite}
@@ -2084,15 +2102,16 @@ export function TroupeApp() {
           openRide(addPlaceStart);
         } : undefined}
         onClose={() => setAddPlaceOpen(false)}
-        activeCity={activeCityForModal}
+        activeCity={stayDraft?.city ?? activeCityForModal}
         tripCities={discoveryCities}
         // Opened from a day, it adds to that day without asking which
-        days={activeTab === "plan" ? [activeDay] : activeTrip.days}
+        days={draftDay ? [draftDay] : activeTab === "plan" ? [activeDay] : activeTrip.days}
+        draft={stayDraft}
         tripDays={activeTrip.days}
-        checkInStart={addPlaceStart ?? (activeTab === "plan" ? usualCheckIn(activeTrip, activeDay) : CHECK_IN)}
-        activeDayId={activeDay.id}
+        checkInStart={draftDay ? usualCheckIn(activeTrip, draftDay) : addPlaceStart ?? (activeTab === "plan" ? usualCheckIn(activeTrip, activeDay) : CHECK_IN)}
+        activeDayId={(draftDay || activeDay).id}
         activeDayLabel={[
-          formatDayShortDate(activeDay.date),
+          formatDayShortDate((draftDay || activeDay).date),
           addPlaceStart !== undefined && formatMinutesToTime(addPlaceStart),
         ]
           .filter(Boolean)
@@ -2104,8 +2123,10 @@ export function TroupeApp() {
         placeLists={activeTrip.placeLists ?? []}
         defaultListId={addPlaceDefaultListId}
         initialMode={addPlaceMode}
-        onSavePlace={(place, dayId, nights, checkOutStart, checkInStart) =>
-          handleSavePlace(place, dayId, checkInStart ?? addPlaceStart, nights, checkOutStart)}
+        onSavePlace={(place, dayId, nights, checkOutStart, checkInStart) => {
+          const stopId = handleSavePlace(place, dayId, checkInStart ?? addPlaceStart, nights, checkOutStart);
+          if (stopId && stayDraft) handleUpdateBookingScreenshots({ kind: "link", ids: stayDraft.photoIds, stopId });
+        }}
       />
 
       <Sheets.Item
