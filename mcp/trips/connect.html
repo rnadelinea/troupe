@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troupe · Private trip access</title>
+<style>
+:root{font:16px/1.55 system-ui;color:#172f37;background:#f6f5f0}
+body{max-width:32rem;margin:8vh auto;padding:0 1.5rem}
+h1{font-size:1.8rem;line-height:1.2} h2{font-size:1.1rem}
+section{padding:1.25rem;background:white;border:1px solid #d7dcd7;border-radius:16px}
+button{background:#145449;color:white;font:inherit;font-weight:600;border:none;border-radius:10px;padding:.7rem 1.2rem;cursor:pointer}
+button:disabled{opacity:.45} label{display:block;padding:.55rem 0;overflow-wrap:anywhere}
+input{accent-color:#145449;margin-right:.65rem} #stop{background:#943e2b} p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>Share trips with your AI assistant</h1>
+<p>Only continue if you started this connection from a trusted local MCP client. The assistant can read your selected trips for 15 minutes. Its chat history may retain the answers.</p>
+<section>
+<p id="status" role="status">Preparing Google sign-in…</p>
+<button id="signin" disabled>Sign in with Google</button>
+<form id="consent" hidden>
+<h2>Choose trips</h2>
+<p>Includes trip titles, dates, cities, stop names, schedules, flight routes and times, and saved places. Check names for private details before sharing.</p>
+<div id="choices"></div>
+<h2>Optional access for these trips</h2>
+<label><input type="checkbox" id="budget">Budget totals and traveler count</label>
+<label><input type="checkbox" id="checklist">Checklist text and completion status</label>
+<p>Checklist text may contain personal information.</p>
+<button id="share" disabled>Allow read-only access</button>
+</form>
+<button id="stop" hidden>Disconnect</button>
+</section>
+<p>Keep this tab open while you use the assistant. Closing it ends access.</p>
+<script src="/app.js"></script>
+<script src="/auth.js"></script>
+<script src="/firestore.js"></script>
+<script type="module" src="/connect.mjs"></script>
+</body>
+</html>

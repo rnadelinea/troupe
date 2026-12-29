@@ -30,4 +30,5 @@ Checked 2026-12-29 · USD · **—** means no verified number · Paid prices are
 | Gmail compose and mailto | Open invite drafts | — | — |
 | npm registry and Node.js downloads | Supply build dependencies and runtime | $0 public downloads | — |
 | Guide MCP | Checks guide sources and image credits | — | — |
+| [Private Trip MCP](TRIP-MCP.md) | Reads approved trip plans through [Firebase Auth](https://firebase.google.com/docs/auth/web/google-signin) and [Firestore](https://firebase.google.com/docs/firestore/security/rules-query) | 5 min to connect · 15 min/session · 10 trips/session · 8 pending reads | — |
 | Local sync and export | Syncs rooms and photos, exports trips and scans tickets | 500 rooms · 60k cells and 1,000 photos/room · 8 MiB sync body · 700 KiB photo body | — |
