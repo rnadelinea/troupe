@@ -24,8 +24,6 @@ export interface Way extends Omit<SubwayRide, "operator" | "line" | "waiting"> {
   after: Walk;
   /** Seconds door to door, with the walks and the wait */
   total: number;
-  /** Minutes between buses */
-  every?: number;
 }
 
 export interface RideSuggestion extends Way {
@@ -39,6 +37,10 @@ const STEP = 5;
 
 /** Any further and they won't be walking there */
 const FAR_KM = 2;
+
+/** Minutes from one place to the next, with both walks. Undefined when either isn't known, as part of a total would look like all of it */
+export const doorToDoor = (minutes: number, walk: number | undefined, after: Walk | undefined): number | undefined =>
+  walk && after ? walk + minutes + after.minutes : undefined;
 
 const walkOf = ({ seconds, exit }: OnFoot): Walk => ({ minutes: Math.max(1, Math.round(seconds / 60)), exit });
 
@@ -64,7 +66,7 @@ function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave
     const walk = walkOf({ seconds: bus.walks[0] }).minutes;
     ways.push({
       mode: "bus", from: bus.from, to: bus.to, line: bus.line, changes: [], legs: [], minutes: bus.minutes, fare: bus.fare,
-      walk, after: walkOf({ seconds: bus.walks[1] }), start: boardAt(walk), every: bus.wait * 2, total: bus.total, source: bus.source, updated: bus.updated,
+      walk, after: walkOf({ seconds: bus.walks[1] }), start: boardAt(walk), total: bus.total, source: bus.source, updated: bus.updated,
     });
   }
   const of = (mode: Way["mode"]) => ways.find((way) => way.mode === mode);

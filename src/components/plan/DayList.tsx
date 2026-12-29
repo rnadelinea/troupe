@@ -94,6 +94,8 @@ export const DayList = memo(function DayList({
     .map((item) => [item.id, savedLegs(nets, item.ride, item.startMinutes) ?? undefined])), [trip, day, nets]);
   const lastWalks = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
     .map((item) => [item.id, walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets]);
+  // Ours, not a map app's, so the day says so once
+  const estimated = rides.size > 0 || [...legs.values(), ...lastWalks.values()].some(Boolean);
   const canEdit = useCanEdit();
   const canAdd = canEdit && !day.locked;
   const allDay = getDayAllDayItems(trip, day.id);
@@ -264,6 +266,7 @@ export const DayList = memo(function DayList({
           </li>
         )}
       </ol>
+      {!agenda && estimated && <p className="weather-credit">Transit routes and times are estimates</p>}
       {!agenda && (weather.day || weather.stops.size > 0) && <WeatherCredit />}
       {stops.length === 0 && !agenda && <p className="empty-plan"><EmptyMark kind="other" />Nothing planned yet</p>}
     </section>

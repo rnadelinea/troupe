@@ -100,6 +100,7 @@
   font-variant-numeric: tabular-nums;
   font-size: var(--size-small);
 }
+.ride-service output small { margin-left: 4px; font-size: var(--size-tiny); opacity: .75; }
 /* Runs dashed down to the station it's a walk to */
 .ride-walk { position: relative; padding: 0 14px 0 38px; border-bottom: 1px solid var(--line); }
 .ride-walk::before {

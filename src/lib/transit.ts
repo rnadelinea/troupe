@@ -93,8 +93,10 @@ const SAME_LINE = 60;
 const NEAR_KM = 1;
 /** Seconds a km in a straight line, where nobody worked out the way. It's what real walks came to, as streets aren't straight */
 export const WALK = 19 * 60;
-/** For a shorter walk, a way may take this much longer. It has to save more walking than that adds, with no more transfers */
+/** For a shorter walk, a way may take this much longer. It has to save more walking than that adds */
 export const LESS_WALKING = 120;
+/** One more transfer is worth it for this much less walking, in seconds, if the whole way is about as quick */
+const WORTH_A_CHANGE = 300;
 /** Two spots this close are one place, by two maps */
 const SAME_PLACE_KM = 0.05;
 /** Another change has to save this much to be worth it. It decides the way, and is never part of the time shown */
@@ -269,11 +271,11 @@ function choose<T extends { total: number; end: Reached }>(net: Network, find: (
   const guess = find(true, BOTHER);
   if (guess && guess.total + MARGIN < quick.total) return null;
   const ride = describe(net, quick.end);
-  if (ride) return { ...quick, ride };
+  if (ride) return { ...quick, ride, bother: BOTHER };
   const easy = find(false, SIMPLER);
   if (!easy || easy.total - easy.end.turns * SIMPLER > quick.total - quick.end.turns * BOTHER + SLOWER) return null;
   const simple = describe(net, easy.end);
-  return simple && { ...easy, ride: simple };
+  return simple && { ...easy, ride: simple, bother: SIMPLER };
 }
 
 /** The ride between two stations, by name */
@@ -345,7 +347,16 @@ export function rideNear(net: Network, from: Point, to: Point): SubwayTrip | nul
   if (!known || known.end.start === known.end.station || known.total > straight * WALK) return null;
   const less = choose(net, best(2));
   const onFootIn = (way: typeof known) => walkTo.get(way.end.start)!.seconds + way.foot.seconds;
-  const pick = less && less.end.start !== less.end.station && less.ride.changes.length <= known.ride.changes.length && less.total - onFootIn(less) <= known.total + LESS_WALKING ? less : known;
+  /** Whether the way with less walking is worth taking. A minute on foot counted twice in its total */
+  const better = (way: typeof known) => {
+    const more = way.ride.changes.length - known.ride.changes.length;
+    const total = way.total - onFootIn(way);
+    if (more <= 0) return total <= known.total + LESS_WALKING;
+    // What a transfer counts for on top of its time is left out, as the walk it saves has to be worth that
+    const time = total - way.end.turns * way.bother;
+    return more === 1 && onFootIn(known) - onFootIn(way) >= WORTH_A_CHANGE && time <= known.total - known.end.turns * known.bother + LESS_WALKING;
+  };
+  const pick = less && less.end.start !== less.end.station && better(less) ? less : known;
   return {
     ...pick.ride,
     // The quickest one's, so a bus is still weighed against the best the subway can do

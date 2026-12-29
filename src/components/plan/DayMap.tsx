@@ -12,11 +12,12 @@ import { StopPhoto } from "@/components/plan/StopPhoto";
 import { RideMark } from "@/components/plan/TransitSheet";
 import { useCanEdit } from "@/lib/can-edit";
 import { resolveCityMeta } from "@/lib/city-catalog";
-import { suggestRides, type RideSuggestion } from "@/lib/suggest-ride";
+import { doorToDoor, suggestRides, walkFromStation, type RideSuggestion, type Walk } from "@/lib/suggest-ride";
 import { useNetworks } from "@/lib/transit-net";
 import { dayRoute, formatKm, kmBetween, mapEndOf, WALK_KM, type RouteStop, type Spot } from "@/lib/day-route";
 import { mapLinks } from "@/lib/map-links";
 import { openMap } from "@/lib/map";
+import { walkTo } from "@/lib/day-plan";
 import { calm } from "@/lib/motion";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import type { ItineraryItem, Trip, TripDay } from "@/types/trip";
@@ -68,6 +69,8 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   const stops = useMemo(() => dayRoute(trip, day), [trip, day]);
   const nets = useNetworks(day);
   const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
+  const lastWalks = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
+    .map((item) => [item.id, walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets]);
   const placed = useMemo(() => stops.filter((s): s is Placed => s.spot !== null), [stops]);
   const shape = JSON.stringify(placed.map((s) => [s.item.id, s.spot.lat, s.spot.lng]));
   const byId = new Map(placed.map((s) => [s.item.id, s]));
@@ -281,7 +284,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
           return (
             <li key={item.id}>
               {before && (km !== null || ride) && (
-                <Leg trip={trip} city={day.city} from={before} to={stop} km={km} ride={ride} found={rides.get(before.item.id)} />
+                <Leg trip={trip} city={day.city} from={before} to={stop} km={km} ride={ride} after={ride && lastWalks.get(ride.id)} found={rides.get(before.item.id)} />
               )}
               <div className="route-card" data-card={item.id} data-selected={selected === item.id ? "" : undefined}>
                 <button type="button" className="route-open" aria-haspopup="dialog" onClick={() => onSelectItem(item)}>
@@ -320,20 +323,23 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
 
 /** From one stop to the next: how far, the ride that's planned, or how long the best way takes. Opens directions,
     after asking which app when there's a choice. */
-function Leg({ trip, city, from, to, km, ride, found }: {
+function Leg({ trip, city, from, to, km, ride, after, found }: {
   trip: Trip;
   city: string;
   from: RouteStop;
   to: RouteStop;
   km: number | null;
   ride?: ItineraryItem;
+  /** The walk from where the ride ends */
+  after?: Walk;
   found?: RideSuggestion;
 }) {
   const [asking, setAsking] = useState(false);
   const mark = ride?.ride ? <RideMark ride={ride.ride} />
     : found ? <RideMark ride={found} />
     : km !== null && km <= WALK_KM ? <Footprints aria-hidden="true" /> : <TrainFront aria-hidden="true" />;
-  const text = ride || found ? formatDuration(ride?.durationMinutes ?? found!.minutes) : formatKm(km ?? 0);
+  const [minutes, walk, last] = ride ? [ride.durationMinutes, walkTo(ride), after] : [found?.minutes, found?.walk, found?.after];
+  const text = minutes === undefined ? formatKm(km ?? 0) : formatDuration(doorToDoor(minutes, walk, last) ?? minutes);
   if (!from.spot || !to.spot) return <span className="route-leg">{mark}{text}</span>;
   const mode = ride?.ride?.mode ?? found?.mode ?? (km !== null && km <= WALK_KM ? "walk" : "rail");
   const [start, end] = [from, to].map((stop) => mapEndOf(trip, stop, stop.spot!));

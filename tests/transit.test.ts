@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { busNear, type BusNet } from "@/lib/buses";
 import { priced, type Fares } from "@/lib/fares";
-import { savedLegs, suggestRides, transferNote, typedRide, walkFromStation, walkToStation, waysAround } from "@/lib/suggest-ride";
+import { doorToDoor, savedLegs, suggestRides, transferNote, typedRide, walkFromStation, walkToStation, waysAround } from "@/lib/suggest-ride";
 import { isCurrent, onFoot, rideBetween, rideNear, stationNamed, type Network, type WalkNet } from "@/lib/transit";
 import type { Trip } from "@/types/trip";
 
@@ -261,4 +261,19 @@ test("of two ways about as quick, the one with the shorter walk is suggested", (
     const train = rideNear(plain, spot, itaewon);
     if (train) assert.ok(train.minutes * 60 + train.walks[0].seconds + train.walks[1].seconds <= train.total + 120 + 60);
   }
+});
+
+test("one more transfer is worth it when it saves a good part of the walk", () => {
+  const market = { lat: 37.5636, lng: 126.9827 };
+  const ride = rideNear(seoul, palace, market)!;
+  assert.equal(ride.to, "Myeongdong Station", "not Euljiro 3-ga, as quick but 5 minutes further on foot");
+  assert.equal(ride.line, "Line 3 → Line 4");
+  const cathedral = rideNear(seoul, palace, { lat: 37.56333, lng: 126.98722 })!;
+  assert.deepEqual(cathedral.changes, [], "no transfer when the walk is no shorter");
+});
+
+test("a door-to-door time needs both walks", () => {
+  assert.equal(doorToDoor(10, 10, { minutes: 9 }), 29);
+  assert.equal(doorToDoor(10, 0, { minutes: 9 }), undefined);
+  assert.equal(doorToDoor(10, 10, undefined), undefined);
 });
