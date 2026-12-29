@@ -35,3 +35,7 @@ pnpm-debug.log*
 /photos/
 /public/media-index.json
 /public/details/
+
+# Playwright
+/test-results/
+/playwright-report/

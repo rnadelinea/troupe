@@ -42,3 +42,8 @@ jobs:
 
       - name: Check the storage Worker
         run: npm run typecheck --prefix cloudflare && npm test --prefix cloudflare
+
+  # The deploy runs these itself
+  e2e:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/e2e.yml

@@ -6,9 +6,10 @@ Mobile-first group trip planner. Next.js 15 static export, React 19, Firebase, n
 
 - `npm run typecheck` and `npm test`: run both before every commit
 - `npm run dev`. It shares `.next` with `npm run build`, so stop one before the other
-- A push to `main` tests, builds and deploys to https://rnadelinea.github.io/troupe/ in about 3 minutes
+- `npm run test:e2e`: builds without accounts and runs `e2e/` in Chromium and WebKit at phone size. Stop `npm run dev` first. Pull requests and the deploy run it too
+- A push to `main` tests, builds and deploys to https://rnadelinea.github.io/troupe/ in a few minutes
 
-The tests don't draw components. After changing one, open the app with a saved trip and use it at phone size.
+The unit tests don't draw components, and `e2e/` covers only the main flows. After changing one, open the app with a saved trip and use it at phone size.
 
 ## Where things are
 

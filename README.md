@@ -97,6 +97,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser (best experi
 npm run dev        # Start local Next.js development server
 npm run typecheck  # Run TypeScript type checking (tsc --noEmit)
 npm test           # Run unit tests with Node's built-in runner (Node 22.15+)
+npm run test:e2e   # Run Playwright tests at phone size (first: npx playwright install chromium webkit)
 npm run build      # Create production build
 npm run start      # Run production server
 ```
@@ -161,6 +162,7 @@ photos/places/               # Those photos, named by catalog id
 data/non-commercial-photos.json # Photos from other sites, with their pages. No free license: remove them before any commercial use
 photos/non-commercial-photos/   # Those photos
 tests/                       # Unit tests
+e2e/                         # Playwright end-to-end tests, run against a build without accounts
 ```
 
 ---
