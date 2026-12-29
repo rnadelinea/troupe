@@ -5,7 +5,8 @@ import type { BusNet } from "@/lib/buses";
 import type { TimedBusNet } from "@/lib/timed-buses";
 import { priced, type Fares } from "@/lib/fares";
 import { isCurrent, type Network, type WalkNet } from "@/lib/transit";
-import type { TripDay } from "@/types/trip";
+import { dayRoute, kmBetween } from "@/lib/day-route";
+import type { Trip, TripDay } from "@/types/trip";
 
 /** Cities with files in public/transit. Buses are either measured, as in Seoul, or have a timetable. Some cities publish neither */
 const COVERED: Record<string, { subway?: true; buses?: "measured" | "timed" }> = {
@@ -18,7 +19,8 @@ const COVERED: Record<string, { subway?: true; buses?: "measured" | "timed" }> =
 };
 /** What a city without a subway starts from */
 const NO_SUBWAY = { lines: [], stations: [], legs: [], splits: [], changes: [], fares: { base: 0, step: 0, rows: [] } };
-type Day = Pick<TripDay, "city" | "transferToCity" | "date">;
+/** A stop this close to a city uses its trains. Kyoto and Osaka are 43 km apart, and the nearer one counts */
+const NEAR_CITY_KM = 30;
 const NONE: Network[] = [];
 
 const nets = new Map<string, Network>();
@@ -58,9 +60,20 @@ function scheduleRetry(slug: string) {
   }, { once: true });
 }
 
-const slugsOf = (day?: Day) =>
-  [...new Set([day?.city, day?.transferToCity].map((city) => resolveCityMeta(city)?.slug))]
-    .filter((slug): slug is string => Boolean(slug && slug in COVERED));
+/** The covered cities of a day: the ones it's named after, and the ones its stops are in, as a day in Osaka can still say Kyoto */
+export function citiesOf(trip: Trip, day?: TripDay): string[] {
+  if (!day) return [];
+  const named = [day.city, day.transferToCity].map((city) => resolveCityMeta(city)?.slug);
+  const visited = dayRoute(trip, day).map(({ spot }) => {
+    if (!spot) return undefined;
+    const [nearest] = Object.keys(COVERED).flatMap((slug) => {
+      const city = resolveCityMeta(slug);
+      return city ? [{ slug, away: kmBetween(city, spot) }] : [];
+    }).sort((a, b) => a.away - b.away);
+    return nearest && nearest.away <= NEAR_CITY_KM ? nearest.slug : undefined;
+  });
+  return [...new Set([...named, ...visited])].filter((slug): slug is string => Boolean(slug && slug in COVERED));
+}
 
 async function read<T>(file: string): Promise<T> {
   const res = await fetch(`${getBasePath().replace(/\/+$/, "")}/transit/${file}.json`);
@@ -118,7 +131,7 @@ function netOn(slug: string, date: string): Network[] {
 }
 
 /** The networks of a day's cities that have arrived so far, at that day's fares */
-export const networksOf = (day?: Day): Network[] => slugsOf(day).flatMap((slug) => netOn(slug, day!.date));
+export const networksOf = (trip: Trip, day?: TripDay): Network[] => citiesOf(trip, day).flatMap((slug) => netOn(slug, day!.date));
 
 function subscribe(tell: () => void) {
   waiting.add(tell);
@@ -126,9 +139,9 @@ function subscribe(tell: () => void) {
 }
 
 /** The networks of a day's cities, fetched when first needed */
-export function useNetworks(day?: Day): Network[] {
+export function useNetworks(trip: Trip, day?: TripDay): Network[] {
   const now = useSyncExternalStore(subscribe, () => version, () => 0);
-  const slugs = slugsOf(day).join("|");
+  const slugs = useMemo(() => citiesOf(trip, day).join("|"), [trip, day]);
   const date = day?.date ?? "";
   useEffect(() => {
     if (slugs) slugs.split("|").forEach((slug) => void load(slug));

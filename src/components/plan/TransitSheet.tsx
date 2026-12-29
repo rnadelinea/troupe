@@ -155,7 +155,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [walkOpen, setWalkOpen] = useState(false);
   const [locked, setLocked, lockChanged] = useDraftField(key, Boolean(item?.locked));
   // Between two subway stations the times, line and fare fill themselves in. Anything typed over them stays
-  const nets = useNetworks(day);
+  const nets = useNetworks(trip, day);
   const editable = canEdit && !locked && !dayLocked;
   // Flights are part of the day too, and nothing drives straight past one
   const current = useMemo(() => withFlightStops(trip), [trip]);

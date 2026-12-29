@@ -67,7 +67,7 @@ export const DayMap = memo(function DayMap({ trip, day, onSelectItem, onFindSpot
   const [finding, setFinding] = useState<Record<string, "looking" | "missing">>({});
 
   const stops = useMemo(() => dayRoute(trip, day), [trip, day]);
-  const nets = useNetworks(day);
+  const nets = useNetworks(trip, day);
   const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
   const lastWalks = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
     .map((item) => [item.id, walkFromStation(trip, day, nets, item.ride!, item.startMinutes, item.id)])), [trip, day, nets]);

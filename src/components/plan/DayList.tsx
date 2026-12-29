@@ -91,7 +91,7 @@ export const DayList = memo(function DayList({
   const now = useNow(day, !agenda);
   const stops = useMemo(() => getSortedDayTimedItems(trip, day.id), [trip, day.id]);
   const weather = useWeather(trip, day);
-  const nets = useNetworks(day);
+  const nets = useNetworks(trip, day);
   const rides = useMemo(() => suggestRides(trip, day, nets), [trip, day, nets]);
   const legs = useMemo(() => new Map(trip.items.filter((item) => item.dayId === day.id && item.ride)
     .map((item) => [item.id, savedLegs(nets, item.ride, item.startMinutes) ?? undefined])), [trip, day, nets]);

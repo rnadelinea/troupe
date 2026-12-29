@@ -657,7 +657,7 @@ export function TroupeApp() {
 
       let updated = updater(current);
       if (updated === current) return current;
-      updated = withRidesFollowing(current, updated, networksOf);
+      updated = withRidesFollowing(current, updated, (day) => networksOf(updated, day));
       const lockedDay = lockedDayTouched(current, updated);
       if (lockedDay) {
         if (visibleTrip.current === current.id) refuse(dayLockedMessage(lockedDay));
@@ -1711,7 +1711,7 @@ export function TroupeApp() {
     const planned = withFlightStops(activeTrip);
     // Dropped where there's a good way from one stop to the next, it starts as that ride, even one that was hidden
     const before = getSortedDayTimedItems(planned, dayId).filter((s) => s.startMinutes < at).at(-1);
-    const found = suggestion ?? (before && suggestRides(planned, day, networksOf(day), true).get(before.id));
+    const found = suggestion ?? (before && suggestRides(planned, day, networksOf(planned, day), true).get(before.id));
     setRideDraft({ dayId, start: at, ...(found ? { from: found.from, to: found.to, mode: found.mode, suggestion: found } : rideEnds(planned, dayId, at)) });
   }
   /** The sheet stays open for the ride after the one just saved */

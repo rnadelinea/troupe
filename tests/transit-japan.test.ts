@@ -5,6 +5,7 @@ import { busNear, busStopNamed, type BusNet } from "@/lib/buses";
 import { priced, type Fares } from "@/lib/fares";
 import { suggestRides, walkFromStation, waysAround } from "@/lib/suggest-ride";
 import { timedBusNear, timedStopNamed, type TimedBusNet } from "@/lib/timed-buses";
+import { citiesOf } from "@/lib/transit-net";
 import { rideBetween, rideNear, stationNamed, stationNames, type Network } from "@/lib/transit";
 import type { Trip } from "@/types/trip";
 import { trainTimes } from "../scripts/build-japan-subways.mjs";
@@ -111,6 +112,15 @@ test("an hourly bus is worth staying for, if it saves a long walk and makes the 
   const date = "2027-01-18";
   assert.equal(timedBusNear(takayama, town, village, 600, date, false, 670)?.start, 645);
   assert.equal(timedBusNear(takayama, town, village, 600, date, false, 640), null);
+});
+
+test("a day uses the trains of the cities its stops are in, whatever it's called", () => {
+  const day = { id: "d", date: "2027-02-05", city: "Kyoto", dayNumber: 1 };
+  const at = (lat: number, lng: number, city: string) => ({ id: `${lat}`, dayId: "d", startMinutes: 540, durationMinutes: 60, location: { auto: { lat, lng, address: "", city }, manual: null, isOverridden: false } });
+  const plan = (...items: object[]) => ({ days: [day], items, savedPlaces: [] }) as unknown as Trip;
+  assert.deepEqual(citiesOf(plan(at(34.6873, 135.5262, "Osaka"), at(34.6655, 135.5064, "Osaka")), day), ["kyoto", "osaka"]);
+  assert.deepEqual(citiesOf(plan(at(35.0036, 135.7783, "Kyoto")), day), ["kyoto"]);
+  assert.deepEqual(citiesOf(plan(at(35.68, 139.76, "Tokyo")), day), ["kyoto"]);
 });
 
 /** Two stops on a street, with a bus at 9:00 and 9:40 on the first day and none on the second */
