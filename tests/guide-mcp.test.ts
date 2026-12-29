@@ -69,7 +69,7 @@ function start(t: TestContext, dir: string, { today = "2027-01-10", crashOn = ""
   const code = `
     import { serve } from ${JSON.stringify(new URL("../mcp/server.mjs", import.meta.url).href)};
     const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(2000)]);
-    const info = (license) => ({ mime: "image/jpeg", descriptionurl: "https://commons.wikimedia.org/wiki/File:Shrine.jpg", thumburl: "https://upload.wikimedia.org/a.jpg", extmetadata: { Artist: { value: "<b>Ann</b>" }, LicenseShortName: { value: license } } });
+    const info = (license, thumburl = "https://upload.wikimedia.org/a.jpg") => ({ mime: "image/jpeg", descriptionurl: "https://commons.wikimedia.org/wiki/File:Shrine.jpg", thumburl, extmetadata: { Artist: { value: "<b>Ann</b>" }, LicenseShortName: { value: license } } });
     serve({
       dir: ${JSON.stringify(dir + "/")},
       now: () => new Date("${today}T03:00:00Z"),
@@ -78,7 +78,7 @@ function start(t: TestContext, dir: string, { today = "2027-01-10", crashOn = ""
         resolve: async (host) => [{ address: host === "inside.example" ? "10.0.0.5" : "127.0.0.1", family: 4 }],
         allow: ["127.0.0.1"], port: ${port}, plainHttp: true, delay: 0, cacheMs: 0,
       },
-      fetcher: async (url) => url.startsWith("https://upload.") ? new Response(jpeg) : Response.json({ query: { pages: { 1: { title: "File:Shrine.jpg", imageinfo: [info(url.includes("Closed") ? "Fair use" : "CC BY-SA 4.0")] } } } }),
+      fetcher: async (url) => url.startsWith("https://upload.") || url.startsWith("https://thumb.") ? new Response(jpeg) : Response.json({ query: { pages: { 1: { title: "File:Shrine.jpg", imageinfo: [info(url.includes("Closed") ? "Fair use" : "CC BY-SA 4.0", url.includes("Thumb") ? "https://thumb.wikimedia.org/a.jpg" : url.includes("BadHost") ? "https://evil.example/a.jpg" : undefined)] } } } }),
     });`;
   const child = spawn(process.execPath, ["--input-type=module", "-e", code], { stdio: ["pipe", "pipe", "pipe"] });
   t.after(() => child.kill());
@@ -613,6 +613,9 @@ test("places, words and photos go to the overlay", async (t) => {
   assert.ok(existsSync(join(dir, "place-photos-new", photo.photo)));
   assert.match(await s.refused("add_photo", { id: "kyoto-shrine", file: "Shrine.jpg" }), /already has a photo/);
   assert.match(await s.refused("add_photo", { id: "kyoto-bar", file: "Closed.jpg" }), /free licence/);
+  assert.match(await s.refused("add_photo", { id: "kyoto-bar", file: "BadHost.jpg" }), /hosted by Wikimedia/);
+  const thumbPhoto = await s.call("add_photo", { id: "kyoto-bar", file: "Thumb.jpg" });
+  assert.ok(existsSync(join(dir, "place-photos-new", thumbPhoto.photo)));
   const retire = (more: Json) => s.call("retire_places", { places: [{ id: "kyoto-bar", reason: "Closed for good", ...more }], ...WHO });
   assert.match((await retire({})).places[0].why, /source_url and a quote/);
   assert.equal((await retire({ user_decided: "They walked past, it is gone" })).places[0].result, "retired");

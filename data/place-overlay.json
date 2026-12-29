@@ -1,6 +1,36 @@
 {
  "version": 1,
  "places": {
+  "awaji-awaji-farm-park-england-hill": {
+   "fields": {
+    "address": "1401 Yagiyogikami, Minamiawaji, Hyogo"
+   },
+   "source": "https://www.england-hill.com/price/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "awaji-nijigen-no-mori": {
+   "fields": {
+    "address": "2425-2 Kusumoto, Awaji, Hyogo"
+   },
+   "source": "https://nijigennomori.com/access/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
   "da-nang-mikazuki-water-park": {
    "fields": {
     "address": "Xuan Thieu Tourism Area, Nguyen Tat Thanh Street, Hai Van Ward, Da Nang"
@@ -21,6 +51,66 @@
     "address": "Phu Tuc Village, Hoa Vang Commune, Da Nang, Vietnam"
    },
    "source": "https://nuithantai.vn/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-engyo-ji-mount-shosha": {
+   "fields": {
+    "address": "2968 Shosha, Himeji, Hyogo"
+   },
+   "source": "https://www.shosha.or.jp/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-himeji-castle": {
+   "fields": {
+    "address": "68 Honmachi, Himeji, Hyogo 670-0012"
+   },
+   "source": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-himeji-central-park": {
+   "fields": {
+    "address": "1434 Kodani, Toyotomi-cho, Himeji, Hyogo 679-2121, Japan"
+   },
+   "source": "https://www.central-park.co.jp/access-en/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "himeji-koko-en-garden": {
+   "fields": {
+    "address": "68 Honmachi, Himeji, Hyogo"
+   },
+   "source": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
    "checked": "2026-12-25",
    "researched_by": {
     "agent": "sonnet-research",
@@ -63,6 +153,36 @@
     "model": "gemini-pro-orchestrator-neon"
    }
   },
+  "jp-biwako-hakodateyama": {
+   "fields": {
+    "address": "Hiokimae, Imazu-cho, Takashima, Shiga 520-1655"
+   },
+   "source": "https://www.hakodateyama.com/winter/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "jp-biwako-valley": {
+   "fields": {
+    "address": "1547-1 Kido, Otsu, Shiga"
+   },
+   "source": "https://www.biwako-valley.com/w_season/openclose/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
   "jp-gion-setsubun": {
    "fields": {
     "address": "Gion-machi Kitagawa, Higashiyama-ku, Kyoto, Japan",
@@ -78,6 +198,21 @@
    "checked_by": {
     "agent": "neon-check",
     "model": "gemini-pro-orchestrator-neon"
+   }
+  },
+  "jp-godaimatsu": {
+   "fields": {
+    "address": "686-131 Dorogawa, Tenkawa-mura, Yoshino-gun, Nara 638-0431, Japan"
+   },
+   "source": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
    }
   },
   "jp-hida-ice-gorge": {
@@ -234,6 +369,21 @@
     "model": "gemini-pro-orchestrator-neon"
    }
   },
+  "jp-setsubun-mantoro": {
+   "fields": {
+    "address": "160 Kasugano-cho Nara-shi 630-8212, Japan"
+   },
+   "source": "https://www.kasugataisha.or.jp/en/about_en/basic/",
+   "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
   "jp-shinhotaka-snowshoe": {
    "fields": {
     "address": "Shinhotaka Onsen, Okuhida Onsenkyo, Takayama City, Gifu 506-1421, Japan"
@@ -285,323 +435,6 @@
    },
    "source": "https://www.byodoin.or.jp/en/guide/access/",
    "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-fufu-no-yu-onsen": {
-   "fields": {
-    "address": "1 Arashiyama Kamikawaracho, Nishikyo-ku, Kyoto 616-0001, Japan"
-   },
-   "source": "https://dormy-hotels.com/spa/fufu/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-kyoto-tower": {
-   "fields": {
-    "address": "721-1 Higashishiokoji-cho, Karasuma-dori Shichijo-sagaru, Shimogyo-ku, Kyoto 600-8216 Japan",
-    "city": "Kyoto",
-    "country": "Japan"
-   },
-   "source": "https://www.kyoto-tower.jp/en/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "kyoto-sagano-romantic-train": {
-   "fields": {
-    "address": "Sagatenryuji Kurumamichicho, Ukyo Ward, Kyoto 616-8373, Japan"
-   },
-   "source": "https://www.sagano-kanko.co.jp/en/station/saga/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-teamlab-biovortex-kyoto": {
-   "fields": {
-    "address": "21-5 Higashiiwamotocho, Higashikujo, Minami-ku, Kyoto, Japan"
-   },
-   "source": "https://www.teamlab.art/jp/e/kyoto/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-uzumasa-kyoto-village": {
-   "fields": {
-    "address": "10 Higashi Hachiokacho, Uzumasa, Ukyo Ward, Kyoto City, Kyoto, Japan"
-   },
-   "source": "https://en.eigamura.com/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-abeno-harukas": {
-   "fields": {
-    "address": "1-1-43 Abenosuji, Abeno-ku, Osaka, Japan"
-   },
-   "source": "https://www.abenoharukas-300.jp/en/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-kids-plaza-osaka": {
-   "fields": {
-    "address": "2-1-7 Ogimachi, Kita-ku, Osaka 530-0025, Japan"
-   },
-   "source": "https://www.kidsplaza.or.jp/info/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-legoland-discovery-center-osaka": {
-   "fields": {
-    "address": "Tempozan Marketplace 3F, 1-1-10 Kaigandori, Minato-ku, Osaka 552-0022, Japan"
-   },
-   "source": "https://www.legolanddiscoverycenter.com/osaka/en/plan/before-you-visit/how-to-get-here/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-nifrel": {
-   "fields": {
-    "address": "EXPOCITY, 2-1 Senri bampaku koen, Suita-shi, Osaka 565-0826, Japan"
-   },
-   "source": "https://www.nifrel.jp/en/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-solaniwa-onsen": {
-   "fields": {
-    "address": "1-2-3 Benten, Minato-ku, Osaka"
-   },
-   "source": "https://solaniwa.com/en-us/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "vn-bana-hills": {
-   "fields": {
-    "address": "Ba Na Commune, Da Nang City, Vietnam"
-   },
-   "source": "https://sunworld.vn/en/banahills/contact-us",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "awaji-awaji-farm-park-england-hill": {
-   "fields": {
-    "address": "1401 Yagiyogikami, Minamiawaji, Hyogo"
-   },
-   "source": "https://www.england-hill.com/price/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "awaji-nijigen-no-mori": {
-   "fields": {
-    "address": "2425-2 Kusumoto, Awaji, Hyogo"
-   },
-   "source": "https://nijigennomori.com/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-engyo-ji-mount-shosha": {
-   "fields": {
-    "address": "2968 Shosha, Himeji, Hyogo"
-   },
-   "source": "https://www.shosha.or.jp/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-himeji-castle": {
-   "fields": {
-    "address": "68 Honmachi, Himeji, Hyogo 670-0012"
-   },
-   "source": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-himeji-central-park": {
-   "fields": {
-    "address": "1434 Kodani, Toyotomi-cho, Himeji, Hyogo 679-2121, Japan"
-   },
-   "source": "https://www.central-park.co.jp/access-en/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-koko-en-garden": {
-   "fields": {
-    "address": "68 Honmachi, Himeji, Hyogo"
-   },
-   "source": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-biwako-hakodateyama": {
-   "fields": {
-    "address": "Hiokimae, Imazu-cho, Takashima, Shiga 520-1655"
-   },
-   "source": "https://www.hakodateyama.com/winter/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-biwako-valley": {
-   "fields": {
-    "address": "1547-1 Kido, Otsu, Shiga"
-   },
-   "source": "https://www.biwako-valley.com/w_season/openclose/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-godaimatsu": {
-   "fields": {
-    "address": "686-131 Dorogawa, Tenkawa-mura, Yoshino-gun, Nara 638-0431, Japan"
-   },
-   "source": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-setsubun-mantoro": {
-   "fields": {
-    "address": "160 Kasugano-cho Nara-shi 630-8212, Japan"
-   },
-   "source": "https://www.kasugataisha.or.jp/en/about_en/basic/",
-   "checked": "2026-12-26",
    "researched_by": {
     "agent": "helium-research",
     "model": "gemini-helium-high"
@@ -671,6 +504,236 @@
     "model": "gemini-helium-high"
    }
   },
+  "kyoto-demachi-futaba-mochi": {
+   "photo": {
+    "file": "kyoto-demachi-futaba-mochi-7cca8b0a.jpg",
+    "name": "Demachi Futaba Mochi",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mamemochi_futaba.jpg"
+   }
+  },
+  "kyoto-fufu-no-yu-onsen": {
+   "fields": {
+    "address": "1 Arashiyama Kamikawaracho, Nishikyo-ku, Kyoto 616-0001, Japan"
+   },
+   "source": "https://dormy-hotels.com/spa/fufu/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   },
+   "photo": {
+    "file": "kyoto-fufu-no-yu-onsen-559ff9d3.jpg",
+    "name": "Fufu no Yu Onsen",
+    "city": "Kyoto",
+    "author": "経済特区",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%AC%E9%83%BD%E5%B5%90%E5%B1%B1%E6%B8%A9%E6%B3%89%E6%B9%AF%E6%B5%B4%E3%81%BF%E5%87%A6%E9%A2%A8%E9%A2%A8%E3%81%AE%E6%B9%AFIMG_20241014_162335.jpg"
+   }
+  },
+  "kyoto-honke-daiichi-asahi-ramen": {
+   "photo": {
+    "file": "kyoto-honke-daiichi-asahi-ramen-1565256c.jpg",
+    "name": "Honke Daiichi Asahi Ramen",
+    "city": "Kyoto",
+    "author": "Kansai explorer at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto-Daiichiasahi.JPG"
+   }
+  },
+  "kyoto-kagizen-yoshifusa": {
+   "photo": {
+    "file": "kyoto-kagizen-yoshifusa-2487e84a.jpg",
+    "name": "Kagizen Yoshifusa",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kagizen_kuzukiri.jpg"
+   }
+  },
+  "kyoto-kyoto-tower": {
+   "fields": {
+    "address": "721-1 Higashishiokoji-cho, Karasuma-dori Shichijo-sagaru, Shimogyo-ku, Kyoto 600-8216 Japan",
+    "city": "Kyoto",
+    "country": "Japan"
+   },
+   "source": "https://www.kyoto-tower.jp/en/access/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "neon-check",
+    "model": "gemini-pro-orchestrator-neon"
+   }
+  },
+  "kyoto-sagano-romantic-train": {
+   "fields": {
+    "address": "Sagatenryuji Kurumamichicho, Ukyo Ward, Kyoto 616-8373, Japan"
+   },
+   "source": "https://www.sagano-kanko.co.jp/en/station/saga/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kyoto-smart-coffee": {
+   "photo": {
+    "file": "kyoto-smart-coffee-2419d1a2.jpg",
+    "name": "Smart Coffee",
+    "city": "Kyoto",
+    "author": "akira yamada from Yokohama, Japan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pancakes,_%22Smart_Coffee%22,_Ky%C5%8Dto.jpg"
+   }
+  },
+  "kyoto-teamlab-biovortex-kyoto": {
+   "fields": {
+    "address": "21-5 Higashiiwamotocho, Higashikujo, Minami-ku, Kyoto, Japan"
+   },
+   "source": "https://www.teamlab.art/jp/e/kyoto/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "kyoto-uzumasa-kyoto-village": {
+   "fields": {
+    "address": "10 Higashi Hachiokacho, Uzumasa, Ukyo Ward, Kyoto City, Kyoto, Japan"
+   },
+   "source": "https://en.eigamura.com/access/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "osaka-abeno-harukas": {
+   "fields": {
+    "address": "1-1-43 Abenosuji, Abeno-ku, Osaka, Japan"
+   },
+   "source": "https://www.abenoharukas-300.jp/en/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "osaka-kamigata-ukiyoe-museum": {
+   "photo": {
+    "file": "osaka-kamigata-ukiyoe-museum-28e93dcc.jpg",
+    "name": "Kamigata Ukiyoe Museum",
+    "city": "Osaka",
+    "author": "hslo",
+    "license": "CC BY-SA 2.0",
+    "page": "https://www.flickr.com/photos/hslo/4671408567"
+   }
+  },
+  "osaka-kids-plaza-osaka": {
+   "fields": {
+    "address": "2-1-7 Ogimachi, Kita-ku, Osaka 530-0025, Japan"
+   },
+   "source": "https://www.kidsplaza.or.jp/info/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "osaka-legoland-discovery-center-osaka": {
+   "fields": {
+    "address": "Tempozan Marketplace 3F, 1-1-10 Kaigandori, Minato-ku, Osaka 552-0022, Japan"
+   },
+   "source": "https://www.legolanddiscoverycenter.com/osaka/en/plan/before-you-visit/how-to-get-here/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "osaka-nifrel": {
+   "fields": {
+    "address": "EXPOCITY, 2-1 Senri bampaku koen, Suita-shi, Osaka 565-0826, Japan"
+   },
+   "source": "https://www.nifrel.jp/en/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "osaka-santa-maria-bay-cruise": {
+   "photo": {
+    "file": "osaka-santa-maria-bay-cruise-c76f2a98.jpg",
+    "name": "Santa Maria Bay Cruise",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Santa_Maria01n3200.jpg"
+   }
+  },
+  "osaka-solaniwa-onsen": {
+   "fields": {
+    "address": "1-2-3 Benten, Minato-ku, Osaka"
+   },
+   "source": "https://solaniwa.com/en-us/access/",
+   "checked": "2026-12-25",
+   "researched_by": {
+    "agent": "helium-research",
+    "model": "gemini-helium-high"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "osaka-tombori-river-cruise": {
+   "photo": {
+    "file": "osaka-tombori-river-cruise-88ab1d12.jpg",
+    "name": "Tombori River Cruise",
+    "city": "Osaka",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dotonbori_river_cruise.JPG"
+   }
+  },
   "shiga-miho-museum": {
    "fields": {
     "address": "300 Momodani, Tashiro, Shigaraki, Koka, Shiga 529-1814, Japan"
@@ -707,6 +770,21 @@
    },
    "source": "https://www.senso-ji.jp/",
    "checked": "2026-12-26",
+   "researched_by": {
+    "agent": "sonnet-research",
+    "model": "claude-sonnet"
+   },
+   "checked_by": {
+    "agent": "helium-check",
+    "model": "gemini-helium-high"
+   }
+  },
+  "vn-bana-hills": {
+   "fields": {
+    "address": "Ba Na Commune, Da Nang City, Vietnam"
+   },
+   "source": "https://sunworld.vn/en/banahills/contact-us",
+   "checked": "2026-12-25",
    "researched_by": {
     "agent": "sonnet-research",
     "model": "claude-sonnet"

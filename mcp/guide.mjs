@@ -640,7 +640,7 @@ export function createGuide({ dir, store, page, now = () => new Date(), fetcher 
     need(placesOf(await store.view()), id);
     const [found] = await commons("titles=" + encodeURIComponent(title));
     if (!found) fail("That photo isn't on Wikimedia Commons under a free licence, or it isn't a JPEG, PNG or WebP.");
-    if (!/^https:\/\/upload\.wikimedia\.org\//.test(found.thumb)) fail("That photo isn't hosted by Wikimedia.");
+    if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(found.thumb)) fail("That photo isn't hosted by Wikimedia.");
     const reply = await get(found.thumb);
     if (Number(reply.headers.get("content-length")) > 3e6) fail("That photo is too large. Pick another.");
     const bytes = Buffer.from(await reply.arrayBuffer());

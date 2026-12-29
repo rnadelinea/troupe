@@ -1202,6 +1202,49 @@
     ]
    }
   },
+  "jp-amanohashidate": {
+   "official": "viewland.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, View Land lift/monorail & entry"
+      },
+      "url": "https://www.viewland.jp/en/eigyou/",
+      "quote": "Adult ¥1,000 Ages 12 & over",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-f",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Child, View Land lift/monorail & entry"
+      },
+      "url": "https://www.viewland.jp/en/eigyou/",
+      "quote": "Child ¥500 Ages 6 & over",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-f",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
   "jp-arabica-arashiyama": {
    "official": "arabica.com",
    "facts": {
@@ -4301,6 +4344,260 @@
     ]
    }
   },
+  "kyoto-adashino-nenbutsu-ji": {
+   "official": "nenbutsuji.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://nenbutsuji.jp/eng/",
+      "quote": "Entrance Fee Adult ¥500",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-bishamon-do": {
+   "official": "bishamon.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.bishamon.or.jp/visiting_and_transportation_information/",
+      "quote": "入山拝観料（一般）は1,000円 高校生500円 小・中学生300円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-chion-in": {
+   "official": "chion-in.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Temple grounds"
+      },
+      "url": "https://www.chion-in.or.jp/en/guide/",
+      "quote": "Visitors can view the temple grounds free of charge",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 300,
+       "currency": "JPY",
+       "covers": "Adult, Yuzen-en Garden"
+      },
+      "url": "https://www.chion-in.or.jp/guide/",
+      "quote": "大人 300円 400円 500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 400,
+       "currency": "JPY",
+       "covers": "Adult, Hojo Garden"
+      },
+      "url": "https://www.chion-in.or.jp/guide/",
+      "quote": "大人 300円 400円 500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult, Yuzen-en & Hojo Gardens combo"
+      },
+      "url": "https://www.chion-in.or.jp/guide/",
+      "quote": "大人 300円 400円 500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-daigo-ji": {
+   "official": "daigoji.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1500,
+       "currency": "JPY",
+       "covers": "Adult, 3 areas (regular)"
+      },
+      "from": "2026-04-20",
+      "to": "2027-03-19",
+      "url": "https://www.daigoji.or.jp/grounds/",
+      "quote": "3カ所 共通券 三宝院･伽藍・霊宝館の3カ所 個人 大人 1,500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, 2 areas (regular)"
+      },
+      "from": "2026-04-20",
+      "to": "2027-03-19",
+      "url": "https://www.daigoji.or.jp/grounds/",
+      "quote": "2カ所 共通券 三宝院･伽藍・霊宝館のいずれか2カ所 個人 大人 1,000円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult, 1 area (regular)"
+      },
+      "from": "2026-04-20",
+      "to": "2027-03-19",
+      "url": "https://www.daigoji.or.jp/grounds/",
+      "quote": "1カ所 拝観券 三宝院・伽藍・霊宝館のいずれか1カ所 個人 大人 600円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult/student, Sanboin spec. (regular)"
+      },
+      "url": "https://www.daigoji.or.jp/grounds/",
+      "quote": "三宝院御殿特別拝観 個人・団体 大人・中高生 500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1800,
+       "currency": "JPY",
+       "covers": "Adult, 3 areas (spring)"
+      },
+      "from": "2027-03-20",
+      "to": "2027-04-18",
+      "url": "https://www.daigoji.or.jp/grounds/",
+      "quote": "3か所共通券 三宝院・伽藍・霊宝館の3か所 個人 大人 1,800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult, 1 area (spring)"
+      },
+      "from": "2027-03-20",
+      "to": "2027-04-18",
+      "url": "https://www.daigoji.or.jp/grounds/",
+      "quote": "1か所拝観券 三宝院・伽藍・霊宝館のどちらか1か所 個人 大人 800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
   "kyoto-eikan-do": {
    "official": "eikando.or.jp",
    "facts": {
@@ -4462,6 +4759,94 @@
        "model": "gemini-helium-high"
       }
      }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1200,
+       "currency": "JPY",
+       "covers": "Adult (jr high+), weekday"
+      },
+      "url": "https://dormy-hotels.com/spa/fufu/",
+      "quote": "大人（中学生以上） 1,200円 1,400円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1400,
+       "currency": "JPY",
+       "covers": "Adult (jr high+), weekend/holiday"
+      },
+      "url": "https://dormy-hotels.com/spa/fufu/",
+      "quote": "大人（中学生以上） 1,200円 1,400円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-gekkeikan-okura-sake-museum": {
+   "official": "gekkeikan.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult (20+), includes gift/tasting"
+      },
+      "url": "https://www.gekkeikan.com/museum/",
+      "quote": "20 or older: ¥600 / 13 to 19: ¥100 / 12 or younger: Free",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-higashi-hongan-ji": {
+   "official": "higashihonganji.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Temple grounds and halls"
+      },
+      "url": "https://www.higashihonganji.or.jp/faq/",
+      "quote": "はい。開門時間内であればいつでも申し込みなく無料でご参拝していただけます。",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
     ]
    }
   },
@@ -4481,6 +4866,56 @@
       "checked_by": {
        "agent": "neon-check",
        "model": "gemini-pro-orchestrator-neon"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-jingo-ji": {
+   "official": "jingoji.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, temple grounds"
+      },
+      "url": "http://www.jingoji.or.jp/",
+      "quote": "大 人 1,000円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-jojakko-ji": {
+   "official": "jojakko-ji.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Admission"
+      },
+      "url": "https://jojakko-ji.or.jp/",
+      "quote": "拝観料/600円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -4560,6 +4995,58 @@
       "checked_by": {
        "agent": "blind-checker",
        "model": "claude-haiku-5-5"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kifune-shrine": {
+   "official": "kifunejinja.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Shrine grounds"
+      },
+      "url": "https://kifunejinja.jp/en/",
+      "quote": "Open all year free of charge.",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-c",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-c",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kitano-tenmangu-shrine": {
+   "official": "kitanotenmangu.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, Treasure Hall special ex."
+      },
+      "from": "2027-01-08",
+      "to": "2027-03-18",
+      "url": "https://kitanotenmangu.or.jp/guidance/houmotsuden/",
+      "quote": "【拝観料】大人1000円 小学生500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-c",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-c",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -4870,6 +5357,248 @@
        "model": "claude-haiku-5-5"
       }
      }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.kodaiji.com/haikan.html",
+      "quote": "大人 ---------- 800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1200,
+       "currency": "JPY",
+       "covers": "Adult, Kodai-ji & Entoku-in combo"
+      },
+      "url": "https://www.kodaiji.com/haikan.html",
+      "quote": "共通割引拝観券 (高台寺・圓徳院) ---------- 1,200円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kozan-ji": {
+   "official": "kosanji.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, Sekisui-in"
+      },
+      "url": "https://kosanji.com/guide/",
+      "quote": "一般 ：1,000円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kurama-dera": {
+   "official": "kuramadera.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Mountain entry fee (Aizan-hi)"
+      },
+      "url": "https://www.kuramadera.or.jp/nyuzan.html",
+      "quote": "愛山費 500円(令和5年4月1日より)",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 200,
+       "currency": "JPY",
+       "covers": "Reihoden Museum"
+      },
+      "url": "https://www.kuramadera.or.jp/nyuzan.html",
+      "quote": "霊宝殿（鞍馬山博物館）入館料200円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kyoto-aquarium": {
+   "official": "kyoto-aquarium.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 2600,
+       "currency": "JPY",
+       "covers": "Adult (general admission)"
+      },
+      "url": "https://www.kyoto-aquarium.com/about/price/",
+      "quote": "大人 2,600 円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kyoto-botanical-gardens": {
+   "official": "pref.kyoto.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult / general"
+      },
+      "url": "https://www.pref.kyoto.jp/plant/",
+      "quote": "入園料 500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 250,
+       "currency": "JPY",
+       "covers": "Seniors 65+ or high school"
+      },
+      "url": "https://www.pref.kyoto.jp/plant/",
+      "quote": "入園料 500円 250円 250円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Junior high school and younger"
+      },
+      "url": "https://www.pref.kyoto.jp/plant/",
+      "quote": "中学生以下は無料",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kyoto-city-kyocera-museum-of-art": {
+   "official": "kyotocity-kyocera.museum",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 730,
+       "currency": "JPY",
+       "covers": "Adult non-resident, Collection Room"
+      },
+      "url": "https://kyotocity-kyocera.museum/en/info",
+      "quote": "Kyoto City residents: ¥520* Non-residents: ¥730",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kyoto-imperial-palace": {
+   "official": "kyoto-gosho.kunaicho.go.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "General admission"
+      },
+      "url": "https://kyoto-gosho.kunaicho.go.jp/en/visit",
+      "quote": "Admission is free",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     }
     ]
    }
   },
@@ -4959,6 +5688,31 @@
       "checked_by": {
        "agent": "blind-checker",
        "model": "claude-haiku-5-5"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-kyoto-national-museum": {
+   "official": "kyohaku.go.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 700,
+       "currency": "JPY",
+       "covers": "Adult, Collection Exhibitions"
+      },
+      "url": "https://www.kyohaku.go.jp/eng/visit/info/",
+      "quote": "Adult 700 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -5085,6 +5839,126 @@
     ]
    }
   },
+  "kyoto-manpuku-ji": {
+   "official": "obakusan.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.obakusan.or.jp/faq/",
+      "quote": "大人500円 大学・高校500円 中学・小学生300円です。",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-mimuroto-ji": {
+   "official": "mimurotoji.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.mimurotoji.com/guide/index.html",
+      "quote": "大人1,000円 小人500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-murin-an": {
+   "official": "murin-an.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult, regular days"
+      },
+      "url": "https://murin-an.jp/info/",
+      "quote": "上記以外は600円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, peak day"
+      },
+      "from": "2027-01-01",
+      "to": "2027-01-03",
+      "url": "https://murin-an.jp/info/",
+      "quote": "1月1日(金)~1月3日(日) :1,000円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-myoshin-ji": {
+   "official": "myoshinji.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult, Hatto hall"
+      },
+      "url": "https://www.myoshinji.or.jp/about_zen/haikan/haikan",
+      "quote": "拝観場所が法堂のみとなります。拝観料は500円(中学生以下200円)です。",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
   "kyoto-nanzen-ji": {
    "official": "nanzenji.or.jp",
    "facts": {
@@ -5137,6 +6011,202 @@
       "checked_by": {
        "agent": "blind-checker",
        "model": "claude-haiku-5-5"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult, Hojo Garden"
+      },
+      "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
+      "quote": "方丈庭園 一 般 高校生 小中学生 ６００円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult, Sanmon Gate"
+      },
+      "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
+      "quote": "三門 一 般 高校生 小中学生 ６００円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult, Nanzen-in (reopens spring 2027)"
+      },
+      "url": "https://nanzenji.or.jp/about_rinzaishu/visit",
+      "quote": "南禅院 一 般 高校生 小中学生 ５００円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-nijo-castle": {
+   "official": "nijo-jocastle.city.kyoto.lg.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult, castle grounds only"
+      },
+      "url": "https://nijo-jocastle.city.kyoto.lg.jp/admission/fee/?lang=en",
+      "quote": "Castle admission ticket 800 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1300,
+       "currency": "JPY",
+       "covers": "Adult, grounds + Ninomaru Palace"
+      },
+      "url": "https://nijo-jocastle.city.kyoto.lg.jp/admission/fee/?lang=en",
+      "quote": "Castle admission ticket + Ninomaru-goten Palace ticket 1,300 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult, Honmaru Palace add-on (booked)"
+      },
+      "url": "https://nijo-jocastle.city.kyoto.lg.jp/admission/fee/?lang=en",
+      "quote": "(Castle admission ticket is separately required) 1,000 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 100,
+       "currency": "JPY",
+       "covers": "Painting Gallery add-on"
+      },
+      "url": "https://nijo-jocastle.city.kyoto.lg.jp/admission/fee/?lang=en",
+      "quote": "(Castle admission ticket is separately required) 100 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-ninna-ji": {
+   "official": "ninnaji.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult, Goten Palace Garden"
+      },
+      "url": "https://ninnaji.jp/visit/",
+      "quote": "仁和寺御所庭園 800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 500,
+       "currency": "JPY",
+       "covers": "Adult, Reihokan Museum (limited)"
+      },
+      "url": "https://ninnaji.jp/visit/",
+      "quote": "霊宝館（期間限定） 500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult, Omuro Cherry Blossom Festival"
+      },
+      "url": "https://ninnaji.jp/visit/",
+      "quote": "御室花まつり 特別入山料 800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -5210,6 +6280,51 @@
        "model": "claude-haiku-5-5"
       }
      }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 3300,
+       "currency": "JPY",
+       "covers": "Adult (18+), advance booking"
+      },
+      "url": "https://museum.nintendo.com/en/guide/index.html",
+      "quote": "Adult (ages 18+) 3,300 yen (including tax)",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-rokkaku-do": {
+   "official": "ikenobo.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Temple grounds"
+      },
+      "url": "https://www.ikenobo.jp/rokkakudo/visit/index.html",
+      "quote": "拝観料: 無料（境内自由）",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
     ]
    }
   },
@@ -5245,6 +6360,31 @@
       "checked_by": {
        "agent": "claude-check",
        "model": "claude-opus"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-saiho-ji-moss-temple": {
+   "official": "intosaihoji.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 4000,
+       "currency": "JPY",
+       "covers": "Nichi-nichi Sanpai (min, booked)"
+      },
+      "url": "https://intosaihoji.com/en/nichinichi/online/",
+      "quote": "Admission fee From 4,000 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-b",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-b",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -5345,6 +6485,82 @@
     ]
    }
   },
+  "kyoto-sanzen-in": {
+   "official": "sanzenin.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 700,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.sanzenin.or.jp/guide/info",
+      "quote": "一般：700円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-shisen-do": {
+   "official": "kyoto-shisendo.net",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "from": "2027-01-01",
+      "url": "https://kyoto-shisendo.net/2026/12/22/%e3%80%90%e6%8b%9d%e8%a6%b3%e6%96%99%e6%94%b9%e5%ae%9a%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b%e3%80%91-2/",
+      "quote": "大人８００円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-shoren-in": {
+   "official": "shorenin.com",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.shorenin.com/haikan/",
+      "quote": "個人：大人600円 中高生400円 小学生200円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
   "kyoto-teamlab-biovortex-kyoto": {
    "official": "teamlab.art",
    "facts": {
@@ -5429,6 +6645,26 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 3800,
+       "currency": "JPY",
+       "covers": "Adult (18+), online from; +¥200 on-site"
+      },
+      "url": "https://www.teamlab.art/jp/e/kyoto/",
+      "quote": "大人 18歳以上 3,800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -5529,6 +6765,92 @@
     ]
    }
   },
+  "kyoto-the-tale-of-genji-museum": {
+   "official": "city.uji.kyoto.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult (individual)"
+      },
+      "url": "https://www.city.uji.kyoto.jp/site/genji/71669.html",
+      "quote": "観覧料 大人 600円（480円）",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-a",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-a",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-to-ji": {
+   "official": "toji.or.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Grounds, Miedo and Jikido halls"
+      },
+      "url": "https://toji.or.jp/admission/",
+      "quote": "御影堂、食堂などの拝観は無料です。",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 1200,
+       "currency": "JPY",
+       "covers": "Adult, Kondo/Kodo & Kanchi-in combo"
+      },
+      "url": "https://toji.or.jp/admission/",
+      "quote": "共通券 個人のみ 1,200 500 (円/人)",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     },
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult, Kanchi-in"
+      },
+      "url": "https://toji.or.jp/admission/",
+      "quote": "観智院 個人 600 300 団体 500 240 共通券 個人のみ 1,200 500 (円/人)",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-d",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-d",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
   "kyoto-tofuku-ji": {
    "official": "tofukuji.jp",
    "facts": {
@@ -5603,6 +6925,56 @@
       "checked_by": {
        "agent": "blind-checker",
        "model": "claude-haiku-5-5"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-toji-in": {
+   "official": "toujiin.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://toujiin.jp/admission.html",
+      "quote": "大人 600円 小人 300円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-e",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-e",
+       "model": "Gemini Helium"
+      }
+     }
+    ]
+   }
+  },
+  "kyoto-ujigami-shrine": {
+   "official": "ujikamijinja.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Shrine grounds"
+      },
+      "url": "https://www.ujikamijinja.jp/cont4/main.html",
+      "quote": "拝観料：無料",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "kyoto-research-c",
+       "model": "Gemini Helium"
+      },
+      "checked_by": {
+       "agent": "kyoto-check-c",
+       "model": "Gemini Helium"
       }
      }
     ]
@@ -7184,6 +8556,56 @@
     ]
    }
   },
+  "osaka-expo-70-commemorative-park": {
+   "official": "expo70-park.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 450,
+       "currency": "JPY",
+       "covers": "Adult gardens"
+      },
+      "url": "https://www.expo70-park.jp/languages/english/facilities/",
+      "quote": "Adults (16 and over): 450 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-hep-five": {
+   "official": "umeda-sc.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Ferris wheel per rider"
+      },
+      "url": "https://umeda-sc.jp/en/hep-five/ferris-wheel/",
+      "quote": "¥1,000 per person",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
   "osaka-kids-plaza-osaka": {
    "official": "kidsplaza.or.jp",
    "facts": {
@@ -7307,6 +8729,31 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-kishiwada-castle": {
+   "official": "city.kishiwada.lg.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 300,
+       "currency": "JPY",
+       "covers": "Adult castle keep"
+      },
+      "url": "https://www.city.kishiwada.lg.jp/page/36-kishiwadajyo.html",
+      "quote": "入場料（天守閣） 大人 300円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
       }
      }
     ]
@@ -7446,6 +8893,244 @@
        "model": "claude-sonnet"
       }
      }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 2900,
+       "currency": "JPY",
+       "covers": "Advance online entry from"
+      },
+      "url": "https://www.legolanddiscoverycenter.com/osaka/en/tickets-passes/?packageID=17506",
+      "quote": "Online From ￥2,900 Up To ￥3,300",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-nagai-botanical-garden": {
+   "official": "botanical-garden.nagai-park.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 300,
+       "currency": "JPY",
+       "covers": "Adult daytime admission"
+      },
+      "url": "https://botanical-garden.nagai-park.jp/guide/faq/",
+      "quote": "入園料は大人300円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-nakanoshima-museum-of-art": {
+   "official": "nakka-art.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1900,
+       "currency": "JPY",
+       "covers": "Paving the Way adult door ticket"
+      },
+      "from": "2027-01-09",
+      "to": "2027-03-22",
+      "url": "https://nakka-art.jp/exhibition-post/paving-the-way100/",
+      "quote": "観覧料 一般 1900円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     },
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "INUI Mayuko exhibition"
+      },
+      "from": "2027-01-23",
+      "to": "2027-02-21",
+      "url": "https://nakka-art.jp/en/exhibition-post/osaka-directory-dir15-en/",
+      "quote": "Admission free",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-namba-grand-kagetsu": {
+   "official": "ngk.yoshimoto.co.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 4500,
+       "currency": "JPY",
+       "covers": "Regular show second floor"
+      },
+      "from": "2027-02-01",
+      "to": "2027-02-28",
+      "url": "https://ngk.yoshimoto.co.jp/2026/11/10-1.html",
+      "quote": "２階席4,500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     },
+     {
+      "value": {
+       "amount": 5000,
+       "currency": "JPY",
+       "covers": "Regular show first floor"
+      },
+      "from": "2027-02-01",
+      "to": "2027-02-28",
+      "url": "https://ngk.yoshimoto.co.jp/2026/11/10-1.html",
+      "quote": "１階席5,000円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-national-bunraku-theatre": {
+   "official": "ntj.jac.go.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 6700,
+       "currency": "JPY",
+       "covers": "New Year Bunraku parts 1 or 2"
+      },
+      "from": "2027-01-03",
+      "to": "2027-01-24",
+      "url": "https://www.ntj.jac.go.jp/schedule/bunraku/2026/2027bunraku01/",
+      "quote": "【第1部】【第2部】各6,700円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     },
+     {
+      "value": {
+       "amount": 5500,
+       "currency": "JPY",
+       "covers": "New Year Bunraku part 3"
+      },
+      "from": "2027-01-03",
+      "to": "2027-01-24",
+      "url": "https://www.ntj.jac.go.jp/schedule/bunraku/2026/2027bunraku01/",
+      "quote": "【第3部】5,500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-national-museum-of-art-osaka": {
+   "official": "nmao.go.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult collection exhibition"
+      },
+      "from": "2026-12-01",
+      "to": "2027-03-22",
+      "url": "https://www.nmao.go.jp/en/visit/hours_admission/",
+      "quote": "Adults 1,000 yen (800 yen)",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-national-museum-of-ethnology": {
+   "official": "minpaku.ac.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 780,
+       "currency": "JPY",
+       "covers": "Adult permanent exhibition"
+      },
+      "url": "https://www.minpaku.ac.jp/en/information/basis",
+      "quote": "Adults ¥780",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
     ]
    }
   },
@@ -7549,6 +9234,31 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-open-air-museum-of-old-japanese-farm-houses": {
+   "official": "minshuhaku.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult individual admission"
+      },
+      "url": "https://www.minshuhaku.jp/%E3%81%94%E5%88%A9%E7%94%A8%E6%A1%88%E5%86%85/",
+      "quote": "大人 800円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
       }
      }
     ]
@@ -7780,6 +9490,100 @@
       },
       "checked_by": {
        "agent": "second reader"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-osaka-museum-of-natural-history": {
+   "official": "omnh.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 300,
+       "currency": "JPY",
+       "covers": "Adult main exhibition"
+      },
+      "url": "https://omnh.jp/guide_top/guide",
+      "quote": "大人 300円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-osaka-science-museum": {
+   "official": "sci-museum.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 400,
+       "currency": "JPY",
+       "covers": "Adult exhibits"
+      },
+      "url": "https://www.sci-museum.jp/about/data/",
+      "quote": "展示場400円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     },
+     {
+      "value": {
+       "amount": 600,
+       "currency": "JPY",
+       "covers": "Adult planetarium"
+      },
+      "url": "https://www.sci-museum.jp/about/data/",
+      "quote": "プラネタリウム 600円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-santa-maria-bay-cruise": {
+   "official": "suijo-bus.osaka",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 2000,
+       "currency": "JPY",
+       "covers": "Adult day cruise"
+      },
+      "from": "2026-10-01",
+      "url": "https://suijo-bus.osaka/cruiselist/santamaria/",
+      "quote": "料金 （お一人様） 大人 2,000円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
       }
      }
     ]
@@ -8043,6 +9847,156 @@
     ]
    }
   },
+  "osaka-spa-world": {
+   "official": "spaworld.co.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1500,
+       "currency": "JPY",
+       "covers": "Adult onsen admission"
+      },
+      "url": "https://www.spaworld.co.jp/english/info/ryokin/",
+      "quote": "ENTRY FEE JPY 1,500",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-tennoji-park": {
+   "official": "manabi.city.osaka.lg.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "General park entry"
+      },
+      "url": "https://www.manabi.city.osaka.lg.jp/yoyaku/shisetsuInfoDetailInfo.html?kubunno=122&searchmode=2&shisetsu_code=280",
+      "quote": "入場料 利用料金 無料",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-tennoji-zoo": {
+   "official": "tennojizoo.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.tennojizoo.jp/en/info/outline/",
+      "quote": "Adults 800 yen",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-tombori-river-cruise": {
+   "official": "ipponmatsu.co.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 2000,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.ipponmatsu.co.jp/cruise/tombori.html",
+      "quote": "おとな 2,000 円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-tower-of-the-sun": {
+   "official": "taiyounotou-expo70.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 720,
+       "currency": "JPY",
+       "covers": "Adult tower museum only"
+      },
+      "url": "https://taiyounotou-expo70.jp/en/guide/fee/",
+      "quote": "Adults（16 and over） ¥720",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-tsutenkaku-tower": {
+   "official": "tsutenkaku.co.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 1500,
+       "currency": "JPY",
+       "covers": "Adult standard observation deck"
+      },
+      "url": "https://tsutenkaku.co.jp/annai/index.html",
+      "quote": "個人料金 1,500円",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
   "osaka-umeda-sky-building": {
    "official": "skybldg.co.jp",
    "facts": {
@@ -8159,6 +10113,31 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "osaka-utsubo-park": {
+   "official": "city.osaka.lg.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 0,
+       "currency": "JPY",
+       "covers": "Rose garden entry"
+      },
+      "url": "https://www.city.osaka.lg.jp/hodoshiryo/kensetsu/0000676979.html",
+      "quote": "終日 入園料 無料",
+      "checked": "2026-12-29",
+      "researched_by": {
+       "agent": "osaka-research",
+       "model": "GPT-6"
+      },
+      "checked_by": {
+       "agent": "osaka-review",
+       "model": "GPT-6"
       }
      }
     ]
