@@ -217,7 +217,7 @@
   inset: 0 -9px;
 }
 /* Tabbing to something keeps it below the sticky header */
-html:has(:is(.view-explore, .view-trip, .view-saved)) {
+html:has(:is(.view-explore, .view-trip, .view-saved, .view-passes)) {
   scroll-padding-top: calc(126px + var(--top));
 }
 .toast-anchor {

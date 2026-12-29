@@ -37,6 +37,9 @@ export interface LocationValue {
   city: string;
   lat: number;
   lng: number;
+  /** Native-script name and address typed by an editor for the driver card */
+  localName?: string;
+  localAddress?: string;
 }
 
 export interface BudgetValue {
@@ -129,6 +132,8 @@ export interface ImageAttachment {
   uploadedAt: string;
   /** Kept in Cloudflare R2. Without it, the photo is in Firestore. */
   cloud?: true;
+  /** Optional scheduled stop this booking screenshot belongs to */
+  stopId?: string;
   /** Inline preview / local-only cache (stripped before saving main trip doc to Firestore) */
   localDataUrl?: string;
 }
@@ -288,12 +293,32 @@ export interface TripChecklistItem {
   addedBy: string;
 }
 
+export type PassCodeFormat = "QRCode" | "Aztec" | "PDF417" | "DataMatrix";
+
+export interface SavedPassCode {
+  id: string;
+  label: string;
+  format: PassCodeFormat;
+  /** Base64 of the exact bytes, as some codes aren't text */
+  data: string;
+  /** The squares, one bit each, so showing it needs no download */
+  modules: string;
+  width: number;
+  height: number;
+  /** One of these at most */
+  stopId?: string;
+  flightId?: string;
+  addedBy: string;
+  addedAt: string;
+}
+
 export interface TripDetails {
   flights: FlightDetail[];
   links: SharedLink[];
   generalNotes: string;
   checklist: TripChecklistItem[];
   bookingScreenshots?: ImageAttachment[];
+  savedCodes?: SavedPassCode[];
 }
 
 export type ActivityActionType =

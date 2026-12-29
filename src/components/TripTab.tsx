@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { Download } from "@/components/icons";
 import { ActivityTab } from "@/components/ActivityTab";
 import { DetailsTab } from "@/components/DetailsTab";
@@ -64,6 +64,7 @@ interface TripTabProps {
   onRemoveMember: ActivityProps["onRemove"];
   onResetInvite: ActivityProps["onResetInvite"];
   onLeave?: ActivityProps["onLeave"];
+  onOpenPasses: () => void;
 }
 
 export function TripTab({
@@ -101,6 +102,7 @@ export function TripTab({
   onRemoveMember,
   onResetInvite,
   onLeave,
+  onOpenPasses,
 }: TripTabProps) {
   const [shareable, setShareable] = useState(false);
 
@@ -147,7 +149,13 @@ export function TripTab({
       <div className="trip-body">
         {section === "details" && (
           <>
-            <div className="slip mb-5"><TripDownloadRow /></div>
+            <div className="slip mb-5">
+              <TripDownloadRow />
+              <button type="button" className="sheet-row" onClick={onOpenPasses}>
+                <span className="flex-1 text-left">Passes</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+              </button>
+            </div>
             <DetailsTab
               key={trip.id}
               trip={trip}

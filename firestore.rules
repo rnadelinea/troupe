@@ -171,7 +171,7 @@ service cloud.firestore {
     // ===============================================================
 
     function isValidTripDetails(details) {
-      let allowedKeys = ['flights', 'links', 'generalNotes', 'checklist', 'bookingScreenshots'];
+      let allowedKeys = ['flights', 'links', 'generalNotes', 'checklist', 'bookingScreenshots', 'savedCodes'];
       let requiredKeys = ['flights', 'links', 'generalNotes', 'checklist'];
       return details is map &&
              details.keys().hasOnly(allowedKeys) &&
@@ -180,7 +180,8 @@ service cloud.firestore {
              isValidList(details.links, 0, 200) &&
              isValidString(details.generalNotes, 0, 20000) &&
              isValidList(details.checklist, 0, 300) &&
-             (!('bookingScreenshots' in details) || isValidList(details.bookingScreenshots, 0, 100));
+             (!('bookingScreenshots' in details) || isValidList(details.bookingScreenshots, 0, 100)) &&
+             (!('savedCodes' in details) || isValidList(details.savedCodes, 0, 100));
     }
 
     function isValidTripImage(data, tripId, imageId) {

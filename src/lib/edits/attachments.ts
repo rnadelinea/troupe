@@ -7,6 +7,7 @@ import type { EditContext } from "./context";
 export type PhotoChange =
   | { kind: "add"; photos: ImageAttachment[]; limit: number }
   | { kind: "rename"; id: string; label: string }
+  | { kind: "update"; id: string; label: string; stopId?: string }
   | { kind: "remove"; id: string };
 
 type Album = { kind: "flight" | "place"; id: string } | { kind: "bookings" };
@@ -52,6 +53,11 @@ export function attachmentEdits({ currentUser, mutateActiveTrip, showToast }: Ed
         if (edit.kind === "rename") {
           if (!edit.label || photo.label === edit.label) return t;
           next = photos.map((p) => p === photo ? { ...p, label: edit.label } : p);
+        } else if (edit.kind === "update") {
+          const cleanLabel = edit.label.trim().slice(0, 120) || photo.label;
+          const stopId = edit.stopId || undefined;
+          if (photo.label === cleanLabel && photo.stopId === stopId) return t;
+          next = photos.map((p) => p === photo ? { ...p, label: cleanLabel, stopId } : p);
         } else {
           removed = photo;
           next = photos.filter((p) => p !== photo);

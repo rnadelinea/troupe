@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Info } from "lucide-react";
+import { Check, ChevronRight, Info } from "lucide-react";
+import type { DriverCardTarget } from "@/components/DriverCard";
 import { CalendarCheck, CalendarPlus, MapPin } from "@/components/icons";
 import { GuideLinks } from "@/components/GuideLinks";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
@@ -51,6 +52,7 @@ interface PlaceSheetProps {
   onToggleList: (placeId: string, listId: string) => void;
   onUpdateAttachments: (placeId: string, edit: PhotoChange) => number;
   onWatchReel: (code: string) => void;
+  onShowDriver?: (target: DriverCardTarget) => void;
 }
 
 export function PlaceSheet(props: PlaceSheetProps) {
@@ -142,6 +144,7 @@ function PlaceBody({
   onToggleList,
   onUpdateAttachments,
   onWatchReel,
+  onShowDriver,
 }: PlaceSheetProps & { place: SavedPlace }) {
   const canEdit = useCanEdit();
   const guide = findGuide({ guideId: place.guideId, name: place.name });
@@ -204,6 +207,24 @@ function PlaceBody({
             <Info aria-hidden="true" />
             {alert}
           </p>
+        )}
+        {onShowDriver && location && (location.address?.trim() || (location.lat && location.lng)) && (
+          <div className="slip">
+            <button
+              type="button"
+              className="sheet-row"
+              onClick={() =>
+                onShowDriver({
+                  name: place.name,
+                  location,
+                  editTarget: saved ? { kind: "place", id: place.id } : undefined,
+                })
+              }
+            >
+              <span className="flex-1 text-left">Show driver</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+            </button>
+          </div>
         )}
         {facts.length > 0 && (
           <dl className="facts slip">

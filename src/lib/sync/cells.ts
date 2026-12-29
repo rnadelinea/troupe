@@ -49,6 +49,7 @@ const TRIP: Shape = {
         links: { needs: ["url"] },
         checklist: { needs: ["text"] },
         bookingScreenshots: {},
+        savedCodes: { needs: ["label", "format", "data", "modules", "width", "height"] },
       },
     },
     travelSegments: {},

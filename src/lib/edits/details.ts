@@ -1,8 +1,9 @@
 import { withDates } from "@/lib/bookings";
+import { MAX_PASS_CODES_PER_TRIP } from "@/lib/pass-code";
 import { updateFromPass, type FoundFlight, type PassUpdate } from "@/lib/ticket";
 import { createActivityEvent } from "@/lib/trip-helpers";
 import { withRoute } from "@/lib/trip-route";
-import type { FlightDetail, ItemChecklistEntry, SharedLink, Trip } from "@/types/trip";
+import type { FlightDetail, ItemChecklistEntry, SavedPassCode, SharedLink, Trip } from "@/types/trip";
 import type { EditContext } from "./context";
 
 export type ApplyPass = (original: FlightDetail, found: FoundFlight[], photoIds: string[]) =>
@@ -116,15 +117,109 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
       actionType: "flight_removed",
       summary: `removed the flight ${flight.fromCode} to ${flight.toCode}`,
     });
-    mutateActiveTrip((t) => ({
-      ...t,
-      details: {
-        ...(t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] }),
-        flights: (t.details?.flights ?? []).filter((f) => f.id !== flight.id),
-      },
-      activityLog: [event, ...t.activityLog],
-    }));
+    mutateActiveTrip((t) => {
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const savedCodes = details.savedCodes?.map((c) =>
+        c.flightId === flight.id ? { ...c, flightId: undefined } : c
+      );
+      return {
+        ...t,
+        details: {
+          ...details,
+          flights: (details.flights ?? []).filter((f) => f.id !== flight.id),
+          ...(savedCodes ? { savedCodes } : {}),
+        },
+        activityLog: [event, ...t.activityLog],
+      };
+    });
     showToast(`Removed ${flight.fromCode} to ${flight.toCode}`, true);
+  }
+
+  function handleAddPassCode(code: SavedPassCode): boolean {
+    let added = false;
+    let limitHit = false;
+    mutateActiveTrip((t) => {
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const existing = details.savedCodes ?? [];
+      if (existing.length >= MAX_PASS_CODES_PER_TRIP) {
+        limitHit = true;
+        return t;
+      }
+      added = true;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "trip_notes_updated",
+        entityTitle: code.label,
+        summary: `added ticket ${code.label}`,
+      });
+      return {
+        ...t,
+        details: { ...details, savedCodes: [...existing, code] },
+        activityLog: [event, ...t.activityLog],
+      };
+    });
+    if (limitHit) {
+      showToast(`Trips can have up to ${MAX_PASS_CODES_PER_TRIP} saved codes.`);
+      return false;
+    }
+    if (added) showToast(`Added “${code.label}”`, true);
+    return added;
+  }
+
+  function handleUpdatePassCode(
+    codeId: string,
+    patch: { label: string; stopId?: string; flightId?: string }
+  ) {
+    const clean = patch.label.trim().slice(0, 120) || "Ticket";
+    let changed = false;
+    mutateActiveTrip((t) => {
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const list = details.savedCodes ?? [];
+      if (!list.some((c) => c.id === codeId)) return t;
+      changed = true;
+      return {
+        ...t,
+        details: {
+          ...details,
+          savedCodes: list.map((c) =>
+            c.id === codeId
+              ? {
+                  ...c,
+                  label: clean,
+                  stopId: patch.stopId || undefined,
+                  flightId: patch.stopId ? undefined : patch.flightId || undefined,
+                }
+              : c
+          ),
+        },
+      };
+    });
+    if (changed) showToast("Ticket updated", true);
+  }
+
+  function handleRemovePassCode(codeId: string) {
+    let label = "";
+    mutateActiveTrip((t) => {
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const list = details.savedCodes ?? [];
+      const found = list.find((c) => c.id === codeId);
+      if (!found) return t;
+      label = found.label;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "trip_notes_updated",
+        entityTitle: found.label,
+        summary: `removed ticket ${found.label}`,
+      });
+      return {
+        ...t,
+        details: { ...details, savedCodes: list.filter((c) => c.id !== codeId) },
+        activityLog: [event, ...t.activityLog],
+      };
+    });
+    if (label) showToast(`Removed “${label}”`, true);
   }
 
   function handleAddLink(link: SharedLink): boolean {
@@ -224,6 +319,9 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
     handleUpdateFlight,
     handleReadPass,
     handleRemoveFlight,
+    handleAddPassCode,
+    handleUpdatePassCode,
+    handleRemovePassCode,
     handleAddLink,
     handleRemoveLink,
     handleUpdateGeneralNotes,

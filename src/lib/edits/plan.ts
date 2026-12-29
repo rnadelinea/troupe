@@ -8,7 +8,7 @@ import { withBackupIn, withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
 import { withRoute } from "@/lib/trip-route";
-import { type ItineraryItem, type Trip, type TripDay, getEffectiveField } from "@/types/trip";
+import { type ItineraryItem, type LocationValue, type OverridableField, type Trip, type TripDay, getEffectiveField } from "@/types/trip";
 import type { EditContext } from "./context";
 
 /** Stops and days */
@@ -323,11 +323,27 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       entityTitle: item.title,
       summary: `removed ${item.title} from the plan`,
     });
-    const saved = mutateActiveTrip((t) => ({
-      ...t,
-      items: withoutStops(t.items, [item.id]),
-      activityLog: [event, ...t.activityLog],
-    }));
+    const saved = mutateActiveTrip((t) => {
+      const remaining = withoutStops(t.items, [item.id]);
+      const keptIds = new Set(remaining.map((i) => i.id));
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const bookingScreenshots = details.bookingScreenshots?.map((a) =>
+        a.stopId && !keptIds.has(a.stopId) ? { ...a, stopId: undefined } : a
+      );
+      const savedCodes = details.savedCodes?.map((c) =>
+        c.stopId && !keptIds.has(c.stopId) ? { ...c, stopId: undefined } : c
+      );
+      return {
+        ...t,
+        items: remaining,
+        details: {
+          ...details,
+          ...(bookingScreenshots ? { bookingScreenshots } : {}),
+          ...(savedCodes ? { savedCodes } : {}),
+        },
+        activityLog: [event, ...t.activityLog],
+      };
+    });
     if (saved) showToast(`Removed ${item.title}${!item.ride && lostRide(activeTrip, saved) ? " and its transit" : ""}`, true);
   }
 
@@ -350,6 +366,109 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       activityLog: [event, ...t.activityLog],
     }));
     if (saved) showToast("Suggestion hidden", true);
+  }
+
+  /** Saves a typed local name and address on a stop or saved place without flipping isOverridden. */
+  function handleSaveLocalName(
+    target: { kind: "stop" | "place"; id: string },
+    localName: string,
+    localAddress: string
+  ) {
+    const cleanName = localName.trim().slice(0, 140) || undefined;
+    const cleanAddr = localAddress.trim().slice(0, 240) || undefined;
+    const patchField = (
+      field: OverridableField<LocationValue>
+    ): OverridableField<LocationValue> | null => {
+      const patchLoc = (loc: LocationValue | null): LocationValue | null => {
+        if (!loc) return null;
+        if (loc.localName === cleanName && loc.localAddress === cleanAddr) return null;
+        return { ...loc, localName: cleanName, localAddress: cleanAddr };
+      };
+      if (field.isOverridden && field.manual) {
+        const next = patchLoc(field.manual);
+        return next ? { ...field, manual: next } : null;
+      }
+      if (field.auto) {
+        const next = patchLoc(field.auto);
+        return next ? { ...field, auto: next } : null;
+      }
+      if (field.manual) {
+        const next = patchLoc(field.manual);
+        return next ? { ...field, manual: next } : null;
+      }
+      return null;
+    };
+
+    const now = new Date().toISOString();
+    let changed = false;
+    const saved = mutateActiveTrip((t) => {
+      if (target.kind === "stop") {
+        const stop = t.items.find((i) => i.id === target.id);
+        if (!stop) return t;
+        const patchedStop = patchField(stop.location);
+        if (patchedStop) {
+          changed = true;
+          const event = createActivityEvent({
+            tripId: t.id,
+            actorId: currentUser.id,
+            actionType: "item_updated",
+            dayId: stop.dayId,
+            entityTitle: stop.title,
+            summary: `updated local name for ${stop.title}`,
+          });
+          return {
+            ...t,
+            items: t.items.map((i) =>
+              i.id === target.id
+                ? { ...i, location: patchedStop, updatedBy: currentUser.id, updatedAt: now }
+                : i
+            ),
+            activityLog: [event, ...t.activityLog],
+          };
+        }
+        // Fallback: if the stop inherits its location from a saved place (e.g. a hotel), update that place
+        const linked = stop.savedPlaceId
+          ? t.savedPlaces.find((p) => p.id === stop.savedPlaceId)
+          : undefined;
+        const patchedPlace = linked ? patchField(linked.location) : null;
+        if (!linked || !patchedPlace) return t;
+        changed = true;
+        const event = createActivityEvent({
+          tripId: t.id,
+          actorId: currentUser.id,
+          actionType: "place_list_updated",
+          entityTitle: linked.name,
+          summary: `updated local name for ${linked.name}`,
+        });
+        return {
+          ...t,
+          savedPlaces: t.savedPlaces.map((p) =>
+            p.id === linked.id ? { ...p, location: patchedPlace } : p
+          ),
+          activityLog: [event, ...t.activityLog],
+        };
+      }
+      const place = t.savedPlaces.find((p) => p.id === target.id);
+      if (!place) return t;
+      const patched = patchField(place.location);
+      if (!patched) return t;
+      changed = true;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "place_list_updated",
+        entityTitle: place.name,
+        summary: `updated local name for ${place.name}`,
+      });
+      return {
+        ...t,
+        savedPlaces: t.savedPlaces.map((p) =>
+          p.id === target.id ? { ...p, location: patched } : p
+        ),
+        activityLog: [event, ...t.activityLog],
+      };
+    });
+    if (saved && changed) showToast("Saved local name", true);
   }
 
   function handleAddDay() {
@@ -417,6 +536,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     scheduleItem,
     handleDeleteItem,
     handleHideRide,
+    handleSaveLocalName,
     handleAddDay,
     handleUpdateDay,
   };

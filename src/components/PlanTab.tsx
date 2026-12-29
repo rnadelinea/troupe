@@ -25,6 +25,7 @@ import { withDayLocks } from "@/lib/stops";
 import { shiftFlight, withFlightStops, withoutAirport } from "@/lib/bookings";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate } from "@/lib/trip-helpers";
+import type { DayPassLine } from "@/lib/passes";
 import type { RideSuggestion } from "@/lib/suggest-ride";
 import type {
   FlightDetail,
@@ -71,6 +72,7 @@ interface PlanTabProps {
   onOpenFlight: (flightId: string) => void;
   onChangeFlight: (flight: FlightDetail, message: string, pushed?: Map<string, number>) => void;
   onRemoveFlight: (flight: FlightDetail) => void;
+  onOpenDayPasses: (line: DayPassLine) => void;
 }
 
 export const PlanTab = memo(function PlanTab({
@@ -100,6 +102,7 @@ export const PlanTab = memo(function PlanTab({
   onOpenFlight,
   onChangeFlight,
   onRemoveFlight,
+  onOpenDayPasses,
 }: PlanTabProps) {
   const columnRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -277,6 +280,7 @@ export const PlanTab = memo(function PlanTab({
     onRunningLate: act.runningLate,
     onAddRide: act.addRide,
     onSwapBackup,
+    onOpenDayPasses,
   };
   useDaySwipe(stackRef, {
     enabled: view === "day" || view === "schedule",

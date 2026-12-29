@@ -123,6 +123,8 @@ export const DetailsTab = memo(function DetailsTab({
           firebaseUid={firebaseUid}
           currentUserId={currentUserId}
           attachments={details.bookingScreenshots ?? []}
+          maxImages={40}
+          kind="pass"
           onChange={onUpdateBookingScreenshots}
         />
       </section>

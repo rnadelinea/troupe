@@ -3,6 +3,7 @@ import { resolveCityMeta } from "@/lib/city-catalog";
 import { getBasePath } from "@/lib/firebase";
 import { addFacts, type Facts } from "@/lib/place-facts";
 import { addKlook, type KlookOption } from "@/lib/place-klook";
+import { addLocalNames } from "@/lib/local-name";
 import { addPhotos, type PhotoCredit } from "@/lib/place-photos";
 
 /** What a city's file has, as scripts/place-details.mjs writes it */
@@ -11,6 +12,7 @@ export interface CityDetails {
   photos: PhotoCredit[];
   facts: Array<{ name: string; facts: Facts }>;
   klook: Record<string, KlookOption[]>;
+  localNames?: Array<{ name: string; localName: string; localAddress: string }>;
 }
 
 const loading = new Map<string, Promise<void>>();
@@ -32,11 +34,12 @@ function scheduleRetry(slug: string) {
   }, { once: true });
 }
 
-/** From here on checkedPhoto, placeFacts and klookOptions know the city's places */
-export function addPlaceDetails({ city, photos, facts, klook }: CityDetails) {
+/** From here on checkedPhoto, placeFacts, klookOptions and bundledLocalName know the city's places */
+export function addPlaceDetails({ city, photos, facts, klook, localNames }: CityDetails) {
   addPhotos(city, photos);
   addFacts(city, facts);
   addKlook(klook);
+  if (localNames?.length) addLocalNames(city, localNames);
   // A country's cities arrive together, and the screen is drawn again once
   telling ??= setTimeout(() => {
     telling = undefined;

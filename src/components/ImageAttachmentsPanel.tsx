@@ -35,6 +35,7 @@ interface ImageAttachmentsPanelProps {
   enableWebSearch?: boolean;
   compact?: boolean;
   maxImages?: number;
+  kind?: "photo" | "pass";
 }
 
 export function ImageAttachmentsPanel({
@@ -50,6 +51,7 @@ export function ImageAttachmentsPanel({
   enableWebSearch = false,
   compact = false,
   maxImages = 12,
+  kind = "photo",
 }: ImageAttachmentsPanelProps) {
   const canEdit = useCanEdit();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -144,6 +146,7 @@ export function ImageAttachmentsPanel({
           firebaseUid,
           file,
           uploadedBy: currentUserId,
+          kind,
         }).catch(() => null);
         if (!att) {
           failed++;

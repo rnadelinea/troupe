@@ -1,4 +1,6 @@
 import { isSureRef, layoutText, mergeFlights, readPass, readPrint, type FoundFlight, type Word } from "@/lib/ticket";
+import { bytesToBase64, SUPPORTED_PASS_FORMATS } from "@/lib/pass-code";
+import type { PassCodeFormat } from "@/types/trip";
 
 // Everything here runs on the phone: the ticket is never uploaded to be read.
 const files = () =>
@@ -201,4 +203,64 @@ export async function scanTicket(file: File, near: string): Promise<FoundFlight[
     throw new ScanError("No flight found. Try a sharper, closer photo or paste the booking email.");
   }
   return found;
+}
+
+export interface ScannedPassCode {
+  format: PassCodeFormat;
+  bytes: Uint8Array;
+  text: string;
+  hasECI: boolean;
+  contentType: string;
+  symbologyIdentifier: string;
+}
+
+/** Reads 2D ticket codes from raw canvas/video ImageData, returning exact bytes, format and metadata. */
+export async function scanPassCodesFromImageData(image: ImageData): Promise<ScannedPassCode[]> {
+  const { prepareZXingModule, readBarcodes } = await import("zxing-wasm/reader");
+  prepareZXingModule({ overrides: { locateFile: (name: string) => `${files()}/${name}` } });
+  const found = await readBarcodes(image, {
+    formats: ["QRCode", "Aztec", "PDF417", "DataMatrix"],
+    tryHarder: true,
+    maxNumberOfSymbols: 8,
+  });
+  const out: ScannedPassCode[] = [];
+  const seen = new Set<string>();
+  for (const item of found) {
+    if (!SUPPORTED_PASS_FORMATS.has(item.format as PassCodeFormat) || !item.bytes?.length) continue;
+    const key = `${item.format}:${bytesToBase64(item.bytes)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      format: item.format as PassCodeFormat,
+      bytes: new Uint8Array(item.bytes),
+      text: item.text ?? "",
+      hasECI: Boolean(item.hasECI),
+      contentType: item.contentType ?? "",
+      symbologyIdentifier: item.symbologyIdentifier ?? "",
+    });
+  }
+  return out;
+}
+
+/** Reads all 2D ticket codes from a photo, screenshot or PDF on-device. */
+export async function scanPassCodesFromFile(file: File): Promise<ScannedPassCode[]> {
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const pages = isPdf ? (await readPdf(file)).pages : [await imageOf(file)];
+  const out: ScannedPassCode[] = [];
+  const seen = new Set<string>();
+  for (const picture of pages) {
+    for (const degrees of isPdf ? [0] : TILTS) {
+      const page = degrees === 0 ? picture : tilted(picture, degrees);
+      const image = page.getContext("2d")!.getImageData(0, 0, page.width, page.height);
+      const found = await scanPassCodesFromImageData(image).catch(() => []);
+      for (const code of found) {
+        const key = `${code.format}:${bytesToBase64(code.bytes)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(code);
+      }
+      if (found.length > 0) break;
+    }
+  }
+  return out;
 }

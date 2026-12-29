@@ -1,0 +1,516 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CameraScan } from "@/components/CameraScan";
+import { Dots } from "@/components/Dots";
+import { Field } from "@/components/Field";
+import { ModalSheet } from "@/components/ModalSheet";
+import { PassCode } from "@/components/PassCode";
+import { stopName } from "@/lib/day-route";
+import { uploadTripImage } from "@/lib/image-store";
+import {
+  buildVerifiedPassCode,
+  bytesToBase64,
+  type EncodedCodeDraft,
+} from "@/lib/pass-code";
+import { scanPassCodesFromFile, type ScannedPassCode } from "@/lib/scan";
+import { readPass } from "@/lib/ticket";
+import { formatDayShortDate } from "@/lib/trip-helpers";
+import type { ImageAttachment, SavedPassCode, Trip } from "@/types/trip";
+
+const MAX_BOOKING_PHOTOS = 40;
+
+type Stage =
+  | { kind: "pick" }
+  | { kind: "camera" }
+  | { kind: "reading" }
+  | { kind: "choose"; codes: ScannedPassCode[]; file?: File }
+  | { kind: "preview"; draft: EncodedCodeDraft; rawText: string; file?: File }
+  | { kind: "duplicate"; existing: SavedPassCode }
+  | { kind: "fallback"; message: string; file?: File };
+
+interface AddTicketSheetProps {
+  open: boolean;
+  trip: Trip;
+  firebaseUid: string | null;
+  currentUserId: string;
+  /** Pre-selected stop when opened from a stop's sheet */
+  initialStopId?: string;
+  onClose: () => void;
+  onSaveCode: (code: SavedPassCode) => boolean;
+  onSavePhoto: (photo: ImageAttachment) => number;
+  onOpenExisting: (code: SavedPassCode) => void;
+}
+
+export function AddTicketSheet({
+  open,
+  trip,
+  firebaseUid,
+  currentUserId,
+  initialStopId,
+  onClose,
+  onSaveCode,
+  onSavePhoto,
+  onOpenExisting,
+}: AddTicketSheetProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const photoOnlyRef = useRef<HTMLInputElement>(null);
+  const sessionRef = useRef(0);
+  const wasOpen = useRef(false);
+
+  const [stage, setStage] = useState<Stage>({ kind: "pick" });
+  const [hasCamera, setHasCamera] = useState(false);
+  const [canPaste, setCanPaste] = useState(false);
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const [label, setLabel] = useState("");
+  const [link, setLink] = useState("");
+
+  // Initialize only when the sheet opens, so live teammate edits never discard a scan
+  useEffect(() => {
+    const justOpened = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!open) {
+      sessionRef.current++;
+      return;
+    }
+    if (!justOpened) return;
+    sessionRef.current++;
+    setStage({ kind: "pick" });
+    setSavingPhoto(false);
+    setHasCamera(Boolean(navigator.mediaDevices?.getUserMedia));
+    setCanPaste(Boolean(navigator.clipboard?.read));
+    const stop = initialStopId ? trip.items.find((i) => i.id === initialStopId) : undefined;
+    setLabel(stop ? stopName(stop) : "Ticket");
+    setLink(stop ? `stop:${stop.id}` : "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialStopId]);
+
+  const handleFileRef = useRef<(file: File) => Promise<void>>(async () => {});
+
+  // Listen for document paste while on the pick screen so focus inside the sheet isn't required
+  useEffect(() => {
+    if (!open || stage.kind !== "pick") return;
+    const onPaste = (e: ClipboardEvent) => {
+      const item = Array.from(e.clipboardData?.items ?? []).find((i) =>
+        i.type.startsWith("image/")
+      );
+      const file = item?.getAsFile();
+      if (file) {
+        e.preventDefault();
+        void handleFileRef.current(file);
+      }
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [open, stage.kind]);
+
+  async function processScannedCode(code: ScannedPassCode, file?: File) {
+    const session = sessionRef.current;
+    setStage({ kind: "reading" });
+    const dataB64 = bytesToBase64(code.bytes);
+    const existing = (trip.details?.savedCodes ?? []).find(
+      (c) => c.format === code.format && c.data === dataB64
+    );
+    if (existing) {
+      if (sessionRef.current === session) setStage({ kind: "duplicate", existing });
+      return;
+    }
+
+    const draft = await buildVerifiedPassCode(code.format, code.bytes, undefined, {
+      hasECI: code.hasECI,
+      contentType: code.contentType,
+      symbologyIdentifier: code.symbologyIdentifier,
+    }).catch(() => null);
+    if (sessionRef.current !== session) return;
+
+    if (!draft) {
+      setStage({
+        kind: "fallback",
+        message: "This code can’t be redrawn. Save the photo instead.",
+        file,
+      });
+      return;
+    }
+
+    let nextLabel = label || "Ticket";
+    let nextLink = link;
+    if (!initialStopId && code.text) {
+      const parsed = readPass(code.text, trip.startDate);
+      const first = parsed[0];
+      const flights = trip.details?.flights ?? [];
+      const matched = first
+        ? flights.find(
+            (f) =>
+              (!first.date || f.date === first.date) &&
+              ((first.fromCode &&
+                first.toCode &&
+                f.fromCode.toUpperCase() === first.fromCode.toUpperCase() &&
+                f.toCode.toUpperCase() === first.toCode.toUpperCase()) ||
+                (first.flightNumber &&
+                  f.flightNumber.replace(/\s+/g, "").toUpperCase() ===
+                    first.flightNumber.replace(/\s+/g, "").toUpperCase()))
+          )
+        : undefined;
+      if (matched) {
+        nextLabel = `${matched.fromCode} → ${matched.toCode}`;
+        nextLink = `flight:${matched.id}`;
+      }
+    }
+    setLabel(nextLabel);
+    setLink(nextLink);
+    setStage({ kind: "preview", draft, rawText: code.text, file });
+  }
+
+  async function handleFile(file: File) {
+    const session = sessionRef.current;
+    setStage({ kind: "reading" });
+    const found = await scanPassCodesFromFile(file).catch(() => []);
+    if (sessionRef.current !== session) return;
+    const imageFile = file.type.startsWith("image/") ? file : undefined;
+    if (found.length === 0) {
+      setStage({
+        kind: "fallback",
+        message: "No code found. Try a closer, sharper picture.",
+        file: imageFile,
+      });
+      return;
+    }
+    if (found.length === 1) {
+      await processScannedCode(found[0], imageFile);
+      return;
+    }
+    setStage({ kind: "choose", codes: found, file: imageFile });
+  }
+  handleFileRef.current = handleFile;
+
+  async function handlePasteClick() {
+    const session = sessionRef.current;
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imgType = item.types.find((t) => t.startsWith("image/"));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          const file = new File([blob], "ticket.png", { type: imgType });
+          if (sessionRef.current === session) await handleFile(file);
+          return;
+        }
+      }
+      if (sessionRef.current === session) {
+        setStage({ kind: "fallback", message: "No picture found on the clipboard." });
+      }
+    } catch {
+      if (sessionRef.current === session) {
+        setStage({ kind: "fallback", message: "Couldn’t read the clipboard. Choose a photo instead." });
+      }
+    }
+  }
+
+  async function saveAsPhoto(file: File) {
+    if (savingPhoto) return;
+    if ((trip.details?.bookingScreenshots?.length ?? 0) >= MAX_BOOKING_PHOTOS) {
+      setStage({
+        kind: "fallback",
+        message: `You can keep up to ${MAX_BOOKING_PHOTOS} booking photos in a trip.`,
+      });
+      return;
+    }
+    const session = sessionRef.current;
+    setSavingPhoto(true);
+    try {
+      const stopId = link.startsWith("stop:") ? link.slice(5) : initialStopId;
+      const att = await uploadTripImage({
+        tripId: trip.id,
+        firebaseUid,
+        file,
+        label: label.trim() || undefined,
+        uploadedBy: currentUserId,
+        kind: "pass",
+        stopId,
+      });
+      if (sessionRef.current !== session) return;
+      const added = onSavePhoto(att);
+      if (added > 0) {
+        onClose();
+      } else {
+        setStage({
+          kind: "fallback",
+          message: `You can keep up to ${MAX_BOOKING_PHOTOS} booking photos in a trip.`,
+        });
+      }
+    } catch {
+      if (sessionRef.current === session) {
+        setStage({ kind: "fallback", message: "That photo couldn’t be saved. Try JPG, PNG or WebP." });
+      }
+    } finally {
+      if (sessionRef.current === session) setSavingPhoto(false);
+    }
+  }
+
+  function confirmSaveCode() {
+    if (stage.kind !== "preview") return;
+    const stopId = link.startsWith("stop:") ? link.slice(5) : undefined;
+    const flightId = link.startsWith("flight:") ? link.slice(7) : undefined;
+    const saved: SavedPassCode = {
+      id: `code-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      label: label.trim().slice(0, 120) || "Ticket",
+      format: stage.draft.format,
+      data: stage.draft.data,
+      modules: stage.draft.modules,
+      width: stage.draft.width,
+      height: stage.draft.height,
+      ...(stopId ? { stopId } : {}),
+      ...(flightId ? { flightId } : {}),
+      addedBy: currentUserId,
+      addedAt: new Date().toISOString(),
+    };
+    if (onSaveCode(saved)) onClose();
+  }
+
+  const dayById = new Map(trip.days.map((d) => [d.id, d]));
+  const selectableStops = trip.items.filter((i) => !i.ride && !i.flightPart);
+
+  return (
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      title="Add ticket"
+      dirty={stage.kind === "preview"}
+      done={
+        stage.kind === "preview" ? (
+          <button type="button" className="sheet-done" onClick={confirmSaveCode}>
+            Save
+          </button>
+        ) : undefined
+      }
+    >
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*,application/pdf"
+        className="sr-only"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void handleFile(f);
+        }}
+      />
+      <input
+        ref={photoOnlyRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void saveAsPhoto(f);
+        }}
+      />
+
+      {stage.kind === "pick" && (
+        <div className="space-y-3">
+          <div className="slip">
+            {hasCamera && (
+              <button
+                type="button"
+                className="sheet-row"
+                onClick={() => setStage({ kind: "camera" })}
+              >
+                <span>Scan code</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="sheet-row"
+              onClick={() => fileRef.current?.click()}
+            >
+              <span>Choose photo or PDF</span>
+            </button>
+            {canPaste && (
+              <button
+                type="button"
+                className="sheet-row"
+                onClick={() => void handlePasteClick()}
+              >
+                <span>Paste picture</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {stage.kind === "camera" && (
+        <CameraScan
+          active={open && stage.kind === "camera"}
+          onDetected={(codes) => {
+            if (codes.length === 1) void processScannedCode(codes[0]);
+            else setStage({ kind: "choose", codes });
+          }}
+          onFallbackPhoto={() => {
+            setStage({ kind: "pick" });
+            fileRef.current?.click();
+          }}
+        />
+      )}
+
+      {stage.kind === "reading" && (
+        <div className="flex flex-col items-center justify-center gap-3 py-10">
+          <Dots />
+          <p className="text-sm text-muted">Reading code</p>
+        </div>
+      )}
+
+      {stage.kind === "choose" && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">Choose a code</p>
+          <div className="slip">
+            {stage.codes.map((c, i) => {
+              const kind = c.format === "QRCode" ? "QR code" : "Barcode";
+              return (
+                <button
+                  key={`${c.format}-${i}`}
+                  type="button"
+                  className="sheet-row"
+                  onClick={() => void processScannedCode(c, stage.file)}
+                >
+                  <span>
+                    {kind} {i + 1}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {stage.kind === "duplicate" && (
+        <div className="space-y-4 py-4 text-center">
+          <p className="text-sm text-muted">Already in Passes</p>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              onClose();
+              onOpenExisting(stage.existing);
+            }}
+          >
+            Open {stage.existing.label}
+          </button>
+        </div>
+      )}
+
+      {stage.kind === "fallback" && (
+        <div className="space-y-4 py-4 text-center">
+          <p className="text-sm text-muted">{stage.message}</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {stage.file ? (
+              <button
+                type="button"
+                className="primary"
+                disabled={savingPhoto}
+                onClick={() => void saveAsPhoto(stage.file!)}
+              >
+                {savingPhoto ? "Saving…" : "Save as photo"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="primary"
+                disabled={savingPhoto}
+                onClick={() => photoOnlyRef.current?.click()}
+              >
+                {savingPhoto ? "Saving…" : "Choose a photo instead"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setStage({ kind: "pick" })}
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage.kind === "preview" && (
+        <div className="space-y-4">
+          <div className="flex justify-center">
+            <PassCode
+              code={{
+                label: label.trim() || "Ticket",
+                format: stage.draft.format,
+                modules: stage.draft.modules,
+                width: stage.draft.width,
+                height: stage.draft.height,
+              }}
+            />
+          </div>
+
+          <div className="slip">
+            <Field label="Name">
+              <input
+                type="text"
+                className="sheet-field w-full"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                maxLength={120}
+              />
+            </Field>
+            <Field label="For">
+              <select
+                className="sheet-field w-full"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+              >
+                <option value="">Whole trip</option>
+                {trip.details.flights.length > 0 && (
+                  <optgroup label="Flights">
+                    {trip.details.flights.map((f) => (
+                      <option key={f.id} value={`flight:${f.id}`}>
+                        {f.fromCode} → {f.toCode} ({formatDayShortDate(f.date)})
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {selectableStops.length > 0 && (
+                  <optgroup label="Stops">
+                    {selectableStops.map((s) => {
+                      const d = dayById.get(s.dayId);
+                      return (
+                        <option key={s.id} value={`stop:${s.id}`}>
+                          {stopName(s)}
+                          {d ? ` · ${formatDayShortDate(d.date)}` : ""}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                )}
+              </select>
+            </Field>
+          </div>
+
+          {stage.draft.dense && (
+            <div className="flex items-center justify-between gap-2 text-sm text-muted">
+              <span>This code is dense on small screens.</span>
+              <button
+                type="button"
+                className="text-action"
+                disabled={savingPhoto}
+                onClick={() =>
+                  stage.file ? void saveAsPhoto(stage.file) : photoOnlyRef.current?.click()
+                }
+              >
+                {stage.file ? "Save as photo" : "Choose a photo instead"}
+              </button>
+            </div>
+          )}
+
+          <p className="text-xs text-muted">
+            If this code changes in its own app, use that app at the gate.
+          </p>
+        </div>
+      )}
+    </ModalSheet>
+  );
+}

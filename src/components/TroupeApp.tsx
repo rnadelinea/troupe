@@ -10,8 +10,12 @@ import { useDiscoveryCities } from "@/lib/use-catalog";
 import { ExploreTab } from "@/components/ExploreTab";
 import type { ExportShareModal } from "@/components/ExportShareModal";
 import { IdentityModal } from "@/components/IdentityModal";
+import { AddTicketSheet } from "@/components/AddTicketSheet";
+import { DriverCard, type DriverCardTarget } from "@/components/DriverCard";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
 import { Opening } from "@/components/Opening";
+import { PassesTab } from "@/components/PassesTab";
+import { PassViewer } from "@/components/PassViewer";
 import { SignIn } from "@/components/SignIn";
 import { Welcome } from "@/components/Welcome";
 import { NewTripModal } from "@/components/NewTripModal";
@@ -90,6 +94,10 @@ import {
 import { useFirebaseSync } from "@/lib/use-firebase-sync";
 import { clearJoinUrlParams, useInviteFlow } from "@/lib/use-invite-flow";
 import { useTabNavigation } from "@/lib/use-tab-navigation";
+import { useCenterTab } from "@/lib/use-center-tab";
+import { keepTripImage } from "@/lib/image-store";
+import { stopName } from "@/lib/day-route";
+import { allPassPhotos, type DayPassLine, type PassTicket } from "@/lib/passes";
 import { steady } from "@/lib/steady";
 import { lockedDayTouched } from "@/lib/stops";
 import { undoEdit } from "@/lib/sync/cells";
@@ -159,6 +167,18 @@ export function TroupeApp() {
     SEED_TRIPS[0].days[1]?.id ?? SEED_TRIPS[0].days[0].id
   );
   const { activeTab, tapped, turned, visited, scrollRef, showTab } = useTabNavigation();
+  const { slot: centerSlot, hasSwapped: centerSwapped, swapTo: swapCenterSlot } = useCenterTab();
+  // Store IDs only so live teammate edits and relinks show immediately
+  const [passViewerIds, setPassViewerIds] = useState<{
+    entries: Array<{ kind: "photo" | "code"; id: string }>;
+    index: number;
+  } | null>(null);
+  const [driverRef, setDriverRef] = useState<
+    | { kind: "stop" | "place"; id: string; fallback: DriverCardTarget }
+    | { kind: "raw"; target: DriverCardTarget }
+    | null
+  >(null);
+  const [addTicketStopId, setAddTicketStopId] = useState<string | null | undefined>(undefined);
   const [planView, setPlanView] = useState<PlanView>("day");
   const [tripSection, setTripSection] = useState<TripSection>("details");
   const [dark, setDark] = useState(false);
@@ -798,6 +818,32 @@ export function TroupeApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, allowedIn, resolvedTrip?.id, memberId]);
 
+  // Keep pass photos cached in IndexedDB automatically whenever the trip opens online or reconnects
+  const passPhotoKey = resolvedTrip
+    ? `${resolvedTrip.id}:${allPassPhotos(resolvedTrip).map((p) => p.id).join(",")}`
+    : "";
+  useEffect(() => {
+    if (!hydrated || !allowedIn || !resolvedTrip) return;
+    const photos = allPassPhotos(resolvedTrip);
+    if (!photos.length) return;
+    let cancelled = false;
+    const warm = async () => {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      for (const att of photos) {
+        if (cancelled) return;
+        await keepTripImage(resolvedTrip.id, att.id, att.localDataUrl, att.cloud).catch(() => false);
+      }
+    };
+    void warm();
+    const onOnline = () => void warm();
+    window.addEventListener("online", onOnline);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", onOnline);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, allowedIn, passPhotoKey]);
+
   // Nothing of anyone's until this phone's own trips are read
   if (!hydrated || (!allowedIn && !authKnown)) {
     return <Opening />;
@@ -893,6 +939,7 @@ export function TroupeApp() {
     scheduleItem,
     handleDeleteItem,
     handleHideRide,
+    handleSaveLocalName,
     handleAddDay,
     handleUpdateDay,
   } = planEdits(edit);
@@ -915,6 +962,9 @@ export function TroupeApp() {
     handleUpdateFlight,
     handleReadPass,
     handleRemoveFlight,
+    handleAddPassCode,
+    handleUpdatePassCode,
+    handleRemovePassCode,
     handleAddLink,
     handleRemoveLink,
     handleUpdateGeneralNotes,
@@ -1514,6 +1564,34 @@ export function TroupeApp() {
     logEmailInvite: handleLogEmailInvite,
     makeOwner: handleMakeOwner,
     moveItem: handleMoveItemTime,
+    openDayPasses: (line: DayPassLine) => {
+      if (line.single) {
+        setPassViewerIds({ entries: [{ kind: line.single.kind, id: line.single.id }], index: 0 });
+      } else if (line.hotelOnly?.location) {
+        setDriverRef({
+          kind: "stop",
+          id: line.hotelOnly.item.id,
+          fallback: {
+            name: line.hotelOnly.title,
+            location: line.hotelOnly.location,
+            editTarget: { kind: "stop", id: line.hotelOnly.item.id },
+          },
+        });
+      } else {
+        showTab("passes");
+      }
+    },
+    openPassesTab: () => showTab("passes"),
+    openPassViewer: (passes: PassTicket[], index: number) =>
+      setPassViewerIds({ entries: passes.map((p) => ({ kind: p.kind, id: p.id })), index }),
+    openDriverTarget: (target: DriverCardTarget) => {
+      if (target.editTarget) {
+        setDriverRef({ kind: target.editTarget.kind, id: target.editTarget.id, fallback: target });
+      } else {
+        setDriverRef({ kind: "raw", target });
+      }
+    },
+    openAddTicket: (stopId?: string) => setAddTicketStopId(stopId ?? null),
     openStop,
     rank: handleRank,
     takeRanks: handleTakeRanks,
@@ -1561,9 +1639,11 @@ export function TroupeApp() {
       </a>
       <Navigation
         tab={tapped ?? activeTab}
+        centerSlot={centerSlot}
         tripId={activeTrip.id}
         savedCount={activeTrip.savedPlaces.length}
         onChange={showTab}
+        onSwapCenter={swapCenterSlot}
       />
       <CoverCountry.Provider value={scene}>
       <main id="content" tabIndex={-1} style={{ "--way": turned.way } as React.CSSProperties}>
@@ -1596,6 +1676,7 @@ export function TroupeApp() {
             onOpenFlight={setOpenedFlightId}
             onChangeFlight={on.changeFlight}
             onRemoveFlight={on.removeFlight}
+            onOpenDayPasses={on.openDayPasses}
           />
         )}
 
@@ -1636,6 +1717,30 @@ export function TroupeApp() {
             onToggleSave={on.toggleSave}
             onAddLink={on.addLink}
             onRemoveLink={on.removeLink}
+          />
+        )}
+
+        {activeTab === "passes" && (
+          <PassesTab
+            key={activeTrip.id}
+            trip={activeTrip}
+            tools={accountButton}
+            firebaseUid={firebaseUid}
+            currentUserId={currentUser.id}
+            showKeepButton={centerSlot === "reels" && !centerSwapped}
+            onKeepInBar={() => swapCenterSlot("passes")}
+            onOpenPasses={on.openPassViewer}
+            onOpenFlight={setOpenedFlightId}
+            onOpenHotelDriver={(stay) => {
+              if (!stay.location) return;
+              on.openDriverTarget({
+                name: stay.title,
+                location: stay.location,
+                editTarget: { kind: "stop", id: stay.item.id },
+              });
+            }}
+            onOpenAddTicket={on.openAddTicket}
+            onUpdateFlightAttachments={on.updateFlightAttachments}
           />
         )}
 
@@ -1700,6 +1805,7 @@ export function TroupeApp() {
                   ? on.leave
                   : undefined
               }
+              onOpenPasses={on.openPassesTab}
             />
           </RetainedTab>
         )}
@@ -1791,6 +1897,11 @@ export function TroupeApp() {
         onSave={handleSaveItemDetail}
         onCopy={item => scheduleItem(item, false)}
         onDelete={handleDeleteItem}
+        onShowDriver={on.openDriverTarget}
+        onAddTicket={(stopId) => {
+          setSelectedItemId(null);
+          setAddTicketStopId(stopId);
+        }}
       />
 
       <Sheets.Flight
@@ -1825,6 +1936,149 @@ export function TroupeApp() {
         onToggleList={handleTogglePlaceList}
         onUpdateAttachments={handleUpdatePlaceAttachments}
         onWatchReel={(code) => openReels(`https://www.instagram.com/p/${code}/`)}
+        onShowDriver={on.openDriverTarget}
+      />
+
+      {(() => {
+        const dayById = new Map(activeTrip.days.map((d) => [d.id, d]));
+        const itemById = new Map(activeTrip.items.map((i) => [i.id, i]));
+        const details = activeTrip.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+        const livePasses: PassTicket[] = [];
+        if (passViewerIds) {
+          for (const entry of passViewerIds.entries) {
+            if (entry.kind === "code") {
+              const code = (details.savedCodes ?? []).find((c) => c.id === entry.id);
+              if (!code) continue;
+              const flight = code.flightId ? details.flights.find((f) => f.id === code.flightId) : undefined;
+              const stop = code.stopId ? itemById.get(code.stopId) : undefined;
+              livePasses.push({
+                kind: "code",
+                id: code.id,
+                label: code.label,
+                code,
+                flight,
+                bookingRef: flight?.bookingRef,
+                stop,
+                day: stop ? dayById.get(stop.dayId) : undefined,
+              });
+            } else {
+              const booking = (details.bookingScreenshots ?? []).find((a) => a.id === entry.id);
+              if (booking) {
+                const stop = booking.stopId ? itemById.get(booking.stopId) : undefined;
+                livePasses.push({
+                  kind: "photo",
+                  id: booking.id,
+                  label: booking.label,
+                  attachment: booking,
+                  stop,
+                  day: stop ? dayById.get(stop.dayId) : undefined,
+                });
+                continue;
+              }
+              for (const f of details.flights) {
+                const att = f.attachments?.find((a) => a.id === entry.id);
+                if (att) {
+                  livePasses.push({
+                    kind: "photo",
+                    id: att.id,
+                    label: att.label,
+                    attachment: att,
+                    flight: f,
+                    bookingRef: f.bookingRef,
+                  });
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        let liveDriver: DriverCardTarget | null = null;
+        if (driverRef) {
+          if (driverRef.kind === "raw") {
+            liveDriver = driverRef.target;
+          } else if (driverRef.kind === "stop") {
+            const stop = itemById.get(driverRef.id);
+            const place = stop?.savedPlaceId
+              ? activeTrip.savedPlaces.find((p) => p.id === stop.savedPlaceId)
+              : undefined;
+            const loc =
+              (stop && getEffectiveField(stop.location)) ??
+              (place && getEffectiveField(place.location)) ??
+              driverRef.fallback.location;
+            liveDriver = stop
+              ? {
+                  name: stopName(stop),
+                  location: loc,
+                  editTarget: { kind: "stop", id: stop.id },
+                }
+              : driverRef.fallback;
+          } else {
+            const place = activeTrip.savedPlaces.find((p) => p.id === driverRef.id);
+            const loc = (place && getEffectiveField(place.location)) ?? driverRef.fallback.location;
+            liveDriver = place
+              ? {
+                  name: place.name,
+                  location: loc,
+                  editTarget: { kind: "place", id: place.id },
+                }
+              : driverRef.fallback;
+          }
+        }
+
+        return (
+          <>
+            <PassViewer
+              open={Boolean(passViewerIds && livePasses.length > 0)}
+              trip={activeTrip}
+              passes={livePasses}
+              initialIndex={passViewerIds?.index ?? 0}
+              onClose={() => setPassViewerIds(null)}
+              onUpdateCode={handleUpdatePassCode}
+              onRemoveCode={(codeId) => {
+                handleRemovePassCode(codeId);
+                setPassViewerIds((prev) => {
+                  if (!prev) return null;
+                  const entries = prev.entries.filter((e) => !(e.kind === "code" && e.id === codeId));
+                  return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
+                });
+              }}
+              onUpdatePhoto={(photoId, label, stopId) => {
+                handleUpdateBookingScreenshots({ kind: "update", id: photoId, label, stopId });
+              }}
+              onRemovePhoto={(photoId) => {
+                handleUpdateBookingScreenshots({ kind: "remove", id: photoId });
+                setPassViewerIds((prev) => {
+                  if (!prev) return null;
+                  const entries = prev.entries.filter((e) => !(e.kind === "photo" && e.id === photoId));
+                  return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
+                });
+              }}
+            />
+
+            <DriverCard
+              target={liveDriver}
+              onClose={() => setDriverRef(null)}
+              onSaveLocal={handleSaveLocalName}
+            />
+          </>
+        );
+      })()}
+
+      <AddTicketSheet
+        open={addTicketStopId !== undefined}
+        trip={activeTrip}
+        firebaseUid={firebaseUid}
+        currentUserId={currentUser.id}
+        initialStopId={addTicketStopId ?? undefined}
+        onClose={() => setAddTicketStopId(undefined)}
+        onSaveCode={handleAddPassCode}
+        onSavePhoto={(photo) =>
+          handleUpdateBookingScreenshots({ kind: "add", photos: [photo], limit: 40 })
+        }
+        onOpenExisting={(existing) => {
+          setPassViewerIds({ entries: [{ kind: "code", id: existing.id }], index: 0 });
+        }}
       />
 
       <Sheets.NewTrip

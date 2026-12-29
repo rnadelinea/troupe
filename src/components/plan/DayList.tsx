@@ -3,7 +3,7 @@
 import { TierMark } from "./PlanTiers";
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Plus } from "lucide-react";
-import { BedDouble, Lock, Pin, Timer, TrainFront } from "@/components/icons";
+import { BedDouble, Lock, Pin, QrCode, Timer, TrainFront } from "@/components/icons";
 import { calm, ease, startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { KlookBadge } from "@/components/KlookOptions";
 import { DayLockMark, LockMark, ownLock } from "@/components/Lock";
@@ -16,6 +16,7 @@ import { useCanEdit } from "@/lib/can-edit";
 import { useGlide } from "@/lib/motion";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
+import { dayLine, type DayPassLine } from "@/lib/passes";
 import { placeInOrder } from "@/lib/reorder";
 import { canHaveBackup } from "@/lib/stops";
 import { savedLegs, suggestRides, walkFromStation, type RideSuggestion, type Walk } from "@/lib/suggest-ride";
@@ -47,6 +48,7 @@ export interface DayActions {
   onAddRide: (ride: RideSuggestion) => void;
   /** Trades a stop with its backup */
   onSwapBackup: (itemId: string) => void;
+  onOpenDayPasses?: (line: DayPassLine) => void;
 }
 
 /** Minutes into the day there, or null when it isn't today. Draws again when that changes.
@@ -79,6 +81,7 @@ export const DayList = memo(function DayList({
   onRunningLate,
   onAddRide,
   onSwapBackup,
+  onOpenDayPasses,
 }: DayListProps) {
   const listRef = useRef<HTMLOListElement>(null);
   const allDayRef = useRef<HTMLUListElement>(null);
@@ -99,6 +102,10 @@ export const DayList = memo(function DayList({
   const canEdit = useCanEdit();
   const canAdd = canEdit && !day.locked;
   const allDay = getDayAllDayItems(trip, day.id);
+  const passLine = useMemo(() => {
+    void now;
+    return !agenda ? dayLine(trip, day, new Date()) : null;
+  }, [trip, day, agenda, now]);
   const name = `${weekday.format(new Date(`${day.date}T12:00:00Z`))}, ${formatDayShortDate(day.date)}`;
 
   const zone = `list-${day.id}`;
@@ -177,6 +184,16 @@ export const DayList = memo(function DayList({
         </div>
       ) : (
         <>
+          {passLine && onOpenDayPasses && (
+            <button
+              type="button"
+              className="own-note"
+              onClick={() => onOpenDayPasses(passLine)}
+            >
+              {passLine.hotelOnly ? <BedDouble aria-hidden="true" /> : <QrCode aria-hidden="true" />}
+              {passLine.text}
+            </button>
+          )}
           {now !== null && canAdd && stops.some((s) => !s.flightPart && s.startMinutes > now) && (
             <button type="button" className="own-note" onClick={onRunningLate}>
               <Timer aria-hidden="true" />

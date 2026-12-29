@@ -96,6 +96,9 @@ function clamped(trip: Trip) {
       ...(trip.details?.bookingScreenshots
         ? { bookingScreenshots: trip.details.bookingScreenshots }
         : {}),
+      ...(trip.details?.savedCodes
+        ? { savedCodes: trip.details.savedCodes.slice(0, 100) }
+        : {}),
     },
     activityLog: (trip.activityLog ?? []).slice(0, 500),
   };

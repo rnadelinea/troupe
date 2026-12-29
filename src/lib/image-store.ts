@@ -117,6 +117,35 @@ function estimateDataUrlBytes(dataUrl: string): number {
   return Math.round((base64Len * 3) / 4);
 }
 
+export interface ImageResizeStep {
+  width: number;
+  height: number;
+  quality: number;
+}
+
+/** Resize and quality steps for photo uploads. Passes start sharper so dense barcodes stay readable. */
+export function imageResizeSteps(
+  srcW: number,
+  srcH: number,
+  opts?: { kind?: "photo" | "pass"; maxDimension?: number; initialQuality?: number }
+): ImageResizeStep[] {
+  const pass = opts?.kind === "pass";
+  const maxDim = opts?.maxDimension ?? (pass ? 1920 : 1280);
+  let scale = Math.min(1, maxDim / Math.max(srcW || 1, srcH || 1));
+  let quality = opts?.initialQuality ?? (pass ? 0.88 : 0.82);
+  const steps: ImageResizeStep[] = [];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    steps.push({
+      width: Math.max(1, Math.round((srcW || 1) * scale)),
+      height: Math.max(1, Math.round((srcH || 1) * scale)),
+      quality,
+    });
+    quality = Math.max(pass ? 0.52 : 0.45, Number((quality - (pass ? 0.1 : 0.14)).toFixed(2)));
+    scale = scale * (pass ? 0.84 : 0.78);
+  }
+  return steps;
+}
+
 /**
  * Compresses an image file client-side via <canvas> into WebP (or JPEG fallback)
  * sized cleanly for Firestore's free Spark tier (sharp for QR codes & PNRs,
@@ -124,7 +153,7 @@ function estimateDataUrlBytes(dataUrl: string): number {
  */
 export async function compressImageFile(
   file: File,
-  opts?: { maxDimension?: number; initialQuality?: number }
+  opts?: { kind?: "photo" | "pass"; maxDimension?: number; initialQuality?: number }
 ): Promise<{
   dataUrl: string;
   mimeType: "image/webp" | "image/jpeg";
@@ -135,18 +164,16 @@ export async function compressImageFile(
   const img = await loadImageElement(file);
   const srcW = img.naturalWidth || img.width || 1;
   const srcH = img.naturalHeight || img.height || 1;
-  const maxDim = opts?.maxDimension ?? 1280;
+  const steps = imageResizeSteps(srcW, srcH, opts);
 
-  let scale = Math.min(1, maxDim / Math.max(srcW, srcH));
-  let quality = opts?.initialQuality ?? 0.82;
   let mimeType: "image/webp" | "image/jpeg" = "image/webp";
   let dataUrl = "";
-  let width = Math.max(1, Math.round(srcW * scale));
-  let height = Math.max(1, Math.round(srcH * scale));
+  let width = steps[0].width;
+  let height = steps[0].height;
 
-  for (let attempt = 0; attempt < 5; attempt++) {
-    width = Math.max(1, Math.round(srcW * scale));
-    height = Math.max(1, Math.round(srcH * scale));
+  for (const step of steps) {
+    width = step.width;
+    height = step.height;
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -157,21 +184,17 @@ export async function compressImageFile(
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
 
-    dataUrl = canvas.toDataURL("image/webp", quality);
+    dataUrl = canvas.toDataURL("image/webp", step.quality);
     if (dataUrl.startsWith("data:image/webp")) {
       mimeType = "image/webp";
     } else {
-      dataUrl = canvas.toDataURL("image/jpeg", quality);
+      dataUrl = canvas.toDataURL("image/jpeg", step.quality);
       mimeType = "image/jpeg";
     }
 
     if (dataUrl.length <= MAX_STORED_DATAURL_CHARS) {
       break;
     }
-
-    // Step down quality & dimensions until comfortably under Firestore doc cap
-    quality = Math.max(0.45, quality - 0.14);
-    scale = scale * 0.78;
   }
 
   const sizeBytes = estimateDataUrlBytes(dataUrl);
@@ -184,8 +207,10 @@ export async function uploadTripImage(params: {
   file: File;
   label?: string;
   uploadedBy: string;
+  kind?: "photo" | "pass";
+  stopId?: string;
 }): Promise<ImageAttachment> {
-  const compressed = await compressImageFile(params.file);
+  const compressed = await compressImageFile(params.file, { kind: params.kind });
   const id = `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const now = new Date().toISOString();
   const cleanLabel =
@@ -206,6 +231,7 @@ export async function uploadTripImage(params: {
     sizeBytes: compressed.sizeBytes,
     uploadedBy: params.uploadedBy,
     uploadedAt: now,
+    ...(params.stopId ? { stopId: params.stopId } : {}),
     // Only when there's nowhere better: photos inside the trip soon fill its storage
     ...(stored ? {} : { localDataUrl: compressed.dataUrl }),
   };
@@ -297,6 +323,26 @@ export async function movePhotosOut(trip: Trip): Promise<Trip> {
 export async function peekTripImage(tripId: string, imageId: string): Promise<string | null> {
   const key = cacheKey(tripId, imageId);
   return memoryCache.get(key) ?? (await idbGet(key));
+}
+
+/** Downloads a pass image into IndexedDB without filling the in-memory photo cache. */
+export async function keepTripImage(
+  tripId: string,
+  imageId: string,
+  localDataUrl?: string,
+  cloud?: boolean
+): Promise<boolean> {
+  const key = cacheKey(tripId, imageId);
+  if (localDataUrl) return idbSet(key, localDataUrl);
+  if (await idbGet(key)) return true;
+  if ((missing.get(key) ?? 0) > Date.now()) return false;
+  const found = await fetchImage(tripId, imageId, cloud);
+  if (!found.dataUrl) {
+    missing.set(key, Date.now() + (found.gone ? GONE_MS : LOOK_AGAIN_MS));
+    return false;
+  }
+  missing.delete(key);
+  return idbSet(key, found.dataUrl);
 }
 
 export async function getTripImageDataUrl(

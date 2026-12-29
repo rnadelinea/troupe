@@ -1,7 +1,7 @@
 import { normalizeImportedAttachment } from "@/lib/image-validation";
 import { newInviteCode } from "@/lib/members";
 import { safeUrl } from "@/lib/safe-url";
-import type { ImageAttachment, Trip, TripMember } from "@/types/trip";
+import type { ImageAttachment, PassCodeFormat, SavedPassCode, Trip, TripMember } from "@/types/trip";
 
 /** What a saved trip holds. Anything else in the file is left out, since the database refuses it. */
 const FIELDS = [
@@ -10,7 +10,40 @@ const FIELDS = [
 ] as const;
 
 const LISTS = ["days", "members", "placeLists", "savedPlaces", "items", "activityLog"] as const;
-const DETAIL_LISTS = ["flights", "links", "checklist", "bookingScreenshots"] as const;
+const DETAIL_LISTS = ["flights", "links", "checklist", "bookingScreenshots", "savedCodes"] as const;
+const PASS_FORMATS = new Set<PassCodeFormat>(["QRCode", "Aztec", "PDF417", "DataMatrix"]);
+const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+
+function normalizeImportedPassCode(raw: unknown): SavedPassCode | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const s = raw as Record<string, unknown>;
+  if (
+    typeof s.id !== "string" || !/^[\w-]{1,128}$/.test(s.id) ||
+    typeof s.label !== "string" || !s.label.trim() ||
+    typeof s.format !== "string" || !PASS_FORMATS.has(s.format as PassCodeFormat) ||
+    typeof s.data !== "string" || s.data.length === 0 || s.data.length > 2200 || !BASE64_RE.test(s.data) ||
+    typeof s.modules !== "string" || s.modules.length === 0 || s.modules.length > 16000 || !BASE64_RE.test(s.modules) ||
+    typeof s.width !== "number" || !Number.isInteger(s.width) || s.width < 1 || s.width > 400 ||
+    typeof s.height !== "number" || !Number.isInteger(s.height) || s.height < 1 || s.height > 400
+  ) {
+    return null;
+  }
+  const stopId = typeof s.stopId === "string" && s.stopId.trim() && s.stopId.length <= 128 ? s.stopId.trim() : undefined;
+  const flightId = !stopId && typeof s.flightId === "string" && s.flightId.trim() && s.flightId.length <= 128 ? s.flightId.trim() : undefined;
+  return {
+    id: s.id,
+    label: s.label.trim().slice(0, 120),
+    format: s.format as PassCodeFormat,
+    data: s.data,
+    modules: s.modules,
+    width: s.width,
+    height: s.height,
+    ...(stopId ? { stopId } : {}),
+    ...(flightId ? { flightId } : {}),
+    addedBy: typeof s.addedBy === "string" && s.addedBy.trim() ? s.addedBy.trim().slice(0, 128) : "Imported",
+    addedAt: typeof s.addedAt === "string" && s.addedAt.length >= 10 && s.addedAt.length <= 40 ? s.addedAt : new Date().toISOString(),
+  };
+}
 const isMap = (value: unknown) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 /** Missing is fine. Anything but a list of things would stop the app from opening, every time. */
 const isList = (value: unknown) => value == null || (Array.isArray(value) && value.every(isMap));
@@ -131,7 +164,21 @@ export function readTripFile(text: string, me: { uid: string | null; email: stri
     items: copy.items ?? [],
     travelSegments: copy.travelSegments ?? {},
     activityLog: copy.activityLog ?? [],
-    details: { flights: [], links: [], generalNotes: "", checklist: [], ...(copy.details as Partial<Trip["details"]> | undefined) },
+    details: {
+      flights: [],
+      links: [],
+      generalNotes: "",
+      checklist: [],
+      ...(copy.details as Partial<Trip["details"]> | undefined),
+      ...(Array.isArray(copy.details?.savedCodes)
+        ? {
+            savedCodes: copy.details.savedCodes
+              .map(normalizeImportedPassCode)
+              .filter((c): c is SavedPassCode => c !== null)
+              .slice(0, 100),
+          }
+        : {}),
+    },
     ...(me.uid ? { ownerUid: me.uid, memberUids: [me.uid] } : {}),
   } as Trip;
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDraftField, useDraftRows } from "@/lib/use-draft";
 import { useCanEdit } from "@/lib/can-edit";
 import { X } from "lucide-react";
+import type { DriverCardTarget } from "@/components/DriverCard";
 import { DayStrip } from "@/components/DayStrip";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { KlookOptions } from "@/components/KlookOptions";
@@ -91,6 +92,8 @@ interface ItemDetailModalProps {
   /** Adds the stop to another day and leaves the original alone */
   onCopy: (copy: ItineraryItem) => boolean | void;
   onDelete: (item: ItineraryItem) => void;
+  onShowDriver?: (target: DriverCardTarget) => void;
+  onAddTicket?: (stopId: string) => void;
 }
 
 const LENGTHS = [
@@ -118,6 +121,8 @@ export function ItemDetailModal({
   onSave,
   onCopy,
   onDelete,
+  onShowDriver,
+  onAddTicket,
   nights: savedNights,
   checkOutStart,
 }: ItemDetailModalProps) {
@@ -505,6 +510,14 @@ export function ItemDetailModal({
   }
 
   const effLocForMaps = getEffectiveField(item.location);
+  const canShowDriver = Boolean(
+    onShowDriver &&
+      !copying &&
+      !removed &&
+      !dirty &&
+      effLocForMaps &&
+      (effLocForMaps.address?.trim() || (effLocForMaps.lat && effLocForMaps.lng))
+  );
   const guide = findGuide({ guideId: item.guideId, name: item.title });
   const bookable = klookOptions([item.title, placeName], klookUrl);
   const chosenDay = days.find((d) => d.id === dayId);
@@ -549,6 +562,23 @@ export function ItemDetailModal({
           {photoPending ? "Saving photo…" : removed ? "Save a copy" : copying ? "Copy" : "Save"}
         </button>
       )}
+      footer={
+        canShowDriver && effLocForMaps ? (
+          <button
+            type="button"
+            className="secondary flex-1"
+            onClick={() =>
+              onShowDriver!({
+                name: item.stay ? item.title.replace(/^Check (in at|out of) /, "") : item.title,
+                location: effLocForMaps,
+                editTarget: { kind: "stop", id: item.id },
+              })
+            }
+          >
+            Show driver
+          </button>
+        ) : undefined
+      }
     >
       <form id="edit-stop" onSubmit={handleSaveAll} className="space-y-3">
         <fieldset disabled={!canEdit} className="min-w-0 space-y-3">
@@ -773,6 +803,15 @@ export function ItemDetailModal({
         </div>
 
         {canEdit && !removed && <div className="slip">
+          {!copying && onAddTicket && (
+            <button
+              type="button"
+              className="sheet-row"
+              onClick={() => onAddTicket(item.id)}
+            >
+              Add ticket
+            </button>
+          )}
           {!copying && <LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} />}
           {days.length > 1 && (
             <button

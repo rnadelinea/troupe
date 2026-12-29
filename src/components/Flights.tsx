@@ -23,7 +23,7 @@ import type { CurrencyCode, FlightDetail, Trip } from "@/types/trip";
 
 const LEGS = ["Outbound", "Return", "Connecting", "Domestic"];
 
-function BookingCode({ value }: { value: string }) {
+export function BookingCode({ value }: { value: string }) {
   const code = useRef<HTMLSpanElement>(null);
   const [status, setStatus] = useState<"copied" | "manual" | null>(null);
   useEffect(() => {
@@ -486,6 +486,7 @@ export function FlightSheet({
               currentUserId={currentUserId}
               attachments={flight.attachments ?? []}
               compact
+              kind="pass"
               uploadButtonLabel="Add boarding pass"
               onChange={(edit) => onUpdateAttachments(flight.id, edit)}
               onAdded={(files, ids) => void readBoardingPass(flight, files, ids)}

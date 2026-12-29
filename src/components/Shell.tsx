@@ -18,15 +18,17 @@ import {
   Luggage,
   type Icon,
 } from "@/components/icons";
+import { CenterTab } from "@/components/CenterTab";
 import { CoverFlag } from "@/components/CoverFlag";
 import { useJelly } from "@/lib/jelly";
 import { slideMark, sliding, type Mark, type Slide } from "@/lib/jelly";
 import { calm, ease, swallowClick } from "@/lib/motion";
+import type { CenterSlot } from "@/lib/use-center-tab";
 import type { TripMember } from "@/types/trip";
 
-export type MainTab = "plan" | "explore" | "reels" | "saved" | "trip";
+export type MainTab = "plan" | "explore" | "reels" | "passes" | "saved" | "trip";
 
-const SECTIONS: Array<[MainTab, string, Icon]> = [
+const SECTIONS: Array<[Exclude<MainTab, "passes">, string, Icon]> = [
   ["plan", "Plan", CalendarDays],
   ["explore", "Explore", Compass],
   ["reels", "Reels", Clapperboard],
@@ -35,25 +37,32 @@ const SECTIONS: Array<[MainTab, string, Icon]> = [
 ];
 
 /** Where a tab stands in the bar, for the side its content comes in from */
-export const placeOfTab = (tab: MainTab) => SECTIONS.findIndex(([id]) => id === tab);
+export const placeOfTab = (tab: MainTab) =>
+  tab === "passes" ? 2 : SECTIONS.findIndex(([id]) => id === tab);
 
 export const isMainTab = (value: string): value is MainTab =>
-  SECTIONS.some(([id]) => id === value);
+  value === "passes" || SECTIONS.some(([id]) => id === value);
 
 export const Navigation = memo(function Navigation({
   tab,
+  centerSlot,
   tripId,
   savedCount,
   onChange,
+  onSwapCenter,
 }: {
   tab: MainTab;
+  centerSlot: CenterSlot;
   tripId: string;
   savedCount: number;
   onChange: (tab: MainTab) => void;
+  onSwapCenter: (slot: CenterSlot) => void;
 }) {
   const barRef = useRef<HTMLElement>(null);
   const at = placeOfTab(tab);
   const nudge = useJelly(barRef, at);
+  // While Reels is open, the centre slot always shows Reels; otherwise show the device's choice
+  const shownCenter: CenterSlot = tab === "reels" ? "reels" : tab === "passes" ? "passes" : centerSlot;
   const was = useRef({ tripId, savedCount });
   // A place that gets saved shows where it went
   useEffect(() => {
@@ -83,21 +92,35 @@ export const Navigation = memo(function Navigation({
           <i />
         </span>
       </span>
-      {SECTIONS.map(([id, label, Icon]) => (
-        <button
-          key={id}
-          type="button"
-          data-tab={id}
-          aria-current={id === tab ? "page" : undefined}
-          onClick={() => {
-            if (id === tab) nudge();
-            onChange(id);
-          }}
-        >
-          <Icon aria-hidden="true" />
-          <span>{label}</span>
-        </button>
-      ))}
+      {SECTIONS.map(([id, label, Icon]) =>
+        id === "reels" ? (
+          <CenterTab
+            key="center"
+            shown={shownCenter}
+            active={tab === "reels" || tab === "passes"}
+            onSelect={(slot) => onChange(slot)}
+            onSwap={(next) => {
+              onSwapCenter(next);
+              onChange(next);
+            }}
+            onNudge={nudge}
+          />
+        ) : (
+          <button
+            key={id}
+            type="button"
+            data-tab={id}
+            aria-current={id === tab ? "page" : undefined}
+            onClick={() => {
+              if (id === tab) nudge();
+              onChange(id);
+            }}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        )
+      )}
     </nav>
   );
 });

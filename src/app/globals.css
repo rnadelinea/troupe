@@ -11,6 +11,7 @@
 @import "../styles/late.css" layer(components);
 @import "../styles/reels.css" layer(components);
 @import "../styles/tickets.css" layer(components);
+@import "../styles/passes.css" layer(components);
 @import "../styles/editor.css" layer(components);
 @import "../styles/plan.css" layer(components);
 @import "../styles/legal.css" layer(components);

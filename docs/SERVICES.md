@@ -18,12 +18,12 @@ Checked 2026-12-29 · USD · **—** means no verified number · Paid prices are
 | [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) | Converts prices to PHP | Open endpoint updates daily · separate keyed free plan 1,500 requests/month | [$10/30k or $30/125k per month · 14-day Pro trial](https://www.exchangerate-api.com/) |
 | [OpenFreeMap](https://openfreemap.org/) | Serves map tiles | $0 · unlimited published requests | — |
 | [Photon](https://github.com/komoot/photon#demo-server) | Searches places and cities | $0 demo · occasional use | — |
-| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Fallback place search | $0 · 1 request/s maximum · autocomplete prohibited | — |
+| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Fallback place search and on-demand local-script lookup for driver cards | $0 · 1 request/s maximum · autocomplete prohibited | — |
 | [Overpass](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html) and [Private.coffee](https://overpass.private.coffee/) | Finds places and station exits | $0 · main host guidance 10k requests/day and 1 GB/day · mirror fair use | — |
 | [FOSSGIS Valhalla](https://valhalla.github.io/valhalla/#demo-server) | Calculates walking times to stations | $0 public demo · app waits 1 s between lookups | — |
 | [Wikipedia and Wikimedia Commons](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Finds places, photos and credits | $0 · 10 requests/min unidentified · 200/min for browsers or identified bots | — |
 | [Korea Public Data Portal](https://www.data.go.kr/) and [Seoul Open Data](https://data.seoul.go.kr/) | Downloads timetables, bus data and fares | $0 public downloads | — |
-| Wikidata, Korea National Railway and Seoul Metro | Supply bundled station and timetable data | — | — |
+| [Wikidata](https://www.wikidata.org/), Korea National Railway and Seoul Metro | Supply bundled station, timetable and local-script place name data | $0 CC0 | — |
 | Google Maps and NAVER Map | Open directions | — | — |
 | YouTube, Instagram, Facebook and TikTok | Display embeds, covers and reel metadata | — | — |
 | Klook | Opens activity listings and refreshes price snapshots | — | Booking prices vary |

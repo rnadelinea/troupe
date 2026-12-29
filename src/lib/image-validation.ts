@@ -61,6 +61,10 @@ export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): Ima
   if (!parsed) return null;
   const source = raw as Record<string, unknown>;
   if (typeof source.id !== "string" || !IMAGE_ID_RE.test(source.id)) return null;
+  const stopId =
+    typeof source.stopId === "string" && source.stopId.trim().length > 0 && source.stopId.length <= 128
+      ? source.stopId.trim()
+      : undefined;
   return {
     id: source.id,
     label: clampText(source.label, "Photo", 120),
@@ -70,5 +74,6 @@ export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): Ima
     sizeBytes: parsed.sizeBytes,
     uploadedBy: clampText(source.uploadedBy, "Imported", 128),
     uploadedAt: validIsoDate(source.uploadedAt),
+    ...(stopId ? { stopId } : {}),
   };
 }

@@ -8,6 +8,7 @@ mkdirSync(to, { recursive: true });
 
 const files = [
   "zxing-wasm/dist/reader/zxing_reader.wasm",
+  "zxing-wasm/dist/writer/zxing_writer.wasm",
   "pdfjs-dist/legacy/build/pdf.min.mjs",
   "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
   "tesseract.js/dist/worker.min.js",
