@@ -79,3 +79,124 @@
   fill: currentColor;
 }
 .dots circle { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* The same three, holding on to the top of an open code */
+.pass-pals {
+  position: absolute;
+  bottom: 100%;
+  /* Not moved with translate: that would keep the friends from going behind the card and their hands over it */
+  left: calc(50% - 84px);
+  width: 168px;
+  height: 0;
+}
+
+.pass-pals .pal {
+  z-index: -1;
+  top: -29px;
+  width: 40px;
+  height: 40px;
+}
+
+/* In the frame's colour, so blue still shows on a blue pass */
+.pass-pals .pal-body { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--card) 74%, white); }
+
+.pass-pals .pal-0 { left: 6px; }
+.pass-pals .pal-1 { left: 64px; }
+.pass-pals .pal-2 { left: 122px; }
+
+.pal-hands span {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: 6px;
+  display: flex;
+  justify-content: space-between;
+  width: 40px;
+  padding-inline: 1px;
+}
+.pal-hands span:nth-child(2) { left: 64px; }
+.pal-hands span:nth-child(3) { left: 122px; }
+.pal-hands i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cf3f2a;
+}
+.pal-hands span:nth-child(2) i { background: #efa23e; }
+.pal-hands span:nth-child(3) i { background: #3f78b5; }
+
+/* Down behind the card until their pass is in front */
+.pass-pals .pal { transform: translateY(46px); }
+.pass-pals[data-up] .pal { transform: none; }
+.pal-hands i { scale: 0; }
+.pass-pals[data-up] .pal-hands i { scale: 1; }
+.pass-pals:not([data-up]) * { animation-play-state: paused; }
+.pass-pals .pal-eyes { translate: var(--look, 0 0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pass-pals .pal { transition: transform 0.2s cubic-bezier(0.5, 0, 0.8, 0.4); }
+  .pal-hands i { transition: scale 0.14s 0.1s ease-in; }
+  .pass-pals .pal-eyes { transition: translate 0.32s var(--spring); }
+
+  /* Hands first, one and then the other. Then red springs up, amber peeks before it dares, and blue slips once */
+  .pass-pals[data-up] .pal-hands i { animation: hand-up 0.34s 0.06s var(--spring) backwards; }
+  .pass-pals[data-up] .pal-hands i + i { animation-delay: 0.15s; }
+  .pass-pals[data-up] .pal-hands span:nth-child(2) i { animation-delay: 0.16s; }
+  .pass-pals[data-up] .pal-hands span:nth-child(2) i + i { animation-delay: 0.24s; }
+  .pass-pals[data-up] .pal-hands span:nth-child(3) i { animation-delay: 0.3s; }
+  .pass-pals[data-up] .pal-hands span:nth-child(3) i + i { animation-delay: 0.42s; }
+  .pass-pals[data-up] .pal-0 { animation: climb-spring 0.72s 0.2s backwards; }
+  .pass-pals[data-up] .pal-1 { animation: climb-peek 1.15s 0.28s backwards; }
+  .pass-pals[data-up] .pal-2 { animation: climb-slip 1.3s 0.44s backwards; }
+
+  @keyframes hand-up { from { scale: 0; } }
+
+  @keyframes climb-spring {
+    0% { transform: translateY(46px) scale(0.94, 1.06); animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1); }
+    42% { transform: translateY(-8px) scale(0.92, 1.12); animation-timing-function: cubic-bezier(0.45, 0, 0.6, 1); }
+    62% { transform: translateY(2px) scale(1.09, 0.9); animation-timing-function: ease-in-out; }
+    81% { transform: translateY(-1.5px) scale(0.98, 1.03); animation-timing-function: ease-in-out; }
+    100% { transform: none; }
+  }
+
+  @keyframes climb-peek {
+    0% { transform: translateY(46px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+    26% { transform: translateY(5px) scale(1.02, 0.98); }
+    52% { transform: translateY(6px) scale(1.04, 0.95); animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1); }
+    72% { transform: translateY(-5px) scale(0.94, 1.09); animation-timing-function: ease-in-out; }
+    86% { transform: translateY(1.5px) scale(1.05, 0.95); animation-timing-function: ease-in-out; }
+    100% { transform: none; }
+  }
+
+  @keyframes climb-slip {
+    0% { transform: translateY(46px); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+    27% { transform: translateY(8px) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+    41% { transform: translateY(23px) scale(0.93, 1.09); animation-timing-function: ease-out; }
+    50% { transform: translateY(20px) scale(1.04, 0.96); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+    80% { transform: translateY(-3px) scale(0.97, 1.05); animation-timing-function: ease-in-out; }
+    90% { transform: translateY(1px) scale(1.04, 0.96); animation-timing-function: ease-in-out; }
+    100% { transform: none; }
+  }
+
+  /* Settled, they glance about now and then. Amber mostly reads the code */
+  .pass-pals .pal-0 .pal-eyes { animation: glance-pals 7.5s 1.6s infinite; }
+  .pass-pals .pal-1 .pal-eyes { animation: glance-code 6.2s 0.55s infinite; }
+  .pass-pals .pal-2 .pal-eyes { animation: glance-slow 9s 2.6s infinite; }
+
+  @keyframes glance-pals {
+    0%, 30%, 58%, 100% { transform: none; }
+    33%, 55% { transform: translateX(4px); }
+  }
+  @keyframes glance-code {
+    0%, 14%, 30%, 100% { transform: none; }
+    2%, 6% { transform: translateX(-4px); }
+    8%, 12% { transform: translateX(4px); }
+    34%, 48% { transform: translate(-2px, 3px); }
+    51%, 74% { transform: translate(2.5px, 3px); }
+    78% { transform: none; }
+  }
+  @keyframes glance-slow {
+    0%, 52%, 82%, 100% { transform: none; }
+    58%, 76% { transform: translate(-4px, 1px); }
+  }
+}

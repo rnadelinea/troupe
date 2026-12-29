@@ -5,6 +5,7 @@ import { calm } from "@/lib/motion";
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { IconButton } from "@/components/Shell";
+import type { CardTint } from "@/lib/wallet";
 
 interface ModalSheetProps {
   open: boolean;
@@ -27,6 +28,8 @@ interface ModalSheetProps {
   cover?: React.ReactNode;
   /** The content opens with a photo that takes the cover's place, and shows the title itself */
   photoCover?: boolean;
+  /** The whole sheet in one colour, under content that shows the title itself */
+  tint?: CardTint;
   children: React.ReactNode;
 }
 
@@ -72,7 +75,7 @@ export function ModalSheet(props: ModalSheetProps) {
   // A sheet on its way out keeps the words it had, though what it was about may already be gone
   const shownRef = useRef(props);
   if (open && !leavingRef.current) shownRef.current = props;
-  const { title, subtitle, actions, notice, done, dirty, footer, cover, photoCover = false, children } =
+  const { title, subtitle, actions, notice, done, dirty, footer, cover, photoCover = false, tint, children } =
     open || exiting ? shownRef.current : props;
   const onBackRef = useRef(props.onBack);
   onBackRef.current = props.onBack;
@@ -384,6 +387,8 @@ export function ModalSheet(props: ModalSheetProps) {
       {(open || exiting) && <div
         ref={panelRef}
         className="popup"
+        data-tinted={tint ? "" : undefined}
+        style={tint && ({ "--card": tint.bg, "--card-ink": tint.ink } as React.CSSProperties)}
         onInput={() => {
           if (dirty === undefined) typedRef.current = Boolean(done);
           setHoldMessage(false);

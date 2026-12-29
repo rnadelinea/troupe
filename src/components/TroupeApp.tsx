@@ -1908,8 +1908,6 @@ export function TroupeApp() {
             key={activeTrip.id}
             trip={activeTrip}
             tools={accountButton}
-            firebaseUid={firebaseUid}
-            currentUserId={currentUser.id}
             unlockedLockIds={unlockedLockIds}
             showKeepButton={centerSlot === "reels" && !centerSwapped}
             onKeepInBar={() => swapCenterSlot("passes")}
@@ -1925,7 +1923,6 @@ export function TroupeApp() {
             }}
             onOpenAddTicket={on.openAddTicket}
             onOpenPassLock={on.openPassLock}
-            onUpdateFlightAttachments={on.updateFlightAttachments}
           />
         )}
 

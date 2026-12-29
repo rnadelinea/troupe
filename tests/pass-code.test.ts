@@ -11,6 +11,7 @@ import {
   sameBytes,
   unpackModules,
 } from "@/lib/pass-code";
+import { codeInk } from "@/lib/wallet";
 import type { PassCodeFormat } from "@/types/trip";
 
 async function rasterizeWithSharp(svg: string, width: number, height: number) {
@@ -136,4 +137,40 @@ test("pass resize steps start sharper than photo steps and PDF417 stays readable
   );
   assert.equal(found.length, 1);
   assert.ok(found[0].bytes && sameBytes(found[0].bytes, bytes));
+});
+
+test("the friendly QR scans at every size a phone draws it, in normal light and red light", async () => {
+  const texts = [
+    "TROUPE-USJ-2027",
+    "https://example.com/troupe/ticket/jp-winter-2027?seat=14A&gate=5",
+    "M1DOE/JANE           EABC123 MNLNGOJL 0078 031Y014A0021 100".repeat(2),
+  ];
+  let misses = 0;
+  let scans = 0;
+  await Promise.all(
+    texts.map(async (text) => {
+      const bytes = new TextEncoder().encode(text);
+      const draft = await buildVerifiedPassCode("QRCode", bytes, rasterizeWithSharp);
+      assert.ok(draft);
+      // Each in the ink of a different card: brown, yellow and green are the hardest under red light
+      const ink = codeInk(["#a05830", "#f7bb45", "#90c174"][texts.indexOf(text)]);
+      const svg = Buffer.from(buildPassCodeSvg(draft)!.replaceAll("#1b2230", ink));
+      for (const px of [220, 264, 340, 680, 1020]) {
+        for (const red of [false, true]) {
+          let image = sharp(svg).resize(px, px).flatten({ background: "#ffffff" });
+          // A laser or red-lit scanner sees only the red channel
+          if (red) image = sharp(await image.extractChannel("red").png().toBuffer()).toColourspace("srgb");
+          const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+          assert.equal(info.channels, 4);
+          const found = await readBarcodes(
+            { data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width: px, height: px } as ImageData,
+            { formats: ["QRCode"], tryHarder: true }
+          );
+          scans++;
+          if (!found[0]?.bytes || !sameBytes(found[0].bytes, bytes)) misses++;
+        }
+      }
+    })
+  );
+  assert.equal(misses, 0, `${misses} of ${scans} scans failed`);
 });

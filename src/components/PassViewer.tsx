@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Dots } from "@/components/Dots";
 import { Field } from "@/components/Field";
 import { BookingCode } from "@/components/Flights";
 import { Lock } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
-import { PassCode } from "@/components/PassCode";
+import { CodeCard, CodeHint } from "@/components/PassCode";
 import { PassUnlock } from "@/components/PassUnlock";
+import { PlaceIcon } from "@/components/PlaceIcon";
+import { tintStyle } from "@/components/WalletCards";
 import { useCanEdit } from "@/lib/can-edit";
+import { liftInto } from "@/lib/card-lift";
 import { stopName } from "@/lib/day-route";
 import { getTripImageDataUrl } from "@/lib/image-store";
 import { calm } from "@/lib/motion";
@@ -17,9 +20,11 @@ import {
   subscribePassKeyChanges,
   unsealPassCode,
 } from "@/lib/pass-lock";
-import { ticketStopMeta, type PassTicket } from "@/lib/passes";
+import type { PassTicket } from "@/lib/passes";
 import { formatDayShortDate } from "@/lib/trip-helpers";
+import { useCardLook } from "@/lib/use-card-look";
 import { useWakeLock } from "@/lib/use-wake-lock";
+import { passFacts, ticketArt, ticketTitle } from "@/lib/wallet";
 import type { SavedPassCode, Trip } from "@/types/trip";
 
 type DecodedState =
@@ -28,6 +33,32 @@ type DecodedState =
   | { status: "locked" }
   | { status: "older_lock" }
   | { status: "damaged" };
+
+/** One open pass: its name, what gets scanned, and the facts under it */
+function PassPage({ pass, focusing, children }: { pass: PassTicket; focusing?: boolean; children: ReactNode }) {
+  const { art, tint } = useCardLook()(ticketArt(pass));
+  const title = ticketTitle(pass);
+  return (
+    <article className="pass-slide" style={tintStyle(tint)} data-focusing={focusing ? "true" : undefined} aria-label={title}>
+      <header className="pass-name">
+        <PlaceIcon art={art} />
+        <div>
+          <h3>{title}</h3>
+          {pass.label !== title && <p>{pass.label}</p>}
+        </div>
+      </header>
+      <div className="pass-main">{children}</div>
+      <dl className="pass-facts">
+        {passFacts(pass).map(({ label, value, code }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{code ? <BookingCode value={value} /> : <span>{value}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}
 
 interface PassViewerProps {
   open: boolean;
@@ -105,7 +136,10 @@ export function PassViewer({
       setConfirmRemovePhoto(false);
       requestAnimationFrame(() => {
         const track = trackRef.current;
-        if (track) track.scrollTo({ left: start * track.clientWidth, behavior: "instant" });
+        if (!track) return;
+        track.scrollTo({ left: start * track.clientWidth, behavior: "instant" });
+        const panel = track.closest<HTMLElement>(".popup");
+        if (panel) liftInto(panel);
       });
     } else if (index >= passes.length && passes.length > 0) {
       setIndex(passes.length - 1);
@@ -119,7 +153,9 @@ export function PassViewer({
     if (track) {
       track.scrollTo({ left: clampedIndex * track.clientWidth, behavior: "instant" });
     }
-  }, [open, editing, clampedIndex]);
+    // Not when the index changes: that's a swipe under way, and this would cut it short
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editing, list.length]);
 
   // Refresh offline state & reload missing photos automatically when connection returns
   useEffect(() => {
@@ -278,6 +314,17 @@ export function PassViewer({
       (draftLabel.trim() !== active.label || draftLink !== initialLinkOf(active))
   );
 
+  const pipsRef = useRef<HTMLDivElement>(null);
+  const look = useCardLook();
+  // Up to four others wait at the bottom edge, one of each colour so every edge shows
+  const colours = new Set(active && [look(ticketArt(active)).tint.bg]);
+  const waiting = list
+    .filter((p) => {
+      const { bg } = look(ticketArt(p)).tint;
+      return !colours.has(bg) && colours.add(bg);
+    })
+    .slice(0, 4);
+
   const dayById = new Map(trip.days.map((d) => [d.id, d]));
   const selectableStops = trip.items.filter((i) => !i.ride && !i.flightPart);
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
@@ -295,6 +342,7 @@ export function PassViewer({
           : undefined
       }
       title={editing ? "Edit ticket" : active?.label || "Pass"}
+      tint={!editing && active ? look(ticketArt(active)).tint : undefined}
       dirty={editDirty}
       done={
         editing ? (
@@ -308,14 +356,6 @@ export function PassViewer({
           <button type="button" className="text-action" onClick={startEdit}>
             Edit
           </button>
-        ) : undefined
-      }
-      footer={
-        !editing && active?.bookingRef ? (
-          <div className="flex w-full items-center justify-between">
-            <span className="text-sm text-muted">Booking code</span>
-            <BookingCode value={active.bookingRef} />
-          </div>
         ) : undefined
       }
     >
@@ -403,49 +443,43 @@ export function PassViewer({
             onScroll={(e) => {
               const el = e.currentTarget;
               if (!el.clientWidth) return;
+              // The pill reaches for the next dot before it lets go of the last
+              const at = Math.max(0, Math.min(list.length - 1, el.scrollLeft / el.clientWidth));
+              const part = at % 1;
+              pipsRef.current?.style.setProperty("--from", String(Math.floor(at) + Math.max(0, part * 2 - 1)));
+              pipsRef.current?.style.setProperty("--to", String(Math.floor(at) + Math.min(1, part * 2)));
               const next = Math.round(el.scrollLeft / el.clientWidth);
-              if (next !== index && next >= 0 && next < list.length) setIndex(next);
+              if (next === index || next < 0 || next >= list.length) return;
+              setIndex(next);
+              navigator.vibrate?.(5);
             }}
           >
             {list.map((pass, i) => {
-              const sub = ticketStopMeta(pass);
               if (pass.kind === "code") {
                 const decoded = decodedMap[pass.id];
                 const isCurrent = i === clampedIndex;
                 if (!pass.code.sealed) {
                   return (
-                    <div key={pass.id} className="pass-slide">
-                      <PassCode code={pass.code} subtitle={sub || undefined} />
-                    </div>
+                    <PassPage key={pass.id} pass={pass}>
+                      <CodeCard code={pass.code} front={isCurrent} />
+                      <CodeHint code={pass.code} />
+                    </PassPage>
                   );
                 }
                 if (decoded?.status === "unlocked") {
                   return (
-                    <div key={pass.id} className="pass-slide">
-                      <PassCode code={decoded.code} subtitle={sub || undefined} />
-                    </div>
+                    <PassPage key={pass.id} pass={pass}>
+                      <CodeCard code={decoded.code} front={isCurrent} fresh />
+                      <CodeHint code={decoded.code} />
+                    </PassPage>
                   );
                 }
                 const older =
                   decoded?.status === "older_lock" ||
                   Boolean(trip.passLock && pass.code.sealed.lockId !== trip.passLock.id && decoded?.status !== "damaged");
                 return (
-                  <div
-                    key={pass.id}
-                    className="pass-slide"
-                    data-focusing={isCurrent && unlockFocused ? "true" : undefined}
-                  >
-                    <article className="code-ticket" data-format={pass.code.format} aria-label={pass.label}>
-                      <div className="code-ticket-strip" aria-hidden="true" />
-                      <header className="code-ticket-head">
-                        <h3 className="code-ticket-title">{pass.label}</h3>
-                        {sub && <p className="code-ticket-sub">{sub}</p>}
-                      </header>
-                      <div className="code-ticket-cut" aria-hidden="true">
-                        <span className="code-ticket-notch left" />
-                        <span className="code-ticket-notch right" />
-                      </div>
-                      <div className="code-ticket-body">
+                  <PassPage key={pass.id} pass={pass} focusing={isCurrent && unlockFocused}>
+                      <div className="pass-sealed">
                         {!decoded ? (
                           <div className="pass-locked-placeholder">
                             <Dots />
@@ -517,13 +551,12 @@ export function PassViewer({
                           </div>
                         )}
                       </div>
-                    </article>
-                  </div>
+                  </PassPage>
                 );
               }
               const state = urls[pass.id] ?? "loading";
               return (
-                <div key={pass.id} className="pass-slide">
+                <PassPage key={pass.id} pass={pass}>
                   <div className="pass-photo-frame">
                     {state === "loading" ? (
                       <Dots />
@@ -549,13 +582,13 @@ export function PassViewer({
                       </div>
                     )}
                   </div>
-                </div>
+                </PassPage>
               );
             })}
           </div>
 
-          {list.length > 1 && (
-            <div className="pips" role="group" aria-label="Passes">
+          {list.length > 1 && list.length <= 12 && (
+            <div ref={pipsRef} className="pips" role="group" aria-label="Passes">
               {list.map((p, i) => (
                 <button
                   key={p.id}
@@ -575,6 +608,14 @@ export function PassViewer({
                 />
               ))}
             </div>
+          )}
+
+          {waiting.length > 0 && (
+            <button type="button" className="pass-waiting" aria-label="Show all passes" onClick={onClose}>
+              {waiting.map((p) => (
+                <span key={p.id} style={tintStyle(look(ticketArt(p)).tint)} />
+              ))}
+            </button>
           )}
         </div>
       )}

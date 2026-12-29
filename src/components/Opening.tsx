@@ -129,6 +129,35 @@ const Wear = ({ children }: { children: ReactNode }) => (
   <svg className="pal-wear" viewBox="0 0 22 22" fill="none">{children}</svg>
 );
 
+/** The same three, peeking over the top of an open code. They stay off its white edge, which scanners need clear */
+export function PassPals({ up }: { up: boolean }) {
+  const { wear, shades } = SCENES[document.documentElement.dataset.season ?? "winter"] ?? SCENES.winter;
+  return (
+    <div className="pass-pals" data-up={up ? "" : undefined} aria-hidden="true">
+      {wear.map((clothes, i) => (
+        <div key={i} className={`pal pal-${i}`}>
+          <span className="pal-body" />
+          <span className="pal-eyes">
+            <i />
+            <i />
+            {i === 2 && shades && <Wear>{shades}</Wear>}
+          </span>
+          {clothes && <Wear>{clothes}</Wear>}
+        </div>
+      ))}
+      {/* Their hands go over the card's edge, and the rest of them behind it */}
+      <div className="pal-hands">
+        {wear.map((_, i) => (
+          <span key={i}>
+            <i />
+            <i />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The startup screen. All four seasons are in the page, and the one in `data-season` shows */
 export function Opening() {
   return (
