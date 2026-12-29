@@ -80,6 +80,8 @@ export interface TripDay {
   transferToCity?: string;
   notes?: string;
   lastTrain?: LastTrain;
+  /** Suggested rides nobody wants, each by the two stops it's between, as rideKey writes them */
+  hiddenRides?: string[];
   /** Its stops stay as they are: none come, go or change time */
   locked?: boolean;
 }

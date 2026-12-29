@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { busNear, type BusNet } from "@/lib/buses";
 import { priced, type Fares } from "@/lib/fares";
-import { doorToDoor, savedLegs, suggestRides, transferNote, typedRide, walkFromStation, walkToStation, waysAround } from "@/lib/suggest-ride";
+import { doorToDoor, rideKey, savedLegs, suggestRides, transferNote, typedRide, walkFromStation, walkToStation, waysAround } from "@/lib/suggest-ride";
 import { isCurrent, onFoot, rideBetween, rideNear, stationNamed, type Network, type WalkNet } from "@/lib/transit";
 import type { Trip } from "@/types/trip";
 
@@ -276,4 +276,15 @@ test("a door-to-door time needs both walks", () => {
   assert.equal(doorToDoor(10, 10, { minutes: 9 }), 29);
   assert.equal(doorToDoor(10, 0, { minutes: 9 }), undefined);
   assert.equal(doorToDoor(10, 10, undefined), undefined);
+});
+
+test("a hidden suggestion stays away for those two stops only", () => {
+  const { trip, day } = plan([{ id: "palace", start: 600, at: palace }, { id: "tower", start: 840, at: tower }]);
+  const ride = suggestRides(trip, day, [seoul]).get("palace")!;
+  assert.equal(rideKey(ride), "palace>tower");
+  const hidden = { ...day, hiddenRides: [rideKey(ride)] };
+  assert.equal(suggestRides(trip, hidden, [seoul]).size, 0);
+  assert.equal(suggestRides(trip, hidden, [seoul], true).size, 1, "transit dragged in still fills itself in");
+  const other = plan([{ id: "palace", start: 600, at: palace }, { id: "mall", start: 840, at: tower }]);
+  assert.equal(suggestRides(other.trip, { ...other.day, hiddenRides: hidden.hiddenRides }, [seoul]).size, 1);
 });

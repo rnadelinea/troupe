@@ -16,7 +16,7 @@ import { savedCurrency, SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { calm, passOn } from "@/lib/motion";
 import { MapAnchor } from "@/components/plan/MapLinks";
 import { mapLinks } from "@/lib/map-links";
-import { doorToDoor, mapEnds, savedLegs, transferNote, typedRide, walkFromStation, walkToStation, waysAround, type RideSuggestion } from "@/lib/suggest-ride";
+import { doorToDoor, mapEnds, rideKey, savedLegs, transferNote, typedRide, walkFromStation, walkToStation, waysAround, type RideSuggestion } from "@/lib/suggest-ride";
 import { fullName } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
 import { rideName } from "@/lib/ride";
@@ -121,7 +121,7 @@ export interface RideDraft {
   edits?: RideEdits;
 }
 
-export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRemove, onClose }: {
+export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRemove, onHide, onClose }: {
   trip: Trip;
   draft: RideDraft;
   userId: string;
@@ -131,6 +131,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   onNext: (saved: ItineraryItem) => void;
   onBack: (edits: RideEdits) => void;
   onRemove: (item: ItineraryItem) => void;
+  /** Stops suggesting it */
+  onHide: (ride: RideSuggestion) => void;
   onClose: () => void;
 }) {
   const canEdit = useCanEdit();
@@ -462,6 +464,8 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
         </div>
         {canEdit && !removed && <div className="slip"><LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} /></div>}
         {item && canEdit && !removed && !locked && !dayLocked && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove({ ...item, locked }); dismissSheet(e.currentTarget); }}>Remove transit</button>}
+        {suggestion && !item && canEdit && !dayLocked && !day?.hiddenRides?.includes(rideKey(suggestion)) &&
+          <button type="button" className="sheet-row ride-hide" onClick={e => { onHide(suggestion); dismissSheet(e.currentTarget); }}>Hide this suggestion</button>}
         </fieldset>
       </form>
     </ModalSheet>

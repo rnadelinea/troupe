@@ -170,3 +170,23 @@ test("handleSaveItemDetail and scheduleItem return boolean reflecting whether th
   const copyViewer = makeHarness(base, { viewer: true });
   assert.equal(planEdits(copyViewer.ctx).scheduleItem(item, false), false);
 });
+
+test("handleHideRide remembers a ride once, can be undone, and leaves locked days and viewers alone", () => {
+  const base = makeBaseTrip();
+  const day = base.days[0] = { ...base.days[0], locked: undefined };
+  const ride = { dayId: day.id, fromId: "a", toId: "b", from: "A Station", to: "B Station" };
+
+  const editor = makeHarness(base);
+  planEdits(editor.ctx).handleHideRide(ride);
+  planEdits(editor.ctx).handleHideRide(ride);
+  assert.deepEqual(editor.getTrip().days[0].hiddenRides, ["a>b"]);
+  assert.deepEqual(editor.toasts[0], { message: "Suggestion hidden", canUndo: true });
+
+  const locked = makeHarness({ ...base, days: [{ ...day, locked: true }, ...base.days.slice(1)] });
+  planEdits(locked.ctx).handleHideRide(ride);
+  assert.equal(locked.getTrip().days[0].hiddenRides, undefined);
+
+  const viewer = makeHarness(base, { viewer: true });
+  planEdits(viewer.ctx).handleHideRide(ride);
+  assert.equal(viewer.toasts.length, 0);
+});

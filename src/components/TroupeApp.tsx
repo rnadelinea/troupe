@@ -892,6 +892,7 @@ export function TroupeApp() {
     handleFindSpot,
     scheduleItem,
     handleDeleteItem,
+    handleHideRide,
     handleAddDay,
     handleUpdateDay,
   } = planEdits(edit);
@@ -1437,9 +1438,9 @@ export function TroupeApp() {
     if (day.locked) return showToast(dayLockedMessage(day));
     const at = start ?? nextStart(activeTrip, day, minutesIfToday(day));
     const planned = withFlightStops(activeTrip);
-    // Dropped where there's a good way from one stop to the next, it starts as that ride
+    // Dropped where there's a good way from one stop to the next, it starts as that ride, even one that was hidden
     const before = getSortedDayTimedItems(planned, dayId).filter((s) => s.startMinutes < at).at(-1);
-    const found = suggestion ?? (before && suggestRides(planned, day, networksOf(day)).get(before.id));
+    const found = suggestion ?? (before && suggestRides(planned, day, networksOf(day), true).get(before.id));
     setRideDraft({ dayId, start: at, ...(found ? { from: found.from, to: found.to, mode: found.mode, suggestion: found } : rideEnds(planned, dayId, at)) });
   }
   /** The sheet stays open for the ride after the one just saved */
@@ -1722,6 +1723,7 @@ export function TroupeApp() {
           onNext={nextRide}
           onBack={previousRide}
           onRemove={handleDeleteItem}
+          onHide={handleHideRide}
           onSave={(item, moved) => {
             if (rideDraft.item) {
               const change = Boolean(item.locked) === Boolean(rideDraft.item.locked) ? "Updated" : item.locked ? "Locked" : "Unlocked";

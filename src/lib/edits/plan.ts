@@ -3,6 +3,7 @@ import { resolveCityMeta } from "@/lib/city-catalog";
 import { searchPlacesClient } from "@/lib/client-services";
 import { kmBetween, matchByAddress, matchByName, sameName, spotOf, stopName } from "@/lib/day-route";
 import { lostRide, withRideNote } from "@/lib/ride-ends";
+import { rideKey, type RideSuggestion } from "@/lib/suggest-ride";
 import { withBackupIn, withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
@@ -330,6 +331,27 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     if (saved) showToast(`Removed ${item.title}${!item.ride && lostRide(activeTrip, saved) ? " and its transit" : ""}`, true);
   }
 
+  function handleHideRide(ride: Pick<RideSuggestion, "dayId" | "fromId" | "toId" | "from" | "to">) {
+    const day = activeTrip.days.find((d) => d.id === ride.dayId);
+    if (!day) return showToast("That day was removed.");
+    if (day.locked) return showToast(`Unlock ${formatDayShortDate(day.date)} to change it`);
+    const key = rideKey(ride);
+    const event = createActivityEvent({
+      tripId: activeTrip.id,
+      actorId: currentUser.id,
+      actionType: "day_city_updated",
+      dayId: day.id,
+      summary: `hid suggested transit on ${formatDayShortDate(day.date)}`,
+      detail: `${ride.from} to ${ride.to}`,
+    });
+    const saved = mutateActiveTrip((t) => ({
+      ...t,
+      days: t.days.map((d) => (d.id === day.id ? { ...d, hiddenRides: [...new Set([...(d.hiddenRides ?? []), key])] } : d)),
+      activityLog: [event, ...t.activityLog],
+    }));
+    if (saved) showToast("Suggestion hidden", true);
+  }
+
   function handleAddDay() {
     if (activeTrip.days.length >= MAX_DAYS) return showToast(`Trips can have up to ${MAX_DAYS} days.`);
     const lastDay = activeTrip.days[activeTrip.days.length - 1];
@@ -394,6 +416,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     handleFindSpot,
     scheduleItem,
     handleDeleteItem,
+    handleHideRide,
     handleAddDay,
     handleUpdateDay,
   };

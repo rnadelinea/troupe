@@ -170,6 +170,7 @@
 .map-links a + a { border-left: 1px solid var(--line); }
 .map-links svg { width: 15px; height: 15px; }
 .map-links:first-child { border-top: 0; }
+.sheet-row.ride-hide { min-height: 44px; color: var(--muted); }
 .ride-next:disabled { color: var(--hint); }
 .ride-route {
   position: relative;

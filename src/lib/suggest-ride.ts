@@ -28,9 +28,13 @@ export interface Way extends Omit<SubwayRide, "operator" | "line" | "waiting"> {
 
 export interface RideSuggestion extends Way {
   dayId: string;
-  /** The stop it leaves from */
+  /** The stops it's between */
   fromId: string;
+  toId: string;
 }
+
+/** A hidden suggestion stays hidden for these two stops, and any other pair still gets one */
+export const rideKey = ({ fromId, toId }: Pick<RideSuggestion, "fromId" | "toId">) => `${fromId}>${toId}`;
 
 /** People leave on the fives */
 const STEP = 5;
@@ -82,8 +86,8 @@ const runsAt = (start: number, minutes: number) => start >= RUNS.from && start +
 const placed = (stop?: RouteStop): stop is Placed => Boolean(stop?.spot);
 const endOf = ({ item }: RouteStop) => item.startMinutes + item.durationMinutes;
 
-/** The best way between each two stops with nothing planned between them, by the id of the stop it leaves from */
-export function suggestRides(trip: Trip, day: TripDay, nets: Network[]): Map<string, RideSuggestion> {
+/** The best way between each two stops with nothing planned between them, by the id of the stop it leaves from. `hidden`: also the ones someone hid */
+export function suggestRides(trip: Trip, day: TripDay, nets: Network[], hidden = false): Map<string, RideSuggestion> {
   const found = new Map<string, RideSuggestion>();
   if (!nets.length) return found;
   const order = getSortedDayTimedItems(trip, day.id).map((item) => item.id);
@@ -93,9 +97,11 @@ export function suggestRides(trip: Trip, day: TripDay, nets: Network[]): Map<str
     if (!placed(from) || !placed(to) || to.ride) return;
     // Something that isn't on the map, such as the flight itself, is in between
     if (order.indexOf(to.item.id) !== order.indexOf(from.item.id) + 1) return;
+    const ends = { fromId: from.item.id, toId: to.item.id };
+    if (!hidden && day.hiddenRides?.includes(rideKey(ends))) return;
     for (const net of nets) {
       const { best } = waysBetween(net, day, from, to, endOf(from));
-      if (best) return void found.set(from.item.id, { ...best, dayId: day.id, fromId: from.item.id });
+      if (best) return void found.set(from.item.id, { ...best, dayId: day.id, ...ends });
     }
   });
   return found;
