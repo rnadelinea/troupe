@@ -88,6 +88,15 @@
 .planned-stop {
   grid-template-columns: 54px minmax(0, 1fr) 40px;
 }
+.stop-address {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .stop-label time span {
   color: var(--muted);
   font-weight: 400;

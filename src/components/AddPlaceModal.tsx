@@ -15,7 +15,7 @@ import { KlookSearchPane } from "@/components/add-place/KlookSearchPane";
 import { CustomPlaceForm } from "@/components/add-place/CustomPlaceForm";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { savedPlaceLookup } from "@/lib/place-match";
-import type { StayDraft } from "@/lib/stay-reader";
+import { stayNotes, type StayDraft } from "@/lib/stay-reader";
 import {
   placeResultToSavedPlace,
   searchPlacesClient,
@@ -189,6 +189,7 @@ export function AddPlaceModal({
       setCustomCategory("stay");
       setCustomAddress(draft.address ?? "");
       setCustomNights(draft.nights);
+      setCustomNotes(stayNotes(draft));
     }
     setPlaceQuery("");
     setKlookInput("");

@@ -121,6 +121,33 @@ export interface ItemVoucherLink {
   url: string;
 }
 
+/** A hotel stay as its booking confirmation words it. Card and member numbers are never kept. */
+export interface StayBooking {
+  name: string;
+  /** The hotel's own script, for the driver card */
+  localName?: string;
+  address?: string;
+  localAddress?: string;
+  checkIn: string;
+  checkOut: string;
+  reference?: string;
+  bookedWith?: string;
+  phone?: string;
+  /** Whose name it is under */
+  guest?: string;
+  room?: string;
+  rooms?: number;
+  adults?: number;
+  children?: number;
+  extraBeds?: number;
+  cancellation?: string;
+  included?: string;
+  requests?: string;
+  /** What to have ready at the desk */
+  bring?: string;
+  cityTax?: true;
+}
+
 export interface ImageAttachment {
   id: string;
   label: string;
@@ -134,6 +161,8 @@ export interface ImageAttachment {
   cloud?: true;
   /** Optional scheduled stop this booking screenshot belongs to */
   stopId?: string;
+  /** What the PDF this came from says about a hotel stay */
+  booking?: StayBooking;
   /** Flagged when a flight upload isn't a valid boarding pass, so it stays out of Passes */
   notBoardingPass?: true;
   /** Inline preview / local-only cache (stripped before saving main trip doc to Firestore) */

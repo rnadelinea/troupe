@@ -83,6 +83,15 @@ export function passFacts(ticket: PassTicket): PassFact[] {
   } else {
     facts.push({ label: "For", value: "Whole trip" });
   }
+  const booking = ticket.kind === "photo" ? ticket.attachment.booking : undefined;
+  if (booking) {
+    facts.push(
+      { label: "Guest", value: booking.guest ?? "" },
+      { label: "Room", value: booking.room ?? "" },
+      { label: "Phone", value: booking.phone ?? "" },
+      { label: "Booking", value: booking.reference ?? "", code: true },
+    );
+  }
   if (ticket.bookingRef) facts.push({ label: "Booking", value: ticket.bookingRef, code: true });
   return facts.filter((f) => f.value);
 }

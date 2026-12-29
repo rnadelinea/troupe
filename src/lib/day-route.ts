@@ -134,7 +134,9 @@ export const sameName = (a: string, b: string) => wordsOf(a).join("") === wordsO
 /** The search result a typed address means: one that has all of its first part */
 export function matchByAddress<T extends { name: string; address: string }>(typed: string, city: string, results: T[]): T | undefined {
   const cityWords = wordsOf(city);
-  const asked = wordsOf(typed.split(",")[0]).filter((w) => !cityWords.includes(w));
+  // "13, Higashikujo" starts with a number that says nothing by itself
+  const part = typed.split(",").find((p) => /\p{L}/u.test(p)) ?? "";
+  const asked = wordsOf(part).filter((w) => !cityWords.includes(w));
   return asked.length ? results.find((r) => {
     const found = wordsOf(`${r.name} ${r.address}`);
     return asked.every((w) => found.includes(w));

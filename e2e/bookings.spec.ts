@@ -23,25 +23,44 @@ test("a PDF booking is kept as a picture of each page", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "Can’t open that PDF" })).toBeVisible();
 });
 
-test("a hotel confirmation offers its stay, filled in", async ({ page }) => {
+const hotel = (arrival: string, departure: string) => {
   const doc = new jsPDF();
-  const lines = [["Property :", "Sea View Hotel"], ["Address :", "1 Harbor Road, Seoul"], ["Arrival :", "April 5, 2027"], ["Departure :", "April 7, 2027"]];
+  const lines = [["Booking ID :", "1234567890"], ["Property :", "Sea View Hotel"], ["Address :", "1 Harbor Road, Seoul"], ["Arrival :", arrival], ["Departure :", departure]];
   lines.forEach(([label, value], i) => {
     doc.text(label, 20, 20 + i * 15);
     doc.text(value, 70, 20 + i * 15);
   });
+  return pdf("Booking 123.pdf", Buffer.from(doc.output("arraybuffer")));
+};
 
+test("a hotel confirmation keeps its details and offers its stay, filled in", async ({ page }) => {
   await newTrip(page);
   await tab(page, "Trip").click();
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Upload" }).click();
-  await (await chooser).setFiles(pdf("Booking 123.pdf", Buffer.from(doc.output("arraybuffer"))));
+  await (await chooser).setFiles(hotel("April 5, 2027", "April 7, 2027"));
 
   const sheet = page.getByRole("dialog", { name: "Add a place" });
   await expect(sheet.getByRole("textbox", { name: "Name" })).toHaveValue("Sea View Hotel");
   await sheet.getByRole("button", { name: "Add to Apr 5" }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.getByTitle("View Sea View Hotel")).toBeVisible();
+  await expect(page.getByRole("article", { name: "Sea View Hotel" })).toContainText("1234567890");
   await tab(page, "Plan").click();
-  await expect(page.getByText("Check in at Sea View Hotel")).toBeVisible();
+  const stop = page.getByRole("button", { name: /Check in at Sea View Hotel/ });
+  await expect(stop).toContainText("1 Harbor Road, Seoul");
+  await page.getByRole("button", { name: "Ticket", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("1234567890")).toBeVisible();
+});
+
+test("a hotel outside the trip keeps its details", async ({ page }) => {
+  await newTrip(page);
+  await tab(page, "Trip").click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Upload" }).click();
+  await (await chooser).setFiles(hotel("June 5, 2027", "June 7, 2027"));
+  await expect(page.getByText(/Jun 5 isn’t a night of this trip/)).toBeVisible();
+  await page.getByRole("button", { name: "View Sea View Hotel" }).click();
+  const sheet = page.getByRole("dialog", { name: "Booking" });
+  await expect(sheet).toContainText("1 Harbor Road, Seoul");
+  await expect(sheet.getByRole("button", { name: "Add to plan" })).toBeVisible();
 });

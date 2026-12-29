@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Dots } from "@/components/Dots";
 import { Field } from "@/components/Field";
-import { BookingCode } from "@/components/Flights";
+import { BookingCode } from "@/components/BookingCode";
 import { Lock } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
 import { CodeCard, CodeHint } from "@/components/PassCode";

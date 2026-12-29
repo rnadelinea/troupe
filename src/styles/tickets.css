@@ -238,3 +238,42 @@
   position: relative;
   pointer-events: auto;
 }
+
+/* A hotel booking read from its PDF */
+.booking-stay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 4px;
+}
+.booking-stay b {
+  font-weight: 600;
+}
+.booking-stay span {
+  color: var(--muted);
+}
+.stay-facts > div {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding-block: 8px;
+}
+.stay-facts dt {
+  flex: none;
+}
+.stay-facts dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.stay-facts dd small {
+  display: block;
+  font-size: var(--size-small);
+}
+.stay-facts a {
+  color: var(--accent);
+}

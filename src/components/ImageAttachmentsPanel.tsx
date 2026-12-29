@@ -19,6 +19,7 @@ import type { PhotoChange } from "@/lib/edits/attachments";
 import { useDraftField } from "@/lib/use-draft";
 import { ModalSheet } from "@/components/ModalSheet";
 import { IconButton } from "@/components/Shell";
+import { StayBookingCard, StayBookingFacts } from "@/components/StayBookingCard";
 import type { StayBooking } from "@/lib/stay-reader";
 import type { ImageAttachment } from "@/types/trip";
 
@@ -81,6 +82,8 @@ export function ImageAttachmentsPanel({
   const [webResults, setWebResults] = useState<InternetPhotoCandidate[]>([]);
   const [importingId, setImportingId] = useState<string | null>(null);
   const saving = uploading || Boolean(importingId);
+  /** Those not drawn as a ticket */
+  const pictures = compact ? attachments : attachments.filter((a) => !a.booking);
   const canAdd = canEdit && attachments.length < maxImages;
   const search = useRef(0);
 
@@ -145,7 +148,7 @@ export function ImageAttachmentsPanel({
       let failed = 0;
       let problem = "";
       const pictures: File[] = [];
-      let booked: { stay: StayBooking; pictures: File[] } | undefined;
+      const stays: Array<{ stay: StayBooking; pictures: File[] }> = [];
       for (const file of files) {
         if (!acceptPdf || !isPdf(file)) {
           pictures.push(file);
@@ -154,7 +157,7 @@ export function ImageAttachmentsPanel({
         try {
           const pdf = await pdfPictures(file);
           pictures.push(...pdf.pictures);
-          if (pdf.stay) booked ??= { stay: pdf.stay, pictures: pdf.pictures };
+          if (pdf.stay) stays.push({ stay: pdf.stay, pictures: pdf.pictures });
           if (pdf.left) problem = `Only the first ${pdf.pictures.length} pages of that PDF were added.`;
         } catch (e) {
           problem = e instanceof ScanError ? e.message : "Couldn’t read that PDF. Check your connection and try again.";
@@ -177,7 +180,9 @@ export function ImageAttachmentsPanel({
           failed++;
           continue;
         }
-        newlyUploaded.push(att);
+        // The first page carries what the booking says
+        const booking = stays.find((s) => s.pictures[0] === file)?.stay;
+        newlyUploaded.push(booking ? { ...att, booking } : att);
         saved.push(file);
         if (att.localDataUrl) {
           setResolvedUrls((prev) => ({ ...prev, [att.id]: att.localDataUrl! }));
@@ -189,9 +194,11 @@ export function ImageAttachmentsPanel({
         void deleteTripImage(tripId, rejected.id, rejected.cloud);
       }
       if (count) onAdded?.(saved.slice(0, count), newlyUploaded.slice(0, count).map((a) => a.id));
-      if (booked) {
-        const ids = newlyUploaded.slice(0, count).filter((_, i) => booked.pictures.includes(saved[i])).map((a) => a.id);
-        if (ids.length) onStay?.(booked.stay, ids);
+      // One at a time: each opens a sheet to check
+      const first = stays[0];
+      if (first) {
+        const ids = newlyUploaded.slice(0, count).filter((_, i) => first.pictures.includes(saved[i])).map((a) => a.id);
+        if (ids.length) onStay?.(first.stay, ids);
       }
       if (problem) setErrorMsg(problem);
       else if (failed) setErrorMsg(`${failed === 1 ? "One photo" : `${failed} photos`} couldn’t be saved. Try JPG, PNG or WebP.`);
@@ -320,8 +327,11 @@ export function ImageAttachmentsPanel({
 
   return (
     <div className="space-y-2.5" onPaste={handlePaste}>
+      {attachments.map((att) => att.booking && !compact && (
+        <StayBookingCard key={att.id} stay={att.booking} onOpen={() => setPreviewId(att.id)} />
+      ))}
       {/* Thumbnails grid */}
-      {attachments.length > 0 && (
+      {pictures.length > 0 && (
         <div
           className={
             compact
@@ -329,7 +339,7 @@ export function ImageAttachmentsPanel({
               : "grid grid-cols-2 gap-2 sm:grid-cols-3"
           }
         >
-          {attachments.map((att) => {
+          {pictures.map((att) => {
             const src = resolvedUrls[att.id] ?? att.localDataUrl;
             return (
               <div
@@ -502,7 +512,7 @@ export function ImageAttachmentsPanel({
       <ModalSheet
         open={Boolean(lightboxImg)}
         onClose={() => setPreviewId(null)}
-        title="Image preview"
+        title={lightboxImg?.booking ? "Booking" : "Image preview"}
         actions={
           lightboxImg && (
             <>
@@ -535,6 +545,13 @@ export function ImageAttachmentsPanel({
               />
             </Field>
             </div>
+            {lightboxImg.booking && <StayBookingFacts stay={lightboxImg.booking} />}
+            {lightboxImg.booking && !lightboxImg.stopId && canEdit && onStay && (
+              <button type="button" className="primary w-full" onClick={() => {
+                setPreviewId(null);
+                onStay(lightboxImg.booking!, [lightboxImg.id]);
+              }}>Add to plan</button>
+            )}
             <div className="flex items-center justify-center rounded-lg bg-wash p-3">
               {resolvedUrls[lightboxImg.id] || lightboxImg.localDataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

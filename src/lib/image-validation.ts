@@ -1,4 +1,4 @@
-import type { ImageAttachment } from "../types/trip";
+import type { ImageAttachment, StayBooking } from "../types/trip";
 
 export const IMAGE_DATA_URL_RE = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/]+={0,2})$/;
 export const IMAGE_ID_RE = /^[\w-]{1,128}$/;
@@ -54,6 +54,30 @@ function validIsoDate(value: unknown): string {
   return new Date().toISOString();
 }
 
+/** A booking from a trip file, with only the fields known here */
+export function cleanBooking(raw: unknown): StayBooking | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const from = raw as Record<string, unknown>;
+  const text = (key: string, max = 300) => {
+    const value = from[key];
+    return typeof value === "string" && value.trim() ? { [key]: value.trim().slice(0, max) } : {};
+  };
+  const number = (key: string) => {
+    const value = from[key];
+    return typeof value === "number" && Number.isInteger(value) && value > 0 && value < 100 ? { [key]: value } : {};
+  };
+  const isDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value));
+  if (!isDate(from.checkIn) || !isDate(from.checkOut) || typeof from.name !== "string" || !from.name.trim()) return undefined;
+  return {
+    ...text("name", 120), ...text("checkIn"), ...text("checkOut"),
+    ...text("localName"), ...text("address"), ...text("localAddress"), ...text("reference", 30), ...text("bookedWith", 60),
+    ...text("phone", 30), ...text("guest", 120), ...text("room", 120), ...text("cancellation", 600), ...text("included"),
+    ...text("requests"), ...text("bring"),
+    ...number("rooms"), ...number("adults"), ...number("children"), ...number("extraBeds"),
+    ...(from.cityTax === true ? { cityTax: true } : {}),
+  } as unknown as StayBooking;
+}
+
 /** Sanitizes an imported ImageAttachment against its inline data URL; returns null if unusable. */
 export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): ImageAttachment | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -65,6 +89,7 @@ export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): Ima
     typeof source.stopId === "string" && source.stopId.trim().length > 0 && source.stopId.length <= 128
       ? source.stopId.trim()
       : undefined;
+  const booking = cleanBooking(source.booking);
   return {
     id: source.id,
     label: clampText(source.label, "Photo", 120),
@@ -75,6 +100,7 @@ export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): Ima
     uploadedBy: clampText(source.uploadedBy, "Imported", 128),
     uploadedAt: validIsoDate(source.uploadedAt),
     ...(stopId ? { stopId } : {}),
+    ...(booking ? { booking } : {}),
     ...(source.notBoardingPass === true ? { notBoardingPass: true } : {}),
   };
 }

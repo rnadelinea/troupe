@@ -9,7 +9,6 @@ export type PhotoChange =
   | { kind: "rename"; id: string; label: string }
   | { kind: "update"; id: string; label: string; stopId?: string }
   | { kind: "markNotBoardingPass"; ids: string[] }
-  | { kind: "link"; ids: string[]; stopId: string }
   | { kind: "remove"; id: string };
 
 type Album = { kind: "flight" | "place"; id: string } | { kind: "bookings" };
@@ -58,9 +57,6 @@ export function attachmentEdits({ currentUser, mutateActiveTrip, showToast }: Ed
           return { ...p, notBoardingPass: true };
         });
         if (!changed) return t;
-      } else if (edit.kind === "link") {
-        if (!photos.some((p) => edit.ids.includes(p.id))) return t;
-        next = photos.map((p) => edit.ids.includes(p.id) ? { ...p, stopId: edit.stopId } : p);
       } else {
         const photo = photos.find((p) => p.id === edit.id);
         if (!photo) return t;

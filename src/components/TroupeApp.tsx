@@ -1153,6 +1153,7 @@ export function TroupeApp() {
     handleSaveItemDetail,
     handleSwapBackup,
     handleFindSpot,
+    handleFillStay,
     scheduleItem,
     handleDeleteItem,
     handleHideRide,
@@ -1755,9 +1756,9 @@ export function TroupeApp() {
   const offerStay = (stay: StayBooking, photoIds: string[]) => {
     const plan = placeStay(activeTrip, stay);
     if (plan.kind === "outside") {
-      showToast(`Not added to the plan: ${formatDayShortDate(stay.checkIn)} isn’t a night of this trip`);
+      showToast(`Saved. ${formatDayShortDate(stay.checkIn)} isn’t a night of this trip, so it’s not in the plan`);
     } else if (plan.kind === "there") {
-      handleUpdateBookingScreenshots({ kind: "link", ids: photoIds, stopId: plan.itemId });
+      handleFillStay(plan.itemId, stay, photoIds);
     } else {
       openAddPlace("custom");
       setStayDraft({ ...stay, dayId: plan.dayId, nights: plan.nights, city: plan.city, photoIds });
@@ -2125,7 +2126,7 @@ export function TroupeApp() {
         initialMode={addPlaceMode}
         onSavePlace={(place, dayId, nights, checkOutStart, checkInStart) => {
           const stopId = handleSavePlace(place, dayId, checkInStart ?? addPlaceStart, nights, checkOutStart);
-          if (stopId && stayDraft) handleUpdateBookingScreenshots({ kind: "link", ids: stayDraft.photoIds, stopId });
+          if (stopId && stayDraft) handleFillStay(stopId, stayDraft, stayDraft.photoIds);
         }}
       />
 

@@ -22,6 +22,7 @@ import { canHaveBackup } from "@/lib/stops";
 import { savedLegs, suggestRides, walkFromStation, type RideSuggestion, type Walk } from "@/lib/suggest-ride";
 import type { SubwayRide } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
+import { getEffectiveField } from "@/types/trip";
 import { useWeather } from "@/lib/use-weather";
 import type { StopWeather } from "@/lib/weather";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -348,6 +349,9 @@ const Stop = memo(function Stop({
   const issues = getItemIssues(trip, day, item);
   const end = item.startMinutes + item.durationMinutes;
   const walk = compactTransit && walkTo(item) > 0;
+  // Where to go with the bags. The city alone says nothing
+  const at = item.stay === "in" ? getEffectiveField(item.location) : null;
+  const address = at && at.address !== at.city ? at.address : "";
 
   return (
     <li
@@ -397,6 +401,7 @@ const Stop = memo(function Stop({
           <time dateTime={`${day.date}T${formatMinutesToTime(item.startMinutes)}`}>
             {formatMinutesToTime(item.startMinutes)}–{formatMinutesToTime(end)}<LockMark item={item} day={day} />
           </time>
+          {address && <small className="stop-address">{address}</small>}
         </button>
         {issues.map((issue) => (
           <small key={issue} className="stop-warning">

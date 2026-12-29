@@ -4,6 +4,7 @@ import { searchPlacesClient } from "@/lib/client-services";
 import { kmBetween, matchByAddress, matchByName, sameName, spotOf, stopName } from "@/lib/day-route";
 import { lostRide, withRideNote } from "@/lib/ride-ends";
 import { rideKey, type RideSuggestion } from "@/lib/suggest-ride";
+import { withStayDetails, withStaySpot, type StayBooking } from "@/lib/stay-reader";
 import { withBackupIn, withoutStops, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
@@ -257,6 +258,32 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     if (!applied) return false;
     showToast(address || `Found ${stopName(item)}`, true);
     return true;
+  }
+
+  /** A check-in gets what its booking says, and its place on the map */
+  function handleFillStay(itemId: string, stay: StayBooking, photoIds: string[]) {
+    // Part of adding the stay or the booking, so it isn't a step of its own to undo
+    const saved = mutateActiveTrip((t) => withStayDetails(t, itemId, stay, photoIds), false);
+    const item = saved?.items.find((i) => i.id === itemId);
+    const at = item && getEffectiveField(item.location);
+    if (at && !spotOf(at)) void findStay(stay, at.city).then((spot) => {
+      if (spot) mutateActiveTrip((t) => withStaySpot(t, itemId, spot), false);
+    }).catch(() => {});
+  }
+
+  /** Maps may know a hotel by either name. Its street is the next best */
+  async function findStay(stay: StayBooking, city: string) {
+    const center = resolveCityMeta(city);
+    const names = [stay.name, stay.localName].filter((n): n is string => Boolean(n));
+    for (const q of [...names, stay.address]) {
+      if (!q) continue;
+      const results = (await searchPlacesClient({ q, city })).results
+        .filter((place) => spotOf(place) && (!center || kmBetween(center, place) < 100));
+      const found = results.find((r) => names.some((n) => sameName(r.name, n)))
+        ?? (q === stay.address ? matchByAddress(q, city, results) : matchByName(q, city, results));
+      if (found) return { lat: found.lat, lng: found.lng };
+    }
+    return null;
   }
 
   function scheduleItem(
@@ -532,6 +559,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     handleDelayDay,
     handleSaveItemDetail,
     handleSwapBackup,
+    handleFillStay,
     handleFindSpot,
     scheduleItem,
     handleDeleteItem,

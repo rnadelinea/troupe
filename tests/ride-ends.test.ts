@@ -156,6 +156,8 @@ test("a typed address only matches a result that has all of it", () => {
   assert.equal(matchByAddress("Hongik University Street, Mapo-gu", "Seoul", results), results[1]);
   assert.equal(matchByAddress("12 Wausan-ro", "Seoul", results), results[0]);
   assert.equal(matchByAddress("99 Wausan-ro", "Seoul", results), undefined);
+  // The number is on its own, so the street decides
+  assert.equal(matchByAddress("12, Nowhere-ro", "Seoul", results), undefined);
   assert.equal(matchByAddress("Seoul", "Seoul", results), undefined);
 });
 
