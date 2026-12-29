@@ -1,5 +1,7 @@
 import type { PassDateGroup, PassesOverview, PassTicket, ActiveStay } from "@/lib/passes";
 import { stopName } from "@/lib/day-route";
+import { seasonAt, type Season } from "@/lib/season";
+import { zonedInstant, zoneForAirport, zoneForCity } from "@/lib/timezones";
 import { formatMinutesToTime } from "@/lib/travel";
 import { formatDayShortDate, formatDayWeekday } from "@/lib/trip-helpers";
 import type { FlightDetail, FlightPart, PlaceCategory } from "@/types/trip";
@@ -16,6 +18,10 @@ export interface WalletCard {
   /** Short, for the card's right side */
   when: string;
   art: CardArt;
+  /** "in 45 min" or "Now", once it's close */
+  soon?: string;
+  /** Used, or missed */
+  over?: boolean;
   /** What opening it shows. Several tickets for one stop share a card */
   passes: PassTicket[];
   flight?: FlightDetail;
@@ -27,8 +33,10 @@ export interface Wallet {
   front: { label: string; cards: WalletCard[] } | null;
   coming: WalletCard[];
   earlier: WalletCard[];
-  /** Every ticket in the order of its cards, to swipe through */
+  /** Every ticket still to come, in the order of its cards, to swipe through */
   passes: PassTicket[];
+  /** The past ones, which are swiped through apart from those */
+  past: PassTicket[];
 }
 
 export const flightTitle = (f: FlightDetail) => `${f.fromCode} to ${f.toCode}`;
@@ -51,6 +59,8 @@ export interface PassFact {
   value: string;
   /** Can be copied */
   code?: boolean;
+  /** Opens the stop or flight it names */
+  opens?: { stop: string } | { flight: string };
 }
 
 /** The plain facts under an open pass */
@@ -63,18 +73,41 @@ export function passFacts(ticket: PassTicket): PassFact[] {
       { label: "Leaves", value: flight.departTime },
       { label: "Lands", value: flight.arriveTime },
       { label: "Day", value: day_(flight.date) },
-      { label: "Flight", value: flight.flightNumber },
+      { label: "Flight", value: flight.flightNumber, opens: { flight: flight.id } },
       { label: "Terminal", value: flight.terminal ?? "" }
     );
   } else if (stop) {
     if (day) facts.push({ label: "Day", value: day_(day.date) });
     facts.push({ label: "Time", value: stop.isAllDay ? "All day" : formatMinutesToTime(stop.startMinutes) });
-    if (stopName(stop) !== ticket.label) facts.push({ label: "For", value: stopName(stop) });
+    facts.push({ label: "For", value: stopName(stop), opens: { stop: stop.id } });
   } else {
     facts.push({ label: "For", value: "Whole trip" });
   }
   if (ticket.bookingRef) facts.push({ label: "Booking", value: ticket.bookingRef, code: true });
   return facts.filter((f) => f.value);
+}
+
+/** The season where and when a pass is used, for what the friends wear. Whole-trip passes go by the trip's first day */
+export function ticketSeason({ flight, day }: PassTicket, firstDay?: { date: string; city: string }): Season {
+  if (flight) return seasonAt(flight.date, flight.toCode);
+  const at = day ?? firstDay;
+  return seasonAt(at?.date ?? "", at?.city);
+}
+
+const HOUR = 3_600_000;
+/** How a time on a card stands against the clock where it happens */
+export function timing(date: string, minutes: number, lasts: number, zone: string | null, now: Date) {
+  try {
+    const start = zonedInstant(date, minutes, zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone).getTime();
+    const left = start - now.getTime();
+    if (left <= -lasts * 60_000) return { over: true };
+    if (left <= 0) return { soon: "Now" };
+    if (left > 3 * HOUR) return {};
+    const mins = Math.ceil(left / 60_000);
+    return { soon: mins < 60 ? `in ${mins} min` : `in ${Math.floor(mins / 60)} h${mins % 60 ? ` ${mins % 60} min` : ""}` };
+  } catch {
+    return {};
+  }
 }
 
 const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
@@ -87,7 +120,7 @@ function whenOf(date: string, time: string, shownOn: string | null, today: strin
   return [formatDayWeekday(date), time].filter(Boolean).join(", ");
 }
 
-function cardsOf(group: PassDateGroup, today: string, front: boolean): WalletCard[] {
+function cardsOf(group: PassDateGroup, today: string, front: boolean, now?: Date): WalletCard[] {
   const shownOn = front ? group.date : null;
   const timed: Array<{ at: string; card: WalletCard }> = group.flights.map(({ flight, passes }) => ({
     at: `${flight.date} ${flight.departTime}`,
@@ -98,6 +131,9 @@ function cardsOf(group: PassDateGroup, today: string, front: boolean): WalletCar
       art: { names: [], plain: "fly" },
       passes,
       flight,
+      ...(now && /^\d\d:\d\d$/.test(flight.departTime)
+        ? timing(flight.date, Number(flight.departTime.slice(0, 2)) * 60 + Number(flight.departTime.slice(3)), 30, zoneForAirport(flight.fromCode), now)
+        : {}),
     },
   }));
 
@@ -119,6 +155,9 @@ function cardsOf(group: PassDateGroup, today: string, front: boolean): WalletCar
         when: whenOf(group.date, time, shownOn, today),
         art: ticketArt(first),
         passes,
+        ...(now && stop && !stop.isAllDay
+          ? timing(group.date, stop.startMinutes, stop.durationMinutes, zoneForCity(first.day?.city), now)
+          : {}),
       },
     });
   }
@@ -138,7 +177,7 @@ function cardsOf(group: PassDateGroup, today: string, front: boolean): WalletCar
 }
 
 /** Lays the trip's passes out as cards: today's in front, the rest in a stack, past ones put away */
-export function walletFor({ todayDate, focus, wholeTrip, later, earlier }: PassesOverview): Wallet {
+export function walletFor({ todayDate, focus, wholeTrip, later, earlier }: PassesOverview, now?: Date): Wallet {
   const kept = wholeTrip.map((ticket): WalletCard => ({
     id: ticket.id,
     title: ticket.label,
@@ -147,7 +186,7 @@ export function walletFor({ todayDate, focus, wholeTrip, later, earlier }: Passe
     passes: [ticket],
   }));
   const front = focus
-    ? { label: focus.label, cards: cardsOf(focus, todayDate, true) }
+    ? { label: focus.label, cards: cardsOf(focus, todayDate, true, now) }
     : kept.length
       ? { label: "Whole trip", cards: kept.map((c) => ({ ...c, when: "" })) }
       : null;
@@ -157,7 +196,8 @@ export function walletFor({ todayDate, focus, wholeTrip, later, earlier }: Passe
     front,
     coming,
     earlier: past,
-    passes: [...(front?.cards ?? []), ...coming, ...past].flatMap((c) => c.passes),
+    passes: [...(front?.cards ?? []), ...coming].flatMap((c) => c.passes),
+    past: past.flatMap((c) => c.passes),
   };
 }
 

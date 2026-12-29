@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { PassPals } from "@/components/Opening";
-import { buildPassCodeModel, CODE_EYES, isPdf417Thin } from "@/lib/pass-code";
+import { buildPassCodeModel, CODE_EYES, isPdf417Thin, SLEEPING_CODE } from "@/lib/pass-code";
+import type { Season } from "@/lib/season";
 import { calm } from "@/lib/motion";
 import type { SavedPassCode } from "@/types/trip";
 
@@ -107,14 +108,19 @@ function boop(card: HTMLElement, x: number) {
   });
 }
 
-/** The code on an open pass, as large as fits. The friends climb up once it's the one in front, and duck when it isn't */
-export function CodeCard({ code, front, fresh }: { code: Code; front: boolean; fresh?: boolean }) {
-  const shape = { "--ratio": (code.width + 8) / (code.height + 8) } as CSSProperties;
+/** A card the friends hold on to, which answers a touch */
+function PalCard({ className = "", style, fresh, pals, children }: {
+  className?: string;
+  style?: CSSProperties;
+  fresh?: boolean;
+  pals: Parameters<typeof PassPals>[0];
+  children: ReactNode;
+}) {
   return (
     <div
-      className="code-card"
+      className={`code-card ${className}`}
       data-fresh={fresh ? "" : undefined}
-      style={shape}
+      style={style}
       onPointerDown={(e) => watch(e.currentTarget, e.clientX, e.clientY)}
       onPointerMove={(e) => e.buttons && watch(e.currentTarget, e.clientX, e.clientY)}
       onPointerUp={(e) => lookAway(e.currentTarget)}
@@ -122,9 +128,41 @@ export function CodeCard({ code, front, fresh }: { code: Code; front: boolean; f
       onPointerLeave={(e) => lookAway(e.currentTarget)}
       onClick={(e) => boop(e.currentTarget, e.clientX)}
     >
-      <PassPals up={front} />
-      <PassCode code={code} />
+      <PassPals {...pals} />
+      {children}
     </div>
+  );
+}
+
+/** The code on an open pass, as large as fits. The friends are up while it's the one in front */
+export function CodeCard({ code, front, fresh, season, climb }: {
+  code: Code;
+  front: boolean;
+  fresh?: boolean;
+  season: Season;
+  climb: boolean;
+}) {
+  const shape = { "--ratio": (code.width + 8) / (code.height + 8) } as CSSProperties;
+  return (
+    <PalCard style={shape} fresh={fresh} pals={{ up: front, season, climb }}>
+      <PassCode code={code} />
+    </PalCard>
+  );
+}
+
+/** Where a code will go: its corners are asleep until there's one */
+export function SleepingCard({ season }: { season: Season }) {
+  const { size, corners, lids, body } = SLEEPING_CODE;
+  return (
+    <PalCard className="sleeping" pals={{ up: true, season, climb: true }}>
+      <span className="code-pad" aria-hidden="true">
+        <svg viewBox={`-3 -3 ${size + 6} ${size + 6}`}>
+          <path className="asleep" fillRule="evenodd" d={corners} />
+          <path data-eyes fill="#fff" d={lids} />
+          <path className="asleep faint" d={body} />
+        </svg>
+      </span>
+    </PalCard>
   );
 }
 

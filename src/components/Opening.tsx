@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Season } from "@/lib/season";
 
 /** What red, amber and blue wear, drawn on a 22 by 22 body, and the one thing they play with */
 type Scene = { wear: [ReactNode, ReactNode, ReactNode]; shades?: ReactNode; thing: ReactNode };
@@ -129,12 +130,103 @@ const Wear = ({ children }: { children: ReactNode }) => (
   <svg className="pal-wear" viewBox="0 0 22 22" fill="none">{children}</svg>
 );
 
-/** The same three, peeking over the top of an open code. They stay off its white edge, which scanners need clear */
-export function PassPals({ up }: { up: boolean }) {
-  const { wear, shades } = SCENES[document.documentElement.dataset.season ?? "winter"] ?? SCENES.winter;
+/** On a card's edge only their heads show, so what's worn low sits higher, and nobody goes without */
+const WRAPPED_UP: Scene["wear"] = [
+  SCENES.winter.wear[0],
+  <g key="scarf" transform="translate(0 -2.6)">{SCENES.winter.wear[1]}</g>,
+  SCENES.winter.wear[2],
+];
+
+/** A frangipani, white with a yellow heart */
+const FRANGIPANI = (
+  <>
+    {[0, 72, 144, 216, 288].map((turn) => (
+      <ellipse key={turn} cy="-3" rx="2.1" ry="3" fill="#fff" stroke="#f2dcc0" strokeWidth=".4" transform={`rotate(${turn})`} />
+    ))}
+    <circle r="1.9" fill="#f6c445" />
+  </>
+);
+
+const ON_CARD: Record<Season, Scene["wear"]> = {
+  winter: WRAPPED_UP,
+  mild: WRAPPED_UP,
+  // A hibiscus, a straw hat with a frangipani, and a palm tuft over the sunglasses
+  sunny: [
+    <g key="hibiscus" transform="translate(16.5 2)">
+      {[0, 72, 144, 216, 288].map((turn) => (
+        <ellipse key={turn} cy="-3" rx="2.5" ry="3.1" fill="#f58ca5" stroke="#d95f7f" strokeWidth=".5" transform={`rotate(${turn})`} />
+      ))}
+      <path d="M0 0 3.4-4.4" stroke="#f6c445" strokeWidth="1.3" strokeLinecap="round" />
+    </g>,
+    <g key="hat">
+      {SCENES.summer.wear[1]}
+      <g transform="translate(16 1.6) scale(.62)">{FRANGIPANI}</g>
+    </g>,
+    <g key="palm" strokeWidth="2" strokeLinecap="round">
+      <path d="M11 1C8-4 4-4.5 1.5-1.500M11 1C14-4 18-4.5 20.5-1.5" stroke="#4d9a5b" />
+      <path d="M11 1C10-5 7.5-8 4.5-7.500M11 1C12-5 14.5-8 17.5-7.5" stroke="#62b371" />
+    </g>,
+  ],
+  // Under a big leaf, in a rain hat, and under an umbrella
+  rainy: [
+    <g key="leaf" transform="rotate(-8 11 0)">
+      <path d="M-3 2.500C0-7 15-9 25.5-1 18 3.5 5 5-3 2.500z" fill="#4d9a5b" />
+      <path d="M-3 2.500C6 0 16-2 25.5-1M7 .3 5.5-3.600M13-1 12-5.200M8 .2 9.5 3.600M14-1 16 2.6" stroke="#8fd09a" strokeWidth=".9" strokeLinecap="round" />
+    </g>,
+    <g key="hat">
+      <path d="M4 3.500C4-6.5 18-6.5 18 3.500z" fill="#ffd84d" />
+      <path d="M-1.5 5.200C3 1.6 19 1.6 23.5 5.2 17 6.8 5 6.8-1.5 5.200z" fill="#f2bd2b" />
+      <path d="M8-2.200C9-3.2 10-3.6 11.5-3.7" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".7" />
+    </g>,
+    <g key="umbrella">
+      <path d="M11 3V-11" stroke="#6d4327" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M-2.5-.5C-1.5-13 23.5-13 24.5-.5 21-2.5 18-2.5 15.5-.5 12.5-2.5 9.5-2.5 6.5-.5 4-2.5 1-2.5-2.5-.5z" fill="#ee7f93" />
+      <path d="M6.5-.5C6.5-5 8.5-8.5 11-9.7 13.5-8.5 15.5-5 15.5-.5 12.5-2.5 9.5-2.5 6.5-.5z" fill="#fbd3da" />
+    </g>,
+  ],
+  spring: [
+    SCENES.spring.wear[0],
+    <g key="crown">
+      {[3.4, 7, 11, 15, 18.6].map((x, i) => (
+        <g key={x} transform={`translate(${x} ${[4.4, 1.4, 0.2, 1.4, 4.4][i]})`}>
+          <circle r="2.3" fill={i % 2 ? "#fff" : "#f7b6c6"} />
+          <circle r=".9" fill={i % 2 ? "#f7b6c6" : "#cf3f2a"} />
+        </g>
+      ))}
+    </g>,
+    SCENES.spring.wear[2],
+  ],
+  summer: [<g key="ring" transform="translate(0 -2.2)">{SCENES.summer.wear[0]}</g>, SCENES.summer.wear[1], SCENES.summer.wear[2]],
+  autumn: [
+    SCENES.autumn.wear[0],
+    SCENES.autumn.wear[1],
+    <g key="leaf" transform="translate(4 -9.5) rotate(14 11 11)">{SCENES.autumn.thing}</g>,
+  ],
+};
+
+/** Snow, petals, leaves, bubbles or rain, and hearts where winter has no snow: a few drift past as the friends arrive, and then no more */
+const DRIFT = [
+  [8, 0, 1], [38, 0.35, 0.7], [66, 0.1, 0.85], [92, 0.55, 1.1], [118, 0.25, 0.75], [144, 0, 0.9], [168, 0.45, 0.65],
+] as const;
+const PIECE: Record<Season, ReactNode> = {
+  winter: <circle cx="11" cy="11" r="4.5" fill="#fff" />,
+  spring: <path d="M11 4.5c4.5 2 5.5 7.5 0 13-5.5-5.5-4.5-11 0-13z" fill="#f7b6c6" />,
+  summer: <circle cx="11" cy="11" r="5.5" fill="#ffffff2e" stroke="#ffffffb8" strokeWidth="1.3" />,
+  autumn: SCENES.autumn.thing,
+  mild: SCENES.winter.thing,
+  sunny: <g transform="translate(11 11)">{FRANGIPANI}</g>,
+  rainy: <path d="M11 3C13.5 8 15 10.5 15 13.5a4 4 0 0 1-8 0C7 10.5 8.5 8 11 3z" fill="#bfe3f7" />,
+};
+
+/**
+ * The same three, holding on to the top of a card. They stay off its white edge, which scanners need clear.
+ * They climb up the first time and pop up after that. Then they keep still until they're touched
+ */
+export function PassPals({ up, season, climb = false }: { up: boolean; season: Season; climb?: boolean }) {
+  const shades = season === "summer" || season === "sunny" ? SCENES.summer.shades : undefined;
   return (
-    <div className="pass-pals" data-up={up ? "" : undefined} aria-hidden="true">
-      {wear.map((clothes, i) => (
+    <div className="pass-pals" data-up={up ? (climb ? "climb" : "pop") : undefined} data-weather={season} aria-hidden="true">
+      {ON_CARD[season].map((clothes, i) => (
         <div key={i} className={`pal pal-${i}`}>
           <span className="pal-body" />
           <span className="pal-eyes">
@@ -147,13 +239,22 @@ export function PassPals({ up }: { up: boolean }) {
       ))}
       {/* Their hands go over the card's edge, and the rest of them behind it */}
       <div className="pal-hands">
-        {wear.map((_, i) => (
+        {[0, 1, 2].map((i) => (
           <span key={i}>
             <i />
             <i />
           </span>
         ))}
       </div>
+      {climb && up && (
+        <div className="pal-drift">
+          {DRIFT.map(([x, delay, size]) => (
+            <svg key={x} viewBox="0 0 22 22" fill="none" style={{ left: x - 11, width: 20 * size, animationDelay: `${delay}s` }}>
+              {PIECE[season]}
+            </svg>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

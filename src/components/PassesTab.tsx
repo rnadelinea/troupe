@@ -1,14 +1,16 @@
 "use client";
 
-import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { More } from "@/components/More";
-import { EmptyMark } from "@/components/Postcards";
+import { SleepingCard } from "@/components/PassCode";
 import { SectionHeader } from "@/components/Shell";
-import { OpenCard, StackedCard } from "@/components/WalletCards";
+import { OpenCard, StackedCard, tintStyle } from "@/components/WalletCards";
 import { useCanEdit } from "@/lib/can-edit";
 import { isCodeLocked, isCryptoAvailable } from "@/lib/pass-lock";
 import { passesFor, type ActiveStay, type PassTicket } from "@/lib/passes";
+import { seasonAt } from "@/lib/season";
+import { useCardLook } from "@/lib/use-card-look";
 import { walletFor, type WalletCard } from "@/lib/wallet";
 import type { Trip } from "@/types/trip";
 
@@ -21,8 +23,54 @@ interface PassesTabProps {
   onOpenPasses: (passes: PassTicket[], index: number) => void;
   onOpenFlight: (flightId: string) => void;
   onOpenHotelDriver: (stay: ActiveStay) => void;
-  onOpenAddTicket: (stopId?: string) => void;
+  /** With a start, the sheet goes straight to the camera, or to reading a picture already chosen */
+  onOpenAddTicket: (stopId?: string, start?: "camera" | File) => void;
   onOpenPassLock: () => void;
+}
+
+/** No tickets yet: the friends keep the place, and adding the first takes one tap */
+function EmptyWallet({ trip, onAdd }: { trip: Trip; onAdd?: PassesTabProps["onOpenAddTicket"] }) {
+  const { tint } = useCardLook()({ names: [], plain: "stay" });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [hasCamera, setHasCamera] = useState(false);
+  useEffect(() => setHasCamera(Boolean(navigator.mediaDevices?.getUserMedia)), []);
+  const first = trip.days[0];
+  return (
+    <div className="wallet-empty" style={tintStyle(tint)}>
+      <SleepingCard season={seasonAt(first?.date ?? "", first?.city)} />
+      <h2>No tickets yet</h2>
+      <p>
+        {onAdd
+          ? "Add a ticket or boarding pass. It opens here even with no signal."
+          : "Tickets show here once someone in the group adds them."}
+      </p>
+      {onAdd && (
+        <div className="wallet-start">
+          {hasCamera && (
+            <button type="button" onClick={() => onAdd(undefined, "camera")}>
+              Scan a code
+            </button>
+          )}
+          <button type="button" onClick={() => fileRef.current?.click()}>
+            Photo or PDF
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*,application/pdf"
+            className="sr-only"
+            aria-label="Photo or PDF of a ticket"
+            tabIndex={-1}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) onAdd(undefined, file);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export const PassesTab = memo(function PassesTab({
@@ -53,14 +101,29 @@ export const PassesTab = memo(function PassesTab({
     };
   }, []);
 
-  const { front, coming, earlier, passes } = useMemo(() => {
+  const { front, coming, earlier, passes, past } = useMemo(() => {
     void clockTick;
-    return walletFor(passesFor(trip, new Date()));
+    const now = new Date();
+    return walletFor(passesFor(trip, now), now);
   }, [trip, clockTick]);
+
+  // Opens on the next one of today's, with those already used a swipe back
+  const rowRef = useRef<HTMLDivElement>(null);
+  const next = front?.cards.findIndex((c) => !c.over) ?? 0;
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const card = row?.children[next] as HTMLElement | undefined;
+    if (row && card && next > 0) row.scrollLeft = card.offsetLeft - (row.children[0] as HTMLElement).offsetLeft;
+    // Only as the page opens. Later it would move under the finger
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function openCard(card: WalletCard) {
     if (card.hotel) onOpenHotelDriver(card.hotel);
-    else if (card.passes.length) onOpenPasses(passes, passes.indexOf(card.passes[0]));
+    else if (card.passes.length) {
+      const list = passes.includes(card.passes[0]) ? passes : past;
+      onOpenPasses(list, list.indexOf(card.passes[0]));
+    }
     else if (card.flight) onOpenFlight(card.flight.id);
   }
   const cardProps = (card: WalletCard) => ({
@@ -96,16 +159,13 @@ export const PassesTab = memo(function PassesTab({
 
       <div className="guide-body wallet winter">
         {!front && !earlier.length && (
-          <div className="wallet-empty">
-            <p>
-              <EmptyMark kind="fly" />
-              No passes yet
-            </p>
-            {canEdit && (
-              <button type="button" className="secondary" onClick={() => onOpenAddTicket()}>
-                Add a ticket
-              </button>
-            )}
+          <EmptyWallet trip={trip} onAdd={canEdit ? onOpenAddTicket : undefined} />
+        )}
+
+        {!front && earlier.length > 0 && (
+          <div className="wallet-head">
+            <h2>All done</h2>
+            {add}
           </div>
         )}
 
@@ -115,7 +175,7 @@ export const PassesTab = memo(function PassesTab({
               <h2>{front.label}</h2>
               {add}
             </div>
-            <div className="wallet-row no-scrollbar" data-one={front.cards.length === 1 ? "" : undefined}>
+            <div ref={rowRef} className="wallet-row no-scrollbar" data-one={front.cards.length === 1 ? "" : undefined}>
               {front.cards.map((card) => (
                 <OpenCard key={card.id} {...cardProps(card)} />
               ))}
@@ -135,8 +195,6 @@ export const PassesTab = memo(function PassesTab({
             </div>
           </section>
         )}
-
-        {!front && earlier.length > 0 && add}
 
         {(earlier.length > 0 || showPassLockRow || showKeepButton) && (
           <div className="wallet-end">

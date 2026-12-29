@@ -130,7 +130,9 @@
 .pass-pals[data-up] .pal { transform: none; }
 .pal-hands i { scale: 0; }
 .pass-pals[data-up] .pal-hands i { scale: 1; }
-.pass-pals:not([data-up]) * { animation-play-state: paused; }
+/* Unlike at startup, nothing here loops */
+.pass-pals :is(.pal-body, .pal-eyes, .pal-eyes i, .pal-wear *) { animation: none; }
+.pal-drift { display: none; }
 .pass-pals .pal-eyes { translate: var(--look, 0 0); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -139,15 +141,20 @@
   .pass-pals .pal-eyes { transition: translate 0.32s var(--spring); }
 
   /* Hands first, one and then the other. Then red springs up, amber peeks before it dares, and blue slips once */
-  .pass-pals[data-up] .pal-hands i { animation: hand-up 0.34s 0.06s var(--spring) backwards; }
-  .pass-pals[data-up] .pal-hands i + i { animation-delay: 0.15s; }
-  .pass-pals[data-up] .pal-hands span:nth-child(2) i { animation-delay: 0.16s; }
-  .pass-pals[data-up] .pal-hands span:nth-child(2) i + i { animation-delay: 0.24s; }
-  .pass-pals[data-up] .pal-hands span:nth-child(3) i { animation-delay: 0.3s; }
-  .pass-pals[data-up] .pal-hands span:nth-child(3) i + i { animation-delay: 0.42s; }
-  .pass-pals[data-up] .pal-0 { animation: climb-spring 0.72s 0.2s backwards; }
-  .pass-pals[data-up] .pal-1 { animation: climb-peek 1.15s 0.28s backwards; }
-  .pass-pals[data-up] .pal-2 { animation: climb-slip 1.3s 0.44s backwards; }
+  .pass-pals[data-up="climb"] .pal-hands i { animation: hand-up 0.34s 0.06s var(--spring) backwards; }
+  .pass-pals[data-up="climb"] .pal-hands i + i { animation-delay: 0.15s; }
+  .pass-pals[data-up="climb"] .pal-hands span:nth-child(2) i { animation-delay: 0.16s; }
+  .pass-pals[data-up="climb"] .pal-hands span:nth-child(2) i + i { animation-delay: 0.24s; }
+  .pass-pals[data-up="climb"] .pal-hands span:nth-child(3) i { animation-delay: 0.3s; }
+  .pass-pals[data-up="climb"] .pal-hands span:nth-child(3) i + i { animation-delay: 0.42s; }
+  .pass-pals[data-up="climb"] .pal-0 { animation: climb-spring 0.72s 0.2s backwards; }
+  .pass-pals[data-up="climb"] .pal-1 { animation: climb-peek 1.15s 0.28s backwards; }
+  .pass-pals[data-up="climb"] .pal-2 { animation: climb-slip 1.3s 0.44s backwards; }
+
+  /* After that they just pop up, all but together */
+  .pass-pals[data-up="pop"] .pal { animation: climb-spring 0.5s backwards; }
+  .pass-pals[data-up="pop"] .pal-1 { animation-delay: 0.05s; }
+  .pass-pals[data-up="pop"] .pal-2 { animation-delay: 0.1s; }
 
   @keyframes hand-up { from { scale: 0; } }
 
@@ -178,10 +185,49 @@
     100% { transform: none; }
   }
 
-  /* Settled, they glance about now and then. Amber mostly reads the code */
-  .pass-pals .pal-0 .pal-eyes { animation: glance-pals 7.5s 1.6s infinite; }
-  .pass-pals .pal-1 .pal-eyes { animation: glance-code 6.2s 0.55s infinite; }
-  .pass-pals .pal-2 .pal-eyes { animation: glance-slow 9s 2.6s infinite; }
+  /* Up at last, each looks about once, and then they keep still */
+  .pass-pals[data-up="climb"] .pal-0 .pal-eyes { animation: glance-pals 2.4s 1.1s; }
+  .pass-pals[data-up="climb"] .pal-1 .pal-eyes { animation: glance-code 2.8s 0.55s; }
+  .pass-pals[data-up="climb"] .pal-2 .pal-eyes { animation: glance-slow 2.2s 2s; }
+
+  .pal-drift { display: block; }
+  .pal-drift svg {
+    position: absolute;
+    z-index: -2;
+    top: 0;
+    opacity: 0;
+    animation: drift-down 2.6s linear;
+  }
+  .pal-drift svg:nth-child(even) { animation-name: drift-across; }
+  [data-weather="summer"] .pal-drift svg { animation-name: drift-up; }
+  [data-weather="rainy"] .pal-drift svg { animation: drift-rain 0.75s ease-in 2; }
+
+  @keyframes drift-down {
+    0% { transform: translate(8px, -104px) rotate(-30deg); opacity: 0; }
+    18% { opacity: 0.95; }
+    50% { transform: translate(-7px, -56px) rotate(40deg); }
+    85% { opacity: 0.95; }
+    100% { transform: translate(6px, 4px) rotate(100deg); opacity: 0; }
+  }
+  @keyframes drift-across {
+    0% { transform: translate(-10px, -96px) rotate(20deg); opacity: 0; }
+    18% { opacity: 0.95; }
+    50% { transform: translate(8px, -50px) rotate(-50deg); }
+    85% { opacity: 0.95; }
+    100% { transform: translate(-6px, 4px) rotate(-90deg); opacity: 0; }
+  }
+  @keyframes drift-rain {
+    0% { transform: translateY(-104px); opacity: 0; }
+    20%, 85% { opacity: 0.95; }
+    100% { transform: translateY(2px); opacity: 0; }
+  }
+  @keyframes drift-up {
+    0% { transform: translate(0, 4px) scale(0.5); opacity: 0; }
+    20% { opacity: 0.95; }
+    55% { transform: translate(6px, -56px) scale(0.9); }
+    88% { transform: translate(-3px, -96px) scale(1); opacity: 0.95; }
+    100% { transform: translate(-3px, -104px) scale(1.35); opacity: 0; }
+  }
 
   @keyframes glance-pals {
     0%, 30%, 58%, 100% { transform: none; }

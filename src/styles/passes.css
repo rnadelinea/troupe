@@ -186,6 +186,17 @@
   height: 18px;
 }
 
+.wallet-when {
+  display: grid;
+  justify-items: end;
+  line-height: 1.2;
+}
+
+.wallet-when small {
+  font-size: var(--size-small);
+  font-weight: 700;
+}
+
 .wallet-count {
   min-width: 22px;
   border-radius: 99px;
@@ -351,20 +362,82 @@
   color: var(--accent);
 }
 
+/* No tickets yet: one large card, asleep, with the ways to wake it */
 .wallet-empty {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 0;
+  align-items: center;
+  max-width: 440px;
+  margin-top: 12px;
+  padding: 28px 20px 20px;
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--card-ink);
+  text-align: center;
+}
+
+.wallet-empty .code-card {
+  width: min(196px, 34dvh);
+  margin-bottom: 20px;
+}
+
+.wallet-empty h2 {
+  font-size: var(--size-title);
+  letter-spacing: -0.02em;
 }
 
 .wallet-empty p {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
+  max-width: 30ch;
+  margin-top: 4px;
   font-size: var(--size-text);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* Nothing to swipe here, which the lean goes by */
+.wallet-empty .code-card {
+  animation: none;
+}
+
+.asleep {
+  fill: color-mix(in srgb, var(--card) 46%, white);
+}
+
+.asleep.faint {
+  opacity: 0.4;
+}
+
+.wallet-start {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.wallet-start button {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 80%, white);
+  color: var(--card-ink);
+  font-size: var(--size-text);
+  font-weight: 600;
+}
+
+.wallet-start button:first-child {
+  background: #fff;
+  color: var(--code-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wallet-start button {
+    transition: scale 0.6s var(--jelly);
+  }
+
+  .wallet-start button:active {
+    scale: 0.95;
+    transition: scale 0.1s ease-out;
+  }
 }
 
 /* ---- Pass viewer & Driver card full-height sheets ---- */
@@ -604,6 +677,41 @@
   color: inherit;
 }
 
+/* A fact that opens what it names. Easier to tap than it looks */
+.pass-opens {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: inherit;
+  text-align: left;
+}
+
+.pass-opens::before {
+  content: "";
+  position: absolute;
+  inset: -22px -8px -8px;
+}
+
+.pass-opens span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pass-opens svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.pass-count {
+  text-align: center;
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+}
+
 /* The others, tucked in at the bottom edge */
 .pass-waiting {
   display: block;
@@ -785,8 +893,9 @@
     --peek: 0px;
   }
 
+  /* Never display: none. Chrome can apply this for an instant as an animation ends, and that would play them all again */
   .pass-pals {
-    display: none;
+    visibility: hidden;
   }
 }
 

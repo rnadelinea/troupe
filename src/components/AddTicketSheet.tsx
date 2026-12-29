@@ -46,6 +46,8 @@ interface AddTicketSheetProps {
   currentUserId: string;
   /** Pre-selected stop when opened from a stop's sheet */
   initialStopId?: string;
+  /** Skips the first choice: the camera, or a picture already picked */
+  start?: "camera" | File;
   onClose: () => void;
   onUnlocked: (key: CryptoKey, persisted: boolean) => void;
   onSaveCode: (code: SavedPassCode) => "added" | "limit" | "lock_changed";
@@ -59,6 +61,7 @@ export function AddTicketSheet({
   firebaseUid,
   currentUserId,
   initialStopId,
+  start,
   onClose,
   onUnlocked,
   onSaveCode,
@@ -70,6 +73,7 @@ export function AddTicketSheet({
   const sessionRef = useRef(0);
   const savingCodeRef = useRef(false);
   const wasOpen = useRef(false);
+  const handleFileRef = useRef<(file: File) => Promise<void>>(async () => {});
 
   const [stage, setStage] = useState<Stage>({ kind: "pick" });
   const [hasCamera, setHasCamera] = useState(false);
@@ -78,6 +82,11 @@ export function AddTicketSheet({
   const [savingCode, setSavingCode] = useState(false);
   const [label, setLabel] = useState("");
   const [link, setLink] = useState("");
+
+  function begin() {
+    if (start instanceof File) void handleFileRef.current(start);
+    else setStage({ kind: start ?? "pick" });
+  }
 
   // Initialize only when the sheet opens, so live teammate edits never discard a scan
   useEffect(() => {
@@ -105,10 +114,11 @@ export function AddTicketSheet({
       setStage({ kind: "checking_lock" });
       void getPassKey(trip.passLock.id).then((key) => {
         if (sessionRef.current !== session) return;
-        setStage(key ? { kind: "pick" } : { kind: "unlock" });
+        if (key) begin();
+        else setStage({ kind: "unlock" });
       });
     } else {
-      setStage({ kind: "pick" });
+      begin();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialStopId]);
@@ -122,8 +132,6 @@ export function AddTicketSheet({
       setStage({ kind: "preview", draft: stage.draft, rawText: stage.rawText, file: stage.file });
     }
   }, [open, trip.passLock, stage]);
-
-  const handleFileRef = useRef<(file: File) => Promise<void>>(async () => {});
 
   // Listen for document paste while on the pick screen so focus inside the sheet isn't required
   useEffect(() => {
@@ -141,6 +149,13 @@ export function AddTicketSheet({
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
   }, [open, stage.kind]);
+
+  function nameOfLink(to: string): string {
+    const id = to.slice(to.indexOf(":") + 1);
+    const stop = to.startsWith("stop:") ? trip.items.find((i) => i.id === id) : undefined;
+    const flight = to.startsWith("flight:") ? trip.details.flights.find((f) => f.id === id) : undefined;
+    return stop ? stopName(stop) : flight ? `${flight.fromCode} → ${flight.toCode}` : "Ticket";
+  }
 
   async function findDuplicate(format: string, dataB64: string): Promise<SavedPassCode | undefined> {
     const existingList = trip.details?.savedCodes ?? [];
@@ -436,7 +451,7 @@ export function AddTicketSheet({
             passLock={trip.passLock}
             onUnlocked={(key, persisted) => {
               onUnlocked(key, persisted);
-              setStage({ kind: "pick" });
+              begin();
             }}
           />
         </div>
@@ -620,7 +635,12 @@ export function AddTicketSheet({
               <select
                 className="sheet-field w-full"
                 value={link}
-                onChange={(e) => setLink(e.target.value)}
+                onChange={(e) => {
+                  const named = nameOfLink(e.target.value);
+                  // A name nobody typed follows what the ticket is for
+                  if (!label.trim() || label === "Ticket" || label === nameOfLink(link)) setLabel(named);
+                  setLink(e.target.value);
+                }}
               >
                 <option value="">Whole trip</option>
                 {trip.details.flights.length > 0 && (

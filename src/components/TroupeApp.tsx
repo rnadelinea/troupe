@@ -190,6 +190,7 @@ export function TroupeApp() {
     | null
   >(null);
   const [addTicketStopId, setAddTicketStopId] = useState<string | null | undefined>(undefined);
+  const [addTicketStart, setAddTicketStart] = useState<"camera" | File | undefined>();
   const [passLockOpen, setPassLockOpen] = useState(false);
   const [unlockedLockIds, setUnlockedLockIds] = useState<Set<string>>(() => new Set());
   const [passKeyTick, setPassKeyTick] = useState(0);
@@ -1774,7 +1775,10 @@ export function TroupeApp() {
         setDriverRef({ kind: "raw", target });
       }
     },
-    openAddTicket: (stopId?: string) => setAddTicketStopId(stopId ?? null),
+    openAddTicket: (stopId?: string, start?: "camera" | File) => {
+      setAddTicketStart(start);
+      setAddTicketStopId(stopId ?? null);
+    },
     openStop,
     rank: handleRank,
     takeRanks: handleTakeRanks,
@@ -2127,6 +2131,14 @@ export function TroupeApp() {
         passes={livePasses}
         initialIndex={passViewerIds?.index ?? 0}
         onClose={() => setPassViewerIds(null)}
+        onOpenStop={(id) => {
+          setPassViewerIds(null);
+          setSelectedItemId(id);
+        }}
+        onOpenFlight={(id) => {
+          setPassViewerIds(null);
+          setOpenedFlightId(id);
+        }}
         onUnlocked={(_key, persisted) => {
           setPassKeyTick((n) => n + 1);
           showToast(persisted ? "Passes unlocked" : "Unlocked until you close Troupe");
@@ -2165,6 +2177,7 @@ export function TroupeApp() {
         firebaseUid={firebaseUid}
         currentUserId={currentUser.id}
         initialStopId={addTicketStopId ?? undefined}
+        start={addTicketStart}
         onClose={() => setAddTicketStopId(undefined)}
         onUnlocked={(_key, persisted) => {
           setPassKeyTick((n) => n + 1);

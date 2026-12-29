@@ -155,6 +155,17 @@ function cornerEyes(x: number, y: number, sleepy: boolean): string {
     .join("");
 }
 
+/** The three corners of a small code, fast asleep, for a card with no ticket on it */
+export const SLEEPING_CODE = {
+  size: 21,
+  corners: cornerSquare(0, 0) + cornerSquare(14, 0) + cornerSquare(0, 14),
+  lids: [[0, 0], [14, 0], [0, 14]].map(([x, y]) => cornerEyes(x, y, true)).join(""),
+  body: Array.from({ length: 21 * 21 }, (_, i) => [i % 21, Math.floor(i / 21)])
+    .filter(([x, y]) => x % 2 === 0 && y % 2 === 0 && !(y < 8 && (x < 8 || x > 12)) && !(y > 12 && x < 8))
+    .map(([x, y]) => circle(x + 0.5, y + 0.5, 0.42))
+    .join(""),
+};
+
 /** Dark squares that touch run together like jelly, and one alone is a dot. */
 function jellyPath(dark: (x: number, y: number) => boolean, width: number, height: number, qz: number): string {
   const parts: string[] = [];

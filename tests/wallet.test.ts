@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { PassesOverview, PassTicket } from "@/lib/passes";
-import { cardTint, codeInk, contrast, passFacts, walletFor } from "@/lib/wallet";
+import { cardTint, codeInk, ticketSeason, timing, contrast, passFacts, walletFor } from "@/lib/wallet";
 import type { FlightDetail, ItineraryItem, TripDay } from "@/types/trip";
 
 const day = { id: "d1", dayNumber: 1, date: "2027-02-03", city: "Osaka" } as TripDay;
@@ -38,7 +38,8 @@ test("the stack keeps tickets for one stop on one card, and every pass can be sw
     earlier: [group("2027-02-01", [ticket("old", stop("o", 60))])],
   }));
   assert.deepEqual(wallet.coming.map((c) => [c.title, c.passes.length]), [["Stop a", 2], ["Ticket rail", 1]]);
-  assert.deepEqual(wallet.passes.map((p) => p.id), ["0", "1", "2", "rail", "old"]);
+  assert.deepEqual(wallet.passes.map((p) => p.id), ["0", "1", "2", "rail"]);
+  assert.deepEqual(wallet.past.map((p) => p.id), ["old"]);
 });
 
 test("whole-trip passes come to the front when no day has any", () => {
@@ -59,4 +60,23 @@ test("words on a card are easy to read on any drawing's colour", () => {
     assert.ok(contrast(bg, ink) >= 4.5, `${ground} became ${bg}`);
     assert.ok(contrast(codeInk(bg), "#ffffff") >= 11 && parseInt(codeInk(bg).slice(1, 3), 16) <= 0x40, codeInk(bg));
   }
+});
+
+test("a card says when it's close, by the clock where it happens", () => {
+  const at = (iso: string) => timing("2027-02-03", 19 * 60, 90, "Asia/Tokyo", new Date(iso));
+  assert.deepEqual(at("2027-02-03T01:00:00Z"), {});
+  assert.deepEqual(at("2027-02-03T07:50:00Z"), { soon: "in 2 h 10 min" });
+  assert.deepEqual(at("2027-02-03T09:15:00Z"), { soon: "in 45 min" });
+  assert.deepEqual(at("2027-02-03T10:30:00Z"), { soon: "Now" });
+  assert.deepEqual(at("2027-02-03T11:30:00Z"), { over: true });
+});
+
+test("the friends dress for where and when a pass is used", () => {
+  const on = (date: string, city: string) => ticketSeason({ ...ticket("1"), day: { ...day, date, city } } as PassTicket);
+  assert.equal(on("2027-01-10", "Osaka"), "winter");
+  assert.equal(on("2027-04-02", "Kyoto"), "spring");
+  assert.equal(on("2027-10-20", "Seoul"), "autumn");
+  assert.equal(on("2027-01-10", "Bangkok"), "sunny");
+  assert.equal(on("2027-01-10", "Sydney"), "summer");
+  assert.equal(ticketSeason(ticket("rail"), { date: "2027-07-01", city: "Tokyo" }), "summer");
 });

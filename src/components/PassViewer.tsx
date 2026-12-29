@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Dots } from "@/components/Dots";
 import { Field } from "@/components/Field";
@@ -24,7 +25,7 @@ import type { PassTicket } from "@/lib/passes";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { useCardLook } from "@/lib/use-card-look";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import { passFacts, ticketArt, ticketTitle } from "@/lib/wallet";
+import { passFacts, ticketArt, ticketSeason, ticketTitle, type PassFact } from "@/lib/wallet";
 import type { SavedPassCode, Trip } from "@/types/trip";
 
 type DecodedState =
@@ -35,7 +36,12 @@ type DecodedState =
   | { status: "damaged" };
 
 /** One open pass: its name, what gets scanned, and the facts under it */
-function PassPage({ pass, focusing, children }: { pass: PassTicket; focusing?: boolean; children: ReactNode }) {
+function PassPage({ pass, focusing, onOpen, children }: {
+  pass: PassTicket;
+  focusing?: boolean;
+  onOpen: (what: NonNullable<PassFact["opens"]>) => void;
+  children: ReactNode;
+}) {
   const { art, tint } = useCardLook()(ticketArt(pass));
   const title = ticketTitle(pass);
   return (
@@ -49,10 +55,21 @@ function PassPage({ pass, focusing, children }: { pass: PassTicket; focusing?: b
       </header>
       <div className="pass-main">{children}</div>
       <dl className="pass-facts">
-        {passFacts(pass).map(({ label, value, code }) => (
+        {passFacts(pass).map(({ label, value, code, opens }) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{code ? <BookingCode value={value} /> : <span>{value}</span>}</dd>
+            <dd>
+              {code ? (
+                <BookingCode value={value} />
+              ) : opens ? (
+                <button type="button" className="pass-opens" onClick={() => onOpen(opens)}>
+                  <span>{value}</span>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ) : (
+                <span>{value}</span>
+              )}
+            </dd>
           </div>
         ))}
       </dl>
@@ -66,6 +83,8 @@ interface PassViewerProps {
   passes: PassTicket[];
   initialIndex: number;
   onClose: () => void;
+  onOpenStop: (stopId: string) => void;
+  onOpenFlight: (flightId: string) => void;
   onUnlocked: (key: CryptoKey, persisted: boolean) => void;
   onUpdateCode?: (codeId: string, patch: { label: string; stopId?: string; flightId?: string }) => void;
   onRemoveCode?: (codeId: string) => void;
@@ -79,6 +98,8 @@ export function PassViewer({
   passes,
   initialIndex,
   onClose,
+  onOpenStop,
+  onOpenFlight,
   onUnlocked,
   onUpdateCode,
   onRemoveCode,
@@ -90,6 +111,8 @@ export function PassViewer({
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(initialIndex);
   const [editing, setEditing] = useState(false);
+  /** The pass the friends climb up on: the one tapped, until it's swiped away or edited */
+  const [climbId, setClimbId] = useState<string | null>(null);
   const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false);
   const [draftLabel, setDraftLabel] = useState("");
   const [draftLink, setDraftLink] = useState("");
@@ -132,6 +155,7 @@ export function PassViewer({
     if (justOpened) {
       const start = Math.max(0, Math.min(initialIndex, Math.max(0, passes.length - 1)));
       setIndex(start);
+      setClimbId(passes[start]?.id ?? null);
       setEditing(false);
       setConfirmRemovePhoto(false);
       requestAnimationFrame(() => {
@@ -315,6 +339,32 @@ export function PassViewer({
   );
 
   const pipsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editing) setClimbId(null);
+  }, [editing]);
+
+  function openFact(what: NonNullable<PassFact["opens"]>) {
+    if ("stop" in what) onOpenStop(what.stop);
+    else onOpenFlight(what.flight);
+  }
+
+  function goTo(i: number) {
+    const track = trackRef.current;
+    track?.scrollTo({ left: i * track.clientWidth, behavior: calm() ? "instant" : "smooth" });
+  }
+  // With a keyboard, the arrows turn the passes
+  useEffect(() => {
+    if (!open || editing) return;
+    const turn = (e: KeyboardEvent) => {
+      const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!by || (e.target as Element).closest?.("input, select, textarea")) return;
+      e.preventDefault();
+      goTo(Math.max(0, Math.min(list.length - 1, clampedIndex + by)));
+    };
+    document.addEventListener("keydown", turn);
+    return () => document.removeEventListener("keydown", turn);
+  }, [open, editing, clampedIndex, list.length]);
+
   const look = useCardLook();
   // Up to four others wait at the bottom edge, one of each colour so every edge shows
   const colours = new Set(active && [look(ticketArt(active)).tint.bg]);
@@ -451,6 +501,7 @@ export function PassViewer({
               const next = Math.round(el.scrollLeft / el.clientWidth);
               if (next === index || next < 0 || next >= list.length) return;
               setIndex(next);
+              setClimbId(null);
               navigator.vibrate?.(5);
             }}
           >
@@ -460,16 +511,16 @@ export function PassViewer({
                 const isCurrent = i === clampedIndex;
                 if (!pass.code.sealed) {
                   return (
-                    <PassPage key={pass.id} pass={pass}>
-                      <CodeCard code={pass.code} front={isCurrent} />
+                    <PassPage key={pass.id} pass={pass} onOpen={openFact}>
+                      <CodeCard code={pass.code} front={isCurrent} season={ticketSeason(pass, trip.days[0])} climb={pass.id === climbId} />
                       <CodeHint code={pass.code} />
                     </PassPage>
                   );
                 }
                 if (decoded?.status === "unlocked") {
                   return (
-                    <PassPage key={pass.id} pass={pass}>
-                      <CodeCard code={decoded.code} front={isCurrent} fresh />
+                    <PassPage key={pass.id} pass={pass} onOpen={openFact}>
+                      <CodeCard code={decoded.code} front={isCurrent} season={ticketSeason(pass, trip.days[0])} climb={pass.id === climbId} fresh />
                       <CodeHint code={decoded.code} />
                     </PassPage>
                   );
@@ -478,7 +529,7 @@ export function PassViewer({
                   decoded?.status === "older_lock" ||
                   Boolean(trip.passLock && pass.code.sealed.lockId !== trip.passLock.id && decoded?.status !== "damaged");
                 return (
-                  <PassPage key={pass.id} pass={pass} focusing={isCurrent && unlockFocused}>
+                  <PassPage key={pass.id} pass={pass} onOpen={openFact} focusing={isCurrent && unlockFocused}>
                       <div className="pass-sealed">
                         {!decoded ? (
                           <div className="pass-locked-placeholder">
@@ -556,7 +607,7 @@ export function PassViewer({
               }
               const state = urls[pass.id] ?? "loading";
               return (
-                <PassPage key={pass.id} pass={pass}>
+                <PassPage key={pass.id} pass={pass} onOpen={openFact}>
                   <div className="pass-photo-frame">
                     {state === "loading" ? (
                       <Dots />
@@ -595,19 +646,16 @@ export function PassViewer({
                   type="button"
                   aria-pressed={i === clampedIndex}
                   aria-label={`Pass ${i + 1} of ${list.length}`}
-                  onClick={() => {
-                    setIndex(i);
-                    const track = trackRef.current;
-                    if (track) {
-                      track.scrollTo({
-                        left: i * track.clientWidth,
-                        behavior: calm() ? "instant" : "smooth",
-                      });
-                    }
-                  }}
+                  onClick={() => goTo(i)}
                 />
               ))}
             </div>
+          )}
+
+          {list.length > 12 && (
+            <p className="pass-count">
+              {clampedIndex + 1} of {list.length}
+            </p>
           )}
 
           {waiting.length > 0 && (

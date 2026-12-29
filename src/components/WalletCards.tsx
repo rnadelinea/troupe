@@ -25,7 +25,11 @@ function CardTop({ card, locked }: { card: WalletCard; locked: boolean }) {
       <b>{card.title}</b>
       <span>
         {count > 1 && <span className="wallet-count" aria-label={`${count} passes`}>{count}</span>}
-        {card.when}
+        <span className="wallet-when">
+          {card.when}
+          {card.soon && <small>{card.soon}</small>}
+          {card.over && <small>Earlier</small>}
+        </span>
         {locked && <Lock role="img" aria-label="Locked" />}
       </span>
     </span>
