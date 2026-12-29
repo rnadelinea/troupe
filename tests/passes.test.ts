@@ -73,37 +73,54 @@ const samplePhoto = (extra: Partial<ImageAttachment> = {}): ImageAttachment => (
   ...extra,
 });
 
-test("flight the day before the trip starts appears in Passes", () => {
-  const trip = makeTrip({
+test("flights without a valid boarding pass stay out of Passes; flights with one appear", () => {
+  const baseFlight = {
+    id: "flt-0",
+    label: "Outbound",
+    airline: "JAL",
+    flightNumber: "JL 78",
+    fromCode: "MNL",
+    toCode: "NGO",
+    date: "2027-01-30",
+    departTime: "23:40",
+    arriveTime: "04:40",
+    bookingRef: "ABC123",
+    addedBy: "u-1",
+    addedAt: "2026-12-01T00:00:00.000Z",
+  };
+  const noPass = makeTrip({
+    details: { flights: [baseFlight], links: [], generalNotes: "", checklist: [] },
+  });
+  const emptyRes = passesFor(noPass, new Date("2027-01-25T06:00:00Z"));
+  assert.equal(emptyRes.focus, null);
+  assert.equal(emptyRes.isEmpty, true);
+
+  const flaggedOnly = makeTrip({
     details: {
-      flights: [
-        {
-          id: "flt-0",
-          label: "Outbound",
-          airline: "JAL",
-          flightNumber: "JL 78",
-          fromCode: "MNL",
-          toCode: "NGO",
-          date: "2027-01-30",
-          departTime: "23:40",
-          arriveTime: "04:40",
-          bookingRef: "ABC123",
-          addedBy: "u-1",
-          addedAt: "2026-12-01T00:00:00.000Z",
-        },
-      ],
+      flights: [{ ...baseFlight, attachments: [samplePhoto({ notBoardingPass: true })] }],
       links: [],
       generalNotes: "",
       checklist: [],
     },
   });
-  const res = passesFor(trip, new Date("2027-01-25T06:00:00Z"));
+  assert.equal(passesFor(flaggedOnly, new Date("2027-01-25T06:00:00Z")).isEmpty, true);
+
+  const withCode = makeTrip({
+    details: {
+      flights: [baseFlight],
+      links: [],
+      generalNotes: "",
+      checklist: [],
+      savedCodes: [sampleCode({ flightId: "flt-0" })],
+    },
+  });
+  const res = passesFor(withCode, new Date("2027-01-25T06:00:00Z"));
   assert.equal(res.focus?.date, "2027-01-30");
   assert.equal(res.focus?.flights.length, 1);
   assert.equal(res.focus?.flights[0].flight.id, "flt-0");
 });
 
-test("00:30 departure shows under Today the evening before (within 24h)", () => {
+test("00:30 departure with a boarding pass shows under Today the evening before (within 24h)", () => {
   const trip = makeTrip({
     details: {
       flights: [
@@ -117,6 +134,7 @@ test("00:30 departure shows under Today the evening before (within 24h)", () => 
           date: "2027-01-31",
           departTime: "00:30",
           arriveTime: "05:30",
+          attachments: [samplePhoto({ id: "bp-1", label: "Boarding pass" })],
           addedBy: "u-1",
           addedAt: "2026-12-01T00:00:00.000Z",
         },
@@ -286,7 +304,63 @@ test("dayLine shows hotel only on today and opens single pass directly", () => {
   assert.equal(d1Today?.hotelOnly?.title, "Park Hyatt");
 });
 
-test("stopId and savedCodes survive trip import and CRDT rebase, and firestore.rules allows savedCodes", () => {
+test("hotels appear in Passes only on Today with a location and when not hidden", () => {
+  const loc = {
+    auto: { address: "Kyoto Station", city: "Kyoto", lat: 34.9858, lng: 135.7588 },
+    manual: null,
+    isOverridden: false,
+    source: "manual" as const,
+  };
+  const budget = { auto: null, manual: null, isOverridden: false, source: "manual" as const };
+  const stay = {
+    id: "stay-in",
+    dayId: "d-1",
+    title: "Check in at Hotel Granvia",
+    category: "stay" as const,
+    stay: "in" as const,
+    stayId: "s-1",
+    startMinutes: 900,
+    durationMinutes: 30,
+    notes: "",
+    location: loc,
+    budget,
+    addedBy: "u-1",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+  };
+  const futureTicket = sampleCode({ id: "c-future", stopId: "stop-1" });
+  const stop = {
+    id: "stop-1",
+    dayId: "d-1",
+    title: "USJ",
+    category: "activity" as const,
+    startMinutes: 540,
+    durationMinutes: 360,
+    notes: "",
+    location: loc,
+    budget,
+    addedBy: "u-1",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+  };
+  const trip = makeTrip({
+    items: [stay, stop],
+    details: { flights: [], links: [], generalNotes: "", checklist: [], savedCodes: [futureTicket] },
+  });
+
+  // Before the trip starts, hotel never attaches to a future focus date
+  const before = passesFor(trip, new Date("2027-01-20T00:00:00Z"));
+  assert.equal(before.focus?.isToday, false);
+  assert.equal(before.focus?.hotel, null);
+
+  // On Today (2027-01-31 in Kyoto), hotel shows unless hidden
+  const today = passesFor(trip, new Date("2027-01-31T03:00:00Z"));
+  assert.equal(today.focus?.hotel?.title, "Hotel Granvia");
+  const hidden = passesFor(trip, new Date("2027-01-31T03:00:00Z"), {
+    hiddenStayIds: new Set(["s-1"]),
+  });
+  assert.equal(hidden.focus?.hotel, null);
+});
+
+test("stopId, notBoardingPass, and savedCodes survive trip import and CRDT rebase, and firestore.rules allows savedCodes", () => {
   const trip = makeTrip({
     details: {
       flights: [],
@@ -295,7 +369,7 @@ test("stopId and savedCodes survive trip import and CRDT rebase, and firestore.r
       checklist: [],
       bookingScreenshots: [
         {
-          ...samplePhoto({ stopId: "it-99" }),
+          ...samplePhoto({ stopId: "it-99", notBoardingPass: true }),
           localDataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
         },
       ],
@@ -305,6 +379,7 @@ test("stopId and savedCodes survive trip import and CRDT rebase, and firestore.r
 
   const imported = readTripFile(JSON.stringify(trip), { uid: "uid-1", email: "alex@example.com" });
   assert.equal(imported.trip.details.bookingScreenshots?.[0]?.stopId, "it-99");
+  assert.equal(imported.trip.details.bookingScreenshots?.[0]?.notBoardingPass, true);
   assert.equal(imported.trip.details.savedCodes?.[0]?.stopId, "it-99");
   assert.equal(imported.trip.details.savedCodes?.[0]?.data, "VGVzdA==");
 

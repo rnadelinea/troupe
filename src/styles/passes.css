@@ -126,6 +126,51 @@
   font-size: var(--size-heading);
 }
 
+.wallet-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wallet-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.wallet-item {
+  position: relative;
+}
+
+.wallet-item[data-editing="true"] .wallet-top {
+  padding-right: 52px;
+}
+
+.wallet-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--card-ink) 14%, transparent);
+  color: var(--card-ink);
+}
+
+.wallet-remove:focus-visible {
+  outline: 2px solid var(--card-ink);
+  outline-offset: 2px;
+}
+
+.wallet-remove svg {
+  width: 18px;
+  height: 18px;
+}
+
 /* Outranks the plain buttons of .winter */
 .wallet .wallet-card {
   display: flex;
@@ -220,13 +265,18 @@
   scroll-snap-type: x mandatory;
 }
 
-.wallet .wallet-open {
+.wallet-row > .wallet-item {
   flex: 0 0 min(100% - 20px, 372px);
   scroll-snap-align: start;
 }
 
-.wallet-row[data-one] .wallet-open {
+.wallet-row[data-one] > .wallet-item {
   flex-basis: min(100%, 392px);
+}
+
+.wallet-item > .wallet-open {
+  width: 100%;
+  height: 100%;
 }
 
 .wallet-face {
@@ -280,35 +330,6 @@
   height: 40px;
 }
 
-.wallet-flight {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px 12px;
-  width: 100%;
-}
-
-.wallet-flight > span {
-  display: flex;
-  flex-direction: column;
-}
-
-.wallet-flight .wallet-wide {
-  grid-column: 1 / -1;
-}
-
-.wallet-flight b {
-  font-size: var(--size-big);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.wallet-flight .wallet-wide b {
-  font-size: var(--size-title);
-  letter-spacing: 0;
-}
-
 .wallet-hotel {
   display: grid;
   gap: 12px;
@@ -329,18 +350,35 @@
 }
 
 /* The rest overlap, so many take little room. The thin edge tells two of one colour apart */
-.wallet-stack .wallet-card {
+.wallet-stack > .wallet-item {
   position: relative;
+}
+
+.wallet-stack > .wallet-item .wallet-card {
   height: 64px;
   box-shadow: 0 0 0 1.5px var(--paper);
 }
 
-.wallet-stack .wallet-card:not(:last-child) {
+.wallet-stack > .wallet-item:not(:last-child) .wallet-card {
   height: 80px;
 }
 
-.wallet-stack .wallet-card + .wallet-card {
+.wallet-stack > .wallet-item + .wallet-item {
   margin-top: -16px;
+}
+
+.wallet-stack[data-editing="true"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wallet-stack[data-editing="true"] > .wallet-item:not(:last-child) .wallet-card {
+  height: 64px;
+}
+
+.wallet-stack[data-editing="true"] > .wallet-item + .wallet-item {
+  margin-top: 0;
 }
 
 .wallet-end {

@@ -134,6 +134,8 @@ export interface ImageAttachment {
   cloud?: true;
   /** Optional scheduled stop this booking screenshot belongs to */
   stopId?: string;
+  /** Flagged when a flight upload isn't a valid boarding pass, so it stays out of Passes */
+  notBoardingPass?: true;
   /** Inline preview / local-only cache (stripped before saving main trip doc to Firestore) */
   localDataUrl?: string;
 }

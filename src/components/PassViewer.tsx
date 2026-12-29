@@ -90,6 +90,8 @@ interface PassViewerProps {
   onRemoveCode?: (codeId: string) => void;
   onUpdatePhoto?: (photoId: string, label: string, stopId?: string) => void;
   onRemovePhoto?: (photoId: string) => void;
+  onUpdateFlightPhoto?: (flightId: string, photoId: string, label: string) => void;
+  onRemoveFlightPhoto?: (flightId: string, photoId: string) => void;
 }
 
 export function PassViewer({
@@ -105,6 +107,8 @@ export function PassViewer({
   onRemoveCode,
   onUpdatePhoto,
   onRemovePhoto,
+  onUpdateFlightPhoto,
+  onRemoveFlightPhoto,
 }: PassViewerProps) {
   useWakeLock(open);
   const canEdit = useCanEdit();
@@ -295,7 +299,9 @@ export function PassViewer({
       const stopId = draftLink.startsWith("stop:") ? draftLink.slice(5) : undefined;
       const flightId = draftLink.startsWith("flight:") ? draftLink.slice(7) : undefined;
       onUpdateCode?.(active.code.id, { label: clean, stopId, flightId });
-    } else if (!active.flight) {
+    } else if (active.flight) {
+      onUpdateFlightPhoto?.(active.flight.id, active.attachment.id, clean);
+    } else {
       const stopId = draftLink.startsWith("stop:") ? draftLink.slice(5) : undefined;
       onUpdatePhoto?.(active.attachment.id, clean, stopId);
     }
@@ -310,7 +316,9 @@ export function PassViewer({
     }
     if (active.kind === "code") {
       onRemoveCode?.(active.code.id);
-    } else if (!active.flight) {
+    } else if (active.flight) {
+      onRemoveFlightPhoto?.(active.flight.id, active.attachment.id);
+    } else {
       onRemovePhoto?.(active.attachment.id);
     }
     setEditing(false);
@@ -330,7 +338,11 @@ export function PassViewer({
     canEdit &&
       active &&
       !activeIsLocked &&
-      (active.kind === "code" ? onUpdateCode : !active.flight && onUpdatePhoto)
+      (active.kind === "code"
+        ? onUpdateCode
+        : active.flight
+          ? onUpdateFlightPhoto || onRemoveFlightPhoto
+          : onUpdatePhoto)
   );
   const editDirty = Boolean(
     editing &&
@@ -421,37 +433,39 @@ export function PassViewer({
                 maxLength={120}
               />
             </Field>
-            <Field label="For">
-              <select
-                className="sheet-field w-full"
-                value={draftLink}
-                onChange={(e) => setDraftLink(e.target.value)}
-              >
-                <option value="">Whole trip</option>
-                {active.kind === "code" && trip.details.flights.length > 0 && (
-                  <optgroup label="Flights">
-                    {trip.details.flights.map((f) => (
-                      <option key={f.id} value={`flight:${f.id}`}>
-                        {f.fromCode} → {f.toCode} ({formatDayShortDate(f.date)})
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {selectableStops.length > 0 && (
-                  <optgroup label="Stops">
-                    {selectableStops.map((s) => {
-                      const d = dayById.get(s.dayId);
-                      return (
-                        <option key={s.id} value={`stop:${s.id}`}>
-                          {stopName(s)}
-                          {d ? ` · ${formatDayShortDate(d.date)}` : ""}
+            {!(active.kind === "photo" && active.flight) && (
+              <Field label="For">
+                <select
+                  className="sheet-field w-full"
+                  value={draftLink}
+                  onChange={(e) => setDraftLink(e.target.value)}
+                >
+                  <option value="">Whole trip</option>
+                  {active.kind === "code" && trip.details.flights.length > 0 && (
+                    <optgroup label="Flights">
+                      {trip.details.flights.map((f) => (
+                        <option key={f.id} value={`flight:${f.id}`}>
+                          {f.fromCode} → {f.toCode} ({formatDayShortDate(f.date)})
                         </option>
-                      );
-                    })}
-                  </optgroup>
-                )}
-              </select>
-            </Field>
+                      ))}
+                    </optgroup>
+                  )}
+                  {selectableStops.length > 0 && (
+                    <optgroup label="Stops">
+                      {selectableStops.map((s) => {
+                        const d = dayById.get(s.dayId);
+                        return (
+                          <option key={s.id} value={`stop:${s.id}`}>
+                            {stopName(s)}
+                            {d ? ` · ${formatDayShortDate(d.date)}` : ""}
+                          </option>
+                        );
+                      })}
+                    </optgroup>
+                  )}
+                </select>
+              </Field>
+            )}
           </div>
           {confirmRemovePhoto ? (
             <div className="slip space-y-2 py-3">

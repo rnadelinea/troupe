@@ -8,7 +8,7 @@ import { SectionHeader } from "@/components/Shell";
 import { OpenCard, StackedCard, tintStyle } from "@/components/WalletCards";
 import { useCanEdit } from "@/lib/can-edit";
 import { isCodeLocked, isCryptoAvailable } from "@/lib/pass-lock";
-import { passesFor, type ActiveStay, type PassTicket } from "@/lib/passes";
+import { passesFor, stayKey, stayOn, tripTodayDate, type ActiveStay, type PassTicket } from "@/lib/passes";
 import { seasonAt } from "@/lib/season";
 import { useCardLook } from "@/lib/use-card-look";
 import { walletFor, type WalletCard } from "@/lib/wallet";
@@ -21,11 +21,16 @@ interface PassesTabProps {
   showKeepButton: boolean;
   onKeepInBar: () => void;
   onOpenPasses: (passes: PassTicket[], index: number) => void;
-  onOpenFlight: (flightId: string) => void;
   onOpenHotelDriver: (stay: ActiveStay) => void;
   /** With a start, the sheet goes straight to the camera, or to reading a picture already chosen */
   onOpenAddTicket: (stopId?: string, start?: "camera" | File) => void;
   onOpenPassLock: () => void;
+  hiddenStayIds: ReadonlySet<string>;
+  onHideHotel: (stay: ActiveStay) => void;
+  onRestoreHotel: (stay: ActiveStay) => void;
+  onRemoveCode: (codeId: string) => void;
+  onRemovePhoto: (photoId: string) => void;
+  onRemoveFlightPhoto: (flightId: string, photoId: string) => void;
 }
 
 /** No tickets yet: the friends keep the place, and adding the first takes one tap */
@@ -80,12 +85,19 @@ export const PassesTab = memo(function PassesTab({
   showKeepButton,
   onKeepInBar,
   onOpenPasses,
-  onOpenFlight,
   onOpenHotelDriver,
   onOpenAddTicket,
   onOpenPassLock,
+  hiddenStayIds,
+  onHideHotel,
+  onRestoreHotel,
+  onRemoveCode,
+  onRemovePhoto,
+  onRemoveFlightPhoto,
 }: PassesTabProps) {
   const canEdit = useCanEdit();
+  const [editing, setEditing] = useState(false);
+  const [confirmRemoveCard, setConfirmRemoveCard] = useState<WalletCard | null>(null);
   // Refresh "Today" every minute and when returning to the app
   const [clockTick, setClockTick] = useState(0);
   useEffect(() => {
@@ -101,11 +113,27 @@ export const PassesTab = memo(function PassesTab({
     };
   }, []);
 
-  const { front, coming, earlier, passes, past } = useMemo(() => {
+  const { front, coming, earlier, passes, past, hiddenTodayStay } = useMemo(() => {
     void clockTick;
     const now = new Date();
-    return walletFor(passesFor(trip, now), now);
-  }, [trip, clockTick]);
+    const todayDate = tripTodayDate(trip, now);
+    const rawStay = stayOn(trip, todayDate);
+    const hiddenStay =
+      rawStay && rawStay.location && hiddenStayIds.has(stayKey(rawStay)) ? rawStay : null;
+    const wallet = walletFor(passesFor(trip, now, { hiddenStayIds }), now);
+    return { ...wallet, hiddenTodayStay: hiddenStay };
+  }, [trip, clockTick, hiddenStayIds]);
+
+  const canRemoveCard = (card: WalletCard) => Boolean(card.hotel) || canEdit;
+  const allCards = [...(front?.cards ?? []), ...coming, ...earlier];
+  const hasRemovableCards = allCards.some(canRemoveCard);
+
+  useEffect(() => {
+    if (!hasRemovableCards) {
+      setEditing(false);
+      setConfirmRemoveCard(null);
+    }
+  }, [hasRemovableCards]);
 
   // Opens on the next one of today's, with those already used a swipe back
   const rowRef = useRef<HTMLDivElement>(null);
@@ -124,12 +152,35 @@ export const PassesTab = memo(function PassesTab({
       const list = passes.includes(card.passes[0]) ? passes : past;
       onOpenPasses(list, list.indexOf(card.passes[0]));
     }
-    else if (card.flight) onOpenFlight(card.flight.id);
   }
+
+  function removePassesOnCard(card: WalletCard) {
+    for (const pass of card.passes) {
+      if (pass.kind === "code") onRemoveCode(pass.code.id);
+      else if (pass.flight) onRemoveFlightPhoto(pass.flight.id, pass.attachment.id);
+      else onRemovePhoto(pass.attachment.id);
+    }
+    setConfirmRemoveCard(null);
+  }
+
+  function handleRemoveCard(card: WalletCard) {
+    if (card.hotel) {
+      onHideHotel(card.hotel);
+      return;
+    }
+    if (card.passes.length === 1 && card.passes[0].kind === "code") {
+      onRemoveCode(card.passes[0].code.id);
+      return;
+    }
+    setConfirmRemoveCard(card);
+  }
+
   const cardProps = (card: WalletCard) => ({
     tripId: trip.id,
     card,
     locked: card.passes.some((p) => p.kind === "code" && isCodeLocked(p.code, unlockedLockIds)),
+    editing,
+    onRemove: editing && canRemoveCard(card) ? handleRemoveCard : undefined,
     onOpen: openCard,
   });
 
@@ -147,10 +198,26 @@ export const PassesTab = memo(function PassesTab({
     ? true
     : canEdit && hasSavedCodes && isCryptoAvailable();
 
-  const add = canEdit && (
-    <button type="button" className="text-action" onClick={() => onOpenAddTicket()}>
-      Add ticket
-    </button>
+  const actions = (hasRemovableCards || canEdit) && (
+    <div className="wallet-actions">
+      {hasRemovableCards && (
+        <button
+          type="button"
+          className="text-action"
+          onClick={() => {
+            setEditing((e) => !e);
+            setConfirmRemoveCard(null);
+          }}
+        >
+          {editing ? "Done" : "Edit"}
+        </button>
+      )}
+      {canEdit && !editing && (
+        <button type="button" className="text-action" onClick={() => onOpenAddTicket()}>
+          Add ticket
+        </button>
+      )}
+    </div>
   );
 
   return (
@@ -158,6 +225,32 @@ export const PassesTab = memo(function PassesTab({
       <SectionHeader title="Passes" tools={tools} />
 
       <div className="guide-body wallet winter">
+        {confirmRemoveCard && (
+          <div className="slip wallet-confirm" role="alertdialog" aria-label="Remove from Passes">
+            <p className="text-sm text-muted">
+              {confirmRemoveCard.passes.length > 1
+                ? `Remove all ${confirmRemoveCard.passes.length} tickets for “${confirmRemoveCard.title}”?`
+                : `Remove “${confirmRemoveCard.title}”? Photos can’t be undone.`}
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                className="text-action text-danger"
+                onClick={() => removePassesOnCard(confirmRemoveCard)}
+              >
+                Remove
+              </button>
+              <button
+                type="button"
+                className="text-action"
+                onClick={() => setConfirmRemoveCard(null)}
+              >
+                Keep
+              </button>
+            </div>
+          </div>
+        )}
+
         {!front && !earlier.length && (
           <EmptyWallet trip={trip} onAdd={canEdit ? onOpenAddTicket : undefined} />
         )}
@@ -165,7 +258,7 @@ export const PassesTab = memo(function PassesTab({
         {!front && earlier.length > 0 && (
           <div className="wallet-head">
             <h2>All done</h2>
-            {add}
+            {actions}
           </div>
         )}
 
@@ -173,7 +266,7 @@ export const PassesTab = memo(function PassesTab({
           <section>
             <div className="wallet-head">
               <h2>{front.label}</h2>
-              {add}
+              {actions}
             </div>
             <div ref={rowRef} className="wallet-row no-scrollbar" data-one={front.cards.length === 1 ? "" : undefined}>
               {front.cards.map((card) => (
@@ -188,7 +281,7 @@ export const PassesTab = memo(function PassesTab({
             <div className="wallet-head">
               <h2>Coming up</h2>
             </div>
-            <div className="wallet-stack">
+            <div className="wallet-stack" data-editing={editing ? "true" : undefined}>
               {coming.map((card) => (
                 <StackedCard key={card.id} {...cardProps(card)} />
               ))}
@@ -196,16 +289,26 @@ export const PassesTab = memo(function PassesTab({
           </section>
         )}
 
-        {(earlier.length > 0 || showPassLockRow || showKeepButton) && (
+        {(earlier.length > 0 || showPassLockRow || hiddenTodayStay || showKeepButton) && (
           <div className="wallet-end">
             {earlier.length > 0 && (
               <More label="Earlier" value={`${earlier.length}`}>
-                <div className="wallet-stack">
+                <div className="wallet-stack" data-editing={editing ? "true" : undefined}>
                   {earlier.map((card) => (
                     <StackedCard key={card.id} {...cardProps(card)} />
                   ))}
                 </div>
               </More>
+            )}
+
+            {hiddenTodayStay && (
+              <button
+                type="button"
+                className="passes-keep"
+                onClick={() => onRestoreHotel(hiddenTodayStay)}
+              >
+                Show {hiddenTodayStay.title} card
+              </button>
             )}
 
             {showPassLockRow && (

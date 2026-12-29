@@ -75,5 +75,6 @@ export function normalizeImportedAttachment(raw: unknown, dataUrl: unknown): Ima
     uploadedBy: clampText(source.uploadedBy, "Imported", 128),
     uploadedAt: validIsoDate(source.uploadedAt),
     ...(stopId ? { stopId } : {}),
+    ...(source.notBoardingPass === true ? { notBoardingPass: true } : {}),
   };
 }

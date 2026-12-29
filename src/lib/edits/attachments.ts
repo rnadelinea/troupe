@@ -8,6 +8,7 @@ export type PhotoChange =
   | { kind: "add"; photos: ImageAttachment[]; limit: number }
   | { kind: "rename"; id: string; label: string }
   | { kind: "update"; id: string; label: string; stopId?: string }
+  | { kind: "markNotBoardingPass"; ids: string[] }
   | { kind: "remove"; id: string };
 
 type Album = { kind: "flight" | "place"; id: string } | { kind: "bookings" };
@@ -47,6 +48,15 @@ export function attachmentEdits({ currentUser, mutateActiveTrip, showToast }: Ed
             : place ? `added a photo to ${place.name}` : "added a booking photo",
         });
         activityLog = [event, ...activityLog];
+      } else if (edit.kind === "markNotBoardingPass") {
+        const flagged = new Set(edit.ids);
+        let changed = false;
+        next = photos.map((p) => {
+          if (!flagged.has(p.id) || p.notBoardingPass) return p;
+          changed = true;
+          return { ...p, notBoardingPass: true };
+        });
+        if (!changed) return t;
       } else {
         const photo = photos.find((p) => p.id === edit.id);
         if (!photo) return t;

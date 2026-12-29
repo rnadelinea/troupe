@@ -23,7 +23,7 @@ const group = (date: string, tickets: PassTicket[], isToday = false) =>
 test("today's cards are in time order, with each ticket for one stop open on its own", () => {
   const night = stop("b", 19 * 60);
   const wallet = walletFor(overview({
-    focus: { ...group("2027-02-03", [ticket("1", night), ticket("2", night)], true), flights: [{ flight, passes: [] }] },
+    focus: { ...group("2027-02-03", [ticket("1", night), ticket("2", night)], true), flights: [{ flight, passes: [ticket("bp")] }] },
   }));
   assert.deepEqual(wallet.front?.cards.map((c) => c.id), ["f1", "1", "2"]);
   assert.equal(wallet.front?.cards[0].when, "09:15");
@@ -46,7 +46,9 @@ test("whole-trip passes come to the front when no day has any", () => {
   const wallet = walletFor(overview({ wholeTrip: [ticket("rail")] }));
   assert.equal(wallet.front?.label, "Whole trip");
   assert.equal(wallet.coming.length, 0);
-  assert.equal(walletFor(overview({})).front, null);
+  const empty = walletFor(overview({}));
+  assert.equal(empty.front, null);
+  assert.equal(empty.coming.length, 0);
 });
 
 test("facts leave out what isn't known", () => {

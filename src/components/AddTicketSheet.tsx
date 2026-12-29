@@ -52,6 +52,7 @@ interface AddTicketSheetProps {
   onUnlocked: (key: CryptoKey, persisted: boolean) => void;
   onSaveCode: (code: SavedPassCode) => "added" | "limit" | "lock_changed";
   onSavePhoto: (photo: ImageAttachment) => number;
+  onSaveFlightPhoto?: (flightId: string, photo: ImageAttachment) => number;
   onOpenExisting: (code: SavedPassCode) => void;
 }
 
@@ -66,6 +67,7 @@ export function AddTicketSheet({
   onUnlocked,
   onSaveCode,
   onSavePhoto,
+  onSaveFlightPhoto,
   onOpenExisting,
 }: AddTicketSheetProps) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -82,6 +84,16 @@ export function AddTicketSheet({
   const [savingCode, setSavingCode] = useState(false);
   const [label, setLabel] = useState("");
   const [link, setLink] = useState("");
+  const labelRef = useRef("");
+  const linkRef = useRef("");
+  const updateLabel = (next: string) => {
+    labelRef.current = next;
+    setLabel(next);
+  };
+  const updateLink = (next: string) => {
+    linkRef.current = next;
+    setLink(next);
+  };
 
   function begin() {
     if (start instanceof File) void handleFileRef.current(start);
@@ -106,8 +118,8 @@ export function AddTicketSheet({
     setHasCamera(Boolean(navigator.mediaDevices?.getUserMedia));
     setCanPaste(Boolean(navigator.clipboard?.read));
     const stop = initialStopId ? trip.items.find((i) => i.id === initialStopId) : undefined;
-    setLabel(stop ? stopName(stop) : "Ticket");
-    setLink(stop ? `stop:${stop.id}` : "");
+    updateLabel(stop ? stopName(stop) : "Ticket");
+    updateLink(stop ? `stop:${stop.id}` : "");
 
     if (trip.passLock) {
       // Show Dots briefly until IDB key check finishes (prevents flashing unlock form)
@@ -203,8 +215,8 @@ export function AddTicketSheet({
       return;
     }
 
-    let nextLabel = label || "Ticket";
-    let nextLink = link;
+    let nextLabel = labelRef.current || "Ticket";
+    let nextLink = linkRef.current;
     if (!initialStopId && code.text) {
       const parsed = readPass(code.text, trip.startDate);
       const first = parsed[0];
@@ -227,8 +239,8 @@ export function AddTicketSheet({
         nextLink = `flight:${matched.id}`;
       }
     }
-    setLabel(nextLabel);
-    setLink(nextLink);
+    updateLabel(nextLabel);
+    updateLink(nextLink);
     setStage({ kind: "preview", draft, rawText: code.text, file });
   }
 
@@ -289,6 +301,9 @@ export function AddTicketSheet({
     const session = sessionRef.current;
     setSavingPhoto(true);
     try {
+      const attachToFlight =
+        stage.kind === "preview" && link.startsWith("flight:") && Boolean(onSaveFlightPhoto);
+      const flightId = attachToFlight ? link.slice(7) : undefined;
       const stopId = link.startsWith("stop:") ? link.slice(5) : initialStopId;
       const att = await uploadTripImage({
         tripId: trip.id,
@@ -297,10 +312,10 @@ export function AddTicketSheet({
         label: label.trim() || undefined,
         uploadedBy: currentUserId,
         kind: "pass",
-        stopId,
+        ...(flightId ? {} : { stopId }),
       });
       if (sessionRef.current !== session) return;
-      const added = onSavePhoto(att);
+      const added = flightId ? onSaveFlightPhoto!(flightId, att) : onSavePhoto(att);
       if (added > 0) {
         onClose();
       } else {
@@ -388,6 +403,24 @@ export function AddTicketSheet({
 
   const dayById = new Map(trip.days.map((d) => [d.id, d]));
   const selectableStops = trip.items.filter((i) => !i.ride && !i.flightPart);
+  const flightMismatch = (() => {
+    if (stage.kind !== "preview" || !link.startsWith("flight:") || !stage.rawText) return null;
+    const target = trip.details.flights.find((f) => f.id === link.slice(7));
+    const parsed = readPass(stage.rawText, trip.startDate)[0];
+    if (!target || !parsed) return null;
+    const sameRoute =
+      Boolean(parsed.fromCode && parsed.toCode) &&
+      parsed.fromCode!.toUpperCase() === target.fromCode.toUpperCase() &&
+      parsed.toCode!.toUpperCase() === target.toCode.toUpperCase();
+    const sameNumber =
+      Boolean(parsed.flightNumber && target.flightNumber) &&
+      parsed.flightNumber!.replace(/\s+/g, "").toUpperCase() ===
+        target.flightNumber.replace(/\s+/g, "").toUpperCase();
+    if (sameRoute || sameNumber) return null;
+    return parsed.fromCode && parsed.toCode
+      ? `${parsed.fromCode} → ${parsed.toCode}`
+      : parsed.flightNumber ?? "another flight";
+  })();
 
   return (
     <ModalSheet
@@ -627,7 +660,7 @@ export function AddTicketSheet({
                 type="text"
                 className="sheet-field w-full"
                 value={label}
-                onChange={(e) => setLabel(e.target.value)}
+                onChange={(e) => updateLabel(e.target.value)}
                 maxLength={120}
               />
             </Field>
@@ -638,8 +671,10 @@ export function AddTicketSheet({
                 onChange={(e) => {
                   const named = nameOfLink(e.target.value);
                   // A name nobody typed follows what the ticket is for
-                  if (!label.trim() || label === "Ticket" || label === nameOfLink(link)) setLabel(named);
-                  setLink(e.target.value);
+                  if (!labelRef.current.trim() || labelRef.current === "Ticket" || labelRef.current === nameOfLink(linkRef.current)) {
+                    updateLabel(named);
+                  }
+                  updateLink(e.target.value);
                 }}
               >
                 <option value="">Whole trip</option>
@@ -668,6 +703,12 @@ export function AddTicketSheet({
               </select>
             </Field>
           </div>
+
+          {flightMismatch && (
+            <p className="pass-lock-note" role="status">
+              This code looks like it’s for {flightMismatch}.
+            </p>
+          )}
 
           {stage.draft.dense && (
             <div className="space-y-1 text-sm text-muted">

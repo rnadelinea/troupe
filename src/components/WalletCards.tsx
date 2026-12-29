@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Dots } from "@/components/Dots";
 import { Lock } from "@/components/icons";
@@ -11,27 +12,29 @@ import type { ActiveStay, PassTicket } from "@/lib/passes";
 import { usePlaceDetails } from "@/lib/place-details";
 import { useCardLook } from "@/lib/use-card-look";
 import { codeInk, type WalletCard } from "@/lib/wallet";
-import type { FlightDetail, SavedPassCode } from "@/types/trip";
+import type { SavedPassCode } from "@/types/trip";
 
 export const tintStyle = ({ bg, ink }: { bg: string; ink: string }) =>
   ({ "--card": bg, "--card-ink": ink, "--code-ink": codeInk(bg) }) as CSSProperties;
 
-function CardTop({ card, locked }: { card: WalletCard; locked: boolean }) {
+function CardTop({ card, locked, editing }: { card: WalletCard; locked: boolean; editing?: boolean }) {
   const { art } = useCardLook()(card.art);
   const count = card.passes.length;
   return (
     <span className="wallet-top">
       <PlaceIcon art={art} />
       <b>{card.title}</b>
-      <span>
-        {count > 1 && <span className="wallet-count" aria-label={`${count} passes`}>{count}</span>}
-        <span className="wallet-when">
-          {card.when}
-          {card.soon && <small>{card.soon}</small>}
-          {card.over && <small>Earlier</small>}
+      {!editing && (
+        <span>
+          {count > 1 && <span className="wallet-count" aria-label={`${count} passes`}>{count}</span>}
+          <span className="wallet-when">
+            {card.when}
+            {card.soon && <small>{card.soon}</small>}
+            {card.over && <small>Earlier</small>}
+          </span>
+          {locked && <Lock role="img" aria-label="Locked" />}
         </span>
-        {locked && <Lock role="img" aria-label="Locked" />}
-      </span>
+      )}
     </span>
   );
 }
@@ -93,28 +96,6 @@ const Locked = () => (
   </span>
 );
 
-function FlightFace({ flight }: { flight: FlightDetail }) {
-  return (
-    <span className="wallet-flight">
-      <span>
-        <b>{flight.departTime}</b>
-        {flight.fromCode}
-      </span>
-      <span>
-        <b>{flight.arriveTime}</b>
-        {flight.toCode}
-      </span>
-      {flight.terminal && <span className="wallet-wide">{flight.terminal}</span>}
-      {flight.bookingRef && (
-        <span className="wallet-wide">
-          <b>{flight.bookingRef}</b>
-          Booking code
-        </span>
-      )}
-    </span>
-  );
-}
-
 /** The hotel's name as a driver reads it, when it's known without a lookup */
 function HotelFace({ stay }: { stay: ActiveStay }) {
   const city = stay.location?.city ?? "";
@@ -135,33 +116,63 @@ interface CardProps {
   card: WalletCard;
   /** Its ticket is sealed, and this phone hasn't been unlocked */
   locked: boolean;
+  editing?: boolean;
+  onRemove?: (card: WalletCard) => void;
   onOpen: (card: WalletCard) => void;
 }
 
-function CardButton({ card, className, onOpen, children }: Pick<CardProps, "card" | "onOpen"> & { className: string; children: ReactNode }) {
+function CardButton({
+  card,
+  className,
+  editing,
+  onRemove,
+  onOpen,
+  children,
+}: Pick<CardProps, "card" | "editing" | "onRemove" | "onOpen"> & { className: string; children: ReactNode }) {
   const { tint } = useCardLook()(card.art);
+  const showRemove = Boolean(editing && onRemove);
   return (
-    <button
-      type="button"
-      className={className}
+    <div
+      className="wallet-item"
       style={tintStyle(tint)}
-      disabled={Boolean(card.hotel && !card.hotel.location)}
-      onClick={(e) => {
-        if (card.passes.length) rememberCard(e.currentTarget);
-        onOpen(card);
-      }}
+      data-editing={showRemove ? "true" : undefined}
     >
-      {children}
-    </button>
+      <button
+        type="button"
+        className={className}
+        onClick={(e) => {
+          if (card.passes.length) rememberCard(e.currentTarget);
+          onOpen(card);
+        }}
+      >
+        {children}
+      </button>
+      {showRemove && (
+        <button
+          type="button"
+          className="wallet-remove"
+          aria-label={`Remove ${card.title} from Passes`}
+          onClick={() => onRemove!(card)}
+        >
+          <X aria-hidden="true" />
+        </button>
+      )}
+    </div>
   );
 }
 
 /** A card with its code showing, ready to scan */
-export function OpenCard({ tripId, card, locked, onOpen }: CardProps) {
+export function OpenCard({ tripId, card, locked, editing, onRemove, onOpen }: CardProps) {
   const [ticket] = card.passes;
   return (
-    <CardButton card={card} className="wallet-card wallet-open" onOpen={onOpen}>
-      <CardTop card={card} locked={false} />
+    <CardButton
+      card={card}
+      className="wallet-card wallet-open"
+      editing={editing}
+      onRemove={onRemove}
+      onOpen={onOpen}
+    >
+      <CardTop card={card} locked={false} editing={Boolean(editing && onRemove)} />
       <span className="wallet-face">
         {card.hotel ? (
           <HotelFace stay={card.hotel} />
@@ -178,19 +189,23 @@ export function OpenCard({ tripId, card, locked, onOpen }: CardProps) {
               <CodeHint code={ticket.code} />
             </>
           )
-        ) : (
-          card.flight && <FlightFace flight={card.flight} />
-        )}
+        ) : null}
       </span>
     </CardButton>
   );
 }
 
 /** A card in the stack, with only its top showing */
-export function StackedCard({ card, locked, onOpen }: CardProps) {
+export function StackedCard({ card, locked, editing, onRemove, onOpen }: CardProps) {
   return (
-    <CardButton card={card} className="wallet-card" onOpen={onOpen}>
-      <CardTop card={card} locked={locked} />
+    <CardButton
+      card={card}
+      className="wallet-card"
+      editing={editing}
+      onRemove={onRemove}
+      onOpen={onOpen}
+    >
+      <CardTop card={card} locked={locked} editing={Boolean(editing && onRemove)} />
     </CardButton>
   );
 }

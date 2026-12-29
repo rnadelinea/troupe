@@ -166,8 +166,18 @@ function dateHeading(date: string, isToday: boolean): string {
   return `${formatDayWeekday(date)}, ${formatDayShortDate(date)}`;
 }
 
-/** Groups flights, stop tickets, codes and hotel stays for the Passes page. */
-export function passesFor(trip: Trip, now = new Date()): PassesOverview {
+export const stayKey = (stay: Pick<ActiveStay, "item">): string =>
+  stay.item.stayId ?? stay.item.id;
+
+export const isValidFlightPassPhoto = (att: ImageAttachment): boolean =>
+  !att.notBoardingPass;
+
+/** Groups flights with valid boarding passes, stop tickets, codes and today's hotel stay for the Passes page. */
+export function passesFor(
+  trip: Trip,
+  now = new Date(),
+  options?: { hiddenStayIds?: ReadonlySet<string> }
+): PassesOverview {
   const details = trip.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
   const todayDate = tripTodayDate(trip, now);
   const nowMs = now.getTime();
@@ -237,7 +247,7 @@ export function passesFor(trip: Trip, now = new Date()): PassesOverview {
         bookingRef: flight.bookingRef,
       });
     }
-    for (const att of flight.attachments ?? []) {
+    for (const att of (flight.attachments ?? []).filter(isValidFlightPassPhoto)) {
       passes.push({
         kind: "photo",
         id: att.id,
@@ -261,6 +271,7 @@ export function passesFor(trip: Trip, now = new Date()): PassesOverview {
   const fallbackZone = zoneForCity(trip.days[0]?.city);
   for (const flight of sortedFlights) {
     const group = flightGroupOf(flight);
+    if (!group.passes.length) continue;
     const depMs = flightDepartureMs(flight, fallbackZone);
     const isWithin24h = depMs !== null && depMs >= nowMs - 2 * 60 * 60 * 1000 && depMs <= in24hMs;
     if (isWithin24h && flight.date !== todayDate && flight.date > todayDate) {
@@ -278,7 +289,13 @@ export function passesFor(trip: Trip, now = new Date()): PassesOverview {
   }
 
   const allDates = new Set<string>([...flightsByDate.keys(), ...ticketsByDate.keys()]);
-  const todayHotel = stayOn(trip, todayDate);
+  const rawTodayHotel = stayOn(trip, todayDate);
+  const todayHotel =
+    rawTodayHotel &&
+    rawTodayHotel.location &&
+    !options?.hiddenStayIds?.has(stayKey(rawTodayHotel))
+      ? rawTodayHotel
+      : null;
   const todayFlights = [...(flightsByDate.get(todayDate) ?? []), ...soonFlights];
   const todayTickets = ticketsByDate.get(todayDate) ?? [];
   const hasTodayContent = todayFlights.length > 0 || todayTickets.length > 0 || Boolean(todayHotel);
@@ -306,7 +323,7 @@ export function passesFor(trip: Trip, now = new Date()): PassesOverview {
         isToday: false,
         flights: flightsByDate.get(nextDate) ?? [],
         tickets: ticketsByDate.get(nextDate) ?? [],
-        hotel: stayOn(trip, nextDate),
+        hotel: null,
       };
       focusDateUsed.add(nextDate);
     }
@@ -359,7 +376,7 @@ export function dayLine(trip: Trip, day: TripDay, now = new Date()): DayPassLine
   let bookingCodeOnly = 0;
   for (const f of dayFlights) {
     const codes = (details.savedCodes ?? []).filter((c) => c.flightId === f.id);
-    const photos = f.attachments ?? [];
+    const photos = (f.attachments ?? []).filter(isValidFlightPassPhoto);
     for (const c of codes) {
       flightPasses.push({ kind: "code", id: c.id, label: c.label, code: c, flight: f, bookingRef: f.bookingRef });
     }

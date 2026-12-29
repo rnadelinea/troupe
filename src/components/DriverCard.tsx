@@ -21,6 +21,8 @@ export interface DriverCardTarget {
   location: LocationValue;
   /** Present when editors can save a typed correction back to the trip */
   editTarget?: { kind: "stop" | "place"; id: string };
+  /** Present when opened from Passes so the card can be hidden from the wallet without touching Plan */
+  onRemoveFromWallet?: () => void;
 }
 
 interface DriverCardProps {
@@ -188,6 +190,20 @@ export function DriverCard({ target, onClose, onSaveLocal }: DriverCardProps) {
         !editing && canSaveEdit ? (
           <button type="button" className="text-action" onClick={startEdit}>
             Edit
+          </button>
+        ) : undefined
+      }
+      footer={
+        !editing && active.onRemoveFromWallet ? (
+          <button
+            type="button"
+            className="secondary flex-1"
+            onClick={() => {
+              active.onRemoveFromWallet?.();
+              onClose();
+            }}
+          >
+            Remove from Passes
           </button>
         ) : undefined
       }

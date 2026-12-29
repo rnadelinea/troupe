@@ -8,7 +8,7 @@ import { Field, FIELD } from "@/components/Field";
 import { ImageAttachmentsPanel } from "@/components/ImageAttachmentsPanel";
 import { ModalSheet } from "@/components/ModalSheet";
 import { TicketReader } from "@/components/TicketReader";
-import { ScanError, scanTicket } from "@/lib/scan";
+import { ScanError, scanPassCodesFromFile, scanTicket } from "@/lib/scan";
 import { useCanEdit } from "@/lib/can-edit";
 import { fillBlanks, missingFrom, pickFlight, savedFlight, type FoundFlight } from "@/lib/ticket";
 import type { ApplyPass } from "@/lib/edits/details";
@@ -327,6 +327,7 @@ export function FlightSheet({
     const say = (text: string, isProblem = false) =>
       setPass((p) => (p?.flightId === id ? { flightId: id, text, isProblem } : p));
     const found: FoundFlight[] = [];
+    let hasBarcode = false;
     let scanError: string | undefined;
     for (const file of files) {
       try {
@@ -334,13 +335,22 @@ export function FlightSheet({
       } catch (err) {
         if (err instanceof ScanError && err.message && !scanError) scanError = err.message;
       }
+      if (!hasBarcode) {
+        const codes = await scanPassCodesFromFile(file).catch(() => []);
+        if (codes.length > 0) hasBarcode = true;
+      }
       if (scans.current.get(id) !== request) return;
     }
     scans.current.delete(id);
     if (found.length === 0) {
+      if (hasBarcode) {
+        say("Boarding pass saved to Passes.");
+        return;
+      }
+      onUpdateAttachments(id, { kind: "markNotBoardingPass", ids });
       say(
         scanError ??
-          "Saved, but the flight on it couldn’t be read. Add a closer scan of your ticket to fill in the details.",
+          "Saved to the flight, but no boarding pass was found on it so it won’t show in Passes.",
         true
       );
       return;
@@ -354,7 +364,8 @@ export function FlightSheet({
     if (!update) {
       const [other] = found;
       const name = other.fromCode && other.toCode ? `${other.fromCode} to ${other.toCode}` : other.flightNumber;
-      say(`This pass is for ${name ?? "another flight"}, so the details stay as they were.`, true);
+      onUpdateAttachments(id, { kind: "markNotBoardingPass", ids });
+      say(`This pass is for ${name ?? "another flight"}, so it won’t show in Passes.`, true);
       return;
     }
     if (update.changed.length === 0) {

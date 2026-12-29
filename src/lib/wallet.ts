@@ -241,3 +241,33 @@ export function codeInk(bg: string): string {
   } while (contrast(ink, "#ffffff") < 11);
   return ink;
 }
+
+const HIDDEN_STAYS_KEY = "troupe_hidden_wallet_stays_v1";
+
+function readHiddenStaysMap(): Record<string, string[]> {
+  try {
+    const raw = localStorage.getItem(HIDDEN_STAYS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return parsed as Record<string, string[]>;
+  } catch {
+    return {};
+  }
+}
+
+export function loadHiddenWalletStays(tripId: string): string[] {
+  const list = readHiddenStaysMap()[tripId];
+  return Array.isArray(list) ? list.filter((s): s is string => typeof s === "string") : [];
+}
+
+export function saveHiddenWalletStays(tripId: string, keys: string[]): void {
+  try {
+    const map = readHiddenStaysMap();
+    if (keys.length > 0) map[tripId] = [...new Set(keys)];
+    else delete map[tripId];
+    localStorage.setItem(HIDDEN_STAYS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota or SSR access errors
+  }
+}

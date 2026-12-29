@@ -108,7 +108,8 @@ import {
   tripLockIds,
 } from "@/lib/pass-lock";
 import { stopName } from "@/lib/day-route";
-import { allPassPhotos, type DayPassLine, type PassTicket } from "@/lib/passes";
+import { allPassPhotos, stayKey, type ActiveStay, type DayPassLine, type PassTicket } from "@/lib/passes";
+import { loadHiddenWalletStays, saveHiddenWalletStays } from "@/lib/wallet";
 import { steady } from "@/lib/steady";
 import { lockedDayTouched } from "@/lib/stops";
 import { undoEdit } from "@/lib/sync/cells";
@@ -185,10 +186,11 @@ export function TroupeApp() {
     index: number;
   } | null>(null);
   const [driverRef, setDriverRef] = useState<
-    | { kind: "stop" | "place"; id: string; fallback: DriverCardTarget }
+    | { kind: "stop" | "place"; id: string; fallback: DriverCardTarget; fromWalletStay?: ActiveStay }
     | { kind: "raw"; target: DriverCardTarget }
     | null
   >(null);
+  const [hiddenWalletStays, setHiddenWalletStays] = useState<string[]>([]);
   const [addTicketStopId, setAddTicketStopId] = useState<string | null | undefined>(undefined);
   const [addTicketStart, setAddTicketStart] = useState<"camera" | File | undefined>();
   const [passLockOpen, setPassLockOpen] = useState(false);
@@ -1001,6 +1003,10 @@ export function TroupeApp() {
   const liveDriver = useMemo<DriverCardTarget | null>(() => {
     if (!resolvedTrip || !driverRef) return null;
     if (driverRef.kind === "raw") return driverRef.target;
+    const onRemoveFromWallet =
+      driverRef.fromWalletStay
+        ? () => hideHotelFromWallet(driverRef.fromWalletStay!)
+        : undefined;
     if (driverRef.kind === "stop") {
       const stop = resolvedTrip.items.find((i) => i.id === driverRef.id);
       const place = stop?.savedPlaceId
@@ -1011,15 +1017,47 @@ export function TroupeApp() {
         (place && getEffectiveField(place.location)) ??
         driverRef.fallback.location;
       return stop
-        ? { name: stopName(stop), location: loc, editTarget: { kind: "stop", id: stop.id } }
-        : driverRef.fallback;
+        ? {
+            name: stopName(stop),
+            location: loc,
+            editTarget: { kind: "stop", id: stop.id },
+            onRemoveFromWallet,
+          }
+        : { ...driverRef.fallback, onRemoveFromWallet };
     }
     const place = resolvedTrip.savedPlaces.find((p) => p.id === driverRef.id);
     const loc = (place && getEffectiveField(place.location)) ?? driverRef.fallback.location;
     return place
-      ? { name: place.name, location: loc, editTarget: { kind: "place", id: place.id } }
-      : driverRef.fallback;
+      ? { name: place.name, location: loc, editTarget: { kind: "place", id: place.id }, onRemoveFromWallet }
+      : { ...driverRef.fallback, onRemoveFromWallet };
   }, [resolvedTrip, driverRef]);
+
+  useEffect(() => {
+    setHiddenWalletStays(loadHiddenWalletStays(activeTripId));
+  }, [activeTripId]);
+
+  const hiddenWalletStaySet = useMemo(() => new Set(hiddenWalletStays), [hiddenWalletStays]);
+
+  function hideHotelFromWallet(stay: ActiveStay) {
+    const key = stayKey(stay);
+    setHiddenWalletStays((prev) => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key];
+      saveHiddenWalletStays(activeTripId, next);
+      return next;
+    });
+    showToast(`Removed “${stay.title}” from Passes — stays in Plan`);
+  }
+
+  function restoreHotelToWallet(stay: ActiveStay) {
+    const key = stayKey(stay);
+    setHiddenWalletStays((prev) => {
+      const next = prev.filter((k) => k !== key);
+      saveHiddenWalletStays(activeTripId, next);
+      return next;
+    });
+    showToast(`Showing “${stay.title}” in Passes`);
+  }
 
   // Nothing of anyone's until this phone's own trips are read
   if (!hydrated || (!allowedIn && !authKnown)) {
@@ -1916,17 +1954,31 @@ export function TroupeApp() {
             showKeepButton={centerSlot === "reels" && !centerSwapped}
             onKeepInBar={() => swapCenterSlot("passes")}
             onOpenPasses={on.openPassViewer}
-            onOpenFlight={setOpenedFlightId}
             onOpenHotelDriver={(stay) => {
               if (!stay.location) return;
-              on.openDriverTarget({
-                name: stay.title,
-                location: stay.location,
-                editTarget: { kind: "stop", id: stay.item.id },
+              setDriverRef({
+                kind: "stop",
+                id: stay.item.id,
+                fromWalletStay: stay,
+                fallback: {
+                  name: stay.title,
+                  location: stay.location,
+                  editTarget: { kind: "stop", id: stay.item.id },
+                },
               });
             }}
             onOpenAddTicket={on.openAddTicket}
             onOpenPassLock={on.openPassLock}
+            hiddenStayIds={hiddenWalletStaySet}
+            onHideHotel={hideHotelFromWallet}
+            onRestoreHotel={restoreHotelToWallet}
+            onRemoveCode={handleRemovePassCode}
+            onRemovePhoto={(photoId) =>
+              handleUpdateBookingScreenshots({ kind: "remove", id: photoId })
+            }
+            onRemoveFlightPhoto={(flightId, photoId) =>
+              handleUpdateFlightAttachments(flightId, { kind: "remove", id: photoId })
+            }
           />
         )}
 
@@ -2163,6 +2215,17 @@ export function TroupeApp() {
             return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
           });
         }}
+        onUpdateFlightPhoto={(flightId, photoId, label) => {
+          handleUpdateFlightAttachments(flightId, { kind: "rename", id: photoId, label });
+        }}
+        onRemoveFlightPhoto={(flightId, photoId) => {
+          handleUpdateFlightAttachments(flightId, { kind: "remove", id: photoId });
+          setPassViewerIds((prev) => {
+            if (!prev) return null;
+            const entries = prev.entries.filter((e) => !(e.kind === "photo" && e.id === photoId));
+            return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
+          });
+        }}
       />
 
       <DriverCard
@@ -2186,6 +2249,9 @@ export function TroupeApp() {
         onSaveCode={handleAddPassCode}
         onSavePhoto={(photo) =>
           handleUpdateBookingScreenshots({ kind: "add", photos: [photo], limit: 40 })
+        }
+        onSaveFlightPhoto={(flightId, photo) =>
+          handleUpdateFlightAttachments(flightId, { kind: "add", photos: [photo], limit: 40 })
         }
         onOpenExisting={(existing) => {
           setPassViewerIds({ entries: [{ kind: "code", id: existing.id }], index: 0 });
