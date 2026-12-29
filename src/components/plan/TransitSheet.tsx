@@ -17,7 +17,7 @@ import { calm, passOn } from "@/lib/motion";
 import { MapAnchor } from "@/components/plan/MapLinks";
 import { mapLinks } from "@/lib/map-links";
 import { doorToDoor, mapEnds, rideKey, savedLegs, transferNote, typedRide, walkFromStation, walkToStation, waysAround, type RideSuggestion } from "@/lib/suggest-ride";
-import { fullName } from "@/lib/transit";
+import { stationNames } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
 import { rideName } from "@/lib/ride";
 import { withFlightStops } from "@/lib/bookings";
@@ -416,7 +416,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
             </button>
           </div>
           {stations && <datalist id={stations}>
-            {nets.flatMap(net => net.stations.filter(s => !s[4]).map(([name]) => <option key={`${net.city} ${name}`} value={fullName(name)} />))}
+            {nets.flatMap(net => stationNames(net).map(name => <option key={`${net.city} ${name}`} value={name} />))}
           </datalist>}
           {after && <p className="ride-source">
             {formatDuration(after.minutes)} walk from {after.exit ? `Exit ${after.exit}` : mode === "bus" ? "the stop" : "the station"}

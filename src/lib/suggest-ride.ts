@@ -74,7 +74,7 @@ function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave
       walk, after: walkOf({ seconds: bus.walks[1] }), start: boardAt(walk), total: bus.total, source: bus.source, updated: bus.updated,
     });
   }
-  const timed = net.timed && timedBusNear(net.timed, from.spot, to.spot, leave, day.date, waiting);
+  const timed = net.timed && timedBusNear(net.timed, from.spot, to.spot, leave, day.date, waiting, to.item.startMinutes);
   if (timed) {
     const { walks, ...ride } = timed;
     ways.push({ ...ride, mode: "bus", changes: [], legs: [], walk: walkOf({ seconds: walks[0] }).minutes, after: walkOf({ seconds: walks[1] }), timed: true });
@@ -83,7 +83,7 @@ function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave
   const [rail, ride] = [of("rail"), of("bus")];
   // A line nobody can time could be the quickest. Then there's no telling whether these are any good
   const possible = runsAt(leave, 0) ? quickestNear(net, from.spot, to.spot) ?? Infinity : Infinity;
-  const byBus = ride && ride.total + SURER < Math.min(rail?.total ?? Infinity, possible + 2 * SURER);
+  const byBus = ride && ride.total + SURER < Math.min(rail?.total ?? Infinity, possible + Math.max(2 * SURER, net.slack ?? 0));
   return { ways, best: byBus ? ride : rail };
 }
 
@@ -155,7 +155,7 @@ function walkBetween(nets: Network[], spot: Spot, name: string, byBus = false): 
   for (const net of nets) {
     // A bus stop can have the same name as the station it's outside
     const own = !byBus ? null : net.timed ? timedStopNamed(net.timed, name, spot) : net.buses ? busStopNamed(net.buses, name, spot) : null;
-    const at = own ? null : stationNamed(net, name);
+    const at = own ? null : stationNamed(net, name, spot);
     const stop = own ?? (at === null ? net.buses && busStopNamed(net.buses, name, spot) : { lat: net.stations[at][2], lng: net.stations[at][3] });
     if (!stop) continue;
     const distance = km(spot, stop);
@@ -188,14 +188,15 @@ export function transferNote({ changes, line }: Pick<SubwayRide, "changes" | "li
 /** A saved ride's trains and transfers, or null when it isn't the one we'd find between its stations */
 export function savedLegs(nets: Network[], ride: TransitRide | undefined, start: number): SubwayRide | null {
   if (ride?.mode !== "rail" || !ride.line) return null;
-  const found = typedRide(nets, ride.from, ride.to, start);
-  return found?.line === ride.line ? found : null;
+  // Another line may be as quick between them, and it's this one that was picked
+  const lines = ride.line.split(" → ");
+  return [typedRide(nets, ride.from, ride.to, start), typedRide(nets, ride.from, ride.to, start, lines)].find((r) => r?.line === ride.line) ?? null;
 }
 
 /** The ride between two stations someone typed, if trains run at that time */
-export function typedRide(nets: Network[], from: string, to: string, start: number): SubwayRide | null {
+export function typedRide(nets: Network[], from: string, to: string, start: number, only?: string[]): SubwayRide | null {
   for (const net of nets) {
-    const ride = rideBetween(net, from, to);
+    const ride = rideBetween(net, from, to, only);
     if (ride) return runsAt(start, ride.minutes) ? ride : null;
   }
   return null;

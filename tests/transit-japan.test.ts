@@ -5,7 +5,7 @@ import { busNear, busStopNamed, type BusNet } from "@/lib/buses";
 import { priced, type Fares } from "@/lib/fares";
 import { suggestRides, walkFromStation, waysAround } from "@/lib/suggest-ride";
 import { timedBusNear, timedStopNamed, type TimedBusNet } from "@/lib/timed-buses";
-import { rideBetween, rideNear, type Network } from "@/lib/transit";
+import { rideBetween, rideNear, stationNamed, stationNames, type Network } from "@/lib/transit";
 import type { Trip } from "@/types/trip";
 import { trainTimes } from "../scripts/build-japan-subways.mjs";
 import { kindsOf, newestDate } from "../scripts/build-kyoto-buses.mjs";
@@ -45,8 +45,6 @@ test("Osaka's estimates and fares agree with Osaka Metro's planner", () => {
     ["Shinsaibashi", "Tanimachi Yonchome", 12, 190], ["Umeda", "Ebisucho", 23, 240],
     ["Shinsaibashi", "Osakako", 24, 290],
   ], 5);
-  // By Hanshin to Kujo it could be quicker
-  assert.equal(rideBetween(osaka, "Namba", "Osakako"), null);
   assert.equal(rideBetween(osaka, "Shin-Osaka", "Namba")?.fare?.amount, 290);
   assert.equal(rideBetween(osaka, "Cosmosquare", "Yumeshima")?.fare?.amount, 330);
 });
@@ -64,17 +62,55 @@ test("a fare on the edge of two is left out", () => {
   assert.equal(rideBetween({ ...osaka, fares: { ...osaka.fares, rows: osaka.fares.rows.map((r) => r.replace(/./g, ".")) } }, "Umeda", "Tennoji")?.fare, undefined);
 });
 
-test("another railway is never offered, and the subway isn't where one could be quicker", () => {
+test("a guess is never offered", () => {
   for (const net of [osaka, kyoto, nagoya]) {
     const rough = new Set(net.lines.flatMap((l) => (l.rough ? [l.name] : [])));
-    const stops = net.stations.filter((s) => !s[4]).filter((_, i) => i % 4 === 0);
+    const stops = net.stations.filter((s) => !s[4]).filter((_, i, all) => i % Math.ceil(all.length / 16) === 0);
     for (const a of stops) for (const b of stops) {
       const ride = rideNear(net, { lat: a[2], lng: a[3] }, { lat: b[2], lng: b[3] });
       assert.ok(!ride?.legs.some((l) => rough.has(l.line)));
     }
   }
-  // Kyoto to Uji is by JR or Keihan
-  assert.equal(rideNear(kyoto, { lat: 34.9858, lng: 135.7588 }, { lat: 34.8895, lng: 135.80745 }), null);
+});
+
+test("JR and the private railways are offered, near their published times and with no fare", () => {
+  const near = (net: Network, list: Array<[string, string, number, string]>) => list.forEach(([from, to, minutes, line]) => {
+    const ride = rideBetween(net, from, to);
+    assert.equal(ride?.line, line, `${from} to ${to}`);
+    assert.ok(Math.abs(ride!.minutes - minutes) <= 2, `${from} to ${to}: ${ride!.minutes} for ${minutes}`);
+    assert.equal(ride!.fare, undefined);
+  });
+  near(kyoto, [["Kyoto", "Inari", 5, "JR Nara Line"], ["Kyoto", "Saga-Arashiyama", 17, "JR Sagano Line"], ["Katsura", "Arashiyama", 8, "Hankyu Arashiyama Line"], ["Shijo-Omiya", "Arashiyama", 24, "Randen Arashiyama Line"]]);
+  near(osaka, [["Osaka", "Osakajokoen", 10, "Osaka Loop Line"], ["Nishikujo", "Universal City", 5, "JR Yumesaki Line"]]);
+  assert.equal(rideBetween(osaka, "Osaka", "Universal City")?.operator, "JR West");
+  near(nagoya, [["Nagoya", "Kinjo-futo", 24, "Aonami Line"]]);
+});
+
+test("stations go by the name on the railway's own signs, in English", () => {
+  assert.equal(rideBetween(osaka, "Osaka", "Osakajokoen")?.from, "Osaka Station");
+  assert.ok(["Osaka Station", "Umeda Station"].every((name) => stationNames(osaka).includes(name)));
+  assert.equal(new Set(stationNames(osaka)).size, stationNames(osaka).length);
+  assert.equal(rideBetween(osaka, "Umeda", "Namba")?.from, "Umeda Station");
+  for (const net of [osaka, kyoto, nagoya]) {
+    const offered = new Set(net.legs.flatMap(([line, a, b]) => (net.lines[line].rough ? [] : [a, b])));
+    assert.deepEqual([...offered].map((i) => net.stations[i][0]).filter((name) => /[^\x20-\x7e]/.test(name)), []);
+  }
+});
+
+test("of two stations with one name, it's the one that's meant", () => {
+  const [jr, keihan] = kyoto.stations.filter(([en]) => en === "Uji");
+  for (const [, , lat, lng] of [jr, keihan]) {
+    const at = stationNamed(kyoto, "Uji", { lat, lng })!;
+    assert.deepEqual(kyoto.stations[at].slice(2, 4), [lat, lng]);
+  }
+});
+
+test("an hourly bus is worth staying for, if it saves a long walk and makes the next plan", () => {
+  const takayama = read<TimedBusNet>("takayama-buses");
+  const [town, village] = [{ lat: 36.14087, lng: 137.25966 }, { lat: 36.13149, lng: 137.2357 }];
+  const date = "2027-01-18";
+  assert.equal(timedBusNear(takayama, town, village, 600, date, false, 670)?.start, 645);
+  assert.equal(timedBusNear(takayama, town, village, 600, date, false, 640), null);
 });
 
 /** Two stops on a street, with a bus at 9:00 and 9:40 on the first day and none on the second */
@@ -90,7 +126,8 @@ test("a bus with a timetable is the next one that can be caught that day", () =>
   const bus = timedBusNear(street, CENTER, VILLAGE, 538, "2027-01-10");
   assert.deepEqual([bus?.start, bus?.minutes, bus?.line, bus?.from, bus?.to, bus?.fare?.amount], [540, 12, "Sa Sarubobo", "Center", "Folk Village", 210]);
   // Two minutes' walk away, so not the 9:00
-  assert.equal(timedBusNear(street, CENTER, VILLAGE, 539, "2027-01-10")?.start, undefined, "walking is as quick as waiting 41 minutes");
+  assert.equal(timedBusNear(street, CENTER, VILLAGE, 539, "2027-01-10")?.start, 580);
+  assert.equal(timedBusNear(street, CENTER, VILLAGE, 539, "2027-01-10", false, 585), null, "it gets there after the next plan starts");
   assert.equal(timedBusNear(street, CENTER, VILLAGE, 570, "2027-01-10")?.start, 580);
   assert.equal(timedBusNear(street, CENTER, VILLAGE, 580, "2027-01-10", true)?.start, 580);
   for (const [leave, date] of [[570, "2027-01-11"], [570, "2027-01-09"], [570, "2027-03-01"], [600, "2027-01-10"]] as const)

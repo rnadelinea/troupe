@@ -1,4 +1,4 @@
-// Osaka's, Kyoto's and Nagoya's subways for public/transit. Kyoto's times come from its timetable, and three of Nagoya's
+// Osaka's, Kyoto's and Nagoya's subways, and the railways around them, for public/transit. Kyoto's times come from its timetable, and three of Nagoya's
 // lines' do. The rest have none that's open to reuse, so theirs are worked out from the distance.
 // Usage: node scripts/build-japan-subways.mjs <folder with the source files>. Run it by hand when a line opens or changes.
 //
@@ -23,8 +23,9 @@ import { parse } from "./build-transit.mjs";
  */
 export const HOP = 58;
 export const PER_KM = 60;
-/** Its trains stand longer. Shin-Osaka to Namba and Umeda to Tennoji are officially 16 and 17 minutes, not 13 and 14 */
-const SLOWER = { 御堂筋線: 24 };
+/** Its trains stand longer. Shin-Osaka to Namba and Umeda to Tennoji are officially 16 and 17 minutes, not 13 and 14.
+ * JR's Loop Line takes 10 minutes from Osaka to Osakajokoen, not 8 */
+const SLOWER = { 御堂筋線: 24, 大阪環状線: 24 };
 /** How much of the first is spent standing. The app counts that on its own when staying on */
 const STAND = 25;
 /** An underground change, on the slow side: a missed train is worse than a wait */
@@ -33,8 +34,51 @@ const CHANGE = 240;
 const WAIT = 33_000;
 /** Another railway's station this close is the same place to change at */
 const SAME_KM = 0.35;
-/** Railways that stop everywhere. The rest have expresses */
-const LOCAL = /環状線|京福|阪堺|叡山/;
+/** Lines whose trains all stop everywhere, near enough. The rest have expresses */
+const LOCAL = /環状線|京福|阪堺|叡山|モノレール|あおなみ|桜島|東部丘陵|嵐山線|伊丹線|箕面線|宇治線|京津線|小牧線|瀬戸線/;
+/** Trams on the street. Shijo-Omiya to Arashiyama is officially 24 minutes, for 7 km */
+const TRAM = /京福/;
+/** A stopping train is every 15 minutes at worst on lines that also have expresses */
+const QUARTER = 450;
+/** How much quicker an express can be before a stopping train isn't worth suggesting */
+const EXPRESS = 600;
+
+/** The other railways, by the operator and line in the source. One that isn't here is only ever a guess, and never offered */
+const OTHERS = {
+  "JR西日本 東海道線": ["JR West", "JR Kyoto Line"], "JR西日本 湖西線": ["JR West", "JR Kosei Line"], "JR西日本 奈良線": ["JR West", "JR Nara Line"],
+  "JR西日本 山陰線": ["JR West", "JR Sagano Line"], "JR西日本 おおさか東線": ["JR West", "JR Osaka Higashi Line"],
+  "JR西日本 福知山線": ["JR West", "JR Takarazuka Line"], "JR西日本 大阪環状線": ["JR West", "Osaka Loop Line"], "JR西日本 JR東西線": ["JR West", "JR Tozai Line"],
+  "JR西日本 阪和線": ["JR West", "JR Hanwa Line"], "JR西日本 関西線": ["JR West", "JR Yamatoji Line"], "JR西日本 片町線": ["JR West", "JR Gakkentoshi Line"],
+  "JR西日本 桜島線": ["JR West", "JR Yumesaki Line"],
+  "JR東海 東海道線": ["JR Central", "JR Tokaido Line"], "JR東海 中央線": ["JR Central", "JR Chuo Line"], "JR東海 関西線": ["JR Central", "JR Kansai Line"],
+  "近畿日本鉄道 京都線": ["Kintetsu", "Kintetsu Kyoto Line"], "近畿日本鉄道 大阪線": ["Kintetsu", "Kintetsu Osaka Line"],
+  "近畿日本鉄道 難波線・奈良線": ["Kintetsu", "Kintetsu Nara Line"], "近畿日本鉄道 南大阪線・吉野線": ["Kintetsu", "Kintetsu Minami-Osaka Line"],
+  "近畿日本鉄道 名古屋線": ["Kintetsu", "Kintetsu Nagoya Line"],
+  "京阪電気鉄道 京阪本線": ["Keihan", "Keihan Main Line"], "京阪電気鉄道 鴨東線": ["Keihan", "Keihan Main Line"], "京阪電気鉄道 宇治線": ["Keihan", "Keihan Uji Line"],
+  "京阪電気鉄道 石山坂本線": ["Keihan", "Keihan Ishiyama Sakamoto Line"], "京阪電気鉄道 中之島線": ["Keihan", "Keihan Nakanoshima Line"],
+  "阪急電鉄 京都線": ["Hankyu", "Hankyu Kyoto Line"], "阪急電鉄 嵐山線": ["Hankyu", "Hankyu Arashiyama Line"], "阪急電鉄 神戸線": ["Hankyu", "Hankyu Kobe Line"],
+  "阪急電鉄 宝塚線": ["Hankyu", "Hankyu Takarazuka Line"], "阪急電鉄 千里線": ["Hankyu", "Hankyu Senri Line"], "阪急電鉄 箕面線": ["Hankyu", "Hankyu Minoh Line"],
+  "阪急電鉄 伊丹線": ["Hankyu", "Hankyu Itami Line"], "阪急電鉄 今津線": ["Hankyu", "Hankyu Imazu Line"],
+  "叡山電鉄 叡山本線": ["Eizan", "Eizan Main Line"], "叡山電鉄 鞍馬線": ["Eizan", "Eizan Kurama Line"],
+  "京福電気鉄道 嵐山本線": ["Randen", "Randen Arashiyama Line"], "京福電気鉄道 北野線": ["Randen", "Randen Kitano Line"],
+  "阪神電気鉄道 本線": ["Hanshin", "Hanshin Main Line"], "阪神電気鉄道 阪神なんば線": ["Hanshin", "Hanshin Namba Line"],
+  "南海電気鉄道 南海本線": ["Nankai", "Nankai Main Line"], "南海電気鉄道 高野線": ["Nankai", "Nankai Koya Line"],
+  "大阪モノレール 本線": ["Osaka Monorail", "Osaka Monorail"], "大阪モノレール 彩都線": ["Osaka Monorail", "Osaka Monorail Saito Line"],
+  "名古屋鉄道 名古屋本線": ["Meitetsu", "Meitetsu Nagoya Line"], "名古屋鉄道 常滑線・空港線": ["Meitetsu", "Meitetsu Tokoname Line"],
+  "名古屋鉄道 犬山線": ["Meitetsu", "Meitetsu Inuyama Line"], "名古屋鉄道 瀬戸線": ["Meitetsu", "Meitetsu Seto Line"],
+  "名古屋鉄道 津島線": ["Meitetsu", "Meitetsu Tsushima Line"], "名古屋鉄道 小牧線": ["Meitetsu", "Meitetsu Komaki Line"],
+  "名古屋臨海高速鉄道 あおなみ線": ["Aonami Line", "Aonami Line"], "愛知高速交通 東部丘陵線": ["Linimo", "Linimo"],
+};
+/** Subway trains that run on along another railway, which is then the same line */
+const RUNS_ON = { "北大阪急行電鉄 南北線": "御堂筋線", "近畿日本鉄道 けいはんな線": "中央線", "名古屋鉄道 豊田線": "鶴舞線" };
+/** Not in Wikidata as stations */
+const ENGLISH = {
+  四条大宮: "Shijo-Omiya", 西大路三条: "Nishioji-Sanjo", 山ノ内: "Yamanouchi", 太秦広隆寺: "Uzumasa-Koryuji", 帷子ノ辻: "Katabiranotsuji", 有栖川: "Arisugawa",
+  車折神社: "Kurumazaki-Jinja", 鹿王院: "Rokuoin", 嵐電嵯峨: "Randen-Saga", 撮影所前: "Satsueisho-mae", 常盤: "Tokiwa", 鳴滝: "Narutaki", 宇多野: "Utano",
+  御室仁和寺: "Omuro-Ninnaji", 妙心寺: "Myoshinji", 龍安寺: "Ryoanji", "等持院・立命館大学衣笠キャンパス前": "Tojiin-Ritsumeikan University", 北野白梅町: "Kitano-Hakubaicho",
+  鶴ヶ丘: "Tsurugaoka", 三国ケ丘: "Mikunigaoka", 忍ヶ丘: "Shinobugaoka", 西院: "Saiin", "茶山・京都芸術大学": "Chayama-Kyoto University of the Arts",
+  立花: "Tachibana", "鳴尾・武庫川女子大前": "Naruo-Mukogawajoshidai-mae",
+};
 
 const CITIES = {
   osaka: {
@@ -230,12 +274,17 @@ function build(slug, folder, all, names, today) {
   const lines = [], stations = [], at = new Map(), legs = [], far = new Map(), on = new Map();
   const link = (a, b, d) => { for (const [x, y] of [[a, b], [b, a]]) far.set(x, [...(far.get(x) ?? []), [y, d]]); };
   const missing = [];
+  const english = ({ name, at: spot }) => {
+    if (ENGLISH[name]) return ENGLISH[name];
+    const near = names.filter((n) => n.ja === name || n.ja === KANJI[name]).map((n) => [km(n.at, spot), n.en]).sort((a, b) => a[0] - b[0])[0];
+    return near && near[0] <= 1.2 && /^[\x20-\x7e\u00c0-\u024f\u2010-\u2019]+$/.test(near[1]) ? signed(near[1]) : undefined;
+  };
   const add = ({ name, at: spot }) => {
     if (!at.has(name)) {
-      const near = names.filter((n) => n.ja === name || n.ja === KANJI[name]).map((n) => [km(n.at, spot), n.en]).sort((a, b) => a[0] - b[0])[0];
-      if (!near || near[0] > 1.2) missing.push(name);
+      const en = english({ name, at: spot });
+      if (!en) missing.push(name);
       at.set(name, stations.length);
-      stations.push([near ? signed(near[1]) : name, name, round(spot[0]), round(spot[1])]);
+      stations.push([en ?? name, name, round(spot[0]), round(spot[1])]);
     }
     return at.get(name);
   };
@@ -275,28 +324,47 @@ function build(slug, folder, all, names, today) {
   const known = stations.length;
   const changes = [...on].flatMap(([s, list]) => [...list].flatMap((a) => [...list].filter((b) => b !== a).map((b) => [s, a, b, CHANGE])));
 
-  // Other railways are guessed, on the fast side, and never offered: the app stays quiet where one might be quicker
+  // Other railways are worked out as stopping trains, the way the subways are. Where there are expresses, a guess on the
+  // fast side comes with them that's never offered: the app stays quiet where one might be far quicker
   for (const l of all.values()) {
     if (l.by === city.by || /新幹線/.test(l.name)) continue;
     const hops = l.hops.filter((h) => inside(h.a.at) && inside(h.b.at) && h.trains > 20);
     if (!hops.length) continue;
-    const local = LOCAL.test(l.by + l.name);
-    const line = lines.push({ name: `${l.by} ${l.name}`, stand: 0, rough: 1 }) - 1;
+    const id = `${l.by} ${l.name}`;
+    const local = LOCAL.test(id);
+    const [operator, named] = OTHERS[id] ?? [];
+    // West of Osaka the same trains go by another name
+    const name = slug === "osaka" && named === "JR Kyoto Line" ? "JR Kyoto/Kobe Line" : named;
+    const on = RUNS_ON[id];
+    const offered = on ? lines.findIndex((x) => x.name === city.lines[on]) : !name ? -1
+      : lines.some((x) => x.name === name) ? lines.findIndex((x) => x.name === name)
+        : lines.push({ name, stand: STAND, operator, unpriced: 1 }) - 1;
+    const line = local && offered >= 0 ? -1 : lines.push({ name: id, stand: 0, rough: 1 }) - 1;
     const place = ({ name, at: spot }) => {
       const key = `${l.by} ${name}`;
-      if (at.has(key)) return at.get(key);
-      const close = stations.slice(0, known).map((s, i) => [km([s[2], s[3]], spot), i]).sort((a, b) => a[0] - b[0])[0];
-      if (close[0] <= SAME_KM) at.set(key, close[1]);
-      else at.set(key, stations.push([name, name, round(spot[0]), round(spot[1]), 1]) - 1);
-      return at.get(key);
+      const en = english({ name, at: spot });
+      if (!at.has(key)) {
+        const close = stations.map((s, i) => [km([s[2], s[3]], spot), i, s[1]]).filter(([d, i, ja]) => d <= SAME_KM && (i < known || ja === name)).sort((a, b) => a[0] - b[0])[0];
+        at.set(key, close ? close[1] : stations.push([en ?? name, name, round(spot[0]), round(spot[1]), 1]) - 1);
+      }
+      const i = at.get(key);
+      if (offered >= 0 && en) {
+        // It has stops that can be offered, so it isn't only a guess
+        stations[i].length = 4;
+        // Hankyu's Karasuma is the subway's Shijo
+        if (stations[i][0] !== en) (lines[offered].names ??= {})[i] = [en, name];
+      }
+      return i;
     };
     for (const h of hops) {
       const [i, j] = [place(h.a), place(h.b)];
       if (i === j) continue;
       const length = h.far ?? h.km;
-      const seconds = Math.round(local ? HOP + PER_KM * length : 15 + 55 * length);
       const wait = Math.round(WAIT / h.trains);
-      legs.push([line, i, j, seconds, wait], [line, j, i, seconds, wait]);
+      const both = (line, seconds, wait) => legs.push([line, i, j, Math.round(seconds), wait], [line, j, i, Math.round(seconds), wait]);
+      const stopping = HOP + (SLOWER[l.name] ?? 0) + (TRAM.test(id) ? 28 : 0) + PER_KM * length;
+      if (offered >= 0) both(offered, stopping - STAND, local ? wait : Math.max(wait, Math.min(wait * 2, QUARTER)));
+      if (line >= 0) both(line, local ? stopping : 15 + 55 * length, wait);
     }
   }
 
@@ -323,7 +391,7 @@ function build(slug, folder, all, names, today) {
   return {
     city: { osaka: "Osaka", kyoto: "Kyoto", nagoya: "Nagoya" }[slug], operator: city.operator, source: city.operator, currency: "JPY",
     updated: today, until: `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`,
-    lines, stations, legs, splits: [], changes, fares: { tiers: [], rows },
+    lines, stations, legs, slack: EXPRESS, splits: [], changes, fares: { tiers: [], rows },
   };
 }
 

@@ -25,6 +25,10 @@ export interface Network {
     until?: string;
     /** It charges more than the fare table says */
     extra?: 1;
+    /** Its fares aren't in the table at all */
+    unpriced?: 1;
+    /** What its own signs call a station it shares, by the station's place in the list */
+    names?: Record<number, [en: string, ko: string]>;
   }>;
   /** English name, the name on its signs, lat, lng, and 1 when only rough lines stop there */
   stations: Array<[en: string, ko: string, lat: number, lng: number, rough?: 1]>;
@@ -32,6 +36,8 @@ export interface Network {
   legs: Array<[line: number, from: number, to: number, seconds: number, wait: number]>;
   /** Line, from, at, to: no train runs straight through, so it's a change */
   splits: Array<[line: number, from: number, at: number, to: number]>;
+  /** Seconds a line we can't time may be quicker by, where that's only an express on a line we offer the stopping trains of. Waits can be this long too, as many trains there are every 15 minutes */
+  slack?: number;
   /** Station, line, line, seconds to walk between them */
   changes: Array<[station: number, from: number, to: number, seconds: number]>;
   /** One character a pair, in steps above the base, or which of `tiers`. "." when the official table has none */
@@ -87,6 +93,8 @@ interface Graph {
   split: Set<string>;
   change: Map<string, number>;
   byName: Map<string, number>;
+  /** Names more than one station goes by */
+  twins: Map<string, number[]>;
 }
 
 /** A walk between lines nobody timed, and one to another train of the same line */
@@ -150,12 +158,21 @@ function graphOf(net: Network): Graph {
   net.stations.forEach(([en, ko, , , rough], i) => {
     if (!rough) for (const name of [en, ko]) byName.set(spelled(name), i);
   });
+  for (const { names, rough } of net.lines) {
+    if (rough || !names) continue;
+    for (const [i, both] of Object.entries(names)) for (const name of both) if (!byName.has(spelled(name))) byName.set(spelled(name), Number(i));
+  }
+  // Only where railways of their own share a name. Seoul's file already tells its stations apart
+  const twins = new Map<string, number[]>();
+  if (net.lines.some((l) => l.unpriced)) net.stations.forEach(([en, ko, , , rough], i) => {
+    if (!rough) for (const name of new Set([spelled(en), spelled(ko)])) twins.set(name, [...(twins.get(name) ?? []), i]);
+  });
   for (const [name, station] of Object.entries(KNOWN_AS)) {
     const i = byName.get(spelled(station));
     if (i !== undefined && !byName.has(name)) byName.set(name, i);
   }
   const graph = {
-    edges, byName,
+    edges, byName, twins,
     split: new Set(net.splits.map((s) => s.join())),
     change: new Map(net.changes.map(([station, from, to, seconds]) => [`${station},${from},${to}`, seconds])),
   };
@@ -166,11 +183,12 @@ function graphOf(net: Network): Graph {
 /** `unseen`: the part of `seconds` that only decides the way, such as the walk there and the wait for the first train */
 interface Reached { seconds: number; unseen: number; turns: number; station: number; line: number; start: number; waited: number; before?: Reached; changed?: boolean }
 
-/** The quickest way from any of `starts`, which each cost what the walk there does, to each station. */
-function reach(net: Network, starts: Map<number, number>, rough: boolean, bother = BOTHER): Map<number, Reached> {
+/** The quickest way from any of `starts`, which each cost what the walk there does, to each of `ends`. */
+function reach(net: Network, starts: Map<number, number>, ends: number[], rough: boolean, bother = BOTHER, only?: string[]): Map<number, Reached> {
   const { edges, split, change } = graphOf(net);
   const best = new Map<number, Reached>();
   const done = new Set<string>();
+  const left = new Set(ends);
   // Sorted into minutes, which is quicker than keeping one long list in order
   const queue: Reached[][] = [];
   const put = (r: Reached) => (queue[Math.floor(r.seconds / 60)] ??= []).push(r);
@@ -185,10 +203,14 @@ function reach(net: Network, starts: Map<number, number>, rough: boolean, bother
       const key = `${here.station},${here.line},${here.before?.station}`;
       if (done.has(key)) continue;
       done.add(key);
-      if (here.line >= 0 && !best.has(here.station)) best.set(here.station, here);
+      if (here.line >= 0 && !best.has(here.station)) {
+        best.set(here.station, here);
+        // Each is first reached the quickest way, so there's nothing more to find
+        if (left.delete(here.station) && !left.size) return best;
+      }
       for (const { to, line, seconds, wait } of edges[here.station]) {
         const { stand, rough: guessed, extra: dear } = net.lines[line];
-        if (guessed && !rough) continue;
+        if ((guessed && !rough) || (only && !only.includes(net.lines[line].name))) continue;
         const on = here.line === line;
         // Staying on past a stop and coming back isn't how a train goes
         if (on && to === here.before?.station) continue;
@@ -220,6 +242,14 @@ function fareOf(net: Network, a: number, b: number): SubwayRide["fare"] {
 /** "Myeongdong Station". The file has what's on the signs, and some of those already end that way */
 export const fullName = (name: string) => `${name.replace(/-dong\b/g, "dong").replace(/ Station$/, "")} Station`;
 
+/** What each station that can be offered is called, once each. Some have another name on another railway's signs */
+export const stationNames = (net: Network): string[] => [...new Set([
+  ...net.stations.flatMap(([en, , , , rough]) => (rough ? [] : [en])),
+  ...net.lines.flatMap(({ names }) => Object.values(names ?? {}).map(([en]) => en)),
+].map(fullName))];
+
+const signedOn = (net: Network, line: number, station: number) => fullName(net.lines[line].names?.[station]?.[0] ?? net.stations[station][0]);
+
 function describe(net: Network, end: Reached): SubwayRide | null {
   const lines: Network["lines"] = [];
   const changes: string[] = [];
@@ -235,7 +265,7 @@ function describe(net: Network, end: Reached): SubwayRide | null {
     }
     if (station !== before!.station) legs.at(-1)!.stops++;
     if (changed) {
-      changes.push(fullName(net.stations[before!.station][0]));
+      changes.push(signedOn(net, before!.line, before!.station));
       waiting += waited;
     } else if (changes.length) {
       waiting += waited - before!.waited;
@@ -244,18 +274,19 @@ function describe(net: Network, end: Reached): SubwayRide | null {
     }
     if (changed || !lines.length) lines.push(net.lines[line]);
   }
-  if (changes.length > MOST_CHANGES || waiting > MOST_WAITING || first > MOST_FIRST) return null;
+  if (changes.length > MOST_CHANGES || waiting > Math.max(MOST_WAITING, net.slack ?? 0) || first > Math.max(MOST_FIRST, net.slack ?? 0)) return null;
   const own = lines.length === 1 ? lines[0] : undefined;
   return {
-    from: fullName(net.stations[end.start][0]),
-    to: fullName(net.stations[end.station][0]),
-    operator: own?.operator ?? net.operator,
+    from: signedOn(net, steps[0].line, end.start),
+    to: signedOn(net, end.line, end.station),
+    // The city's own, unless none of its trains are part of it
+    operator: lines.every((l) => l.operator) ? lines[0].operator! : net.operator,
     line: own?.label ?? lines.map((l) => l.name).join(" → "),
     changes,
     legs,
     minutes: Math.max(1, Math.round((end.seconds - end.unseen) / 60)),
     waiting,
-    fare: lines.some((l) => l.extra || (net.fares.moved && l.operator)) ? undefined : fareOf(net, end.start, end.station),
+    fare: lines.some((l) => l.extra || l.unpriced || (net.fares.moved && l.operator)) ? undefined : fareOf(net, end.start, end.station),
     source: net.source,
     updated: net.updated,
   };
@@ -264,16 +295,18 @@ function describe(net: Network, end: Reached): SubwayRide | null {
 /** Past its date it could be wrong, and wrong is worse than nothing */
 export const isCurrent = (net: { until: string }, today = new Date().toISOString().slice(0, 10)) => today <= net.until;
 
-/** The station a name means, or null. Only whole names count: a near miss would be a wrong ride. */
-export const stationNamed = (net: Network, name: string): number | null =>
-  graphOf(net).byName.get(spelled(name)) ?? null;
+/** The station a name means, or null. Only whole names count: a near miss would be a wrong ride. `near` picks between two with one name */
+export function stationNamed(net: Network, name: string, near?: Point): number | null {
+  const away = (i: number) => near ? km(near, { lat: net.stations[i][2], lng: net.stations[i][3] }) : 0;
+  return namesakes(net, name).sort((a, b) => away(a) - away(b))[0] ?? null;
+}
 
 /** The quickest ride that's simple enough to offer, or null when a line we can't time could be faster */
 function choose<T extends { total: number; end: Reached }>(net: Network, find: (rough: boolean, bother: number) => T | undefined) {
   const quick = find(false, BOTHER);
   if (!quick) return null;
   const guess = find(true, BOTHER);
-  if (guess && guess.total + MARGIN < quick.total) return null;
+  if (guess && guess.total + (net.slack ?? MARGIN) < quick.total) return null;
   const ride = describe(net, quick.end);
   if (ride) return { ...quick, ride, bother: BOTHER };
   const easy = find(false, SIMPLER);
@@ -282,13 +315,23 @@ function choose<T extends { total: number; end: Reached }>(net: Network, find: (
   return simple && { ...easy, ride: simple, bother: SIMPLER };
 }
 
-/** The ride between two stations, by name */
-export function rideBetween(net: Network, from: string, to: string): SubwayRide | null {
-  const [a, b] = [stationNamed(net, from), stationNamed(net, to)];
-  if (a === null || b === null || a === b) return null;
+/** Every station a name could mean. JR and Keihan each have a Uji, and they aren't near each other */
+function namesakes(net: Network, name: string): number[] {
+  const { byName, twins } = graphOf(net);
+  const at = byName.get(spelled(name));
+  return at === undefined ? [] : twins.get(spelled(name)) ?? [at];
+}
+
+/** The ride between two stations, by name. `only`: by these lines, as when it was picked before and another is as quick */
+export function rideBetween(net: Network, from: string, to: string, only?: string[]): SubwayRide | null {
+  const [starts, ends] = [namesakes(net, from), namesakes(net, to)];
+  if (!starts.length || !ends.length || starts.some((s) => ends.includes(s))) return null;
   return choose(net, (rough, bother) => {
-    const end = reach(net, new Map([[a, 0]]), rough, bother).get(b);
-    return end && { total: end.seconds, end };
+    const reached = reach(net, new Map(starts.map((s) => [s, 0])), ends, rough && !only, bother, only);
+    return ends.flatMap((s) => {
+      const end = reached.get(s);
+      return end ? [{ total: end.seconds, end }] : [];
+    }).sort((a, b) => a.total - b.total)[0];
   })?.ride ?? null;
 }
 
@@ -338,7 +381,7 @@ export function rideNear(net: Network, from: Point, to: Point): SubwayTrip | nul
   const walkTo = new Map(near.map((s) => [s.station, s.foot]));
   /** `times`: how much a minute on foot counts */
   const best = (times: number) => (rough: boolean, bother: number) => {
-    const reached = reach(net, new Map(near.map((s) => [s.station, s.foot.seconds * times])), rough, bother);
+    const reached = reach(net, new Map(near.map((s) => [s.station, s.foot.seconds * times])), far.map((s) => s.station), rough, bother);
     let pick: { total: number; end: Reached; foot: OnFoot } | undefined;
     for (const { station, foot } of far) {
       const end = reached.get(station);
@@ -372,8 +415,10 @@ export function rideNear(net: Network, from: Point, to: Point): SubwayTrip | nul
 /** Seconds door to door by the quickest train, counting lines nobody can time. Another way has to beat this to be the best one */
 export function quickestNear(net: Network, from: Point, to: Point): number | null {
   const near = stationsNear(net, from);
-  const reached = reach(net, new Map(near.map((s) => [s.station, s.foot.seconds])), true);
-  const totals = stationsNear(net, to).flatMap((s) => {
+  const far = stationsNear(net, to);
+  if (!near.length || !far.length) return null;
+  const reached = reach(net, new Map(near.map((s) => [s.station, s.foot.seconds])), far.map((s) => s.station), true);
+  const totals = far.flatMap((s) => {
     const end = reached.get(s.station);
     return end ? [end.seconds + s.foot.seconds] : [];
   });

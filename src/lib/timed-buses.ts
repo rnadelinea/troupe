@@ -45,6 +45,8 @@ export interface TimedBusTrip {
 const NEAR_KM = 1;
 /** Any longer until it comes and it isn't the way there, even if it's the only one */
 const MOST_WAIT = 60;
+/** Seconds a later bus has to save over walking for staying at the first place until it leaves */
+const WORTH_STAYING = 15 * 60;
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function fareOf(fares: TimedBusNet["routes"][number]["fares"], on: number, off: number) {
@@ -64,9 +66,9 @@ export function timedStopNamed(net: TimedBusNet, name: string, spot: Point): Poi
 
 /**
  * The bus that gets there first, or null when walking does. Leaving the first place at `leave`,
- * or already at the bus stop then when `waiting`.
+ * or already at the bus stop then when `waiting`. `by`: when the next plan starts, so one worth staying for still makes it.
  */
-export function timedBusNear(net: TimedBusNet, from: Point, to: Point, leave: number, date: string, waiting = false): TimedBusTrip | null {
+export function timedBusNear(net: TimedBusNet, from: Point, to: Point, leave: number, date: string, waiting = false, by = Infinity): TimedBusTrip | null {
   const day = Math.round((Date.parse(date.slice(0, 10)) - Date.parse(net.from)) / 86_400_000);
   if (!(day >= 0)) return null;
   const near = new Map<number, number>();
@@ -117,7 +119,11 @@ export function timedBusNear(net: TimedBusNet, from: Point, to: Point, leave: nu
     return pick as TimedBusTrip | null;
   };
   const quick = best(1);
-  if (!quick || quick.total >= onFoot) return null;
+  if (!quick) return null;
+  // Where buses are an hour apart, people stay a little longer and don't stand at the stop
+  const moving = quick.walks[0] + quick.minutes * 60 + quick.walks[1];
+  const worthStaying = onFoot - moving >= WORTH_STAYING && quick.start + quick.minutes + quick.walks[1] / 60 <= by;
+  if (quick.total >= onFoot && !worthStaying) return null;
   const less = best(2);
   return less && less.total <= quick.total + LESS_WALKING ? { ...less, total: quick.total } : quick;
 }
