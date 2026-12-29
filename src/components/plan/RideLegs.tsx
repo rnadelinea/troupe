@@ -10,16 +10,26 @@ const NUMBERED: Record<string, [string, string?]> = {
   5: ["#996cac"], 6: ["#cd7c2f"], 7: ["#747f00"], 8: ["#e6186c"], 9: ["#bdb092"],
 };
 const NAMED: Record<string, string> = { AREX: "#0090d2", "Shinbundang Line": "#d4003b", "Gyeongui–Jungang Line": "#77c4a3" };
+/** Japan's lines go by a letter on the signs: [color, letter] */
+const LETTERED: Record<string, [string, string]> = {
+  "Midosuji Line": ["#e5171f", "M"], "Tanimachi Line": ["#522886", "T"], "Yotsubashi Line": ["#0078ba", "Y"], "Chuo Line": ["#019a66", "C"],
+  "Sennichimae Line": ["#e44d93", "S"], "Sakaisuji Line": ["#814721", "K"], "Nagahori Tsurumi-ryokuchi Line": ["#a9cc51", "N"],
+  "Imazatosuji Line": ["#ee7b1a", "I"], "New Tram": ["#00a0de", "P"],
+  "Karasuma Line": ["#3cb371", "K"], "Tozai Line": ["#f2542d", "T"],
+  "Higashiyama Line": ["#e9a100", "H"], "Meijo Line": ["#9a3c97", "M"], "Meiko Line": ["#9a3c97", "E"], "Tsurumai Line": ["#0095d9", "T"],
+  "Sakura-dori Line": ["#cf2e33", "S"], "Kamiiida Line": ["#d66fa8", "K"],
+};
 
 const numberOf = (line: string) => line.match(/^Line (\d+)/)?.[1];
+const signOf = (line: string) => numberOf(line) ?? LETTERED[line]?.[1];
 export function lineColor(line: string, busan?: boolean) {
   const [seoul, other] = NUMBERED[numberOf(line) ?? ""] ?? [];
-  return (busan && other) || seoul || NAMED[line] || "var(--accent)";
+  return (busan && other) || seoul || LETTERED[line]?.[0] || NAMED[line] || "var(--accent)";
 }
 
 /** "3" in the line's own color, as on the signs */
 function LineBadge({ line, busan }: { line: string; busan?: boolean }) {
-  return <i className="line-badge" style={{ "--line-color": lineColor(line, busan) } as React.CSSProperties}>{numberOf(line) ?? line.replace(/ Line$/, "")}</i>;
+  return <i className="line-badge" style={{ "--line-color": lineColor(line, busan) } as React.CSSProperties}>{signOf(line) ?? line.replace(/ Line$/, "")}</i>;
 }
 
 const isBusan = (operator?: string) => Boolean(operator?.startsWith("Busan"));
@@ -47,7 +57,7 @@ export function RideLegs({ ride, operator }: { ride: Legs; operator?: string }) 
       {ride.legs.map((leg, i) => (
         <li key={i} style={{ "--line-color": lineColor(leg.line, busan), "--line-before": i ? lineColor(ride.legs[i - 1].line, busan) : undefined } as React.CSSProperties}>
           {i > 0 && <p data-transfer=""><b>{ride.changes[i - 1]}</b></p>}
-          <p><LineBadge line={leg.line} busan={busan} /><span>{numberOf(leg.line) ? `${leg.line} · ` : ""}{stops(leg.stops)}{leg.change ? ` · ${leg.change} min transfer` : ""}</span></p>
+          <p><LineBadge line={leg.line} busan={busan} /><span>{signOf(leg.line) ? `${leg.line} · ` : ""}{stops(leg.stops)}{leg.change ? ` · ${leg.change} min transfer` : ""}</span></p>
         </li>
       ))}
     </ol>

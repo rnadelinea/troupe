@@ -157,3 +157,11 @@ test("the next place moves back when a ride doesn't fit before it", () => {
   assert.deepEqual(room([a, next], 670, 1435), []);
   assert.deepEqual(room([a, next], 730, 770), [], "set to leave after it");
 });
+
+test("a bus with a timetable doesn't move along with the place it leaves from", () => {
+  const trip = tripOf([a, ride({ ride: { ...train, mode: "bus" } }), b]);
+  const later = change(trip, "a", { startMinutes: 620 });
+  const timed = { ...seoul, timed: {} } as unknown as Network;
+  assert.equal(rideIn(edit(trip, later))?.startMinutes, 690);
+  assert.equal(rideIn(edit(trip, later, [timed])), undefined);
+});

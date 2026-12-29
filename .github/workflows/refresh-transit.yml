@@ -27,6 +27,7 @@ concurrency:
 
 env:
   EVERYTHING: ${{ github.event.schedule == '40 2 2 * *' || inputs.everything == true }}
+  HAS_ODPT_TOKEN: ${{ secrets.ODPT_TOKEN != '' }}
 
 jobs:
   refresh:
@@ -76,6 +77,29 @@ jobs:
         if: steps.files.outcome == 'failure'
         run: git checkout -- public/transit/seoul.json public/transit/busan.json public/transit/seoul-buses.json
 
+      - name: Rebuild Japan's bus timetables
+        id: timetables
+        timeout-minutes: 7
+        if: env.EVERYTHING == 'true'
+        continue-on-error: true
+        run: |
+          node scripts/build-timed-buses.mjs
+          node scripts/check-transit.mjs --japan
+
+      - name: Put back timetables that weren't right
+        if: steps.timetables.outcome == 'failure'
+        run: git checkout -- public/transit/takayama-buses.json public/transit/nagoya-buses.json
+
+      # Weekly, as its licence wants. Without the token there's nothing to do
+      - name: Rebuild Kyoto's buses
+        id: kyoto
+        timeout-minutes: 7
+        if: env.HAS_ODPT_TOKEN == 'true'
+        continue-on-error: true
+        env:
+          ODPT_TOKEN: ${{ secrets.ODPT_TOKEN }}
+        run: node scripts/build-kyoto-buses.mjs
+
       - name: Update walks to stations
         id: walks
         timeout-minutes: 12
@@ -85,7 +109,7 @@ jobs:
 
       - name: Put back walks that weren't right
         if: steps.walks.outcome == 'failure'
-        run: git checkout -- public/transit/seoul-walks.json public/transit/busan-walks.json
+        run: git checkout -- public/transit/*-walks.json
 
       - name: Check when manually collected times expire
         id: manual
@@ -106,6 +130,8 @@ jobs:
         env:
           FARES: ${{ steps.fares.outcome }}
           FILES: ${{ steps.files.outcome }}
+          TIMETABLES: ${{ steps.timetables.outcome }}
+          KYOTO: ${{ steps.kyoto.outcome }}
           WALKS: ${{ steps.walks.outcome }}
           MANUAL: ${{ steps.manual.outcome }}
         run: |
@@ -116,10 +142,12 @@ jobs:
             echo "| --- | --- |"
             echo "| Fares | $FARES |"
             echo "| Timetables and buses | $FILES |"
+            echo "| Japan's bus timetables | $TIMETABLES |"
+            echo "| Kyoto's buses | $KYOTO |"
             echo "| Walks | $WALKS |"
             echo "| Manually collected times | $MANUAL |"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$FARES $FILES $WALKS $MANUAL" == *failure* ]]; then
+          if [[ "$FARES $FILES $TIMETABLES $KYOTO $WALKS $MANUAL" == *failure* ]]; then
             echo "::error::Some transit data needs attention. See the job summary."
             exit 1
           fi

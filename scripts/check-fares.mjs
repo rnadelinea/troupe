@@ -5,6 +5,8 @@
 //   news.seoul.go.kr/traffic/archives/345   every subway and bus fare since 1974, with the day each began
 //   news.seoul.go.kr/traffic/archives/1706  today's bus fares by kind of bus, with the day they began
 //   data.go.kr 3057225                      Busan Transportation Corporation's fares. Late: 18 days after the rise in 2024
+//   subway.osakametro.co.jp, kotsu.city.nagoya.jp, www2.city.kyoto.lg.jp
+//                                           Japan's tiers of distance. No day is given, so someone has to put a new one in
 //
 // A new fare goes in by itself when it's believable and the sources agree. When they don't, that fare is held back from
 // the day it began. When a page can't be read at all nothing changes, but the app stops showing a fare 30 days after it
@@ -60,6 +62,34 @@ export function readBusan(csv) {
   const row = need(csv.match(/^교통카드\/모바일승차권,어른,(\d+),(\d+)/m), "an adult's fare with a card");
   return { base: Number(row[1]), far: Number(row[2]) };
 }
+
+/** An adult's fare in each tier a page lists, and the km each goes up to: "2区 3キロをこえ 7キロ以下 240円" */
+export function readTiers(html) {
+  const text = plainText(html).normalize("NFKC");
+  const tiers = new Map();
+  for (const [, tier, about, yen] of text.matchAll(/([1-5])区 ((?:(?!区 )[^円])*?)(\d{3}) ?円/g)) {
+    const far = [...about.matchAll(/(\d+) ?(?:km|キロ)/g)].map((m) => Number(m[1]));
+    // The first table is an adult's single ride. Passes and discounts come after it
+    if (far.length && !tiers.has(tier)) tiers.set(tier, { yen: Number(yen), upTo: far.at(-1) });
+  }
+  need(tiers.size >= 4, "the tiers");
+  return [...tiers].sort(([a], [b]) => a.localeCompare(b)).map(([tier, about]) => ({ tier: Number(tier), ...about }));
+}
+
+/** What the pages should say. `from`: where in our list this page's first tier is */
+const JAPAN = {
+  "osaka-subway": [
+    { url: "https://subway.osakametro.co.jp/guide/fare/fare/price.php", from: 0, edges: [3, 7, 13, 19] },
+    // Rides to Yumeshima. The first tier can't happen: the next station is already further
+    { url: "https://subway.osakametro.co.jp/guide/fare/various_fares/kasan/kasan_unchin.php", from: 5, edges: [3, 7, 13, 19] },
+  ],
+  "nagoya-subway": [{ url: "https://www.kotsu.city.nagoya.jp/rp/subway/trp0000172.htm", from: 0, edges: [3, 7, 11, 15] }],
+  "kyoto-subway": [{ url: "https://www2.city.kyoto.lg.jp/kotsu/webguide/ja/fare/fare_tika.html", from: 0, edges: [3, 7, 11, 15] }],
+};
+
+/** Whether a page still has the fares and distances we do */
+export const sameTiers = (found, tiers, { from, edges }) => found.every(({ tier, yen, upTo }) =>
+  tiers[from + tier - 1] === yen && (tier > edges.length || edges[tier - 1] === upTo));
 
 /** Whether a new fare could be one. They go up by a tenth to a third, in fifties */
 export function believable(old, now) {
@@ -127,7 +157,21 @@ async function main() {
     const last = fares.subway.busan.filter((f) => !f.hold).at(-1);
     settle("busan-subway", "subway", "busan", { from: same(last, now) ? last.from : updated, ...now }, true);
   });
-  await Promise.all([seoul, busan]);
+  const japan = Object.entries(JAPAN).map(([name, pages]) => attempt(name, async () => {
+    const slug = name.replace("-subway", "");
+    const previous = fares.subway[slug];
+    const { tiers } = previous.filter((f) => !f.hold).at(-1);
+    const found = await Promise.all(pages.map(async (page) => ({ page, read: readTiers((await get(page.url)).toString("utf8")) })));
+    if (found.every(({ page, read }) => sameTiers(read, tiers, page))) {
+      if (previous.some((f) => f.hold)) fares.subway[slug] = previous.filter((f) => !f.hold);
+      if (Date.parse(today) - Date.parse(fares.checked[name]) >= SAY_AFTER * 86_400_000) fares.checked[name] = today;
+      console.log(name, "ok");
+      return;
+    }
+    if (!previous.some((f) => f.hold)) fares.subway[slug] = [...previous, { from: today, hold: true }];
+    wrong.push(`${name}: held back. Put the new fares and the day they begin in fares.json. Read ${JSON.stringify(found.map((f) => f.read))}`);
+  }));
+  await Promise.all([seoul, busan, ...japan]);
   if (JSON.stringify(fares) !== before) {
     writeFileSync(FILE + ".tmp", `${JSON.stringify(fares, null, 2)}\n`);
     renameSync(FILE + ".tmp", FILE);

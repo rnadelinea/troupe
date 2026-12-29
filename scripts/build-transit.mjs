@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { datesOf } from "./fetch-transit.mjs";
 
-function parse(text) {
+export function parse(text) {
   const rows = [];
   let row = [], cell = "", quoted = false;
   for (const c of text.replace(/^\uFEFF/, "")) {

@@ -1,5 +1,5 @@
 // Real walks between the places in Explore and the stations near them, for public/transit/*-walks.json.
-// Usage: node scripts/build-walks.mjs [--all]. Only new places are looked up after a cache upgrade, unless --all.
+// Usage: node scripts/build-walks.mjs [city] [--all]. Only new places are looked up after a cache upgrade, unless --all.
 //
 // Station exits and streets are OpenStreetMap's (ODbL, credited in the terms). The exits come from the Overpass API and
 // the walks from FOSSGIS's Valhalla, both free and shared, so it asks for one place a second and never from the app.
@@ -15,7 +15,13 @@ const NEAR_KM = 1;
 const EXIT_KM = 0.4;
 /** From the exit down to the platform */
 const INSIDE = 120;
-const CITIES = { seoul: "37.42,126.76,37.70,127.19", busan: "34.95,128.85,35.40,129.30" };
+/** Valhalla takes 100 points at once, and Umeda has more exits than that */
+const AT_ONCE = 90;
+/** Where to look for exits, and how few there can be before something's wrong */
+const CITIES = {
+  seoul: ["37.42,126.76,37.70,127.19", 300], busan: ["34.95,128.85,35.40,129.30", 300], osaka: ["34.53,135.36,34.80,135.62", 300],
+  kyoto: ["34.92,135.69,35.07,135.83", 60], nagoya: ["35.07,136.83,35.24,137.05", 200],
+};
 
 const pub = (path) => fileURLToPath(new URL(`../public/${path}`, import.meta.url));
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -36,7 +42,28 @@ export function quickest(times, exits) {
   return [...best.values()].sort((a, b) => a[1] - b[1]);
 }
 
-async function build(city, box, all) {
+/** Seconds on foot to each exit, one request a second */
+async function walkTimes(at, to) {
+  const answer = await requestJson(["https://valhalla1.openstreetmap.de/sources_to_targets"], {
+    timeoutMs: 40_000,
+    body: JSON.stringify({
+      sources: [{ lat: at[0], lon: at[1] }],
+      targets: to.map(([, , lat, lon]) => ({ lat, lon })),
+      costing: "pedestrian",
+    }),
+    validate(data) {
+      const row = data?.sources_to_targets?.[0];
+      const valid = (t) => t?.time === null || (Number.isFinite(t?.time) && t.time >= 0);
+      if (!Array.isArray(row) || row.length !== to.length || !row.every(valid)) {
+        throw new Error("Incomplete walking times");
+      }
+    },
+  });
+  await wait(1000);
+  return answer.sources_to_targets[0].map((t) => t.time);
+}
+
+async function build(city, [box, fewest], all) {
   const out = pub(`transit/${city}-walks.json`);
   const cached = existsSync(out) ? json(out) : null;
   const old = cached?.places ?? [];
@@ -54,7 +81,7 @@ async function build(city, box, all) {
   const fresh = [...spots].filter(([key]) => rebuild || !known.has(key));
   const exits = [];
   if (fresh.length) {
-    const found = await overpass(`node["railway"="subway_entrance"](${box});out;`, 30, 300);
+    const found = await overpass(`node["railway"="subway_entrance"](${box});out;`, 30, fewest);
     for (const { lat, lon, tags } of found) {
       let nearest;
       let distance = EXIT_KM;
@@ -62,34 +89,20 @@ async function build(city, box, all) {
         const away = km([lat, lon], station.at);
         if (away <= distance) [nearest, distance] = [station.ko, away];
       }
-      const ref = /^\d+(-\d+)?$/.test(tags?.ref ?? "") ? tags.ref : "";
+      const ref = /^([A-Z]{1,2}-?)?\d+(-?[A-Z\d]+)?$/.test(tags?.ref ?? "") ? tags.ref : "";
       if (nearest) exits.push([nearest, ref, lat, lon]);
     }
-    if (exits.length < 300) throw new Error(`${city}: only ${exits.length} station exits, so something's wrong`);
+    if (exits.length < fewest) throw new Error(`${city}: only ${exits.length} station exits, so something's wrong`);
   }
   for (const [key, { at, near }] of fresh) {
     const to = near.flatMap((s) => {
       const own = exits.filter(([ko]) => ko === s.ko);
       return own.length ? own : [[s.ko, "", ...s.at]];
     });
-    const answer = await requestJson(["https://valhalla1.openstreetmap.de/sources_to_targets"], {
-      timeoutMs: 40_000,
-      body: JSON.stringify({
-        sources: [{ lat: at[0], lon: at[1] }],
-        targets: to.map(([, , lat, lon]) => ({ lat, lon })),
-        costing: "pedestrian",
-      }),
-      validate(data) {
-        const row = data?.sources_to_targets?.[0];
-        const valid = (t) => t?.time === null || (Number.isFinite(t?.time) && t.time >= 0);
-        if (!Array.isArray(row) || row.length !== to.length || !row.every(valid)) {
-          throw new Error("Incomplete walking times");
-        }
-      },
-    });
-    const walks = quickest(answer.sources_to_targets[0].map((t) => t.time), to);
+    const times = [];
+    for (let i = 0; i < to.length; i += AT_ONCE) times.push(...await walkTimes(at, to.slice(i, i + AT_ONCE)));
+    const walks = quickest(times, to);
     if (walks.length || !known.has(key)) known.set(key, [...at, walks]);
-    await wait(1000);
   }
   // Places that left Explore stay: they can still be in someone's trip
   const places = [...known.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -102,9 +115,11 @@ async function build(city, box, all) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const [city, box] of Object.entries(CITIES)) {
+  const only = process.argv.slice(2).find((arg) => arg in CITIES);
+  for (const [city, where] of Object.entries(CITIES)) {
+    if (only && city !== only) continue;
     try {
-      await build(city, box, process.argv.includes("--all"));
+      await build(city, where, process.argv.includes("--all"));
     } catch (error) {
       console.error(`${city}: keeping previous walks. ${error.message}`);
       process.exitCode = 1;

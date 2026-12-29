@@ -70,7 +70,7 @@ function Ends({ from, to }: { from?: string; to: string }) {
 export function SuggestedLine({ ride, onAdd }: { ride: RideSuggestion; onAdd?: (ride: RideSuggestion) => void }) {
   const fare = ride.fare && formatCurrency(ride.fare.amount, ride.fare.currency);
   const detail = [
-    ride.operator, `${ride.from} → ${ride.to}`, ride.mode === "bus" && `Bus ${ride.line}`, formatDuration(ride.minutes),
+    ride.operator, `${ride.from} → ${ride.to}`, ride.mode === "bus" && `Bus ${ride.line}`, ride.timed && formatMinutesToTime(ride.start), `Est. ${formatDuration(ride.minutes)}`,
     ride.walk > 0 && `${formatDuration(ride.walk)} walk`, fare,
     ride.changes.length > 0 && `Transfer at ${ride.changes.join(" and ")}`, `${walkFrom(ride.after.exit, ride.mode)}, ${formatDuration(ride.after.minutes)}`,
   ].filter(Boolean).join(" · ");
@@ -78,9 +78,10 @@ export function SuggestedLine({ ride, onAdd }: { ride: RideSuggestion; onAdd?: (
     {ride.walk > 0 && <Walk minutes={ride.walk} label={`Walk to ${ride.from}`} />}
     <span className="transit-line" title={detail}>
       <span className="transit-symbol" aria-hidden="true"><RideMark ride={ride} /></span>
-      <span className="transit-duration">{formatDuration(ride.minutes)}</span>
+      <span className="transit-duration">Est. {formatDuration(ride.minutes)}</span>
       {ride.legs.length > 0 ? <LineTrail ride={ride} operator={ride.operator} /> : ride.line && <strong>{ride.line}</strong>}
       <Ends from={ride.walk > 0 ? undefined : ride.from} to={ride.to} />
+      {ride.timed && <time>{formatMinutesToTime(ride.start)}</time>}
       {onAdd && <Plus size={15} aria-hidden="true" />}
     </span>
     <Walk minutes={ride.after.minutes} label={walkFrom(ride.after.exit, ride.mode)} />
@@ -110,7 +111,9 @@ export function TransitLine({ item, day, minutes = item.durationMinutes, warning
   const departs = formatMinutesToTime(startMinutes);
   const arrives = "–" + formatMinutesToTime(startMinutes + minutes);
   const walk = walkTo(item);
-  const detail = [walk > 0 && `Leave ${leaveLabel(item)}, ${formatDuration(walk)} walk`, title, ride && route, legs?.changes.length && `Transfer at ${legs.changes.join(" and ")}`, departs + arrives, formatDuration(minutes), after && `${walkFrom(after.exit, ride?.mode)}, ${formatDuration(after.minutes)}`, warning].filter(Boolean).join(" · ");
+  // Added just as it was suggested, so its time is still ours
+  const takes = `${item.suggested ? "Est. " : ""}${formatDuration(minutes)}`;
+  const detail = [walk > 0 && `Leave ${leaveLabel(item)}, ${formatDuration(walk)} walk`, title, ride && route, legs?.changes.length && `Transfer at ${legs.changes.join(" and ")}`, departs + arrives, takes, after && `${walkFrom(after.exit, ride?.mode)}, ${formatDuration(after.minutes)}`, warning].filter(Boolean).join(" · ");
   return (
     <span className="transit-line" title={detail}>
       <span className="sr-only">{detail}</span>
@@ -118,7 +121,7 @@ export function TransitLine({ item, day, minutes = item.durationMinutes, warning
       <span className="transit-symbol" aria-hidden="true">
         {ride ? <RideMark ride={ride} /> : logo ? <img alt="" src={logo} /> : <TrainFront />}
       </span>
-      <span className="transit-duration" aria-hidden="true">{formatDuration(minutes)}</span>
+      <span className="transit-duration" aria-hidden="true">{takes}</span>
       {ride ? <span className="transit-route transit-ride" aria-hidden="true">
         {legs ? <LineTrail ride={legs} operator={ride.operator} /> : name && <strong>{name}</strong>}
         <Ends from={underWalk ? undefined : ride.from} to={ride.to} />

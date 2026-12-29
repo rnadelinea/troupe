@@ -2,6 +2,7 @@ import { busNear, busStopNamed } from "@/lib/buses";
 import { dayRoute, mapEndOf, type RouteStop, type Spot } from "@/lib/day-route";
 import type { MapEnd } from "@/lib/map-links";
 import { km, onFoot, quickestNear, rideBetween, rideNear, RUNS, stationNamed, WALK, type Network, type OnFoot, type SubwayRide } from "@/lib/transit";
+import { timedBusNear, timedStopNamed } from "@/lib/timed-buses";
 import { getSortedDayTimedItems } from "@/lib/trip-helpers";
 import type { ItineraryItem, TransitRide, Trip, TripDay } from "@/types/trip";
 
@@ -24,6 +25,8 @@ export interface Way extends Omit<SubwayRide, "operator" | "line" | "waiting"> {
   after: Walk;
   /** Seconds door to door, with the walks and the wait */
   total: number;
+  /** `start` is when this very one leaves, so missing it means waiting for the next */
+  timed?: true;
 }
 
 export interface RideSuggestion extends Way {
@@ -51,12 +54,10 @@ const walkOf = ({ seconds, exit }: OnFoot): Walk => ({ minutes: Math.max(1, Math
 /** A bus can get stuck and a train can't, so it has to be this much quicker, in seconds */
 const SURER = 3 * 60;
 
-const atWeekend = (day: TripDay) => [0, 6].includes(new Date(`${day.date.slice(0, 10)}T00:00:00Z`).getUTCDay());
-
 type Placed = RouteStop & { spot: Spot };
 
-/** Every way that's known from one stop to the next, leaving at `leave`. `best` is the one to suggest, if any is good enough */
-function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave: number): { ways: Way[]; best?: Way } {
+/** Every way that's known from one stop to the next, leaving at `leave`, or already at the bus stop then when `waiting`. `best` is the one to suggest, if any is good enough */
+function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave: number, waiting = false): { ways: Way[]; best?: Way } {
   const ways: Way[] = [];
   const boardAt = (walk: number) => Math.ceil((leave + walk) / STEP) * STEP;
   const train = rideNear(net, from.spot, to.spot);
@@ -65,13 +66,18 @@ function waysBetween(net: Network, day: TripDay, from: Placed, to: Placed, leave
     const walk = walkOf(walks[0]).minutes;
     if (runsAt(boardAt(walk), ride.minutes)) ways.push({ ...ride, mode: "rail", walk, after: walkOf(walks[1]), start: boardAt(walk) });
   }
-  const bus = net.buses && busNear(net.buses, from.spot, to.spot, leave, atWeekend(day));
+  const bus = net.buses && busNear(net.buses, from.spot, to.spot, leave, day.date.slice(0, 10));
   if (bus) {
     const walk = walkOf({ seconds: bus.walks[0] }).minutes;
     ways.push({
       mode: "bus", from: bus.from, to: bus.to, line: bus.line, changes: [], legs: [], minutes: bus.minutes, fare: bus.fare,
       walk, after: walkOf({ seconds: bus.walks[1] }), start: boardAt(walk), total: bus.total, source: bus.source, updated: bus.updated,
     });
+  }
+  const timed = net.timed && timedBusNear(net.timed, from.spot, to.spot, leave, day.date, waiting);
+  if (timed) {
+    const { walks, ...ride } = timed;
+    ways.push({ ...ride, mode: "bus", changes: [], legs: [], walk: walkOf({ seconds: walks[0] }).minutes, after: walkOf({ seconds: walks[1] }), timed: true });
   }
   const of = (mode: Way["mode"]) => ways.find((way) => way.mode === mode);
   const [rail, ride] = [of("rail"), of("bus")];
@@ -138,17 +144,19 @@ export function waysAround(trip: Trip, day: TripDay, nets: Network[], start: num
   const [from, to] = stopsAround(trip, day, start, rideId);
   if (!placed(from) || !placed(to)) return [];
   for (const net of nets) {
-    const { ways } = waysBetween(net, day, from, to, depart ?? endOf(from));
+    const { ways } = waysBetween(net, day, from, to, depart ?? endOf(from), depart !== undefined);
     if (ways.length) return ways;
   }
   return [];
 }
 
 /** Between a place and a station or bus stop by the name we give it. Undefined when we don't know it, or it's too far to walk */
-function walkBetween(nets: Network[], spot: Spot, name: string): Walk | undefined {
+function walkBetween(nets: Network[], spot: Spot, name: string, byBus = false): Walk | undefined {
   for (const net of nets) {
-    const at = stationNamed(net, name);
-    const stop = at === null ? net.buses && busStopNamed(net.buses, name) : { lat: net.stations[at][2], lng: net.stations[at][3] };
+    // A bus stop can have the same name as the station it's outside
+    const own = !byBus ? null : net.timed ? timedStopNamed(net.timed, name, spot) : net.buses ? busStopNamed(net.buses, name, spot) : null;
+    const at = own ? null : stationNamed(net, name);
+    const stop = own ?? (at === null ? net.buses && busStopNamed(net.buses, name, spot) : { lat: net.stations[at][2], lng: net.stations[at][3] });
     if (!stop) continue;
     const distance = km(spot, stop);
     if (distance > FAR_KM) return undefined;
@@ -168,7 +176,7 @@ export function walkToStation(trip: Trip, day: TripDay, nets: Network[], station
 export function walkFromStation(trip: Trip, day: TripDay, nets: Network[], ride: Pick<TransitRide, "mode" | "to">, start: number, rideId?: string): Walk | undefined {
   if (ride.mode !== "rail" && ride.mode !== "bus") return undefined;
   const next = stopsAround(trip, day, start, rideId)[1];
-  return placed(next) ? walkBetween(nets, next.spot, ride.to) : undefined;
+  return placed(next) ? walkBetween(nets, next.spot, ride.to, ride.mode === "bus") : undefined;
 }
 
 /** "Transfer at Euljiro 3-ga Station to Line 2" */

@@ -450,7 +450,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
               placeholder={mode === "rail" ? "e.g. Haruka 15" : mode === "bus" ? "e.g. 205 · Kinkakuji-michi" : "Optional"} />
           </Field>
           <Field label={forGroup ? "Fare for the group" : "Fare per person"}
-            aside={autoFare && !fareChanged && !currencyChanged && <small>Adult, transit card</small>}>
+            aside={autoFare && !fareChanged && !currencyChanged && <small>{autoFare.currency === "KRW" ? "Adult, transit card" : "Adult"}</small>}>
             <input type="number" min="0" step="0.01" inputMode="decimal" placeholder="Optional" value={fare} onChange={e => setFare(e.target.value)} />
           </Field>
           <Field label="Currency">

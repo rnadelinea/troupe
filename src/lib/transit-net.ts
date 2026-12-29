@@ -2,14 +2,22 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { resolveCityMeta } from "@/lib/city-catalog";
 import { getBasePath } from "@/lib/firebase";
 import type { BusNet } from "@/lib/buses";
+import type { TimedBusNet } from "@/lib/timed-buses";
 import { priced, type Fares } from "@/lib/fares";
 import { isCurrent, type Network, type WalkNet } from "@/lib/transit";
 import type { TripDay } from "@/types/trip";
 
-/** Cities with a file in public/transit */
-const COVERED = new Set(["seoul", "busan"]);
-/** The ones whose buses are measured too. Busan publishes no times between bus stops */
-const BY_BUS = new Set(["seoul"]);
+/** Cities with files in public/transit. Buses are either measured, as in Seoul, or have a timetable. Some cities publish neither */
+const COVERED: Record<string, { subway?: true; buses?: "measured" | "timed" }> = {
+  seoul: { subway: true, buses: "measured" },
+  busan: { subway: true },
+  osaka: { subway: true },
+  kyoto: { subway: true },
+  nagoya: { subway: true, buses: "timed" },
+  takayama: { buses: "timed" },
+};
+/** What a city without a subway starts from */
+const NO_SUBWAY = { lines: [], stations: [], legs: [], splits: [], changes: [], fares: { base: 0, step: 0, rows: [] } };
 type Day = Pick<TripDay, "city" | "transferToCity" | "date">;
 const NONE: Network[] = [];
 
@@ -52,7 +60,7 @@ function scheduleRetry(slug: string) {
 
 const slugsOf = (day?: Day) =>
   [...new Set([day?.city, day?.transferToCity].map((city) => resolveCityMeta(city)?.slug))]
-    .filter((slug): slug is string => Boolean(slug && COVERED.has(slug)));
+    .filter((slug): slug is string => Boolean(slug && slug in COVERED));
 
 async function read<T>(file: string): Promise<T> {
   const res = await fetch(`${getBasePath().replace(/\/+$/, "")}/transit/${file}.json`);
@@ -69,19 +77,24 @@ const current = <T extends { until: string }>(net?: T) => (net && isCurrent(net)
 export function load(slug: string): Promise<void> {
   let task = loading.get(slug);
   if (!task) {
+    const { subway, buses: kind } = COVERED[slug];
     task = Promise.all([
-      read<Network>(slug),
-      BY_BUS.has(slug) ? read<BusNet>(`${slug}-buses`) : undefined,
-      read<WalkNet>(`${slug}-walks`),
+      subway && read<Network>(slug),
+      kind && read<BusNet | TimedBusNet>(`${slug}-buses`),
+      subway && read<WalkNet>(`${slug}-walks`),
       loadFares(),
     ])
-      .then(([net, buses, walks, prices]) => {
+      .then(([found, buses, walks, prices]) => {
+        const timed = kind === "timed" ? current(buses as TimedBusNet) : undefined;
+        const net: Network | undefined = found ?? (timed && {
+          ...NO_SUBWAY, city: timed.city, operator: timed.source, source: timed.source, currency: "JPY", updated: timed.updated, until: timed.until,
+        });
         pendingRetry.delete(slug);
         fares = prices;
-        if (!current(net)) return;
+        if (!net || !current(net)) return;
         // Past its date, a line whose times were read by hand is only a guess
         const lines = net.lines.map((line) => (line.until && !isCurrent({ until: line.until }) ? { ...line, rough: 1 as const } : line));
-        nets.set(slug, { ...net, lines, buses: current(buses), walks });
+        nets.set(slug, { ...net, lines, buses: kind === "measured" ? current(buses as BusNet) : undefined, timed, walks });
         version++;
         waiting.forEach((tell) => tell());
       })

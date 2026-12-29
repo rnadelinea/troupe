@@ -1,5 +1,6 @@
 // Compares newly built files in public/transit with the ones before them, in git.
-// Usage: node scripts/check-transit.mjs, or with --by-hand to only ask whether the lines read by hand are due.
+// Usage: node scripts/check-transit.mjs, with --japan for its bus timetables instead, or with --by-hand to only ask
+// whether what's read or built by hand is due.
 // Puts back a file with nothing new in it, and ends with an error when one changed more than a timetable does.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -46,6 +47,22 @@ export function oddBuses(old, now) {
   return wrong;
 }
 
+/** What's wrong with a new bus timetable, if anything. Seasons change, so it can differ more than Seoul's */
+export function oddTimed(old, now) {
+  const wrong = [];
+  const kept = new Set(now.stops.map((s) => s[0]));
+  const gone = old.stops.filter((s) => !kept.has(s[0]));
+  if (share(gone.length, old.stops.length) > 0.15) wrong.push(`${gone.length} stops are gone`);
+  const buses = (net) => net.routes.reduce((n, r) => n + r.runs.reduce((m, [, , starts]) => m + starts.length, 0), 0);
+  if (buses(now) < buses(old) * 0.6) wrong.push(`${buses(now)} departures, from ${buses(old)}`);
+  const priced = (net) => share(net.routes.filter((r) => r.fares !== undefined).length, net.routes.length);
+  if (priced(now) < priced(old) - 0.1) wrong.push("many fares are missing");
+  return wrong;
+}
+
+/** Built by hand from files with no address to fetch them from, so nothing renews them */
+const JAPAN_SUBWAYS = ["osaka", "kyoto", "nagoya"];
+
 /** Nobody publishes the times of three lines, so someone has to read them again before they run out */
 export const mustRead = (now = Date.now()) => (Date.parse(READ_UNTIL) - now) / DAY < WARN_DAYS;
 if (process.argv.includes("--by-hand")) {
@@ -53,10 +70,18 @@ if (process.argv.includes("--by-hand")) {
     console.error(`The airport, Shinbundang and Gyeongui–Jungang lines go quiet on ${READ_UNTIL}. Read TIMED in build-transit.mjs again.`);
     process.exitCode = 1;
   }
+  for (const city of JAPAN_SUBWAYS) {
+    const { until } = JSON.parse(readFileSync(new URL(`../public/transit/${city}.json`, import.meta.url), "utf8"));
+    if ((Date.parse(until) - Date.now()) / DAY >= WARN_DAYS) continue;
+    console.error(`${city}'s subway goes quiet on ${until}. Run build-japan-subways.mjs on new files.`);
+    process.exitCode = 1;
+  }
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 2 ** 27 });
   const wrong = [];
-  for (const [file, odd] of [["seoul", oddSubway], ["busan", oddSubway], ["seoul-buses", oddBuses]]) {
+  const files = process.argv.includes("--japan") ? [["takayama-buses", oddTimed], ["nagoya-buses", oddTimed]]
+    : [["seoul", oddSubway], ["busan", oddSubway], ["seoul-buses", oddBuses]];
+  for (const [file, odd] of files) {
     const path = `public/transit/${file}.json`;
     const old = JSON.parse(git("show", `HEAD:${path}`));
     const now = JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));

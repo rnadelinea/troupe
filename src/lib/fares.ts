@@ -8,8 +8,8 @@ type Since<T> = Array<{ from: string } & (T | { hold: true })>;
 export interface Fares {
   /** When each was last read and found right */
   checked: Record<string, string>;
-  /** `base` is the lowest fare. Busan has only one other, `far` */
-  subway: Record<string, Since<{ base: number; far?: number }>>;
+  /** `base` is the lowest fare. Busan has only one other, `far`. Japan's cities have a few, by distance */
+  subway: Record<string, Since<{ base: number; far?: number } | { tiers: number[] }>>;
   bus: Record<string, Since<Record<BusKind, number>>>;
 }
 
@@ -32,7 +32,7 @@ export function priced(net: Network, slug: string, fares: Fares | undefined, dat
   const bus = isFresh(fares?.checked[`${slug}-bus`], now) ? on(fares?.bus[slug], date) : undefined;
   return {
     ...net,
-    fares: subway ? {
+    fares: subway && "tiers" in subway ? { ...net.fares, tiers: subway.tiers } : subway ? {
       ...net.fares, base: subway.base, step: subway.far ? subway.far - subway.base : net.fares.step,
       // Every fare has always gone up by as much as the lowest one, except on railways that set their own
       moved: subway.base !== net.fares.base,

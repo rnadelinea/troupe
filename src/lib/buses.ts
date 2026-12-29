@@ -1,4 +1,7 @@
-/** Direct buses worked out from public/transit/seoul-buses.json, which scripts/build-buses.mjs builds from measured times. */
+/**
+ * Direct buses from usual times and waits, in public/transit/*-buses.json. scripts/build-buses.mjs builds Seoul's from
+ * measured times, and scripts/build-kyoto-buses.mjs Kyoto's from its timetable, which can't be published itself.
+ */
 import { km, LESS_WALKING, WALK, type Point } from "@/lib/transit";
 
 /** What decides its fare: the usual blue and green ones, the yellow loops, and the red expresses */
@@ -12,11 +15,21 @@ export interface BusNet {
   until: string;
   /** The first and last hour in each route's pace */
   hours: [number, number];
-  /** The number on its sign, English name if it has one, lat, lng */
+  /**
+   * For cities with more kinds of day than weekdays and weekends: which of a route's paces each day since `from` has, or
+   * "-" when it has a timetable of its own, as at New Year. Past the end, the timetable isn't out yet
+   */
+  from?: string;
+  days?: string[];
+  /** The number on its sign if it has one, English name if it has one, lat, lng */
   stops: Array<[sign: string, en: string, lat: number, lng: number]>;
   routes: Array<{
     name: string;
-    kind: BusKind;
+    kind?: BusKind;
+    /** What any ride costs, where that's one amount and the timetable has it */
+    yen?: number;
+    /** Which of `days` it goes by */
+    cal?: number;
     /** Usual minutes until one comes */
     wait: number;
     /** When the first and last ones set off, in minutes since midnight */
@@ -25,8 +38,8 @@ export interface BusNet {
     stops: number[];
     /** Seconds to the next stop. 0 when nobody timed it */
     seconds: number[];
-    /** Each hour against that, in percent: on weekdays, then at weekends */
-    pace: [number[], number[]];
+    /** Each hour against that, in percent: on weekdays, then at weekends, or as `days` says. 0 when too few come */
+    pace: number[][];
   }>;
 }
 
@@ -38,7 +51,7 @@ export interface BusTrip {
   stops: number;
   minutes: number;
   wait: number;
-  fare?: { amount: number; currency: "KRW" };
+  fare?: { amount: number; currency: "KRW" | "JPY" };
   /** Seconds to the first stop and from the last one */
   walks: [number, number];
   /** Seconds door to door, with the walks and the wait */
@@ -54,19 +67,29 @@ const MOST_MINUTES = 45;
 
 /** "Gwanghwamun (01-009)". The number is on the sign, which is how to tell two sides of a road apart */
 const stopName = ([sign, en]: BusNet["stops"][number]) => {
+  if (!sign) return en;
   const number = `${sign.slice(0, 2)}-${sign.slice(2)}`;
   return en ? `${en} (${number})` : `Bus stop ${number}`;
 };
 
-/** The stop with a name of ours, by the number on its sign */
-export function busStopNamed(net: BusNet, name: string): Point | null {
+/** The stop with a name of ours, by the number on its sign, or the nearest with that name where signs have none */
+export function busStopNamed(net: BusNet, name: string, spot?: Point): Point | null {
   const sign = name.match(/\b(\d\d)-(\d{3})\b/);
-  const stop = sign && net.stops.find(([number]) => number === sign[1] + sign[2]);
+  const away = ([, , lat, lng]: BusNet["stops"][number]) => (spot ? km(spot, { lat, lng }) : 0);
+  const stop = sign ? net.stops.find(([number]) => number === sign[1] + sign[2])
+    : net.stops.filter(([number, en]) => !number && en === name).sort((a, b) => away(a) - away(b))[0];
   return stop ? { lat: stop[2], lng: stop[3] } : null;
 }
 
+/** Which of a route's paces a date has. Undefined when nobody can say */
+function paceOn(net: BusNet, route: BusNet["routes"][number], date: string): number[] | undefined {
+  if (!net.days) return route.pace[[0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay()) ? 1 : 0];
+  const kind = net.days[route.cal ?? 0]?.[Math.round((Date.parse(date) - Date.parse(net.from!)) / 86_400_000)];
+  return kind === undefined || kind === "-" ? undefined : route.pace[Number(kind)];
+}
+
 /** The quickest bus that goes all the way, or null when there isn't one at that time or walking is as quick */
-export function busNear(net: BusNet, from: Point, to: Point, start: number, weekend: boolean): BusTrip | null {
+export function busNear(net: BusNet, from: Point, to: Point, start: number, date: string): BusTrip | null {
   const near = new Map<number, number>();
   const far = new Map<number, number>();
   net.stops.forEach(([, , lat, lng], i) => {
@@ -77,20 +100,20 @@ export function busNear(net: BusNet, from: Point, to: Point, start: number, week
   });
   if (!near.size || !far.size) return null;
   const hour = Math.floor(start / 60) - net.hours[0];
-  const quick = bestOf(net, near, far, start, hour, weekend, 1);
+  const quick = bestOf(net, near, far, start, hour, date, 1);
   if (!quick || quick.total >= km(from, to) * WALK || quick.minutes > MOST_MINUTES) return null;
-  const less = bestOf(net, near, far, start, hour, weekend, 2);
+  const less = bestOf(net, near, far, start, hour, date, 2);
   // Weighed against the subway by the quickest one's time
   return less && less.total <= quick.total + LESS_WALKING && less.minutes <= MOST_MINUTES ? { ...less, total: quick.total } : quick;
 }
 
 /** The best bus when a minute on foot counts `times` as much. `near` and `far` are the stops at either end, and how far each is */
-function bestOf(net: BusNet, near: Map<number, number>, far: Map<number, number>, start: number, hour: number, weekend: boolean, times: number): BusTrip | null {
+function bestOf(net: BusNet, near: Map<number, number>, far: Map<number, number>, start: number, hour: number, date: string, times: number): BusTrip | null {
   const walkCost = WALK * times;
   let best: BusTrip | null = null;
   let least = Infinity;
   for (const route of net.routes) {
-    const pace = route.pace[weekend ? 1 : 0][hour];
+    const pace = paceOn(net, route, date)?.[hour];
     if (!pace || start < route.first || start > route.last) continue;
     let on = -1;
     /** What boarding at `on` costs, less the ride up to there */
@@ -111,7 +134,7 @@ function bestOf(net: BusNet, near: Map<number, number>, far: Map<number, number>
         best = {
           from: stopName(net.stops[route.stops[on]]), to: stopName(net.stops[stop]), line: route.name, stops: i - on,
           minutes: Math.max(1, Math.round(ride / 60)), wait: route.wait,
-          fare: net.fares && { amount: net.fares[route.kind], currency: "KRW" }, walks: [near.get(route.stops[on])! * WALK, off * WALK], total: least - onFoot * (walkCost - WALK),
+          fare: route.yen ? { amount: route.yen, currency: "JPY" } : net.fares && route.kind && { amount: net.fares[route.kind], currency: "KRW" }, walks: [near.get(route.stops[on])! * WALK, off * WALK], total: least - onFoot * (walkCost - WALK),
           source: net.source, updated: net.updated,
         };
       }

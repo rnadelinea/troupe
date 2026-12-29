@@ -77,7 +77,12 @@ export default function TermsPage() {
       </p>
       <p>
         Transit times and fares in Seoul and Busan are worked out from open data by Seoul Metro, the Seoul Metropolitan
-        Government and Busan Transportation Corporation. Walks to stations are worked out from map data ©
+        Government and Busan Transportation Corporation. In Japan, subway times are estimated from train counts and
+        distances by <a href="https://gtfs-gis.jp/railway_honsu/">Akira Nishizawa</a> and timetables by the{" "}
+        <a href="https://data.city.kyoto.lg.jp/dataset/00692/">City of Kyoto</a> and the{" "}
+        <a href="https://odcs.bodik.jp/231002">City of Nagoya</a>. Bus times and fares come from the City of Nagoya, and
+        from Nohi Bus and Takayama City through the <a href="https://gtfs-data.jp/">GTFS Data Repository</a>. All of it is
+        adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Walks to stations are worked out from map data ©
         OpenStreetMap contributors.
       </p>
 

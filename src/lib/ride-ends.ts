@@ -30,7 +30,7 @@ function daysOf(trip: Trip) {
 type Days = ReturnType<typeof daysOf>;
 
 /** A ride added as it was suggested belongs to the two places around it. Null once they're no longer next to each other */
-function followed(was: ItineraryItem, ride: ItineraryItem, day: TripDay, oldDay: TripDay, before: Days, after: Days): ItineraryItem | null {
+function followed(was: ItineraryItem, ride: ItineraryItem, day: TripDay, oldDay: TripDay, before: Days, after: Days, nets: Network[]): ItineraryItem | null {
   const { order, stops } = before.on(oldDay);
   const at = order.findIndex((i) => i.id === was.id);
   const [from, to] = [order[at - 1], order[at + 1]].map((i) => i && stops.find((s) => s.item.id === i.id));
@@ -44,6 +44,8 @@ function followed(was: ItineraryItem, ride: ItineraryItem, day: TripDay, oldDay:
   const startMinutes = ride.startMinutes !== was.startMinutes ? ride.startMinutes
     : ride.startMinutes + endOf(nowFrom.item) - endOf(from.item);
   if (startMinutes < nowFrom.item.startMinutes || startMinutes >= nowTo.item.startMinutes) return null;
+  // A bus with a timetable doesn't move along. The next one is another suggestion
+  if (startMinutes !== ride.startMinutes && ride.ride?.mode === "bus" && nets.some((net) => net.timed)) return null;
   return startMinutes === ride.startMinutes ? ride : { ...ride, startMinutes };
 }
 
@@ -82,7 +84,7 @@ export function withRidesFollowing(before: Trip, after: Trip, netsOn: (day: Trip
     const oldDay = was && before.days.find((d) => d.id === was.dayId);
     // Nothing on a locked day changes
     if (!was || !item.ride || !day || !oldDay || day.locked) return [item];
-    const next = item.suggested ? followed(was, item, day, oldDay, then, now) : rewalked(was, item, day, oldDay, then, now, netsOn(day));
+    const next = item.suggested ? followed(was, item, day, oldDay, then, now, netsOn(day)) : rewalked(was, item, day, oldDay, then, now, netsOn(day));
     if (next !== item) changed = true;
     if (!next) gone++;
     return next ? [next] : [];

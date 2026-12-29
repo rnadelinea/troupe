@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { believable, readBusan, readBuses, readHistory, update } from "../scripts/check-fares.mjs";
-import { oddSubway } from "../scripts/check-transit.mjs";
+import { believable, readBusan, readBuses, readHistory, readTiers, sameTiers, update } from "../scripts/check-fares.mjs";
+import { oddSubway, oddTimed } from "../scripts/check-transit.mjs";
 import { quickest } from "../scripts/build-walks.mjs";
 import { readFileSync } from "node:fs";
 
@@ -57,4 +57,23 @@ test("a station's walk is by its quickest exit", () => {
   const exits = [["경복궁", "4", 0, 0], ["경복궁", "5", 0, 0], ["안국", "", 0, 0], ["종각", "1", 0, 0]];
   assert.deepEqual(quickest([700, 600, 900, null], exits), [["경복궁", 720, "5"], ["안국", 1020]]);
   assert.deepEqual(quickest([600, 700, null, null], exits), [["경복궁", 720, "4"]]);
+});
+
+test("Japan's fares are the same only while every tier and distance is", () => {
+  const page = (second = "240", far = "7") => `<th>1区</th><td>3キロまで</td><td>190円</td><th>2区</th><td>3キロをこえ${far}キロまで</td><td>${second}円</td>
+    <th>3区</th><td>7キロをこえ13キロまで</td><td>290円</td><th>4区</th><td>13キロをこえ19キロまで</td><td>340円</td>`;
+  const where = { from: 0, edges: [3, 7, 13, 19] };
+  const tiers = [190, 240, 290, 340, 390];
+  assert.ok(sameTiers(readTiers(page()), tiers, where));
+  assert.ok(!sameTiers(readTiers(page("250")), tiers, where));
+  assert.ok(!sameTiers(readTiers(page("240", "8")), tiers, where));
+  assert.throws(() => readTiers("<p>メンテナンス中</p>"), /laid out/);
+});
+
+test("a bus timetable that lost its stops, buses or fares isn't published", () => {
+  const net = JSON.parse(readFileSync("public/transit/takayama-buses.json", "utf8"));
+  assert.deepEqual(oddTimed(net, net), []);
+  assert.ok(oddTimed(net, { ...net, stops: net.stops.slice(300) }).length);
+  assert.ok(oddTimed(net, { ...net, routes: net.routes.slice(80) }).length);
+  assert.ok(oddTimed(net, { ...net, routes: net.routes.map(({ fares, ...r }: { fares?: unknown }) => r) }).length);
 });

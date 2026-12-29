@@ -1,8 +1,12 @@
 {
-  "checked": { "seoul-subway": "2026-12-29", "seoul-bus": "2026-12-29", "busan-subway": "2026-12-29" },
+  "checked": { "seoul-subway": "2026-12-29", "seoul-bus": "2026-12-29", "busan-subway": "2026-12-29",
+    "osaka-subway": "2026-12-29", "kyoto-subway": "2026-12-29", "nagoya-subway": "2026-12-29" },
   "subway": {
     "seoul": [{ "from": "2025-06-28", "base": 1550 }],
-    "busan": [{ "from": "2024-05-03", "base": 1600, "far": 1800 }]
+    "busan": [{ "from": "2024-05-03", "base": 1600, "far": 1800 }],
+    "osaka": [{ "from": "2025-01-19", "tiers": [190, 240, 290, 340, 390, 0, 330, 380, 430, 480] }],
+    "kyoto": [{ "from": "2025-10-01", "tiers": [220, 260, 290, 330, 360] }],
+    "nagoya": [{ "from": "2019-10-01", "tiers": [210, 240, 270, 310, 340] }]
   },
   "bus": {
     "seoul": [{ "from": "2023-08-12", "trunk": 1500, "loop": 1400, "express": 3000 }]

@@ -1,15 +1,18 @@
 import type { BusNet } from "@/lib/buses";
+import type { TimedBusNet } from "@/lib/timed-buses";
 
 /** Subway rides worked out from public/transit, which scripts/build-transit.mjs builds from official timetables. */
 
 export interface Network {
   /** The city's buses, where they're measured */
   buses?: BusNet;
+  /** Or their timetable, where that's published */
+  timed?: TimedBusNet;
   walks?: WalkNet;
   city: string;
   operator: string;
   source: string;
-  currency: "KRW";
+  currency: "KRW" | "JPY";
   /** When the operator last changed what this comes from, and when it's too old to trust */
   updated: string;
   until: string;
@@ -23,7 +26,7 @@ export interface Network {
     /** It charges more than the fare table says */
     extra?: 1;
   }>;
-  /** English name, Korean name, lat, lng, and 1 when only rough lines stop there */
+  /** English name, the name on its signs, lat, lng, and 1 when only rough lines stop there */
   stations: Array<[en: string, ko: string, lat: number, lng: number, rough?: 1]>;
   /** Line, from, to, seconds, and the usual wait for a train that goes there */
   legs: Array<[line: number, from: number, to: number, seconds: number, wait: number]>;
@@ -31,15 +34,15 @@ export interface Network {
   splits: Array<[line: number, from: number, at: number, to: number]>;
   /** Station, line, line, seconds to walk between them */
   changes: Array<[station: number, from: number, to: number, seconds: number]>;
-  /** One character a pair, in steps above the base. "." when the official table has none */
-  fares: { base: number; step: number; rows: string[]; moved?: boolean };
+  /** One character a pair, in steps above the base, or which of `tiers`. "." when the official table has none */
+  fares: { base: number; step: number; rows: string[]; moved?: boolean; tiers?: number[] };
 }
 
 /** Walks between places and the stations near them, which scripts/build-walks.mjs gets from OpenStreetMap's streets */
 export interface WalkNet {
   source: string;
   updated: string;
-  /** Lat, lng, and each station by its Korean name, with the seconds to its platform and the quickest exit */
+  /** Lat, lng, and each station by the name on its signs, with the seconds to its platform and the quickest exit */
   places: Array<[lat: number, lng: number, walks: Array<[station: string, seconds: number, exit?: string]>]>;
 }
 
@@ -63,8 +66,8 @@ export interface SubwayRide {
   minutes: number;
   /** Seconds of waiting at the changes, which `minutes` counts */
   waiting: number;
-  /** Per adult with a transit card. Missing when there's no official one */
-  fare?: { amount: number; currency: "KRW" };
+  /** Per adult, with a transit card in Korea. Missing when there's no official one */
+  fare?: { amount: number; currency: Network["currency"] };
   /** Who the times and fares come from */
   source: string;
   updated: string;
@@ -210,7 +213,8 @@ const STEPS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 function fareOf(net: Network, a: number, b: number): SubwayRide["fare"] {
   const step = STEPS.indexOf(net.fares.rows[Math.max(a, b)]?.[Math.min(a, b)] || ".");
   if (step < 0) return undefined;
-  return { amount: net.fares.base + step * net.fares.step, currency: net.currency };
+  const amount = net.fares.tiers ? net.fares.tiers[step] : net.fares.base + step * net.fares.step;
+  return amount ? { amount, currency: net.currency } : undefined;
 }
 
 /** "Myeongdong Station". The file has what's on the signs, and some of those already end that way */
