@@ -9,6 +9,8 @@ import { IconButton } from "@/components/Shell";
 interface ModalSheetProps {
   open: boolean;
   onClose: () => void;
+  /** Runs instead of closing when Cancel or Close is tapped in a nested step */
+  onBack?: () => void;
   title: string;
   subtitle?: string;
   /** Buttons at the top right */
@@ -72,6 +74,8 @@ export function ModalSheet(props: ModalSheetProps) {
   if (open && !leavingRef.current) shownRef.current = props;
   const { title, subtitle, actions, notice, done, dirty, footer, cover, photoCover = false, children } =
     open || exiting ? shownRef.current : props;
+  const onBackRef = useRef(props.onBack);
+  onBackRef.current = props.onBack;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const toldRef = useRef(false);
@@ -396,7 +400,7 @@ export function ModalSheet(props: ModalSheetProps) {
               <button
                 type="button"
                 className="sheet-cancel"
-                onClick={() => leave()}
+                onClick={() => (onBackRef.current ? onBackRef.current() : leave())}
               >
                 Cancel
               </button>
@@ -404,7 +408,7 @@ export function ModalSheet(props: ModalSheetProps) {
               <IconButton
                 icon={X}
                 label="Close"
-                onClick={() => leave()}
+                onClick={() => (onBackRef.current ? onBackRef.current() : leave())}
               />
             )}
             <div className="cover-title" {...pullable}>

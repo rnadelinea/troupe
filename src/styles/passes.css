@@ -551,3 +551,113 @@
     }
   }
 }
+
+/* ---- Pass lock & inline unlock form ---- */
+.pass-slide[data-focusing="true"] {
+  justify-content: flex-start;
+  padding-top: 12px;
+}
+
+.pass-unlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 340px;
+  gap: 12px;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+
+.pass-unlock-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+}
+
+.pass-unlock-title {
+  font-size: var(--size-text);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pass-unlock-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.pass-unlock-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+
+.pass-lock-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pass-unlock-show {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pass-lock-row {
+  gap: 8px;
+}
+
+.pass-unlock-error {
+  font-size: var(--size-small);
+  color: var(--danger);
+  text-align: left;
+  width: 100%;
+}
+
+.pass-unlock-btn {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pass-unlock-meta {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.pass-locked-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.pass-lock-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pass-lock-note {
+  font-size: var(--size-small);
+  color: var(--muted);
+  line-height: 1.45;
+}

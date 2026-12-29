@@ -4,16 +4,30 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dots } from "@/components/Dots";
 import { Field } from "@/components/Field";
 import { BookingCode } from "@/components/Flights";
+import { Lock } from "@/components/icons";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PassCode } from "@/components/PassCode";
+import { PassUnlock } from "@/components/PassUnlock";
 import { useCanEdit } from "@/lib/can-edit";
 import { stopName } from "@/lib/day-route";
 import { getTripImageDataUrl } from "@/lib/image-store";
 import { calm } from "@/lib/motion";
+import {
+  getCachedPassKeys,
+  subscribePassKeyChanges,
+  unsealPassCode,
+} from "@/lib/pass-lock";
 import { ticketStopMeta, type PassTicket } from "@/lib/passes";
 import { formatDayShortDate } from "@/lib/trip-helpers";
 import { useWakeLock } from "@/lib/use-wake-lock";
-import type { Trip } from "@/types/trip";
+import type { SavedPassCode, Trip } from "@/types/trip";
+
+type DecodedState =
+  | { status: "plain"; code: SavedPassCode }
+  | { status: "unlocked"; code: SavedPassCode }
+  | { status: "locked" }
+  | { status: "older_lock" }
+  | { status: "damaged" };
 
 interface PassViewerProps {
   open: boolean;
@@ -21,6 +35,7 @@ interface PassViewerProps {
   passes: PassTicket[];
   initialIndex: number;
   onClose: () => void;
+  onUnlocked: (key: CryptoKey, persisted: boolean) => void;
   onUpdateCode?: (codeId: string, patch: { label: string; stopId?: string; flightId?: string }) => void;
   onRemoveCode?: (codeId: string) => void;
   onUpdatePhoto?: (photoId: string, label: string, stopId?: string) => void;
@@ -33,6 +48,7 @@ export function PassViewer({
   passes,
   initialIndex,
   onClose,
+  onUnlocked,
   onUpdateCode,
   onRemoveCode,
   onUpdatePhoto,
@@ -47,6 +63,10 @@ export function PassViewer({
   const [draftLabel, setDraftLabel] = useState("");
   const [draftLink, setDraftLink] = useState("");
   const [onlineTick, setOnlineTick] = useState(0);
+  const [keyTick, setKeyTick] = useState(0);
+  const [unlockFocused, setUnlockFocused] = useState(false);
+  // Decoded codes live strictly in React memory, never in trip state or storage
+  const [decodedMap, setDecodedMap] = useState<Record<string, DecodedState>>({});
 
   // Keep last passes while sheet slides out
   const [shown, setShown] = useState<PassTicket[]>(passes);
@@ -54,6 +74,18 @@ export function PassViewer({
   const list = open ? passes : shown;
   const clampedIndex = Math.max(0, Math.min(index, Math.max(0, list.length - 1)));
   const active = list[clampedIndex];
+
+  // Clear decoded memory immediately when locked from any tab or closed
+  useEffect(() => {
+    return subscribePassKeyChanges(() => {
+      setDecodedMap({});
+      setKeyTick((n) => n + 1);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!open) setDecodedMap({});
+  }, [open]);
 
   // Reset only when opening a new pass session
   const wasOpen = useRef(false);
@@ -63,6 +95,7 @@ export function PassViewer({
     if (!open) {
       setEditing(false);
       setConfirmRemovePhoto(false);
+      setUnlockFocused(false);
       return;
     }
     if (justOpened) {
@@ -99,6 +132,46 @@ export function PassViewer({
       window.removeEventListener("offline", bump);
     };
   }, [open]);
+
+  // Decrypt sealed codes using any keys already cached on this device
+  useEffect(() => {
+    if (!open) return;
+    const codePasses = list.filter(
+      (p): p is Extract<PassTicket, { kind: "code" }> => p.kind === "code"
+    );
+    if (!codePasses.length) return;
+    let cancelled = false;
+    void (async () => {
+      const neededIds = [
+        trip.passLock?.id ?? "",
+        ...codePasses.map((p) => p.code.sealed?.lockId ?? ""),
+      ].filter(Boolean);
+      const keys = await getCachedPassKeys(neededIds);
+      const next: Record<string, DecodedState> = {};
+      for (const pass of codePasses) {
+        if (!pass.code.sealed) {
+          next[pass.id] = { status: "plain", code: pass.code };
+          continue;
+        }
+        const lockId = pass.code.sealed.lockId;
+        const key = keys.get(lockId);
+        if (!key) {
+          next[pass.id] =
+            trip.passLock && lockId !== trip.passLock.id
+              ? { status: "older_lock" }
+              : { status: "locked" };
+          continue;
+        }
+        const res = await unsealPassCode(pass.code, key);
+        if (res.ok) next[pass.id] = { status: "unlocked", code: res.code };
+        else next[pass.id] = { status: "damaged" };
+      }
+      if (!cancelled) setDecodedMap(next);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, list, trip.passLock, keyTick]);
 
   const [urls, setUrls] = useState<Record<string, string | null | "loading">>({});
   useEffect(() => {
@@ -185,9 +258,18 @@ export function PassViewer({
     if (list.length <= 1) onClose();
   }
 
+  const activeDecoded = active?.kind === "code" ? decodedMap[active.id] : undefined;
+  const activeIsLocked = Boolean(
+    active?.kind === "code" &&
+      active.code.sealed &&
+      activeDecoded?.status !== "unlocked"
+  );
+
+  // Hide Edit while locked
   const canEditActive = Boolean(
     canEdit &&
       active &&
+      !activeIsLocked &&
       (active.kind === "code" ? onUpdateCode : !active.flight && onUpdatePhoto)
   );
   const editDirty = Boolean(
@@ -203,14 +285,15 @@ export function PassViewer({
   return (
     <ModalSheet
       open={open}
-      onClose={() => {
-        if (editing) {
-          setEditing(false);
-          setConfirmRemovePhoto(false);
-          return;
-        }
-        onClose();
-      }}
+      onClose={onClose}
+      onBack={
+        editing
+          ? () => {
+              setEditing(false);
+              setConfirmRemovePhoto(false);
+            }
+          : undefined
+      }
       title={editing ? "Edit ticket" : active?.label || "Pass"}
       dirty={editDirty}
       done={
@@ -324,12 +407,117 @@ export function PassViewer({
               if (next !== index && next >= 0 && next < list.length) setIndex(next);
             }}
           >
-            {list.map((pass) => {
+            {list.map((pass, i) => {
               const sub = ticketStopMeta(pass);
               if (pass.kind === "code") {
+                const decoded = decodedMap[pass.id];
+                const isCurrent = i === clampedIndex;
+                if (!pass.code.sealed) {
+                  return (
+                    <div key={pass.id} className="pass-slide">
+                      <PassCode code={pass.code} subtitle={sub || undefined} />
+                    </div>
+                  );
+                }
+                if (decoded?.status === "unlocked") {
+                  return (
+                    <div key={pass.id} className="pass-slide">
+                      <PassCode code={decoded.code} subtitle={sub || undefined} />
+                    </div>
+                  );
+                }
+                const older =
+                  decoded?.status === "older_lock" ||
+                  Boolean(trip.passLock && pass.code.sealed.lockId !== trip.passLock.id && decoded?.status !== "damaged");
                 return (
-                  <div key={pass.id} className="pass-slide">
-                    <PassCode code={pass.code} subtitle={sub || undefined} />
+                  <div
+                    key={pass.id}
+                    className="pass-slide"
+                    data-focusing={isCurrent && unlockFocused ? "true" : undefined}
+                  >
+                    <article className="code-ticket" data-format={pass.code.format} aria-label={pass.label}>
+                      <div className="code-ticket-strip" aria-hidden="true" />
+                      <header className="code-ticket-head">
+                        <h3 className="code-ticket-title">{pass.label}</h3>
+                        {sub && <p className="code-ticket-sub">{sub}</p>}
+                      </header>
+                      <div className="code-ticket-cut" aria-hidden="true">
+                        <span className="code-ticket-notch left" />
+                        <span className="code-ticket-notch right" />
+                      </div>
+                      <div className="code-ticket-body">
+                        {!decoded ? (
+                          <div className="pass-locked-placeholder">
+                            <Dots />
+                          </div>
+                        ) : decoded.status === "damaged" ? (
+                          <div className="pass-unlock">
+                            <Lock className="pass-unlock-icon" aria-hidden="true" />
+                            <p className="pass-unlock-meta">
+                              This code can’t be opened. Remove it and scan the ticket again.
+                            </p>
+                            {canEdit && onRemoveCode && (
+                              <button
+                                type="button"
+                                className="text-action text-danger"
+                                onClick={() => {
+                                  onRemoveCode(pass.code.id);
+                                  if (list.length <= 1) onClose();
+                                }}
+                              >
+                                Remove ticket
+                              </button>
+                            )}
+                          </div>
+                        ) : older ? (
+                          <div className="pass-unlock">
+                            <Lock className="pass-unlock-icon" aria-hidden="true" />
+                            <p className="pass-unlock-meta">
+                              This ticket uses an older passphrase. Open Passes on the phone that added it.
+                            </p>
+                            {canEdit && onRemoveCode && (
+                              <button
+                                type="button"
+                                className="text-action text-danger"
+                                onClick={() => {
+                                  onRemoveCode(pass.code.id);
+                                  if (list.length <= 1) onClose();
+                                }}
+                              >
+                                Remove ticket
+                              </button>
+                            )}
+                          </div>
+                        ) : isCurrent && trip.passLock ? (
+                          <PassUnlock
+                            tripTitle={trip.title}
+                            passLock={trip.passLock}
+                            onFocusChange={setUnlockFocused}
+                            onUnlocked={(key, persisted) => {
+                              setKeyTick((n) => n + 1);
+                              onUnlocked(key, persisted);
+                            }}
+                          />
+                        ) : (
+                          <div className="pass-locked-placeholder">
+                            <Lock className="pass-unlock-icon" aria-hidden="true" />
+                            <span>{trip.passLock ? "Locked" : "Pass lock was turned off"}</span>
+                            {!trip.passLock && canEdit && onRemoveCode && (
+                              <button
+                                type="button"
+                                className="text-action text-danger"
+                                onClick={() => {
+                                  onRemoveCode(pass.code.id);
+                                  if (list.length <= 1) onClose();
+                                }}
+                              >
+                                Remove ticket
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </article>
                   </div>
                 );
               }

@@ -3,13 +3,14 @@
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { FlightTicket } from "@/components/Flights";
-import { BedDouble, QrCode } from "@/components/icons";
+import { BedDouble, Lock, QrCode } from "@/components/icons";
 import { More } from "@/components/More";
 import { EmptyMark } from "@/components/Postcards";
 import { SectionHeader } from "@/components/Shell";
 import { useCanEdit } from "@/lib/can-edit";
 import type { PhotoChange } from "@/lib/edits/attachments";
 import { getTripImageDataUrl } from "@/lib/image-store";
+import { isCodeLocked, isCryptoAvailable } from "@/lib/pass-lock";
 import {
   passesFor,
   ticketStopMeta,
@@ -25,12 +26,14 @@ interface PassesTabProps {
   tools: ReactNode;
   firebaseUid: string | null;
   currentUserId: string;
+  unlockedLockIds: Set<string>;
   showKeepButton: boolean;
   onKeepInBar: () => void;
   onOpenPasses: (passes: PassTicket[], index: number) => void;
   onOpenFlight: (flightId: string) => void;
   onOpenHotelDriver: (stay: ActiveStay) => void;
   onOpenAddTicket: (stopId?: string) => void;
+  onOpenPassLock: () => void;
   onUpdateFlightAttachments: (flightId: string, edit: PhotoChange) => number;
 }
 
@@ -78,10 +81,12 @@ function TicketThumb({
 function TicketRow({
   tripId,
   ticket,
+  locked,
   onClick,
 }: {
   tripId: string;
   ticket: PassTicket;
+  locked: boolean;
   onClick: () => void;
 }) {
   const meta = ticketStopMeta(ticket);
@@ -92,7 +97,11 @@ function TicketRow({
         <span className="pass-row-title">{ticket.label}</span>
         {meta && <span className="pass-row-meta">{meta}</span>}
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+      {locked ? (
+        <Lock className="h-4 w-4 shrink-0 text-muted" role="img" aria-label="Locked" />
+      ) : (
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+      )}
     </button>
   );
 }
@@ -139,6 +148,7 @@ function DateGroupBlock({
   trip,
   firebaseUid,
   currentUserId,
+  unlockedLockIds,
   onOpenPasses,
   onOpenFlight,
   onOpenHotelDriver,
@@ -148,6 +158,7 @@ function DateGroupBlock({
   trip: Trip;
   firebaseUid: string | null;
   currentUserId: string;
+  unlockedLockIds: Set<string>;
   onOpenPasses: (passes: PassTicket[], index: number) => void;
   onOpenFlight: (flightId: string) => void;
   onOpenHotelDriver: (stay: ActiveStay) => void;
@@ -187,6 +198,7 @@ function DateGroupBlock({
               key={ticket.id}
               tripId={trip.id}
               ticket={ticket}
+              locked={ticket.kind === "code" && isCodeLocked(ticket.code, unlockedLockIds)}
               onClick={() => onOpenPasses(group.tickets, i)}
             />
           ))}
@@ -209,12 +221,14 @@ export const PassesTab = memo(function PassesTab({
   tools,
   firebaseUid,
   currentUserId,
+  unlockedLockIds,
   showKeepButton,
   onKeepInBar,
   onOpenPasses,
   onOpenFlight,
   onOpenHotelDriver,
   onOpenAddTicket,
+  onOpenPassLock,
   onUpdateFlightAttachments,
 }: PassesTabProps) {
   const canEdit = useCanEdit();
@@ -237,6 +251,20 @@ export const PassesTab = memo(function PassesTab({
     void clockTick;
     return passesFor(trip, new Date());
   }, [trip, clockTick]);
+
+  const hasSavedCodes = (trip.details?.savedCodes?.length ?? 0) > 0;
+  const hasSealedCodes = Boolean(trip.details?.savedCodes?.some((c) => c.sealed));
+  const lock = trip.passLock;
+  const lockStatus = !lock
+    ? hasSealedCodes
+      ? "Turned off"
+      : "Off"
+    : unlockedLockIds.has(lock.id)
+      ? "Unlocked"
+      : "Locked";
+  const showPassLockRow = lock || hasSealedCodes
+    ? true
+    : canEdit && hasSavedCodes && isCryptoAvailable();
 
   return (
     <section className="guide" aria-label="Passes">
@@ -267,6 +295,7 @@ export const PassesTab = memo(function PassesTab({
                 trip={trip}
                 firebaseUid={firebaseUid}
                 currentUserId={currentUserId}
+                unlockedLockIds={unlockedLockIds}
                 onOpenPasses={onOpenPasses}
                 onOpenFlight={onOpenFlight}
                 onOpenHotelDriver={onOpenHotelDriver}
@@ -295,6 +324,7 @@ export const PassesTab = memo(function PassesTab({
                         key={ticket.id}
                         tripId={trip.id}
                         ticket={ticket}
+                        locked={ticket.kind === "code" && isCodeLocked(ticket.code, unlockedLockIds)}
                         onClick={() => onOpenPasses(overview.wholeTrip, i)}
                       />
                     ))}
@@ -310,6 +340,7 @@ export const PassesTab = memo(function PassesTab({
                 trip={trip}
                 firebaseUid={firebaseUid}
                 currentUserId={currentUserId}
+                unlockedLockIds={unlockedLockIds}
                 onOpenPasses={onOpenPasses}
                 onOpenFlight={onOpenFlight}
                 onOpenHotelDriver={onOpenHotelDriver}
@@ -327,6 +358,7 @@ export const PassesTab = memo(function PassesTab({
                       trip={trip}
                       firebaseUid={firebaseUid}
                       currentUserId={currentUserId}
+                      unlockedLockIds={unlockedLockIds}
                       onOpenPasses={onOpenPasses}
                       onOpenFlight={onOpenFlight}
                       onOpenHotelDriver={onOpenHotelDriver}
@@ -337,6 +369,16 @@ export const PassesTab = memo(function PassesTab({
               </More>
             )}
           </>
+        )}
+
+        {showPassLockRow && (
+          <div className="slip">
+            <button type="button" className="sheet-row pass-lock-row" onClick={onOpenPassLock}>
+              <span className="flex-1 text-left">Pass lock</span>
+              <span className="text-sm text-muted">{lockStatus}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+            </button>
+          </div>
         )}
 
         {showKeepButton && (

@@ -1,9 +1,10 @@
 import { withDates } from "@/lib/bookings";
+import { applyPassCryptoPatches, type PassCodeCryptoPatch } from "@/lib/pass-lock";
 import { MAX_PASS_CODES_PER_TRIP } from "@/lib/pass-code";
 import { updateFromPass, type FoundFlight, type PassUpdate } from "@/lib/ticket";
 import { createActivityEvent } from "@/lib/trip-helpers";
 import { withRoute } from "@/lib/trip-route";
-import type { FlightDetail, ItemChecklistEntry, SavedPassCode, SharedLink, Trip } from "@/types/trip";
+import type { FlightDetail, ItemChecklistEntry, PassLock, SavedPassCode, SharedLink, Trip } from "@/types/trip";
 import type { EditContext } from "./context";
 
 export type ApplyPass = (original: FlightDetail, found: FoundFlight[], photoIds: string[]) =>
@@ -135,17 +136,26 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
     showToast(`Removed ${flight.fromCode} to ${flight.toCode}`, true);
   }
 
-  function handleAddPassCode(code: SavedPassCode): boolean {
-    let added = false;
-    let limitHit = false;
+  function handleAddPassCode(code: SavedPassCode): "added" | "limit" | "lock_changed" {
+    const result: { status: "added" | "limit" | "lock_changed" } = { status: "lock_changed" };
     mutateActiveTrip((t) => {
+      // Recheck lock inside the updater so a concurrent lock change never saves plain or mismatched code
+      if (t.passLock) {
+        if (code.sealed?.lockId !== t.passLock.id) {
+          result.status = "lock_changed";
+          return t;
+        }
+      } else if (code.sealed) {
+        result.status = "lock_changed";
+        return t;
+      }
       const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
       const existing = details.savedCodes ?? [];
       if (existing.length >= MAX_PASS_CODES_PER_TRIP) {
-        limitHit = true;
+        result.status = "limit";
         return t;
       }
-      added = true;
+      result.status = "added";
       const event = createActivityEvent({
         tripId: t.id,
         actorId: currentUser.id,
@@ -159,12 +169,12 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
         activityLog: [event, ...t.activityLog],
       };
     });
-    if (limitHit) {
+    if (result.status === "limit") {
       showToast(`Trips can have up to ${MAX_PASS_CODES_PER_TRIP} saved codes.`);
-      return false;
+    } else if (result.status === "added") {
+      showToast(`Added “${code.label}”`, true);
     }
-    if (added) showToast(`Added “${code.label}”`, true);
-    return added;
+    return result.status;
   }
 
   function handleUpdatePassCode(
@@ -220,6 +230,168 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
       };
     });
     if (label) showToast(`Removed “${label}”`, true);
+  }
+
+  function sameCodesSnapshot(current: SavedPassCode[], expected: SavedPassCode[]): boolean {
+    if (current.length !== expected.length) return false;
+    for (let i = 0; i < current.length; i++) {
+      const a = current[i];
+      const b = expected[i];
+      if (a.id !== b.id || a.data !== b.data || a.sealed?.ct !== b.sealed?.ct || a.sealed?.lockId !== b.sealed?.lockId) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Turns on the pass lock atomically without adding an undo step that could restore plaintext. */
+  function handleEnablePassLock(
+    nextLock: PassLock,
+    sealed: SavedPassCode[],
+    expectedCodes: SavedPassCode[]
+  ): boolean {
+    let applied = false;
+    mutateActiveTrip((t) => {
+      if (t.passLock) return t;
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const current = details.savedCodes ?? [];
+      if (!sameCodesSnapshot(current, expectedCodes)) return t;
+      applied = true;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "trip_updated",
+        summary: "turned on the pass lock",
+      });
+      return {
+        ...t,
+        passLock: nextLock,
+        details: { ...details, savedCodes: sealed },
+        activityLog: [event, ...t.activityLog],
+      };
+    }, false);
+    if (applied) showToast("Pass lock is on");
+    return applied;
+  }
+
+  /** Rotates the pass lock atomically without undo so the old passphrase cannot be restored via undo. */
+  function handleChangePassLock(
+    oldLockId: string,
+    nextLock: PassLock,
+    resealed: SavedPassCode[],
+    expectedCodes: SavedPassCode[]
+  ): boolean {
+    let applied = false;
+    mutateActiveTrip((t) => {
+      if (t.passLock?.id !== oldLockId) return t;
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const current = details.savedCodes ?? [];
+      if (!sameCodesSnapshot(current, expectedCodes)) return t;
+      applied = true;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "trip_updated",
+        summary: "changed the pass lock",
+      });
+      return {
+        ...t,
+        passLock: nextLock,
+        details: { ...details, savedCodes: resealed },
+        activityLog: [event, ...t.activityLog],
+      };
+    }, false);
+    if (applied) showToast("Passphrase changed");
+    return applied;
+  }
+
+  /** Turns off the pass lock atomically without undo. */
+  function handleDisablePassLock(
+    oldLockId: string,
+    unsealed: SavedPassCode[],
+    expectedCodes: SavedPassCode[]
+  ): boolean {
+    let applied = false;
+    mutateActiveTrip((t) => {
+      if (t.passLock?.id !== oldLockId) return t;
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const current = details.savedCodes ?? [];
+      if (!sameCodesSnapshot(current, expectedCodes)) return t;
+      applied = true;
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "trip_updated",
+        summary: "turned off the pass lock",
+      });
+      const { passLock: _removed, ...rest } = t;
+      return {
+        ...rest,
+        details: { ...details, savedCodes: unsealed },
+        activityLog: [event, ...t.activityLog],
+      };
+    }, false);
+    if (applied) showToast("Pass lock is off");
+    return applied;
+  }
+
+  /** Resets a forgotten pass lock, removing locked tickets for that lock; Undo restores only encrypted data. */
+  function handleResetPassLock(lostLockId: string) {
+    let applied = false;
+    mutateActiveTrip((t) => {
+      if (t.passLock?.id !== lostLockId) return t;
+      applied = true;
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const remaining = (details.savedCodes ?? []).filter((c) => c.sealed?.lockId !== lostLockId);
+      const event = createActivityEvent({
+        tripId: t.id,
+        actorId: currentUser.id,
+        actionType: "trip_updated",
+        summary: "reset the pass lock",
+      });
+      const { passLock: _removed, ...rest } = t;
+      return {
+        ...rest,
+        details: { ...details, savedCodes: remaining },
+        activityLog: [event, ...t.activityLog],
+      };
+    }, true);
+    if (applied) showToast("Pass lock reset", true);
+  }
+
+  /** Applies minimal per-code crypto patches without overwriting concurrent label/stop/flight edits. */
+  function handleApplyReconciledPatches(
+    expectedLockId: string | undefined,
+    patches: PassCodeCryptoPatch[]
+  ) {
+    if (!patches.length) return;
+    mutateActiveTrip((t) => {
+      if (t.passLock?.id !== expectedLockId) return t;
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      const next = applyPassCryptoPatches(details.savedCodes ?? [], patches);
+      if (!next) return t;
+      return {
+        ...t,
+        details: { ...details, savedCodes: next },
+      };
+    }, false);
+  }
+
+  /** Explicitly unseals remaining sealed codes when lock is already off (editor confirmed only). */
+  function handleUnsealRemainingCodes(
+    unsealed: SavedPassCode[],
+    expectedCodes: SavedPassCode[]
+  ): boolean {
+    let applied = false;
+    mutateActiveTrip((t) => {
+      if (t.passLock) return t;
+      const details = t.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+      if (!sameCodesSnapshot(details.savedCodes ?? [], expectedCodes)) return t;
+      applied = true;
+      return { ...t, details: { ...details, savedCodes: unsealed } };
+    }, false);
+    if (applied) showToast("Unlocked for everyone");
+    return applied;
   }
 
   function handleAddLink(link: SharedLink): boolean {
@@ -322,6 +494,12 @@ export function detailEdits({ activeTrip, currentUser, mutateActiveTrip, showToa
     handleAddPassCode,
     handleUpdatePassCode,
     handleRemovePassCode,
+    handleEnablePassLock,
+    handleChangePassLock,
+    handleDisablePassLock,
+    handleResetPassLock,
+    handleApplyReconciledPatches,
+    handleUnsealRemainingCodes,
     handleAddLink,
     handleRemoveLink,
     handleUpdateGeneralNotes,

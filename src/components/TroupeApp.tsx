@@ -15,6 +15,7 @@ import { DriverCard, type DriverCardTarget } from "@/components/DriverCard";
 import { ItemDetailModal } from "@/components/ItemDetailModal";
 import { Opening } from "@/components/Opening";
 import { PassesTab } from "@/components/PassesTab";
+import { PassLockSheet } from "@/components/PassLockSheet";
 import { PassViewer } from "@/components/PassViewer";
 import { SignIn } from "@/components/SignIn";
 import { Welcome } from "@/components/Welcome";
@@ -96,6 +97,16 @@ import { clearJoinUrlParams, useInviteFlow } from "@/lib/use-invite-flow";
 import { useTabNavigation } from "@/lib/use-tab-navigation";
 import { useCenterTab } from "@/lib/use-center-tab";
 import { keepTripImage } from "@/lib/image-store";
+import {
+  applyPassCryptoPatches,
+  clearAllPassKeys,
+  forgetPassKeys,
+  getCachedPassKeys,
+  pruneUnusedPassKeys,
+  reconcilePasses,
+  subscribePassKeyChanges,
+  tripLockIds,
+} from "@/lib/pass-lock";
 import { stopName } from "@/lib/day-route";
 import { allPassPhotos, type DayPassLine, type PassTicket } from "@/lib/passes";
 import { steady } from "@/lib/steady";
@@ -179,6 +190,9 @@ export function TroupeApp() {
     | null
   >(null);
   const [addTicketStopId, setAddTicketStopId] = useState<string | null | undefined>(undefined);
+  const [passLockOpen, setPassLockOpen] = useState(false);
+  const [unlockedLockIds, setUnlockedLockIds] = useState<Set<string>>(() => new Set());
+  const [passKeyTick, setPassKeyTick] = useState(0);
   const [planView, setPlanView] = useState<PlanView>("day");
   const [tripSection, setTripSection] = useState<TripSection>("details");
   const [dark, setDark] = useState(false);
@@ -476,6 +490,7 @@ export function TroupeApp() {
     updateTripsState(rest);
     outbox.drop(gone.id);
     setUndoStack((stack) => stack.filter((s) => s.after.id !== gone.id));
+    void pruneUnusedPassKeys(rest);
     if (activeTripId === gone.id) {
       setActiveTripId(rest[0]?.id ?? "");
       setActiveDayId(rest[0]?.days[0]?.id ?? "");
@@ -727,7 +742,7 @@ export function TroupeApp() {
       showToast("That file isn’t a Troupe trip");
       return;
     }
-    const { trip, memberId, photos } = imported;
+    const { trip, memberId, photos, droppedLockedCodes } = imported;
     showToast(`Importing ${trip.title}…`);
     let meta: Awaited<ReturnType<typeof createTripDocInFirestore>> = null;
     try {
@@ -763,7 +778,12 @@ export function TroupeApp() {
         persistTripToCloud(saved, saved);
       });
     }
-    showToast(lost ? `Imported ${saved.title}, but ${lost} photo${lost > 1 ? "s" : ""} didn’t upload` : `Imported ${saved.title}`);
+    const notes: string[] = [];
+    if (lost) notes.push(`${lost} photo${lost > 1 ? "s" : ""} didn’t upload`);
+    if (droppedLockedCodes) {
+      notes.push(`${droppedLockedCodes} locked ticket${droppedLockedCodes > 1 ? "s" : ""} couldn’t be imported`);
+    }
+    showToast(notes.length ? `Imported ${saved.title} (${notes.join(", ")})` : `Imported ${saved.title}`);
   }
 
   function openReels(url?: string) {
@@ -843,6 +863,162 @@ export function TroupeApp() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, allowedIn, passPhotoKey]);
+
+  // Clear older undo steps when passLock changes (preserving a Reset step), and notify if removed by sync
+  const lastPassLockRef = useRef<Map<string, string | undefined>>(new Map());
+  const localLockActionRef = useRef(false);
+  useEffect(() => {
+    for (const trip of trips) {
+      const prev = lastPassLockRef.current.get(trip.id);
+      const curr = trip.passLock?.id;
+      if (lastPassLockRef.current.has(trip.id) && prev !== curr) {
+        if (prev && !curr && !localLockActionRef.current && trip.id === activeTripId) {
+          showToast("Pass lock was turned off");
+        }
+        setUndoStack((stack) =>
+          stack.filter((s) => s.after.id !== trip.id || s.token === undoToken.current && Boolean(s.before.passLock && !s.after.passLock))
+        );
+      }
+      lastPassLockRef.current.set(trip.id, curr);
+    }
+    localLockActionRef.current = false;
+  }, [trips, activeTripId, showToast]);
+
+  // Track which lockIds are cached on this device (also refreshes on cross-tab Lock/Unlock)
+  useEffect(() => {
+    return subscribePassKeyChanges(() => setPassKeyTick((n) => n + 1));
+  }, []);
+
+  const activeLockKey = resolvedTrip
+    ? `${resolvedTrip.id}:${tripLockIds(resolvedTrip).join(",")}`
+    : "";
+  useEffect(() => {
+    if (!hydrated || !allowedIn || !resolvedTrip) return;
+    let cancelled = false;
+    void getCachedPassKeys(tripLockIds(resolvedTrip)).then((keys) => {
+      if (cancelled) return;
+      setUnlockedLockIds(new Set(keys.keys()));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, allowedIn, activeLockKey, passKeyTick]);
+
+  // Single reconciliation loop: seals offline plain additions, reseals older locks, and strips stray plaintext
+  // (never auto-unseals if passLock disappeared!)
+  const reconcileKey = resolvedTrip
+    ? `${resolvedTrip.id}:${resolvedTrip.passLock?.id ?? "off"}:${(resolvedTrip.details?.savedCodes ?? [])
+        .map((c) => `${c.id}:${c.sealed?.lockId ?? "p"}:${c.data ? 1 : 0}`)
+        .join(",")}`
+    : "";
+  useEffect(() => {
+    if (!hydrated || !allowedIn || !resolvedTrip || !resolvedUser) return;
+    const isEditor =
+      resolvedUser.role !== "viewer" ||
+      isUserTripOwner(resolvedTrip, resolvedUser, firebaseUidRef.current);
+    if (!isEditor) return;
+    if (!(resolvedTrip.details?.savedCodes?.length)) return;
+    let cancelled = false;
+    void (async () => {
+      const lockIds = tripLockIds(resolvedTrip);
+      const keys = lockIds.length ? await getCachedPassKeys(lockIds) : new Map<string, CryptoKey>();
+      if (cancelled) return;
+      const patches = await reconcilePasses(resolvedTrip, keys);
+      if (cancelled || !patches.length) return;
+      const snapshotLockId = resolvedTrip.passLock?.id;
+      mutateActiveTrip((t) => {
+        if (t.passLock?.id !== snapshotLockId) return t;
+        const next = applyPassCryptoPatches(t.details?.savedCodes ?? [], patches);
+        if (!next) return t;
+        return { ...t, details: { ...t.details, savedCodes: next } };
+      }, false);
+      void pruneUnusedPassKeys(tripsRef.current);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, allowedIn, reconcileKey, passKeyTick]);
+
+  // Memoized live passes and driver target so PassViewer doesn't re-decrypt on unrelated renders
+  const livePasses = useMemo<PassTicket[]>(() => {
+    if (!resolvedTrip || !passViewerIds) return [];
+    const dayById = new Map(resolvedTrip.days.map((d) => [d.id, d]));
+    const itemById = new Map(resolvedTrip.items.map((i) => [i.id, i]));
+    const details = resolvedTrip.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
+    const out: PassTicket[] = [];
+    for (const entry of passViewerIds.entries) {
+      if (entry.kind === "code") {
+        const code = (details.savedCodes ?? []).find((c) => c.id === entry.id);
+        if (!code) continue;
+        const flight = code.flightId ? details.flights.find((f) => f.id === code.flightId) : undefined;
+        const stop = code.stopId ? itemById.get(code.stopId) : undefined;
+        out.push({
+          kind: "code",
+          id: code.id,
+          label: code.label,
+          code,
+          flight,
+          bookingRef: flight?.bookingRef,
+          stop,
+          day: stop ? dayById.get(stop.dayId) : undefined,
+        });
+      } else {
+        const booking = (details.bookingScreenshots ?? []).find((a) => a.id === entry.id);
+        if (booking) {
+          const stop = booking.stopId ? itemById.get(booking.stopId) : undefined;
+          out.push({
+            kind: "photo",
+            id: booking.id,
+            label: booking.label,
+            attachment: booking,
+            stop,
+            day: stop ? dayById.get(stop.dayId) : undefined,
+          });
+          continue;
+        }
+        for (const f of details.flights) {
+          const att = f.attachments?.find((a) => a.id === entry.id);
+          if (att) {
+            out.push({
+              kind: "photo",
+              id: att.id,
+              label: att.label,
+              attachment: att,
+              flight: f,
+              bookingRef: f.bookingRef,
+            });
+            break;
+          }
+        }
+      }
+    }
+    return out;
+  }, [resolvedTrip, passViewerIds]);
+
+  const liveDriver = useMemo<DriverCardTarget | null>(() => {
+    if (!resolvedTrip || !driverRef) return null;
+    if (driverRef.kind === "raw") return driverRef.target;
+    if (driverRef.kind === "stop") {
+      const stop = resolvedTrip.items.find((i) => i.id === driverRef.id);
+      const place = stop?.savedPlaceId
+        ? resolvedTrip.savedPlaces.find((p) => p.id === stop.savedPlaceId)
+        : undefined;
+      const loc =
+        (stop && getEffectiveField(stop.location)) ??
+        (place && getEffectiveField(place.location)) ??
+        driverRef.fallback.location;
+      return stop
+        ? { name: stopName(stop), location: loc, editTarget: { kind: "stop", id: stop.id } }
+        : driverRef.fallback;
+    }
+    const place = resolvedTrip.savedPlaces.find((p) => p.id === driverRef.id);
+    const loc = (place && getEffectiveField(place.location)) ?? driverRef.fallback.location;
+    return place
+      ? { name: place.name, location: loc, editTarget: { kind: "place", id: place.id } }
+      : driverRef.fallback;
+  }, [resolvedTrip, driverRef]);
 
   // Nothing of anyone's until this phone's own trips are read
   if (!hydrated || (!allowedIn && !authKnown)) {
@@ -965,6 +1141,11 @@ export function TroupeApp() {
     handleAddPassCode,
     handleUpdatePassCode,
     handleRemovePassCode,
+    handleEnablePassLock,
+    handleChangePassLock,
+    handleDisablePassLock,
+    handleResetPassLock,
+    handleUnsealRemainingCodes,
     handleAddLink,
     handleRemoveLink,
     handleUpdateGeneralNotes,
@@ -1316,6 +1497,7 @@ export function TroupeApp() {
       // ignore
     }
     outbox.clear();
+    void clearAllPassKeys();
     setUndoStack([]);
     updateTripsState([]);
     setMemberIds({});
@@ -1582,6 +1764,7 @@ export function TroupeApp() {
       }
     },
     openPassesTab: () => showTab("passes"),
+    openPassLock: () => setPassLockOpen(true),
     openPassViewer: (passes: PassTicket[], index: number) =>
       setPassViewerIds({ entries: passes.map((p) => ({ kind: p.kind, id: p.id })), index }),
     openDriverTarget: (target: DriverCardTarget) => {
@@ -1727,6 +1910,7 @@ export function TroupeApp() {
             tools={accountButton}
             firebaseUid={firebaseUid}
             currentUserId={currentUser.id}
+            unlockedLockIds={unlockedLockIds}
             showKeepButton={centerSlot === "reels" && !centerSwapped}
             onKeepInBar={() => swapCenterSlot("passes")}
             onOpenPasses={on.openPassViewer}
@@ -1740,6 +1924,7 @@ export function TroupeApp() {
               });
             }}
             onOpenAddTicket={on.openAddTicket}
+            onOpenPassLock={on.openPassLock}
             onUpdateFlightAttachments={on.updateFlightAttachments}
           />
         )}
@@ -1939,131 +2124,43 @@ export function TroupeApp() {
         onShowDriver={on.openDriverTarget}
       />
 
-      {(() => {
-        const dayById = new Map(activeTrip.days.map((d) => [d.id, d]));
-        const itemById = new Map(activeTrip.items.map((i) => [i.id, i]));
-        const details = activeTrip.details ?? { flights: [], links: [], generalNotes: "", checklist: [] };
-        const livePasses: PassTicket[] = [];
-        if (passViewerIds) {
-          for (const entry of passViewerIds.entries) {
-            if (entry.kind === "code") {
-              const code = (details.savedCodes ?? []).find((c) => c.id === entry.id);
-              if (!code) continue;
-              const flight = code.flightId ? details.flights.find((f) => f.id === code.flightId) : undefined;
-              const stop = code.stopId ? itemById.get(code.stopId) : undefined;
-              livePasses.push({
-                kind: "code",
-                id: code.id,
-                label: code.label,
-                code,
-                flight,
-                bookingRef: flight?.bookingRef,
-                stop,
-                day: stop ? dayById.get(stop.dayId) : undefined,
-              });
-            } else {
-              const booking = (details.bookingScreenshots ?? []).find((a) => a.id === entry.id);
-              if (booking) {
-                const stop = booking.stopId ? itemById.get(booking.stopId) : undefined;
-                livePasses.push({
-                  kind: "photo",
-                  id: booking.id,
-                  label: booking.label,
-                  attachment: booking,
-                  stop,
-                  day: stop ? dayById.get(stop.dayId) : undefined,
-                });
-                continue;
-              }
-              for (const f of details.flights) {
-                const att = f.attachments?.find((a) => a.id === entry.id);
-                if (att) {
-                  livePasses.push({
-                    kind: "photo",
-                    id: att.id,
-                    label: att.label,
-                    attachment: att,
-                    flight: f,
-                    bookingRef: f.bookingRef,
-                  });
-                  break;
-                }
-              }
-            }
-          }
-        }
+      <PassViewer
+        open={Boolean(passViewerIds && livePasses.length > 0)}
+        trip={activeTrip}
+        passes={livePasses}
+        initialIndex={passViewerIds?.index ?? 0}
+        onClose={() => setPassViewerIds(null)}
+        onUnlocked={(_key, persisted) => {
+          setPassKeyTick((n) => n + 1);
+          showToast(persisted ? "Passes unlocked" : "Unlocked until you close Troupe");
+        }}
+        onUpdateCode={handleUpdatePassCode}
+        onRemoveCode={(codeId) => {
+          handleRemovePassCode(codeId);
+          setPassViewerIds((prev) => {
+            if (!prev) return null;
+            const entries = prev.entries.filter((e) => !(e.kind === "code" && e.id === codeId));
+            return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
+          });
+        }}
+        onUpdatePhoto={(photoId, label, stopId) => {
+          handleUpdateBookingScreenshots({ kind: "update", id: photoId, label, stopId });
+        }}
+        onRemovePhoto={(photoId) => {
+          handleUpdateBookingScreenshots({ kind: "remove", id: photoId });
+          setPassViewerIds((prev) => {
+            if (!prev) return null;
+            const entries = prev.entries.filter((e) => !(e.kind === "photo" && e.id === photoId));
+            return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
+          });
+        }}
+      />
 
-        let liveDriver: DriverCardTarget | null = null;
-        if (driverRef) {
-          if (driverRef.kind === "raw") {
-            liveDriver = driverRef.target;
-          } else if (driverRef.kind === "stop") {
-            const stop = itemById.get(driverRef.id);
-            const place = stop?.savedPlaceId
-              ? activeTrip.savedPlaces.find((p) => p.id === stop.savedPlaceId)
-              : undefined;
-            const loc =
-              (stop && getEffectiveField(stop.location)) ??
-              (place && getEffectiveField(place.location)) ??
-              driverRef.fallback.location;
-            liveDriver = stop
-              ? {
-                  name: stopName(stop),
-                  location: loc,
-                  editTarget: { kind: "stop", id: stop.id },
-                }
-              : driverRef.fallback;
-          } else {
-            const place = activeTrip.savedPlaces.find((p) => p.id === driverRef.id);
-            const loc = (place && getEffectiveField(place.location)) ?? driverRef.fallback.location;
-            liveDriver = place
-              ? {
-                  name: place.name,
-                  location: loc,
-                  editTarget: { kind: "place", id: place.id },
-                }
-              : driverRef.fallback;
-          }
-        }
-
-        return (
-          <>
-            <PassViewer
-              open={Boolean(passViewerIds && livePasses.length > 0)}
-              trip={activeTrip}
-              passes={livePasses}
-              initialIndex={passViewerIds?.index ?? 0}
-              onClose={() => setPassViewerIds(null)}
-              onUpdateCode={handleUpdatePassCode}
-              onRemoveCode={(codeId) => {
-                handleRemovePassCode(codeId);
-                setPassViewerIds((prev) => {
-                  if (!prev) return null;
-                  const entries = prev.entries.filter((e) => !(e.kind === "code" && e.id === codeId));
-                  return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
-                });
-              }}
-              onUpdatePhoto={(photoId, label, stopId) => {
-                handleUpdateBookingScreenshots({ kind: "update", id: photoId, label, stopId });
-              }}
-              onRemovePhoto={(photoId) => {
-                handleUpdateBookingScreenshots({ kind: "remove", id: photoId });
-                setPassViewerIds((prev) => {
-                  if (!prev) return null;
-                  const entries = prev.entries.filter((e) => !(e.kind === "photo" && e.id === photoId));
-                  return entries.length ? { entries, index: Math.min(prev.index, entries.length - 1) } : null;
-                });
-              }}
-            />
-
-            <DriverCard
-              target={liveDriver}
-              onClose={() => setDriverRef(null)}
-              onSaveLocal={handleSaveLocalName}
-            />
-          </>
-        );
-      })()}
+      <DriverCard
+        target={liveDriver}
+        onClose={() => setDriverRef(null)}
+        onSaveLocal={handleSaveLocalName}
+      />
 
       <AddTicketSheet
         open={addTicketStopId !== undefined}
@@ -2072,12 +2169,77 @@ export function TroupeApp() {
         currentUserId={currentUser.id}
         initialStopId={addTicketStopId ?? undefined}
         onClose={() => setAddTicketStopId(undefined)}
+        onUnlocked={(_key, persisted) => {
+          setPassKeyTick((n) => n + 1);
+          showToast(persisted ? "Passes unlocked" : "Unlocked until you close Troupe");
+        }}
         onSaveCode={handleAddPassCode}
         onSavePhoto={(photo) =>
           handleUpdateBookingScreenshots({ kind: "add", photos: [photo], limit: 40 })
         }
         onOpenExisting={(existing) => {
           setPassViewerIds({ entries: [{ kind: "code", id: existing.id }], index: 0 });
+        }}
+      />
+
+      <PassLockSheet
+        open={passLockOpen}
+        trip={activeTrip}
+        unlocked={Boolean(activeTrip.passLock && unlockedLockIds.has(activeTrip.passLock.id))}
+        unlockedLockIds={unlockedLockIds}
+        onClose={() => setPassLockOpen(false)}
+        onEnableLock={(nextLock, sealed, expected) => {
+          localLockActionRef.current = true;
+          const ok = handleEnablePassLock(nextLock, sealed, expected);
+          if (ok) {
+            setUndoStack((stack) => stack.filter((s) => s.after.id !== activeTrip.id));
+            setPassKeyTick((n) => n + 1);
+          } else {
+            localLockActionRef.current = false;
+          }
+          return ok;
+        }}
+        onChangeLock={(oldLockId, nextLock, resealed, expected) => {
+          localLockActionRef.current = true;
+          const ok = handleChangePassLock(oldLockId, nextLock, resealed, expected);
+          if (ok) {
+            setUndoStack((stack) => stack.filter((s) => s.after.id !== activeTrip.id));
+            setPassKeyTick((n) => n + 1);
+            void pruneUnusedPassKeys(tripsRef.current);
+          } else {
+            localLockActionRef.current = false;
+          }
+          return ok;
+        }}
+        onDisableLock={(oldLockId, unsealed, expected) => {
+          localLockActionRef.current = true;
+          const ok = handleDisablePassLock(oldLockId, unsealed, expected);
+          if (ok) {
+            setUndoStack((stack) => stack.filter((s) => s.after.id !== activeTrip.id));
+            setPassKeyTick((n) => n + 1);
+            void pruneUnusedPassKeys(tripsRef.current);
+          } else {
+            localLockActionRef.current = false;
+          }
+          return ok;
+        }}
+        onUnsealRemaining={handleUnsealRemainingCodes}
+        onResetLock={(lostLockId) => {
+          localLockActionRef.current = true;
+          handleResetPassLock(lostLockId);
+          setPassKeyTick((n) => n + 1);
+          void pruneUnusedPassKeys(tripsRef.current);
+        }}
+        onLockHere={() => {
+          const ids = tripLockIds(activeTrip);
+          if (!ids.length) return;
+          void forgetPassKeys(ids).then((cleared) => {
+            showToast(cleared ? "Locked on this phone" : "Couldn’t lock this phone. Try again.");
+          });
+        }}
+        onUnlocked={(_key, persisted) => {
+          setPassKeyTick((n) => n + 1);
+          showToast(persisted ? "Passes unlocked" : "Unlocked until you close Troupe");
         }}
       />
 

@@ -6,6 +6,7 @@ import { Dots } from "@/components/Dots";
 import { Field } from "@/components/Field";
 import { ModalSheet } from "@/components/ModalSheet";
 import { PassCode } from "@/components/PassCode";
+import { PassUnlock } from "@/components/PassUnlock";
 import { stopName } from "@/lib/day-route";
 import { uploadTripImage } from "@/lib/image-store";
 import {
@@ -13,6 +14,12 @@ import {
   bytesToBase64,
   type EncodedCodeDraft,
 } from "@/lib/pass-code";
+import {
+  getCachedPassKeys,
+  getPassKey,
+  sealPassCode,
+  unsealPassCode,
+} from "@/lib/pass-lock";
 import { scanPassCodesFromFile, type ScannedPassCode } from "@/lib/scan";
 import { readPass } from "@/lib/ticket";
 import { formatDayShortDate } from "@/lib/trip-helpers";
@@ -21,11 +28,14 @@ import type { ImageAttachment, SavedPassCode, Trip } from "@/types/trip";
 const MAX_BOOKING_PHOTOS = 40;
 
 type Stage =
+  | { kind: "checking_lock" }
+  | { kind: "unlock" }
   | { kind: "pick" }
   | { kind: "camera" }
   | { kind: "reading" }
   | { kind: "choose"; codes: ScannedPassCode[]; file?: File }
   | { kind: "preview"; draft: EncodedCodeDraft; rawText: string; file?: File }
+  | { kind: "unlock_before_save"; draft: EncodedCodeDraft; rawText: string; file?: File }
   | { kind: "duplicate"; existing: SavedPassCode }
   | { kind: "fallback"; message: string; file?: File };
 
@@ -37,7 +47,8 @@ interface AddTicketSheetProps {
   /** Pre-selected stop when opened from a stop's sheet */
   initialStopId?: string;
   onClose: () => void;
-  onSaveCode: (code: SavedPassCode) => boolean;
+  onUnlocked: (key: CryptoKey, persisted: boolean) => void;
+  onSaveCode: (code: SavedPassCode) => "added" | "limit" | "lock_changed";
   onSavePhoto: (photo: ImageAttachment) => number;
   onOpenExisting: (code: SavedPassCode) => void;
 }
@@ -49,6 +60,7 @@ export function AddTicketSheet({
   currentUserId,
   initialStopId,
   onClose,
+  onUnlocked,
   onSaveCode,
   onSavePhoto,
   onOpenExisting,
@@ -56,12 +68,14 @@ export function AddTicketSheet({
   const fileRef = useRef<HTMLInputElement>(null);
   const photoOnlyRef = useRef<HTMLInputElement>(null);
   const sessionRef = useRef(0);
+  const savingCodeRef = useRef(false);
   const wasOpen = useRef(false);
 
   const [stage, setStage] = useState<Stage>({ kind: "pick" });
   const [hasCamera, setHasCamera] = useState(false);
   const [canPaste, setCanPaste] = useState(false);
   const [savingPhoto, setSavingPhoto] = useState(false);
+  const [savingCode, setSavingCode] = useState(false);
   const [label, setLabel] = useState("");
   const [link, setLink] = useState("");
 
@@ -71,19 +85,43 @@ export function AddTicketSheet({
     wasOpen.current = open;
     if (!open) {
       sessionRef.current++;
+      savingCodeRef.current = false;
       return;
     }
     if (!justOpened) return;
     sessionRef.current++;
-    setStage({ kind: "pick" });
+    savingCodeRef.current = false;
+    const session = sessionRef.current;
     setSavingPhoto(false);
+    setSavingCode(false);
     setHasCamera(Boolean(navigator.mediaDevices?.getUserMedia));
     setCanPaste(Boolean(navigator.clipboard?.read));
     const stop = initialStopId ? trip.items.find((i) => i.id === initialStopId) : undefined;
     setLabel(stop ? stopName(stop) : "Ticket");
     setLink(stop ? `stop:${stop.id}` : "");
+
+    if (trip.passLock) {
+      // Show Dots briefly until IDB key check finishes (prevents flashing unlock form)
+      setStage({ kind: "checking_lock" });
+      void getPassKey(trip.passLock.id).then((key) => {
+        if (sessionRef.current !== session) return;
+        setStage(key ? { kind: "pick" } : { kind: "unlock" });
+      });
+    } else {
+      setStage({ kind: "pick" });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialStopId]);
+
+  // If the pass lock disappears while on an unlock screen, advance cleanly
+  useEffect(() => {
+    if (!open || trip.passLock) return;
+    if (stage.kind === "unlock" || stage.kind === "checking_lock") {
+      setStage({ kind: "pick" });
+    } else if (stage.kind === "unlock_before_save") {
+      setStage({ kind: "preview", draft: stage.draft, rawText: stage.rawText, file: stage.file });
+    }
+  }, [open, trip.passLock, stage]);
 
   const handleFileRef = useRef<(file: File) => Promise<void>>(async () => {});
 
@@ -104,15 +142,33 @@ export function AddTicketSheet({
     return () => document.removeEventListener("paste", onPaste);
   }, [open, stage.kind]);
 
+  async function findDuplicate(format: string, dataB64: string): Promise<SavedPassCode | undefined> {
+    const existingList = trip.details?.savedCodes ?? [];
+    const keys = await getCachedPassKeys(
+      existingList.map((c) => c.sealed?.lockId ?? "").filter(Boolean)
+    );
+    for (const c of existingList) {
+      if (c.format !== format) continue;
+      if (!c.sealed) {
+        if (c.data === dataB64) return c;
+        continue;
+      }
+      const key = keys.get(c.sealed.lockId);
+      if (!key) continue;
+      const opened = await unsealPassCode(c, key);
+      if (opened.ok && opened.code.data === dataB64) return c;
+    }
+    return undefined;
+  }
+
   async function processScannedCode(code: ScannedPassCode, file?: File) {
     const session = sessionRef.current;
     setStage({ kind: "reading" });
     const dataB64 = bytesToBase64(code.bytes);
-    const existing = (trip.details?.savedCodes ?? []).find(
-      (c) => c.format === code.format && c.data === dataB64
-    );
+    const existing = await findDuplicate(code.format, dataB64);
+    if (sessionRef.current !== session) return;
     if (existing) {
-      if (sessionRef.current === session) setStage({ kind: "duplicate", existing });
+      setStage({ kind: "duplicate", existing });
       return;
     }
 
@@ -247,11 +303,13 @@ export function AddTicketSheet({
     }
   }
 
-  function confirmSaveCode() {
-    if (stage.kind !== "preview") return;
+  async function confirmSaveCode() {
+    if (stage.kind !== "preview" || savingCodeRef.current) return;
+    savingCodeRef.current = true;
+    const session = sessionRef.current;
     const stopId = link.startsWith("stop:") ? link.slice(5) : undefined;
     const flightId = link.startsWith("flight:") ? link.slice(7) : undefined;
-    const saved: SavedPassCode = {
+    const baseCode: SavedPassCode = {
       id: `code-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       label: label.trim().slice(0, 120) || "Ticket",
       format: stage.draft.format,
@@ -264,7 +322,53 @@ export function AddTicketSheet({
       addedBy: currentUserId,
       addedAt: new Date().toISOString(),
     };
-    if (onSaveCode(saved)) onClose();
+
+    try {
+      let toSave = baseCode;
+      if (trip.passLock) {
+        const lock = trip.passLock;
+        const key = await getPassKey(lock.id);
+        if (sessionRef.current !== session) return;
+        if (!key) {
+          setStage({
+            kind: "unlock_before_save",
+            draft: stage.draft,
+            rawText: stage.rawText,
+            file: stage.file,
+          });
+          return;
+        }
+        setSavingCode(true);
+        try {
+          toSave = await sealPassCode(baseCode, lock.id, key);
+        } catch {
+          if (sessionRef.current === session) {
+            setStage({
+              kind: "fallback",
+              message: "This code couldn’t be locked. Save the photo instead.",
+              file: stage.file,
+            });
+          }
+          return;
+        }
+        if (sessionRef.current !== session) return;
+      }
+
+      const outcome = onSaveCode(toSave);
+      if (outcome === "added") {
+        onClose();
+      } else if (outcome === "lock_changed") {
+        setStage({
+          kind: "unlock_before_save",
+          draft: stage.draft,
+          rawText: stage.rawText,
+          file: stage.file,
+        });
+      }
+    } finally {
+      savingCodeRef.current = false;
+      if (sessionRef.current === session) setSavingCode(false);
+    }
   }
 
   const dayById = new Map(trip.days.map((d) => [d.id, d]));
@@ -275,11 +379,23 @@ export function AddTicketSheet({
       open={open}
       onClose={onClose}
       title="Add ticket"
-      dirty={stage.kind === "preview"}
+      dirty={stage.kind === "preview" || stage.kind === "unlock_before_save"}
       done={
         stage.kind === "preview" ? (
-          <button type="button" className="sheet-done" onClick={confirmSaveCode}>
-            Save
+          <button
+            type="button"
+            className="sheet-done"
+            disabled={savingCode}
+            onClick={() => void confirmSaveCode()}
+          >
+            {savingCode ? (
+              <>
+                <Dots />
+                <span className="sr-only">Saving</span>
+              </>
+            ) : (
+              "Save"
+            )}
           </button>
         ) : undefined
       }
@@ -306,6 +422,46 @@ export function AddTicketSheet({
           if (f) void saveAsPhoto(f);
         }}
       />
+
+      {stage.kind === "checking_lock" && (
+        <div className="flex items-center justify-center py-10" aria-label="Checking pass lock">
+          <Dots />
+        </div>
+      )}
+
+      {stage.kind === "unlock" && trip.passLock && (
+        <div className="flex justify-center py-4">
+          <PassUnlock
+            tripTitle={trip.title}
+            passLock={trip.passLock}
+            onUnlocked={(key, persisted) => {
+              onUnlocked(key, persisted);
+              setStage({ kind: "pick" });
+            }}
+          />
+        </div>
+      )}
+
+      {stage.kind === "unlock_before_save" && trip.passLock && (
+        <div className="flex flex-col items-center gap-3 py-4">
+          <p className="pass-lock-note text-center">
+            The pass lock changed. Enter the new passphrase to save this ticket.
+          </p>
+          <PassUnlock
+            tripTitle={trip.title}
+            passLock={trip.passLock}
+            onUnlocked={(key, persisted) => {
+              onUnlocked(key, persisted);
+              setStage({
+                kind: "preview",
+                draft: stage.draft,
+                rawText: stage.rawText,
+                file: stage.file,
+              });
+            }}
+          />
+        </div>
+      )}
 
       {stage.kind === "pick" && (
         <div className="space-y-3">
@@ -402,6 +558,9 @@ export function AddTicketSheet({
       {stage.kind === "fallback" && (
         <div className="space-y-4 py-4 text-center">
           <p className="text-sm text-muted">{stage.message}</p>
+          {trip.passLock && (
+            <p className="pass-lock-note">Photos aren’t locked.</p>
+          )}
           <div className="flex flex-wrap justify-center gap-2">
             {stage.file ? (
               <button
@@ -491,18 +650,23 @@ export function AddTicketSheet({
           </div>
 
           {stage.draft.dense && (
-            <div className="flex items-center justify-between gap-2 text-sm text-muted">
-              <span>This code is dense on small screens.</span>
-              <button
-                type="button"
-                className="text-action"
-                disabled={savingPhoto}
-                onClick={() =>
-                  stage.file ? void saveAsPhoto(stage.file) : photoOnlyRef.current?.click()
-                }
-              >
-                {stage.file ? "Save as photo" : "Choose a photo instead"}
-              </button>
+            <div className="space-y-1 text-sm text-muted">
+              <div className="flex items-center justify-between gap-2">
+                <span>This code is dense on small screens.</span>
+                <button
+                  type="button"
+                  className="text-action"
+                  disabled={savingPhoto}
+                  onClick={() =>
+                    stage.file ? void saveAsPhoto(stage.file) : photoOnlyRef.current?.click()
+                  }
+                >
+                  {stage.file ? "Save as photo" : "Choose a photo instead"}
+                </button>
+              </div>
+              {trip.passLock && (
+                <p className="pass-lock-note">Photos aren’t locked.</p>
+              )}
             </div>
           )}
 

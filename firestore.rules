@@ -219,6 +219,19 @@ service cloud.firestore {
              isValidIsoTimestamp(data.uploadedAt);
     }
 
+    function isValidPassLock(lock) {
+      let allowedKeys = ['v', 'id', 'salt', 'iterations', 'iv', 'check'];
+      return lock is map &&
+             lock.keys().hasOnly(allowedKeys) &&
+             lock.keys().hasAll(allowedKeys) &&
+             lock.v == 1 &&
+             lock.iterations == 600000 &&
+             isValidString(lock.id, 16, 64) &&
+             isValidString(lock.salt, 16, 64) &&
+             isValidString(lock.iv, 12, 32) &&
+             isValidString(lock.check, 20, 128);
+    }
+
     function isValidTrip(data, tripId) {
       let allowedFields = [
         'id',
@@ -238,6 +251,7 @@ service cloud.firestore {
         'tiers',
         'travelSegments',
         'details',
+        'passLock',
         'activityLog',
         'updatedAt',
         'updatedByUid'
@@ -284,6 +298,7 @@ service cloud.firestore {
              data.travelSegments is map &&
              data.travelSegments.size() <= 1000 &&
              isValidTripDetails(data.details) &&
+             (!('passLock' in data) || isValidPassLock(data.passLock)) &&
              // The app keeps 500. Joining adds one before the next edit trims it again.
              isValidList(data.activityLog, 0, 510) &&
              isValidIsoTimestamp(data.updatedAt) &&

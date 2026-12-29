@@ -295,16 +295,40 @@ export interface TripChecklistItem {
 
 export type PassCodeFormat = "QRCode" | "Aztec" | "PDF417" | "DataMatrix";
 
+export interface PassLock {
+  v: 1;
+  /** Random 16-byte base64url ID used in AAD instead of trip.id (which changes on import/join) */
+  id: string;
+  /** Base64 16-byte PBKDF2 salt */
+  salt: string;
+  iterations: 600000;
+  /** Base64 12-byte AES-GCM IV for the check token */
+  iv: string;
+  /** Base64 AES-GCM encryption of "troupe-pass-lock-v1" with AAD `lock:${id}` */
+  check: string;
+}
+
+export interface SealedPassPayload {
+  v: 1;
+  lockId: string;
+  /** Base64 12-byte AES-GCM IV */
+  iv: string;
+  /** Base64 binary payload ciphertext + 16-byte GCM tag */
+  ct: string;
+}
+
 export interface SavedPassCode {
   id: string;
   label: string;
   format: PassCodeFormat;
-  /** Base64 of the exact bytes, as some codes aren't text */
+  /** Base64 of the exact bytes, as some codes aren't text (empty string when sealed) */
   data: string;
-  /** The squares, one bit each, so showing it needs no download */
+  /** The squares, one bit each, so showing it needs no download (empty string when sealed) */
   modules: string;
   width: number;
   height: number;
+  /** Present when encrypted under a trip pass lock */
+  sealed?: SealedPassPayload;
   /** One of these at most */
   stopId?: string;
   flightId?: string;
@@ -386,6 +410,8 @@ export interface Trip {
   tiers?: Record<string, Rank>;
   travelSegments: Record<string, TravelSegment>;
   details: TripDetails;
+  /** Top-level so older app versions rebuilding `details` never erase it */
+  passLock?: PassLock;
   activityLog: ActivityEvent[];
 }
 
