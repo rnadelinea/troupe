@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 15.8801,
   "lng": 108.338,
-  "updatedAt": "2026-12-25T09:49:39.631Z",
+  "updatedAt": "2026-12-30T10:49:58.800Z",
   "places": [
     {
       "id": "vn-hoian-old-town",
@@ -337,8 +337,8 @@
       "address": "471/7 Cửa Đại, Hoi An, Vietnam",
       "city": "Hoi An",
       "country": "Vietnam",
-      "lat": 15.87963,
-      "lng": 108.33732,
+      "lat": 15.87909,
+      "lng": 108.3373,
       "category": "food",
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 75,
@@ -520,19 +520,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-hoi-an-n4171971589",
-      "name": "Thanh Ha Pottery Village",
-      "address": "Thanh Ha Pottery Village, Hoi An, Phạm Phán, Thanh Hà, Tp. Hội An, Quảng Nam, Hoi An, Vietnam",
-      "city": "Hoi An",
-      "country": "Vietnam",
-      "lat": 15.88326,
-      "lng": 108.33147,
-      "category": "sight",
-      "listCategoryKey": "sights",
-      "defaultDurationMinutes": 75,
-      "source": "overpass"
-    },
-    {
       "id": "ov-hoi-an-n4171925609",
       "name": "Thuan Tinh Island",
       "address": "Hoi An, Vietnam",
@@ -540,6 +527,19 @@
       "country": "Vietnam",
       "lat": 15.86442,
       "lng": 108.36438,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-hoi-an-n4171964390",
+      "name": "Thanh Ha Pottery Village",
+      "address": "Hoi An, Vietnam",
+      "city": "Hoi An",
+      "country": "Vietnam",
+      "lat": 15.87713,
+      "lng": 108.29899,
       "category": "sight",
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 75,
