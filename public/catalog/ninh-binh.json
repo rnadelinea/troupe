@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 20.2506,
   "lng": 105.9745,
-  "updatedAt": "2026-12-25T09:49:39.631Z",
+  "updatedAt": "2027-01-01T11:10:43.024Z",
   "places": [
     {
       "id": "vn-nb-trang-an",
@@ -203,20 +203,6 @@
       "source": "overpass"
     },
     {
-      "id": "ov-ninh-binh-n5318428821",
-      "name": "Restaurant Dúc Nhât (vegan food available)",
-      "address": "12 Đuờng Hoàng Hoa Thám, Ninh Binh, Vietnam",
-      "city": "Ninh Binh",
-      "country": "Vietnam",
-      "lat": 20.25163,
-      "lng": 105.97876,
-      "category": "food",
-      "listCategoryKey": "restaurants",
-      "defaultDurationMinutes": 75,
-      "notes": "Cuisine: sandwich, breakfast, vietnamese",
-      "source": "overpass"
-    },
-    {
       "id": "ov-ninh-binh-n4690073093",
       "name": "Duc dan",
       "address": "Ninh Binh, Vietnam",
@@ -335,6 +321,19 @@
       "category": "food",
       "listCategoryKey": "cafes",
       "defaultDurationMinutes": 60,
+      "source": "overpass"
+    },
+    {
+      "id": "ov-ninh-binh-n4863512922",
+      "name": "Hot Potato",
+      "address": "Ninh Binh, Vietnam",
+      "city": "Ninh Binh",
+      "country": "Vietnam",
+      "lat": 20.25235,
+      "lng": 105.97698,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
       "source": "overpass"
     },
     {

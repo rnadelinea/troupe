@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T10:49:58.800Z",
+  "updatedAt": "2027-01-01T11:10:43.024Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -41,7 +41,7 @@
       "city": "Ninh Binh",
       "country": "Vietnam",
       "count": 34,
-      "updatedAt": "2026-12-25T09:49:39.631Z"
+      "updatedAt": "2027-01-01T11:10:43.024Z"
     },
     {
       "slug": "phu-quoc",
