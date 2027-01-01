@@ -5,6 +5,7 @@ import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { AlertTriangle, Plus } from "lucide-react";
 import { BedDouble, Lock, Pin, QrCode, Timer, TrainFront } from "@/components/icons";
 import { calm, ease, startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
+import { BookedBadge } from "@/components/Booked";
 import { KlookBadge } from "@/components/KlookOptions";
 import { DayLockMark, LockMark, ownLock } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
@@ -235,6 +236,7 @@ export const DayList = memo(function DayList({
                   <Pin aria-hidden="true" />
                 )}
                 <b><TierMark item={item} />{item.title}</b>
+                <BookedBadge trip={trip} item={item} variant="inline" />
               </button>
             </li>
           ))}
@@ -373,7 +375,7 @@ const Stop = memo(function Stop({
       {compactTransit ? (
         <button type="button" className="transit-action" aria-haspopup="dialog" onClick={() => onSelect(item)}>
           {walk && <WalkLine item={item} />}
-          <TransitLine item={item} day={day} warning={issues.join(". ")} legs={legs} underWalk={walk} after={after} />
+          <TransitLine trip={trip} item={item} day={day} warning={issues.join(". ")} legs={legs} underWalk={walk} after={after} />
           {after && <LastWalkLine item={item} walk={after} />}
         </button>
       ) : <>
@@ -410,7 +412,10 @@ const Stop = memo(function Stop({
           </small>
         ))}
       </div>
-      {weather && <StopSky weather={weather} />}
+      <div className="stop-aside">
+        <BookedBadge trip={trip} item={item} variant="row" />
+        {weather && <StopSky weather={weather} />}
+      </div>
       {item.backup && canHaveBackup(item) && when !== "past" && (
         <div className="stop-backup">
           <span>{swapped ? "Was" : "Or"} {item.backup.title}</span>

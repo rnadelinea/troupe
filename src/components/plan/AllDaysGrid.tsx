@@ -6,6 +6,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
+import { BookedBadge } from "@/components/Booked";
 import { DayLockMark, LockMark } from "@/components/Lock";
 import { StretchHandle } from "@/components/plan/StretchHandle";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
@@ -172,6 +173,7 @@ export const AllDaysGrid = memo(function AllDaysGrid({
                       >
                         <LockMark item={item} day={day} />
                         <b className="min-w-0 truncate"><TierMark item={item} />{item.title}</b>
+                        <BookedBadge trip={trip} item={item} variant="inline" />
                       </button>
                     ))}
                   </div>
@@ -372,7 +374,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, can
         pulling !== null ? "z-20 border-accent" : ""
       } ${carried ? "opacity-30" : ""}`}
     >
-      {transit ? <TransitLine item={item} day={day} minutes={minutes} warning={issues.join(". ")} /> : <>
+      {transit ? <TransitLine trip={trip} item={item} day={day} minutes={minutes} warning={issues.join(". ")} /> : <>
       <div className="flex items-center justify-between gap-1 text-xs leading-tight font-semibold text-muted tabular-nums">
         <span className="truncate">
           {formatMinutesToTime(item.startMinutes)}<LockMark item={item} day={day} />
@@ -398,6 +400,7 @@ const GridStop = memo(function GridStop({ trip, day, item, top, left, width, can
       >
         <TierMark item={item} />{item.title}
       </p>
+      <BookedBadge trip={trip} item={item} variant="block" />
 
       </>}
       {canEdit && !item.locked && <StretchHandle

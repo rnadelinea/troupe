@@ -243,6 +243,8 @@ export interface ItineraryItem {
   isAllDay?: boolean;
   /** Settled: nothing moves or removes it until it is unlocked */
   locked?: boolean;
+  /** Marked as already booked */
+  booked?: boolean;
   /** A hotel is two stops, checking in and checking out, that share a stayId */
   stay?: "in" | "out";
   stayId?: string;

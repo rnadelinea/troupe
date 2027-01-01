@@ -12,6 +12,7 @@ import { InstallApp } from "@/components/InstallApp";
 import { ModalSheet } from "@/components/ModalSheet";
 import { formatAuthError, type FirebaseAuthSummary } from "@/lib/firebase";
 import { loadSavedUserProfile } from "@/lib/invite";
+import { showBooked, useBookedShown } from "@/lib/booked";
 import { showWeather, useWeatherShown } from "@/lib/use-weather";
 import type { CurrencyCode, TripMember } from "@/types/trip";
 
@@ -57,6 +58,7 @@ export function IdentityModal({
 }: IdentityModalProps) {
   const idPrefix = useId();
   const weather = useWeatherShown();
+  const booked = useBookedShown();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const [nameDraft, setNameDraft] = useState("");
@@ -370,6 +372,20 @@ export function IdentityModal({
                 data-checked={weather ? "" : undefined}
                 className="theme-switch"
                 onClick={() => showWeather(!weather)}
+              >
+                <span />
+              </button>
+              </div>
+              <div className="winter slip-line">
+              <span id={`${idPrefix}-booked`}>Booked in the plan</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={booked}
+                aria-labelledby={`${idPrefix}-booked`}
+                data-checked={booked ? "" : undefined}
+                className="theme-switch"
+                onClick={() => showBooked(!booked)}
               >
                 <span />
               </button>

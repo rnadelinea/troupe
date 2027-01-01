@@ -49,6 +49,8 @@
   --danger: #b93522;
   --warning: #8a4612;
   --warning-fill: #fbeedd;
+  --booked-bg: #1e7e4d;
+  --booked-ink: #fff;
   --shade: #08142166;
   /* Scanner-safe code colours: never inverted in dark mode or country scenes */
   --code-paper: #fff;
@@ -151,6 +153,8 @@
   --danger: #ff917b;
   --warning: #ffc88e;
   --warning-fill: #422e1e;
+  --booked-bg: #268c57;
+  --booked-ink: #f4fff8;
 }
 /* Everything on the cover is printed in one pale ink. */
 .cover-band {

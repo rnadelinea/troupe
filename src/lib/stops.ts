@@ -15,6 +15,15 @@ export function withSameLock(items: ItineraryItem[], id: string): ItineraryItem[
   );
 }
 
+/** A hotel's check-in and check-out share booked state */
+export function withSameBooked(items: ItineraryItem[], id: string): ItineraryItem[] {
+  const item = items.find((i) => i.id === id);
+  if (!item?.stayId) return items;
+  return items.map((i) =>
+    i.stayId === item.stayId && Boolean(i.booked) !== Boolean(item.booked) ? { ...i, booked: item.booked } : i
+  );
+}
+
 /** A locked day's stops as they are shown: each one locked. Their own locks return when the day is unlocked */
 export function withDayLocks(trip: Trip): Trip {
   const locked = new Set(trip.days.filter((d) => d.locked).map((d) => d.id));

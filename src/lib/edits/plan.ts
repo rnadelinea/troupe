@@ -5,7 +5,7 @@ import { kmBetween, matchByAddress, matchByName, sameName, spotOf, stopName } fr
 import { lostRide, withRideNote } from "@/lib/ride-ends";
 import { rideKey, type RideSuggestion } from "@/lib/suggest-ride";
 import { withStayDetails, withStaySpot, type StayBooking } from "@/lib/stay-reader";
-import { withBackupIn, withoutStops, withSameLock } from "@/lib/stops";
+import { withBackupIn, withoutStops, withSameBooked, withSameLock } from "@/lib/stops";
 import { formatMinutesToTime } from "@/lib/travel";
 import { createActivityEvent, formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
 import { withRoute } from "@/lib/trip-route";
@@ -149,7 +149,7 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
         activityLog: [event, ...t.activityLog],
       };
       const booked = moveStay(t, next, updated.id, nights, checkOutStart);
-      return booked === t ? t : { ...booked, items: withSameLock(booked.items, updated.id) };
+      return booked === t ? t : { ...booked, items: withSameBooked(withSameLock(booked.items, updated.id), updated.id) };
     });
 
     showToast(withRideNote(changeSummary, activeTrip, saved), true);

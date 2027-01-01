@@ -33,7 +33,7 @@ const trip: Json = {
     stop("Shrine", "a", 540, 120, { savedPlaceId: "p1", budget: priced(1000), backup: { title: "Museum", notes: "SECRET" } }),
     stop("Market", "a", 600, 30, { category: "food", budget: priced(3000, "group_total") }),
     stop("Train", "a", 900, 140, { category: "transit", budget: priced(0), ride: { mode: "rail", line: "Nozomi", from: "Tokyo", to: "Kyoto", operator: "SECRET" } }),
-    stop("Hotel", "a", 1080, 0, { category: "stay", stay: "in", locked: true }),
+    stop("Hotel", "a", 1080, 0, { category: "stay", stay: "in", locked: true, booked: true }),
     stop("Late lunch", "b", 780, 90),
   ],
   savedPlaces: [
@@ -58,8 +58,11 @@ test("a trip's days say what the plan does, and nothing private", () => {
   const [shrine, , train, hotel] = days[0].stops;
   assert.equal(shrine.rainy_day_backup, "Museum");
   assert.deepEqual(train.ride, { mode: "rail", line: "Nozomi", from: "Tokyo", to: "Kyoto" });
+  assert.equal(shrine.booked, false);
   assert.equal(hotel.hotel, "check in");
   assert.equal(hotel.locked, true);
+  assert.equal(hotel.booked, true);
+  assert.equal(days[1].flights[0].booked, true);
   assert.deepEqual(summary(trip, ID).cities, ["Tokyo", "Kyoto"]);
   const everything = ["get_trip_plan", "get_saved_places", "analyze_itinerary", "get_trip_budget", "get_trip_checklist"].map((name) => read(name));
   assert.doesNotMatch(JSON.stringify([everything, summary(trip, ID)]), /SECRET/);

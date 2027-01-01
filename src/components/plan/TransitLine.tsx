@@ -1,6 +1,7 @@
 import { AlertTriangle, Plus } from "lucide-react";
 import { Footprints, TrainFront } from "@/components/icons";
 import { railwayLogo } from "@/lib/brands";
+import { BookedBadge } from "@/components/Booked";
 import { LockMark } from "@/components/Lock";
 import { CHANGE_WITHIN, leaveLabel, walkTo } from "@/lib/day-plan";
 import { formatCurrency } from "@/lib/currency";
@@ -8,7 +9,7 @@ import { rideName } from "@/lib/ride";
 import type { RideSuggestion, Walk as OnFoot } from "@/lib/suggest-ride";
 import type { SubwayRide } from "@/lib/transit";
 import { formatDuration, formatMinutesToTime } from "@/lib/travel";
-import type { ItineraryItem, TransitRide, TripDay } from "@/types/trip";
+import type { ItineraryItem, TransitRide, Trip, TripDay } from "@/types/trip";
 import { LineTrail } from "./RideLegs";
 import { RideMark } from "./TransitSheet";
 
@@ -92,7 +93,8 @@ export function SuggestedLine({ ride, onAdd }: { ride: RideSuggestion; onAdd?: (
 }
 
 /** A scheduled ride keeps its own times even when the adjacent stops change. */
-export function TransitLine({ item, day, minutes = item.durationMinutes, warning, legs, underWalk, after }: {
+export function TransitLine({ trip, item, day, minutes = item.durationMinutes, warning, legs, underWalk, after }: {
+  trip?: Trip;
   item: ItineraryItem;
   day: TripDay;
   minutes?: number;
@@ -128,6 +130,7 @@ export function TransitLine({ item, day, minutes = item.durationMinutes, warning
       </span> : <span className="transit-route" aria-hidden="true">{route}</span>}
       <time aria-hidden="true">{departs}<span>{arrives}</span></time>
       <LockMark item={item} day={day} />
+      {trip && <BookedBadge trip={trip} item={item} variant="inline" />}
       {warning && <AlertTriangle className="transit-alert" size={14} aria-hidden="true" />}
     </span>
   );

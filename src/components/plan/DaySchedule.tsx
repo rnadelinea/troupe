@@ -5,6 +5,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { AlertTriangle } from "lucide-react";
 import { startPress, useCarriedStop, useDropZone } from "@/components/plan/drag";
 import { Transfer, TransitLine, isTransit, transfersOf } from "./TransitLine";
+import { BookedBadge } from "@/components/Booked";
 import { LockMark } from "@/components/Lock";
 import { StopPhoto } from "@/components/plan/StopPhoto";
 import { holdTitle } from "@/components/plan/useTuck";
@@ -106,6 +107,7 @@ export const DaySchedule = memo(function DaySchedule({
             >
               <b><TierMark item={item} />{item.title}</b>
               <LockMark item={item} day={day} />
+              <BookedBadge trip={trip} item={item} variant="inline" />
               <span className="block-photo">
                 <StopPhoto trip={trip} day={day} item={item} />
               </span>
@@ -242,7 +244,7 @@ const Block = memo(function Block({
         title={`${item.title} · ${start}–${end}`}
         onClick={() => onSelect(item)}
       >
-        {transit ? <TransitLine item={item} day={day} minutes={minutes} warning={warning} /> : <>
+        {transit ? <TransitLine trip={trip} item={item} day={day} minutes={minutes} warning={warning} /> : <>
         <span className="block-text">
           <b><TierMark rank={rank} />{item.title}</b>
           <small className="block-time">
@@ -262,6 +264,7 @@ const Block = memo(function Block({
             <StopPhoto trip={trip} day={day} item={item} />
           </span>
         )}
+        <BookedBadge trip={trip} item={item} variant="block" />
         </>}
       </button>
       {preview !== null && <span className="block-length">{formatDuration(preview)}</span>}

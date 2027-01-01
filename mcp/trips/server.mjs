@@ -20,7 +20,7 @@ const tools = [
     { wait: { type: "boolean", description: "Wait for the user to approve. Ignored until a link has been given" } }, []),
   tool("disconnect_trips", "End this browser session and invalidate all trip handles immediately."),
   tool("list_my_trips", "List trips the user selected for this session, with dates, cities and session IDs, and whether costs and checklists are shared."),
-  tool("get_trip_plan", "Up to seven days per page, including stops, rides, hotel check-ins, rainy-day backups, last trains, and flight times by departure date.", { ...trip, offset }, ["trip_id"]),
+  tool("get_trip_plan", "Up to seven days per page, including stops, booked status, rides, hotel check-ins, rainy-day backups, last trains, and flight times by departure date.", { ...trip, offset }, ["trip_id"]),
   tool("get_day_plan", "Read one itinerary day by its number starting at 1.", { ...trip, day: { type: "integer", minimum: 1, maximum: 60 } }),
   tool("get_trip_budget", "With budget consent, group and per-person estimates by currency and category, and how many stops have no cost.", trip),
   tool("get_saved_places", "Saved places, cities, categories, duration estimates and whether each is in the plan, 50 per page.", { ...trip, offset, unplanned_only: { type: "boolean" } }, ["trip_id"]),

@@ -9,6 +9,7 @@ import { DayStrip } from "@/components/DayStrip";
 import { ChecklistSection } from "@/components/ChecklistSection";
 import { KlookOptions } from "@/components/KlookOptions";
 import { GuideCard } from "@/components/GuideCard";
+import { BookedSetting } from "@/components/Booked";
 import { LockSetting } from "@/components/Lock";
 import { More } from "@/components/More";
 import { BackupPicker } from "@/components/BackupPicker";
@@ -141,6 +142,7 @@ export function ItemDetailModal({
   const [pickedNights, setNights, nightsChanged] = useDraftField(key, savedNights);
   const [checkOutTime, setCheckOutTime, checkOutTimeChanged] = useDraftField(key, formatMinutesToTime(checkOutStart ?? CHECK_OUT));
   const [locked, setLocked, lockChanged] = useDraftField(key, Boolean(item?.locked));
+  const [booked, setBooked, bookedChanged] = useDraftField(key, Boolean(item?.booked));
 
   const [amount, setAmount, amountChanged, clearAmount] = useDraftField(key, price?.amount ? String(price.amount) : "");
   const [currency, setCurrency, currencyChanged, clearCurrency] = useDraftField(key, price?.currency ?? cityFallback?.currency ?? rates.home);
@@ -176,7 +178,7 @@ export function ItemDetailModal({
   }
   const [backup, setBackup, backupChanged] = useDraftField<StopBackup | undefined>(key, item?.backup);
   const dirty = backupChanged || renamed || retyped || moved || retimed || resized || allDayChanged || nightsChanged ||
-    checkOutTimeChanged || lockChanged ||
+    checkOutTimeChanged || lockChanged || bookedChanged ||
     budgetDirty || urlChanged || locationDirty || notesChanged || checked || photosChanged;
 
   useEffect(() => {
@@ -268,6 +270,7 @@ export function ItemDetailModal({
       durationMinutes,
       isAllDay: allDayChanged ? isAllDay : item!.isAllDay,
       locked: locked || undefined,
+      booked: booked || undefined,
       notes,
       checklist: withTypedRef.current?.() ?? checklist,
       attachments,
@@ -812,6 +815,7 @@ export function ItemDetailModal({
               Add ticket
             </button>
           )}
+          {!copying && <BookedSetting booked={booked} onChange={setBooked} />}
           {!copying && <LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} />}
           {days.length > 1 && (
             <button

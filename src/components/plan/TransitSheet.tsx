@@ -5,6 +5,7 @@ import { useCanEdit } from "@/lib/can-edit";
 import { useDraftField } from "@/lib/use-draft";
 import { ArrowDownUp, ChevronDown, ChevronLeft, Plus } from "lucide-react";
 import { Bus, Car, Ferry, Footprints, TrainFront } from "@/components/icons";
+import { BookedSetting } from "@/components/Booked";
 import { Field } from "@/components/Field";
 import { LockSetting } from "@/components/Lock";
 import { ModalSheet, dismissSheet } from "@/components/ModalSheet";
@@ -92,6 +93,7 @@ export interface RideEdits {
   line?: string;
   walk?: number;
   locked?: boolean;
+  booked?: boolean;
   from?: string;
   to?: string;
   depart?: string;
@@ -154,6 +156,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [pickedOperator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
   const [walkOpen, setWalkOpen] = useState(false);
   const [locked, setLocked, lockChanged] = useDraftField(key, Boolean(item?.locked));
+  const [booked, setBooked, bookedChanged] = useDraftField(key, Boolean(item?.booked));
   // Between two subway stations the times, line and fare fill themselves in. Anything typed over them stays
   const nets = useNetworks(trip, day);
   const editable = canEdit && !locked && !dayLocked;
@@ -216,7 +219,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [currency, setCurrency, currencyChanged] = useDraftField<CurrencyCode>(key, autoFare?.currency ?? budget?.currency ?? resolveCityMeta(day?.city ?? "")?.currency ?? savedCurrency() ?? "PHP");
   const [notes, setNotes, notesChanged] = useDraftField(key, savedNotes);
   const routeChanged = modeChanged || operatorChanged || lineChanged || fromChanged || toChanged;
-  const dirty = routeChanged || walkChanged || lockChanged || moved || departChanged || arriveChanged || fareChanged || currencyChanged || notesChanged;
+  const dirty = routeChanged || walkChanged || lockChanged || bookedChanged || moved || departChanged || arriveChanged || fareChanged || currencyChanged || notesChanged;
   // Puts back what was typed here before stepping to another ride
   useLayoutEffect(() => {
     const e = draft.edits;
@@ -227,6 +230,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     if (e.line !== undefined) setLine(e.line);
     if (e.walk !== undefined) setWalk(e.walk);
     if (e.locked !== undefined) setLocked(e.locked);
+    if (e.booked !== undefined) setBooked(e.booked);
     if (e.from !== undefined) setFrom(e.from);
     if (e.to !== undefined) setTo(e.to);
     if (e.depart !== undefined) setDepart(e.depart);
@@ -305,6 +309,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
       line: lineChanged ? line : undefined,
       walk: walkChanged ? walk : undefined,
       locked: lockChanged ? locked : undefined,
+      booked: bookedChanged ? booked : undefined,
       from: fromChanged ? from : undefined,
       to: toChanged ? to : undefined,
       depart: departChanged ? depart : undefined,
@@ -333,7 +338,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
       suggested: !item && way && auto && !dirty && start === way.start ? true : undefined,
       title: item && !routeChanged ? item.title : title,
       ride: saved && !routeChanged ? { ...saved, walkMinutes: ride.walkMinutes } : ride,
-      category: "transit", startMinutes: start, locked: locked || undefined,
+      category: "transit", startMinutes: start, locked: locked || undefined, booked: booked || undefined,
       durationMinutes: item && !auto && !departChanged && !arriveChanged ? item.durationMinutes : duration,
       notes: item && !rerouted && !notesChanged ? item.notes : notes.trim(), addedBy: item?.addedBy ?? userId, updatedBy: userId,
       updatedAt: new Date().toISOString(),
@@ -463,7 +468,12 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
             <textarea rows={2} placeholder="Platform, seat or transfer details" value={notes} onChange={e => setNotes(e.target.value)} />
           </Field>
         </div>
-        {canEdit && !removed && <div className="slip"><LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} /></div>}
+        {canEdit && !removed && (
+          <div className="slip">
+            <BookedSetting booked={booked} onChange={setBooked} />
+            <LockSetting locked={locked} withDay={dayLocked} onChange={setLocked} />
+          </div>
+        )}
         {item && canEdit && !removed && !locked && !dayLocked && <button type="button" className="sheet-row sheet-remove" onClick={e => { onRemove({ ...item, locked }); dismissSheet(e.currentTarget); }}>Remove transit</button>}
         {suggestion && !item && canEdit && !dayLocked && !day?.hiddenRides?.includes(rideKey(suggestion)) &&
           <button type="button" className="sheet-row ride-hide" onClick={e => { onHide(suggestion); dismissSheet(e.currentTarget); }}>Hide this suggestion</button>}

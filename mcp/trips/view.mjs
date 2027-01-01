@@ -18,10 +18,32 @@ export function summary(trip, handle) {
   return { trip_id: handle, title: label(trip.title), start: date(trip.startDate), end: date(trip.endDate), cities: [...new Set(cities)] };
 }
 
-function stop(item) {
+function bookedSet(trip, items) {
+  const bookedStops = new Set();
+  const bookedStays = new Set();
+  const details = trip.details && typeof trip.details === "object" ? trip.details : {};
+  for (const photo of rows(details.bookingScreenshots)) {
+    if (typeof photo.stopId === "string" && photo.stopId) bookedStops.add(photo.stopId);
+  }
+  for (const code of rows(details.savedCodes)) {
+    if (typeof code.stopId === "string" && code.stopId) bookedStops.add(code.stopId);
+  }
+  for (const item of items) {
+    if (item.booked === true || (typeof item.id === "string" && bookedStops.has(item.id))) {
+      if (typeof item.id === "string") bookedStops.add(item.id);
+      if (typeof item.stayId === "string" && item.stayId) bookedStays.add(item.stayId);
+    }
+  }
+  return (item) =>
+    item.booked === true ||
+    (typeof item.id === "string" && bookedStops.has(item.id)) ||
+    (typeof item.stayId === "string" && bookedStays.has(item.stayId));
+}
+
+function stop(item, isBooked) {
   const start = minutes(item.startMinutes);
   const duration = minutes(item.durationMinutes);
-  const result = { title: label(item.title), category: category(item), all_day: item.isAllDay === true };
+  const result = { title: label(item.title), category: category(item), all_day: item.isAllDay === true, booked: isBooked(item) };
   if (item.stay === "in" || item.stay === "out") result.hotel = item.stay === "in" ? "check in" : "check out";
   if (item.locked === true) result.locked = true;
   const backup = label(item.backup?.title);
@@ -45,22 +67,29 @@ function stop(item) {
   return result;
 }
 
-function flight(f) {
+function flight(f, savedCodes) {
   const code = (v) => typeof v === "string" && /^[A-Z]{3}$/.test(v) ? v : undefined;
-  return { date: date(f.date), from: code(f.fromCode), to: code(f.toCode), depart: time(f.departTime), arrive: time(f.arriveTime) };
+  const booked = Boolean(
+    label(f.bookingRef) ||
+    rows(f.attachments).some((a) => a.notBoardingPass !== true) ||
+    (typeof f.id === "string" && savedCodes.some((c) => c.flightId === f.id))
+  );
+  return { date: date(f.date), from: code(f.fromCode), to: code(f.toCode), depart: time(f.departTime), arrive: time(f.arriveTime), booked };
 }
 
 function plan(trip) {
   const days = inOrder(trip);
   const items = rows(trip.items);
-  const flights = rows(trip.details?.flights).map(flight);
+  const isBooked = bookedSet(trip, items);
+  const savedCodes = rows(trip.details?.savedCodes);
+  const flights = rows(trip.details?.flights).map((f) => flight(f, savedCodes));
   return days.map((day, i) => {
     const stops = items.filter((item) => item.dayId === day.id)
       .sort((a, b) => Number(b.isAllDay === true) - Number(a.isAllDay === true) || a.startMinutes - b.startMinutes);
     return {
       day: i + 1, date: date(day.date), city: label(day.city, 60),
       moves_to: label(day.transferToCity, 60) || undefined, last_train: time(day.lastTrain?.time),
-      stops: stops.map(stop), flights: flights.filter((f) => f.date && f.date === day.date),
+      stops: stops.map((item) => stop(item, isBooked)), flights: flights.filter((f) => f.date && f.date === day.date),
     };
   });
 }
