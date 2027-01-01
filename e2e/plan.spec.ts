@@ -71,3 +71,40 @@ test("pulls Transit straight onto a time", async ({ page }) => {
   await expect(sheet.locator(".ride-ticket input").first()).not.toHaveValue("");
   await expect(sheet.locator('input[aria-label="Departure time"]')).toHaveValue(at!);
 });
+
+test("a ride dropped in the day opens with its time and stays open", async ({ page }) => {
+  const box = async (at: string) => (await page.locator(at).first().boundingBox())!;
+  /** Carries Transit to this height with a real mouse, and gives the time it showed */
+  const drop = async (y: number) => {
+    const from = await box(".day-header .ride-add");
+    await page.mouse.move(from.x + 10, from.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(120, y - 5);
+    await page.mouse.move(120, y);
+    const ghost = page.locator(".drag-ghost");
+    await expect(ghost).toHaveAttribute("data-at", /^\d\d:\d\d$/);
+    await page.waitForTimeout(100);
+    const at = (await ghost.getAttribute("data-at"))!;
+    await page.mouse.up();
+    const sheet = page.getByRole("dialog", { name: "Add transit" });
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(sheet.getByLabel("Departure time")).toHaveValue(at);
+    await sheet.getByRole("button", { name: "Cancel" }).click();
+    await expect(sheet).toBeHidden();
+    return at;
+  };
+  // An empty day, well below its few words
+  const empty = await box(".day-block");
+  const early = await drop(empty.y + 60);
+  const late = await drop(empty.y + 200);
+  expect(late > early).toBe(true);
+
+  await addIdea(page);
+  await addIdea(page);
+  await page.evaluate(() => scrollTo(0, 0));
+  const last = await box(".timeline > [data-stop]:last-of-type");
+  const sooner = await drop(last.y + last.height / 2 + 5);
+  const later = await drop(last.y + last.height / 2 + 75);
+  expect(later > sooner).toBe(true);
+});

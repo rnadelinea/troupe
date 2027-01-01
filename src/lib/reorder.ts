@@ -89,3 +89,30 @@ export function roomForRide(trip: Trip, stops: ItineraryItem[], fromId: string, 
 /** The trip with some stops at new times */
 export const withTimes = (trip: Trip, times: Map<string, number>): Trip =>
   times.size ? { ...trip, items: trip.items.map((i) => (times.has(i.id) ? { ...i, startMinutes: times.get(i.id)! } : i)) } : trip;
+
+/** How far to pull for each quarter hour before the day's first stop, after its last, or on an empty day */
+const QUARTER_PX = 16;
+
+/**
+ * The time under a ride carried down the day's list, which has no hour lines. Between two stops, the
+ * free time between them is spread from the middle of one to the middle of the next.
+ */
+export function timeInList(rows: { middle: number; start: number; end: number }[], y: number): number {
+  const clamp = (minutes: number) => Math.max(0, Math.min(LATEST, minutes));
+  const steps = (px: number) => Math.max(0, Math.floor(px / QUARTER_PX)) * STEP;
+  if (!rows.length) return clamp(9 * 60 + steps(y));
+  const index = rows.filter((row) => row.middle < y).length;
+  const after = rows[index];
+  if (!index) return clamp(Math.floor((after.start - 2 * STEP) / STEP) * STEP - steps(after.middle - y));
+  const before = rows[index - 1];
+  // A long stop can still be going on when a later one has ended
+  const free = Math.max(...rows.slice(0, index).map((row) => row.end));
+  // The first stretch is the moment the stop ends, which may not be on a quarter hour
+  if (!after) {
+    const by = steps(y - before.middle);
+    return clamp(by ? up(free) + by - (free % STEP ? STEP : 0) : free);
+  }
+  if (after.start <= free) return clamp(free);
+  const at = free + ((y - before.middle) / (after.middle - before.middle)) * (after.start - free);
+  return clamp(Math.max(free, Math.floor(at / STEP) * STEP));
+}

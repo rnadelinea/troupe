@@ -18,7 +18,7 @@ import { useGlide } from "@/lib/motion";
 import { usePlaceDetails } from "@/lib/place-details";
 import { getItemIssues, lastTrainTimes, minutesIfToday, walkTo } from "@/lib/day-plan";
 import { dayLine, type DayPassLine } from "@/lib/passes";
-import { placeInOrder } from "@/lib/reorder";
+import { placeInOrder, timeInList } from "@/lib/reorder";
 import { canHaveBackup } from "@/lib/stops";
 import { savedLegs, suggestRides, walkFromStation, type RideSuggestion, type Walk } from "@/lib/suggest-ride";
 import type { SubwayRide } from "@/lib/transit";
@@ -120,6 +120,11 @@ export const DayList = memo(function DayList({
     if (payload.kind === "stop" && payload.allDay) {
       return { key: zone, dayId: day.id, same: moving?.dayId === day.id };
     }
+    const ride = payload.kind === "ride";
+    if (ride && list && others.length === 0) {
+      const start = timeInList([], middle - list.getBoundingClientRect().top);
+      return { key: `${zone}-${start}`, dayId: day.id, start, exact: true };
+    }
     if (!list || others.length === 0) return { key: zone, dayId: day.id, same: home >= 0 };
 
     // Where every stop rests, whatever it has slid to for now
@@ -152,11 +157,18 @@ export const DayList = memo(function DayList({
     });
     const placed = placeInOrder(trip, others, index, payload.minutes, moving);
     const same = home === index;
+    const picked = ride
+      ? timeInList(rows.flatMap((r) => {
+          const stop = stops.find((s) => s.id === r.id);
+          return stop ? [{ middle: r.top + r.height / 2, start: stop.startMinutes, end: stop.startMinutes + stop.durationMinutes }] : [];
+        }), center)
+      : undefined;
     return {
-      key: `${zone}-${index}`,
+      key: `${zone}-${index}-${picked ?? ""}`,
+      exact: ride,
       dayId: day.id,
       same,
-      start: same ? moving?.startMinutes : placed?.start,
+      start: picked ?? (same ? moving?.startMinutes : placed?.start),
       pushed: placed?.pushed,
       shifts,
       slot: { top: slotTop, height, grows: home < 0 ? height : 0 },

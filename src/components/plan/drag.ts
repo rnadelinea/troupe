@@ -24,7 +24,7 @@ export interface Placement {
   key: string;
   dayId: string;
   start?: number;
-  /** Dropped on an hour line, so the start was picked on purpose */
+  /** The start follows the pointer, so it was picked on purpose */
   exact?: boolean;
   /** New start times for stops that have to make room */
   pushed?: Map<string, number>;
@@ -258,7 +258,10 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
       }
       return;
     }
-    const zone = under?.closest<HTMLElement>("[data-drop]")?.dataset.drop ?? null;
+    const spot = under?.closest<HTMLElement>("[data-drop]");
+    // A short day ends well above the bottom of the screen. Everything under it still counts as that day
+    const only = !spot && under && payload.kind === "ride" ? document.querySelector<HTMLElement>(".mode-day .day-block[data-drop]") : null;
+    const zone = (spot ?? (only && at.y > only.getBoundingClientRect().top ? only : null))?.dataset.drop ?? null;
     const isStop = payload.kind === "stop";
     const placement = zone
       ? (zones.get(zone)?.current({
@@ -359,6 +362,11 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
       const { id } = payload;
       fade(ghost);
       settle(() => host?.onRemove(id));
+    } else if (result && placement && payload.kind === "ride") {
+      fade(ghost, document.querySelector<HTMLElement>(`[data-drop="${zone}"] .drop-slot`));
+      settle(() => {});
+      // Its sheet opens once this press is over, or the browser takes letting go for a tap outside it
+      setTimeout(() => host?.onDrop(payload, placement));
     } else if (result && placement && !placement.same) {
       const spot = document.querySelector<HTMLElement>(`[data-drop="${zone}"]`);
       const known = new Set(stopEls().map((el) => el.dataset.stop));
