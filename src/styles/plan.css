@@ -400,22 +400,11 @@ a.play-surface {
   min-height: 68px;
   padding: 8px 0;
 }
-.planned-stop:has(> .stop-aside:not(:empty)) {
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-}
-.stop-aside {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: end;
-}
-.stop-aside:empty {
-  display: none;
-}
-.stop-block > .block-stop {
+.stop-block > .block-stop,
+.block-photo {
   position: relative;
 }
-/* Diagonal "Booked" stamp in Plan views */
+/* Diagonal "Booked" ribbon over stop images (and compact fallback where no image is shown) */
 .booked-stamp {
   display: inline-flex;
   align-items: center;
@@ -436,6 +425,24 @@ a.play-surface {
   box-shadow: 0 1px 3px #07142529;
   pointer-events: none;
   user-select: none;
+}
+.booked-stamp--photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 155%;
+  padding: 2px 0;
+  border-radius: 0;
+  border-inline: 0;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  box-shadow: 0 1px 4px #07142555;
+}
+.loose-stop .booked-stamp--photo {
+  font-size: 7px;
+  padding: 1.5px 0;
 }
 .booked-stamp--block {
   position: absolute;

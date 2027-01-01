@@ -7,11 +7,11 @@ import type { ItineraryItem, Trip } from "@/types/trip";
 export function BookedBadge({
   trip,
   item,
-  variant = "row",
+  variant = "photo",
 }: {
   trip: Trip;
   item: ItineraryItem;
-  variant?: "row" | "block" | "inline";
+  variant?: "photo" | "block" | "inline";
 }) {
   const shown = useBookedShown();
   if (!shown || !isStopBooked(trip, item)) return null;

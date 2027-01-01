@@ -387,6 +387,7 @@ const Stop = memo(function Stop({
         onClick={() => onSelect(item)}
       >
         <StopPhoto trip={trip} day={day} item={item} />
+        <BookedBadge trip={trip} item={item} variant="photo" />
         <KlookBadge
           names={[item.title, trip.savedPlaces.find((p) => p.id === item.savedPlaceId)?.name]}
           url={item.klookUrl}
@@ -412,10 +413,7 @@ const Stop = memo(function Stop({
           </small>
         ))}
       </div>
-      <div className="stop-aside">
-        <BookedBadge trip={trip} item={item} variant="row" />
-        {weather && <StopSky weather={weather} />}
-      </div>
+      {weather && <StopSky weather={weather} />}
       {item.backup && canHaveBackup(item) && when !== "past" && (
         <div className="stop-backup">
           <span>{swapped ? "Was" : "Or"} {item.backup.title}</span>

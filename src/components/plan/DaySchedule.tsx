@@ -107,9 +107,9 @@ export const DaySchedule = memo(function DaySchedule({
             >
               <b><TierMark item={item} />{item.title}</b>
               <LockMark item={item} day={day} />
-              <BookedBadge trip={trip} item={item} variant="inline" />
               <span className="block-photo">
                 <StopPhoto trip={trip} day={day} item={item} />
+                <BookedBadge trip={trip} item={item} variant="photo" />
               </span>
             </button>
           ))}
@@ -259,12 +259,14 @@ const Block = memo(function Block({
             <AlertTriangle aria-hidden="true" />
           </span>
         )}
-        {size !== "slim" && (
+        {size !== "slim" ? (
           <span className="block-photo">
             <StopPhoto trip={trip} day={day} item={item} />
+            <BookedBadge trip={trip} item={item} variant="photo" />
           </span>
+        ) : (
+          <BookedBadge trip={trip} item={item} variant="block" />
         )}
-        <BookedBadge trip={trip} item={item} variant="block" />
         </>}
       </button>
       {preview !== null && <span className="block-length">{formatDuration(preview)}</span>}
