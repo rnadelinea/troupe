@@ -24,6 +24,8 @@ export interface Placement {
   key: string;
   dayId: string;
   start?: number;
+  /** Dropped on an hour line, so the start was picked on purpose */
+  exact?: boolean;
   /** New start times for stops that have to make room */
   pushed?: Map<string, number>;
   /** A stop dropped back where it came from */
@@ -189,7 +191,8 @@ interface TileDrag {
   onDrop: (group: string) => void;
 }
 
-/** A mouse lifts after a few pixels. A finger has to hold still first, so the page still scrolls. */
+/** A mouse lifts after a few pixels. A finger has to hold still first, so the page still scrolls.
+    The Transit button never scrolls the page, so it lifts as soon as it's pulled. */
 export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayload | TileDrag) {
   if (session || e.button !== 0 || !e.isPrimary) return;
   if ((e.target as Element).closest('[role="slider"]')) return;
@@ -392,7 +395,7 @@ export function startPress(e: React.PointerEvent<HTMLElement>, payload: DragPayl
       }
       const far = Math.hypot(at.x - from.x, at.y - from.y);
       if (touch ? far > 10 : far > 5) {
-        if (touch) end(null);
+        if (touch && payload.kind !== "ride") end(null);
         else lift();
       }
     },

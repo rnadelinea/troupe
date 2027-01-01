@@ -106,6 +106,8 @@ export interface RideEdits {
 export interface RideDraft {
   dayId: string;
   start: number;
+  /** The start was picked on purpose, so a suggested ride doesn't move it */
+  exact?: boolean;
   item?: ItineraryItem;
   /** Known when it was dropped between two stops */
   from?: string;
@@ -178,7 +180,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const way = fromChanged || toChanged ? undefined : chosen;
   // Each way there has its own walk, so its own time to set off. A later time was picked on purpose
   const initialStart = item?.startMinutes ??
-    (way && (draft.start < way.start || ways.some((w) => w.start === draft.start)) ? way.start : draft.start);
+    (way && !draft.exact && (draft.start < way.start || ways.some((w) => w.start === draft.start)) ? way.start : draft.start);
   const [depart, setDepart, departChanged] = useDraftField(key, formatMinutesToTime(initialStart));
   const rerouted = !item || modeChanged || fromChanged || toChanged;
   const found = useMemo(

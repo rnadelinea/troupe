@@ -302,6 +302,7 @@ function GridDrop({
       key: `${zone}-${start}`,
       dayId,
       start,
+      exact: true,
       same:
         payload.kind === "stop" &&
         trip.items.some((i) => i.id === payload.id && i.dayId === dayId && i.startMinutes === start),

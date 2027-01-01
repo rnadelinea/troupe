@@ -1707,7 +1707,7 @@ export function TroupeApp() {
     setRideDraft({ dayId: activeDay.id, start: start ?? nextStart(activeTrip, activeDay, minutesIfToday(activeDay)) });
   }
   /** Dropped into the day: the stops around it say where it goes from and to */
-  function dropRide({ dayId, start, suggestion }: { dayId: string; start?: number; suggestion?: RideSuggestion }) {
+  function dropRide({ dayId, start, exact, suggestion }: { dayId: string; start?: number; exact?: boolean; suggestion?: RideSuggestion }) {
     const day = activeTrip.days.find((d) => d.id === dayId);
     if (!day) return;
     if (day.locked) return showToast(dayLockedMessage(day));
@@ -1716,7 +1716,7 @@ export function TroupeApp() {
     // Dropped where there's a good way from one stop to the next, it starts as that ride, even one that was hidden
     const before = getSortedDayTimedItems(planned, dayId).filter((s) => s.startMinutes < at).at(-1);
     const found = suggestion ?? (before && suggestRides(planned, day, networksOf(planned, day), true).get(before.id));
-    setRideDraft({ dayId, start: at, ...(found ? { from: found.from, to: found.to, mode: found.mode, suggestion: found } : rideEnds(planned, dayId, at)) });
+    setRideDraft({ dayId, start: at, exact, ...(found ? { from: found.from, to: found.to, mode: found.mode, suggestion: found } : rideEnds(planned, dayId, at)) });
   }
   /** The sheet stays open for the ride after the one just saved */
   function nextRide(saved: ItineraryItem) {

@@ -50,7 +50,7 @@ interface PlanTabProps {
   onAddDay: () => void;
   onUpdateDay: (day: TripDay) => void;
   /** With where it was dropped, if it was dragged */
-  onAddTransit: (at?: { dayId: string; start?: number; suggestion?: RideSuggestion }) => void;
+  onAddTransit: (at?: { dayId: string; start?: number; exact?: boolean; suggestion?: RideSuggestion }) => void;
   onFindSpot: (item: ItineraryItem) => Promise<boolean>;
   onSelectItem: (item: ItineraryItem) => void;
   onAddPlaceToDay: (place: SavedPlace, dayId: string, startMinutes?: number) => void;
@@ -222,13 +222,13 @@ export const PlanTab = memo(function PlanTab({
   }
 
   useDragHost({
-    onDrop: (payload, { dayId, start, pushed }) => {
+    onDrop: (payload, { dayId, start, exact, pushed }) => {
       if (payload.kind === "place") {
         onAddPlaceToDay(payload.place, dayId, start);
         return;
       }
       if (payload.kind === "ride") {
-        onAddTransit({ dayId, start });
+        onAddTransit({ dayId, start, exact });
         return;
       }
       const item = planned.items.find((i) => i.id === payload.id);

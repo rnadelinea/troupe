@@ -82,6 +82,7 @@ export const DaySchedule = memo(function DaySchedule({
       key: `${zone}-${start}`,
       dayId: day.id,
       start,
+      exact: true,
       same:
         payload.kind === "stop" && stops.some((s) => s.id === payload.id && s.startMinutes === start),
       slot: { top: px(start - from), height: payload.minutes, grows: 0 },
