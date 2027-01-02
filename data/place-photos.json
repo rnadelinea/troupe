@@ -9493,5 +9493,642 @@
   "chiang-mai-suan-buak-hat-park": {
     "name": "Suan Buak Hat Park",
     "city": "Chiang Mai"
+  },
+  "kanazawa-21st-century-museum": {
+    "name": "21st Century Museum of Contemporary Art",
+    "city": "Kanazawa",
+    "author": "金沢市",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:21st_Century_Museum_of_Contemporary_Art,_Kanazawa011.jpg"
+  },
+  "kanazawa-castle-park": {
+    "name": "Kanazawa Castle Park",
+    "city": "Kanazawa",
+    "author": "fish0835",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa_Castle,_Kanazawa_City;_April_2016_(04).jpg"
+  },
+  "kanazawa-dt-suzuki-museum": {
+    "name": "D.T. Suzuki Museum",
+    "city": "Kanazawa",
+    "author": "Masayuki (Yuki) Kawagishi",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:D._T._Suzuki_Museum,_Kanazawa_-_May_3,_2015_(1).jpg"
+  },
+  "kanazawa-fumuroya-cafe": {
+    "name": "Fumuroya Cafe (Higashi Chaya)",
+    "city": "Kanazawa",
+    "author": "運動会プロテインパワー",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fumuroya-Cafe_Kanazawa-Hyakubangai.jpg"
+  },
+  "kanazawa-gyokuseninmaru-garden": {
+    "name": "Gyokusen'inmaru Garden",
+    "city": "Kanazawa",
+    "author": "Aspere",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyokusen%27inmaru_Garden_260123_02.jpg"
+  },
+  "kanazawa-higashi-chaya": {
+    "name": "Higashi Chaya Geisha District",
+    "city": "Kanazawa",
+    "author": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Higashiyamahigashi_2015.JPG"
+  },
+  "kanazawa-hyakubangai-anto": {
+    "name": "Kanazawa Hyakubangai Anto",
+    "city": "Kanazawa",
+    "author": "MaedaAkihiko",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa-STA_Kanazawako-entrance.jpg"
+  },
+  "kanazawa-kazue-machi": {
+    "name": "Kazuemachi Chaya District",
+    "city": "Kanazawa",
+    "author": "Daderot",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kazuemachi_-_Kanazawa,_Japan_-_DSC00031.jpg"
+  },
+  "kanazawa-kenroku-en": {
+    "name": "Kenroku-en Garden",
+    "city": "Kanazawa",
+    "author": "Sjaak Kempe from Groningen, The Netherlands",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20131007_06_Kanazawa_-_Kenroku-en_Garden_(10477193144).jpg"
+  },
+  "kanazawa-korinbo-katamachi": {
+    "name": "Korinbo & Katamachi Shopping District",
+    "city": "Kanazawa",
+    "author": "Nryate",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:K%C5%8Drinb%C5%8D_Crossing.jpg"
+  },
+  "kanazawa-kuroyuri-oden": {
+    "name": "Kuroyuri (Kanazawa Oden)",
+    "city": "Kanazawa",
+    "author": "Ryohei Noda",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kuroyuri_(54143131171).jpg"
+  },
+  "kanazawa-myoryu-ji": {
+    "name": "Myoryu-ji (Ninja Temple)",
+    "city": "Kanazawa",
+    "author": "Irina Gelbukh",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ninja-dera_1.jpg"
+  },
+  "kanazawa-nagamachi-samurai": {
+    "name": "Nagamachi Samurai District",
+    "city": "Kanazawa",
+    "author": "Koichi Oda",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nagamachi_buke_yashiki_-_samurai_residence_in_Kanazawa_-_Flickr_-_odako1_(1).jpg"
+  },
+  "kanazawa-national-crafts-museum": {
+    "name": "National Crafts Museum (Kokuritsu Kogeikan)",
+    "city": "Kanazawa",
+    "author": "J o",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Crafts_Museum_in_Kanazawa_20201116-001.jpg"
+  },
+  "kanazawa-nishi-chaya": {
+    "name": "Nishi Chaya District",
+    "city": "Kanazawa",
+    "author": "金沢市",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Nishichayagai003.jpg"
+  },
+  "kanazawa-noh-museum": {
+    "name": "Kanazawa Noh Museum",
+    "city": "Kanazawa",
+    "author": "Saigawasakurabashi",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa_Noh_Museum03.jpg"
+  },
+  "kanazawa-nomura-samurai-house": {
+    "name": "Nomura-ke Samurai Residence",
+    "city": "Kanazawa",
+    "author": "Motokoka",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Japanese_garden_at_Nomura-ke.jpg"
+  },
+  "kanazawa-omicho-market": {
+    "name": "Omicho Market",
+    "city": "Kanazawa",
+    "author": "DimiTalen",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Omicho_covered_market_western_entrance,_Kanazawa,_2016.jpg"
+  },
+  "kanazawa-oyama-shrine": {
+    "name": "Oyama Shrine",
+    "city": "Kanazawa",
+    "author": "cattan2011",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Oyama_Shrine,_Kanazawa;_June_2016_(06).jpg"
+  },
+  "kanazawa-seisonkaku-villa": {
+    "name": "Seisonkaku Villa",
+    "city": "Kanazawa",
+    "author": "KimonBerlin",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seisonkaku_Villa_(2440217604).jpg"
+  },
+  "kanazawa-shiguretei": {
+    "name": "Shiguretei Tea House (Kenroku-en)",
+    "city": "Kanazawa",
+    "author": "Oilstreet",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kenrokuen10-r.jpg"
+  },
+  "kanazawa-shima-geisha-house": {
+    "name": "Shima Geisha House & Kanten-an Tearoom",
+    "city": "Kanazawa",
+    "author": "epicureanism",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ochaya_Shima,_Kanazawa_-_May_18,_2015.jpg"
+  },
+  "kanazawa-station-tsuzumi-mon": {
+    "name": "Kanazawa Station & Tsuzumi-mon Gate",
+    "city": "Kanazawa",
+    "author": "MaedaAkihiko",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa-STA_Tsuzumi-mon.jpg"
+  },
+  "kanazawa-turban-curry": {
+    "name": "Turban Curry Honten (Kanazawa Curry)",
+    "city": "Kanazawa",
+    "author": "博柳",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%82%BF%E3%83%BC%E3%83%90%E3%83%B3%E3%82%AB%E3%83%AC%E3%83%BC%E6%9C%AC%E5%BA%97_-_panoramio.jpg"
+  },
+  "kanazawa-utatsuyama-viewpoint": {
+    "name": "Utatsuyama Park & Boryodai Viewpoint",
+    "city": "Kanazawa",
+    "author": "金沢市",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%8D%AF%E8%BE%B0%E5%B1%B1%E5%85%AC%E5%9C%92%EF%BC%94.jpg"
+  },
+  "kyoto-arabica-higashiyama": {
+    "name": "% ARABICA Kyoto Higashiyama",
+    "city": "Kyoto",
+    "author": "Takumi Ota",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%25_Arabica_Kyoto_Higashiyama_by_Takumi_Ota.jpg"
+  },
+  "kyoto-demachi-futaba-mochi": {
+    "name": "Demachi Futaba Mochi",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mamemochi_futaba.jpg"
+  },
+  "kyoto-fufu-no-yu-onsen": {
+    "name": "Fufu no Yu Onsen",
+    "city": "Kyoto",
+    "author": "経済特区",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%AC%E9%83%BD%E5%B5%90%E5%B1%B1%E6%B8%A9%E6%B3%89%E6%B9%AF%E6%B5%B4%E3%81%BF%E5%87%A6%E9%A2%A8%E9%A2%A8%E3%81%AE%E6%B9%AFIMG_20241014_162335.jpg"
+  },
+  "kyoto-honke-daiichi-asahi-ramen": {
+    "name": "Honke Daiichi Asahi Ramen",
+    "city": "Kyoto",
+    "author": "Kansai explorer at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kyoto-Daiichiasahi.JPG"
+  },
+  "kyoto-ichikawaya-coffee": {
+    "name": "Ichikawaya Coffee",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:FruitsSandwich_Ichikawaya.jpg"
+  },
+  "kyoto-kagizen-yoshifusa": {
+    "name": "Kagizen Yoshifusa",
+    "city": "Kyoto",
+    "author": "Kykk wiki",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kagizen_kuzukiri.jpg"
+  },
+  "kyoto-kamo-river": {
+    "name": "Kamo River Promenade (Kamogawa)",
+    "city": "Kyoto",
+    "author": "Jonashtand",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:202506_Overlooking_Kamo_River_on_Shij%C5%8D_%C5%8Chashi_01.jpg"
+  },
+  "kyoto-kichi-kichi-omurice": {
+    "name": "Kichi Kichi Omurice",
+    "city": "Kyoto",
+    "author": "City Foodsters",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kichi_Kichi_Omurice,_Kyoto_Prefecture;_August_2020_(13).jpg"
+  },
+  "kyoto-kurama-onsen": {
+    "name": "Kurama Onsen",
+    "city": "Kyoto",
+    "author": "Maarten Heerlien from Voorschoten, The Netherlands",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Road_to_Kurama-onsen_(48885565266).jpg"
+  },
+  "kyoto-pontocho-alley": {
+    "name": "Pontocho Alley",
+    "city": "Kyoto",
+    "author": "Wolfiewolf from Pontocho street in Nakagyo, Kyoto",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pontocho_by_Wolfiewolf_in_Nabeyacho,_Kyoto.jpg"
+  },
+  "kyoto-saryo-tsujiri-gion": {
+    "name": "Saryo Tsujiri Gion",
+    "city": "Kyoto",
+    "author": "User: (WT-shared) Shirakawa-yobune at wts wikivoyage",
+    "license": "CC BY-SA 1.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KyotoTsujiri.jpg"
+  },
+  "kyoto-smart-coffee": {
+    "name": "Smart Coffee",
+    "city": "Kyoto",
+    "author": "akira yamada from Yokohama, Japan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pancakes,_%22Smart_Coffee%22,_Ky%C5%8Dto.jpg"
+  },
+  "kyoto-station-skyway": {
+    "name": "Kyoto Station Building & Skyway",
+    "city": "Kyoto",
+    "author": "掬茶",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Skyway_of_Kyoto_Station_Building_at_night_20260921a.jpg"
+  },
+  "nagoya-atsuta-horaiken": {
+    "name": "Atsuta Horaiken (Hitsumabushi)",
+    "city": "Nagoya",
+    "author": "whity",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Atsuta_Horaiken_20220108-01.jpg"
+  },
+  "nagoya-furaibo-sakae": {
+    "name": "Furaibo Sakae (Original Tebasaki)",
+    "city": "Nagoya",
+    "author": "HQA02330",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Furaibo-Sakae4-Nagoya.jpg"
+  },
+  "nagoya-ghibli-park": {
+    "name": "Ghibli Park",
+    "city": "Nagoya",
+    "author": "lumoplank",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ghibli_Park_-_GhibliPark285.jpg"
+  },
+  "nagoya-higashiyama-zoo": {
+    "name": "Higashiyama Zoo & Botanical Gardens",
+    "city": "Nagoya",
+    "author": "Tomio344456",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Higashiyama_Zoo_%26_Botanical_Gardens_Main_Gate_(2),_Kameiri_Tashiro-cho_Chikusa_Ward_Nagoya_2021.jpg"
+  },
+  "nagoya-jr-gate-tower": {
+    "name": "JR Central Towers & Takashimaya Gate Tower Mall",
+    "city": "Nagoya",
+    "author": "Tomio344456",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_JR_Central_Towers,_Meieki_3-chome,_Nakamura_Ward_Nagoya_City_2023.jpg"
+  },
+  "nagoya-kakuozan-nittaiji": {
+    "name": "Kakuozan Nittai-ji Temple",
+    "city": "Nagoya",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kakuozan_Nittai-ji_sanmon_2024-04_ac_(1).jpg"
+  },
+  "nagoya-konparu-osu": {
+    "name": "Konparu Osu Main Store",
+    "city": "Nagoya",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Konparu_Osu_Shop_2021-07_ac_(2).jpg"
+  },
+  "nagoya-legoland-japan": {
+    "name": "LEGOLAND Japan Resort",
+    "city": "Nagoya",
+    "author": "KKPCW（Kyu3）",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Panorama_photo_of_Legoland_Japan_and_Sea_Life_Nagoya.jpg"
+  },
+  "nagoya-miya-kishimen": {
+    "name": "Miya Kishimen Jingu-ten",
+    "city": "Nagoya",
+    "author": "円周率３パーセント",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Miya_Shoji_Headquarter_20150517.JPG"
+  },
+  "nagoya-oasis-21": {
+    "name": "Oasis 21 (Spaceship-Aqua)",
+    "city": "Nagoya",
+    "author": "Alpsdake",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Oasis_21.JPG"
+  },
+  "nagoya-osu-shopping-street": {
+    "name": "Osu Shopping District",
+    "city": "Nagoya",
+    "author": "Tomio344456",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Osu_Intersection_%26_Monzen-cho-Dori_St.,_Monzen-cho_Naka_Ward_Nagoya_2022.jpg"
+  },
+  "nagoya-science-museum": {
+    "name": "Nagoya City Science Museum",
+    "city": "Nagoya",
+    "author": "Tomio344456",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nagoya_Cty_Science_Museum_01,_Sakae_Naka_Ward_Nagoya_2020.jpg"
+  },
+  "nagoya-sekai-no-yamachan": {
+    "name": "Sekai no Yamachan Honten (Tebasaki)",
+    "city": "Nagoya",
+    "author": "HQA02330",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sekai-no-yamachan-honten-Sakae-Nagoya.jpg"
+  },
+  "nagoya-shikemichi": {
+    "name": "Shikemichi & Endoji Shotengai",
+    "city": "Nagoya",
+    "author": "KKPCW",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Stone_monument_of_Shikemichi.jpg"
+  },
+  "nagoya-toyota-automobile-museum": {
+    "name": "Toyota Automobile Museum",
+    "city": "Nagoya",
+    "author": "Morio",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_Automobile_Museum_2013_September.jpg"
+  },
+  "nara-gango-ji": {
+    "name": "Gango-ji Temple",
+    "city": "Nara",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gango-ji_Gokurakubo.jpg"
+  },
+  "nara-hase-dera": {
+    "name": "Hase-dera Temple",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Hasedera_Sakurai_Nara_pref58s5s4272.jpg"
+  },
+  "nara-higashimuki-shopping-street": {
+    "name": "Higashimuki Shopping Street",
+    "city": "Nara",
+    "author": "Kochizufan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Higashimuki_Mall_in_Nara.jpg"
+  },
+  "nara-kasugayama-primeval-forest": {
+    "name": "Kasugayama Primeval Forest",
+    "city": "Nara",
+    "author": "ミス テルジ",
+    "license": "CC BY 2.1 jp",
+    "page": "https://commons.wikimedia.org/wiki/File:Kasugayama_Primeval_Forest_02.jpg"
+  },
+  "nara-kuruminoki": {
+    "name": "Kuruminoki",
+    "city": "Nara",
+    "author": "Degueulasse",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:KURUMINOKI_20141001.jpg"
+  },
+  "nara-manyo-botanical-garden": {
+    "name": "Manyo Botanical Garden (Kasuga Taisha)",
+    "city": "Nara",
+    "author": "Mx. Granger",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Manyo_Botanical_Garden,_Nara_3.jpg"
+  },
+  "nara-naramachi-lattice-house": {
+    "name": "Naramachi Lattice House",
+    "city": "Nara",
+    "author": "Y.yoshiaki",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Koushinoie_nara1.jpg"
+  },
+  "nara-sarusawa-pond": {
+    "name": "Sarusawa Pond",
+    "city": "Nara",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:170930_Sarusawaike_Nara_Japan01s3.jpg"
+  },
+  "nara-todai-ji-museum": {
+    "name": "Todai-ji Museum",
+    "city": "Nara",
+    "author": "Abasaa",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Todaiji_Culture_Center.JPG"
+  },
+  "nara-ukimido-pavilion": {
+    "name": "Ukimido Pavilion (Sagi Pond)",
+    "city": "Nara",
+    "author": "Benh LIEU SONG from Torcy, France",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ukimido_Pavilion_(30927592927).jpg"
+  },
+  "osaka-chibo-okonomiyaki": {
+    "name": "Chibo Okonomiyaki",
+    "city": "Osaka",
+    "author": "Mr.ちゅらさん",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Okonomiyaki_Chibo_Sennichimae.jpg"
+  },
+  "osaka-hokkyokusei-omurice": {
+    "name": "Hokkyokusei Omurice",
+    "city": "Osaka",
+    "author": "Richard, enjoy my life!",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E6%A5%B5%E6%98%9F_(17400366753).jpg"
+  },
+  "osaka-ichiran-ramen-dotonbori": {
+    "name": "Ichiran Ramen Dotonbori",
+    "city": "Osaka",
+    "author": "ryumu from Hakata ramen restaurant Ichiran in Soemon-cho, Chuo, Osaka",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ichiran_ramen_by_ryumu_in_Soemon-cho,_Osaka.jpg"
+  },
+  "osaka-jinrui-mina-menrui": {
+    "name": "Jinrui Mina Menrui (Ramen)",
+    "city": "Osaka",
+    "author": "ロマンシュの神様",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%BA%E9%A1%9E%E3%81%BF%E3%81%AA%E9%BA%BA%E9%A1%9E2022-2023%E5%B9%B4%E8%B6%8A%E3%81%97%E9%99%90%E5%AE%9A%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3.jpg"
+  },
+  "osaka-junkissa-american": {
+    "name": "Junkissa American",
+    "city": "Osaka",
+    "author": "Dick Thomas Johnson",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cafe_American_(%E7%B4%94%E5%96%AB%E8%8C%B6%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E3%83%B3)_-_1-7-4_D%C5%8Dtonbori,_Chuo,_Osaka,_Japan_(2021-12-11_09.56.57_by_Dick_Thomas_Johnson_@_Flickr_51768257532).jpg"
+  },
+  "osaka-kamigata-ukiyoe-museum": {
+    "name": "Kamigata Ukiyoe Museum",
+    "city": "Osaka",
+    "author": "hslo",
+    "license": "CC BY-SA 2.0",
+    "page": "https://www.flickr.com/photos/hslo/4671408567"
+  },
+  "osaka-kiji-okonomiyaki": {
+    "name": "Kiji Okonomiyaki",
+    "city": "Osaka",
+    "author": "Hajime NAKANO from Tokyo, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%8D%E3%81%98%E6%9C%AC%E5%BA%97(%E6%96%B0%E6%A2%85%E7%94%B0%E9%A3%9F%E5%A0%82%E8%A1%97)_Kiji(Okonomiyaki,_Umeda)_(5253273585).jpg"
+  },
+  "osaka-kizu-market": {
+    "name": "Osaka Kizu Wholesale Market",
+    "city": "Osaka",
+    "author": "m-louis .® from Osaka, Japan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Kizu_Wholesale_Market_(40473538664).jpg"
+  },
+  "osaka-kukuru-takoyaki": {
+    "name": "Kukuru Takoyaki",
+    "city": "Osaka",
+    "author": "加茂川の民2",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%8F%E3%81%8F%E3%82%8B%E3%81%AE%E3%81%9F%E3%81%93%E7%84%BC%E3%81%8D.jpg"
+  },
+  "osaka-kushikatsu-daruma-shinsekai": {
+    "name": "Kushikatsu Daruma Shinsekai",
+    "city": "Osaka",
+    "author": "Dick Thomas Johnson from Tokyo, Japan",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kushikatsu_Daruma_(49252548502).jpg"
+  },
+  "osaka-meoto-zenzai": {
+    "name": "Meoto Zenzai",
+    "city": "Osaka",
+    "author": "m-louis .® from Osaka, Japan",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%AB%E5%A9%A6%E5%96%84%E5%93%89_(40428301184).jpg"
+  },
+  "osaka-nakanoshima-park": {
+    "name": "Nakanoshima Park & Central Public Hall",
+    "city": "Osaka",
+    "author": "Mc681",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nakanoshima_Park_in_201411_002.JPG"
+  },
+  "osaka-nakazakicho": {
+    "name": "Nakazakicho Retro Cafe District",
+    "city": "Osaka",
+    "author": "DVMG",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Nakazakicho_-_panoramio.jpg"
+  },
+  "osaka-santa-maria-bay-cruise": {
+    "name": "Santa Maria Bay Cruise",
+    "city": "Osaka",
+    "author": "663highland",
+    "license": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Santa_Maria01n3200.jpg"
+  },
+  "osaka-shinsaibashi-suji": {
+    "name": "Shinsaibashi-suji Shopping Street",
+    "city": "Osaka",
+    "author": "Don Ramey Logan",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shinsaibashi_Suji_Shopping_Street_Osaka_Japan_by_Don_Ramey_Logan.jpg"
+  },
+  "osaka-tombori-river-cruise": {
+    "name": "Tombori River Cruise",
+    "city": "Osaka",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dotonbori_river_cruise.JPG"
+  },
+  "takayama-ajikura-tengoku": {
+    "name": "Ajikura Tengoku (Hida Beef Yakiniku)",
+    "city": "Takayama",
+    "author": "fullfen666",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E3%80%90%E6%97%A5%E6%9C%AC%E5%B2%90%E9%98%9C%E9%AB%98%E5%B1%B1%E7%BE%8E%E9%A3%9F%E3%80%91%E5%91%B3%E8%97%8F%E5%A4%A9%E5%9C%8B_(32136804394).jpg"
+  },
+  "takayama-funasaka-sake": {
+    "name": "Funasaka Sake Brewery & Tasting Bar",
+    "city": "Takayama",
+    "author": "Kat Clay from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sake_shop_-Takayama.jpg"
+  },
+  "takayama-hida-furukawa": {
+    "name": "Hida-Furukawa Old Town & Seto Canal",
+    "city": "Takayama",
+    "author": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hida_Furukawa_Seto_river_ac.jpg"
+  },
+  "takayama-hida-great-limestone-cave": {
+    "name": "Hida Great Limestone Cave",
+    "city": "Takayama",
+    "author": "Ryōmen-sukunaI",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:GifuCaveTakayama.jpg"
+  },
+  "takayama-higashiyama-walking-course": {
+    "name": "Higashiyama Walking Course",
+    "city": "Takayama",
+    "author": "Sjaak Kempe from Groningen, The Netherlands",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20131010_55_Takayama_-_Higashiyama_Walking_Course_(10491226244).jpg"
+  },
+  "takayama-hirayu-great-falls": {
+    "name": "Hirayu Great Falls (Hirayu Otaki)",
+    "city": "Takayama",
+    "author": "photo: Qurren ( talk ) Taken with Canon IXY 10S (Digital IXUS 210)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hirayu_Falls_1.jpg"
+  },
+  "takayama-kusakabe-folk-museum": {
+    "name": "Kusakabe Folk Museum",
+    "city": "Takayama",
+    "author": "663highland",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:260922_Kusakabe_House_Takayama_Japan02s3.jpg"
+  },
+  "takayama-shiroyama-park": {
+    "name": "Shiroyama Park (Takayama Castle Ruins)",
+    "city": "Takayama",
+    "author": "投稿者",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Statue_of_Kanamori_Nagachika.jpg"
+  },
+  "takayama-shiroyama-viewpoint-shirakawago": {
+    "name": "Shiroyama Viewpoint (Shirakawa-go)",
+    "city": "Takayama",
+    "author": "Alpsdake",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shirakawa-go_(2017-07-22).jpg"
+  },
+  "takayama-showa-kan": {
+    "name": "Takayama Showa-kan Museum",
+    "city": "Takayama",
+    "author": "R. Fred Williams",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%AB%98%E5%B1%B1%E6%98%AD%E5%92%8C%E9%A4%A8_(41691517394).jpg"
+  },
+  "takayama-yatai-kaikan": {
+    "name": "Takayama Festival Floats Exhibition Hall (Yatai Kaikan)",
+    "city": "Takayama",
+    "author": "大野 一将",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Takayama_festival_floats_exhibition_hall,_Takayama,_2015.jpg"
+  },
+  "takayama-yoshijima-heritage-house": {
+    "name": "Yoshijima Heritage House",
+    "city": "Takayama",
+    "author": "大野 一将",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Yoshijima_heritage_house,_Takayama,_2022.jpg"
   }
 }

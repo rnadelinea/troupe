@@ -1,1658 +1,750 @@
 {
- "version": 1,
- "places": {
-  "awaji-awaji-farm-park-england-hill": {
-   "fields": {
-    "address": "1401 Yagiyogikami, Minamiawaji, Hyogo"
-   },
-   "source": "https://www.england-hill.com/price/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "awaji-nijigen-no-mori": {
-   "fields": {
-    "address": "2425-2 Kusumoto, Awaji, Hyogo"
-   },
-   "source": "https://nijigennomori.com/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "da-nang-mikazuki-water-park": {
-   "fields": {
-    "address": "Xuan Thieu Tourism Area, Nguyen Tat Thanh Street, Hai Van Ward, Da Nang"
-   },
-   "source": "https://mikazuki.com.vn/en/contact.html",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "da-nang-than-tai-hot-springs": {
-   "fields": {
-    "address": "Phu Tuc Village, Hoa Vang Commune, Da Nang, Vietnam"
-   },
-   "source": "https://nuithantai.vn/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-engyo-ji-mount-shosha": {
-   "fields": {
-    "address": "2968 Shosha, Himeji, Hyogo"
-   },
-   "source": "https://www.shosha.or.jp/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-himeji-castle": {
-   "fields": {
-    "address": "68 Honmachi, Himeji, Hyogo 670-0012"
-   },
-   "source": "https://www.city.himeji.lg.jp/castle/0000007671.html",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-himeji-central-park": {
-   "fields": {
-    "address": "1434 Kodani, Toyotomi-cho, Himeji, Hyogo 679-2121, Japan"
-   },
-   "source": "https://www.central-park.co.jp/access-en/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "himeji-koko-en-garden": {
-   "fields": {
-    "address": "68 Honmachi, Himeji, Hyogo"
-   },
-   "source": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-akigami-ice-forest": {
-   "fields": {
-    "address": "355 Kurumijima, Asahi-cho, Takayama, Gifu 509-3313, Japan"
-   },
-   "source": "https://hyotenkanomori.net/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-arabica-arashiyama": {
-   "fields": {
-    "address": "3-47, Sagatenryuji Susukinobabacho, Ukyo-ku, Kyoto 616-8385 Japan",
-    "city": "Kyoto",
-    "country": "Japan"
-   },
-   "source": "https://arabica.com/design/kyoto-arashiyama",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "neon-research",
-    "model": "gemini-pro-orchestrator-neon"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "jp-biwako-hakodateyama": {
-   "fields": {
-    "address": "Hiokimae, Imazu-cho, Takashima, Shiga 520-1655"
-   },
-   "source": "https://www.hakodateyama.com/winter/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-biwako-valley": {
-   "fields": {
-    "address": "1547-1 Kido, Otsu, Shiga"
-   },
-   "source": "https://www.biwako-valley.com/w_season/openclose/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-gion-setsubun": {
-   "fields": {
-    "address": "Gion-machi Kitagawa, Higashiyama-ku, Kyoto, Japan",
-    "city": "Kyoto",
-    "country": "Japan"
-   },
-   "source": "https://en.kamogawa-odori.com/event/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "neon-research",
-    "model": "gemini-pro-orchestrator-neon"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "jp-godaimatsu": {
-   "fields": {
-    "address": "686-131 Dorogawa, Tenkawa-mura, Yoshino-gun, Nara 638-0431, Japan"
-   },
-   "source": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-hida-ice-gorge": {
-   "fields": {
-    "address": "1147 Hiyomo, Nyukawacho, Takayama, Gifu Prefecture 506-2256, Japan"
-   },
-   "source": "https://www.syonyudo.com/en/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-hiei": {
-   "fields": {
-    "address": "4220 Sakamoto-honmachi, Otsu, Shiga 520-0116, Japan"
-   },
-   "source": "https://www.hieizan.or.jp/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "neon-research",
-    "model": "gemini-pro-orchestrator-neon"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "jp-hozugawa-river": {
-   "fields": {
-    "address": "2 Shimonakajima, Hozu-cho, Kameoka, Kyoto 621-0005, Japan"
-   },
-   "source": "https://www.hozugawakudari.jp/target/car",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "neon-research",
-    "model": "gemini-pro-orchestrator-neon"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "jp-miyama-lantern": {
-   "fields": {
-    "address": "Kita, Miyama Town, Nantan City, Kyoto Prefecture 601-0712, Japan",
-    "city": "Kyoto",
-    "country": "Japan"
-   },
-   "source": "https://miyamanavi.com/en/event/yukitouro",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "neon-research",
-    "model": "gemini-pro-orchestrator-neon"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "jp-nabana-no-sato": {
-   "fields": {
-    "address": "270 Urushibata, Komae, Nagashima-cho, Kuwana, Mie, Japan"
-   },
-   "source": "https://www.nagashima-onsen.co.jp/nabana/illumination/index.html",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "sonnet-check",
-    "model": "claude-sonnet"
-   }
-  },
-  "jp-nagoya-castle": {
-   "fields": {
-    "address": "1-1 Honmaru, Naka-ku, Nagoya, Japan"
-   },
-   "source": "https://www.nagoyajo.city.nagoya.jp/info/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "sonnet-check",
-    "model": "claude-sonnet"
-   }
-  },
-  "jp-nagoya-mirai-tower": {
-   "fields": {
-    "address": "3-6-15 Nishiki, Naka-ku, Nagoya, Japan"
-   },
-   "source": "https://www.nagoya-tv-tower.co.jp/event/star-illumination-2026/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "sonnet-check",
-    "model": "claude-sonnet"
-   }
-  },
-  "jp-nagoya-washi-illusion": {
-   "fields": {
-    "address": "1-19-30 Aoi, Higashi-ku, Nagoya, Aichi 461-0004, Japan"
-   },
-   "source": "https://www.mazak-art.com/english/information.php",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-osaka-castle-illuminage": {
-   "fields": {
-    "address": "Nishinomaru Garden, Osaka Castle Park, Chuo-ku, Osaka, Japan"
-   },
-   "source": "https://illuminagegroup.com/ja/events/osaka/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "sonnet-check",
-    "model": "claude-sonnet"
-   }
-  },
-  "jp-ryozen": {
-   "fields": {
-    "city": "Kyoto",
-    "country": "Japan",
-    "address": "1 Ryozen-cho, Seikanji, Higashiyama-ku, Kyoto 605-0861, Japan"
-   },
-   "source": "http://gokoku.or.jp/home/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "neon-research",
-    "model": "gemini-pro-orchestrator-neon"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "jp-setsubun-mantoro": {
-   "fields": {
-    "address": "160 Kasugano-cho Nara-shi 630-8212, Japan"
-   },
-   "source": "https://www.kasugataisha.or.jp/en/about_en/basic/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-shinhotaka-snowshoe": {
-   "fields": {
-    "address": "Shinhotaka Onsen, Okuhida Onsenkyo, Takayama City, Gifu 506-1421, Japan"
-   },
-   "source": "https://shinhotaka-ropeway.jp/en/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-shirakawago": {
-   "fields": {
-    "address": "Ogimachi, Shirakawa-mura, Ono-gun, Gifu 501-5627, Japan"
-   },
-   "source": "https://shirakawa-go.gr.jp/en/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "sonnet-check",
-    "model": "claude-sonnet"
-   }
-  },
-  "jp-teamlab-osaka": {
-   "fields": {
-    "address": "Nagai Botanical Garden, 1-23 Nagaikoen, Higashisumiyoshi-ku, Osaka 546-0034, Japan"
-   },
-   "source": "https://botanical-garden.nagai-park.jp/guide/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "jp-uji": {
-   "fields": {
-    "address": "116 Uji Renge, Uji City, Kyoto 611-0021, Japan"
-   },
-   "source": "https://www.byodoin.or.jp/en/guide/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kanazawa-21st-century-museum": {
-   "photo": {
-    "file": "kanazawa-21st-century-museum-405e9ff7.jpg",
-    "name": "21st Century Museum of Contemporary Art",
-    "city": "Kanazawa",
-    "author": "金沢市",
-    "license": "CC BY 2.1 jp",
-    "page": "https://commons.wikimedia.org/wiki/File:21st_Century_Museum_of_Contemporary_Art,_Kanazawa011.jpg"
-   }
-  },
-  "kanazawa-castle-park": {
-   "photo": {
-    "file": "kanazawa-castle-park-ede50be2.jpg",
-    "name": "Kanazawa Castle Park",
-    "city": "Kanazawa",
-    "author": "fish0835",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa_Castle,_Kanazawa_City;_April_2016_(04).jpg"
-   }
-  },
-  "kanazawa-dt-suzuki-museum": {
-   "photo": {
-    "file": "kanazawa-dt-suzuki-museum-bf2e5339.jpg",
-    "name": "D.T. Suzuki Museum",
-    "city": "Kanazawa",
-    "author": "Masayuki (Yuki) Kawagishi",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:D._T._Suzuki_Museum,_Kanazawa_-_May_3,_2015_(1).jpg"
-   }
-  },
-  "kanazawa-fumuroya-cafe": {
-   "photo": {
-    "file": "kanazawa-fumuroya-cafe-860b86b5.jpg",
-    "name": "Fumuroya Cafe (Higashi Chaya)",
-    "city": "Kanazawa",
-    "author": "運動会プロテインパワー",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Fumuroya-Cafe_Kanazawa-Hyakubangai.jpg"
-   }
-  },
-  "kanazawa-gyokuseninmaru-garden": {
-   "photo": {
-    "file": "kanazawa-gyokuseninmaru-garden-b5804efd.jpg",
-    "name": "Gyokusen'inmaru Garden",
-    "city": "Kanazawa",
-    "author": "Aspere",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Gyokusen%27inmaru_Garden_260123_02.jpg"
-   }
-  },
-  "kanazawa-higashi-chaya": {
-   "photo": {
-    "file": "kanazawa-higashi-chaya-8d17f6e7.jpg",
-    "name": "Higashi Chaya Geisha District",
-    "city": "Kanazawa",
-    "author": "Kakidai",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Higashiyamahigashi_2015.JPG"
-   }
-  },
-  "kanazawa-hyakubangai-anto": {
-   "photo": {
-    "file": "kanazawa-hyakubangai-anto-b12e6624.jpg",
-    "name": "Kanazawa Hyakubangai Anto",
-    "city": "Kanazawa",
-    "author": "MaedaAkihiko",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa-STA_Kanazawako-entrance.jpg"
-   }
-  },
-  "kanazawa-kazue-machi": {
-   "photo": {
-    "file": "kanazawa-kazue-machi-749f7a10.jpg",
-    "name": "Kazuemachi Chaya District",
-    "city": "Kanazawa",
-    "author": "Daderot",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kazuemachi_-_Kanazawa,_Japan_-_DSC00031.jpg"
-   }
-  },
-  "kanazawa-kenroku-en": {
-   "photo": {
-    "file": "kanazawa-kenroku-en-5f9c7eb9.jpg",
-    "name": "Kenroku-en Garden",
-    "city": "Kanazawa",
-    "author": "Sjaak Kempe from Groningen, The Netherlands",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:20131007_06_Kanazawa_-_Kenroku-en_Garden_(10477193144).jpg"
-   }
-  },
-  "kanazawa-korinbo-katamachi": {
-   "photo": {
-    "file": "kanazawa-korinbo-katamachi-070e2dda.jpg",
-    "name": "Korinbo & Katamachi Shopping District",
-    "city": "Kanazawa",
-    "author": "Nryate",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:K%C5%8Drinb%C5%8D_Crossing.jpg"
-   }
-  },
-  "kanazawa-kuroyuri-oden": {
-   "photo": {
-    "file": "kanazawa-kuroyuri-oden-485691b5.jpg",
-    "name": "Kuroyuri (Kanazawa Oden)",
-    "city": "Kanazawa",
-    "author": "Ryohei Noda",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kuroyuri_(54143131171).jpg"
-   }
-  },
-  "kanazawa-myoryu-ji": {
-   "photo": {
-    "file": "kanazawa-myoryu-ji-cc4bbfbf.jpg",
-    "name": "Myoryu-ji (Ninja Temple)",
-    "city": "Kanazawa",
-    "author": "Irina Gelbukh",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Ninja-dera_1.jpg"
-   }
-  },
-  "kanazawa-nagamachi-samurai": {
-   "photo": {
-    "file": "kanazawa-nagamachi-samurai-05954810.jpg",
-    "name": "Nagamachi Samurai District",
-    "city": "Kanazawa",
-    "author": "Koichi Oda",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Nagamachi_buke_yashiki_-_samurai_residence_in_Kanazawa_-_Flickr_-_odako1_(1).jpg"
-   }
-  },
-  "kanazawa-national-crafts-museum": {
-   "photo": {
-    "file": "kanazawa-national-crafts-museum-5e6d7a93.jpg",
-    "name": "National Crafts Museum (Kokuritsu Kogeikan)",
-    "city": "Kanazawa",
-    "author": "J o",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:National_Crafts_Museum_in_Kanazawa_20201116-001.jpg"
-   }
-  },
-  "kanazawa-nishi-chaya": {
-   "photo": {
-    "file": "kanazawa-nishi-chaya-9b8ce419.jpg",
-    "name": "Nishi Chaya District",
-    "city": "Kanazawa",
-    "author": "金沢市",
-    "license": "CC BY 2.1 jp",
-    "page": "https://commons.wikimedia.org/wiki/File:Nishichayagai003.jpg"
-   }
-  },
-  "kanazawa-noh-museum": {
-   "photo": {
-    "file": "kanazawa-noh-museum-338b598c.jpg",
-    "name": "Kanazawa Noh Museum",
-    "city": "Kanazawa",
-    "author": "Saigawasakurabashi",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa_Noh_Museum03.jpg"
-   }
-  },
-  "kanazawa-nomura-samurai-house": {
-   "photo": {
-    "file": "kanazawa-nomura-samurai-house-69c94040.jpg",
-    "name": "Nomura-ke Samurai Residence",
-    "city": "Kanazawa",
-    "author": "Motokoka",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Japanese_garden_at_Nomura-ke.jpg"
-   }
-  },
-  "kanazawa-omicho-market": {
-   "photo": {
-    "file": "kanazawa-omicho-market-6e01315f.jpg",
-    "name": "Omicho Market",
-    "city": "Kanazawa",
-    "author": "DimiTalen",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Omicho_covered_market_western_entrance,_Kanazawa,_2016.jpg"
-   }
-  },
-  "kanazawa-oyama-shrine": {
-   "photo": {
-    "file": "kanazawa-oyama-shrine-01203799.jpg",
-    "name": "Oyama Shrine",
-    "city": "Kanazawa",
-    "author": "cattan2011",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Oyama_Shrine,_Kanazawa;_June_2016_(06).jpg"
-   }
-  },
-  "kanazawa-seisonkaku-villa": {
-   "photo": {
-    "file": "kanazawa-seisonkaku-villa-f1654416.jpg",
-    "name": "Seisonkaku Villa",
-    "city": "Kanazawa",
-    "author": "KimonBerlin",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Seisonkaku_Villa_(2440217604).jpg"
-   }
-  },
-  "kanazawa-shiguretei": {
-   "photo": {
-    "file": "kanazawa-shiguretei-18bc3ff8.jpg",
-    "name": "Shiguretei Tea House (Kenroku-en)",
-    "city": "Kanazawa",
-    "author": "Oilstreet",
-    "license": "CC BY 2.5",
-    "page": "https://commons.wikimedia.org/wiki/File:Kenrokuen10-r.jpg"
-   }
-  },
-  "kanazawa-shima-geisha-house": {
-   "photo": {
-    "file": "kanazawa-shima-geisha-house-e9cdb2dc.jpg",
-    "name": "Shima Geisha House & Kanten-an Tearoom",
-    "city": "Kanazawa",
-    "author": "epicureanism",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Ochaya_Shima,_Kanazawa_-_May_18,_2015.jpg"
-   }
-  },
-  "kanazawa-station-tsuzumi-mon": {
-   "photo": {
-    "file": "kanazawa-station-tsuzumi-mon-2882e53c.jpg",
-    "name": "Kanazawa Station & Tsuzumi-mon Gate",
-    "city": "Kanazawa",
-    "author": "MaedaAkihiko",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kanazawa-STA_Tsuzumi-mon.jpg"
-   }
-  },
-  "kanazawa-turban-curry": {
-   "photo": {
-    "file": "kanazawa-turban-curry-a0b94efc.jpg",
-    "name": "Turban Curry Honten (Kanazawa Curry)",
-    "city": "Kanazawa",
-    "author": "博柳",
-    "license": "CC BY 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E3%82%BF%E3%83%BC%E3%83%90%E3%83%B3%E3%82%AB%E3%83%AC%E3%83%BC%E6%9C%AC%E5%BA%97_-_panoramio.jpg"
-   }
-  },
-  "kanazawa-utatsuyama-viewpoint": {
-   "photo": {
-    "file": "kanazawa-utatsuyama-viewpoint-700c2b46.jpg",
-    "name": "Utatsuyama Park & Boryodai Viewpoint",
-    "city": "Kanazawa",
-    "author": "金沢市",
-    "license": "CC BY 2.1 jp",
-    "page": "https://commons.wikimedia.org/wiki/File:%E5%8D%AF%E8%BE%B0%E5%B1%B1%E5%85%AC%E5%9C%92%EF%BC%94.jpg"
-   }
-  },
-  "kinosaki-genbudo-cave": {
-   "fields": {
-    "address": "1347 Akaishi, Toyooka, Hyogo"
-   },
-   "source": "https://genbudo-park.jp/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kinosaki-takeda-castle-ruins": {
-   "fields": {
-    "address": "Takeda, Wadayama-cho, Asago, Hyogo"
-   },
-   "source": "https://kunishitei.bunka.go.jp/heritage/detail/401/1874",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kobe-nunobiki-herb-gardens": {
-   "fields": {
-    "address": "1-4-3 Kitano-cho, Chuo-ku, Kobe 650-0002"
-   },
-   "source": "https://www.kobeherb.com/infomation/hours_fare/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kobe-taiko-no-yu": {
-   "fields": {
-    "address": "292-2 Ikenojiri, Arima-cho, Kita-ku, Kobe, Hyogo 651-1401, Japan"
-   },
-   "source": "https://www.hankyu-hotel.com/en/hotel/ch/arima/access",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-arabica-higashiyama": {
-   "photo": {
-    "file": "kyoto-arabica-higashiyama-12b1ccfa.jpg",
-    "name": "% ARABICA Kyoto Higashiyama",
-    "city": "Kyoto",
-    "author": "Takumi Ota",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%25_Arabica_Kyoto_Higashiyama_by_Takumi_Ota.jpg"
-   }
-  },
-  "kyoto-demachi-futaba-mochi": {
-   "photo": {
-    "file": "kyoto-demachi-futaba-mochi-7cca8b0a.jpg",
-    "name": "Demachi Futaba Mochi",
-    "city": "Kyoto",
-    "author": "Kykk wiki",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Mamemochi_futaba.jpg"
-   }
-  },
-  "kyoto-fufu-no-yu-onsen": {
-   "fields": {
-    "address": "1 Arashiyama Kamikawaracho, Nishikyo-ku, Kyoto 616-0001, Japan"
-   },
-   "source": "https://dormy-hotels.com/spa/fufu/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   },
-   "photo": {
-    "file": "kyoto-fufu-no-yu-onsen-559ff9d3.jpg",
-    "name": "Fufu no Yu Onsen",
-    "city": "Kyoto",
-    "author": "経済特区",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%AC%E9%83%BD%E5%B5%90%E5%B1%B1%E6%B8%A9%E6%B3%89%E6%B9%AF%E6%B5%B4%E3%81%BF%E5%87%A6%E9%A2%A8%E9%A2%A8%E3%81%AE%E6%B9%AFIMG_20241014_162335.jpg"
-   }
-  },
-  "kyoto-honke-daiichi-asahi-ramen": {
-   "photo": {
-    "file": "kyoto-honke-daiichi-asahi-ramen-1565256c.jpg",
-    "name": "Honke Daiichi Asahi Ramen",
-    "city": "Kyoto",
-    "author": "Kansai explorer at Japanese Wikipedia",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kyoto-Daiichiasahi.JPG"
-   }
-  },
-  "kyoto-ichikawaya-coffee": {
-   "photo": {
-    "file": "kyoto-ichikawaya-coffee-851a4dba.jpg",
-    "name": "Ichikawaya Coffee",
-    "city": "Kyoto",
-    "author": "Kykk wiki",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:FruitsSandwich_Ichikawaya.jpg"
-   }
-  },
-  "kyoto-kagizen-yoshifusa": {
-   "photo": {
-    "file": "kyoto-kagizen-yoshifusa-2487e84a.jpg",
-    "name": "Kagizen Yoshifusa",
-    "city": "Kyoto",
-    "author": "Kykk wiki",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kagizen_kuzukiri.jpg"
-   }
-  },
-  "kyoto-kamo-river": {
-   "photo": {
-    "file": "kyoto-kamo-river-339e29cb.jpg",
-    "name": "Kamo River Promenade (Kamogawa)",
-    "city": "Kyoto",
-    "author": "Jonashtand",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:202506_Overlooking_Kamo_River_on_Shij%C5%8D_%C5%8Chashi_01.jpg"
-   }
-  },
-  "kyoto-kichi-kichi-omurice": {
-   "photo": {
-    "file": "kyoto-kichi-kichi-omurice-88ab4ec3.jpg",
-    "name": "Kichi Kichi Omurice",
-    "city": "Kyoto",
-    "author": "City Foodsters",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kichi_Kichi_Omurice,_Kyoto_Prefecture;_August_2020_(13).jpg"
-   }
-  },
-  "kyoto-kurama-onsen": {
-   "photo": {
-    "file": "kyoto-kurama-onsen-d7e07b4a.jpg",
-    "name": "Kurama Onsen",
-    "city": "Kyoto",
-    "author": "Maarten Heerlien from Voorschoten, The Netherlands",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Road_to_Kurama-onsen_(48885565266).jpg"
-   }
-  },
-  "kyoto-kyoto-tower": {
-   "fields": {
-    "address": "721-1 Higashishiokoji-cho, Karasuma-dori Shichijo-sagaru, Shimogyo-ku, Kyoto 600-8216 Japan",
-    "city": "Kyoto",
-    "country": "Japan"
-   },
-   "source": "https://www.kyoto-tower.jp/en/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "neon-check",
-    "model": "gemini-pro-orchestrator-neon"
-   }
-  },
-  "kyoto-pontocho-alley": {
-   "photo": {
-    "file": "kyoto-pontocho-alley-6b66d58a.jpg",
-    "name": "Pontocho Alley",
-    "city": "Kyoto",
-    "author": "Wolfiewolf from Pontocho street in Nakagyo, Kyoto",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Pontocho_by_Wolfiewolf_in_Nabeyacho,_Kyoto.jpg"
-   }
-  },
-  "kyoto-sagano-romantic-train": {
-   "fields": {
-    "address": "Sagatenryuji Kurumamichicho, Ukyo Ward, Kyoto 616-8373, Japan"
-   },
-   "source": "https://www.sagano-kanko.co.jp/en/station/saga/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-saryo-tsujiri-gion": {
-   "photo": {
-    "file": "kyoto-saryo-tsujiri-gion-37c1564d.jpg",
-    "name": "Saryo Tsujiri Gion",
-    "city": "Kyoto",
-    "author": "User: (WT-shared) Shirakawa-yobune at wts wikivoyage",
-    "license": "CC BY-SA 1.0",
-    "page": "https://commons.wikimedia.org/wiki/File:KyotoTsujiri.jpg"
-   }
-  },
-  "kyoto-smart-coffee": {
-   "photo": {
-    "file": "kyoto-smart-coffee-2419d1a2.jpg",
-    "name": "Smart Coffee",
-    "city": "Kyoto",
-    "author": "akira yamada from Yokohama, Japan",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Pancakes,_%22Smart_Coffee%22,_Ky%C5%8Dto.jpg"
-   }
-  },
-  "kyoto-station-skyway": {
-   "photo": {
-    "file": "kyoto-station-skyway-bd618580.jpg",
-    "name": "Kyoto Station Building & Skyway",
-    "city": "Kyoto",
-    "author": "掬茶",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Skyway_of_Kyoto_Station_Building_at_night_20260921a.jpg"
-   }
-  },
-  "kyoto-teamlab-biovortex-kyoto": {
-   "fields": {
-    "address": "21-5 Higashiiwamotocho, Higashikujo, Minami-ku, Kyoto, Japan"
-   },
-   "source": "https://www.teamlab.art/jp/e/kyoto/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "kyoto-uzumasa-kyoto-village": {
-   "fields": {
-    "address": "10 Higashi Hachiokacho, Uzumasa, Ukyo Ward, Kyoto City, Kyoto, Japan"
-   },
-   "source": "https://en.eigamura.com/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "nagoya-atsuta-horaiken": {
-   "photo": {
-    "file": "nagoya-atsuta-horaiken-193d6c99.jpg",
-    "name": "Atsuta Horaiken (Hitsumabushi)",
-    "city": "Nagoya",
-    "author": "whity",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Atsuta_Horaiken_20220108-01.jpg"
-   }
-  },
-  "nagoya-furaibo-sakae": {
-   "photo": {
-    "file": "nagoya-furaibo-sakae-a7b28f89.jpg",
-    "name": "Furaibo Sakae (Original Tebasaki)",
-    "city": "Nagoya",
-    "author": "HQA02330",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Furaibo-Sakae4-Nagoya.jpg"
-   }
-  },
-  "nagoya-ghibli-park": {
-   "photo": {
-    "file": "nagoya-ghibli-park-e39eb840.jpg",
-    "name": "Ghibli Park",
-    "city": "Nagoya",
-    "author": "lumoplank",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Ghibli_Park_-_GhibliPark285.jpg"
-   }
-  },
-  "nagoya-higashiyama-zoo": {
-   "photo": {
-    "file": "nagoya-higashiyama-zoo-5f193b44.jpg",
-    "name": "Higashiyama Zoo & Botanical Gardens",
-    "city": "Nagoya",
-    "author": "Tomio344456",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Higashiyama_Zoo_%26_Botanical_Gardens_Main_Gate_(2),_Kameiri_Tashiro-cho_Chikusa_Ward_Nagoya_2021.jpg"
-   }
-  },
-  "nagoya-jr-gate-tower": {
-   "photo": {
-    "file": "nagoya-jr-gate-tower-d11651ac.jpg",
-    "name": "JR Central Towers & Takashimaya Gate Tower Mall",
-    "city": "Nagoya",
-    "author": "Tomio344456",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:View_of_JR_Central_Towers,_Meieki_3-chome,_Nakamura_Ward_Nagoya_City_2023.jpg"
-   }
-  },
-  "nagoya-kakuozan-nittaiji": {
-   "photo": {
-    "file": "nagoya-kakuozan-nittaiji-d8b9b92d.jpg",
-    "name": "Kakuozan Nittai-ji Temple",
-    "city": "Nagoya",
-    "author": "Asturio Cantabrio",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kakuozan_Nittai-ji_sanmon_2024-04_ac_(1).jpg"
-   }
-  },
-  "nagoya-konparu-osu": {
-   "photo": {
-    "file": "nagoya-konparu-osu-3dfb936a.jpg",
-    "name": "Konparu Osu Main Store",
-    "city": "Nagoya",
-    "author": "Asturio Cantabrio",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Konparu_Osu_Shop_2021-07_ac_(2).jpg"
-   }
-  },
-  "nagoya-legoland-japan": {
-   "photo": {
-    "file": "nagoya-legoland-japan-2199ebfc.jpg",
-    "name": "LEGOLAND Japan Resort",
-    "city": "Nagoya",
-    "author": "KKPCW（Kyu3）",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Panorama_photo_of_Legoland_Japan_and_Sea_Life_Nagoya.jpg"
-   }
-  },
-  "nagoya-miya-kishimen": {
-   "photo": {
-    "file": "nagoya-miya-kishimen-3dd7c800.jpg",
-    "name": "Miya Kishimen Jingu-ten",
-    "city": "Nagoya",
-    "author": "円周率３パーセント",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Miya_Shoji_Headquarter_20150517.JPG"
-   }
-  },
-  "nagoya-oasis-21": {
-   "photo": {
-    "file": "nagoya-oasis-21-82101492.jpg",
-    "name": "Oasis 21 (Spaceship-Aqua)",
-    "city": "Nagoya",
-    "author": "Alpsdake",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Oasis_21.JPG"
-   }
-  },
-  "nagoya-osu-shopping-street": {
-   "photo": {
-    "file": "nagoya-osu-shopping-street-056886e3.jpg",
-    "name": "Osu Shopping District",
-    "city": "Nagoya",
-    "author": "Tomio344456",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:View_of_Osu_Intersection_%26_Monzen-cho-Dori_St.,_Monzen-cho_Naka_Ward_Nagoya_2022.jpg"
-   }
-  },
-  "nagoya-science-museum": {
-   "photo": {
-    "file": "nagoya-science-museum-643bf87f.jpg",
-    "name": "Nagoya City Science Museum",
-    "city": "Nagoya",
-    "author": "Tomio344456",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Nagoya_Cty_Science_Museum_01,_Sakae_Naka_Ward_Nagoya_2020.jpg"
-   }
-  },
-  "nagoya-sekai-no-yamachan": {
-   "photo": {
-    "file": "nagoya-sekai-no-yamachan-06e30f5b.jpg",
-    "name": "Sekai no Yamachan Honten (Tebasaki)",
-    "city": "Nagoya",
-    "author": "HQA02330",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Sekai-no-yamachan-honten-Sakae-Nagoya.jpg"
-   }
-  },
-  "nagoya-shikemichi": {
-   "photo": {
-    "file": "nagoya-shikemichi-17033b72.jpg",
-    "name": "Shikemichi & Endoji Shotengai",
-    "city": "Nagoya",
-    "author": "KKPCW",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Stone_monument_of_Shikemichi.jpg"
-   }
-  },
-  "nagoya-toyota-automobile-museum": {
-   "photo": {
-    "file": "nagoya-toyota-automobile-museum-a9c0751b.jpg",
-    "name": "Toyota Automobile Museum",
-    "city": "Nagoya",
-    "author": "Morio",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Toyota_Automobile_Museum_2013_September.jpg"
-   }
-  },
-  "nara-gango-ji": {
-   "photo": {
-    "file": "nara-gango-ji-c5cbbd8a.jpg",
-    "name": "Gango-ji Temple",
-    "city": "Nara",
-    "author": "Bernard Gagnon",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Gango-ji_Gokurakubo.jpg"
-   }
-  },
-  "nara-hase-dera": {
-   "photo": {
-    "file": "nara-hase-dera-b324e1d4.jpg",
-    "name": "Hase-dera Temple",
-    "city": "Nara",
-    "author": "663highland",
-    "license": "CC BY 2.5",
-    "page": "https://commons.wikimedia.org/wiki/File:Hasedera_Sakurai_Nara_pref58s5s4272.jpg"
-   }
-  },
-  "nara-higashimuki-shopping-street": {
-   "photo": {
-    "file": "nara-higashimuki-shopping-street-3350cb81.jpg",
-    "name": "Higashimuki Shopping Street",
-    "city": "Nara",
-    "author": "Kochizufan",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Higashimuki_Mall_in_Nara.jpg"
-   }
-  },
-  "nara-kasugayama-primeval-forest": {
-   "photo": {
-    "file": "nara-kasugayama-primeval-forest-5d3db37b.jpg",
-    "name": "Kasugayama Primeval Forest",
-    "city": "Nara",
-    "author": "ミス テルジ",
-    "license": "CC BY 2.1 jp",
-    "page": "https://commons.wikimedia.org/wiki/File:Kasugayama_Primeval_Forest_02.jpg"
-   }
-  },
-  "nara-kuruminoki": {
-   "photo": {
-    "file": "nara-kuruminoki-890b6047.jpg",
-    "name": "Kuruminoki",
-    "city": "Nara",
-    "author": "Degueulasse",
-    "license": "CC BY 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:KURUMINOKI_20141001.jpg"
-   }
-  },
-  "nara-manyo-botanical-garden": {
-   "photo": {
-    "file": "nara-manyo-botanical-garden-aa0f1323.jpg",
-    "name": "Manyo Botanical Garden (Kasuga Taisha)",
-    "city": "Nara",
-    "author": "Mx. Granger",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Manyo_Botanical_Garden,_Nara_3.jpg"
-   }
-  },
-  "nara-naramachi-lattice-house": {
-   "photo": {
-    "file": "nara-naramachi-lattice-house-1df917dd.jpg",
-    "name": "Naramachi Lattice House",
-    "city": "Nara",
-    "author": "Y.yoshiaki",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Koushinoie_nara1.jpg"
-   }
-  },
-  "nara-sarusawa-pond": {
-   "photo": {
-    "file": "nara-sarusawa-pond-dd5f332a.jpg",
-    "name": "Sarusawa Pond",
-    "city": "Nara",
-    "author": "663highland",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:170930_Sarusawaike_Nara_Japan01s3.jpg"
-   }
-  },
-  "nara-todai-ji-museum": {
-   "photo": {
-    "file": "nara-todai-ji-museum-dc240e14.jpg",
-    "name": "Todai-ji Museum",
-    "city": "Nara",
-    "author": "Abasaa",
-    "license": "Public domain",
-    "page": "https://commons.wikimedia.org/wiki/File:Todaiji_Culture_Center.JPG"
-   }
-  },
-  "nara-ukimido-pavilion": {
-   "photo": {
-    "file": "nara-ukimido-pavilion-a13017ed.jpg",
-    "name": "Ukimido Pavilion (Sagi Pond)",
-    "city": "Nara",
-    "author": "Benh LIEU SONG from Torcy, France",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Ukimido_Pavilion_(30927592927).jpg"
-   }
-  },
-  "osaka-abeno-harukas": {
-   "fields": {
-    "address": "1-1-43 Abenosuji, Abeno-ku, Osaka, Japan"
-   },
-   "source": "https://www.abenoharukas-300.jp/en/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-chibo-okonomiyaki": {
-   "photo": {
-    "file": "osaka-chibo-okonomiyaki-5594213b.jpg",
-    "name": "Chibo Okonomiyaki",
-    "city": "Osaka",
-    "author": "Mr.ちゅらさん",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Okonomiyaki_Chibo_Sennichimae.jpg"
-   }
-  },
-  "osaka-hokkyokusei-omurice": {
-   "photo": {
-    "file": "osaka-hokkyokusei-omurice-891802a8.jpg",
-    "name": "Hokkyokusei Omurice",
-    "city": "Osaka",
-    "author": "Richard, enjoy my life!",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E6%A5%B5%E6%98%9F_(17400366753).jpg"
-   }
-  },
-  "osaka-ichiran-ramen-dotonbori": {
-   "photo": {
-    "file": "osaka-ichiran-ramen-dotonbori-f8707db9.jpg",
-    "name": "Ichiran Ramen Dotonbori",
-    "city": "Osaka",
-    "author": "ryumu from Hakata ramen restaurant Ichiran in Soemon-cho, Chuo, Osaka",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Ichiran_ramen_by_ryumu_in_Soemon-cho,_Osaka.jpg"
-   }
-  },
-  "osaka-jinrui-mina-menrui": {
-   "photo": {
-    "file": "osaka-jinrui-mina-menrui-25e0c40b.jpg",
-    "name": "Jinrui Mina Menrui (Ramen)",
-    "city": "Osaka",
-    "author": "ロマンシュの神様",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E4%BA%BA%E9%A1%9E%E3%81%BF%E3%81%AA%E9%BA%BA%E9%A1%9E2022-2023%E5%B9%B4%E8%B6%8A%E3%81%97%E9%99%90%E5%AE%9A%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3.jpg"
-   }
-  },
-  "osaka-junkissa-american": {
-   "photo": {
-    "file": "osaka-junkissa-american-73d85ef0.jpg",
-    "name": "Junkissa American",
-    "city": "Osaka",
-    "author": "Dick Thomas Johnson",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Cafe_American_(%E7%B4%94%E5%96%AB%E8%8C%B6%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E3%83%B3)_-_1-7-4_D%C5%8Dtonbori,_Chuo,_Osaka,_Japan_(2021-12-11_09.56.57_by_Dick_Thomas_Johnson_@_Flickr_51768257532).jpg"
-   }
-  },
-  "osaka-kamigata-ukiyoe-museum": {
-   "photo": {
-    "file": "osaka-kamigata-ukiyoe-museum-28e93dcc.jpg",
-    "name": "Kamigata Ukiyoe Museum",
-    "city": "Osaka",
-    "author": "hslo",
-    "license": "CC BY-SA 2.0",
-    "page": "https://www.flickr.com/photos/hslo/4671408567"
-   }
-  },
-  "osaka-kids-plaza-osaka": {
-   "fields": {
-    "address": "2-1-7 Ogimachi, Kita-ku, Osaka 530-0025, Japan"
-   },
-   "source": "https://www.kidsplaza.or.jp/info/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-kiji-okonomiyaki": {
-   "photo": {
-    "file": "osaka-kiji-okonomiyaki-6563a793.jpg",
-    "name": "Kiji Okonomiyaki",
-    "city": "Osaka",
-    "author": "Hajime NAKANO from Tokyo, Japan",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%8D%E3%81%98%E6%9C%AC%E5%BA%97(%E6%96%B0%E6%A2%85%E7%94%B0%E9%A3%9F%E5%A0%82%E8%A1%97)_Kiji(Okonomiyaki,_Umeda)_(5253273585).jpg"
-   }
-  },
-  "osaka-kizu-market": {
-   "photo": {
-    "file": "osaka-kizu-market-6b73f217.jpg",
-    "name": "Osaka Kizu Wholesale Market",
-    "city": "Osaka",
-    "author": "m-louis .® from Osaka, Japan",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Kizu_Wholesale_Market_(40473538664).jpg"
-   }
-  },
-  "osaka-kukuru-takoyaki": {
-   "photo": {
-    "file": "osaka-kukuru-takoyaki-ddf14c3f.jpg",
-    "name": "Kukuru Takoyaki",
-    "city": "Osaka",
-    "author": "加茂川の民2",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E3%81%8F%E3%81%8F%E3%82%8B%E3%81%AE%E3%81%9F%E3%81%93%E7%84%BC%E3%81%8D.jpg"
-   }
-  },
-  "osaka-kushikatsu-daruma-shinsekai": {
-   "photo": {
-    "file": "osaka-kushikatsu-daruma-shinsekai-e9a37c2b.jpg",
-    "name": "Kushikatsu Daruma Shinsekai",
-    "city": "Osaka",
-    "author": "Dick Thomas Johnson from Tokyo, Japan",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Kushikatsu_Daruma_(49252548502).jpg"
-   }
-  },
-  "osaka-legoland-discovery-center-osaka": {
-   "fields": {
-    "address": "Tempozan Marketplace 3F, 1-1-10 Kaigandori, Minato-ku, Osaka 552-0022, Japan"
-   },
-   "source": "https://www.legolanddiscoverycenter.com/osaka/en/plan/before-you-visit/how-to-get-here/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-meoto-zenzai": {
-   "photo": {
-    "file": "osaka-meoto-zenzai-6f2f4811.jpg",
-    "name": "Meoto Zenzai",
-    "city": "Osaka",
-    "author": "m-louis .® from Osaka, Japan",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%AB%E5%A9%A6%E5%96%84%E5%93%89_(40428301184).jpg"
-   }
-  },
-  "osaka-nakanoshima-park": {
-   "photo": {
-    "file": "osaka-nakanoshima-park-ef4eb66c.jpg",
-    "name": "Nakanoshima Park & Central Public Hall",
-    "city": "Osaka",
-    "author": "Mc681",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Nakanoshima_Park_in_201411_002.JPG"
-   }
-  },
-  "osaka-nakazakicho": {
-   "photo": {
-    "file": "osaka-nakazakicho-8451fac3.jpg",
-    "name": "Nakazakicho Retro Cafe District",
-    "city": "Osaka",
-    "author": "DVMG",
-    "license": "CC BY 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Nakazakicho_-_panoramio.jpg"
-   }
-  },
-  "osaka-nifrel": {
-   "fields": {
-    "address": "EXPOCITY, 2-1 Senri bampaku koen, Suita-shi, Osaka 565-0826, Japan"
-   },
-   "source": "https://www.nifrel.jp/en/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-santa-maria-bay-cruise": {
-   "photo": {
-    "file": "osaka-santa-maria-bay-cruise-c76f2a98.jpg",
-    "name": "Santa Maria Bay Cruise",
-    "city": "Osaka",
-    "author": "663highland",
-    "license": "CC BY 2.5",
-    "page": "https://commons.wikimedia.org/wiki/File:Osaka_Santa_Maria01n3200.jpg"
-   }
-  },
-  "osaka-shinsaibashi-suji": {
-   "photo": {
-    "file": "osaka-shinsaibashi-suji-bf26987e.jpg",
-    "name": "Shinsaibashi-suji Shopping Street",
-    "city": "Osaka",
-    "author": "Don Ramey Logan",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Shinsaibashi_Suji_Shopping_Street_Osaka_Japan_by_Don_Ramey_Logan.jpg"
-   }
-  },
-  "osaka-solaniwa-onsen": {
-   "fields": {
-    "address": "1-2-3 Benten, Minato-ku, Osaka"
-   },
-   "source": "https://solaniwa.com/en-us/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "helium-research",
-    "model": "gemini-helium-high"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "osaka-tombori-river-cruise": {
-   "photo": {
-    "file": "osaka-tombori-river-cruise-88ab1d12.jpg",
-    "name": "Tombori River Cruise",
-    "city": "Osaka",
-    "author": "Tokumeigakarinoaoshima",
-    "license": "CC0",
-    "page": "https://commons.wikimedia.org/wiki/File:Dotonbori_river_cruise.JPG"
-   }
-  },
-  "shiga-miho-museum": {
-   "fields": {
-    "address": "300 Momodani, Tashiro, Shigaraki, Koka, Shiga 529-1814, Japan"
-   },
-   "source": "https://www.miho.jp/en/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "shiga-shirahige-shrine": {
-   "fields": {
-    "address": "215 Ukawa, Takashima, Shiga"
-   },
-   "source": "https://shirahigejinja.com/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "takayama-ajikura-tengoku": {
-   "photo": {
-    "file": "takayama-ajikura-tengoku-9354ef1b.jpg",
-    "name": "Ajikura Tengoku (Hida Beef Yakiniku)",
-    "city": "Takayama",
-    "author": "fullfen666",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E3%80%90%E6%97%A5%E6%9C%AC%E5%B2%90%E9%98%9C%E9%AB%98%E5%B1%B1%E7%BE%8E%E9%A3%9F%E3%80%91%E5%91%B3%E8%97%8F%E5%A4%A9%E5%9C%8B_(32136804394).jpg"
-   }
-  },
-  "takayama-funasaka-sake": {
-   "photo": {
-    "file": "takayama-funasaka-sake-d6fd1a0b.jpg",
-    "name": "Funasaka Sake Brewery & Tasting Bar",
-    "city": "Takayama",
-    "author": "Kat Clay from Sydney, Australia",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Sake_shop_-Takayama.jpg"
-   }
-  },
-  "takayama-hida-furukawa": {
-   "photo": {
-    "file": "takayama-hida-furukawa-076b59c8.jpg",
-    "name": "Hida-Furukawa Old Town & Seto Canal",
-    "city": "Takayama",
-    "author": "Asturio Cantabrio",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Hida_Furukawa_Seto_river_ac.jpg"
-   }
-  },
-  "takayama-hida-great-limestone-cave": {
-   "photo": {
-    "file": "takayama-hida-great-limestone-cave-e7f28b51.jpg",
-    "name": "Hida Great Limestone Cave",
-    "city": "Takayama",
-    "author": "Ryōmen-sukunaI",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:GifuCaveTakayama.jpg"
-   }
-  },
-  "takayama-higashiyama-walking-course": {
-   "photo": {
-    "file": "takayama-higashiyama-walking-course-aabea9a3.jpg",
-    "name": "Higashiyama Walking Course",
-    "city": "Takayama",
-    "author": "Sjaak Kempe from Groningen, The Netherlands",
-    "license": "CC BY 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:20131010_55_Takayama_-_Higashiyama_Walking_Course_(10491226244).jpg"
-   }
-  },
-  "takayama-hirayu-great-falls": {
-   "photo": {
-    "file": "takayama-hirayu-great-falls-78919fc6.jpg",
-    "name": "Hirayu Great Falls (Hirayu Otaki)",
-    "city": "Takayama",
-    "author": "photo: Qurren ( talk ) Taken with Canon IXY 10S (Digital IXUS 210)",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Hirayu_Falls_1.jpg"
-   }
-  },
-  "takayama-kusakabe-folk-museum": {
-   "photo": {
-    "file": "takayama-kusakabe-folk-museum-de4ca72e.jpg",
-    "name": "Kusakabe Folk Museum",
-    "city": "Takayama",
-    "author": "663highland",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:260922_Kusakabe_House_Takayama_Japan02s3.jpg"
-   }
-  },
-  "takayama-shiroyama-park": {
-   "photo": {
-    "file": "takayama-shiroyama-park-08cc00d5.jpg",
-    "name": "Shiroyama Park (Takayama Castle Ruins)",
-    "city": "Takayama",
-    "author": "投稿者",
-    "license": "CC BY-SA 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Statue_of_Kanamori_Nagachika.jpg"
-   }
-  },
-  "takayama-shiroyama-viewpoint-shirakawago": {
-   "photo": {
-    "file": "takayama-shiroyama-viewpoint-shirakawago-022056d4.jpg",
-    "name": "Shiroyama Viewpoint (Shirakawa-go)",
-    "city": "Takayama",
-    "author": "Alpsdake",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Shirakawa-go_(2017-07-22).jpg"
-   }
-  },
-  "takayama-showa-kan": {
-   "photo": {
-    "file": "takayama-showa-kan-1dbc3430.jpg",
-    "name": "Takayama Showa-kan Museum",
-    "city": "Takayama",
-    "author": "R. Fred Williams",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:%E9%AB%98%E5%B1%B1%E6%98%AD%E5%92%8C%E9%A4%A8_(41691517394).jpg"
-   }
-  },
-  "takayama-yatai-kaikan": {
-   "photo": {
-    "file": "takayama-yatai-kaikan-ca79b1d9.jpg",
-    "name": "Takayama Festival Floats Exhibition Hall (Yatai Kaikan)",
-    "city": "Takayama",
-    "author": "大野 一将",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Takayama_festival_floats_exhibition_hall,_Takayama,_2015.jpg"
-   }
-  },
-  "takayama-yoshijima-heritage-house": {
-   "photo": {
-    "file": "takayama-yoshijima-heritage-house-30e82659.jpg",
-    "name": "Yoshijima Heritage House",
-    "city": "Takayama",
-    "author": "大野 一将",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Yoshijima_heritage_house,_Takayama,_2022.jpg"
-   }
-  },
-  "tokyo-senso-ji": {
-   "fields": {
-    "address": "2-3-1 Asakusa, Taito City, Tokyo"
-   },
-   "source": "https://www.senso-ji.jp/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "vn-bana-hills": {
-   "fields": {
-    "address": "Ba Na Commune, Da Nang City, Vietnam"
-   },
-   "source": "https://sunworld.vn/en/banahills/contact-us",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "wakayama-adventure-world": {
-   "fields": {
-    "address": "2399 Katata, Shirahama, Nishimuro District, Wakayama"
-   },
-   "source": "https://www.aws-s.com/guide/access/",
-   "checked": "2026-12-26",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
-  },
-  "wakayama-kongobu-ji": {
-   "fields": {
-    "address": "132 Koyasan, Koya, Ito District, Wakayama"
-   },
-   "source": "https://www.koyasan.or.jp/access/",
-   "checked": "2026-12-25",
-   "researched_by": {
-    "agent": "sonnet-research",
-    "model": "claude-sonnet"
-   },
-   "checked_by": {
-    "agent": "helium-check",
-    "model": "gemini-helium-high"
-   }
+  "version": 1,
+  "places": {
+    "awaji-awaji-farm-park-england-hill": {
+      "fields": {
+        "address": "1401 Yagiyogikami, Minamiawaji, Hyogo"
+      },
+      "source": "https://www.england-hill.com/price/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "awaji-nijigen-no-mori": {
+      "fields": {
+        "address": "2425-2 Kusumoto, Awaji, Hyogo"
+      },
+      "source": "https://nijigennomori.com/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "da-nang-mikazuki-water-park": {
+      "fields": {
+        "address": "Xuan Thieu Tourism Area, Nguyen Tat Thanh Street, Hai Van Ward, Da Nang"
+      },
+      "source": "https://mikazuki.com.vn/en/contact.html",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "da-nang-than-tai-hot-springs": {
+      "fields": {
+        "address": "Phu Tuc Village, Hoa Vang Commune, Da Nang, Vietnam"
+      },
+      "source": "https://nuithantai.vn/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "himeji-engyo-ji-mount-shosha": {
+      "fields": {
+        "address": "2968 Shosha, Himeji, Hyogo"
+      },
+      "source": "https://www.shosha.or.jp/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "himeji-himeji-castle": {
+      "fields": {
+        "address": "68 Honmachi, Himeji, Hyogo 670-0012"
+      },
+      "source": "https://www.city.himeji.lg.jp/castle/0000007671.html",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "himeji-himeji-central-park": {
+      "fields": {
+        "address": "1434 Kodani, Toyotomi-cho, Himeji, Hyogo 679-2121, Japan"
+      },
+      "source": "https://www.central-park.co.jp/access-en/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "himeji-koko-en-garden": {
+      "fields": {
+        "address": "68 Honmachi, Himeji, Hyogo"
+      },
+      "source": "https://www.himeji-machishin.jp/ryokka/kokoen/guidance/index.html",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-akigami-ice-forest": {
+      "fields": {
+        "address": "355 Kurumijima, Asahi-cho, Takayama, Gifu 509-3313, Japan"
+      },
+      "source": "https://hyotenkanomori.net/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-arabica-arashiyama": {
+      "fields": {
+        "address": "3-47, Sagatenryuji Susukinobabacho, Ukyo-ku, Kyoto 616-8385 Japan",
+        "city": "Kyoto",
+        "country": "Japan"
+      },
+      "source": "https://arabica.com/design/kyoto-arashiyama",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "neon-research",
+        "model": "gemini-pro-orchestrator-neon"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "jp-biwako-hakodateyama": {
+      "fields": {
+        "address": "Hiokimae, Imazu-cho, Takashima, Shiga 520-1655"
+      },
+      "source": "https://www.hakodateyama.com/winter/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-biwako-valley": {
+      "fields": {
+        "address": "1547-1 Kido, Otsu, Shiga"
+      },
+      "source": "https://www.biwako-valley.com/w_season/openclose/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-gion-setsubun": {
+      "fields": {
+        "address": "Gion-machi Kitagawa, Higashiyama-ku, Kyoto, Japan",
+        "city": "Kyoto",
+        "country": "Japan"
+      },
+      "source": "https://en.kamogawa-odori.com/event/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "neon-research",
+        "model": "gemini-pro-orchestrator-neon"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "jp-godaimatsu": {
+      "fields": {
+        "address": "686-131 Dorogawa, Tenkawa-mura, Yoshino-gun, Nara 638-0431, Japan"
+      },
+      "source": "https://www.vill.tenkawa.nara.jp/tourism/spot/5164/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-hida-ice-gorge": {
+      "fields": {
+        "address": "1147 Hiyomo, Nyukawacho, Takayama, Gifu Prefecture 506-2256, Japan"
+      },
+      "source": "https://www.syonyudo.com/en/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-hiei": {
+      "fields": {
+        "address": "4220 Sakamoto-honmachi, Otsu, Shiga 520-0116, Japan"
+      },
+      "source": "https://www.hieizan.or.jp/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "neon-research",
+        "model": "gemini-pro-orchestrator-neon"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "jp-hozugawa-river": {
+      "fields": {
+        "address": "2 Shimonakajima, Hozu-cho, Kameoka, Kyoto 621-0005, Japan"
+      },
+      "source": "https://www.hozugawakudari.jp/target/car",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "neon-research",
+        "model": "gemini-pro-orchestrator-neon"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "jp-miyama-lantern": {
+      "fields": {
+        "address": "Kita, Miyama Town, Nantan City, Kyoto Prefecture 601-0712, Japan",
+        "city": "Kyoto",
+        "country": "Japan"
+      },
+      "source": "https://miyamanavi.com/en/event/yukitouro",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "neon-research",
+        "model": "gemini-pro-orchestrator-neon"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "jp-nabana-no-sato": {
+      "fields": {
+        "address": "270 Urushibata, Komae, Nagashima-cho, Kuwana, Mie, Japan"
+      },
+      "source": "https://www.nagashima-onsen.co.jp/nabana/illumination/index.html",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "sonnet-check",
+        "model": "claude-sonnet"
+      }
+    },
+    "jp-nagoya-castle": {
+      "fields": {
+        "address": "1-1 Honmaru, Naka-ku, Nagoya, Japan"
+      },
+      "source": "https://www.nagoyajo.city.nagoya.jp/info/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "sonnet-check",
+        "model": "claude-sonnet"
+      }
+    },
+    "jp-nagoya-mirai-tower": {
+      "fields": {
+        "address": "3-6-15 Nishiki, Naka-ku, Nagoya, Japan"
+      },
+      "source": "https://www.nagoya-tv-tower.co.jp/event/star-illumination-2026/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "sonnet-check",
+        "model": "claude-sonnet"
+      }
+    },
+    "jp-nagoya-washi-illusion": {
+      "fields": {
+        "address": "1-19-30 Aoi, Higashi-ku, Nagoya, Aichi 461-0004, Japan"
+      },
+      "source": "https://www.mazak-art.com/english/information.php",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-osaka-castle-illuminage": {
+      "fields": {
+        "address": "Nishinomaru Garden, Osaka Castle Park, Chuo-ku, Osaka, Japan"
+      },
+      "source": "https://illuminagegroup.com/ja/events/osaka/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "sonnet-check",
+        "model": "claude-sonnet"
+      }
+    },
+    "jp-ryozen": {
+      "fields": {
+        "city": "Kyoto",
+        "country": "Japan",
+        "address": "1 Ryozen-cho, Seikanji, Higashiyama-ku, Kyoto 605-0861, Japan"
+      },
+      "source": "http://gokoku.or.jp/home/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "neon-research",
+        "model": "gemini-pro-orchestrator-neon"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "jp-setsubun-mantoro": {
+      "fields": {
+        "address": "160 Kasugano-cho Nara-shi 630-8212, Japan"
+      },
+      "source": "https://www.kasugataisha.or.jp/en/about_en/basic/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-shinhotaka-snowshoe": {
+      "fields": {
+        "address": "Shinhotaka Onsen, Okuhida Onsenkyo, Takayama City, Gifu 506-1421, Japan"
+      },
+      "source": "https://shinhotaka-ropeway.jp/en/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-shirakawago": {
+      "fields": {
+        "address": "Ogimachi, Shirakawa-mura, Ono-gun, Gifu 501-5627, Japan"
+      },
+      "source": "https://shirakawa-go.gr.jp/en/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "sonnet-check",
+        "model": "claude-sonnet"
+      }
+    },
+    "jp-teamlab-osaka": {
+      "fields": {
+        "address": "Nagai Botanical Garden, 1-23 Nagaikoen, Higashisumiyoshi-ku, Osaka 546-0034, Japan"
+      },
+      "source": "https://botanical-garden.nagai-park.jp/guide/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "jp-uji": {
+      "fields": {
+        "address": "116 Uji Renge, Uji City, Kyoto 611-0021, Japan"
+      },
+      "source": "https://www.byodoin.or.jp/en/guide/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kinosaki-genbudo-cave": {
+      "fields": {
+        "address": "1347 Akaishi, Toyooka, Hyogo"
+      },
+      "source": "https://genbudo-park.jp/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kinosaki-takeda-castle-ruins": {
+      "fields": {
+        "address": "Takeda, Wadayama-cho, Asago, Hyogo"
+      },
+      "source": "https://kunishitei.bunka.go.jp/heritage/detail/401/1874",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kobe-nunobiki-herb-gardens": {
+      "fields": {
+        "address": "1-4-3 Kitano-cho, Chuo-ku, Kobe 650-0002"
+      },
+      "source": "https://www.kobeherb.com/infomation/hours_fare/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kobe-taiko-no-yu": {
+      "fields": {
+        "address": "292-2 Ikenojiri, Arima-cho, Kita-ku, Kobe, Hyogo 651-1401, Japan"
+      },
+      "source": "https://www.hankyu-hotel.com/en/hotel/ch/arima/access",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kyoto-fufu-no-yu-onsen": {
+      "fields": {
+        "address": "1 Arashiyama Kamikawaracho, Nishikyo-ku, Kyoto 616-0001, Japan"
+      },
+      "source": "https://dormy-hotels.com/spa/fufu/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kyoto-kyoto-tower": {
+      "fields": {
+        "address": "721-1 Higashishiokoji-cho, Karasuma-dori Shichijo-sagaru, Shimogyo-ku, Kyoto 600-8216 Japan",
+        "city": "Kyoto",
+        "country": "Japan"
+      },
+      "source": "https://www.kyoto-tower.jp/en/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "neon-check",
+        "model": "gemini-pro-orchestrator-neon"
+      }
+    },
+    "kyoto-sagano-romantic-train": {
+      "fields": {
+        "address": "Sagatenryuji Kurumamichicho, Ukyo Ward, Kyoto 616-8373, Japan"
+      },
+      "source": "https://www.sagano-kanko.co.jp/en/station/saga/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kyoto-teamlab-biovortex-kyoto": {
+      "fields": {
+        "address": "21-5 Higashiiwamotocho, Higashikujo, Minami-ku, Kyoto, Japan"
+      },
+      "source": "https://www.teamlab.art/jp/e/kyoto/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "kyoto-uzumasa-kyoto-village": {
+      "fields": {
+        "address": "10 Higashi Hachiokacho, Uzumasa, Ukyo Ward, Kyoto City, Kyoto, Japan"
+      },
+      "source": "https://en.eigamura.com/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "osaka-abeno-harukas": {
+      "fields": {
+        "address": "1-1-43 Abenosuji, Abeno-ku, Osaka, Japan"
+      },
+      "source": "https://www.abenoharukas-300.jp/en/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "osaka-kids-plaza-osaka": {
+      "fields": {
+        "address": "2-1-7 Ogimachi, Kita-ku, Osaka 530-0025, Japan"
+      },
+      "source": "https://www.kidsplaza.or.jp/info/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "osaka-legoland-discovery-center-osaka": {
+      "fields": {
+        "address": "Tempozan Marketplace 3F, 1-1-10 Kaigandori, Minato-ku, Osaka 552-0022, Japan"
+      },
+      "source": "https://www.legolanddiscoverycenter.com/osaka/en/plan/before-you-visit/how-to-get-here/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "osaka-nifrel": {
+      "fields": {
+        "address": "EXPOCITY, 2-1 Senri bampaku koen, Suita-shi, Osaka 565-0826, Japan"
+      },
+      "source": "https://www.nifrel.jp/en/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "osaka-solaniwa-onsen": {
+      "fields": {
+        "address": "1-2-3 Benten, Minato-ku, Osaka"
+      },
+      "source": "https://solaniwa.com/en-us/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "helium-research",
+        "model": "gemini-helium-high"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "shiga-miho-museum": {
+      "fields": {
+        "address": "300 Momodani, Tashiro, Shigaraki, Koka, Shiga 529-1814, Japan"
+      },
+      "source": "https://www.miho.jp/en/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "shiga-shirahige-shrine": {
+      "fields": {
+        "address": "215 Ukawa, Takashima, Shiga"
+      },
+      "source": "https://shirahigejinja.com/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "tokyo-senso-ji": {
+      "fields": {
+        "address": "2-3-1 Asakusa, Taito City, Tokyo"
+      },
+      "source": "https://www.senso-ji.jp/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "vn-bana-hills": {
+      "fields": {
+        "address": "Ba Na Commune, Da Nang City, Vietnam"
+      },
+      "source": "https://sunworld.vn/en/banahills/contact-us",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "wakayama-adventure-world": {
+      "fields": {
+        "address": "2399 Katata, Shirahama, Nishimuro District, Wakayama"
+      },
+      "source": "https://www.aws-s.com/guide/access/",
+      "checked": "2026-12-26",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    },
+    "wakayama-kongobu-ji": {
+      "fields": {
+        "address": "132 Koyasan, Koya, Ito District, Wakayama"
+      },
+      "source": "https://www.koyasan.or.jp/access/",
+      "checked": "2026-12-25",
+      "researched_by": {
+        "agent": "sonnet-research",
+        "model": "claude-sonnet"
+      },
+      "checked_by": {
+        "agent": "helium-check",
+        "model": "gemini-helium-high"
+      }
+    }
   }
- }
 }
