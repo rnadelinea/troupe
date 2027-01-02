@@ -1812,6 +1812,37 @@
         "rating": "4.8",
         "reviews": "8"
       }
+    ],
+    "Kanazawa Station & Tsuzumi-mon Gate": [
+      {
+        "label": "JR Thunderbird ticket (Osaka/Kyoto)",
+        "url": "https://www.klook.com/activity/35522-jr-thunderbird-osaka-kyoto-to-kanazawa/",
+        "rating": "4.6",
+        "reviews": "611"
+      }
+    ],
+    "Nabana no Sato": [
+      {
+        "label": "Day tour from Nagoya",
+        "url": "https://www.klook.com/activity/127203-mie-nabana-illumination-and-ginkgo-tree-1-day-tour-from-nagoya/"
+      },
+      {
+        "label": "Day tour with Todai-ji",
+        "url": "https://www.klook.com/activity/233306-kyoto-todai-ji-nabana-no-sato-full-day-group-tour/"
+      }
+    ],
+    "Pontocho Alley": [
+      {
+        "label": "Gion & Pontocho food tour",
+        "url": "https://www.klook.com/activity/185036-kyoto-gion-pontocho-food-tour-with-13-dishes/",
+        "usd": 85.15
+      }
+    ],
+    "Shirakawa-go": [
+      {
+        "label": "Golden Route tour with Shirakawa-go",
+        "url": "https://www.klook.com/activity/244403-oshino-hakkai-shirakawa-go-10-day-tokyo-to-osaka-sightseeing-tour/"
+      }
     ]
   }
 }

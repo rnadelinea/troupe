@@ -681,6 +681,59 @@
     ]
    }
   },
+  "fukuoka-fukuoka-tower": {
+   "official": "fukuokatower.co.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:30",
+      "url": "https://www.fukuokatower.co.jp/en/",
+      "quote": "9:30～22:00（最終入館 21:30）",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "22:00",
+      "url": "https://www.fukuokatower.co.jp/en/",
+      "quote": "9:30～22:00（最終入館 21:30）",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "21:30",
+      "url": "https://www.fukuokatower.co.jp/en/",
+      "quote": "最終入館 21:30",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ]
+   }
+  },
   "himeji-engyo-ji-mount-shosha": {
    "official": "shosha.or.jp",
    "facts": {
@@ -4254,6 +4307,59 @@
     ]
    }
   },
+  "kobe-kobe-port-tower": {
+   "official": "kobe-port-tower.com",
+   "facts": {
+    "closed_days": [
+     {
+      "value": [],
+      "url": "https://www.kobe-port-tower.com/en/",
+      "quote": "Open all year round",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.kobe-port-tower.com/en/",
+      "quote": "9:00～23:00",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "23:00",
+      "url": "https://www.kobe-port-tower.com/en/",
+      "quote": "9:00～23:00",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ]
+   }
+  },
   "kobe-kobe-suma-sea-world": {
    "official": "kobesuma-seaworld.jp",
    "facts": {
@@ -5784,6 +5890,24 @@
       "checked_by": {
        "agent": "kyoto-check-a",
        "model": "Gemini Helium"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [
+       1
+      ],
+      "url": "https://www.kyohaku.go.jp/eng/visit/",
+      "quote": "Closed : Mondays",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ]
@@ -10208,34 +10332,20 @@
     "open": [
      {
       "value": "09:30",
-      "url": "https://www.skybldg.co.jp/en/",
+      "url": "https://www.skybldg.co.jp/en/observatory/",
       "quote": "AM9:30-PM10:30",
-      "checked": "2026-12-25",
+      "checked": "2027-01-02",
       "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
+       "agent": "japan-research",
+       "model": "gemini"
       },
       "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ],
     "close": [
-     {
-      "value": "22:30",
-      "url": "https://www.skybldg.co.jp/en/",
-      "quote": "AM9:30-PM10:30",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
      {
       "value": "18:00",
       "from": "2027-04-18",
@@ -10251,23 +10361,23 @@
        "agent": "helium-check",
        "model": "gemini-helium-high"
       }
+     },
+     {
+      "value": "22:30",
+      "url": "https://www.skybldg.co.jp/en/observatory/",
+      "quote": "AM9:30-PM10:30",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
      }
     ],
     "last_entry": [
-     {
-      "value": "22:00",
-      "url": "https://www.skybldg.co.jp/en/",
-      "quote": "Last admission PM10:00",
-      "checked": "2026-12-25",
-      "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
-      },
-      "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
-      }
-     },
      {
       "value": "17:30",
       "from": "2027-04-18",
@@ -10283,6 +10393,20 @@
        "agent": "helium-check",
        "model": "gemini-helium-high"
       }
+     },
+     {
+      "value": "22:00",
+      "url": "https://www.skybldg.co.jp/en/observatory/",
+      "quote": "Last admission PM10:00",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
      }
     ],
     "price": [
@@ -10292,16 +10416,16 @@
        "currency": "JPY",
        "covers": "Adult"
       },
-      "url": "https://www.skybldg.co.jp/en/",
+      "url": "https://www.skybldg.co.jp/en/observatory/",
       "quote": "Adults 2,000 yen",
-      "checked": "2026-12-25",
+      "checked": "2027-01-02",
       "researched_by": {
-       "agent": "helium-research",
-       "model": "gemini-helium-high"
+       "agent": "japan-research",
+       "model": "gemini"
       },
       "checked_by": {
-       "agent": "helium-check",
-       "model": "gemini-helium-high"
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ],
@@ -10343,6 +10467,59 @@
       "checked_by": {
        "agent": "osaka-review",
        "model": "GPT-6"
+      }
+     }
+    ]
+   }
+  },
+  "sapporo-sapporo-tv-tower": {
+   "official": "tv-tower.co.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.tv-tower.co.jp/en/",
+      "quote": "9:00～22:00",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "22:00",
+      "url": "https://www.tv-tower.co.jp/en/",
+      "quote": "9:00～22:00",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "21:50",
+      "url": "https://www.tv-tower.co.jp/en/",
+      "quote": "(展望最終入場 21:50)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ]
@@ -11100,6 +11277,47 @@
     ]
    }
   },
+  "tokyo-ghibli-museum": {
+   "official": "ghibli-museum.jp",
+   "facts": {
+    "booking": [
+     {
+      "value": "required",
+      "url": "https://www.ghibli-museum.jp/en/tickets/",
+      "quote": "All admission to the Ghibli Museum is by advance reservation only.",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1000,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.ghibli-museum.jp/en/tickets/",
+      "quote": "Ages 19 and over JPY 1,000",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ]
+   }
+  },
   "tokyo-senso-ji": {
    "official": "senso-ji.jp",
    "facts": {
@@ -11184,48 +11402,48 @@
     "open": [
      {
       "value": "09:00",
-      "url": "https://www.tokyotower.co.jp/fee/",
-      "quote": "9:00 ～ 23:00",
-      "checked": "2026-12-26",
+      "url": "https://en.tokyotower.co.jp/price/",
+      "quote": "9:00 - 23:00(Last entry 22:30)",
+      "checked": "2027-01-02",
       "researched_by": {
-       "agent": "da-nang-session",
-       "model": "claude-opus"
+       "agent": "japan-research",
+       "model": "gemini"
       },
       "checked_by": {
-       "agent": "tier-list-session",
-       "model": "claude"
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ],
     "close": [
      {
       "value": "23:00",
-      "url": "https://www.tokyotower.co.jp/fee/",
-      "quote": "9:00 ～ 23:00",
-      "checked": "2026-12-26",
+      "url": "https://en.tokyotower.co.jp/price/",
+      "quote": "9:00 - 23:00(Last entry 22:30)",
+      "checked": "2027-01-02",
       "researched_by": {
-       "agent": "da-nang-session",
-       "model": "claude-opus"
+       "agent": "japan-research",
+       "model": "gemini"
       },
       "checked_by": {
-       "agent": "tier-list-session",
-       "model": "claude"
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ],
     "last_entry": [
      {
       "value": "22:30",
-      "url": "https://www.tokyotower.co.jp/fee/",
-      "quote": "最終入場 / 22:30",
-      "checked": "2026-12-26",
+      "url": "https://en.tokyotower.co.jp/price/",
+      "quote": "Last entry 22:30",
+      "checked": "2027-01-02",
       "researched_by": {
-       "agent": "da-nang-session",
-       "model": "claude-opus"
+       "agent": "japan-research",
+       "model": "gemini"
       },
       "checked_by": {
-       "agent": "tier-list-session",
-       "model": "claude"
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ],

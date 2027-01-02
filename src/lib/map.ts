@@ -17,7 +17,12 @@ const DARK: typeof LIGHT = {
 const CLUTTER = /shield|highway-name|waterway_line_label|label_state|taxiway|_dashline|railway_(service|transit)/;
 
 /** West, south, east, north of the lines in public/rail/<region>.geojson, built by scripts/build-railways.mjs */
-const RAILWAYS = { kansai: [134.6, 34.2, 136.1, 35.35], korea: [126.3, 34.6, 129.6, 38.6] };
+const RAILWAYS = {
+  kansai: [134.6, 34.2, 136.1, 35.35],
+  chubu: [136.5, 34.95, 137.45, 36.7],
+  kanto: [139.42, 35.42, 140.05, 35.85],
+  korea: [126.3, 34.6, 129.6, 38.6],
+};
 type Region = keyof typeof RAILWAYS;
 
 type Layer = StyleSpecification["layers"][number];
