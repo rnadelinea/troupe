@@ -3,7 +3,7 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCanEdit } from "@/lib/can-edit";
 import { useDraftField } from "@/lib/use-draft";
-import { ArrowDownUp, ChevronDown, ChevronLeft, Plus } from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, ChevronLeft, Plus } from "lucide-react";
 import { Bus, Car, Ferry, Footprints, TrainFront } from "@/components/icons";
 import { BookedSetting } from "@/components/Booked";
 import { Field } from "@/components/Field";
@@ -22,8 +22,8 @@ import { stationNames } from "@/lib/transit";
 import { useNetworks } from "@/lib/transit-net";
 import { rideName } from "@/lib/ride";
 import { withFlightStops } from "@/lib/bookings";
-import { formatDuration, formatMinutesToTime } from "@/lib/travel";
-import { roomForRide, withTimes } from "@/lib/reorder";
+import { formatDuration, formatMinutesToTime, parseDurationMinutes } from "@/lib/travel";
+import { roomAfterRide, roomForRide, withTimes } from "@/lib/reorder";
 import { formatDayShortDate, getSortedDayTimedItems } from "@/lib/trip-helpers";
 import { RideLegs, lineColor } from "./RideLegs";
 import { getEffectiveField, type CurrencyCode, type ItineraryItem, type TransitRide, type Trip } from "@/types/trip";
@@ -157,6 +157,11 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [mode, setMode, modeChanged] = useDraftField<TransitRide["mode"]>(key, saved?.mode ?? draft.mode ?? usual);
   const [pickedOperator, setOperator, operatorChanged] = useDraftField(key, saved?.operator ?? "");
   const [walkOpen, setWalkOpen] = useState(false);
+  const [editingDuration, setEditingDuration] = useState(false);
+  const [durationText, setDurationText] = useState("");
+  const [shiftLater, setShiftLater] = useState(false);
+  const durationInputRef = useRef<HTMLInputElement>(null);
+  const beforeArriveRef = useRef<string | null>(null);
   const [locked, setLocked, lockChanged] = useDraftField(key, Boolean(item?.locked));
   const [booked, setBooked, bookedChanged] = useDraftField(key, Boolean(item?.booked));
   // Between two subway stations the times, line and fare fill themselves in. Anything typed over them stays
@@ -222,6 +227,17 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
   const [notes, setNotes, notesChanged] = useDraftField(key, savedNotes);
   const routeChanged = modeChanged || operatorChanged || lineChanged || fromChanged || toChanged;
   const dirty = routeChanged || walkChanged || lockChanged || bookedChanged || moved || departChanged || arriveChanged || fareChanged || currencyChanged || notesChanged;
+  // Reset inline duration & overlap shift state when switching rides
+  useLayoutEffect(() => {
+    setEditingDuration(false);
+    setShiftLater(false);
+  }, [key]);
+  // Focus and select the duration input as soon as it opens inline
+  useLayoutEffect(() => {
+    if (!editingDuration) return;
+    durationInputRef.current?.focus();
+    durationInputRef.current?.select();
+  }, [editingDuration]);
   // Puts back what was typed here before stepping to another ride
   useLayoutEffect(() => {
     const e = draft.edits;
@@ -276,23 +292,54 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     [planned, day, nets, mode, ride.to, start, item?.id]);
   // The walks are ours even when the times were typed, so with them it's an estimate
   const total = duration > 0 ? doorToDoor(duration, walkTo(timed), after) : undefined;
-  const room = suggestion && !item && dayId === suggestion.dayId && duration > 0
-    ? roomForRide(current, getSortedDayTimedItems(current, dayId), suggestion.fromId, { start }, end + (after?.minutes ?? 0))
+  const dayStops = getSortedDayTimedItems(current, dayId);
+  const possibleRoom = editable && duration > 0
+    ? suggestion && !item && dayId === suggestion.dayId
+      ? roomForRide(current, dayStops, suggestion.fromId, { start }, end + (after?.minutes ?? 0))
+      : roomAfterRide(current, dayStops, item?.id, start, end + (after?.minutes ?? 0))
     : new Map<string, number>();
+  const room = shiftLater ? possibleRoom : new Map<string, number>();
   const spread = withTimes(trip, room);
   const makesWay = trip.items.find(i => room.has(i.id));
+  const wouldMove = trip.items.find(i => possibleRoom.has(i.id));
   const clashes = (since: number) => spread.items.find(i => i.dayId === dayId && i.id !== item?.id && !i.isAllDay &&
     leaveAt(i) < end && i.startMinutes + i.durationMinutes > since);
   const conflict = clashes(start);
   const walkConflict = !conflict && clashes(leaveAt(timed));
+  const canSave = dirty || room.size > 0;
   const service = mode === "bus"
     ? ["Bus", ride.line].filter(Boolean).join(" ")
     : [ride.operator || modes[mode].label, ride.line].filter(Boolean).join(" · ");
+
+  function openDurationEdit() {
+    if (!editable) return;
+    beforeArriveRef.current = arrive;
+    setDurationText(duration > 0 ? String(duration) : "");
+    setEditingDuration(true);
+  }
+
+  function handleDurationChange(value: string) {
+    setDurationText(value);
+    const parsed = parseDurationMinutes(value);
+    if (parsed === null) return;
+    setArrive(formatMinutesToTime(Math.min(1440, start + parsed)));
+  }
+
+  function cancelDurationEdit() {
+    if (beforeArriveRef.current !== null) setArrive(beforeArriveRef.current);
+    setEditingDuration(false);
+  }
+
+  function commitDurationEdit() {
+    setEditingDuration(false);
+  }
 
   /** Swaps in another ride, with the ticket sliding the way it was asked to go */
   function step(form: Element, change: () => void, back = false) {
     passOn(form.querySelector<HTMLElement>(".ride-ticket")!, () => {
       setWalkOpen(false);
+      setEditingDuration(false);
+      setShiftLater(false);
       change();
     }, back);
     const behavior = calm() ? "auto" : "smooth";
@@ -333,7 +380,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
     const next = waiting || ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "next";
     const id = item?.id ?? `it-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const finish = (done: ItineraryItem) => next ? step(form, () => onNext(done)) : dismissSheet(form);
-    if (item && !dirty) return finish(item);
+    if (item && !canSave) return finish(item);
     const title = ride.line || ride.operator ? service : modes[mode].label + " · " + ride.from + " → " + ride.to;
     const done: ItineraryItem = {
       ...item, id, dayId,
@@ -359,7 +406,7 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
 
   return (
     <ModalSheet open onClose={onClose} title={!canEdit ? "Transit" : item ? "Edit transit" : "Add transit"}
-      dirty={dirty || waiting}
+      dirty={canSave || waiting}
       notice={removed ? "This ride was removed. You can still copy your notes." : !day && "This day was removed. Choose another day."}
       done={canEdit && <button form="ride-form" type="submit" className="sheet-done" disabled={!valid}>{item ? "Save" : "Add"}</button>}>
       <form id="ride-form" onSubmit={save}>
@@ -378,8 +425,45 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
         </div>
         <div className="ride-ticket">
           <div className="ride-service"><RideMark ride={ride} /><b>{legs && legs.legs.length > 1 ? legs.operator : service}</b>
-            <output>{duration <= 0 ? "—" : total ? <>Est. {formatDuration(total)} <small>{formatDuration(total - duration)} walk</small></>
-              : `${worked ? "Est. " : ""}${formatDuration(duration)}`}</output>
+            {!editable ? (
+              <output>{duration <= 0 ? "—" : total ? <>Est. {formatDuration(total)} <small>{formatDuration(total - duration)} walk</small></>
+                : `${worked ? "Est. " : ""}${formatDuration(duration)}`}</output>
+            ) : editingDuration ? (
+              <label className="ride-duration editing">
+                <input
+                  ref={durationInputRef}
+                  type="text"
+                  inputMode="numeric"
+                  aria-label="Ride duration in minutes"
+                  value={durationText}
+                  size={Math.max(2, durationText.length || 2)}
+                  onChange={e => handleDurationChange(e.target.value)}
+                  onBlur={commitDurationEdit}
+                  onKeyDown={e => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitDurationEdit();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      cancelDurationEdit();
+                    }
+                  }}
+                />
+                <small>min</small>
+              </label>
+            ) : (
+              <button
+                type="button"
+                className="ride-duration"
+                title="Edit ride duration"
+                aria-label={duration > 0 ? `Ride duration ${formatDuration(duration)}. Tap to edit` : "Edit ride duration"}
+                onClick={openDurationEdit}
+              >
+                {duration <= 0 ? "—" : total
+                  ? <>Est. <span className="ride-duration-val">{formatDuration(total)}</span> <small>{formatDuration(total - duration)} walk</small></>
+                  : <>{worked ? "Est. " : ""}<span className="ride-duration-val">{formatDuration(duration)}</span></>}
+              </button>
+            )}
           </div>
           {before?.ride && (
             <button type="button" className="ride-back" onClick={goBack}
@@ -436,10 +520,32 @@ export function TransitSheet({ trip, draft, userId, onSave, onNext, onBack, onRe
             </Fragment>)}
           </p>}
           {duration <= 0 ? <p role="alert">Choose a later arrival on the same day.</p> :
-            conflict ? <p role="status">Overlaps with {conflict.title}</p> :
-            walkConflict ? <p role="status">The walk overlaps with {walkConflict.title}</p> :
-            transfer !== null && <p role="status">Only {transfer} min to transfer</p>}
-          {makesWay && <p role="status">{room.size > 1 ? `Moves ${room.size} stops back, starting with ${makesWay.title}` : `Moves ${makesWay.title} to ${formatMinutesToTime(room.get(makesWay.id)!)}`}</p>}
+            (makesWay || conflict || walkConflict || wouldMove) && (
+              <div className="ride-overlap" role="status" data-shifted={makesWay ? "" : undefined}>
+                <span>
+                  {makesWay
+                    ? room.size > 1
+                      ? `Moves ${room.size} stops back, starting with ${makesWay.title}`
+                      : `Moves ${makesWay.title} to ${formatMinutesToTime(room.get(makesWay.id)!)}`
+                    : conflict
+                      ? `Overlaps with ${conflict.title}`
+                      : walkConflict
+                        ? `The walk overlaps with ${walkConflict.title}`
+                        : `Walk reaches ${wouldMove!.title}`}
+                </span>
+                {possibleRoom.size > 0 && editable && (
+                  <button
+                    type="button"
+                    className="ride-shift"
+                    aria-pressed={shiftLater}
+                    onClick={() => setShiftLater(v => !v)}
+                  >
+                    {shiftLater ? <><Check size={13} aria-hidden="true" />Shifting later stops</> : "Shift later stops"}
+                  </button>
+                )}
+              </div>
+            )}
+          {duration > 0 && transfer !== null && <p role="status">Only {transfer} min to transfer</p>}
           {/* A walk ends where you are going, and one to a station belongs to its train or bus */}
           {canEdit && !removed && !dayLocked && (mode !== "walk" || draft.next) && <button type="submit" name="then" value="next" className="ride-next" disabled={!valid || end >= 1440}>
             {draft.next ? "Next ride" : <><Plus size={17} aria-hidden="true" />Add next ride</>}

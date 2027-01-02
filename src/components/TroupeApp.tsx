@@ -2090,7 +2090,7 @@ export function TroupeApp() {
           onSave={(item, moved) => {
             if (rideDraft.item) {
               const change = Boolean(item.locked) === Boolean(rideDraft.item.locked) ? "Updated" : item.locked ? "Locked" : "Unlocked";
-              handleSaveItemDetail(item, `${change} ${item.title}`);
+              handleSaveItemDetail(item, `${change} ${item.title}`, undefined, false, undefined, undefined, moved);
             } else scheduleItem(item, true, moved);
             if (activeTab === "plan") setActiveDayId(item.dayId);
           }}

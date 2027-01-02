@@ -101,6 +101,43 @@
   font-size: var(--size-small);
 }
 .ride-service output small { margin-left: 4px; font-size: var(--size-tiny); opacity: .75; }
+.ride-service .ride-duration {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #ffffff28;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--size-small);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.ride-service .ride-duration small { margin-left: 2px; font-size: var(--size-tiny); font-weight: 500; opacity: .78; }
+.ride-service .ride-duration-val { border-bottom: 1.5px dashed #ffffff99; padding-bottom: 0.5px; }
+.ride-service .ride-duration.editing {
+  background: #fff;
+  color: var(--bar);
+  box-shadow: 0 0 0 2px #ffffff88;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+.ride-service .ride-duration.editing input {
+  width: auto;
+  min-width: 2ch;
+  max-width: 6ch;
+  font: inherit;
+  font-size: var(--size-input);
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-align: center;
+  outline: none;
+}
+.ride-service .ride-duration.editing small { font-size: 11px; font-weight: 500; opacity: .72; margin-left: 1px; }
 /* Runs dashed down to the station it's a walk to */
 .ride-walk { position: relative; padding: 0 14px 0 38px; border-bottom: 1px solid var(--line); }
 .ride-walk::before {
@@ -284,6 +321,33 @@
 .ride-modes:has(small) button { min-height: 70px; }
 .ride-modes small { font-size: var(--size-tiny); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
 .ride-ticket > p { margin: 0; padding: 0 14px 8px 38px; font-size: var(--size-small); line-height: 16px; color: var(--warning); }
+.ride-overlap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 14px 10px 38px;
+  font-size: var(--size-small);
+  line-height: 16px;
+  color: var(--warning);
+}
+.ride-overlap[data-shifted] { color: var(--rail); }
+.ride-shift {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--warning-fill);
+  color: var(--warning);
+  font-size: var(--size-tiny);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ride-shift[aria-pressed="true"] { background: var(--rail); color: #fff; }
 .ride-ticket > .ride-source { color: var(--muted); }
 /* Taller to tap than they look, without moving the lines apart */
 .ride-source a { padding-block: 10px; color: var(--rail); font-weight: 500; }

@@ -190,3 +190,27 @@ test("handleHideRide remembers a ride once, can be undone, and leaves locked day
   planEdits(viewer.ctx).handleHideRide(ride);
   assert.equal(viewer.toasts.length, 0);
 });
+
+test("handleSaveItemDetail shifts unlocked stops in moved map and leaves locked stops untouched", () => {
+  const base = makeBaseTrip();
+  const item = base.items[0];
+  const unlocked = { ...item, id: "later-1", title: "Shibuya Sky", startMinutes: 630, locked: undefined };
+  const locked = { ...item, id: "later-2", title: "Booked Dinner", startMinutes: 720, locked: true };
+  const trip = { ...base, items: [item, unlocked, locked] };
+
+  const editor = makeHarness(trip);
+  const moved = new Map([["later-1", 660], ["later-2", 750]]);
+  const ok = planEdits(editor.ctx).handleSaveItemDetail(
+    { ...item, startMinutes: 600 },
+    "Updated transit",
+    undefined,
+    false,
+    undefined,
+    undefined,
+    moved
+  );
+  assert.equal(ok, true);
+  assert.equal(editor.getTrip().items.find((i) => i.id === "later-1")?.startMinutes, 660);
+  assert.equal(editor.getTrip().items.find((i) => i.id === "later-2")?.startMinutes, 720);
+  assert.match(editor.toasts[0].message, /moved 2 stops back/);
+});

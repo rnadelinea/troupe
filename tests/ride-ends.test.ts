@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { dayRoute, editedSpot, matchByAddress, spotOf } from "@/lib/day-route";
-import { placeInOrder, roomForRide } from "@/lib/reorder";
+import { placeInOrder, roomAfterRide, roomForRide } from "@/lib/reorder";
 import { lostRide, withRidesFollowing } from "@/lib/ride-ends";
 import { withBackupIn } from "@/lib/stops";
 import { undoEdit } from "@/lib/sync/cells";
@@ -181,4 +181,20 @@ test("a bus with a timetable doesn't move along with the place it leaves from", 
   const timed = { ...seoul, timed: {} } as unknown as Network;
   assert.equal(rideIn(edit(trip, later))?.startMinutes, 690);
   assert.equal(rideIn(edit(trip, later, [timed])), undefined);
+});
+
+test("roomAfterRide shifts overlapping stops starting at or after the ride without touching earlier or fixed stops", () => {
+  const trainEdit = stop("tx", 630, undefined, { category: "transit", durationMinutes: 28, ride: train });
+  const sky = stop("sky", 630, tower, { durationMinutes: 90 });
+  const lunch = stop("lunch", 720, undefined, { durationMinutes: 60 });
+  const later = stop("later", 900, palace, { durationMinutes: 60 });
+  const room = (stops: ItineraryItem[], start = 630, ready = 658) => [...roomAfterRide(tripOf(stops), stops, "tx", start, ready)];
+
+  assert.deepEqual(room([a, trainEdit, sky, lunch, later]), [["sky", 660], ["lunch", 750]]);
+  // Stops that started before the ride are never pushed
+  assert.deepEqual(room([a, trainEdit, b]), [], "fits before b");
+  assert.deepEqual(room([a, { ...sky, startMinutes: 615 }, trainEdit], 630, 658), []);
+  // Locked and transit stops never move
+  assert.deepEqual(room([a, trainEdit, { ...sky, locked: true }, lunch]), []);
+  assert.deepEqual(room([a, trainEdit, ride({ id: "fixed-ride", suggested: undefined, startMinutes: 640 })]), []);
 });

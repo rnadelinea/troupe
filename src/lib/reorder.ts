@@ -60,17 +60,8 @@ export function placeInOrder(
   return { start, pushed };
 }
 
-/**
- * New times for the stops after `fromId`, so a ride from it that has you at the next one by `ready` fits before it.
- * Empty when it fits already, or when a train, flight or locked stop is in the way.
- */
-export function roomForRide(trip: Trip, stops: ItineraryItem[], fromId: string, ride: { id?: string; start: number }, ready: number): Map<string, number> {
+function pushStops(trip: Trip, later: ItineraryItem[], ready: number): Map<string, number> {
   const none = new Map<string, number>();
-  const others = stops.filter((item) => !item.suggested && item.id !== ride.id);
-  const at = others.findIndex((item) => item.id === fromId);
-  const later = others.slice(at + 1);
-  // Set to leave after the next stop is over, it isn't the way there anymore
-  if (at < 0 || !later[0] || ride.start < others[at].startMinutes || ride.start >= endOf(later[0])) return none;
   const pushed = new Map<string, number>();
   let from = ready;
   for (const [i, item] of later.entries()) {
@@ -84,6 +75,37 @@ export function roomForRide(trip: Trip, stops: ItineraryItem[], fromId: string, 
     from = next + item.durationMinutes + (segment ? getEffectiveField(segment.travelTime)?.minutes ?? 0 : 0);
   }
   return pushed;
+}
+
+/**
+ * New times for the stops after `fromId`, so a ride from it that has you at the next one by `ready` fits before it.
+ * Empty when it fits already, or when a train, flight or locked stop is in the way.
+ */
+export function roomForRide(trip: Trip, stops: ItineraryItem[], fromId: string, ride: { id?: string; start: number }, ready: number): Map<string, number> {
+  const none = new Map<string, number>();
+  const others = stops.filter((item) => !item.suggested && item.id !== ride.id);
+  const at = others.findIndex((item) => item.id === fromId);
+  const later = others.slice(at + 1);
+  // Set to leave after the next stop is over, it isn't the way there anymore
+  if (at < 0 || !later[0] || ride.start < others[at].startMinutes || ride.start >= endOf(later[0])) return none;
+  return pushStops(trip, later, ready);
+}
+
+/**
+ * New times for stops starting at or after a ride's departure that it runs into.
+ * Never moves stops that started before the ride, nor trains, flights, or locked stops.
+ */
+export function roomAfterRide(
+  trip: Trip,
+  stops: ItineraryItem[],
+  rideId: string | undefined,
+  start: number,
+  ready: number
+): Map<string, number> {
+  const others = stops.filter((item) => !item.suggested && item.id !== rideId);
+  const at = others.findIndex((item) => item.startMinutes >= start && item.startMinutes < ready);
+  if (at < 0) return new Map<string, number>();
+  return pushStops(trip, others.slice(at), ready);
 }
 
 /** The trip with some stops at new times */

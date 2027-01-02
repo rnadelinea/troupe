@@ -156,3 +156,20 @@ export function formatDuration(minutes: number): string {
   const m = minutes % 60;
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
+
+/** Parses user-typed durations like "45", "28m", "1h", "1h 30m", or "1h30". */
+export function parseDurationMinutes(raw: string): number | null {
+  const s = raw.trim().toLowerCase();
+  if (!s) return null;
+  const minsOnly = s.match(/^(\d+)\s*(?:m|min|mins)?$/);
+  if (minsOnly) {
+    const mins = Number(minsOnly[1]);
+    return mins > 0 ? mins : null;
+  }
+  const hm = s.match(/^(\d+)\s*h(?:ours?|rs?)?(?:\s*(\d+)\s*(?:m|min|mins)?)?$/);
+  if (hm) {
+    const total = Number(hm[1]) * 60 + Number(hm[2] ?? 0);
+    return total > 0 ? total : null;
+  }
+  return null;
+}

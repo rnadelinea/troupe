@@ -124,7 +124,9 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
     isRefetch = false,
     /** Moves a hotel's check-out, or adds one */
     nights?: number,
-    checkOutStart?: number
+    checkOutStart?: number,
+    /** Later stops that make room for an edited ride */
+    moved?: Map<string, number>
   ): boolean {
     const original = activeTrip.items.find((i) => i.id === updated.id);
     if (!original) {
@@ -132,6 +134,14 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       return false;
     }
     if (!canSchedule(original, updated.dayId)) return false;
+    const movedNames = moved?.size
+      ? moved.size > 1
+        ? `${moved.size} stops`
+        : activeTrip.items.find((i) => moved.has(i.id))?.title
+      : undefined;
+    const detail = [changeDetail, movedNames ? `moved ${movedNames} back` : undefined]
+      .filter(Boolean)
+      .join(" · ") || undefined;
     const event = createActivityEvent({
       tripId: activeTrip.id,
       actorId: currentUser.id,
@@ -139,20 +149,28 @@ export function planEdits({ activeTrip, activeDay, currentUser, mutateActiveTrip
       dayId: updated.dayId,
       entityTitle: updated.title,
       summary: changeSummary,
-      detail: changeDetail,
+      detail,
     });
 
+    const now = new Date().toISOString();
     const saved = mutateActiveTrip((t) => {
       const next: Trip = {
         ...t,
-        items: t.items.map((i) => (i.id === updated.id ? { ...updated, suggested: undefined } : i)),
+        items: t.items.map((i) =>
+          i.id === updated.id
+            ? { ...updated, suggested: undefined }
+            : moved?.has(i.id) && !i.locked
+              ? { ...i, startMinutes: moved.get(i.id)!, updatedBy: currentUser.id, updatedAt: now }
+              : i
+        ),
         activityLog: [event, ...t.activityLog],
       };
       const booked = moveStay(t, next, updated.id, nights, checkOutStart);
       return booked === t ? t : { ...booked, items: withSameBooked(withSameLock(booked.items, updated.id), updated.id) };
     });
 
-    showToast(withRideNote(changeSummary, activeTrip, saved), true);
+    const toastSummary = movedNames ? `${changeSummary} and moved ${movedNames} back` : changeSummary;
+    showToast(withRideNote(toastSummary, activeTrip, saved), true);
     if (!saved) return false;
     if (updated.ride) return true;
     // Now it's somewhere else, and a ride there needs to know where
