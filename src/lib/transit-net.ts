@@ -15,6 +15,7 @@ const COVERED: Record<string, { subway?: true; buses?: "measured" | "timed" }> =
   osaka: { subway: true },
   kyoto: { subway: true },
   nagoya: { subway: true, buses: "timed" },
+  nara: { subway: true },
   takayama: { buses: "timed" },
 };
 /** What a city without a subway starts from */

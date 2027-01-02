@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6851,
   "lng": 135.8048,
-  "updatedAt": "2026-12-26T00:32:43.053Z",
+  "updatedAt": "2027-01-02T12:56:50.050Z",
   "places": [
     {
       "id": "jp-setsubun-mantoro",
@@ -744,6 +744,150 @@
       "listCategoryKey": "shopping",
       "theme": "shops",
       "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "nara-sarusawa-pond",
+      "name": "Sarusawa Pond",
+      "address": "Noboriojicho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6815,
+      "lng": 135.8313,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Willow-lined pond below Kofuku-ji at the entrance to Naramachi; scenic at dusk.",
+      "source": "curated"
+    },
+    {
+      "id": "nara-kasugayama-primeval-forest",
+      "name": "Kasugayama Primeval Forest",
+      "address": "Kasuganocho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6836,
+      "lng": 135.8594,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "UNESCO-protected sacred old-growth forest behind Kasuga Taisha with mossy cedar trails and stone Buddhas.",
+      "source": "curated"
+    },
+    {
+      "id": "nara-gango-ji",
+      "name": "Gango-ji Temple",
+      "address": "11 Chuincho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6778,
+      "lng": 135.8313,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "UNESCO World Heritage temple in Naramachi featuring Japan's oldest surviving Asuka-period roof tiles.",
+      "source": "curated"
+    },
+    {
+      "id": "nara-manyo-botanical-garden",
+      "name": "Manyo Botanical Garden (Kasuga Taisha)",
+      "address": "160 Kasuganocho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6808,
+      "lng": 135.8442,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Botanical garden of 300+ plants from the Manyoshu anthology, famous for its late-April wisteria grove.",
+      "source": "curated"
+    },
+    {
+      "id": "nara-ukimido-pavilion",
+      "name": "Ukimido Pavilion (Sagi Pond)",
+      "address": "Takabatakecho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6789,
+      "lng": 135.8384,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Hexagonal wooden gazebo floating on Sagi Pond in Nara Park, popular for sakura and autumn reflections.",
+      "source": "curated"
+    },
+    {
+      "id": "nara-hase-dera",
+      "name": "Hase-dera Temple",
+      "address": "731-1 Hase, Sakurai, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.5359,
+      "lng": 135.9068,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "notes": "Hillside Shingon temple famed for its 399-step covered wooden stair corridor, peonies, and autumn maples.",
+      "source": "curated"
+    },
+    {
+      "id": "nara-todai-ji-museum",
+      "name": "Todai-ji Museum",
+      "address": "406-1 Zoshicho, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6866,
+      "lng": 135.8394,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 800,
+        "currency": "JPY"
+      },
+      "notes": "Modern museum beside Nandaimon Gate housing Todai-ji's national-treasure Buddhist sculptures (¥1,200 joint pass with Great Buddha Hall).",
+      "source": "curated"
+    },
+    {
+      "id": "nara-higashimuki-shopping-street",
+      "name": "Higashimuki Shopping Street",
+      "address": "Higashimuki Nakamachi, Nara, Japan",
+      "city": "Nara",
+      "country": "Japan",
+      "lat": 34.6829,
+      "lng": 135.8278,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Covered historic arcade right outside Kintetsu-Nara Station leading toward Nara Park and Mochiidono.",
       "source": "curated"
     }
   ]

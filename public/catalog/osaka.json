@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 34.6937,
   "lng": 135.5023,
-  "updatedAt": "2026-12-26T00:36:36.219Z",
+  "updatedAt": "2027-01-02T13:06:02.053Z",
   "places": [
     {
       "id": "jp-osaka-castle",
@@ -1258,6 +1258,186 @@
       "listCategoryKey": "shopping",
       "theme": "shops",
       "defaultDurationMinutes": 75,
+      "source": "curated"
+    },
+    {
+      "id": "osaka-shinsaibashi-suji",
+      "name": "Shinsaibashi-suji Shopping Street",
+      "address": "2 Shinsaibashisuji, Chuo Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6725,
+      "lng": 135.5011,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Osaka's flagship 600m covered shopping arcade linking Dotonbori to Shinsaibashi.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-nakazakicho",
+      "name": "Nakazakicho Retro Cafe District",
+      "address": "Nakazaki Nishi, Kita Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.7068,
+      "lng": 135.5056,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Preserved pre-war wooden alleyway neighborhood north of Umeda packed with indie cafes and vintage boutiques.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-nakanoshima-park",
+      "name": "Nakanoshima Park & Central Public Hall",
+      "address": "1-1 Nakanoshima, Kita Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6934,
+      "lng": 135.5042,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Scenic river-island rose garden and 1918 red-brick Neo-Renaissance landmark between Dojima and Tosabori rivers.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-kizu-market",
+      "name": "Osaka Kizu Wholesale Market",
+      "address": "2-2-8 Shikitsuhigashi, Naniwa Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6562,
+      "lng": 135.4981,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Local morning seafood & produce market near Namba for fresh sashimi bowls without Kuromon crowds.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-matsusakagyu-yakiniku-m",
+      "name": "Matsusakagyu Yakiniku M (Hozenji Yokocho)",
+      "address": "1-1-19 Namba, Chuo Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6681,
+      "lng": 135.5026,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 8500,
+        "currency": "JPY"
+      },
+      "notes": "Osaka's acclaimed Matsusaka wagyu yakiniku house tucked in lantern-lit Hozenji Alley (book ahead).",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-jinrui-mina-menrui",
+      "name": "Jinrui Mina Menrui (Ramen)",
+      "address": "1-12-15 Nishinakajima, Yodogawa Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.7259,
+      "lng": 135.4998,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1100,
+        "currency": "JPY"
+      },
+      "notes": "Osaka's cult-favorite soy-broth ramen shop famous for ultra-thick braised chashu.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-yaekatsu-kushikatsu",
+      "name": "Yaekatsu Kushikatsu (Shinsekai)",
+      "address": "3-4-13 Ebisuhigashi, Naniwa Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6502,
+      "lng": 135.5057,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2200,
+        "currency": "JPY"
+      },
+      "notes": "Legendary Janjan Yokocho counter serving airy yam-batter kushikatsu since 1947.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-takoyaki-juhachiban",
+      "name": "Takoyaki Juhachiban (Dotonbori)",
+      "address": "1-7-21 Dotonbori, Chuo Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6688,
+      "lng": 135.5019,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 20,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Crispy tenkasu-studded takoyaki favorite right on Dotonbori Street.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-mel-coffee-roasters",
+      "name": "Mel Coffee Roasters",
+      "address": "1-20-4 Shinmachi, Nishi Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6775,
+      "lng": 135.4956,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Globally ranked micro-roaster in Shinmachi serving precision pour-overs and espresso.",
+      "source": "curated"
+    },
+    {
+      "id": "osaka-brooklyn-roasting-kitahama",
+      "name": "Brooklyn Roasting Company Kitahama",
+      "address": "2-1-16 Kitahama, Chuo Ward, Osaka, Japan",
+      "city": "Osaka",
+      "country": "Japan",
+      "lat": 34.6915,
+      "lng": 135.5064,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 800,
+        "currency": "JPY"
+      },
+      "notes": "Airy riverside terrace cafe overlooking Nakanoshima Park and Central Public Hall.",
       "source": "curated"
     }
   ]

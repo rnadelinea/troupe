@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.1709,
   "lng": 136.8815,
-  "updatedAt": "2026-12-25T23:56:43.700Z",
+  "updatedAt": "2027-01-02T13:06:02.053Z",
   "places": [
     {
       "id": "jp-nabana-no-sato",
@@ -246,6 +246,330 @@
       "category": "food",
       "listCategoryKey": "restaurants",
       "defaultDurationMinutes": 60,
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-ghibli-park",
+      "name": "Ghibli Park",
+      "address": "1533-1 Ibaragabasama, Nagakute, Aichi, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1764,
+      "lng": 137.0894,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 300,
+      "estimatedPrice": {
+        "amount": 3500,
+        "currency": "JPY"
+      },
+      "notes": "Studio Ghibli's immersive park in Expo 2005 Aichi Commemorative Park (advance timed tickets required 2 months ahead).",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-oasis-21",
+      "name": "Oasis 21 (Spaceship-Aqua)",
+      "address": "1-11-1 Higashisakura, Higashi Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1707,
+      "lng": 136.9094,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Iconic glass water-roof landmark in Sakae illuminated at night right beside Chubu Electric MIRAI TOWER.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-legoland-japan",
+      "name": "LEGOLAND Japan Resort",
+      "address": "2-2-1 Kinjofuto, Minato Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.0507,
+      "lng": 136.8435,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 300,
+      "estimatedPrice": {
+        "amount": 5400,
+        "currency": "JPY"
+      },
+      "notes": "Family theme park at Kinjo-futo Station right next to SCMAGLEV and Railway Park.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-higashiyama-zoo",
+      "name": "Higashiyama Zoo & Botanical Gardens",
+      "address": "3-70 Higashiyama Motomachi, Chikusa Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1563,
+      "lng": 136.9813,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 180,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "notes": "Expansive hillside zoo, historic glass conservatory, and Sky Tower on the Higashiyama Subway Line.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-science-museum",
+      "name": "Nagoya City Science Museum",
+      "address": "2-17-1 Sakae, Naka Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1652,
+      "lng": 136.8997,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 800,
+        "currency": "JPY"
+      },
+      "notes": "Home to one of the world's largest planetarium domes (Brother Earth) in Shirakawa Park.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-shikemichi",
+      "name": "Shikemichi & Endoji Shotengai",
+      "address": "1 Nagono, Nishi Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1749,
+      "lng": 136.8919,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Preserved Edo-period merchant storehouse alleys and Nagoya's oldest retro covered arcade near Nagoya Station.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-toyota-automobile-museum",
+      "name": "Toyota Automobile Museum",
+      "address": "41-100 Yokomichi, Nagakute, Aichi, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1726,
+      "lng": 137.0581,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "notes": "World-class international classic car collection along the Linimo line toward Ghibli Park.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-kakuozan-nittaiji",
+      "name": "Kakuozan Nittai-ji Temple",
+      "address": "1-1 Hoocho, Chikusa Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1695,
+      "lng": 136.9562,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Unique non-sectarian temple symbolizing Japan-Thailand friendship with a charming cafe-lined approach street.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-atsuta-horaiken",
+      "name": "Atsuta Horaiken (Hitsumabushi)",
+      "address": "503 Godocho, Atsuta Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1204,
+      "lng": 136.9062,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 4600,
+        "currency": "JPY"
+      },
+      "notes": "The 1873 birthplace of Nagoya's famous grilled eel hitsumabushi eaten three ways, near Atsuta Shrine.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-sekai-no-yamachan",
+      "name": "Sekai no Yamachan Honten (Tebasaki)",
+      "address": "4-9-6 Sakae, Naka Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1684,
+      "lng": 136.9154,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Nagoya's beloved peppery crispy chicken-wing izakaya in Sakae.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-maruya-honten",
+      "name": "Maruya Honten Meieki (Hitsumabushi)",
+      "address": "1-2-1 Meieki, Nakamura Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1704,
+      "lng": 136.8825,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 4400,
+        "currency": "JPY"
+      },
+      "notes": "Top-rated charcoal-grilled hitsumabushi conveniently located inside Nagoya Station.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-miya-kishimen",
+      "name": "Miya Kishimen Jingu-ten",
+      "address": "1-1-1 Jingu, Atsuta Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1268,
+      "lng": 136.9085,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Open-air flat wheat-noodle shop nestled inside the cedar forest grounds of Atsuta Shrine.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-furaibo-sakae",
+      "name": "Furaibo Sakae (Original Tebasaki)",
+      "address": "4-5-8 Sakae, Naka Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1679,
+      "lng": 136.9068,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2200,
+        "currency": "JPY"
+      },
+      "notes": "The 1963 originator of sweet-savory sesame-glazed Nagoya tebasaki chicken wings.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-konparu-osu",
+      "name": "Konparu Osu Main Store",
+      "address": "3-20-12 Osu, Naka Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1586,
+      "lng": 136.9016,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "notes": "Iconic 1947 Nagoya kissaten famous for crispy ebi-furai (fried shrimp) sandwiches and pour-over iced coffee.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-kako-yanagibashi",
+      "name": "Coffee House Kako (Yanagibashi)",
+      "address": "1-16-17 Meieki Minami, Nakamura Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1685,
+      "lng": 136.8886,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 900,
+        "currency": "JPY"
+      },
+      "notes": "Nagoya's celebrated morning-service cafe serving Ogura red-bean toast topped with four housemade jams.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-tsubame-bread",
+      "name": "Tsubame Bread & Milk (Meieki)",
+      "address": "4-26-25 Meieki, Nakamura Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1701,
+      "lng": 136.8861,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 900,
+        "currency": "JPY"
+      },
+      "notes": "Wildly popular Nagoya bakery-cafe famous for thick-cut Hokkaido-milk Ogura butter toast.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-osu-shopping-street",
+      "name": "Osu Shopping District",
+      "address": "3 Osu, Naka Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1592,
+      "lng": 136.9022,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1500,
+        "currency": "JPY"
+      },
+      "notes": "Lively 1,200-shop covered arcade of street snacks, vintage fashion, electronics, and souvenirs beside Osu Kannon.",
+      "source": "curated"
+    },
+    {
+      "id": "nagoya-jr-gate-tower",
+      "name": "JR Central Towers & Takashimaya Gate Tower Mall",
+      "address": "1-1-3 Meieki, Nakamura Ward, Nagoya, Japan",
+      "city": "Nagoya",
+      "country": "Japan",
+      "lat": 35.1709,
+      "lng": 136.8819,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Station-top shopping, dining, and observation complex directly above Nagoya Station.",
       "source": "curated"
     }
   ]

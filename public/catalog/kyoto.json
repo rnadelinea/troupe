@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 35.0116,
   "lng": 135.7681,
-  "updatedAt": "2026-12-26T00:48:09.735Z",
+  "updatedAt": "2027-01-02T13:06:02.053Z",
   "places": [
     {
       "id": "jp-fushimi",
@@ -1647,6 +1647,186 @@
       "listCategoryKey": "activities",
       "theme": "ride",
       "defaultDurationMinutes": 40,
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-pontocho-alley",
+      "name": "Pontocho Alley",
+      "address": "Pontocho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0061,
+      "lng": 135.7711,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Narrow lantern-lit pedestrian dining lane along the Kamo River with summer kawadoko riverside decks.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-kamo-river",
+      "name": "Kamo River Promenade (Kamogawa)",
+      "address": "Shijo-Ohashi, Shimogyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0044,
+      "lng": 135.7716,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Kyoto's beloved riverside stroll and sunset hangout between Sanjo and Shijo bridges.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-station-skyway",
+      "name": "Kyoto Station Building & Skyway",
+      "address": "Higashishiokojicho, Shimogyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.9858,
+      "lng": 135.7588,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Futuristic Hiroshi Hara atrium featuring the LED Grand Staircase, rooftop garden, and Ramen Koji.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-katsukura-sanjo",
+      "name": "Katsukura Tonkatsu (Sanjo Main Store)",
+      "address": "16 Ishibashicho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0088,
+      "lng": 135.7681,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2200,
+        "currency": "JPY"
+      },
+      "notes": "Kyoto's iconic crispy panko tonkatsu institution with freshly ground sesame sauce.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-gogyo-ramen",
+      "name": "Kyoto Gogyo (Burnt Miso Ramen)",
+      "address": "452 Jumonjicho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0065,
+      "lng": 135.7634,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1500,
+        "currency": "JPY"
+      },
+      "notes": "Sleek machiya ramen bar famous for smoky wok-charred kogashi miso ramen near Nishiki Market.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-chao-chao-gyoza",
+      "name": "Chao Chao Gyoza (Shijo Kawaramachi)",
+      "address": "117 Nabeyacho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0048,
+      "lng": 135.7707,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1600,
+        "currency": "JPY"
+      },
+      "notes": "Wildly popular crispy-winged Kyoto gyoza bar with shrimp, mochi-cheese, and Kujo negi fillings.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-kichi-kichi-omurice",
+      "name": "Kichi Kichi Omurice",
+      "address": "185-4 Zaimokucho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0065,
+      "lng": 135.771,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 3000,
+        "currency": "JPY"
+      },
+      "notes": "Theatrical counter-seat omurice experience in Pontocho by Chef Motokichi (advance online reservation required).",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-yakiniku-hiro-kiyamachi",
+      "name": "Kyoto Yakiniku Hiro (Kiyamachi)",
+      "address": "176 Zaimokucho, Nakagyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0069,
+      "lng": 135.7705,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 6500,
+        "currency": "JPY"
+      },
+      "notes": "Top-rated riverside wagyu yakiniku overlooking the Kamo River (book well ahead).",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-kurasu-stand",
+      "name": "Kurasu Kyoto Stand",
+      "address": "552 Higashiaburanokojicho, Shimogyo Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.9879,
+      "lng": 135.7568,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 35,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Kyoto's flagship specialty coffee roaster 5 min from Kyoto Station serving matcha espresso lattes and pour-overs.",
+      "source": "curated"
+    },
+    {
+      "id": "kyoto-arabica-higashiyama",
+      "name": "% ARABICA Kyoto Higashiyama",
+      "address": "87-5 Hoshinocho, Higashiyama Ward, Kyoto, Japan",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 34.9987,
+      "lng": 135.7793,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Iconic minimalist coffee bar steps from Yasaka Pagoda.",
       "source": "curated"
     }
   ]

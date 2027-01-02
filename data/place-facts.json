@@ -3798,6 +3798,77 @@
     ]
    }
   },
+  "kanazawa-seisonkaku-villa": {
+   "official": "seisonkaku.com",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.seisonkaku.com/en/",
+      "quote": "Open 9:00 - 17:00 (last admission at 16:30)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:00",
+      "url": "https://www.seisonkaku.com/en/",
+      "quote": "Open 9:00 - 17:00 (last admission at 16:30)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://www.seisonkaku.com/en/",
+      "quote": "Open 9:00 - 17:00 (last admission at 16:30)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [
+       3
+      ],
+      "url": "https://www.seisonkaku.com/en/",
+      "quote": "Closed on Wednesdays",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ]
+   }
+  },
   "kinosaki-genbudo-cave": {
    "official": "genbudo-park.jp",
    "facts": {
@@ -7084,6 +7155,140 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "nagoya-ghibli-park": {
+   "official": "ghibli-park.jp",
+   "facts": {
+    "price": [
+     {
+      "value": {
+       "amount": 7300,
+       "currency": "JPY",
+       "covers": "Adult, Day Pass Premium (weekday)"
+      },
+      "url": "https://ghibli-park.jp/en/ticket/",
+      "quote": "Weekdays 7,300 yen",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     },
+     {
+      "value": {
+       "amount": 7800,
+       "currency": "JPY",
+       "covers": "Adult, Day Pass Premium (weekend)"
+      },
+      "url": "https://ghibli-park.jp/en/ticket/",
+      "quote": "Weekends and Holidays 7,800 yen",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ]
+   }
+  },
+  "nagoya-higashiyama-zoo": {
+   "official": "higashiyama.city.nagoya.jp",
+   "facts": {
+    "open": [
+     {
+      "value": "09:00",
+      "url": "https://www.higashiyama.city.nagoya.jp/english/",
+      "quote": "9:00AM - 4:50PM (tickets sold until 4:30PM)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "16:50",
+      "url": "https://www.higashiyama.city.nagoya.jp/english/",
+      "quote": "9:00AM - 4:50PM (tickets sold until 4:30PM)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "16:30",
+      "url": "https://www.higashiyama.city.nagoya.jp/english/",
+      "quote": "tickets sold until 4:30PM",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "closed_days": [
+     {
+      "value": [
+       1
+      ],
+      "url": "https://www.higashiyama.city.nagoya.jp/english/",
+      "quote": "Closed Days Mondays",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 800,
+       "currency": "JPY",
+       "covers": "Adult"
+      },
+      "url": "https://www.higashiyama.city.nagoya.jp/english/",
+      "quote": "Adults (high school students and up) 800 yen",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ]
@@ -10481,6 +10686,149 @@
       "checked_by": {
        "agent": "helium-check",
        "model": "gemini-helium-high"
+      }
+     }
+    ]
+   }
+  },
+  "takayama-hida-great-limestone-cave": {
+   "official": "syonyudo.com",
+   "facts": {
+    "closed_days": [
+     {
+      "value": [],
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "Open year-round (365 days)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "open": [
+     {
+      "value": "08:00",
+      "from": "2027-04-01",
+      "to": "2027-10-31",
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "April to October 8:00 am to 5:00 pm (closes at 5:30 pm)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     },
+     {
+      "value": "09:00",
+      "from": "2026-11-01",
+      "to": "2027-03-31",
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "November to March 9:00 am to 4:00 pm (closes at 4:30 pm)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "last_entry": [
+     {
+      "value": "17:00",
+      "from": "2027-04-01",
+      "to": "2027-10-31",
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "April to October 8:00 am to 5:00 pm (closes at 5:30 pm)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     },
+     {
+      "value": "16:00",
+      "from": "2026-11-01",
+      "to": "2027-03-31",
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "November to March 9:00 am to 4:00 pm (closes at 4:30 pm)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "close": [
+     {
+      "value": "17:30",
+      "from": "2027-04-01",
+      "to": "2027-10-31",
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "April to October 8:00 am to 5:00 pm (closes at 5:30 pm)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     },
+     {
+      "value": "16:30",
+      "from": "2026-11-01",
+      "to": "2027-03-31",
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "November to March 9:00 am to 4:00 pm (closes at 4:30 pm)",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
+      }
+     }
+    ],
+    "price": [
+     {
+      "value": {
+       "amount": 1100,
+       "currency": "JPY",
+       "covers": "Adult, cave & museum"
+      },
+      "url": "https://www.syonyudo.com/en/",
+      "quote": "Adult (High school and over) JPY 1,100",
+      "checked": "2027-01-02",
+      "researched_by": {
+       "agent": "japan-research",
+       "model": "gemini"
+      },
+      "checked_by": {
+       "agent": "japan-verify",
+       "model": "gemini"
       }
      }
     ]

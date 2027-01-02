@@ -237,3 +237,23 @@ test("a timetable's trains give the time and how many go each way", () => {
   assert.deepEqual([...trainTimes([file])], [["竹田|京都", { seconds: Math.round((7 * 60 - 25 + 8 * 60) / 2), trains: 2 }], ["京都|四条", { seconds: 180, trains: 1 }]]);
   assert.throws(() => trainTimes(["メンテナンス中"]), /laid out/);
 });
+
+test("Nara's rail network serves Kintetsu fares and unpriced JR rides", () => {
+  const realFares = read<Fares>("fares");
+  const nara = priced(read<Network>("nara"), "nara", realFares, "2027-01-02", "2027-01-02");
+  const toSaidaiji = rideBetween(nara, "Kintetsu-Nara", "Yamato-Saidaiji");
+  assert.equal(toSaidaiji?.line, "Kintetsu Nara Line");
+  assert.deepEqual(toSaidaiji?.fare, { amount: 240, currency: "JPY" });
+
+  const toNishinokyo = rideBetween(nara, "Kintetsu-Nara", "Nishinokyo");
+  assert.deepEqual(toNishinokyo?.changes, ["Yamato-Saidaiji Station"]);
+  assert.deepEqual(toNishinokyo?.fare, { amount: 300, currency: "JPY" });
+
+  const toHoryuji = rideBetween(nara, "Nara", "Horyuji");
+  assert.equal(toHoryuji?.line, "JR Yamatoji Line");
+  assert.equal(toHoryuji?.fare, undefined);
+
+  const day = { id: "d", date: "2027-01-02", city: "Nara", dayNumber: 1 };
+  const plan = { days: [day], items: [], savedPlaces: [] } as unknown as Trip;
+  assert.deepEqual(citiesOf(plan, day), ["nara"]);
+});

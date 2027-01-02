@@ -452,7 +452,10 @@
     "currency": "JPY",
     "aliases": [
       "nagoya",
-      "sakae"
+      "sakae",
+      "osu",
+      "inuyama",
+      "ghibli park"
     ]
   },
   {
@@ -465,8 +468,27 @@
     "aliases": [
       "takayama",
       "hida takayama",
+      "hida",
       "shirakawa go",
-      "shirakawago"
+      "shirakawago",
+      "sanmachi",
+      "okuhida",
+      "shinhotaka"
+    ]
+  },
+  {
+    "slug": "kanazawa",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5613,
+    "lng": 136.6562,
+    "currency": "JPY",
+    "aliases": [
+      "kanazawa",
+      "kenrokuen",
+      "higashi chaya",
+      "ishikawa",
+      "omicho"
     ]
   },
   {

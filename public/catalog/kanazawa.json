@@ -1,0 +1,551 @@
+{
+  "slug": "kanazawa",
+  "city": "Kanazawa",
+  "country": "Japan",
+  "currency": "JPY",
+  "lat": 36.5613,
+  "lng": 136.6562,
+  "updatedAt": "2027-01-02T13:06:02.053Z",
+  "places": [
+    {
+      "id": "kanazawa-kenroku-en",
+      "name": "Kenroku-en Garden",
+      "address": "1 Kenrokumachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5621,
+      "lng": 136.6626,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 320,
+        "currency": "JPY"
+      },
+      "notes": "One of Japan's Three Great Gardens, famed for Kotoji-toro lantern, ponds, and winter yukitsuri pine ropes.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-castle-park",
+      "name": "Kanazawa Castle Park",
+      "address": "1-1 Marunouchi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5658,
+      "lng": 136.6592,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 320,
+        "currency": "JPY"
+      },
+      "notes": "Grounds are free; restored Hishi Yagura & Gojikken Nagaya turrets cost ¥320 (combo with Kenroku-en ¥500).",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-higashi-chaya",
+      "name": "Higashi Chaya Geisha District",
+      "address": "1 Higashiyama, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5724,
+      "lng": 136.6667,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Preserved Edo-era wooden teahouse street lined with gold-leaf craft boutiques, wagashi shops, and historic chaya.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-nagamachi-samurai",
+      "name": "Nagamachi Samurai District",
+      "address": "Nagamachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5637,
+      "lng": 136.6499,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Atmospheric earthen-walled samurai lanes and stone canals right behind Korinbo.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-nomura-samurai-house",
+      "name": "Nomura-ke Samurai Residence",
+      "address": "1-3-32 Nagamachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5641,
+      "lng": 136.6502,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 550,
+        "currency": "JPY"
+      },
+      "notes": "Restored samurai home featuring family armor, painted fusuma screens, and a celebrated koi courtyard garden.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-myoryu-ji",
+      "name": "Myoryu-ji (Ninja Temple)",
+      "address": "1-2-12 Nomachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5553,
+      "lng": 136.6486,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "notes": "Ingenious 17th-century temple filled with trapdoors, hidden stairs, and escape rooms (advance phone reservation required).",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-kazue-machi",
+      "name": "Kazuemachi Chaya District",
+      "address": "Kazuemachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5718,
+      "lng": 136.6632,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Intimate lantern-lit riverside teahouse lane along the Asano River, especially atmospheric at dusk.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-nishi-chaya",
+      "name": "Nishi Chaya District",
+      "address": "2-25-18 Nomachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5567,
+      "lng": 136.6476,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Quieter historic geisha street near Ninja Temple with free Nishi Chaya Shiryokan Museum and sweets shops.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-oyama-shrine",
+      "name": "Oyama Shrine",
+      "address": "11-1 Oyamamachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5659,
+      "lng": 136.6552,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Distinctive Dutch-Japanese stained-glass Shinmon Gate honoring Lord Maeda Toshiie.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-seisonkaku-villa",
+      "name": "Seisonkaku Villa",
+      "address": "1-2 Kenrokumachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5612,
+      "lng": 136.6639,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Refined 1863 daimyo retirement villa beside Kenroku-en with cobalt-blue Gunjo-no-ma rooms.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-station-tsuzumi-mon",
+      "name": "Kanazawa Station & Tsuzumi-mon Gate",
+      "address": "1-1 Kinoshinbomachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 20,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Iconic wooden hand-drum gate and glass Motenashi Dome welcoming Hokuriku Shinkansen arrivals.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-gyokuseninmaru-garden",
+      "name": "Gyokusen'inmaru Garden",
+      "address": "1-1 Marunouchi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5644,
+      "lng": 136.6579,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Restored Edo-period strolling garden inside Kanazawa Castle Park with weekend evening illuminations.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-shiguretei",
+      "name": "Shiguretei Tea House (Kenroku-en)",
+      "address": "1 Kenrokumachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5615,
+      "lng": 136.6615,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 730,
+        "currency": "JPY"
+      },
+      "notes": "Reconstructed daimyo rest house inside Kenroku-en serving matcha and seasonal Kanazawa wagashi.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-utatsuyama-viewpoint",
+      "name": "Utatsuyama Park & Boryodai Viewpoint",
+      "address": "Utatsumachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5762,
+      "lng": 136.6787,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Hilltop lookout with sweeping views over Kanazawa, the Sea of Japan, and Mount Hakusan.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-21st-century-museum",
+      "name": "21st Century Museum of Contemporary Art",
+      "address": "1-2-1 Hirosaka, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5609,
+      "lng": 136.6582,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 1200,
+        "currency": "JPY"
+      },
+      "notes": "SANAA circular glass museum famous for Leandro Erlich's Swimming Pool (book pool entry slot online in advance).",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-dt-suzuki-museum",
+      "name": "D.T. Suzuki Museum",
+      "address": "3-4-20 Hondamachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5579,
+      "lng": 136.6613,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 310,
+        "currency": "JPY"
+      },
+      "notes": "Minimalist architectural gem by Yoshio Taniguchi centered on a serene Water Mirror Garden.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-hakuichi-gold-leaf",
+      "name": "Hakuichi Gold Leaf Workshop (Higashi Chaya)",
+      "address": "1-15-4 Higashiyama, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5728,
+      "lng": 136.6664,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1500,
+        "currency": "JPY"
+      },
+      "notes": "Hands-on gold-leaf craft experience and Kanazawa's signature whole-sheet gold-leaf soft serve.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-national-crafts-museum",
+      "name": "National Crafts Museum (Kokuritsu Kogeikan)",
+      "address": "3-2 Dewamachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5594,
+      "lng": 136.6637,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "JPY"
+      },
+      "notes": "Japan's national museum of ceramics, lacquerware, textiles, and metalwork housed in Meiji brick buildings.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-noh-museum",
+      "name": "Kanazawa Noh Museum",
+      "address": "1-2-25 Hirosaka, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5612,
+      "lng": 136.6596,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 310,
+        "currency": "JPY"
+      },
+      "notes": "Exhibits historic Kaga Hosho Noh masks, robes, and interactive try-on experiences beside 21st Century Museum.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-omicho-market",
+      "name": "Omicho Market",
+      "address": "50 Kamiomicho, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5718,
+      "lng": 136.6563,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 2500,
+        "currency": "JPY"
+      },
+      "notes": "Kanazawa's Kitchen since 1721 — 170+ stalls serving fresh kaisen-don seafood bowls, nodoguro, and snow crab.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-mori-mori-sushi",
+      "name": "Mori Mori Sushi (Kanazawa Forus)",
+      "address": "3-1 Horikawashinmachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5789,
+      "lng": 136.6494,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 3000,
+        "currency": "JPY"
+      },
+      "notes": "Kanazawa's famed gourmet conveyor-belt sushi serving fresh Hokuriku nodoguro, gasu-ebi, and yellowtail.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-kuroyuri-oden",
+      "name": "Kuroyuri (Kanazawa Oden)",
+      "address": "1-1 Kinoshinbomachi, Kanazawa Station Anto, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5782,
+      "lng": 136.6476,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Beloved 1953 Kanazawa oden counter inside Kanazawa Station, famous for crab-shell kanimen and kuruma-fu.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-grill-otsuka",
+      "name": "Grill Otsuka (Hanton Rice)",
+      "address": "2-9-15 Katamachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5612,
+      "lng": 136.6524,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1400,
+        "currency": "JPY"
+      },
+      "notes": "Classic Katamachi yoshoku diner serving Kanazawa's signature Hanton Rice (omurice topped with fried fish & tartar).",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-itaru-honten",
+      "name": "Itaru Honten (Izakaya & Nodoguro)",
+      "address": "3-8 Kakinokibatake, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5616,
+      "lng": 136.6556,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 4500,
+        "currency": "JPY"
+      },
+      "notes": "Top-rated Kanazawa izakaya celebrated for charcoal-grilled nodoguro, sashimi, and Ishikawa sake (book ahead).",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-turban-curry",
+      "name": "Turban Curry Honten (Kanazawa Curry)",
+      "address": "1-1-48 Hirosaka, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5614,
+      "lng": 136.6554,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Pioneer of rich dark Kanazawa-style katsu curry served on a stainless plate with shredded cabbage.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-shima-geisha-house",
+      "name": "Shima Geisha House & Kanten-an Tearoom",
+      "address": "1-13-21 Higashiyama, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5724,
+      "lng": 136.6669,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Preserved 1820 geisha house (¥500 entry) with an atmospheric tatami tearoom serving matcha & wagashi.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-curio-espresso",
+      "name": "Curio Espresso and Vintage Design",
+      "address": "1-13 Yasuecho, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5743,
+      "lng": 136.6551,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Warmly rated specialty espresso bar and breakfast spot a short walk from Omicho Market.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-fumuroya-cafe",
+      "name": "Fumuroya Cafe (Higashi Chaya)",
+      "address": "1-25-4 Higashiyama, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5732,
+      "lng": 136.6673,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1100,
+        "currency": "JPY"
+      },
+      "notes": "Historic Kanazawa fu maker's modern cafe serving warabimochi, shiratama parfaits, and light lunches.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-hyakubangai-anto",
+      "name": "Kanazawa Hyakubangai Anto",
+      "address": "1-1 Kinoshinbomachi, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.578,
+      "lng": 136.6478,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Kanazawa Station's curated hall for Kutani porcelain, gold-leaf crafts, Ishikawa sake, and wagashi souvenirs.",
+      "source": "curated"
+    },
+    {
+      "id": "kanazawa-korinbo-katamachi",
+      "name": "Korinbo & Katamachi Shopping District",
+      "address": "Korinbo, Kanazawa, Ishikawa, Japan",
+      "city": "Kanazawa",
+      "country": "Japan",
+      "lat": 36.5624,
+      "lng": 136.6536,
+      "category": "other",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 2000,
+        "currency": "JPY"
+      },
+      "notes": "Kanazawa's main downtown retail and evening dining boulevard steps from Nagamachi Samurai District.",
+      "source": "curated"
+    }
+  ]
+}

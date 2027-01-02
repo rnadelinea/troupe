@@ -23030,5 +23030,1733 @@
     "theme": "beach",
     "defaultDurationMinutes": 120,
     "source": "curated"
+  },
+  {
+    "id": "takayama-yatai-kaikan",
+    "name": "Takayama Festival Floats Exhibition Hall (Yatai Kaikan)",
+    "address": "178 Sakuramachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1489,
+    "lng": 137.2602,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Displays ornate Takayama Autumn Festival floats alongside Sakurayama Hachimangu Shrine.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-higashiyama-walking-course",
+    "name": "Higashiyama Walking Course",
+    "address": "Tenshojimachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1445,
+    "lng": 137.2662,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Peaceful 3.5 km hillside trail connecting a dozen historic temples, shrines, and Shiroyama Park.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-kusakabe-folk-museum",
+    "name": "Kusakabe Folk Museum",
+    "address": "1-52 Oshinmachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1463,
+    "lng": 137.2606,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 500,
+      "currency": "JPY"
+    },
+    "notes": "Preserved 1879 merchant residence and Important Cultural Property showcasing traditional Hida carpentry.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-yoshijima-heritage-house",
+    "name": "Yoshijima Heritage House",
+    "address": "1-51 Oshinmachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1467,
+    "lng": 137.2608,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 500,
+      "currency": "JPY"
+    },
+    "notes": "Historic sake brewery residence famed for its soaring dark-timber beams and natural skylights.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-hida-furukawa",
+    "name": "Hida-Furukawa Old Town & Seto Canal",
+    "address": "Furukawacho Ichinomachi, Hida, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.2371,
+    "lng": 137.1859,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Quiet white-walled storehouse town 15 min north by JR Takayama Line with koi-filled Seto Canal.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-shiroyama-park",
+    "name": "Shiroyama Park (Takayama Castle Ruins)",
+    "address": "Shiroyama, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1394,
+    "lng": 137.2644,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Wooded hilltop ruins of Takayama Castle overlooking Old Town and the Northern Alps.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-showa-kan",
+    "name": "Takayama Showa-kan Museum",
+    "address": "6 Shimoichinomachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1431,
+    "lng": 137.2591,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Nostalgic indoor recreation of 1950s–60s Japanese street life, vintage shops, and retro arcade games.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-hirayu-great-falls",
+    "name": "Hirayu Great Falls (Hirayu Otaki)",
+    "address": "Hirayu, Okuhida Onsengo, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1856,
+    "lng": 137.5594,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Dramatic 64m waterfall in Okuhida Onsen that freezes into an illuminated ice column in winter.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-shiroyama-viewpoint-shirakawago",
+    "name": "Shiroyama Viewpoint (Shirakawa-go)",
+    "address": "Ogimachi, Shirakawa, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.2623,
+    "lng": 136.9078,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Panoramic hillside lookout over the UNESCO gassho-zukuri thatched farmhouses of Ogimachi village.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-hida-great-limestone-cave",
+    "name": "Hida Great Limestone Cave",
+    "address": "1147 Nyukawacho Hiyomo, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1782,
+    "lng": 137.3924,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 1100,
+      "currency": "JPY"
+    },
+    "notes": "Japan's highest-altitude limestone cavern with 800m of illuminated stalactite galleries east of Takayama.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-sarusawa-pond",
+    "name": "Sarusawa Pond",
+    "address": "Noboriojicho, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6815,
+    "lng": 135.8313,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Willow-lined pond below Kofuku-ji at the entrance to Naramachi; scenic at dusk.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-kasugayama-primeval-forest",
+    "name": "Kasugayama Primeval Forest",
+    "address": "Kasuganocho, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6836,
+    "lng": 135.8594,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "UNESCO-protected sacred old-growth forest behind Kasuga Taisha with mossy cedar trails and stone Buddhas.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-gango-ji",
+    "name": "Gango-ji Temple",
+    "address": "11 Chuincho, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6778,
+    "lng": 135.8313,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "UNESCO World Heritage temple in Naramachi featuring Japan's oldest surviving Asuka-period roof tiles.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-manyo-botanical-garden",
+    "name": "Manyo Botanical Garden (Kasuga Taisha)",
+    "address": "160 Kasuganocho, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6808,
+    "lng": 135.8442,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Botanical garden of 300+ plants from the Manyoshu anthology, famous for its late-April wisteria grove.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-ukimido-pavilion",
+    "name": "Ukimido Pavilion (Sagi Pond)",
+    "address": "Takabatakecho, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6789,
+    "lng": 135.8384,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Hexagonal wooden gazebo floating on Sagi Pond in Nara Park, popular for sakura and autumn reflections.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-hase-dera",
+    "name": "Hase-dera Temple",
+    "address": "731-1 Hase, Sakurai, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.5359,
+    "lng": 135.9068,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 500,
+      "currency": "JPY"
+    },
+    "notes": "Hillside Shingon temple famed for its 399-step covered wooden stair corridor, peonies, and autumn maples.",
+    "source": "curated"
+  },
+  {
+    "id": "nara-todai-ji-museum",
+    "name": "Todai-ji Museum",
+    "address": "406-1 Zoshicho, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6866,
+    "lng": 135.8394,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 800,
+      "currency": "JPY"
+    },
+    "notes": "Modern museum beside Nandaimon Gate housing Todai-ji's national-treasure Buddhist sculptures (¥1,200 joint pass with Great Buddha Hall).",
+    "source": "curated"
+  },
+  {
+    "id": "nara-higashimuki-shopping-street",
+    "name": "Higashimuki Shopping Street",
+    "address": "Higashimuki Nakamachi, Nara, Japan",
+    "city": "Nara",
+    "country": "Japan",
+    "lat": 34.6829,
+    "lng": 135.8278,
+    "category": "other",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Covered historic arcade right outside Kintetsu-Nara Station leading toward Nara Park and Mochiidono.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-kenroku-en",
+    "name": "Kenroku-en Garden",
+    "address": "1 Kenrokumachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5621,
+    "lng": 136.6626,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 320,
+      "currency": "JPY"
+    },
+    "notes": "One of Japan's Three Great Gardens, famed for Kotoji-toro lantern, ponds, and winter yukitsuri pine ropes.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-castle-park",
+    "name": "Kanazawa Castle Park",
+    "address": "1-1 Marunouchi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5658,
+    "lng": 136.6592,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 320,
+      "currency": "JPY"
+    },
+    "notes": "Grounds are free; restored Hishi Yagura & Gojikken Nagaya turrets cost ¥320 (combo with Kenroku-en ¥500).",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-higashi-chaya",
+    "name": "Higashi Chaya Geisha District",
+    "address": "1 Higashiyama, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5724,
+    "lng": 136.6667,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Preserved Edo-era wooden teahouse street lined with gold-leaf craft boutiques, wagashi shops, and historic chaya.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-nagamachi-samurai",
+    "name": "Nagamachi Samurai District",
+    "address": "Nagamachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5637,
+    "lng": 136.6499,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Atmospheric earthen-walled samurai lanes and stone canals right behind Korinbo.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-nomura-samurai-house",
+    "name": "Nomura-ke Samurai Residence",
+    "address": "1-3-32 Nagamachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5641,
+    "lng": 136.6502,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 550,
+      "currency": "JPY"
+    },
+    "notes": "Restored samurai home featuring family armor, painted fusuma screens, and a celebrated koi courtyard garden.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-myoryu-ji",
+    "name": "Myoryu-ji (Ninja Temple)",
+    "address": "1-2-12 Nomachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5553,
+    "lng": 136.6486,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1200,
+      "currency": "JPY"
+    },
+    "notes": "Ingenious 17th-century temple filled with trapdoors, hidden stairs, and escape rooms (advance phone reservation required).",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-kazue-machi",
+    "name": "Kazuemachi Chaya District",
+    "address": "Kazuemachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5718,
+    "lng": 136.6632,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Intimate lantern-lit riverside teahouse lane along the Asano River, especially atmospheric at dusk.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-nishi-chaya",
+    "name": "Nishi Chaya District",
+    "address": "2-25-18 Nomachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5567,
+    "lng": 136.6476,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Quieter historic geisha street near Ninja Temple with free Nishi Chaya Shiryokan Museum and sweets shops.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-oyama-shrine",
+    "name": "Oyama Shrine",
+    "address": "11-1 Oyamamachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5659,
+    "lng": 136.6552,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Distinctive Dutch-Japanese stained-glass Shinmon Gate honoring Lord Maeda Toshiie.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-seisonkaku-villa",
+    "name": "Seisonkaku Villa",
+    "address": "1-2 Kenrokumachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5612,
+    "lng": 136.6639,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Refined 1863 daimyo retirement villa beside Kenroku-en with cobalt-blue Gunjo-no-ma rooms.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-station-tsuzumi-mon",
+    "name": "Kanazawa Station & Tsuzumi-mon Gate",
+    "address": "1-1 Kinoshinbomachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5781,
+    "lng": 136.648,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 20,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Iconic wooden hand-drum gate and glass Motenashi Dome welcoming Hokuriku Shinkansen arrivals.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-gyokuseninmaru-garden",
+    "name": "Gyokusen'inmaru Garden",
+    "address": "1-1 Marunouchi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5644,
+    "lng": 136.6579,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Restored Edo-period strolling garden inside Kanazawa Castle Park with weekend evening illuminations.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-shiguretei",
+    "name": "Shiguretei Tea House (Kenroku-en)",
+    "address": "1 Kenrokumachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5615,
+    "lng": 136.6615,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 730,
+      "currency": "JPY"
+    },
+    "notes": "Reconstructed daimyo rest house inside Kenroku-en serving matcha and seasonal Kanazawa wagashi.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-utatsuyama-viewpoint",
+    "name": "Utatsuyama Park & Boryodai Viewpoint",
+    "address": "Utatsumachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5762,
+    "lng": 136.6787,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Hilltop lookout with sweeping views over Kanazawa, the Sea of Japan, and Mount Hakusan.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-21st-century-museum",
+    "name": "21st Century Museum of Contemporary Art",
+    "address": "1-2-1 Hirosaka, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5609,
+    "lng": 136.6582,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 1200,
+      "currency": "JPY"
+    },
+    "notes": "SANAA circular glass museum famous for Leandro Erlich's Swimming Pool (book pool entry slot online in advance).",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-dt-suzuki-museum",
+    "name": "D.T. Suzuki Museum",
+    "address": "3-4-20 Hondamachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5579,
+    "lng": 136.6613,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 310,
+      "currency": "JPY"
+    },
+    "notes": "Minimalist architectural gem by Yoshio Taniguchi centered on a serene Water Mirror Garden.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-hakuichi-gold-leaf",
+    "name": "Hakuichi Gold Leaf Workshop (Higashi Chaya)",
+    "address": "1-15-4 Higashiyama, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5728,
+    "lng": 136.6664,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1500,
+      "currency": "JPY"
+    },
+    "notes": "Hands-on gold-leaf craft experience and Kanazawa's signature whole-sheet gold-leaf soft serve.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-national-crafts-museum",
+    "name": "National Crafts Museum (Kokuritsu Kogeikan)",
+    "address": "3-2 Dewamachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5594,
+    "lng": 136.6637,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 300,
+      "currency": "JPY"
+    },
+    "notes": "Japan's national museum of ceramics, lacquerware, textiles, and metalwork housed in Meiji brick buildings.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-noh-museum",
+    "name": "Kanazawa Noh Museum",
+    "address": "1-2-25 Hirosaka, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5612,
+    "lng": 136.6596,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 310,
+      "currency": "JPY"
+    },
+    "notes": "Exhibits historic Kaga Hosho Noh masks, robes, and interactive try-on experiences beside 21st Century Museum.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-omicho-market",
+    "name": "Omicho Market",
+    "address": "50 Kamiomicho, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5718,
+    "lng": 136.6563,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 2500,
+      "currency": "JPY"
+    },
+    "notes": "Kanazawa's Kitchen since 1721 — 170+ stalls serving fresh kaisen-don seafood bowls, nodoguro, and snow crab.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-mori-mori-sushi",
+    "name": "Mori Mori Sushi (Kanazawa Forus)",
+    "address": "3-1 Horikawashinmachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5789,
+    "lng": 136.6494,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 3000,
+      "currency": "JPY"
+    },
+    "notes": "Kanazawa's famed gourmet conveyor-belt sushi serving fresh Hokuriku nodoguro, gasu-ebi, and yellowtail.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-kuroyuri-oden",
+    "name": "Kuroyuri (Kanazawa Oden)",
+    "address": "1-1 Kinoshinbomachi, Kanazawa Station Anto, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5782,
+    "lng": 136.6476,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Beloved 1953 Kanazawa oden counter inside Kanazawa Station, famous for crab-shell kanimen and kuruma-fu.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-grill-otsuka",
+    "name": "Grill Otsuka (Hanton Rice)",
+    "address": "2-9-15 Katamachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5612,
+    "lng": 136.6524,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1400,
+      "currency": "JPY"
+    },
+    "notes": "Classic Katamachi yoshoku diner serving Kanazawa's signature Hanton Rice (omurice topped with fried fish & tartar).",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-itaru-honten",
+    "name": "Itaru Honten (Izakaya & Nodoguro)",
+    "address": "3-8 Kakinokibatake, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5616,
+    "lng": 136.6556,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 4500,
+      "currency": "JPY"
+    },
+    "notes": "Top-rated Kanazawa izakaya celebrated for charcoal-grilled nodoguro, sashimi, and Ishikawa sake (book ahead).",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-turban-curry",
+    "name": "Turban Curry Honten (Kanazawa Curry)",
+    "address": "1-1-48 Hirosaka, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5614,
+    "lng": 136.6554,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Pioneer of rich dark Kanazawa-style katsu curry served on a stainless plate with shredded cabbage.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-shima-geisha-house",
+    "name": "Shima Geisha House & Kanten-an Tearoom",
+    "address": "1-13-21 Higashiyama, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5724,
+    "lng": 136.6669,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Preserved 1820 geisha house (¥500 entry) with an atmospheric tatami tearoom serving matcha & wagashi.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-curio-espresso",
+    "name": "Curio Espresso and Vintage Design",
+    "address": "1-13 Yasuecho, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5743,
+    "lng": 136.6551,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Warmly rated specialty espresso bar and breakfast spot a short walk from Omicho Market.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-fumuroya-cafe",
+    "name": "Fumuroya Cafe (Higashi Chaya)",
+    "address": "1-25-4 Higashiyama, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5732,
+    "lng": 136.6673,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1100,
+      "currency": "JPY"
+    },
+    "notes": "Historic Kanazawa fu maker's modern cafe serving warabimochi, shiratama parfaits, and light lunches.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-hyakubangai-anto",
+    "name": "Kanazawa Hyakubangai Anto",
+    "address": "1-1 Kinoshinbomachi, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.578,
+    "lng": 136.6478,
+    "category": "other",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Kanazawa Station's curated hall for Kutani porcelain, gold-leaf crafts, Ishikawa sake, and wagashi souvenirs.",
+    "source": "curated"
+  },
+  {
+    "id": "kanazawa-korinbo-katamachi",
+    "name": "Korinbo & Katamachi Shopping District",
+    "address": "Korinbo, Kanazawa, Ishikawa, Japan",
+    "city": "Kanazawa",
+    "country": "Japan",
+    "lat": 36.5624,
+    "lng": 136.6536,
+    "category": "other",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Kanazawa's main downtown retail and evening dining boulevard steps from Nagamachi Samurai District.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-ghibli-park",
+    "name": "Ghibli Park",
+    "address": "1533-1 Ibaragabasama, Nagakute, Aichi, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1764,
+    "lng": 137.0894,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 300,
+    "estimatedPrice": {
+      "amount": 3500,
+      "currency": "JPY"
+    },
+    "notes": "Studio Ghibli's immersive park in Expo 2005 Aichi Commemorative Park (advance timed tickets required 2 months ahead).",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-oasis-21",
+    "name": "Oasis 21 (Spaceship-Aqua)",
+    "address": "1-11-1 Higashisakura, Higashi Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1707,
+    "lng": 136.9094,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Iconic glass water-roof landmark in Sakae illuminated at night right beside Chubu Electric MIRAI TOWER.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-legoland-japan",
+    "name": "LEGOLAND Japan Resort",
+    "address": "2-2-1 Kinjofuto, Minato Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.0507,
+    "lng": 136.8435,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 300,
+    "estimatedPrice": {
+      "amount": 5400,
+      "currency": "JPY"
+    },
+    "notes": "Family theme park at Kinjo-futo Station right next to SCMAGLEV and Railway Park.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-higashiyama-zoo",
+    "name": "Higashiyama Zoo & Botanical Gardens",
+    "address": "3-70 Higashiyama Motomachi, Chikusa Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1563,
+    "lng": 136.9813,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 180,
+    "estimatedPrice": {
+      "amount": 500,
+      "currency": "JPY"
+    },
+    "notes": "Expansive hillside zoo, historic glass conservatory, and Sky Tower on the Higashiyama Subway Line.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-science-museum",
+    "name": "Nagoya City Science Museum",
+    "address": "2-17-1 Sakae, Naka Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1652,
+    "lng": 136.8997,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 800,
+      "currency": "JPY"
+    },
+    "notes": "Home to one of the world's largest planetarium domes (Brother Earth) in Shirakawa Park.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-shikemichi",
+    "name": "Shikemichi & Endoji Shotengai",
+    "address": "1 Nagono, Nishi Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1749,
+    "lng": 136.8919,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Preserved Edo-period merchant storehouse alleys and Nagoya's oldest retro covered arcade near Nagoya Station.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-toyota-automobile-museum",
+    "name": "Toyota Automobile Museum",
+    "address": "41-100 Yokomichi, Nagakute, Aichi, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1726,
+    "lng": 137.0581,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 1200,
+      "currency": "JPY"
+    },
+    "notes": "World-class international classic car collection along the Linimo line toward Ghibli Park.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-kakuozan-nittaiji",
+    "name": "Kakuozan Nittai-ji Temple",
+    "address": "1-1 Hoocho, Chikusa Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1695,
+    "lng": 136.9562,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Unique non-sectarian temple symbolizing Japan-Thailand friendship with a charming cafe-lined approach street.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-atsuta-horaiken",
+    "name": "Atsuta Horaiken (Hitsumabushi)",
+    "address": "503 Godocho, Atsuta Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1204,
+    "lng": 136.9062,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 4600,
+      "currency": "JPY"
+    },
+    "notes": "The 1873 birthplace of Nagoya's famous grilled eel hitsumabushi eaten three ways, near Atsuta Shrine.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-sekai-no-yamachan",
+    "name": "Sekai no Yamachan Honten (Tebasaki)",
+    "address": "4-9-6 Sakae, Naka Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1684,
+    "lng": 136.9154,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Nagoya's beloved peppery crispy chicken-wing izakaya in Sakae.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-maruya-honten",
+    "name": "Maruya Honten Meieki (Hitsumabushi)",
+    "address": "1-2-1 Meieki, Nakamura Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1704,
+    "lng": 136.8825,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 4400,
+      "currency": "JPY"
+    },
+    "notes": "Top-rated charcoal-grilled hitsumabushi conveniently located inside Nagoya Station.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-miya-kishimen",
+    "name": "Miya Kishimen Jingu-ten",
+    "address": "1-1-1 Jingu, Atsuta Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1268,
+    "lng": 136.9085,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Open-air flat wheat-noodle shop nestled inside the cedar forest grounds of Atsuta Shrine.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-furaibo-sakae",
+    "name": "Furaibo Sakae (Original Tebasaki)",
+    "address": "4-5-8 Sakae, Naka Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1679,
+    "lng": 136.9068,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2200,
+      "currency": "JPY"
+    },
+    "notes": "The 1963 originator of sweet-savory sesame-glazed Nagoya tebasaki chicken wings.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-konparu-osu",
+    "name": "Konparu Osu Main Store",
+    "address": "3-20-12 Osu, Naka Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1586,
+    "lng": 136.9016,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1200,
+      "currency": "JPY"
+    },
+    "notes": "Iconic 1947 Nagoya kissaten famous for crispy ebi-furai (fried shrimp) sandwiches and pour-over iced coffee.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-kako-yanagibashi",
+    "name": "Coffee House Kako (Yanagibashi)",
+    "address": "1-16-17 Meieki Minami, Nakamura Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1685,
+    "lng": 136.8886,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 900,
+      "currency": "JPY"
+    },
+    "notes": "Nagoya's celebrated morning-service cafe serving Ogura red-bean toast topped with four housemade jams.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-tsubame-bread",
+    "name": "Tsubame Bread & Milk (Meieki)",
+    "address": "4-26-25 Meieki, Nakamura Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1701,
+    "lng": 136.8861,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 900,
+      "currency": "JPY"
+    },
+    "notes": "Wildly popular Nagoya bakery-cafe famous for thick-cut Hokkaido-milk Ogura butter toast.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-osu-shopping-street",
+    "name": "Osu Shopping District",
+    "address": "3 Osu, Naka Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1592,
+    "lng": 136.9022,
+    "category": "other",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 1500,
+      "currency": "JPY"
+    },
+    "notes": "Lively 1,200-shop covered arcade of street snacks, vintage fashion, electronics, and souvenirs beside Osu Kannon.",
+    "source": "curated"
+  },
+  {
+    "id": "nagoya-jr-gate-tower",
+    "name": "JR Central Towers & Takashimaya Gate Tower Mall",
+    "address": "1-1-3 Meieki, Nakamura Ward, Nagoya, Japan",
+    "city": "Nagoya",
+    "country": "Japan",
+    "lat": 35.1709,
+    "lng": 136.8819,
+    "category": "other",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Station-top shopping, dining, and observation complex directly above Nagoya Station.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-maruaki",
+    "name": "Maruaki (Hida Beef Yakiniku)",
+    "address": "6-8 Tenmanmachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1419,
+    "lng": 137.2535,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 4500,
+      "currency": "JPY"
+    },
+    "notes": "Butcher-run A5 Hida beef yakiniku & sukiyaki restaurant 5 min from JR Takayama Station; sign waitlist early.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-ajikura-tengoku",
+    "name": "Ajikura Tengoku (Hida Beef Yakiniku)",
+    "address": "4-147 Hanasatomachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1426,
+    "lng": 137.2504,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 4500,
+      "currency": "JPY"
+    },
+    "notes": "JA Hida cooperative-run yakiniku house steps from JR Takayama Station serving top-grade Hida beef cuts.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-kotte-ushi",
+    "name": "Hida Kotte Ushi (Hida Beef Nigiri)",
+    "address": "34 Kamisannomachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1422,
+    "lng": 137.2597,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 25,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Torch-seared A5 Hida beef sushi served on a crispy senbei rice cracker right in Sanmachi Suji.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-menya-shirakawa",
+    "name": "Menya Shirakawa (Takayama Ramen)",
+    "address": "56-2 Aioimachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1436,
+    "lng": 137.2557,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Classic dark soy-broth Takayama chuka soba with thin curly noodles and black pepper.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-center4-hamburgers",
+    "name": "Center4 Hamburgers (Hida Beef Burger)",
+    "address": "94 Kamiichinomachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1436,
+    "lng": 137.2592,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2600,
+      "currency": "JPY"
+    },
+    "notes": "Cult-favorite craft burger joint in Old Town famous for its limited daily Hida beef burger.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-heianraku",
+    "name": "Heianraku (Home-Style Japanese & Ramen)",
+    "address": "6-7-2 Tenmanmachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1412,
+    "lng": 137.2547,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1500,
+      "currency": "JPY"
+    },
+    "notes": "Warmly rated family-run eatery beloved for handmade gyoza, Takayama ramen, and vegetarian-friendly options.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-funasaka-sake",
+    "name": "Funasaka Sake Brewery & Tasting Bar",
+    "address": "105 Kamisannomachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1425,
+    "lng": 137.2597,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "notes": "Historic Edo-era brewery in Sanmachi Suji with coin-operated sake tastings and sake soft serve.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-coffee-don",
+    "name": "Coffee Don (Retro Kissaten)",
+    "address": "52 Honmachi 2-chome, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1415,
+    "lng": 137.2579,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 800,
+      "currency": "JPY"
+    },
+    "notes": "Cozy Showa-era wood-paneled coffeehouse near Nakabashi famous for siphon coffee and cream puffs.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-falcon-coffee",
+    "name": "Falcon Coffee",
+    "address": "2-24-3 Honmachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1438,
+    "lng": 137.2584,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Specialty pour-over coffee roaster right beside the Miyagawa Morning Market.",
+    "source": "curated"
+  },
+  {
+    "id": "takayama-train-bleu",
+    "name": "Train Bleu Bakery",
+    "address": "4-347 Tenmanmachi, Takayama, Gifu, Japan",
+    "city": "Takayama",
+    "country": "Japan",
+    "lat": 36.1449,
+    "lng": 137.2468,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 800,
+      "currency": "JPY"
+    },
+    "notes": "Nationally acclaimed artisan French bakery in Takayama—arrive early for croissants and fruit danishes.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-shinsaibashi-suji",
+    "name": "Shinsaibashi-suji Shopping Street",
+    "address": "2 Shinsaibashisuji, Chuo Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6725,
+    "lng": 135.5011,
+    "category": "other",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Osaka's flagship 600m covered shopping arcade linking Dotonbori to Shinsaibashi.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-nakazakicho",
+    "name": "Nakazakicho Retro Cafe District",
+    "address": "Nakazaki Nishi, Kita Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.7068,
+    "lng": 135.5056,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Preserved pre-war wooden alleyway neighborhood north of Umeda packed with indie cafes and vintage boutiques.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-nakanoshima-park",
+    "name": "Nakanoshima Park & Central Public Hall",
+    "address": "1-1 Nakanoshima, Kita Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6934,
+    "lng": 135.5042,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Scenic river-island rose garden and 1918 red-brick Neo-Renaissance landmark between Dojima and Tosabori rivers.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-kizu-market",
+    "name": "Osaka Kizu Wholesale Market",
+    "address": "2-2-8 Shikitsuhigashi, Naniwa Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6562,
+    "lng": 135.4981,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 2000,
+      "currency": "JPY"
+    },
+    "notes": "Local morning seafood & produce market near Namba for fresh sashimi bowls without Kuromon crowds.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-matsusakagyu-yakiniku-m",
+    "name": "Matsusakagyu Yakiniku M (Hozenji Yokocho)",
+    "address": "1-1-19 Namba, Chuo Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6681,
+    "lng": 135.5026,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 8500,
+      "currency": "JPY"
+    },
+    "notes": "Osaka's acclaimed Matsusaka wagyu yakiniku house tucked in lantern-lit Hozenji Alley (book ahead).",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-jinrui-mina-menrui",
+    "name": "Jinrui Mina Menrui (Ramen)",
+    "address": "1-12-15 Nishinakajima, Yodogawa Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.7259,
+    "lng": 135.4998,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1100,
+      "currency": "JPY"
+    },
+    "notes": "Osaka's cult-favorite soy-broth ramen shop famous for ultra-thick braised chashu.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-yaekatsu-kushikatsu",
+    "name": "Yaekatsu Kushikatsu (Shinsekai)",
+    "address": "3-4-13 Ebisuhigashi, Naniwa Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6502,
+    "lng": 135.5057,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2200,
+      "currency": "JPY"
+    },
+    "notes": "Legendary Janjan Yokocho counter serving airy yam-batter kushikatsu since 1947.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-takoyaki-juhachiban",
+    "name": "Takoyaki Juhachiban (Dotonbori)",
+    "address": "1-7-21 Dotonbori, Chuo Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6688,
+    "lng": 135.5019,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 20,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Crispy tenkasu-studded takoyaki favorite right on Dotonbori Street.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-mel-coffee-roasters",
+    "name": "Mel Coffee Roasters",
+    "address": "1-20-4 Shinmachi, Nishi Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6775,
+    "lng": 135.4956,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Globally ranked micro-roaster in Shinmachi serving precision pour-overs and espresso.",
+    "source": "curated"
+  },
+  {
+    "id": "osaka-brooklyn-roasting-kitahama",
+    "name": "Brooklyn Roasting Company Kitahama",
+    "address": "2-1-16 Kitahama, Chuo Ward, Osaka, Japan",
+    "city": "Osaka",
+    "country": "Japan",
+    "lat": 34.6915,
+    "lng": 135.5064,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 800,
+      "currency": "JPY"
+    },
+    "notes": "Airy riverside terrace cafe overlooking Nakanoshima Park and Central Public Hall.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-pontocho-alley",
+    "name": "Pontocho Alley",
+    "address": "Pontocho, Nakagyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0061,
+    "lng": 135.7711,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Narrow lantern-lit pedestrian dining lane along the Kamo River with summer kawadoko riverside decks.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-kamo-river",
+    "name": "Kamo River Promenade (Kamogawa)",
+    "address": "Shijo-Ohashi, Shimogyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0044,
+    "lng": 135.7716,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Kyoto's beloved riverside stroll and sunset hangout between Sanjo and Shijo bridges.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-station-skyway",
+    "name": "Kyoto Station Building & Skyway",
+    "address": "Higashishiokojicho, Shimogyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 34.9858,
+    "lng": 135.7588,
+    "category": "sight",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 0,
+      "currency": "JPY"
+    },
+    "notes": "Futuristic Hiroshi Hara atrium featuring the LED Grand Staircase, rooftop garden, and Ramen Koji.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-katsukura-sanjo",
+    "name": "Katsukura Tonkatsu (Sanjo Main Store)",
+    "address": "16 Ishibashicho, Nakagyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0088,
+    "lng": 135.7681,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 2200,
+      "currency": "JPY"
+    },
+    "notes": "Kyoto's iconic crispy panko tonkatsu institution with freshly ground sesame sauce.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-gogyo-ramen",
+    "name": "Kyoto Gogyo (Burnt Miso Ramen)",
+    "address": "452 Jumonjicho, Nakagyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0065,
+    "lng": 135.7634,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1500,
+      "currency": "JPY"
+    },
+    "notes": "Sleek machiya ramen bar famous for smoky wok-charred kogashi miso ramen near Nishiki Market.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-chao-chao-gyoza",
+    "name": "Chao Chao Gyoza (Shijo Kawaramachi)",
+    "address": "117 Nabeyacho, Nakagyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0048,
+    "lng": 135.7707,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 1600,
+      "currency": "JPY"
+    },
+    "notes": "Wildly popular crispy-winged Kyoto gyoza bar with shrimp, mochi-cheese, and Kujo negi fillings.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-kichi-kichi-omurice",
+    "name": "Kichi Kichi Omurice",
+    "address": "185-4 Zaimokucho, Nakagyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0065,
+    "lng": 135.771,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 3000,
+      "currency": "JPY"
+    },
+    "notes": "Theatrical counter-seat omurice experience in Pontocho by Chef Motokichi (advance online reservation required).",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-yakiniku-hiro-kiyamachi",
+    "name": "Kyoto Yakiniku Hiro (Kiyamachi)",
+    "address": "176 Zaimokucho, Nakagyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 35.0069,
+    "lng": 135.7705,
+    "category": "food",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 6500,
+      "currency": "JPY"
+    },
+    "notes": "Top-rated riverside wagyu yakiniku overlooking the Kamo River (book well ahead).",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-kurasu-stand",
+    "name": "Kurasu Kyoto Stand",
+    "address": "552 Higashiaburanokojicho, Shimogyo Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 34.9879,
+    "lng": 135.7568,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 35,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Kyoto's flagship specialty coffee roaster 5 min from Kyoto Station serving matcha espresso lattes and pour-overs.",
+    "source": "curated"
+  },
+  {
+    "id": "kyoto-arabica-higashiyama",
+    "name": "% ARABICA Kyoto Higashiyama",
+    "address": "87-5 Hoshinocho, Higashiyama Ward, Kyoto, Japan",
+    "city": "Kyoto",
+    "country": "Japan",
+    "lat": 34.9987,
+    "lng": 135.7793,
+    "category": "food",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 30,
+    "estimatedPrice": {
+      "amount": 700,
+      "currency": "JPY"
+    },
+    "notes": "Iconic minimalist coffee bar steps from Yasaka Pagoda.",
+    "source": "curated"
   }
 ]

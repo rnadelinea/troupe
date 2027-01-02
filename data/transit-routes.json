@@ -1,0 +1,646 @@
+[
+  {
+    "id": "jp-kyoto-jr-nara",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 12,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "JR Nara Station",
+      "lat": 34.6806,
+      "lng": 135.819,
+      "radiusKm": 0.6,
+      "tokens": ["jr nara"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 45,
+    "distanceKm": 42,
+    "fare": { "amount": 720, "currency": "JPY" },
+    "summary": "JR Nara Line Miyakoji Rapid (Kyoto ↔ JR Nara)"
+  },
+  {
+    "id": "jp-osaka-jr-nara",
+    "from": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 14,
+      "tokens": ["osaka"]
+    },
+    "to": {
+      "label": "JR Nara Station",
+      "lat": 34.6806,
+      "lng": 135.819,
+      "radiusKm": 0.6,
+      "tokens": ["jr nara"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 50,
+    "distanceKm": 48,
+    "fare": { "amount": 820, "currency": "JPY" },
+    "summary": "JR Yamatoji Rapid (Osaka ↔ JR Nara)"
+  },
+  {
+    "id": "jp-nara-horyuji",
+    "from": {
+      "label": "Nara",
+      "lat": 34.6842,
+      "lng": 135.832,
+      "radiusKm": 5,
+      "tokens": ["nara park", "kintetsu nara", "jr nara", "todai", "naramachi"]
+    },
+    "to": {
+      "label": "Horyu-ji / JR Horyuji",
+      "lat": 34.608,
+      "lng": 135.736,
+      "radiusKm": 3.5,
+      "tokens": ["horyu", "ikaruga"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 30,
+    "distanceKm": 13,
+    "fare": { "amount": 240, "currency": "JPY" },
+    "summary": "JR Yamatoji Line (Nara ↔ Horyu-ji)"
+  },
+  {
+    "id": "jp-kyoto-nara",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 12,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "Nara",
+      "lat": 34.6851,
+      "lng": 135.832,
+      "radiusKm": 8,
+      "tokens": ["nara"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 45,
+    "distanceKm": 35,
+    "fare": { "amount": 760, "currency": "JPY" },
+    "summary": "Kintetsu Express (Kyoto ↔ Nara; Ltd Exp 35m ¥1,280)"
+  },
+  {
+    "id": "jp-osaka-nara",
+    "from": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 14,
+      "tokens": ["osaka"]
+    },
+    "to": {
+      "label": "Nara",
+      "lat": 34.6851,
+      "lng": 135.832,
+      "radiusKm": 8,
+      "tokens": ["nara"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 40,
+    "distanceKm": 33,
+    "fare": { "amount": 680, "currency": "JPY" },
+    "summary": "Kintetsu Nara Line Rapid Express (Osaka-Namba ↔ Nara)"
+  },
+  {
+    "id": "jp-takayama-hida-village",
+    "from": {
+      "label": "Takayama",
+      "lat": 36.142,
+      "lng": 137.256,
+      "radiusKm": 2.0
+    },
+    "to": {
+      "label": "Hida Folk Village",
+      "lat": 36.1322,
+      "lng": 137.2348,
+      "radiusKm": 1.0,
+      "tokens": ["hida folk", "hida no sato"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 12,
+    "distanceKm": 2.8,
+    "fare": { "amount": 210, "currency": "JPY" },
+    "summary": "Sarubobo Bus (Takayama ↔ Hida Folk Village)"
+  },
+  {
+    "id": "jp-hirayu-shinhotaka",
+    "from": {
+      "label": "Hirayu Onsen",
+      "lat": 36.1912,
+      "lng": 137.5515,
+      "radiusKm": 3,
+      "tokens": ["hirayu"]
+    },
+    "to": {
+      "label": "Shinhotaka Ropeway",
+      "lat": 36.2869,
+      "lng": 137.5737,
+      "radiusKm": 4,
+      "tokens": ["shinhotaka"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 35,
+    "distanceKm": 21,
+    "fare": { "amount": 910, "currency": "JPY" },
+    "summary": "Nohi Bus (Hirayu Onsen ↔ Shinhotaka Ropeway)"
+  },
+  {
+    "id": "jp-takayama-hirayu",
+    "from": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 6
+    },
+    "to": {
+      "label": "Hirayu Onsen",
+      "lat": 36.1912,
+      "lng": 137.5515,
+      "radiusKm": 3.5,
+      "tokens": ["hirayu"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 60,
+    "distanceKm": 34,
+    "fare": { "amount": 1600, "currency": "JPY" },
+    "summary": "Nohi Bus (Takayama ↔ Hirayu Onsen)"
+  },
+  {
+    "id": "jp-takayama-shinhotaka",
+    "from": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 6
+    },
+    "to": {
+      "label": "Shinhotaka Ropeway",
+      "lat": 36.2869,
+      "lng": 137.5737,
+      "radiusKm": 5,
+      "tokens": ["shinhotaka"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 100,
+    "distanceKm": 55,
+    "fare": { "amount": 2200, "currency": "JPY" },
+    "summary": "Nohi Bus Okuhida Line (Takayama ↔ Shinhotaka Ropeway)"
+  },
+  {
+    "id": "jp-takayama-shirakawago",
+    "from": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 8
+    },
+    "to": {
+      "label": "Shirakawa-go",
+      "lat": 36.2585,
+      "lng": 136.9063,
+      "radiusKm": 5,
+      "tokens": ["shirakawa", "ogimachi"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 50,
+    "distanceKm": 50,
+    "fare": { "amount": 2900, "currency": "JPY" },
+    "summary": "Nohi Highway Bus (Takayama ↔ Shirakawa-go, reserve ahead)"
+  },
+  {
+    "id": "jp-kanazawa-shirakawago",
+    "from": {
+      "label": "Kanazawa",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "radiusKm": 10,
+      "tokens": ["kanazawa"]
+    },
+    "to": {
+      "label": "Shirakawa-go",
+      "lat": 36.2585,
+      "lng": 136.9063,
+      "radiusKm": 5,
+      "tokens": ["shirakawa", "ogimachi"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 75,
+    "distanceKm": 72,
+    "fare": { "amount": 2300, "currency": "JPY" },
+    "summary": "Hokutetsu / Nohi Highway Bus (Kanazawa ↔ Shirakawa-go)"
+  },
+  {
+    "id": "jp-kanazawa-takayama",
+    "from": {
+      "label": "Kanazawa",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "radiusKm": 10,
+      "tokens": ["kanazawa"]
+    },
+    "to": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 10,
+      "tokens": ["takayama"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "bus"],
+    "defaultMode": "bus",
+    "minutes": 135,
+    "distanceKm": 118,
+    "fare": { "amount": 4400, "currency": "JPY" },
+    "summary": "Nohi / Hokutetsu Highway Bus via Shirakawa-go (Kanazawa ↔ Takayama)"
+  },
+  {
+    "id": "jp-nagoya-takayama",
+    "from": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 15,
+      "tokens": ["nagoya"]
+    },
+    "to": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 12,
+      "tokens": ["takayama"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 140,
+    "distanceKm": 166,
+    "fare": { "amount": 6140, "currency": "JPY" },
+    "summary": "JR Hida Limited Express (Nagoya ↔ Takayama, reserved)"
+  },
+  {
+    "id": "jp-kyoto-takayama",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 14,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 12,
+      "tokens": ["takayama"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "transit",
+    "minutes": 215,
+    "distanceKm": 285,
+    "fare": { "amount": 11500, "currency": "JPY" },
+    "summary": "Shinkansen via Nagoya + JR Hida Express (Kyoto ↔ Takayama)"
+  },
+  {
+    "id": "jp-osaka-takayama",
+    "from": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 15,
+      "tokens": ["osaka"]
+    },
+    "to": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 12,
+      "tokens": ["takayama"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "transit",
+    "minutes": 245,
+    "distanceKm": 335,
+    "fare": { "amount": 12300, "currency": "JPY" },
+    "summary": "Shinkansen via Nagoya + JR Hida Express (Osaka ↔ Takayama)"
+  },
+  {
+    "id": "jp-tokyo-takayama",
+    "from": {
+      "label": "Tokyo",
+      "lat": 35.6812,
+      "lng": 139.7671,
+      "radiusKm": 25,
+      "tokens": ["tokyo"]
+    },
+    "to": {
+      "label": "Takayama",
+      "lat": 36.143,
+      "lng": 137.256,
+      "radiusKm": 12,
+      "tokens": ["takayama"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "transit",
+    "minutes": 270,
+    "distanceKm": 430,
+    "fare": { "amount": 16800, "currency": "JPY" },
+    "summary": "Shinkansen via Nagoya + JR Hida Express (Tokyo ↔ Takayama)"
+  },
+  {
+    "id": "jp-tokyo-kyoto",
+    "from": {
+      "label": "Tokyo",
+      "lat": 35.6812,
+      "lng": 139.7671,
+      "radiusKm": 25,
+      "tokens": ["tokyo"]
+    },
+    "to": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 14,
+      "tokens": ["kyoto"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 135,
+    "distanceKm": 476,
+    "fare": { "amount": 14170, "currency": "JPY" },
+    "summary": "Tokaido Shinkansen Nozomi (Tokyo ↔ Kyoto)"
+  },
+  {
+    "id": "jp-tokyo-osaka",
+    "from": {
+      "label": "Tokyo",
+      "lat": 35.6812,
+      "lng": 139.7671,
+      "radiusKm": 25,
+      "tokens": ["tokyo"]
+    },
+    "to": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 16,
+      "tokens": ["osaka"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 150,
+    "distanceKm": 515,
+    "fare": { "amount": 14720, "currency": "JPY" },
+    "summary": "Tokaido Shinkansen Nozomi (Tokyo ↔ Osaka)"
+  },
+  {
+    "id": "jp-kyoto-osaka-shinkansen",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 12,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 15,
+      "tokens": ["osaka"]
+    },
+    "bidirectional": true,
+    "modes": ["shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 15,
+    "distanceKm": 43,
+    "fare": { "amount": 1450, "currency": "JPY" },
+    "summary": "Tokaido Shinkansen (Kyoto ↔ Shin-Osaka)"
+  },
+  {
+    "id": "jp-kyoto-osaka",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 12,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 15,
+      "tokens": ["osaka"]
+    },
+    "bidirectional": true,
+    "modes": ["transit"],
+    "defaultMode": "transit",
+    "minutes": 29,
+    "distanceKm": 43,
+    "fare": { "amount": 580, "currency": "JPY" },
+    "summary": "JR Kyoto Line Special Rapid (Kyoto ↔ Osaka)"
+  },
+  {
+    "id": "jp-tokyo-kanazawa",
+    "from": {
+      "label": "Tokyo",
+      "lat": 35.6812,
+      "lng": 139.7671,
+      "radiusKm": 25,
+      "tokens": ["tokyo"]
+    },
+    "to": {
+      "label": "Kanazawa",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "radiusKm": 12,
+      "tokens": ["kanazawa"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 150,
+    "distanceKm": 450,
+    "fare": { "amount": 14380, "currency": "JPY" },
+    "summary": "Hokuriku Shinkansen Kagayaki (Tokyo ↔ Kanazawa)"
+  },
+  {
+    "id": "jp-kyoto-kanazawa",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 14,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "Kanazawa",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "radiusKm": 12,
+      "tokens": ["kanazawa"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "transit",
+    "minutes": 130,
+    "distanceKm": 225,
+    "fare": { "amount": 7810, "currency": "JPY" },
+    "summary": "JR Thunderbird + Hokuriku Shinkansen via Tsuruga (Kyoto ↔ Kanazawa)"
+  },
+  {
+    "id": "jp-osaka-kanazawa",
+    "from": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 15,
+      "tokens": ["osaka"]
+    },
+    "to": {
+      "label": "Kanazawa",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "radiusKm": 12,
+      "tokens": ["kanazawa"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "transit",
+    "minutes": 155,
+    "distanceKm": 267,
+    "fare": { "amount": 8470, "currency": "JPY" },
+    "summary": "JR Thunderbird + Hokuriku Shinkansen via Tsuruga (Osaka ↔ Kanazawa)"
+  },
+  {
+    "id": "jp-nagoya-kanazawa",
+    "from": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 15,
+      "tokens": ["nagoya"]
+    },
+    "to": {
+      "label": "Kanazawa",
+      "lat": 36.5781,
+      "lng": 136.648,
+      "radiusKm": 12,
+      "tokens": ["kanazawa"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "transit",
+    "minutes": 165,
+    "distanceKm": 245,
+    "fare": { "amount": 8470, "currency": "JPY" },
+    "summary": "JR Shirasagi + Hokuriku Shinkansen via Tsuruga (Nagoya ↔ Kanazawa)"
+  },
+  {
+    "id": "jp-tokyo-nagoya",
+    "from": {
+      "label": "Tokyo",
+      "lat": 35.6812,
+      "lng": 139.7671,
+      "radiusKm": 25,
+      "tokens": ["tokyo"]
+    },
+    "to": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 15,
+      "tokens": ["nagoya"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 100,
+    "distanceKm": 342,
+    "fare": { "amount": 11300, "currency": "JPY" },
+    "summary": "Tokaido Shinkansen Nozomi (Tokyo ↔ Nagoya)"
+  },
+  {
+    "id": "jp-kyoto-nagoya",
+    "from": {
+      "label": "Kyoto",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "radiusKm": 14,
+      "tokens": ["kyoto"]
+    },
+    "to": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 15,
+      "tokens": ["nagoya"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 35,
+    "distanceKm": 134,
+    "fare": { "amount": 5910, "currency": "JPY" },
+    "summary": "Tokaido Shinkansen Nozomi (Kyoto ↔ Nagoya)"
+  },
+  {
+    "id": "jp-osaka-nagoya",
+    "from": {
+      "label": "Osaka",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "radiusKm": 15,
+      "tokens": ["osaka"]
+    },
+    "to": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 15,
+      "tokens": ["nagoya"]
+    },
+    "bidirectional": true,
+    "modes": ["transit", "shinkansen"],
+    "defaultMode": "shinkansen",
+    "minutes": 50,
+    "distanceKm": 173,
+    "fare": { "amount": 6680, "currency": "JPY" },
+    "summary": "Tokaido Shinkansen Nozomi (Shin-Osaka ↔ Nagoya)"
+  }
+]

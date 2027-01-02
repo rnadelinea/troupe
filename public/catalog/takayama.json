@@ -5,7 +5,7 @@
   "currency": "JPY",
   "lat": 36.1408,
   "lng": 137.2521,
-  "updatedAt": "2026-12-26T00:36:36.219Z",
+  "updatedAt": "2027-01-02T13:06:02.053Z",
   "places": [
     {
       "id": "jp-shirakawago",
@@ -245,6 +245,366 @@
       "category": "sight",
       "listCategoryKey": "sights",
       "defaultDurationMinutes": 15,
+      "source": "curated"
+    },
+    {
+      "id": "takayama-yatai-kaikan",
+      "name": "Takayama Festival Floats Exhibition Hall (Yatai Kaikan)",
+      "address": "178 Sakuramachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1489,
+      "lng": 137.2602,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Displays ornate Takayama Autumn Festival floats alongside Sakurayama Hachimangu Shrine.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-higashiyama-walking-course",
+      "name": "Higashiyama Walking Course",
+      "address": "Tenshojimachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1445,
+      "lng": 137.2662,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Peaceful 3.5 km hillside trail connecting a dozen historic temples, shrines, and Shiroyama Park.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-kusakabe-folk-museum",
+      "name": "Kusakabe Folk Museum",
+      "address": "1-52 Oshinmachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1463,
+      "lng": 137.2606,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "notes": "Preserved 1879 merchant residence and Important Cultural Property showcasing traditional Hida carpentry.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-yoshijima-heritage-house",
+      "name": "Yoshijima Heritage House",
+      "address": "1-51 Oshinmachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1467,
+      "lng": 137.2608,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 500,
+        "currency": "JPY"
+      },
+      "notes": "Historic sake brewery residence famed for its soaring dark-timber beams and natural skylights.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-hida-furukawa",
+      "name": "Hida-Furukawa Old Town & Seto Canal",
+      "address": "Furukawacho Ichinomachi, Hida, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.2371,
+      "lng": 137.1859,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Quiet white-walled storehouse town 15 min north by JR Takayama Line with koi-filled Seto Canal.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-shiroyama-park",
+      "name": "Shiroyama Park (Takayama Castle Ruins)",
+      "address": "Shiroyama, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1394,
+      "lng": 137.2644,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Wooded hilltop ruins of Takayama Castle overlooking Old Town and the Northern Alps.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-showa-kan",
+      "name": "Takayama Showa-kan Museum",
+      "address": "6 Shimoichinomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1431,
+      "lng": 137.2591,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Nostalgic indoor recreation of 1950s–60s Japanese street life, vintage shops, and retro arcade games.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-hirayu-great-falls",
+      "name": "Hirayu Great Falls (Hirayu Otaki)",
+      "address": "Hirayu, Okuhida Onsengo, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1856,
+      "lng": 137.5594,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Dramatic 64m waterfall in Okuhida Onsen that freezes into an illuminated ice column in winter.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-shiroyama-viewpoint-shirakawago",
+      "name": "Shiroyama Viewpoint (Shirakawa-go)",
+      "address": "Ogimachi, Shirakawa, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.2623,
+      "lng": 136.9078,
+      "category": "sight",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 0,
+        "currency": "JPY"
+      },
+      "notes": "Panoramic hillside lookout over the UNESCO gassho-zukuri thatched farmhouses of Ogimachi village.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-hida-great-limestone-cave",
+      "name": "Hida Great Limestone Cave",
+      "address": "1147 Nyukawacho Hiyomo, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1782,
+      "lng": 137.3924,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 1100,
+        "currency": "JPY"
+      },
+      "notes": "Japan's highest-altitude limestone cavern with 800m of illuminated stalactite galleries east of Takayama.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-maruaki",
+      "name": "Maruaki (Hida Beef Yakiniku)",
+      "address": "6-8 Tenmanmachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1419,
+      "lng": 137.2535,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 4500,
+        "currency": "JPY"
+      },
+      "notes": "Butcher-run A5 Hida beef yakiniku & sukiyaki restaurant 5 min from JR Takayama Station; sign waitlist early.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-ajikura-tengoku",
+      "name": "Ajikura Tengoku (Hida Beef Yakiniku)",
+      "address": "4-147 Hanasatomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1426,
+      "lng": 137.2504,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 4500,
+        "currency": "JPY"
+      },
+      "notes": "JA Hida cooperative-run yakiniku house steps from JR Takayama Station serving top-grade Hida beef cuts.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-kotte-ushi",
+      "name": "Hida Kotte Ushi (Hida Beef Nigiri)",
+      "address": "34 Kamisannomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1422,
+      "lng": 137.2597,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 25,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Torch-seared A5 Hida beef sushi served on a crispy senbei rice cracker right in Sanmachi Suji.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-menya-shirakawa",
+      "name": "Menya Shirakawa (Takayama Ramen)",
+      "address": "56-2 Aioimachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1436,
+      "lng": 137.2557,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Classic dark soy-broth Takayama chuka soba with thin curly noodles and black pepper.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-center4-hamburgers",
+      "name": "Center4 Hamburgers (Hida Beef Burger)",
+      "address": "94 Kamiichinomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1436,
+      "lng": 137.2592,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 2600,
+        "currency": "JPY"
+      },
+      "notes": "Cult-favorite craft burger joint in Old Town famous for its limited daily Hida beef burger.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-heianraku",
+      "name": "Heianraku (Home-Style Japanese & Ramen)",
+      "address": "6-7-2 Tenmanmachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1412,
+      "lng": 137.2547,
+      "category": "food",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 1500,
+        "currency": "JPY"
+      },
+      "notes": "Warmly rated family-run eatery beloved for handmade gyoza, Takayama ramen, and vegetarian-friendly options.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-funasaka-sake",
+      "name": "Funasaka Sake Brewery & Tasting Bar",
+      "address": "105 Kamisannomachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1425,
+      "lng": 137.2597,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 1000,
+        "currency": "JPY"
+      },
+      "notes": "Historic Edo-era brewery in Sanmachi Suji with coin-operated sake tastings and sake soft serve.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-coffee-don",
+      "name": "Coffee Don (Retro Kissaten)",
+      "address": "52 Honmachi 2-chome, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1415,
+      "lng": 137.2579,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 800,
+        "currency": "JPY"
+      },
+      "notes": "Cozy Showa-era wood-paneled coffeehouse near Nakabashi famous for siphon coffee and cream puffs.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-falcon-coffee",
+      "name": "Falcon Coffee",
+      "address": "2-24-3 Honmachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1438,
+      "lng": 137.2584,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 700,
+        "currency": "JPY"
+      },
+      "notes": "Specialty pour-over coffee roaster right beside the Miyagawa Morning Market.",
+      "source": "curated"
+    },
+    {
+      "id": "takayama-train-bleu",
+      "name": "Train Bleu Bakery",
+      "address": "4-347 Tenmanmachi, Takayama, Gifu, Japan",
+      "city": "Takayama",
+      "country": "Japan",
+      "lat": 36.1449,
+      "lng": 137.2468,
+      "category": "food",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 30,
+      "estimatedPrice": {
+        "amount": 800,
+        "currency": "JPY"
+      },
+      "notes": "Nationally acclaimed artisan French bakery in Takayama—arrive early for croissants and fruit danishes.",
       "source": "curated"
     }
   ]
