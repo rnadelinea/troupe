@@ -192,8 +192,8 @@ test("it's suggested at its own time, and one typed later keeps the time typed",
   assert.equal(suggestRides(trip(540, "2027-01-11"), plan.days[0], nets).size, 1);
 });
 
-test("Takayama's and Nagoya's own timetables hold together", () => {
-  for (const slug of ["takayama", "nagoya"]) {
+test("Takayama's, Nagoya's and Kanazawa's own timetables hold together", () => {
+  for (const slug of ["takayama", "nagoya", "kanazawa"]) {
     const net = read<TimedBusNet>(`${slug}-buses`);
     for (const r of net.routes) {
       assert.equal(r.use.length, r.stops.length);
@@ -202,6 +202,21 @@ test("Takayama's and Nagoya's own timetables hold together", () => {
   }
   const takayama = read<TimedBusNet>("takayama-buses");
   assert.ok(timedStopNamed(takayama, "Hida no Sato", VILLAGE));
+});
+
+test("Kanazawa's Flat Bus network serves English stops, ¥100 fares and rides from Kanazawa Station", () => {
+  const kanazawa = read<TimedBusNet>("kanazawa-buses");
+  assert.equal(kanazawa.routes.length, 4);
+  for (const r of kanazawa.routes) {
+    assert.ok(/^[A-Za-z0-9 \-]+$/.test(r.name), `non-ASCII route name: ${r.name}`);
+    assert.equal(r.fares, 100);
+  }
+  const ride = timedBusNear(kanazawa, { lat: 36.5781, lng: 136.6480 }, { lat: 36.5609, lng: 136.6582 }, 600, "2027-01-15");
+  assert.ok(ride, "expected a Flat Bus ride from Kanazawa Station to 21st Century Museum");
+  assert.deepEqual(ride.fare, { amount: 100, currency: "JPY" });
+  const day = { id: "d", date: "2027-01-15", city: "Kanazawa", dayNumber: 1 };
+  const plan = { days: [day], items: [], savedPlaces: [] } as unknown as Trip;
+  assert.deepEqual(citiesOf(plan, day), ["kanazawa"]);
 });
 
 /** A bus every 12 minutes on ordinary days, and none that's known on the third, which has a timetable of its own */
@@ -256,4 +271,28 @@ test("Nara's rail network serves Kintetsu fares and unpriced JR rides", () => {
   const day = { id: "d", date: "2027-01-02", city: "Nara", dayNumber: 1 };
   const plan = { days: [day], items: [], savedPlaces: [] } as unknown as Trip;
   assert.deepEqual(citiesOf(plan, day), ["nara"]);
+});
+
+test("Takayama's rail network covers JR Takayama Line with unpriced rides and walks", () => {
+  const takayama = read<Network>("takayama");
+  const ride = rideBetween(takayama, "Takayama", "Hida-Furukawa");
+  assert.equal(ride?.line, "JR Takayama Line");
+  assert.equal(ride?.operator, "JR Central");
+  assert.ok(ride && Math.abs(ride.minutes - 15) <= 2, `got ${ride?.minutes}m`);
+  assert.equal(ride?.fare, undefined);
+  const walks = read<{ places: unknown[] }>("takayama-walks");
+  assert.ok(Array.isArray(walks.places) && walks.places.length > 0);
+});
+
+test("Kanazawa's rail network covers IR Ishikawa and Hokutetsu lines with walks", () => {
+  const kanazawa = read<Network>("kanazawa");
+  assert.ok(stationNamed(kanazawa, "Kanazawa Station") !== null);
+  const irRide = rideBetween(kanazawa, "Kanazawa", "Nishi-Kanazawa");
+  assert.equal(irRide?.line, "IR Ishikawa Railway");
+  assert.equal(irRide?.fare, undefined);
+  const hokuRide = rideBetween(kanazawa, "Nomachi", "Tsurugi");
+  assert.equal(hokuRide?.line, "Hokutetsu Ishikawa Line");
+  assert.equal(hokuRide?.fare, undefined);
+  const walks = read<{ places: unknown[] }>("kanazawa-walks");
+  assert.ok(Array.isArray(walks.places) && walks.places.length > 0);
 });

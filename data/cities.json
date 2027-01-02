@@ -212,6 +212,9 @@
     "aliases": [
       "taipei",
       "jiufen",
+      "shifen",
+      "tamsui",
+      "beitou",
       "ximending"
     ]
   },
@@ -515,7 +518,37 @@
     "lng": 120.3014,
     "currency": "TWD",
     "aliases": [
-      "kaohsiung"
+      "kaohsiung",
+      "cijin",
+      "zuoying",
+      "pier 2"
+    ]
+  },
+  {
+    "slug": "taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1477,
+    "lng": 120.6736,
+    "currency": "TWD",
+    "aliases": [
+      "taichung",
+      "fengjia",
+      "sun moon lake",
+      "gaomei"
+    ]
+  },
+  {
+    "slug": "tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9999,
+    "lng": 120.2269,
+    "currency": "TWD",
+    "aliases": [
+      "tainan",
+      "anping",
+      "chihkan"
     ]
   },
   {

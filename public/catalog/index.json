@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T13:06:02.053Z",
+  "updatedAt": "2027-01-02T19:19:46.734Z",
   "cities": [
     {
       "slug": "hanoi",
@@ -12,8 +12,8 @@
       "slug": "da-nang",
       "city": "Da Nang",
       "country": "Vietnam",
-      "count": 30,
-      "updatedAt": "2026-12-26T00:32:21.344Z"
+      "count": 36,
+      "updatedAt": "2027-01-02T19:19:46.734Z"
     },
     {
       "slug": "hoi-an",
@@ -110,8 +110,8 @@
       "slug": "taipei",
       "city": "Taipei",
       "country": "Taiwan",
-      "count": 28,
-      "updatedAt": "2026-12-24T15:29:28.568Z"
+      "count": 36,
+      "updatedAt": "2027-01-02T19:19:46.734Z"
     },
     {
       "slug": "bangkok",
@@ -266,6 +266,20 @@
       "country": "Taiwan",
       "count": 23,
       "updatedAt": "2026-12-24T15:41:04.724Z"
+    },
+    {
+      "slug": "taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "count": 16,
+      "updatedAt": "2027-01-02T19:19:46.734Z"
+    },
+    {
+      "slug": "tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "count": 16,
+      "updatedAt": "2027-01-02T19:19:46.734Z"
     },
     {
       "slug": "macau",

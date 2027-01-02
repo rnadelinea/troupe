@@ -24758,5 +24758,711 @@
     },
     "notes": "Iconic minimalist coffee bar steps from Yasaka Pagoda.",
     "source": "curated"
+  },
+  {
+    "id": "taichung-rainbow-village",
+    "name": "Rainbow Village",
+    "address": "56 Chun-an Rd, Nantun District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1335,
+    "lng": 120.6119,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "notes": "Vibrant hand-painted military dependents village by Huang Yung-Fu."
+  },
+  {
+    "id": "taichung-miyahara",
+    "name": "Miyahara",
+    "address": "20 Zhongshan Rd, Central District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1377,
+    "lng": 120.6834,
+    "category": "dining",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 250,
+      "currency": "TWD"
+    },
+    "notes": "Historic red-brick ophthalmology clinic turned ice cream parlor and pastry shop near Taichung Station."
+  },
+  {
+    "id": "taichung-fengjia-night-market",
+    "name": "Fengjia Night Market",
+    "address": "Wenhua Rd, Xitun District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1795,
+    "lng": 120.6462,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 300,
+      "currency": "TWD"
+    },
+    "notes": "One of Taiwans largest night markets next to Feng Chia University."
+  },
+  {
+    "id": "taichung-national-theater",
+    "name": "National Taichung Theater",
+    "address": "101 Section 2, Huilai Rd, Xitun District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1627,
+    "lng": 120.6406,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 75,
+    "notes": "Toyo Ito curved-wall opera house with rooftop Sky Garden and free lobby access."
+  },
+  {
+    "id": "taichung-gaomei-wetlands",
+    "name": "Gaomei Wetlands",
+    "address": "Meidi St, Qingshui District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.3121,
+    "lng": 120.5495,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "notes": "Coastal tidal flat boardwalk famous for wind turbines and sunset reflections."
+  },
+  {
+    "id": "taichung-chun-shui-tang",
+    "name": "Chun Shui Tang Original Store",
+    "address": "30 Siwei St, West District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1426,
+    "lng": 120.6731,
+    "category": "dining",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 250,
+      "currency": "TWD"
+    },
+    "notes": "Birthplace of pearl milk tea; try the classic iced bubble tea and beef noodle soup."
+  },
+  {
+    "id": "taichung-shenji-new-village",
+    "name": "Shenji New Village (Audit Village)",
+    "address": "368 Minsheng Rd, West District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1449,
+    "lng": 120.6626,
+    "category": "shopping",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 75,
+    "notes": "Converted 1969 government dormitories housing indie craft studios, cafes, and weekend markets."
+  },
+  {
+    "id": "taichung-painted-animation-lane",
+    "name": "Painted Animation Lane",
+    "address": "Lane 100, Linsen Rd, West District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1419,
+    "lng": 120.6691,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "notes": "Narrow alley decorated with vibrant murals of classic anime characters."
+  },
+  {
+    "id": "taichung-park",
+    "name": "Taichung Park",
+    "address": "65 Shuangshi Rd, North District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1444,
+    "lng": 120.6845,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "notes": "Historic 1903 park featuring the iconic twin-roofed Huxin Pavilion on Sun-Moon Lake pond."
+  },
+  {
+    "id": "taichung-nmns",
+    "name": "National Museum of Natural Science",
+    "address": "1 Guanqian Rd, North District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1573,
+    "lng": 120.6659,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 120,
+      "currency": "TWD"
+    },
+    "notes": "Expansive science museum with dinosaur skeletons, space theater, and botanical garden."
+  },
+  {
+    "id": "taichung-yizhong-night-market",
+    "name": "Yizhong Street Night Market",
+    "address": "Yizhong St, North District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1496,
+    "lng": 120.6852,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 250,
+      "currency": "TWD"
+    },
+    "notes": "Lively student shopping street and night market known for fried chicken cutlets and brown sugar boba."
+  },
+  {
+    "id": "taichung-second-market",
+    "name": "Taichung Second Market",
+    "address": "87 Section 2, Sanmin Rd, Central District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1422,
+    "lng": 120.6796,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Century-old hexagonal market famed for radish cake, braised pork rice, and black tea."
+  },
+  {
+    "id": "taichung-luce-chapel",
+    "name": "Luce Memorial Chapel",
+    "address": "1727 Section 4, Taiwan Blvd, Xitun District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1793,
+    "lng": 120.6004,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "notes": "Mid-century modernist chapel designed by I. M. Pei on Tunghai University campus."
+  },
+  {
+    "id": "taichung-sun-moon-lake",
+    "name": "Sun Moon Lake",
+    "address": "Yuchi Township, Nantou County, Taiwan",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 23.8603,
+    "lng": 120.9163,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 240,
+    "estimatedPrice": {
+      "amount": 300,
+      "currency": "TWD"
+    },
+    "notes": "Taiwans largest alpine lake; popular day trip from Taichung HSR via Nantou Bus 6670."
+  },
+  {
+    "id": "taichung-botanical-garden",
+    "name": "Taichung Botanical Garden",
+    "address": "1 Guanqian Rd, North District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1589,
+    "lng": 120.6644,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 20,
+      "currency": "TWD"
+    },
+    "notes": "Glass rainforest conservatory and native Taiwanese lowland flora park."
+  },
+  {
+    "id": "taichung-calligraphy-greenway",
+    "name": "Calligraphy Greenway",
+    "address": "Gongyi Rd & Jingcheng Rd, West District, Taichung",
+    "city": "Taichung",
+    "country": "Taiwan",
+    "lat": 24.1496,
+    "lng": 120.6644,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "notes": "Tree-lined cultural park corridor linking the Science Museum, Park Lane by CMP, and Shenji New Village."
+  },
+  {
+    "id": "tainan-chihkan-tower",
+    "name": "Chihkan Tower (Provintia)",
+    "address": "212 Section 2, Minzu Rd, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9975,
+    "lng": 120.2026,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 70,
+      "currency": "TWD"
+    },
+    "notes": "1653 Dutch fortress foundation topped with historic Qing-era pavilions."
+  },
+  {
+    "id": "tainan-anping-old-fort",
+    "name": "Anping Old Fort (Fort Zeelandia)",
+    "address": "82 Guosheng Rd, Anping District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 23.0014,
+    "lng": 120.1605,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 70,
+      "currency": "TWD"
+    },
+    "notes": "Oldest fortress in Taiwan built by the Dutch East India Company in 1624."
+  },
+  {
+    "id": "tainan-anping-tree-house",
+    "name": "Anping Tree House",
+    "address": "108 Gubao St, Anping District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 23.0033,
+    "lng": 120.1597,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 70,
+      "currency": "TWD"
+    },
+    "notes": "Former Tait & Co. warehouse dramatically enveloped by giant banyan tree roots."
+  },
+  {
+    "id": "tainan-shennong-street",
+    "name": "Shennong Street",
+    "address": "Shennong St, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9978,
+    "lng": 120.1972,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "notes": "Lantern-lit Qing-dynasty lane lined with restored wooden townhouses, bars, and craft shops."
+  },
+  {
+    "id": "tainan-garden-night-market",
+    "name": "Garden Night Market",
+    "address": "Section 3, Hai-an Rd, North District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 23.0108,
+    "lng": 120.1997,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 120,
+    "estimatedPrice": {
+      "amount": 300,
+      "currency": "TWD"
+    },
+    "notes": "Tainans largest night market, open Thu, Sat, and Sun evenings."
+  },
+  {
+    "id": "tainan-confucius-temple",
+    "name": "Tainan Confucius Temple",
+    "address": "2 Nanmen Rd, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9905,
+    "lng": 120.2044,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 40,
+      "currency": "TWD"
+    },
+    "notes": "Taiwans first Confucian temple, built in 1665."
+  },
+  {
+    "id": "tainan-chimei-museum",
+    "name": "Chimei Museum",
+    "address": "66 Section 2, Wenhua Rd, Rende District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9347,
+    "lng": 120.2261,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 150,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Grand neoclassical museum with Western art, historical arms, and the worlds largest violin collection."
+  },
+  {
+    "id": "tainan-blueprint-park",
+    "name": "Blueprint Culture & Creative Park",
+    "address": "689 Section 1, Ximen Rd, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9866,
+    "lng": 120.1969,
+    "category": "shopping",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 75,
+    "notes": "Converted judicial dormitories featuring the iconic 3D Blueprint mural and indie boutiques."
+  },
+  {
+    "id": "tainan-hayashi-dept-store",
+    "name": "Hayashi Department Store",
+    "address": "63 Section 2, Zhongyi Rd, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9918,
+    "lng": 120.2026,
+    "category": "shopping",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 60,
+    "notes": "Restored 1932 Japanese-era department store with original pointer elevator and rooftop shrine."
+  },
+  {
+    "id": "tainan-art-museum-2",
+    "name": "Tainan Art Museum Building 2",
+    "address": "1 Section 2, Zhongyi Rd, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9905,
+    "lng": 120.2013,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Striking geometric white museum designed by Shigeru Ban."
+  },
+  {
+    "id": "tainan-eternal-golden-castle",
+    "name": "Eternal Golden Castle",
+    "address": "3 Guangzhou Rd, Anping District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9885,
+    "lng": 120.1604,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 70,
+      "currency": "TWD"
+    },
+    "notes": "1876 coastal artillery fort surrounded by a moat and brick archway."
+  },
+  {
+    "id": "tainan-dadong-night-market",
+    "name": "Dadong Night Market",
+    "address": "Section 1, Linsen Rd, East District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9826,
+    "lng": 120.2189,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 250,
+      "currency": "TWD"
+    },
+    "notes": "Bustling night market open Mon, Tue, and Fri evenings."
+  },
+  {
+    "id": "tainan-du-xiao-yue",
+    "name": "Du Xiao Yue Dan Zai Noodles",
+    "address": "16 Zhongzheng Rd, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9923,
+    "lng": 120.2014,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 45,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Original 1895 Tainan noodle house famous for shrimp-broth dan zai noodles."
+  },
+  {
+    "id": "tainan-guo-hua-street",
+    "name": "Guo Hua Street Food Alley",
+    "address": "Section 3, Guohua St, West Central District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 22.9951,
+    "lng": 120.1981,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 250,
+      "currency": "TWD"
+    },
+    "notes": "Legendary daytime snack street for beef soup, spring rolls, and eel noodles."
+  },
+  {
+    "id": "tainan-sicao-green-tunnel",
+    "name": "Sicao Green Tunnel",
+    "address": "360 Dazhong Rd, Annan District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 23.0195,
+    "lng": 120.1359,
+    "category": "activity",
+    "listCategoryKey": "activities",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Bamboo-raft cruise beneath a dense mangrove canopy in Taijiang National Park."
+  },
+  {
+    "id": "tainan-anping-old-street",
+    "name": "Anping Old Street",
+    "address": "Yanping St, Anping District, Tainan",
+    "city": "Tainan",
+    "country": "Taiwan",
+    "lat": 23.0002,
+    "lng": 120.1618,
+    "category": "shopping",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Taiwans oldest street lined with candied fruit shops, shrimp crackers, and local snacks."
+  },
+  {
+    "id": "taipei-din-tai-fung-xinyi",
+    "name": "Din Tai Fung (Xinyi)",
+    "address": "194 Section 2, Xinyi Rd, Daan District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.0332,
+    "lng": 121.53,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 600,
+      "currency": "TWD"
+    },
+    "notes": "Flagship street near Dongmen MRT famed for 18-pleat xiaolongbao soup dumplings."
+  },
+  {
+    "id": "taipei-shifen-waterfall",
+    "name": "Shifen Old Street & Waterfall",
+    "address": "Shifen St, Pingxi District, New Taipei City",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.0427,
+    "lng": 121.7764,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 150,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Historic rail-side lantern town and Taiwans widest curtain waterfall."
+  },
+  {
+    "id": "taipei-beitou-museum",
+    "name": "Beitou Hot Spring Museum",
+    "address": "2 Zhongshan Rd, Beitou District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.1367,
+    "lng": 121.5071,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "notes": "Restored 1913 Tudor-style public bathhouse with tatami lounge and Roman bath."
+  },
+  {
+    "id": "taipei-bopiliao",
+    "name": "Bopiliao Historic Block",
+    "address": "Lane 173, Kangding Rd, Wanhua District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.0369,
+    "lng": 121.5023,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "notes": "Preserved Qing-dynasty red-brick arcade street steps from Longshan Temple."
+  },
+  {
+    "id": "taipei-dadaocheng-wharf",
+    "name": "Dadaocheng Wharf",
+    "address": "Minsheng W Rd, Datong District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.0568,
+    "lng": 121.5078,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 75,
+    "notes": "Riverside container market and sunset bike path near Dihua Street."
+  },
+  {
+    "id": "taipei-main-station",
+    "name": "Taipei Main Station",
+    "address": "3 Beiping W Rd, Zhongzheng District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.0478,
+    "lng": 121.517,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 30,
+    "notes": "Major rail hub connecting THSR, TRA, Taipei Metro Red/Blue lines, and Taoyuan Airport MRT."
+  },
+  {
+    "id": "taipei-miramar",
+    "name": "Miramar Entertainment Park",
+    "address": "20 Jingye 3rd Rd, Zhongshan District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.083,
+    "lng": 121.5574,
+    "category": "shopping",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 200,
+      "currency": "TWD"
+    },
+    "notes": "Shopping mall anchored by a 70-meter rooftop Ferris wheel near Jiannan Rd MRT."
+  },
+  {
+    "id": "taipei-shida-night-market",
+    "name": "Shida Night Market",
+    "address": "39 Shida Rd, Daan District, Taipei",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "lat": 25.0243,
+    "lng": 121.529,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 75,
+    "estimatedPrice": {
+      "amount": 250,
+      "currency": "TWD"
+    },
+    "notes": "Compact university-area night market known for clothing boutiques and street snacks."
+  },
+  {
+    "id": "da-nang-love-lock-bridge",
+    "name": "Love Lock Bridge & Carp Dragon Statue",
+    "address": "Tran Hung Dao, Son Tra, Da Nang, Vietnam",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.0623,
+    "lng": 108.2297,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 45,
+    "notes": "Waterfront pier next to Dragon Bridge lined with heart lanterns and the marble Carp Dragon."
+  },
+  {
+    "id": "da-nang-helio-night-market",
+    "name": "Helio Night Market",
+    "address": "1 2 Thang 9 St, Hai Chau, Da Nang, Vietnam",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.0369,
+    "lng": 108.2248,
+    "category": "dining",
+    "listCategoryKey": "restaurants",
+    "defaultDurationMinutes": 90,
+    "estimatedPrice": {
+      "amount": 200000,
+      "currency": "VND"
+    },
+    "notes": "Large evening food and live-music market with hundreds of Vietnamese street-food stalls."
+  },
+  {
+    "id": "da-nang-son-tra-marina",
+    "name": "Son Tra Marina",
+    "address": "Ho Xanh, Tho Quang, Son Tra, Da Nang, Vietnam",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.0987,
+    "lng": 108.2738,
+    "category": "dining",
+    "listCategoryKey": "cafes",
+    "defaultDurationMinutes": 60,
+    "estimatedPrice": {
+      "amount": 100000,
+      "currency": "VND"
+    },
+    "notes": "Blue-and-white Santorini-style cafe overlooking Da Nang Bay on the way to Lady Buddha."
+  },
+  {
+    "id": "da-nang-bach-dang-street",
+    "name": "Bach Dang Walking Street",
+    "address": "Bach Dang St, Hai Chau, Da Nang, Vietnam",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.068,
+    "lng": 108.2248,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 60,
+    "notes": "Evening riverfront promenade between Dragon Bridge and Han River Bridge."
+  },
+  {
+    "id": "da-nang-non-nuoc-village",
+    "name": "Non Nuoc Stone Carving Village",
+    "address": "Huyen Tran Cong Chua, Ngu Hanh Son, Da Nang, Vietnam",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.0005,
+    "lng": 108.264,
+    "category": "shopping",
+    "listCategoryKey": "shopping",
+    "defaultDurationMinutes": 45,
+    "notes": "400-year-old marble carving craft village at the foot of Marble Mountains."
+  },
+  {
+    "id": "da-nang-tien-sa-beach",
+    "name": "Tien Sa Beach",
+    "address": "Yet Kieu, Tho Quang, Son Tra, Da Nang, Vietnam",
+    "city": "Da Nang",
+    "country": "Vietnam",
+    "lat": 16.1225,
+    "lng": 108.2266,
+    "category": "sightseeing",
+    "listCategoryKey": "sights",
+    "defaultDurationMinutes": 90,
+    "notes": "Sheltered bay beach on the western side of Son Tra Peninsula with calm water."
   }
 ]

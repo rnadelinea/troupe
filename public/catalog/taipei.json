@@ -5,7 +5,7 @@
   "currency": "TWD",
   "lat": 25.033,
   "lng": 121.5654,
-  "updatedAt": "2026-12-24T15:29:28.568Z",
+  "updatedAt": "2027-01-02T19:19:46.734Z",
   "places": [
     {
       "id": "tw-taipei-101",
@@ -410,6 +410,134 @@
       "listCategoryKey": "restaurants",
       "theme": "food",
       "defaultDurationMinutes": 45,
+      "source": "curated"
+    },
+    {
+      "id": "taipei-din-tai-fung-xinyi",
+      "name": "Din Tai Fung (Xinyi)",
+      "address": "194 Section 2, Xinyi Rd, Daan District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0332,
+      "lng": 121.53,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 600,
+        "currency": "TWD"
+      },
+      "notes": "Flagship street near Dongmen MRT famed for 18-pleat xiaolongbao soup dumplings.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-shifen-waterfall",
+      "name": "Shifen Old Street & Waterfall",
+      "address": "Shifen St, Pingxi District, New Taipei City",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0427,
+      "lng": 121.7764,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Historic rail-side lantern town and Taiwans widest curtain waterfall.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-beitou-museum",
+      "name": "Beitou Hot Spring Museum",
+      "address": "2 Zhongshan Rd, Beitou District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.1367,
+      "lng": 121.5071,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "notes": "Restored 1913 Tudor-style public bathhouse with tatami lounge and Roman bath.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-bopiliao",
+      "name": "Bopiliao Historic Block",
+      "address": "Lane 173, Kangding Rd, Wanhua District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0369,
+      "lng": 121.5023,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "notes": "Preserved Qing-dynasty red-brick arcade street steps from Longshan Temple.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-dadaocheng-wharf",
+      "name": "Dadaocheng Wharf",
+      "address": "Minsheng W Rd, Datong District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0568,
+      "lng": 121.5078,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 75,
+      "notes": "Riverside container market and sunset bike path near Dihua Street.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-main-station",
+      "name": "Taipei Main Station",
+      "address": "3 Beiping W Rd, Zhongzheng District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "notes": "Major rail hub connecting THSR, TRA, Taipei Metro Red/Blue lines, and Taoyuan Airport MRT.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-miramar",
+      "name": "Miramar Entertainment Park",
+      "address": "20 Jingye 3rd Rd, Zhongshan District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.083,
+      "lng": 121.5574,
+      "category": "shopping",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Shopping mall anchored by a 70-meter rooftop Ferris wheel near Jiannan Rd MRT.",
+      "source": "curated"
+    },
+    {
+      "id": "taipei-shida-night-market",
+      "name": "Shida Night Market",
+      "address": "39 Shida Rd, Daan District, Taipei",
+      "city": "Taipei",
+      "country": "Taiwan",
+      "lat": 25.0243,
+      "lng": 121.529,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 75,
+      "estimatedPrice": {
+        "amount": 250,
+        "currency": "TWD"
+      },
+      "notes": "Compact university-area night market known for clothing boutiques and street snacks.",
       "source": "curated"
     }
   ]

@@ -88,7 +88,7 @@ jobs:
 
       - name: Put back timetables that weren't right
         if: steps.timetables.outcome == 'failure'
-        run: git checkout -- public/transit/takayama-buses.json public/transit/nagoya-buses.json
+        run: git checkout -- public/transit/takayama-buses.json public/transit/nagoya-buses.json public/transit/kanazawa-buses.json
 
       # Weekly, as its licence wants. Without the token there's nothing to do
       - name: Rebuild Kyoto's buses

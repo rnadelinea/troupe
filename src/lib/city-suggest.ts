@@ -3,7 +3,7 @@ import { cityByName, CITY_META_LIST, normalizeDestinationToken as keyOf } from "
 /** Where the guide has the most to offer comes first */
 const FIRST = [
   "Kyoto", "Osaka", "Tokyo", "Da Nang", "Seoul", "Bangkok", "Singapore", "Taipei",
-  "Hanoi", "Nara", "Nagoya", "Takayama", "Hoi An", "Hong Kong",
+  "Hanoi", "Nara", "Nagoya", "Takayama", "Hoi An", "Hong Kong", "Taichung", "Tainan",
 ];
 const place = (city: string) => (FIRST.indexOf(city) + 1 || FIRST.length + 1);
 const RANKED = [...CITY_META_LIST].sort((a, b) => place(a.city) - place(b.city));

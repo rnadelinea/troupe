@@ -11,7 +11,7 @@ case "$1" in
     ;;
   transit)
     message="chore(transit): refresh times, fares and walks"
-    inputs=(data/transit public/catalog/{seoul,busan,osaka,kyoto,nagoya}.json scripts/*transit.mjs
+    inputs=(data/transit public/catalog/{seoul,busan,osaka,kyoto,nagoya,nara,kanazawa,takayama,taipei,kaohsiung,taichung}.json scripts/*transit.mjs
             scripts/{build-buses,build-timed-buses,build-kyoto-buses,build-walks,check-fares}.mjs)
     ;;
   *) exit 1 ;;

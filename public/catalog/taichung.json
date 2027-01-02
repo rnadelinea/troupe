@@ -1,0 +1,267 @@
+{
+  "slug": "taichung",
+  "city": "Taichung",
+  "country": "Taiwan",
+  "currency": "TWD",
+  "lat": 24.1477,
+  "lng": 120.6736,
+  "updatedAt": "2027-01-02T19:19:46.734Z",
+  "places": [
+    {
+      "id": "taichung-rainbow-village",
+      "name": "Rainbow Village",
+      "address": "56 Chun-an Rd, Nantun District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1335,
+      "lng": 120.6119,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "notes": "Vibrant hand-painted military dependents village by Huang Yung-Fu.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-miyahara",
+      "name": "Miyahara",
+      "address": "20 Zhongshan Rd, Central District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1377,
+      "lng": 120.6834,
+      "category": "dining",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 250,
+        "currency": "TWD"
+      },
+      "notes": "Historic red-brick ophthalmology clinic turned ice cream parlor and pastry shop near Taichung Station.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-fengjia-night-market",
+      "name": "Fengjia Night Market",
+      "address": "Wenhua Rd, Xitun District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1795,
+      "lng": 120.6462,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "TWD"
+      },
+      "notes": "One of Taiwans largest night markets next to Feng Chia University.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-national-theater",
+      "name": "National Taichung Theater",
+      "address": "101 Section 2, Huilai Rd, Xitun District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1627,
+      "lng": 120.6406,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 75,
+      "notes": "Toyo Ito curved-wall opera house with rooftop Sky Garden and free lobby access.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-gaomei-wetlands",
+      "name": "Gaomei Wetlands",
+      "address": "Meidi St, Qingshui District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.3121,
+      "lng": 120.5495,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "notes": "Coastal tidal flat boardwalk famous for wind turbines and sunset reflections.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-chun-shui-tang",
+      "name": "Chun Shui Tang Original Store",
+      "address": "30 Siwei St, West District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1426,
+      "lng": 120.6731,
+      "category": "dining",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 250,
+        "currency": "TWD"
+      },
+      "notes": "Birthplace of pearl milk tea; try the classic iced bubble tea and beef noodle soup.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-shenji-new-village",
+      "name": "Shenji New Village (Audit Village)",
+      "address": "368 Minsheng Rd, West District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1449,
+      "lng": 120.6626,
+      "category": "shopping",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 75,
+      "notes": "Converted 1969 government dormitories housing indie craft studios, cafes, and weekend markets.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-painted-animation-lane",
+      "name": "Painted Animation Lane",
+      "address": "Lane 100, Linsen Rd, West District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1419,
+      "lng": 120.6691,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 30,
+      "notes": "Narrow alley decorated with vibrant murals of classic anime characters.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-park",
+      "name": "Taichung Park",
+      "address": "65 Shuangshi Rd, North District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1444,
+      "lng": 120.6845,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "notes": "Historic 1903 park featuring the iconic twin-roofed Huxin Pavilion on Sun-Moon Lake pond.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-nmns",
+      "name": "National Museum of Natural Science",
+      "address": "1 Guanqian Rd, North District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1573,
+      "lng": 120.6659,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 120,
+        "currency": "TWD"
+      },
+      "notes": "Expansive science museum with dinosaur skeletons, space theater, and botanical garden.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-yizhong-night-market",
+      "name": "Yizhong Street Night Market",
+      "address": "Yizhong St, North District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1496,
+      "lng": 120.6852,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 250,
+        "currency": "TWD"
+      },
+      "notes": "Lively student shopping street and night market known for fried chicken cutlets and brown sugar boba.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-second-market",
+      "name": "Taichung Second Market",
+      "address": "87 Section 2, Sanmin Rd, Central District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1422,
+      "lng": 120.6796,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Century-old hexagonal market famed for radish cake, braised pork rice, and black tea.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-luce-chapel",
+      "name": "Luce Memorial Chapel",
+      "address": "1727 Section 4, Taiwan Blvd, Xitun District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1793,
+      "lng": 120.6004,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "notes": "Mid-century modernist chapel designed by I. M. Pei on Tunghai University campus.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-sun-moon-lake",
+      "name": "Sun Moon Lake",
+      "address": "Yuchi Township, Nantou County, Taiwan",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 23.8603,
+      "lng": 120.9163,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 240,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "TWD"
+      },
+      "notes": "Taiwans largest alpine lake; popular day trip from Taichung HSR via Nantou Bus 6670.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-botanical-garden",
+      "name": "Taichung Botanical Garden",
+      "address": "1 Guanqian Rd, North District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1589,
+      "lng": 120.6644,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 20,
+        "currency": "TWD"
+      },
+      "notes": "Glass rainforest conservatory and native Taiwanese lowland flora park.",
+      "source": "curated"
+    },
+    {
+      "id": "taichung-calligraphy-greenway",
+      "name": "Calligraphy Greenway",
+      "address": "Gongyi Rd & Jingcheng Rd, West District, Taichung",
+      "city": "Taichung",
+      "country": "Taiwan",
+      "lat": 24.1496,
+      "lng": 120.6644,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "notes": "Tree-lined cultural park corridor linking the Science Museum, Park Lane by CMP, and Shenji New Village.",
+      "source": "curated"
+    }
+  ]
+}

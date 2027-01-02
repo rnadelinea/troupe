@@ -5,7 +5,7 @@
   "currency": "VND",
   "lat": 16.0544,
   "lng": 108.2022,
-  "updatedAt": "2026-12-26T00:32:21.344Z",
+  "updatedAt": "2027-01-02T19:19:46.734Z",
   "places": [
     {
       "id": "vn-bana-hills",
@@ -511,6 +511,98 @@
         "currency": "VND"
       },
       "notes": "Three floors of modern and folk art from central Vietnam. Small and quiet.",
+      "source": "curated"
+    },
+    {
+      "id": "da-nang-love-lock-bridge",
+      "name": "Love Lock Bridge & Carp Dragon Statue",
+      "address": "Tran Hung Dao, Son Tra, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0623,
+      "lng": 108.2297,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 45,
+      "notes": "Waterfront pier next to Dragon Bridge lined with heart lanterns and the marble Carp Dragon.",
+      "source": "curated"
+    },
+    {
+      "id": "da-nang-helio-night-market",
+      "name": "Helio Night Market",
+      "address": "1 2 Thang 9 St, Hai Chau, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0369,
+      "lng": 108.2248,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 200000,
+        "currency": "VND"
+      },
+      "notes": "Large evening food and live-music market with hundreds of Vietnamese street-food stalls.",
+      "source": "curated"
+    },
+    {
+      "id": "da-nang-son-tra-marina",
+      "name": "Son Tra Marina",
+      "address": "Ho Xanh, Tho Quang, Son Tra, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0987,
+      "lng": 108.2738,
+      "category": "dining",
+      "listCategoryKey": "cafes",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 100000,
+        "currency": "VND"
+      },
+      "notes": "Blue-and-white Santorini-style cafe overlooking Da Nang Bay on the way to Lady Buddha.",
+      "source": "curated"
+    },
+    {
+      "id": "da-nang-bach-dang-street",
+      "name": "Bach Dang Walking Street",
+      "address": "Bach Dang St, Hai Chau, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.068,
+      "lng": 108.2248,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "notes": "Evening riverfront promenade between Dragon Bridge and Han River Bridge.",
+      "source": "curated"
+    },
+    {
+      "id": "da-nang-non-nuoc-village",
+      "name": "Non Nuoc Stone Carving Village",
+      "address": "Huyen Tran Cong Chua, Ngu Hanh Son, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.0005,
+      "lng": 108.264,
+      "category": "shopping",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 45,
+      "notes": "400-year-old marble carving craft village at the foot of Marble Mountains.",
+      "source": "curated"
+    },
+    {
+      "id": "da-nang-tien-sa-beach",
+      "name": "Tien Sa Beach",
+      "address": "Yet Kieu, Tho Quang, Son Tra, Da Nang, Vietnam",
+      "city": "Da Nang",
+      "country": "Vietnam",
+      "lat": 16.1225,
+      "lng": 108.2266,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 90,
+      "notes": "Sheltered bay beach on the western side of Son Tra Peninsula with calm water.",
       "source": "curated"
     }
   ]

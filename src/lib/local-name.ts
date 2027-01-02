@@ -197,7 +197,7 @@ const GENERIC_TOKENS = new Set([
   "store", "shop", "main", "cafe", "coffee", "restaurant", "ramen", "bar",
   "center", "centre", "building", "hall", "square", "plaza", "mall", "the", "and",
   "kyoto", "osaka", "tokyo", "nara", "nagoya", "takayama", "kobe", "shiga",
-  "seoul", "busan", "jeju", "taipei", "bangkok", "hanoi", "danang", "singapore",
+  "seoul", "busan", "jeju", "taipei", "taichung", "tainan", "kaohsiung", "bangkok", "hanoi", "danang", "singapore",
   "dotonbori", "shinsaibashi", "namba", "umeda", "arashiyama", "gion", "shibuya",
   "shinjuku", "asakusa", "myeongdong", "hongdae", "gangnam",
 ]);

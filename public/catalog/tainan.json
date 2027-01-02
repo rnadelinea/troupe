@@ -1,0 +1,287 @@
+{
+  "slug": "tainan",
+  "city": "Tainan",
+  "country": "Taiwan",
+  "currency": "TWD",
+  "lat": 22.9999,
+  "lng": 120.2269,
+  "updatedAt": "2027-01-02T19:19:46.734Z",
+  "places": [
+    {
+      "id": "tainan-chihkan-tower",
+      "name": "Chihkan Tower (Provintia)",
+      "address": "212 Section 2, Minzu Rd, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9975,
+      "lng": 120.2026,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 70,
+        "currency": "TWD"
+      },
+      "notes": "1653 Dutch fortress foundation topped with historic Qing-era pavilions.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-anping-old-fort",
+      "name": "Anping Old Fort (Fort Zeelandia)",
+      "address": "82 Guosheng Rd, Anping District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 23.0014,
+      "lng": 120.1605,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 70,
+        "currency": "TWD"
+      },
+      "notes": "Oldest fortress in Taiwan built by the Dutch East India Company in 1624.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-anping-tree-house",
+      "name": "Anping Tree House",
+      "address": "108 Gubao St, Anping District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 23.0033,
+      "lng": 120.1597,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 70,
+        "currency": "TWD"
+      },
+      "notes": "Former Tait & Co. warehouse dramatically enveloped by giant banyan tree roots.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-shennong-street",
+      "name": "Shennong Street",
+      "address": "Shennong St, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9978,
+      "lng": 120.1972,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "notes": "Lantern-lit Qing-dynasty lane lined with restored wooden townhouses, bars, and craft shops.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-garden-night-market",
+      "name": "Garden Night Market",
+      "address": "Section 3, Hai-an Rd, North District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 23.0108,
+      "lng": 120.1997,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 120,
+      "estimatedPrice": {
+        "amount": 300,
+        "currency": "TWD"
+      },
+      "notes": "Tainans largest night market, open Thu, Sat, and Sun evenings.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-confucius-temple",
+      "name": "Tainan Confucius Temple",
+      "address": "2 Nanmen Rd, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9905,
+      "lng": 120.2044,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 40,
+        "currency": "TWD"
+      },
+      "notes": "Taiwans first Confucian temple, built in 1665.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-chimei-museum",
+      "name": "Chimei Museum",
+      "address": "66 Section 2, Wenhua Rd, Rende District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9347,
+      "lng": 120.2261,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 150,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Grand neoclassical museum with Western art, historical arms, and the worlds largest violin collection.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-blueprint-park",
+      "name": "Blueprint Culture & Creative Park",
+      "address": "689 Section 1, Ximen Rd, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9866,
+      "lng": 120.1969,
+      "category": "shopping",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 75,
+      "notes": "Converted judicial dormitories featuring the iconic 3D Blueprint mural and indie boutiques.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-hayashi-dept-store",
+      "name": "Hayashi Department Store",
+      "address": "63 Section 2, Zhongyi Rd, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9918,
+      "lng": 120.2026,
+      "category": "shopping",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 60,
+      "notes": "Restored 1932 Japanese-era department store with original pointer elevator and rooftop shrine.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-art-museum-2",
+      "name": "Tainan Art Museum Building 2",
+      "address": "1 Section 2, Zhongyi Rd, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9905,
+      "lng": 120.2013,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Striking geometric white museum designed by Shigeru Ban.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-eternal-golden-castle",
+      "name": "Eternal Golden Castle",
+      "address": "3 Guangzhou Rd, Anping District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9885,
+      "lng": 120.1604,
+      "category": "sightseeing",
+      "listCategoryKey": "sights",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 70,
+        "currency": "TWD"
+      },
+      "notes": "1876 coastal artillery fort surrounded by a moat and brick archway.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-dadong-night-market",
+      "name": "Dadong Night Market",
+      "address": "Section 1, Linsen Rd, East District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9826,
+      "lng": 120.2189,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 250,
+        "currency": "TWD"
+      },
+      "notes": "Bustling night market open Mon, Tue, and Fri evenings.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-du-xiao-yue",
+      "name": "Du Xiao Yue Dan Zai Noodles",
+      "address": "16 Zhongzheng Rd, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9923,
+      "lng": 120.2014,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 45,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Original 1895 Tainan noodle house famous for shrimp-broth dan zai noodles.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-guo-hua-street",
+      "name": "Guo Hua Street Food Alley",
+      "address": "Section 3, Guohua St, West Central District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 22.9951,
+      "lng": 120.1981,
+      "category": "dining",
+      "listCategoryKey": "restaurants",
+      "defaultDurationMinutes": 90,
+      "estimatedPrice": {
+        "amount": 250,
+        "currency": "TWD"
+      },
+      "notes": "Legendary daytime snack street for beef soup, spring rolls, and eel noodles.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-sicao-green-tunnel",
+      "name": "Sicao Green Tunnel",
+      "address": "360 Dazhong Rd, Annan District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 23.0195,
+      "lng": 120.1359,
+      "category": "activity",
+      "listCategoryKey": "activities",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Bamboo-raft cruise beneath a dense mangrove canopy in Taijiang National Park.",
+      "source": "curated"
+    },
+    {
+      "id": "tainan-anping-old-street",
+      "name": "Anping Old Street",
+      "address": "Yanping St, Anping District, Tainan",
+      "city": "Tainan",
+      "country": "Taiwan",
+      "lat": 23.0002,
+      "lng": 120.1618,
+      "category": "shopping",
+      "listCategoryKey": "shopping",
+      "defaultDurationMinutes": 60,
+      "estimatedPrice": {
+        "amount": 200,
+        "currency": "TWD"
+      },
+      "notes": "Taiwans oldest street lined with candied fruit shops, shrimp crackers, and local snacks.",
+      "source": "curated"
+    }
+  ]
+}

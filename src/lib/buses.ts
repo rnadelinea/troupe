@@ -51,7 +51,7 @@ export interface BusTrip {
   stops: number;
   minutes: number;
   wait: number;
-  fare?: { amount: number; currency: "KRW" | "JPY" };
+  fare?: { amount: number; currency: "KRW" | "JPY" | "TWD" };
   /** Seconds to the first stop and from the last one */
   walks: [number, number];
   /** Seconds door to door, with the walks and the wait */

@@ -22,6 +22,7 @@ const RAILWAYS = {
   chubu: [136.5, 34.95, 137.45, 36.7],
   kanto: [139.42, 35.42, 140.05, 35.85],
   korea: [126.3, 34.6, 129.6, 38.6],
+  taiwan: [119.9, 21.85, 122.05, 25.35],
 };
 type Region = keyof typeof RAILWAYS;
 

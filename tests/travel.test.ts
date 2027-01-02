@@ -28,6 +28,11 @@ test("curated Nara and Takayama intercity routes match fares and times", () => {
     ["Kyoto → Kanazawa", { city: "Kyoto", address: "Kyoto Station", lat: 34.9858, lng: 135.7588 }, { city: "Kanazawa", address: "Kanazawa Station", lat: 36.5781, lng: 136.648 }, undefined, "JPY", 7810, 130],
     ["Tokyo → Nagoya", { city: "Tokyo", address: "Tokyo Station", lat: 35.6812, lng: 139.7671 }, { city: "Nagoya", address: "Nagoya Station", lat: 35.1709, lng: 136.8815 }, undefined, "JPY", 11300, 100],
     ["Kyoto → Nagoya", { city: "Kyoto", address: "Kyoto Station", lat: 34.9858, lng: 135.7588 }, { city: "Nagoya", address: "Nagoya Station", lat: 35.1709, lng: 136.8815 }, undefined, "JPY", 5910, 35],
+    ["Seoul → Busan (KTX)", { city: "Seoul", address: "Seoul Station", lat: 37.5547, lng: 126.9707 }, { city: "Busan", address: "Busan Station", lat: 35.1152, lng: 129.0422 }, undefined, "KRW", 59800, 160],
+    ["Da Nang → Hoi An", { city: "Da Nang", address: "Han Market, Da Nang", lat: 16.0678, lng: 108.2242 }, { city: "Hoi An", address: "Ancient Town, Hoi An", lat: 15.8801, lng: 108.338 }, undefined, "VND", 350000, 45],
+    ["Da Nang → Ba Na Hills", { city: "Da Nang", address: "Da Nang Center", lat: 16.0544, lng: 108.2022 }, { city: "Da Nang", address: "Ba Na Hills", lat: 15.9977, lng: 107.9881 }, undefined, "VND", 400000, 50],
+    ["Taipei → Kaohsiung (THSR)", { city: "Taipei", address: "Taipei Main Station", lat: 25.0478, lng: 121.517 }, { city: "Kaohsiung", address: "Zuoying HSR", lat: 22.6273, lng: 120.3014 }, undefined, "TWD", 1490, 95],
+    ["Taipei → Jiufen Old Street", { city: "Taipei", address: "Taipei Main Station", lat: 25.0478, lng: 121.517 }, { city: "Taipei", address: "Jiufen Old Street", lat: 25.1099, lng: 121.8452 }, "bus" as const, "TWD", 90, 65],
   ] as const;
 
   for (const [label, from, to, mode, currency, amount, minutes] of cases) {

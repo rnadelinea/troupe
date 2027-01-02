@@ -12,7 +12,7 @@ export interface Network {
   city: string;
   operator: string;
   source: string;
-  currency: "KRW" | "JPY";
+  currency: "KRW" | "JPY" | "TWD";
   /** When the operator last changed what this comes from, and when it's too old to trust */
   updated: string;
   until: string;

@@ -4,6 +4,7 @@
 // SOURCES, all GTFS files under CC BY 4.0:
 //   gtfs-data.jp   Nohi Bus's loops in Takayama, its local lines and its mountain lines, and Takayama City's own buses
 //   data.bodik.jp  City of Nagoya's buses
+//   catalog-data.city.kanazawa.ishikawa.jp  City of Kanazawa's Flat Bus
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,6 +26,10 @@ const CITIES = {
     // Each timetable gets a new address, so the newest is looked up
     feeds: [{ id: "bus", dataset: "https://data.bodik.jp/api/3/action/package_show?id=c5794008-8053-42ab-99b9-ee7f6fdf9a9e" }],
   },
+  kanazawa: {
+    city: "Kanazawa", source: "City of Kanazawa", least: 4,
+    feeds: [{ id: "flatbus", dataset: "https://catalog-data.city.kanazawa.ishikawa.jp/api/3/action/package_show?id=1196beb4-f9f9-463c-9723-5b38d8127425" }],
+  },
 };
 
 /** One character a number, for minutes between stops. No two stops worth offering are further apart */
@@ -42,11 +47,18 @@ const NAMES = { メーグル: "Me~guru", ゆとりーとライン: "Yutorito Lin
 const TYPOS = { "Takayma Nohi Bus Center": "Takayama Nohi Bus Center" };
 /** "Kokubunji(Hida Kokubunji Temple)" → "Kokubunji" */
 export const stopName = (en) => {
-  const name = en.replace(/\s*\(.*$/, "").replace(/\s+/g, " ").trim();
+  const name = narrow(en).replace(/\s*\(.*$/, "").replace(/\s+/g, " ").trim();
   return TYPOS[name] ?? name;
 };
 /** "[Sa]Sarubobo Bus" → "Sa Sarubobo". The letters are on the bus */
-const lineName = (en) => en.replace(/^\[(.+?)\]/, "$1 ").replace(/\s*\(.*?\)/g, "").replace(/ Bus\b/, "").replace(/\s+/g, " ").trim();
+const lineName = (en) =>
+  narrow(en)
+    .replace(/^\[(.+?)\]/, "$1 ")
+    .replace(/\s*\(.*?\)/g, "")
+    .replace(/^Kanazawa Flat Bus\s+/i, "Flat Bus ")
+    .replace(/\s+Bus$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 export function tables(zip) {
   return (name) => {
@@ -111,16 +123,19 @@ export function timedBuses(zips, { city, source, box }, today) {
     if (until < today) continue;
     if (until > last) last = until;
     const english = new Map();
-    for (const t of read("translations")) if (t.language === "en") english.set(`${t.table_name}|${t.record_id || t.field_value}`, t.translation);
+    for (const t of read("translations")) {
+      if (t.language === "en") english.set(`${t.table_name}|${t.record_id || t.field_value}`, t.translation);
+      else if (t.lang === "en" && t.trans_id) english.set(t.trans_id, t.translation);
+    }
     const running = daysOf(read("calendar"), read("calendar_dates"), from, until);
     const place = new Map(read("stops").map((s) => {
-      const en = english.get(`stops|${s.stop_id}`) ?? english.get(`stops|${s.stop_name}`);
+      const en = english.get(`stops|${s.stop_id}`) ?? english.get(`stops|${s.stop_name}`) ?? english.get(s.stop_name);
       return [s.stop_id, { en: en ? stopName(en) : "", ja: s.stop_name, zone: s.zone_id, lat: round(+s.stop_lat), lng: round(+s.stop_lon) }];
     }));
     const lines = new Map(read("routes").map((r) => {
       const own = r.route_short_name || r.route_long_name;
       // A number is what's on the front of the bus. A name is easier to say in English
-      return [r.route_id, r.route_short_name ? NAMES[own] ?? narrow(own) : lineName(english.get(`routes|${r.route_id}`) ?? own)];
+      return [r.route_id, r.route_short_name ? NAMES[own] ?? narrow(own) : lineName(english.get(`routes|${r.route_id}`) ?? english.get(own) ?? own)];
     }));
     const fare = fareFinder(read("fare_attributes"), read("fare_rules"));
     const calls = new Map();
@@ -181,7 +196,7 @@ async function get(url) {
 
 /** The newest timetable that has begun, by the date in its address */
 export function newest(resources, today) {
-  const dated = resources.map(({ url }) => ({ url, from: url.match(/\/(\d{8})_[^/]*\.zip$/)?.[1] })).filter((r) => r.from && r.from <= compact(today));
+  const dated = resources.map(({ url }) => ({ url, from: url.match(/\/[^/]*?(\d{8})[^/]*\.zip$/i)?.[1] })).filter((r) => r.from && r.from <= compact(today));
   dated.sort((a, b) => a.from.localeCompare(b.from));
   if (!dated.length) throw new Error("no timetable in the dataset");
   return dated.at(-1).url;

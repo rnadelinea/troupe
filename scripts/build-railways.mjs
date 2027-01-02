@@ -214,6 +214,22 @@ const KOREA = [
   [/^해운대해변열차 스카이캡슐/, "Sky Capsule", "#e5536b"],
   [/^스카이큐브/, "SkyCube", "#7b6f8a"],
 ];
+const TAIWAN = [
+  [/高鐵|台灣高速鐵路|臺灣高速鐵路/, "Taiwan High Speed Rail", "#eb6100"],
+  [/淡水信義/, "Tamsui-Xinyi Line", "#e3002c"],
+  [/板南/, "Bannan Line", "#0070bd"],
+  [/松山新店/, "Songshan-Xindian Line", "#008659"],
+  [/中和新蘆/, "Zhonghe-Xinlu Line", "#f8b61c"],
+  [/文湖/, "Wenhu Line", "#c48c31"],
+  [/環狀線/, "Circular Line", "#ffdb00"],
+  [/桃園機場捷運|機場線/, "Taoyuan Airport MRT", "#8246af"],
+  [/高雄捷運.*紅線|岡山路竹|小港林園/, "Kaohsiung Red Line", "#e20a16"],
+  [/高雄捷運.*橘線/, "Kaohsiung Orange Line", "#faa73f"],
+  [/高雄.*輕軌/, "Kaohsiung Light Rail", "#7cbd52"],
+  [/臺中捷運.*綠線|台中捷運.*綠線/, "Taichung MRT Green Line", "#00a650"],
+  [/縱貫線|山線|海線|臺中線|台中線|屏東線|南迴線|宜蘭線|北迴線|臺東線|台東線|東部幹線|西部幹線/, "Taiwan Railway", "#1d4f91"],
+  [/平溪線/, "Pingxi Line", "#2d6a4f"],
+];
 
 /** `skip`: nobody can ride these. `others`: draw lines missing from the table in gray. `slack`: how closely country lines follow the track. */
 const REGIONS = {
@@ -222,6 +238,7 @@ const REGIONS = {
   kanto: { lines: KANTO, latitude: 35.68, others: false, slack: 12, skip: /貨物|連絡線|ターミナル線|引込|検車/ },
   // Korea's many unlisted lines are freight and depot tracks
   korea: { lines: KOREA, latitude: 36.6, others: false, slack: 25, skip: /기지/ },
+  taiwan: { lines: TAIWAN, latitude: 23.8, others: false, slack: 40, skip: /貨|機廠|側線|聯絡/ },
 };
 const [region, source] = process.argv.slice(2);
 if (!REGIONS[region] || !source) throw new Error(`Usage: node scripts/build-railways.mjs <${Object.keys(REGIONS).join("|")}> <ways.json>`);

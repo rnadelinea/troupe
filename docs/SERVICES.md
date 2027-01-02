@@ -23,7 +23,7 @@ Checked 2026-12-29 · USD · **—** means no verified number · Paid prices are
 | [FOSSGIS Valhalla](https://valhalla.github.io/valhalla/#demo-server) | Calculates walking times to stations | $0 public demo · app waits 1 s between lookups | — |
 | [Wikipedia and Wikimedia Commons](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) | Finds places, photos and credits | $0 · 10 requests/min unidentified · 200/min for browsers or identified bots | — |
 | [Korea Public Data Portal](https://www.data.go.kr/) and [Seoul Open Data](https://data.seoul.go.kr/) | Downloads timetables, bus data and fares | $0 public downloads | — |
-| [GTFS Data Repository](https://gtfs-data.jp/) and [BODIK](https://data.bodik.jp/) | Download bus timetables for Takayama and Nagoya | $0 public downloads · CC BY 4.0 | — |
+| [GTFS Data Repository](https://gtfs-data.jp/), [BODIK](https://data.bodik.jp/) and [Kanazawa Open Data](https://catalog-data.city.kanazawa.ishikawa.jp/) | Download bus timetables for Takayama, Nagoya and Kanazawa | $0 public downloads · CC BY 4.0 | — |
 | Osaka Metro, Kyoto City and Nagoya City | Fare pages, read weekly to catch a change | $0 public pages | — |
 | [City of Kyoto open data](https://data.city.kyoto.lg.jp/dataset/00692/) | Supplies the bundled subway timetable | $0 public downloads · CC BY 4.0 | — |
 | [gtfs-gis.jp](https://gtfs-gis.jp/railway_honsu/) | Supplies bundled train counts and distances for Japan's subways | CC BY 4.0 | — |

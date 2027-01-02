@@ -79,7 +79,7 @@ if (process.argv.includes("--by-hand")) {
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 2 ** 27 });
   const wrong = [];
-  const files = process.argv.includes("--japan") ? [["takayama-buses", oddTimed], ["nagoya-buses", oddTimed]]
+  const files = process.argv.includes("--japan") ? [["takayama-buses", oddTimed], ["nagoya-buses", oddTimed], ["kanazawa-buses", oddTimed]]
     : [["seoul", oddSubway], ["busan", oddSubway], ["seoul-buses", oddBuses]];
   for (const [file, odd] of files) {
     const path = `public/transit/${file}.json`;

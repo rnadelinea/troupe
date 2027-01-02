@@ -29,7 +29,7 @@ export const AIRPORT_CITY: Record<string, string> = Object.fromEntries(
     Kagoshima: "KOJ", Kumamoto: "KMJ", Nagasaki: "NGS", Komatsu: "KMQ", Matsuyama: "MYJ",
     Takamatsu: "TAK", Hanoi: "HAN", "Ho Chi Minh City": "SGN", "Da Nang": "DAD",
     "Nha Trang": "CXR", "Phu Quoc": "PQC", "Da Lat": "DLI", Hue: "HUI",
-    Seoul: "ICN GMP", Busan: "PUS", Jeju: "CJU", Taipei: "TPE TSA", Kaohsiung: "KHH",
+    Seoul: "ICN GMP", Busan: "PUS", Jeju: "CJU", Taipei: "TPE TSA", Kaohsiung: "KHH", Taichung: "RMQ", Tainan: "TNN",
     "Hong Kong": "HKG", Macau: "MFM", Singapore: "SIN", Bangkok: "BKK DMK",
     "Chiang Mai": "CNX", Phuket: "HKT", "Kuala Lumpur": "KUL", Bali: "DPS",
     London: "LHR LGW", Paris: "CDG ORY", Rome: "FCO", Barcelona: "BCN",

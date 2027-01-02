@@ -6,21 +6,30 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 12,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "JR Nara Station",
       "lat": 34.6806,
       "lng": 135.819,
       "radiusKm": 0.6,
-      "tokens": ["jr nara"]
+      "tokens": [
+        "jr nara"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 45,
     "distanceKm": 42,
-    "fare": { "amount": 720, "currency": "JPY" },
+    "fare": {
+      "amount": 720,
+      "currency": "JPY"
+    },
     "summary": "JR Nara Line Miyakoji Rapid (Kyoto ↔ JR Nara)"
   },
   {
@@ -30,21 +39,30 @@
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 14,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "to": {
       "label": "JR Nara Station",
       "lat": 34.6806,
       "lng": 135.819,
       "radiusKm": 0.6,
-      "tokens": ["jr nara"]
+      "tokens": [
+        "jr nara"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 50,
     "distanceKm": 48,
-    "fare": { "amount": 820, "currency": "JPY" },
+    "fare": {
+      "amount": 820,
+      "currency": "JPY"
+    },
     "summary": "JR Yamatoji Rapid (Osaka ↔ JR Nara)"
   },
   {
@@ -54,21 +72,35 @@
       "lat": 34.6842,
       "lng": 135.832,
       "radiusKm": 5,
-      "tokens": ["nara park", "kintetsu nara", "jr nara", "todai", "naramachi"]
+      "tokens": [
+        "nara park",
+        "kintetsu nara",
+        "jr nara",
+        "todai",
+        "naramachi"
+      ]
     },
     "to": {
       "label": "Horyu-ji / JR Horyuji",
       "lat": 34.608,
       "lng": 135.736,
       "radiusKm": 3.5,
-      "tokens": ["horyu", "ikaruga"]
+      "tokens": [
+        "horyu",
+        "ikaruga"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 30,
     "distanceKm": 13,
-    "fare": { "amount": 240, "currency": "JPY" },
+    "fare": {
+      "amount": 240,
+      "currency": "JPY"
+    },
     "summary": "JR Yamatoji Line (Nara ↔ Horyu-ji)"
   },
   {
@@ -78,21 +110,30 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 12,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "Nara",
       "lat": 34.6851,
       "lng": 135.832,
       "radiusKm": 8,
-      "tokens": ["nara"]
+      "tokens": [
+        "nara"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 45,
     "distanceKm": 35,
-    "fare": { "amount": 760, "currency": "JPY" },
+    "fare": {
+      "amount": 760,
+      "currency": "JPY"
+    },
     "summary": "Kintetsu Express (Kyoto ↔ Nara; Ltd Exp 35m ¥1,280)"
   },
   {
@@ -102,21 +143,30 @@
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 14,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "to": {
       "label": "Nara",
       "lat": 34.6851,
       "lng": 135.832,
       "radiusKm": 8,
-      "tokens": ["nara"]
+      "tokens": [
+        "nara"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 40,
     "distanceKm": 33,
-    "fare": { "amount": 680, "currency": "JPY" },
+    "fare": {
+      "amount": 680,
+      "currency": "JPY"
+    },
     "summary": "Kintetsu Nara Line Rapid Express (Osaka-Namba ↔ Nara)"
   },
   {
@@ -125,21 +175,30 @@
       "label": "Takayama",
       "lat": 36.142,
       "lng": 137.256,
-      "radiusKm": 2.0
+      "radiusKm": 2
     },
     "to": {
       "label": "Hida Folk Village",
       "lat": 36.1322,
       "lng": 137.2348,
-      "radiusKm": 1.0,
-      "tokens": ["hida folk", "hida no sato"]
+      "radiusKm": 1,
+      "tokens": [
+        "hida folk",
+        "hida no sato"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 12,
     "distanceKm": 2.8,
-    "fare": { "amount": 210, "currency": "JPY" },
+    "fare": {
+      "amount": 210,
+      "currency": "JPY"
+    },
     "summary": "Sarubobo Bus (Takayama ↔ Hida Folk Village)"
   },
   {
@@ -149,21 +208,31 @@
       "lat": 36.1912,
       "lng": 137.5515,
       "radiusKm": 3,
-      "tokens": ["hirayu"]
+      "tokens": [
+        "hirayu"
+      ]
     },
     "to": {
       "label": "Shinhotaka Ropeway",
       "lat": 36.2869,
       "lng": 137.5737,
       "radiusKm": 4,
-      "tokens": ["shinhotaka"]
+      "tokens": [
+        "shinhotaka"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 35,
     "distanceKm": 21,
-    "fare": { "amount": 910, "currency": "JPY" },
+    "fare": {
+      "amount": 910,
+      "currency": "JPY"
+    },
     "summary": "Nohi Bus (Hirayu Onsen ↔ Shinhotaka Ropeway)"
   },
   {
@@ -179,14 +248,22 @@
       "lat": 36.1912,
       "lng": 137.5515,
       "radiusKm": 3.5,
-      "tokens": ["hirayu"]
+      "tokens": [
+        "hirayu"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 60,
     "distanceKm": 34,
-    "fare": { "amount": 1600, "currency": "JPY" },
+    "fare": {
+      "amount": 1600,
+      "currency": "JPY"
+    },
     "summary": "Nohi Bus (Takayama ↔ Hirayu Onsen)"
   },
   {
@@ -202,14 +279,22 @@
       "lat": 36.2869,
       "lng": 137.5737,
       "radiusKm": 5,
-      "tokens": ["shinhotaka"]
+      "tokens": [
+        "shinhotaka"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 100,
     "distanceKm": 55,
-    "fare": { "amount": 2200, "currency": "JPY" },
+    "fare": {
+      "amount": 2200,
+      "currency": "JPY"
+    },
     "summary": "Nohi Bus Okuhida Line (Takayama ↔ Shinhotaka Ropeway)"
   },
   {
@@ -225,14 +310,23 @@
       "lat": 36.2585,
       "lng": 136.9063,
       "radiusKm": 5,
-      "tokens": ["shirakawa", "ogimachi"]
+      "tokens": [
+        "shirakawa",
+        "ogimachi"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 50,
     "distanceKm": 50,
-    "fare": { "amount": 2900, "currency": "JPY" },
+    "fare": {
+      "amount": 2900,
+      "currency": "JPY"
+    },
     "summary": "Nohi Highway Bus (Takayama ↔ Shirakawa-go, reserve ahead)"
   },
   {
@@ -242,21 +336,32 @@
       "lat": 36.5781,
       "lng": 136.648,
       "radiusKm": 10,
-      "tokens": ["kanazawa"]
+      "tokens": [
+        "kanazawa"
+      ]
     },
     "to": {
       "label": "Shirakawa-go",
       "lat": 36.2585,
       "lng": 136.9063,
       "radiusKm": 5,
-      "tokens": ["shirakawa", "ogimachi"]
+      "tokens": [
+        "shirakawa",
+        "ogimachi"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 75,
     "distanceKm": 72,
-    "fare": { "amount": 2300, "currency": "JPY" },
+    "fare": {
+      "amount": 2300,
+      "currency": "JPY"
+    },
     "summary": "Hokutetsu / Nohi Highway Bus (Kanazawa ↔ Shirakawa-go)"
   },
   {
@@ -266,21 +371,31 @@
       "lat": 36.5781,
       "lng": 136.648,
       "radiusKm": 10,
-      "tokens": ["kanazawa"]
+      "tokens": [
+        "kanazawa"
+      ]
     },
     "to": {
       "label": "Takayama",
       "lat": 36.143,
       "lng": 137.256,
       "radiusKm": 10,
-      "tokens": ["takayama"]
+      "tokens": [
+        "takayama"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "bus"],
+    "modes": [
+      "transit",
+      "bus"
+    ],
     "defaultMode": "bus",
     "minutes": 135,
     "distanceKm": 118,
-    "fare": { "amount": 4400, "currency": "JPY" },
+    "fare": {
+      "amount": 4400,
+      "currency": "JPY"
+    },
     "summary": "Nohi / Hokutetsu Highway Bus via Shirakawa-go (Kanazawa ↔ Takayama)"
   },
   {
@@ -290,21 +405,30 @@
       "lat": 35.1709,
       "lng": 136.8815,
       "radiusKm": 15,
-      "tokens": ["nagoya"]
+      "tokens": [
+        "nagoya"
+      ]
     },
     "to": {
       "label": "Takayama",
       "lat": 36.143,
       "lng": 137.256,
       "radiusKm": 12,
-      "tokens": ["takayama"]
+      "tokens": [
+        "takayama"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 140,
     "distanceKm": 166,
-    "fare": { "amount": 6140, "currency": "JPY" },
+    "fare": {
+      "amount": 6140,
+      "currency": "JPY"
+    },
     "summary": "JR Hida Limited Express (Nagoya ↔ Takayama, reserved)"
   },
   {
@@ -314,21 +438,31 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 14,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "Takayama",
       "lat": 36.143,
       "lng": 137.256,
       "radiusKm": 12,
-      "tokens": ["takayama"]
+      "tokens": [
+        "takayama"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "transit",
     "minutes": 215,
     "distanceKm": 285,
-    "fare": { "amount": 11500, "currency": "JPY" },
+    "fare": {
+      "amount": 11500,
+      "currency": "JPY"
+    },
     "summary": "Shinkansen via Nagoya + JR Hida Express (Kyoto ↔ Takayama)"
   },
   {
@@ -338,21 +472,31 @@
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 15,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "to": {
       "label": "Takayama",
       "lat": 36.143,
       "lng": 137.256,
       "radiusKm": 12,
-      "tokens": ["takayama"]
+      "tokens": [
+        "takayama"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "transit",
     "minutes": 245,
     "distanceKm": 335,
-    "fare": { "amount": 12300, "currency": "JPY" },
+    "fare": {
+      "amount": 12300,
+      "currency": "JPY"
+    },
     "summary": "Shinkansen via Nagoya + JR Hida Express (Osaka ↔ Takayama)"
   },
   {
@@ -362,21 +506,31 @@
       "lat": 35.6812,
       "lng": 139.7671,
       "radiusKm": 25,
-      "tokens": ["tokyo"]
+      "tokens": [
+        "tokyo"
+      ]
     },
     "to": {
       "label": "Takayama",
       "lat": 36.143,
       "lng": 137.256,
       "radiusKm": 12,
-      "tokens": ["takayama"]
+      "tokens": [
+        "takayama"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "transit",
     "minutes": 270,
     "distanceKm": 430,
-    "fare": { "amount": 16800, "currency": "JPY" },
+    "fare": {
+      "amount": 16800,
+      "currency": "JPY"
+    },
     "summary": "Shinkansen via Nagoya + JR Hida Express (Tokyo ↔ Takayama)"
   },
   {
@@ -386,21 +540,31 @@
       "lat": 35.6812,
       "lng": 139.7671,
       "radiusKm": 25,
-      "tokens": ["tokyo"]
+      "tokens": [
+        "tokyo"
+      ]
     },
     "to": {
       "label": "Kyoto",
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 14,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 135,
     "distanceKm": 476,
-    "fare": { "amount": 14170, "currency": "JPY" },
+    "fare": {
+      "amount": 14170,
+      "currency": "JPY"
+    },
     "summary": "Tokaido Shinkansen Nozomi (Tokyo ↔ Kyoto)"
   },
   {
@@ -410,21 +574,31 @@
       "lat": 35.6812,
       "lng": 139.7671,
       "radiusKm": 25,
-      "tokens": ["tokyo"]
+      "tokens": [
+        "tokyo"
+      ]
     },
     "to": {
       "label": "Osaka",
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 16,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 150,
     "distanceKm": 515,
-    "fare": { "amount": 14720, "currency": "JPY" },
+    "fare": {
+      "amount": 14720,
+      "currency": "JPY"
+    },
     "summary": "Tokaido Shinkansen Nozomi (Tokyo ↔ Osaka)"
   },
   {
@@ -434,21 +608,30 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 12,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "Osaka",
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 15,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "bidirectional": true,
-    "modes": ["shinkansen"],
+    "modes": [
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 15,
     "distanceKm": 43,
-    "fare": { "amount": 1450, "currency": "JPY" },
+    "fare": {
+      "amount": 1450,
+      "currency": "JPY"
+    },
     "summary": "Tokaido Shinkansen (Kyoto ↔ Shin-Osaka)"
   },
   {
@@ -458,21 +641,30 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 12,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "Osaka",
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 15,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit"],
+    "modes": [
+      "transit"
+    ],
     "defaultMode": "transit",
     "minutes": 29,
     "distanceKm": 43,
-    "fare": { "amount": 580, "currency": "JPY" },
+    "fare": {
+      "amount": 580,
+      "currency": "JPY"
+    },
     "summary": "JR Kyoto Line Special Rapid (Kyoto ↔ Osaka)"
   },
   {
@@ -482,21 +674,31 @@
       "lat": 35.6812,
       "lng": 139.7671,
       "radiusKm": 25,
-      "tokens": ["tokyo"]
+      "tokens": [
+        "tokyo"
+      ]
     },
     "to": {
       "label": "Kanazawa",
       "lat": 36.5781,
       "lng": 136.648,
       "radiusKm": 12,
-      "tokens": ["kanazawa"]
+      "tokens": [
+        "kanazawa"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 150,
     "distanceKm": 450,
-    "fare": { "amount": 14380, "currency": "JPY" },
+    "fare": {
+      "amount": 14380,
+      "currency": "JPY"
+    },
     "summary": "Hokuriku Shinkansen Kagayaki (Tokyo ↔ Kanazawa)"
   },
   {
@@ -506,21 +708,31 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 14,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "Kanazawa",
       "lat": 36.5781,
       "lng": 136.648,
       "radiusKm": 12,
-      "tokens": ["kanazawa"]
+      "tokens": [
+        "kanazawa"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "transit",
     "minutes": 130,
     "distanceKm": 225,
-    "fare": { "amount": 7810, "currency": "JPY" },
+    "fare": {
+      "amount": 7810,
+      "currency": "JPY"
+    },
     "summary": "JR Thunderbird + Hokuriku Shinkansen via Tsuruga (Kyoto ↔ Kanazawa)"
   },
   {
@@ -530,21 +742,31 @@
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 15,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "to": {
       "label": "Kanazawa",
       "lat": 36.5781,
       "lng": 136.648,
       "radiusKm": 12,
-      "tokens": ["kanazawa"]
+      "tokens": [
+        "kanazawa"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "transit",
     "minutes": 155,
     "distanceKm": 267,
-    "fare": { "amount": 8470, "currency": "JPY" },
+    "fare": {
+      "amount": 8470,
+      "currency": "JPY"
+    },
     "summary": "JR Thunderbird + Hokuriku Shinkansen via Tsuruga (Osaka ↔ Kanazawa)"
   },
   {
@@ -554,21 +776,31 @@
       "lat": 35.1709,
       "lng": 136.8815,
       "radiusKm": 15,
-      "tokens": ["nagoya"]
+      "tokens": [
+        "nagoya"
+      ]
     },
     "to": {
       "label": "Kanazawa",
       "lat": 36.5781,
       "lng": 136.648,
       "radiusKm": 12,
-      "tokens": ["kanazawa"]
+      "tokens": [
+        "kanazawa"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "transit",
     "minutes": 165,
     "distanceKm": 245,
-    "fare": { "amount": 8470, "currency": "JPY" },
+    "fare": {
+      "amount": 8470,
+      "currency": "JPY"
+    },
     "summary": "JR Shirasagi + Hokuriku Shinkansen via Tsuruga (Nagoya ↔ Kanazawa)"
   },
   {
@@ -578,21 +810,31 @@
       "lat": 35.6812,
       "lng": 139.7671,
       "radiusKm": 25,
-      "tokens": ["tokyo"]
+      "tokens": [
+        "tokyo"
+      ]
     },
     "to": {
       "label": "Nagoya",
       "lat": 35.1709,
       "lng": 136.8815,
       "radiusKm": 15,
-      "tokens": ["nagoya"]
+      "tokens": [
+        "nagoya"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 100,
     "distanceKm": 342,
-    "fare": { "amount": 11300, "currency": "JPY" },
+    "fare": {
+      "amount": 11300,
+      "currency": "JPY"
+    },
     "summary": "Tokaido Shinkansen Nozomi (Tokyo ↔ Nagoya)"
   },
   {
@@ -602,21 +844,31 @@
       "lat": 35.0116,
       "lng": 135.7681,
       "radiusKm": 14,
-      "tokens": ["kyoto"]
+      "tokens": [
+        "kyoto"
+      ]
     },
     "to": {
       "label": "Nagoya",
       "lat": 35.1709,
       "lng": 136.8815,
       "radiusKm": 15,
-      "tokens": ["nagoya"]
+      "tokens": [
+        "nagoya"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 35,
     "distanceKm": 134,
-    "fare": { "amount": 5910, "currency": "JPY" },
+    "fare": {
+      "amount": 5910,
+      "currency": "JPY"
+    },
     "summary": "Tokaido Shinkansen Nozomi (Kyoto ↔ Nagoya)"
   },
   {
@@ -626,21 +878,825 @@
       "lat": 34.6937,
       "lng": 135.5023,
       "radiusKm": 15,
-      "tokens": ["osaka"]
+      "tokens": [
+        "osaka"
+      ]
     },
     "to": {
       "label": "Nagoya",
       "lat": 35.1709,
       "lng": 136.8815,
       "radiusKm": 15,
-      "tokens": ["nagoya"]
+      "tokens": [
+        "nagoya"
+      ]
     },
     "bidirectional": true,
-    "modes": ["transit", "shinkansen"],
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
     "defaultMode": "shinkansen",
     "minutes": 50,
     "distanceKm": 173,
-    "fare": { "amount": 6680, "currency": "JPY" },
+    "fare": {
+      "amount": 6680,
+      "currency": "JPY"
+    },
     "summary": "Tokaido Shinkansen Nozomi (Shin-Osaka ↔ Nagoya)"
+  },
+  {
+    "id": "jp-nagoya-inuyama",
+    "from": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 10,
+      "tokens": [
+        "nagoya"
+      ]
+    },
+    "to": {
+      "label": "Inuyama Castle",
+      "lat": 35.3883,
+      "lng": 136.9392,
+      "radiusKm": 2.5,
+      "tokens": [
+        "inuyama"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit"
+    ],
+    "defaultMode": "transit",
+    "minutes": 28,
+    "distanceKm": 26,
+    "fare": {
+      "amount": 620,
+      "currency": "JPY"
+    },
+    "summary": "Meitetsu Inuyama Line Limited Express (Nagoya ↔ Inuyama)"
+  },
+  {
+    "id": "jp-nagoya-nabana",
+    "from": {
+      "label": "Nagoya",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "radiusKm": 10,
+      "tokens": [
+        "nagoya"
+      ]
+    },
+    "to": {
+      "label": "Nabana no Sato",
+      "lat": 35.085,
+      "lng": 136.706,
+      "radiusKm": 2.5,
+      "tokens": [
+        "nabana",
+        "nagashima"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus"
+    ],
+    "defaultMode": "bus",
+    "minutes": 35,
+    "distanceKm": 21,
+    "fare": {
+      "amount": 1000,
+      "currency": "JPY"
+    },
+    "summary": "Meitetsu Bus direct from Nagoya Station (Nagoya ↔ Nabana no Sato)"
+  },
+  {
+    "id": "kr-seoul-busan",
+    "from": {
+      "label": "Seoul",
+      "lat": 37.5547,
+      "lng": 126.9707,
+      "radiusKm": 15,
+      "tokens": [
+        "seoul"
+      ]
+    },
+    "to": {
+      "label": "Busan",
+      "lat": 35.1152,
+      "lng": 129.0422,
+      "radiusKm": 15,
+      "tokens": [
+        "busan"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 160,
+    "distanceKm": 417,
+    "fare": {
+      "amount": 59800,
+      "currency": "KRW"
+    },
+    "summary": "KTX High-Speed Rail (Seoul Station ↔ Busan Station)"
+  },
+  {
+    "id": "kr-seoul-icn",
+    "from": {
+      "label": "Seoul",
+      "lat": 37.5547,
+      "lng": 126.9707,
+      "radiusKm": 12,
+      "tokens": [
+        "seoul"
+      ]
+    },
+    "to": {
+      "label": "Incheon International Airport",
+      "lat": 37.4602,
+      "lng": 126.4407,
+      "radiusKm": 4,
+      "tokens": [
+        "incheon airport",
+        "incheon international airport",
+        "icn"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit"
+    ],
+    "defaultMode": "transit",
+    "minutes": 43,
+    "distanceKm": 58,
+    "fare": {
+      "amount": 11000,
+      "currency": "KRW"
+    },
+    "summary": "AREX Express Train (Seoul Station ↔ Incheon Airport)"
+  },
+  {
+    "id": "kr-seoul-gmp",
+    "from": {
+      "label": "Seoul",
+      "lat": 37.5547,
+      "lng": 126.9707,
+      "radiusKm": 12,
+      "tokens": [
+        "seoul"
+      ]
+    },
+    "to": {
+      "label": "Gimpo Airport",
+      "lat": 37.5583,
+      "lng": 126.7906,
+      "radiusKm": 2.5,
+      "tokens": [
+        "gimpo airport",
+        "gmp"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit"
+    ],
+    "defaultMode": "transit",
+    "minutes": 22,
+    "distanceKm": 20,
+    "fare": {
+      "amount": 1650,
+      "currency": "KRW"
+    },
+    "summary": "AREX All-Stop Train (Seoul Station ↔ Gimpo Airport)"
+  },
+  {
+    "id": "kr-busan-pus",
+    "from": {
+      "label": "Busan",
+      "lat": 35.1578,
+      "lng": 129.0591,
+      "radiusKm": 12,
+      "tokens": [
+        "busan"
+      ]
+    },
+    "to": {
+      "label": "Gimhae Airport",
+      "lat": 35.1796,
+      "lng": 128.9382,
+      "radiusKm": 2.5,
+      "tokens": [
+        "gimhae airport",
+        "pus"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit"
+    ],
+    "defaultMode": "transit",
+    "minutes": 35,
+    "distanceKm": 16,
+    "fare": {
+      "amount": 2000,
+      "currency": "KRW"
+    },
+    "summary": "Busan-Gimhae Light Rail + Metro (Busan ↔ Gimhae Airport)"
+  },
+  {
+    "id": "kr-busan-gyeongju",
+    "from": {
+      "label": "Busan",
+      "lat": 35.1152,
+      "lng": 129.0422,
+      "radiusKm": 15,
+      "tokens": [
+        "busan"
+      ]
+    },
+    "to": {
+      "label": "Gyeongju",
+      "lat": 35.8562,
+      "lng": 129.2247,
+      "radiusKm": 15,
+      "tokens": [
+        "gyeongju"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit"
+    ],
+    "defaultMode": "transit",
+    "minutes": 35,
+    "distanceKm": 65,
+    "fare": {
+      "amount": 11000,
+      "currency": "KRW"
+    },
+    "summary": "KTX High-Speed Rail (Busan ↔ Singyeongju)"
+  },
+  {
+    "id": "vn-danang-banahills",
+    "from": {
+      "label": "Da Nang",
+      "lat": 16.0544,
+      "lng": 108.2022,
+      "radiusKm": 8,
+      "tokens": [
+        "da nang",
+        "danang"
+      ]
+    },
+    "to": {
+      "label": "Ba Na Hills",
+      "lat": 15.9977,
+      "lng": 107.9881,
+      "radiusKm": 3,
+      "tokens": [
+        "ba na",
+        "golden bridge"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus",
+      "drive"
+    ],
+    "defaultMode": "drive",
+    "minutes": 50,
+    "distanceKm": 28,
+    "fare": {
+      "amount": 400000,
+      "currency": "VND"
+    },
+    "summary": "Private car / shuttle bus (Da Nang ↔ Ba Na Hills)"
+  },
+  {
+    "id": "vn-danang-myson",
+    "from": {
+      "label": "Da Nang",
+      "lat": 16.0544,
+      "lng": 108.2022,
+      "radiusKm": 8,
+      "tokens": [
+        "da nang",
+        "danang"
+      ]
+    },
+    "to": {
+      "label": "My Son Sanctuary",
+      "lat": 15.7641,
+      "lng": 108.1243,
+      "radiusKm": 3,
+      "tokens": [
+        "my son"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus",
+      "drive"
+    ],
+    "defaultMode": "drive",
+    "minutes": 75,
+    "distanceKm": 42,
+    "fare": {
+      "amount": 500000,
+      "currency": "VND"
+    },
+    "summary": "Private car / tour shuttle (Da Nang ↔ My Son Sanctuary)"
+  },
+  {
+    "id": "vn-danang-hoian",
+    "from": {
+      "label": "Da Nang",
+      "lat": 16.0544,
+      "lng": 108.2022,
+      "radiusKm": 10,
+      "tokens": [
+        "da nang",
+        "danang"
+      ]
+    },
+    "to": {
+      "label": "Hoi An",
+      "lat": 15.8801,
+      "lng": 108.338,
+      "radiusKm": 8,
+      "tokens": [
+        "hoi an"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus",
+      "drive"
+    ],
+    "defaultMode": "drive",
+    "minutes": 45,
+    "distanceKm": 29,
+    "fare": {
+      "amount": 350000,
+      "currency": "VND"
+    },
+    "summary": "Taxi / Grab / shuttle bus (Da Nang ↔ Hoi An)"
+  },
+  {
+    "id": "vn-danang-hue",
+    "from": {
+      "label": "Da Nang",
+      "lat": 16.0544,
+      "lng": 108.2022,
+      "radiusKm": 10,
+      "tokens": [
+        "da nang",
+        "danang"
+      ]
+    },
+    "to": {
+      "label": "Hue",
+      "lat": 16.4637,
+      "lng": 107.5909,
+      "radiusKm": 10,
+      "tokens": [
+        "hue"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus",
+      "drive"
+    ],
+    "defaultMode": "transit",
+    "minutes": 150,
+    "distanceKm": 100,
+    "fare": {
+      "amount": 180000,
+      "currency": "VND"
+    },
+    "summary": "Reunification Express Train / Hai Van Pass coach (Da Nang ↔ Hue)"
+  },
+  {
+    "id": "vn-danang-airport",
+    "from": {
+      "label": "Da Nang",
+      "lat": 16.0678,
+      "lng": 108.2208,
+      "radiusKm": 8,
+      "tokens": [
+        "da nang",
+        "danang"
+      ]
+    },
+    "to": {
+      "label": "Da Nang International Airport",
+      "lat": 16.0439,
+      "lng": 108.1994,
+      "radiusKm": 1.5,
+      "tokens": [
+        "da nang airport",
+        "dad"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "drive"
+    ],
+    "defaultMode": "drive",
+    "minutes": 15,
+    "distanceKm": 4,
+    "fare": {
+      "amount": 100000,
+      "currency": "VND"
+    },
+    "summary": "Taxi / Grab (Da Nang ↔ DAD Airport)"
+  },
+  {
+    "id": "tw-taipei-taoyuan-airport",
+    "from": {
+      "label": "Taipei",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "radiusKm": 12,
+      "tokens": [
+        "taipei"
+      ]
+    },
+    "to": {
+      "label": "Taoyuan International Airport",
+      "lat": 25.0777,
+      "lng": 121.2328,
+      "radiusKm": 3.5,
+      "tokens": [
+        "taoyuan airport",
+        "taoyuan international airport",
+        "tpe"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit"
+    ],
+    "defaultMode": "transit",
+    "minutes": 35,
+    "distanceKm": 35,
+    "fare": {
+      "amount": 160,
+      "currency": "TWD"
+    },
+    "summary": "Taoyuan Airport MRT Express (Taipei Main ↔ TPE Airport)"
+  },
+  {
+    "id": "tw-taipei-jiufen",
+    "from": {
+      "label": "Taipei",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "radiusKm": 12,
+      "tokens": [
+        "taipei"
+      ]
+    },
+    "to": {
+      "label": "Jiufen Old Street",
+      "lat": 25.1099,
+      "lng": 121.8452,
+      "radiusKm": 3,
+      "tokens": [
+        "jiufen"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus"
+    ],
+    "defaultMode": "bus",
+    "minutes": 65,
+    "distanceKm": 38,
+    "fare": {
+      "amount": 90,
+      "currency": "TWD"
+    },
+    "summary": "Bus 965 / 1062 (Taipei ↔ Jiufen Old Street)"
+  },
+  {
+    "id": "tw-taipei-yehliu",
+    "from": {
+      "label": "Taipei",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "radiusKm": 12,
+      "tokens": [
+        "taipei"
+      ]
+    },
+    "to": {
+      "label": "Yehliu Geopark",
+      "lat": 25.2063,
+      "lng": 121.6897,
+      "radiusKm": 3,
+      "tokens": [
+        "yehliu"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus"
+    ],
+    "defaultMode": "bus",
+    "minutes": 75,
+    "distanceKm": 36,
+    "fare": {
+      "amount": 98,
+      "currency": "TWD"
+    },
+    "summary": "Kuo-Kuang Bus 1815 (Taipei ↔ Yehliu Geopark)"
+  },
+  {
+    "id": "tw-kaohsiung-foguangshan",
+    "from": {
+      "label": "Kaohsiung",
+      "lat": 22.6273,
+      "lng": 120.3014,
+      "radiusKm": 12,
+      "tokens": [
+        "kaohsiung"
+      ]
+    },
+    "to": {
+      "label": "Fo Guang Shan",
+      "lat": 22.7568,
+      "lng": 120.4414,
+      "radiusKm": 3,
+      "tokens": [
+        "fo guang shan"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus"
+    ],
+    "defaultMode": "bus",
+    "minutes": 40,
+    "distanceKm": 24,
+    "fare": {
+      "amount": 70,
+      "currency": "TWD"
+    },
+    "summary": "Harvard Express Bus from Zuoying HSR (Kaohsiung ↔ Fo Guang Shan)"
+  },
+  {
+    "id": "tw-taichung-sunmoonlake",
+    "from": {
+      "label": "Taichung",
+      "lat": 24.1477,
+      "lng": 120.6736,
+      "radiusKm": 12,
+      "tokens": [
+        "taichung"
+      ]
+    },
+    "to": {
+      "label": "Sun Moon Lake",
+      "lat": 23.8603,
+      "lng": 120.9163,
+      "radiusKm": 6,
+      "tokens": [
+        "sun moon lake"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "bus"
+    ],
+    "defaultMode": "bus",
+    "minutes": 85,
+    "distanceKm": 62,
+    "fare": {
+      "amount": 195,
+      "currency": "TWD"
+    },
+    "summary": "Nantou Bus 6670 (Taichung HSR ↔ Sun Moon Lake)"
+  },
+  {
+    "id": "tw-taipei-taichung",
+    "from": {
+      "label": "Taipei",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "radiusKm": 15,
+      "tokens": [
+        "taipei"
+      ]
+    },
+    "to": {
+      "label": "Taichung",
+      "lat": 24.1477,
+      "lng": 120.6736,
+      "radiusKm": 15,
+      "tokens": [
+        "taichung"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 50,
+    "distanceKm": 165,
+    "fare": {
+      "amount": 700,
+      "currency": "TWD"
+    },
+    "summary": "Taiwan High Speed Rail (Taipei ↔ Taichung)"
+  },
+  {
+    "id": "tw-taipei-tainan",
+    "from": {
+      "label": "Taipei",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "radiusKm": 15,
+      "tokens": [
+        "taipei"
+      ]
+    },
+    "to": {
+      "label": "Tainan",
+      "lat": 22.9999,
+      "lng": 120.2269,
+      "radiusKm": 15,
+      "tokens": [
+        "tainan"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 95,
+    "distanceKm": 300,
+    "fare": {
+      "amount": 1350,
+      "currency": "TWD"
+    },
+    "summary": "Taiwan High Speed Rail (Taipei ↔ Tainan)"
+  },
+  {
+    "id": "tw-taipei-kaohsiung",
+    "from": {
+      "label": "Taipei",
+      "lat": 25.0478,
+      "lng": 121.517,
+      "radiusKm": 15,
+      "tokens": [
+        "taipei"
+      ]
+    },
+    "to": {
+      "label": "Kaohsiung",
+      "lat": 22.6273,
+      "lng": 120.3014,
+      "radiusKm": 15,
+      "tokens": [
+        "kaohsiung"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 95,
+    "distanceKm": 345,
+    "fare": {
+      "amount": 1490,
+      "currency": "TWD"
+    },
+    "summary": "Taiwan High Speed Rail (Taipei ↔ Zuoying/Kaohsiung)"
+  },
+  {
+    "id": "tw-taichung-tainan",
+    "from": {
+      "label": "Taichung",
+      "lat": 24.1477,
+      "lng": 120.6736,
+      "radiusKm": 15,
+      "tokens": [
+        "taichung"
+      ]
+    },
+    "to": {
+      "label": "Tainan",
+      "lat": 22.9999,
+      "lng": 120.2269,
+      "radiusKm": 15,
+      "tokens": [
+        "tainan"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 45,
+    "distanceKm": 148,
+    "fare": {
+      "amount": 650,
+      "currency": "TWD"
+    },
+    "summary": "Taiwan High Speed Rail (Taichung ↔ Tainan)"
+  },
+  {
+    "id": "tw-taichung-kaohsiung",
+    "from": {
+      "label": "Taichung",
+      "lat": 24.1477,
+      "lng": 120.6736,
+      "radiusKm": 15,
+      "tokens": [
+        "taichung"
+      ]
+    },
+    "to": {
+      "label": "Kaohsiung",
+      "lat": 22.6273,
+      "lng": 120.3014,
+      "radiusKm": 15,
+      "tokens": [
+        "kaohsiung"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 45,
+    "distanceKm": 180,
+    "fare": {
+      "amount": 790,
+      "currency": "TWD"
+    },
+    "summary": "Taiwan High Speed Rail (Taichung ↔ Zuoying/Kaohsiung)"
+  },
+  {
+    "id": "tw-tainan-kaohsiung",
+    "from": {
+      "label": "Tainan",
+      "lat": 22.9999,
+      "lng": 120.2269,
+      "radiusKm": 15,
+      "tokens": [
+        "tainan"
+      ]
+    },
+    "to": {
+      "label": "Kaohsiung",
+      "lat": 22.6273,
+      "lng": 120.3014,
+      "radiusKm": 15,
+      "tokens": [
+        "kaohsiung"
+      ]
+    },
+    "bidirectional": true,
+    "modes": [
+      "transit",
+      "shinkansen"
+    ],
+    "defaultMode": "transit",
+    "minutes": 15,
+    "distanceKm": 45,
+    "fare": {
+      "amount": 140,
+      "currency": "TWD"
+    },
+    "summary": "Taiwan High Speed Rail (Tainan ↔ Zuoying/Kaohsiung)"
   }
 ]

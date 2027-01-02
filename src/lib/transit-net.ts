@@ -15,8 +15,12 @@ const COVERED: Record<string, { subway?: true; buses?: "measured" | "timed" }> =
   osaka: { subway: true },
   kyoto: { subway: true },
   nagoya: { subway: true, buses: "timed" },
+  kanazawa: { subway: true, buses: "timed" },
   nara: { subway: true },
-  takayama: { buses: "timed" },
+  takayama: { subway: true, buses: "timed" },
+  taipei: { subway: true },
+  kaohsiung: { subway: true },
+  taichung: { subway: true },
 };
 /** What a city without a subway starts from */
 const NO_SUBWAY = { lines: [], stations: [], legs: [], splits: [], changes: [], fares: { base: 0, step: 0, rows: [] } };
