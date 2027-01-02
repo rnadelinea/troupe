@@ -19,7 +19,6 @@ export function GuideCard({ guide, inSeason, onWatchReel }: GuideCardProps) {
     ["Hours", guide.hours],
     ["Closed", weeklyClosure(guide)],
     ["Cost", guide.cost],
-    ["Dates", inSeason && guide.datesLabel],
     ["Access", guide.access],
   ] as const;
 

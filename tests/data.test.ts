@@ -66,7 +66,7 @@ test("catalog coordinates are within a day trip of their city", () => {
   }
 });
 
-test("closures and event dates only warn when they apply", () => {
+test("closures only warn when they apply", () => {
   const boat = findGuide({ name: "Hozugawa River Boat Ride" });
   assert.match(guideDateIssue(boat, "2027-02-01"), /Closed/);
   assert.equal(guideDateIssue(boat, "2027-02-02"), "");
@@ -74,7 +74,7 @@ test("closures and event dates only warn when they apply", () => {
   assert.match(guideDateIssue(cave, "2028-01-10"), /Closed/);
   assert.equal(guideDateIssue(cave, "2028-05-10"), "");
   const village = findGuide({ name: "Shirakawa-go" });
-  assert.match(guideDateIssue(village, "2027-02-05"), /Guide dates/);
+  assert.equal(guideDateIssue(village, "2027-02-05"), "");
   assert.equal(guideDateIssue(village, "2026-11-12"), "");
 });
 

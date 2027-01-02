@@ -8,10 +8,6 @@
     "cost": "¥11,600 for two",
     "hours": "Bus 08:10–13:30",
     "alert": "Nothing booked yet",
-    "dates": [
-      "2027-02-07"
-    ],
-    "datesLabel": "Sun, Feb 7",
     "links": [
       {
         "label": "Regular bus",
@@ -36,10 +32,6 @@
     "must": true,
     "summary": "Double-decker gondola above the snow line on clear days. Check wind, visibility, and the final return bus to Takayama before heading up.",
     "alert": "Weather-dependent",
-    "dates": [
-      "2027-02-08"
-    ],
-    "datesLabel": "Mon, Feb 8",
     "links": [
       {
         "label": "Official site",
@@ -218,10 +210,6 @@
     "summary": "Giant illuminated icicle walls reached from Takayama Station west exit. Best evening slot if your Kyoto coach arrives in time.",
     "cost": "¥6,000/2 (¥3,000 w/ bus proof)",
     "hours": "17:45–19:45 JST",
-    "dates": [
-      "2027-02-06"
-    ],
-    "datesLabel": "Sat, Feb 6",
     "links": [
       {
         "label": "Nohi tour",
@@ -244,11 +232,6 @@
     "summary": "Lit thatched houses right outside Takayama with an easy return. Buy tickets at the bus terminal as a simple backup for Ice Gorge.",
     "cost": "~¥1,000/person",
     "hours": "17:30 / 18:10 shuttle",
-    "dates": [
-      "2027-02-06",
-      "2027-02-07"
-    ],
-    "datesLabel": "Feb 6 or Feb 7",
     "links": [
       {
         "label": "Nohi tours",
@@ -271,11 +254,6 @@
     "cost": "¥7,000/2 (¥5,000 w/ bus proof)",
     "hours": "17:10–20:50 JST",
     "alert": "No heated waiting room",
-    "dates": [
-      "2027-02-06",
-      "2027-02-07"
-    ],
-    "datesLabel": "Feb 6 or Feb 7",
     "links": [
       {
         "label": "Nohi bus",
@@ -299,10 +277,6 @@
     "summary": "Around 3,000 stone and bronze lanterns lit by flame at Kasuga Taisha. Last easy weekday express back: Kintetsu-Nara 21:39 → Kyoto 22:25.",
     "cost": "Check special entry",
     "hours": "18:00–20:30 JST",
-    "dates": [
-      "2027-02-03"
-    ],
-    "datesLabel": "Wed, Feb 3",
     "links": [
       {
         "label": "Event site",
@@ -326,12 +300,6 @@
     "summary": "Deep-blue illuminations linking Todai-ji, Kasuga Taisha, and Kofuku-ji with night openings. Fits the tail end before flying out of Nagoya.",
     "cost": "Park free · check temples",
     "hours": "18:00–21:00 JST",
-    "dates": [
-      "2027-02-08",
-      "2027-02-09",
-      "2027-02-10"
-    ],
-    "datesLabel": "Feb 8–10",
     "links": [
       {
         "label": "Official site",
@@ -398,13 +366,6 @@
     "cost": "Charter ¥12,000/ea",
     "hours": "Lights 17:00–19:00",
     "alert": "Clashes w/ Nara Feb 3",
-    "dates": [
-      "2027-02-01",
-      "2027-02-02",
-      "2027-02-04",
-      "2027-02-05"
-    ],
-    "datesLabel": "Feb 1, 2, 4 or 5",
     "links": [
       {
         "label": "Festival info",
@@ -429,11 +390,6 @@
     "cost": "Check ticket price",
     "hours": "18:00 (Jan 31) / 18:30 (Feb 9)",
     "alert": "Closed Feb 1–8",
-    "dates": [
-      "2027-01-31",
-      "2027-02-09"
-    ],
-    "datesLabel": "Jan 31 or Feb 9",
     "links": [
       {
         "label": "Official site",
@@ -453,12 +409,6 @@
     "summary": "Gondola to a snowy summit overlooking Lake Biwa — no skiing needed. Cheaper than Biwako Valley; check wind and snow before heading out.",
     "cost": "¥5,600/2 + transit",
     "alert": "Pick 1 Shiga backup",
-    "dates": [
-      "2027-02-02",
-      "2027-02-04",
-      "2027-02-05"
-    ],
-    "datesLabel": "Feb 2, 4 or 5",
     "links": [
       {
         "label": "Tickets",
@@ -501,10 +451,6 @@
     "city": "Nara",
     "summary": "22 local shops serving seasonal Nara strawberry desserts. Easy walkable daytime pairing before Setsubun Mantoro lanterns.",
     "cost": "Varies by shop",
-    "dates": [
-      "2027-02-03"
-    ],
-    "datesLabel": "Wed, Feb 3 (daytime)",
     "links": [
       {
         "label": "Shop guide",
@@ -525,10 +471,6 @@
     "cost": "¥16,000/2 (private ¥23,000)",
     "hours": "10:00 or 13:30 (2 hr)",
     "alert": "Weather-dependent",
-    "dates": [
-      "2027-02-08"
-    ],
-    "datesLabel": "Mon, Feb 8",
     "links": [
       {
         "label": "Book / details",
@@ -548,12 +490,6 @@
     "summary": "Closer to Kyoto than Hakodateyama, with a snowy Lake Biwa ridge and Snow Land sledding if open. Check the live summit camera first.",
     "cost": "¥10,000/2 (+ ¥500 sled)",
     "alert": "Pick 1 Shiga backup",
-    "dates": [
-      "2027-02-02",
-      "2027-02-04",
-      "2027-02-05"
-    ],
-    "datesLabel": "Feb 2, 4 or 5",
     "links": [
       {
         "label": "Rates",
@@ -578,11 +514,6 @@
     "summary": "NAKED starry projection show overlooking Nagoya from Chubu Electric MIRAI TOWER (Saturdays until 21:40). Easy night stop near Sakae.",
     "cost": "¥1,800",
     "hours": "17:30/18:00–21:00 JST",
-    "dates": [
-      "2027-01-31",
-      "2027-02-09"
-    ],
-    "datesLabel": "Jan 31 or Feb 9",
     "links": [
       {
         "label": "Official site",
@@ -628,10 +559,6 @@
     "summary": "Geiko and maiko dances on Yasaka Shrine's outdoor stage, 5 min from Gion-Shijō. Picking Feb 2 keeps Feb 3 free for Nara lanterns.",
     "cost": "Free (lucky beans ¥300)",
     "hours": "13:00, 15:00 · toss 16:00",
-    "dates": [
-      "2027-02-02"
-    ],
-    "datesLabel": "Tue, Feb 2",
     "links": [
       {
         "label": "2027 dates",

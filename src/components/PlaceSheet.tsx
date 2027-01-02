@@ -18,7 +18,7 @@ import { useCanEdit } from "@/lib/can-edit";
 import { convertToPhp, formatCurrency, formatHome, getBudgetPhpPerPerson } from "@/lib/currency";
 import { buildSinglePlaceMapsUrl } from "@/lib/google-maps";
 import type { PhotoChange } from "@/lib/edits/attachments";
-import { findGuide, guidePhotoUrls, inGuideSeason, weeklyClosure } from "@/lib/guide";
+import { findGuide, guidePhotoUrls, inGuideSeason, isGuideEvent, weeklyClosure } from "@/lib/guide";
 import { usePlaceDetails } from "@/lib/place-details";
 import { placeFacts } from "@/lib/place-facts";
 import { placeHours } from "@/lib/place-hours";
@@ -186,10 +186,9 @@ function PlaceBody({
   const entry = place.budget.isOverridden ? undefined : klookEntry(bookable);
   const onKlook = entry?.usd && `From ${formatHome(convertToPhp(entry.usd, "USD", rates.toPhp), rates)} on Klook`;
   const facts = [
-    ["When", inSeason ? guide?.datesLabel : undefined],
     ["Price", guide?.cost ?? (ticket || onKlook || price)],
     // An event's hours are for its own dates
-    ["Hours", (guide?.dates && !inSeason ? undefined : guide?.hours) ?? official?.hours ?? placeHours(place.name, location?.city)],
+    ["Hours", (guide && isGuideEvent(guide.id) && !inSeason ? undefined : guide?.hours) ?? official?.hours ?? placeHours(place.name, location?.city)],
     ["Last entry", official?.lastEntry],
     ["Closed", weeklyClosure(guide) ?? weeklyClosure({ closedDays: official?.closedDays })],
     ["Good to know", official?.tip],

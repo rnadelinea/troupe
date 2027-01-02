@@ -126,7 +126,6 @@ export const PlaceLibrary = memo(function PlaceLibrary({
   const ideas = useMemo(() => {
     const cities = [day.city, day.transferToCity ?? ""].map(keyOf);
     const loved: SavedPlace[] = [];
-    const today: SavedPlace[] = [];
     const others: SavedPlace[] = [];
     // Places you added yourselves count too, once you both love them
     const known = new Set(suggestions.map((p) => p.id));
@@ -136,10 +135,10 @@ export const PlaceLibrary = memo(function PlaceLibrary({
       const guide = findGuide(place);
       if (placeDateIssue(guide, place.name, getEffectiveField(place.location)?.city, day.date) || stopsFor(place).some(s => s.dayId !== day.id)) continue;
       if (ranks[rankKey(place)] === "D") continue;
-      (lovedBy(place) ? loved : guide?.dates?.includes(day.date) ? today : others).push(place);
+      (lovedBy(place) ? loved : others).push(place);
     }
     // Everything you both love stays, however much there is
-    return [...loved, ...[...today, ...others].slice(0, Math.max(2, IDEAS - loved.length))];
+    return [...loved, ...others.slice(0, Math.max(2, IDEAS - loved.length))];
   }, [suggestions, trip.savedPlaces, lovedBy, ranks, day.city, day.transferToCity, day.date, day.id, stopsFor]);
 
   // Every place in each city: what's in the guide, and what you saved there yourselves
@@ -218,7 +217,7 @@ export const PlaceLibrary = memo(function PlaceLibrary({
             : elsewhere
               ? formatDayShortDate(elsewhere.date)
               : placeDateIssue(guide, place.name, getEffectiveField(place.location)?.city, day.date)
-                ? guide?.datesLabel ?? "Closed"
+                ? "Closed"
                 : "";
           const also = detail ? undefined : lovedBy(place);
           return (

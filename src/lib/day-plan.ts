@@ -1,5 +1,5 @@
 import { airportStep } from "@/lib/bookings";
-import { findGuide } from "@/lib/guide";
+import { findGuide, isGuideEvent } from "@/lib/guide";
 import { minutesOf, placeDateIssue, placeFacts } from "@/lib/place-facts";
 import { wallClock, zoneForCity } from "@/lib/timezones";
 import { formatMinutesToTime } from "@/lib/travel";
@@ -144,7 +144,7 @@ export function getItemIssues(
   if (!item.isAllDay) {
     const official = guide?.hours ? null : placeFacts(item.title, city, [day.date]);
     // A guide entry for an event has that event's hours, not every day's
-    const hours = guide?.hours ? (guide.dates ? undefined : guide.hours) : official?.hours;
+    const hours = guide?.hours ? (isGuideEvent(guide.id) ? undefined : guide.hours) : official?.hours;
     issues.push(hoursIssue(hours, official?.lastEntry, startMinutes, startMinutes + item.durationMinutes));
   }
 

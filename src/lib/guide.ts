@@ -17,9 +17,6 @@ export interface GuideEntry {
   hours?: string;
   access?: string;
   alert?: string;
-  /** The only dates it runs, within the season the guide was researched for */
-  dates?: string[];
-  datesLabel?: string;
   closed?: string[];
   /** Weekdays it shuts, 0 for Sunday */
   closedDays?: number[];
@@ -87,6 +84,7 @@ const EVENTS = new Set([
   "jp-hida-ice-gorge", "jp-akigami-ice-forest", "jp-shinhotaka-snowshoe", "jp-kyoto-winter-openings",
   "jp-osaka-castle-illuminage", "jp-nagoya-mirai-tower", "jp-nagoya-washi-illusion",
 ]);
+export const isGuideEvent = (id: string): boolean => EVENTS.has(id);
 /** An event the trip can't count on, or a place shut for all of it. Not suggested, though a search still finds it */
 export function notOnThen(id: string, trip: Pick<Trip, "startDate" | "endDate">): boolean {
   if (EVENTS.has(id)) return !inGuideSeason(trip);
@@ -108,10 +106,6 @@ export function guideDateIssue(entry: GuideEntry | null, date: string): string {
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
   if (entry.closedDays?.includes(weekday)) {
     return `Usually closed on ${WEEKDAYS[weekday]}s`;
-  }
-  const checked = date >= GUIDE_SEASON.start && date <= GUIDE_SEASON.end;
-  if (checked && entry.dates && !entry.dates.includes(date)) {
-    return `Guide dates: ${entry.datesLabel}`;
   }
   return "";
 }
